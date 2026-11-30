@@ -310,3 +310,14 @@
     }
   }
 }
+
+/* Icon from a design-system SVG (e.g. Reset → actions/refresh.svg), tinted with the button's text colour. */
+.maskIcon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-src) center / contain no-repeat;
+  mask: var(--icon-src) center / contain no-repeat;
+}

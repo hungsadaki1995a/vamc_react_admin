@@ -1,7 +1,7 @@
 export { default as AppCheckbox, AppCheckboxGroup } from './AppCheckbox';
 export type { AppCheckboxGroupProps, AppCheckboxProps } from './AppCheckbox';
 export { default as AppDatePicker, AppRangePicker } from './AppDatePicker';
-export type { AppDatePickerProps, AppRangePickerProps } from './AppDatePicker';
+export type { AppDatePickerProps, AppRangePickerProps, AppRangeValue } from './AppDatePicker';
 export { default as AppRadio, AppRadioGroup } from './AppRadio';
 export type { AppRadioGroupProps, AppRadioProps } from './AppRadio';
 export { default as AppSelect } from './AppSelect';

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import Header from '@/components/layout/Header';
@@ -18,6 +19,28 @@ export default function AppLayout() {
 
   const toggleTitle = flyoutVisible ? t('common.collapseMenu') : t('common.expandMenu');
 
+  // Toast (Figma 34241:4363) is centered in the content area, excluding the LNB.
+  // Publish the content area's horizontal bounds as CSS vars consumed by `.ant-message` in global.scss.
+  const mainAreaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = mainAreaRef.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const sync = () => {
+      const { left, width } = el.getBoundingClientRect();
+      root.setProperty('--toast-area-left', `${left}px`);
+      root.setProperty('--toast-area-width', `${width}px`);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.removeProperty('--toast-area-left');
+      root.removeProperty('--toast-area-width');
+    };
+  }, []);
+
   return (
     <div className="app-layout">
       <Header />
@@ -33,7 +56,7 @@ export default function AppLayout() {
             {flyoutVisible ? <LeftOutlined /> : <RightOutlined />}
           </div>
         </div>
-        <div className="main-area">
+        <div className="main-area" ref={mainAreaRef}>
           <TabBar />
           <TabContent />
         </div>

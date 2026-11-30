@@ -7,19 +7,5 @@
 
 .period {
   width: 100%;
-
-  /* Both DD-MM-YYYY dates fit in one filter column (design: "DD-MM-YYYY ~ DD-MM-YYYY"). */
-  &:global(.ant-picker-range) {
-    padding: 0 8px;
-  }
-
-  :global(.ant-picker-range-separator) {
-    padding: 0 4px;
-    color: var(--color-text-tertiary, #6f7b95);
-  }
 }
 
-/* The list frame runs to the page bottom like the design. */
-.listTable {
-  flex: 1 0 auto;
-}

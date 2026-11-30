@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-/** `blocking` = writes / downloads (full-screen overlay); `background` = reads (top progress bar only). */
+/** `blocking` = writes / downloads (full-screen spinner overlay); `background` = reads (spinner of the table / modal loading them). */
 export type LoadingKind = 'blocking' | 'background';
 
 interface LoadingState {

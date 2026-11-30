@@ -45,8 +45,24 @@
   }
 }
 
-.rangeRoot {
-  &:global(.ant-picker-range) {
-    padding: 0 12px;
-  }
+/* Date range: two calendars side by side, "start ~ end". */
+.rangeGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Each date fits "DD-MM-YYYY" plus the calendar icon; grows with the container but never below 130px. */
+.rangeInput {
+  flex: 1 0 130px;
+  min-width: 130px;
+}
+
+.rangeSeparator {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.02em;
+  color: var(--color-gray-900, #222222);
 }

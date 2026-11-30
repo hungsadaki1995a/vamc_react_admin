@@ -386,7 +386,7 @@ export function CodeDetailGrid({
       {gridError && <div className={styles.gridError}>{gridError}</div>}
       <SysTable<GridRow>
         fill
-        className={styles.grid}
+        className={`${styles.grid} table-empty-plain`}
         style={minWidth ? ({ '--grid-min-width': `${minWidth}px` } as CSSProperties) : undefined}
         rowKey="rowKey"
         columns={tableColumns}

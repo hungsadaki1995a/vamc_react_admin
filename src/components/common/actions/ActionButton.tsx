@@ -3,11 +3,17 @@ import {
   CloseOutlined,
   DownloadOutlined,
   FileExcelOutlined,
-  ReloadOutlined,
   SearchOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
+import type { CSSProperties } from 'react';
+import { refresh } from '@/assets/images';
 import styles from './action-button.module.scss';
+
+/** Design-system SVG drawn as a mask so it follows the button's text colour (hover / disabled). */
+const maskIcon = (src: string) => (
+  <span className={styles.maskIcon} style={{ '--icon-src': `url("${src}")` } as CSSProperties} aria-hidden="true" />
+);
 import type {
   ActionButtonAction,
   ActionButtonAppearance,
@@ -34,7 +40,7 @@ type ActionDefaults = {
 
 const ACTION_DEFAULTS: Record<ActionButtonAction, ActionDefaults> = {
   // Filter [Reset] / [Search]: one look on every screen — set the colour here, never per call site.
-  reset: { intent: 'primary', appearance: 'outlined', icon: <ReloadOutlined /> },
+  reset: { intent: 'primary', appearance: 'outlined', icon: maskIcon(refresh) },
   search: { intent: 'primary', appearance: 'filled', icon: <SearchOutlined /> },
   copy: { intent: 'quaternary' },
   addRow: { intent: 'quaternary' },
@@ -66,9 +72,14 @@ export default function ActionButton({
   type,
   danger,
   size,
+  loading,
   ...props
 }: ActionButtonProps) {
   const defaults = action ? ACTION_DEFAULTS[action] : undefined;
+  const resolvedIcon = icon ?? defaults?.icon;
+  // No loading icon on buttons (the spinner is the only loading style): while loading, antd still blocks clicks,
+  // and passing the button's own icon as the "loading icon" keeps it in place instead of the antd spinner.
+  const resolvedLoading = loading && resolvedIcon ? { icon: resolvedIcon } : loading;
   const resolvedIntent = intent ?? defaults?.intent ?? 'quaternary';
   // An explicit intent brings its own default appearance; otherwise the action's.
   const resolvedAppearance =
@@ -99,7 +110,8 @@ export default function ActionButton({
       className={rootClassName}
       type={resolvedType}
       danger={danger ?? resolvedIntent === 'danger'}
-      icon={icon ?? defaults?.icon}
+      icon={resolvedIcon}
+      loading={resolvedLoading}
     />
   );
 }

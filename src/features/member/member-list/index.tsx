@@ -4,7 +4,7 @@ import ActionButton from '@/components/common/actions/ActionButton';
 import AppTooltip from '@/components/common/tooltip/AppTooltip';
 import DataTable from '@/components/common/table/DataTable';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
-import AppDatePicker from '@/components/inputs/AppDatePicker';
+import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -651,23 +651,13 @@ export default function MemberList() {
             <div className={styles.filterField}>
               <span className={styles.filterLabel}>Approval Period</span>
               <div className={styles.filterControl}>
-                <div className={styles.dateRangeGroup}>
-                  <AppDatePicker
-                    className={styles.dateRangeInput}
-                    format="DD-MM-YYYY"
-                    placeholder="DD-MM-YYYY"
-                    value={dateRange?.[0] ?? null}
-                    onChange={(date) => setDateRange([date, dateRange?.[1] ?? null])}
-                  />
-                  <span className={styles.dateRangeSeparator}>~</span>
-                  <AppDatePicker
-                    className={styles.dateRangeInput}
-                    format="DD-MM-YYYY"
-                    placeholder="DD-MM-YYYY"
-                    value={dateRange?.[1] ?? null}
-                    onChange={(date) => setDateRange([dateRange?.[0] ?? null, date])}
-                  />
-                </div>
+                <AppRangePicker
+                  className={styles.dateRangeGroup}
+                  format="DD-MM-YYYY"
+                  placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
+                  value={dateRange}
+                  onChange={(dates) => setDateRange(dates)}
+                />
               </div>
             </div>
 

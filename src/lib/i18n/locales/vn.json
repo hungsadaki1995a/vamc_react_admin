@@ -1,5 +1,6 @@
 {
   "common": {
+    "noResults": "Không tìm thấy kết quả.",
     "signOut": "Đăng xuất",
     "settings": "Cài đặt",
     "collapseMenu": "Thu gọn menu",

@@ -17,11 +17,6 @@ $fs-b3: var(--font-size-b3, 10px);
 
 /* ── List ───────────────────────────────────────────────────────────────── */
 
-/* The list frame runs to the page bottom like the design. */
-.listTable {
-  flex: 1 0 auto;
-}
-
 .rangePicker {
   width: 100%;
 }

@@ -292,7 +292,15 @@ export function SysTable<T extends object>({
     return index ?? 0;
   };
 
-  const wrapperClass = [styles.tableWrap, fill ? styles.tableFill : '', onRowClick ? styles.rowClickable : '', className]
+  // Empty list: the frame hugs the header + "No results found." body instead of running to the page bottom.
+  const empty = fill && !rest.dataSource?.length;
+  const wrapperClass = [
+    styles.tableWrap,
+    fill ? styles.tableFill : '',
+    empty ? styles.tableFillEmpty : '',
+    onRowClick ? styles.rowClickable : '',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 

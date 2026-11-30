@@ -160,6 +160,7 @@ export default function LabelTextPanel({
       <div className={styles.textPanel}>
         <SysTable<TextRow>
           fill
+          className="table-empty-plain"
           tableLayout="fixed"
           rowKey="langCd"
           columns={columns}

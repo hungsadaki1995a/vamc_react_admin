@@ -253,8 +253,11 @@ $filter-label-width: 88px;
 
 /* Fill mode (master-detail panels): the frame runs to the bottom of the pane like the design,
    so the border moves from the table container to the wrapper. */
+/* With rows, the frame takes the height left in the viewport and scrolls inside (header stays pinned), so the
+   page itself does not scroll; below 240px of room the page scrolls instead. */
 .tableFill {
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 240px;
   overflow: auto;
   border: 1px solid $border-strong;
   border-radius: $radius;
@@ -264,6 +267,24 @@ $filter-label-width: 88px;
     border: 0;
     border-radius: 0;
   }
+
+  /* One scroll box (this frame) for both axes, so the sticky header follows it. */
+  :global(.ant-table-content) {
+    overflow: visible !important;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+}
+
+/* Empty fill table (Figma 34230:4473): the frame wraps header + 240px "No Data" body only. Beats the screens'
+   `.listTable { flex: 1 0 auto; min-height: … }` that stretch the frame to the page bottom. */
+.tableFill.tableFillEmpty {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
 }
 
 .rowClickable :global(.ant-table-tbody > tr) {

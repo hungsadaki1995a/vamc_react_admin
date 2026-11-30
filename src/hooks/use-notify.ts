@@ -3,6 +3,7 @@ import { App } from 'antd';
 import type { ModalFuncProps } from 'antd';
 import { useLabelStore } from '@/stores/label-store';
 import { useDialogStore, type DialogType } from '@/stores/dialog-store';
+import { createToast } from '@/components/common/feedback/toast';
 
 // ── Notify i18n config ────────────────────────────────────────────────────────
 
@@ -43,7 +44,7 @@ function withFallback(value: string, key: string, fallback: string): string {
  * ```
  * const { toast, notify, dialog } = useNotify();
  *
- * // Toast (auto-dismiss)
+ * // Toast (Figma 34241:4363) — auto-dismiss 3s (error 5s), one at a time, bottom-center of content area
  * toast.success('Saved successfully');
  * toast.error('An error occurred');
  *
@@ -69,8 +70,8 @@ export function useNotify() {
   const updateStoreDialog = useDialogStore((s) => s.update);
   const closeStoreDialog = useDialogStore((s) => s.close);
 
-  // ── toast: antd message API (auto-dismiss toast) ──────────────────────────
-  const toast = useMemo(() => message, [message]);
+  // ── toast: Figma Toast (34241:4363) on top of antd message API ────────────
+  const toast = useMemo(() => createToast(message), [message]);
 
   // ── notify: antd notification API — string is auto-mapped to description ──
   const openNotify = useCallback(

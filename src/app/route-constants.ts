@@ -22,6 +22,7 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/contract/purchase-brokerage-contract': ['A05020100'],
   '/contract/sale-brokerage-contract': ['A05020200'],
   '/contract/consulting-contract': ['A05020300'],
+  '/content/news/list': ['A07020100'],
   '/content/banner': ['A07060100'],
   '/content/logo': ['A07060200'],
   '/content/slogan': ['A07060300'],

@@ -20,6 +20,12 @@ export const APP_THEME: ThemeConfig = {
     controlHeight: 32,
   },
   components: {
+    // Loading spinner icon is 48×48 at every size (antd centres the icon with these values).
+    Spin: {
+      dotSize: 48,
+      dotSizeSM: 48,
+      dotSizeLG: 48,
+    },
     Button: {
       borderRadius: 4,
       controlHeight: 32,

@@ -9,17 +9,8 @@
   animation: spinner-rotate 0.8s linear infinite;
 }
 
-.sizeSmall {
-  width: 20px;
-  height: 20px;
-}
-
-.sizeDefault {
-  width: 32px;
-  height: 32px;
-}
-
-.sizeLarge {
+/* Loading icon is 48×48 everywhere (Spin dot size tokens are 48 too, so antd centres it correctly). */
+.size {
   width: 48px;
   height: 48px;
 }

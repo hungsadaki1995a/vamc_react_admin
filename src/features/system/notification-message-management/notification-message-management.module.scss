@@ -34,11 +34,6 @@
   color: var(--color-text-tertiary, #6f7b95);
 }
 
-/* The list frame runs to the page bottom like the design. */
-.listTable {
-  flex: 1 0 auto;
-}
-
 /* Register: Service Type | Channel split the first row in halves, then the 3-pair rows. */
 .registerGrid > * + * {
   border-top: 0;

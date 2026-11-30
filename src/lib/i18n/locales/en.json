@@ -1,5 +1,6 @@
 {
   "common": {
+    "noResults": "No results found.",
     "signOut": "Sign Out",
     "settings": "Settings",
     "collapseMenu": "Collapse menu",

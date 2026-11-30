@@ -411,7 +411,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         )}
         <SysFilterItem label={config.legal ? 'Keyword' : 'Title'}>
           <TextInput
-            placeholder={config.legal ? 'Enter number/symbol or document name' : 'Enter title'}
+            placeholder={config.legal ? 'Enter number/symbol or document name' : undefined}
             value={filter.keyword}
             onChange={(e) => setDraft({ keyword: e.target.value })}
             onPressEnter={handleSearch}

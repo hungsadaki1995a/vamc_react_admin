@@ -10,11 +10,6 @@ $text-sub: var(--color-text-tertiary, #6f7b95);
   min-height: 0;
 }
 
-.listTable {
-  flex: 1 1 auto;
-  min-height: 420px;
-}
-
 /* "Code / Name" cell: code on top, name under it. */
 .codeName {
   display: flex;
