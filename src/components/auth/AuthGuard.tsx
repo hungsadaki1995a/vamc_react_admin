@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { buildLoginRedirectUrl } from '@/app/route-constants';
-import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
+import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import { useAuthStore } from '@/stores/auth-store';
 
 type AuthGuardProps = {
@@ -13,13 +13,8 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   const isLoading = useAuthStore((s) => s.isLoading);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <LoadingSpinner size="large" />
-      </div>
-    );
-  }
+  // Session restore on reload: the common full-viewport loading, shown at once (nothing else is on screen yet).
+  if (isLoading) return <FullscreenLoading delay={0} />;
 
   if (!isAuthenticated) {
     const redirectTo = buildLoginRedirectUrl(`${location.pathname}${location.search}${location.hash}`);

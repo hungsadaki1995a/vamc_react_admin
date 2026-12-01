@@ -24,21 +24,32 @@ $icon: var(--color-gray-400, #c9cfdd);
   font-size: var(--font-size-h4, 14px);
   font-weight: 600;
   line-height: var(--line-height-h4, 20px);
-  color: $text;
+  letter-spacing: -0.02em;
+  color: #222222;
 }
 
+/* Same as the shared search result row (Screen Design 3838:64594). */
 .sectionTotal {
-  padding-left: 8px;
-  border-left: 1px solid $border;
   font-size: var(--font-size-b1, 13px);
-  font-weight: 400;
-  line-height: 14px;
-  color: $text-sub;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  color: #222222;
   white-space: nowrap;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: #e2e5eb;
+  }
 
   strong {
     font-weight: 600;
-    color: $text;
+    color: inherit;
   }
 }
 

@@ -20,7 +20,8 @@ import {
   UnorderedListOutlined,
   YoutubeOutlined,
 } from '@ant-design/icons';
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import { EditorContent, Extension, useEditor, useEditorState } from '@tiptap/react';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -45,7 +46,28 @@ interface RichTextEditorProps {
   invalid?: boolean;
   /** Accessible name of the editing area. */
   ariaLabel?: string;
+  /** Max number of text characters (markup not counted); typing or pasting past it is refused. */
+  maxLength?: number;
 }
+
+/** Refuses any edit that would make the document's text longer than `limit` (shrinking edits always pass). */
+const textLimit = (limit: number) =>
+  Extension.create({
+    name: 'textLimit',
+    addProseMirrorPlugins() {
+      return [
+        new Plugin({
+          key: new PluginKey('textLimit'),
+          filterTransaction: (tr, state) => {
+            // Value loaded from outside (`setContent` without update) is never cut.
+            if (!tr.docChanged || tr.getMeta('preventUpdate')) return true;
+            const next = tr.doc.textContent.length;
+            return next <= limit || next <= state.doc.textContent.length;
+          },
+        }),
+      ];
+    },
+  });
 
 const EXTENSIONS = [
   StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
@@ -189,9 +211,14 @@ export default function RichTextEditor({
   placeholder,
   invalid = false,
   ariaLabel,
+  maxLength,
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: placeholder ? [...EXTENSIONS, Placeholder.configure({ placeholder })] : EXTENSIONS,
+    extensions: [
+      ...EXTENSIONS,
+      ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
+      ...(maxLength ? [textLimit(maxLength)] : []),
+    ],
     content: value,
     editable: !disabled,
     editorProps: { attributes: { class: styles.content, ...(ariaLabel ? { 'aria-label': ariaLabel } : {}) } },

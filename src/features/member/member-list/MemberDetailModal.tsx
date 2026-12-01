@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PaperClipOutlined } from '@ant-design/icons';
+import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import ActionButton from '@/components/common/actions/ActionButton';
 import AppTooltip from '@/components/common/tooltip/AppTooltip';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -149,7 +149,7 @@ function AttachmentRows({
                 onPreview(file);
               }}
             >
-              <PaperClipOutlined />
+              <FileTypeIcon name={file.fileNm || ''} size={16} />
               <span>{file.fileNm || 'Attachment'}</span>
             </a>
           ))}
@@ -203,7 +203,7 @@ function AddressTable({
                           onPreview(file);
                         }}
                       >
-                        <PaperClipOutlined />
+                        <FileTypeIcon name={file.fileNm || ''} size={16} />
                         <span>{file.fileNm || 'Attachment'}</span>
                       </a>
                     ))}

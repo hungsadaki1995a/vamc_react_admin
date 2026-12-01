@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
-import { DownloadOutlined, FileTextOutlined } from '@ant-design/icons';
+import { DownloadOutlined } from '@ant-design/icons';
+import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import type { ContentFile, NotificationChannel } from '@/api/contents/inquiry-api';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -115,7 +116,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
               <ul className={styles.files}>
                 {attachments.map((file) => (
                   <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.file}>
-                    <FileTextOutlined className={styles.fileIcon} />
+                    <FileTypeIcon name={originalFileName(file.fileNm)} size={18} />
                     <span className={styles.fileName}>{originalFileName(file.fileNm)}</span>
                     <ActionButton
                       intent="icon"

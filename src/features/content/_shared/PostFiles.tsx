@@ -1,16 +1,10 @@
 import { useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  DeleteOutlined,
-  DownloadOutlined,
-  FileAddFilled,
-  FileExcelOutlined,
-  FileImageOutlined,
-  FileOutlined,
-  FilePdfOutlined,
-  FileWordOutlined,
-} from '@ant-design/icons';
+import { DeleteOutlined } from '@ant-design/icons';
+import { deleteDanger, download as downloadIcon, filePlusFilled } from '@/assets/images';
+import FileTypeIcon from '@/components/common/file/FileTypeIcon';
+import { fileExtension as extensionOf } from '@/components/common/file/file-extension';
 import ActionButton from '@/components/common/actions/ActionButton';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
@@ -22,15 +16,13 @@ import {
   originalFileName,
   useAttachmentPreview,
   useContentFileGroup,
-  useDeleteContentFile,
   useDownloadContentFile,
-  useImageUpload,
-  useUploadContentFiles,
+  useLocalFileUrl,
 } from './use-content-files';
 import postStyles from './post.module.scss';
 
-// File inputs of the content popups. Files are uploaded as soon as they are picked;
-// the popup then only stores the returned file-group id on the post.
+// File inputs of the content popups. Picked files stay in the popup (nothing is uploaded or deleted here);
+// the popup sends them with `useCommitPostFiles` when [Register] / [Edit] is clicked.
 
 /** Design: max 5 files, 10MB each (E03 / E04). */
 const MAX_FILES = 5;
@@ -38,72 +30,63 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'mp3', 'mp4', 'webm', 'doc', 'docx', 'xlsx', 'zip'];
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg'];
 
-const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
-
-function FileTypeIcon({ name }: { name: string }) {
-  const ext = extensionOf(name);
-  if (ext === 'pdf') return <FilePdfOutlined className={postStyles.fileIconPdf} />;
-  if (ext === 'doc' || ext === 'docx') return <FileWordOutlined className={postStyles.fileIconDoc} />;
-  if (ext === 'xlsx') return <FileExcelOutlined className={postStyles.fileIconXls} />;
-  if (IMAGE_EXTENSIONS.includes(ext)) return <FileImageOutlined className={postStyles.fileIconDoc} />;
-  return <FileOutlined className={postStyles.fileIconDoc} />;
+/** Saves a picked (not yet uploaded) file from the browser memory. */
+function downloadLocalFile(file: File) {
+  const url = window.URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
 }
 
 interface AttachmentSectionProps {
-  board: FileBoard;
-  fileUnqId?: string;
+  /** Saved attachments of the post that are still kept. */
   files: ContentFile[];
+  /** Picked files waiting for [Register] / [Edit]. */
+  pending: File[];
   disabled?: boolean;
-  onChange: (fileUnqId: string | undefined, files: ContentFile[]) => void;
+  /** A saved file was removed (deleted on submit). */
+  onRemoveSaved: (file: ContentFile) => void;
+  onPendingChange: (files: File[]) => void;
 }
 
 /**
  * "Attachments  Total n  [Upload File]" block under the popup grid: drop area with a guide text,
- * one row per file with [delete] and [download] icons (E03 / E04 below the area).
+ * one row per file with [delete] and [download] icons (E03 / E04 below the area). Saved files are listed first,
+ * then the picked ones (a picked file downloads from the browser memory until the post is saved).
  */
-export function AttachmentSection({ board, fileUnqId, files, disabled, onChange }: AttachmentSectionProps) {
+export function AttachmentSection({
+  files,
+  pending,
+  disabled,
+  onRemoveSaved,
+  onPendingChange,
+}: AttachmentSectionProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string>();
-  const uploadFiles = useUploadContentFiles(board);
-  const deleteFile = useDeleteContentFile(board);
   const downloadFile = useDownloadContentFile();
-  const busy = uploadFiles.isPending || deleteFile.isPending;
-  const locked = disabled || busy;
+  const total = files.length + pending.length;
 
-  const handlePick = async (picked: File[]) => {
-    if (picked.length === 0 || locked) return;
+  const handlePick = (picked: File[]) => {
+    if (input.current) input.current.value = '';
+    if (picked.length === 0 || disabled) return;
     // Checked in the design order: extension > size > count.
     if (picked.some((f) => !ALLOWED_EXTENSIONS.includes(extensionOf(f.name)) || f.size > MAX_FILE_BYTES)) {
       setError(t('messages.content.post.invalidFiles', { extensions: ALLOWED_EXTENSIONS.join(', ') }));
       return;
     }
-    if (files.length + picked.length > MAX_FILES) {
+    if (total + picked.length > MAX_FILES) {
       setError(t('messages.content.post.maxFiles', { max: MAX_FILES }));
       return;
     }
     setError(undefined);
-    try {
-      const group = await uploadFiles.mutateAsync({ files: picked, fileUnqId });
-      onChange(group.fileUnqId, group.files);
-    } catch (e) {
-      toast.error(errorMessage(e));
-    } finally {
-      if (input.current) input.current.value = '';
-    }
-  };
-
-  const handleRemove = async (file: ContentFile) => {
-    try {
-      await deleteFile.mutateAsync(file);
-      const rest = files.filter((f) => f.fileSeq !== file.fileSeq);
-      onChange(rest.length > 0 ? fileUnqId : undefined, rest);
-      setError(undefined);
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
+    onPendingChange([...pending, ...picked]);
   };
 
   const handleDownload = async (file: ContentFile) => {
@@ -120,11 +103,36 @@ export function AttachmentSection({ board, fileUnqId, files, disabled, onChange 
     handlePick(Array.from(e.dataTransfer.files));
   };
 
+  /** One file row of the design (3838:65583): 18px type icon + name … [delete] | [download]. */
+  const fileRow = (key: string, name: string, onDelete: () => void, onDownload: () => void) => (
+    <li key={key} className={postStyles.fileRow}>
+      <span className={postStyles.fileInfo}>
+        <FileTypeIcon name={name} size={18} />
+        <span className={postStyles.fileName} title={name}>
+          {name}
+        </span>
+      </span>
+      <span className={postStyles.fileActions}>
+        {!disabled && (
+          <>
+            <button type="button" className={postStyles.fileAction} title="Delete" aria-label={`Delete ${name}`} onClick={onDelete}>
+              <img src={deleteDanger} alt="" width={16} height={16} />
+            </button>
+            <span className={postStyles.fileDivider} />
+          </>
+        )}
+        <button type="button" className={postStyles.fileAction} title="Download" aria-label={`Download ${name}`} onClick={onDownload}>
+          <img src={downloadIcon} alt="" width={16} height={16} />
+        </button>
+      </span>
+    </li>
+  );
+
   return (
     <section className={postStyles.attachments}>
       <div className={postStyles.attachmentsHeader}>
         <span className={postStyles.attachmentsTitle}>Attachments</span>
-        <span className={postStyles.attachmentsTotal}>Total {files.length}</span>
+        <span className={postStyles.attachmentsTotal}>Total {total}</span>
         <input
           ref={input}
           type="file"
@@ -133,8 +141,12 @@ export function AttachmentSection({ board, fileUnqId, files, disabled, onChange 
           accept={ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
           onChange={(e) => handlePick(Array.from(e.target.files ?? []))}
         />
-        <SysButton className={postStyles.attachmentsUpload} disabled={locked} onClick={() => input.current?.click()}>
-          {busy ? 'Uploading…' : 'Upload File'}
+        <SysButton
+          className={`${postStyles.attachmentsUpload} ${postStyles.uploadButton}`}
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+        >
+          Upload File
         </SysButton>
       </div>
       <div
@@ -143,50 +155,35 @@ export function AttachmentSection({ board, fileUnqId, files, disabled, onChange 
         data-error={error ? true : undefined}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!locked) setDragging(true);
+          if (!disabled) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
       >
-        {files.length === 0 ? (
+        {total === 0 ? (
           <div className={postStyles.dropGuide}>
-            <FileAddFilled className={postStyles.dropIcon} />
+            <img src={filePlusFilled} alt="" width={36} height={36} className={postStyles.dropIcon} />
             <span>{t('messages.content.post.dropGuide')}</span>
           </div>
         ) : (
           <ul className={postStyles.fileList}>
-            {files.map((file) => {
-              const name = originalFileName(file.fileNm);
-              return (
-                <li key={file.fileSeq} className={postStyles.fileRow}>
-                  <FileTypeIcon name={name} />
-                  <span className={postStyles.fileName} title={name}>
-                    {name}
-                  </span>
-                  {!disabled && (
-                    <button
-                      type="button"
-                      className={postStyles.fileDelete}
-                      title="Delete"
-                      aria-label={`Delete ${name}`}
-                      onClick={() => handleRemove(file)}
-                    >
-                      <DeleteOutlined />
-                    </button>
-                  )}
-                  <span className={postStyles.fileDivider} />
-                  <button
-                    type="button"
-                    className={postStyles.fileDownload}
-                    title="Download"
-                    aria-label={`Download ${name}`}
-                    onClick={() => handleDownload(file)}
-                  >
-                    <DownloadOutlined />
-                  </button>
-                </li>
-              );
-            })}
+            {files.map((file) =>
+              fileRow(
+                `saved-${file.fileSeq}`,
+                originalFileName(file.fileNm),
+                () => onRemoveSaved(file),
+                () => handleDownload(file),
+              ),
+            )}
+            {/* Picked files download from the browser memory until the post is saved. */}
+            {pending.map((file, index) =>
+              fileRow(
+                `pending-${index}-${file.name}`,
+                file.name,
+                () => onPendingChange(pending.filter((_, i) => i !== index)),
+                () => downloadLocalFile(file),
+              ),
+            )}
           </ul>
         )}
       </div>
@@ -197,37 +194,33 @@ export function AttachmentSection({ board, fileUnqId, files, disabled, onChange 
 
 interface ThumbnailFieldProps {
   board: FileBoard;
-  /** Uploads the picked image and resolves the new file-group id. */
-  upload: (file: File) => Promise<string>;
+  /** Saved thumbnail group. */
   fileUnqId?: string;
+  /** Picked image waiting for [Register] / [Edit]. */
+  pending?: File;
   disabled?: boolean;
-  onChange: (fileUnqId: string | undefined) => void;
+  onPick: (file: File) => void;
 }
 
 /** Design thumbnail row: read-only file name + [Upload File] and the 16:9 guide text (png / jpg / jpeg, 10MB). */
-export function ThumbnailField({ board, upload, fileUnqId, disabled, onChange }: ThumbnailFieldProps) {
+export function ThumbnailField({ board, fileUnqId, pending, disabled, onPick }: ThumbnailFieldProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
-  const uploadImage = useImageUpload(upload);
-  const { data: group } = useContentFileGroup(board, fileUnqId);
-  const name = group?.files[0] ? originalFileName(group.files[0].fileNm) : fileUnqId ? 'Image registered' : '';
+  // Name of the saved image (GET of the group only — nothing is uploaded here).
+  const { data: group } = useContentFileGroup(board, pending ? undefined : fileUnqId);
+  const savedName = group?.files[0] ? originalFileName(group.files[0].fileNm) : fileUnqId ? 'Image registered' : '';
+  const name = pending?.name ?? savedName;
 
-  const handlePick = async (file?: File) => {
+  const handlePick = (file?: File) => {
+    if (input.current) input.current.value = '';
     if (!file) return;
     if (!IMAGE_EXTENSIONS.includes(extensionOf(file.name)) || file.size > MAX_FILE_BYTES) {
       setError(t('messages.content.post.invalidFiles', { extensions: IMAGE_EXTENSIONS.join(', ') }));
       return;
     }
     setError(undefined);
-    try {
-      onChange(await uploadImage.mutateAsync(file));
-    } catch (e) {
-      toast.error(errorMessage(e));
-    } finally {
-      if (input.current) input.current.value = '';
-    }
+    onPick(file);
   };
 
   return (
@@ -241,68 +234,59 @@ export function ThumbnailField({ board, upload, fileUnqId, disabled, onChange }:
           hidden
           onChange={(e) => handlePick(e.target.files?.[0])}
         />
-        <SysButton disabled={disabled || uploadImage.isPending} onClick={() => input.current?.click()}>
-          {uploadImage.isPending ? 'Uploading…' : 'Upload File'}
+        <SysButton className={postStyles.uploadButton} disabled={disabled} onClick={() => input.current?.click()}>
+          Upload File
         </SysButton>
       </div>
       {error ? (
         <div className={postStyles.thumbnailError}>{error}</div>
       ) : (
-        <div className={postStyles.thumbnailHint}>
-          {t('messages.content.post.thumbnailHint')}
-        </div>
+        <div className={postStyles.thumbnailHint}>{t('messages.content.post.thumbnailHint')}</div>
       )}
     </div>
   );
 }
 
 interface ImageFieldProps {
-  /** Uploads the picked image and resolves the new file-group id. */
-  upload: (file: File) => Promise<string>;
+  /** Saved image group. */
   fileUnqId?: string;
+  /** Picked image waiting for [Register] / [Edit]. */
+  pending?: File;
   disabled?: boolean;
-  onChange: (fileUnqId: string | undefined) => void;
+  onPick: (file: File) => void;
+  /** Clears the picked image, or the saved one when nothing is picked. */
+  onRemove: () => void;
 }
 
 /** "Attach image" row with a preview (thumbnail, portrait, logo, banner image). */
-export function ImageField({ upload, fileUnqId, disabled, onChange }: ImageFieldProps) {
+export function ImageField({ fileUnqId, pending, disabled, onPick, onRemove }: ImageFieldProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
   const input = useRef<HTMLInputElement>(null);
-  const uploadImage = useImageUpload(upload);
-  const busy = uploadImage.isPending;
-  // The preview endpoint needs the bearer token, so the image is loaded as a blob URL.
-  const preview = useAttachmentPreview(fileUnqId);
+  // Saved image: loaded with the bearer token as a blob URL; picked image: a local object URL.
+  const savedPreview = useAttachmentPreview(pending ? undefined : fileUnqId);
+  const localPreview = useLocalFileUrl(pending);
+  const preview = pending ? localPreview : savedPreview;
+  const hasImage = !!pending || !!fileUnqId;
 
-  const handlePick = async (picked: FileList | null) => {
+  const handlePick = (picked: FileList | null) => {
     const file = picked?.[0];
-    if (!file) return;
-    try {
-      onChange(await uploadImage.mutateAsync(file));
-    } catch (e) {
-      toast.error(errorMessage(e));
-    } finally {
-      if (input.current) input.current.value = '';
-    }
+    if (input.current) input.current.value = '';
+    if (file) onPick(file);
   };
 
   return (
     <div className={styles.stack}>
       <div className={styles.inline}>
         <input ref={input} type="file" accept="image/*" hidden onChange={(e) => handlePick(e.target.files)} />
-        <ActionButton
-          size="small"
-          disabled={disabled || busy}
-          onClick={() => input.current?.click()}
-        >
-          {busy ? 'Uploading…' : 'Attach image'}
+        <ActionButton size="small" disabled={disabled} onClick={() => input.current?.click()}>
+          Attach image
         </ActionButton>
-        {fileUnqId && !disabled && (
-          <a className={styles.textDanger} onClick={() => onChange(undefined)}>
+        {hasImage && !disabled && (
+          <a className={styles.textDanger} onClick={onRemove}>
             <DeleteOutlined /> Remove
           </a>
         )}
-        {!fileUnqId && <span className={styles.textMuted}>{t('messages.content.post.noImage')}</span>}
+        {!hasImage && <span className={styles.textMuted}>{t('messages.content.post.noImage')}</span>}
       </div>
       {preview && <img src={preview} alt="" className={styles.imagePreview} />}
     </div>

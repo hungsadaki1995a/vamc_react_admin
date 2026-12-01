@@ -19,11 +19,11 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { API_DATE_DMY, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
-import { errorMessage } from '@/utils/system-utils';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BoardConfig, CategoryOption } from './board-config';
 import { AttachmentSection, ImageField, ThumbnailField } from './PostFiles';
-import { useUploadContentImage } from './use-content-files';
+import { useCommitPostFiles } from './use-content-files';
+import type { PostFileIds } from './use-content-files';
 import { useDeletePosts, usePost, useSavePost } from './use-posts';
 import type { SavePostVariables } from './use-posts';
 import styles from './post.module.scss';
@@ -68,10 +68,20 @@ interface FormState {
   docNumber: string;
   issueDate: Dayjs | null;
   attachmentFileId?: string;
+  /** Saved attachments still kept. */
   attachments: ContentFile[];
+  // Not sent until [Register] / [Edit]: removed saved attachments, picked files and images.
+  removedAttachments: ContentFile[];
+  pendingAttachments: File[];
   thumbnailFileId?: string;
+  pendingThumbnail?: File;
   imageFileId?: string;
+  pendingImage?: File;
 }
+
+/** Design limits of the post text fields. */
+const TITLE_MAX = 200;
+const CONTENT_MAX = 2000;
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
@@ -112,6 +122,8 @@ function emptyForm(category: string): FormState {
     docNumber: '',
     issueDate: null,
     attachments: [],
+    removedAttachments: [],
+    pendingAttachments: [],
   };
 }
 
@@ -139,13 +151,34 @@ function toForm(detail: PostDetail): FormState {
     issueDate: detail.issueDate ? dayjs(detail.issueDate, 'DDMMYYYY') : null,
     attachmentFileId: detail.attachmentFileId ?? detail.attachments?.[0]?.fileUnqId,
     attachments: detail.attachments ?? [],
+    removedAttachments: [],
+    pendingAttachments: [],
     thumbnailFileId: detail.thumbnailFileId,
     imageFileId: detail.imageFileId,
   };
 }
 
-/** Request body of create / update — the backend ignores keys a board does not know. */
-function buildBody(config: BoardConfig, form: FormState, isCreate: boolean): Record<string, unknown> {
+/** Equal for the edit check: dates by day, lists item by item (same file objects / ids), the rest strictly. */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (dayjs.isDayjs(a) || dayjs.isDayjs(b)) {
+    return dayjs.isDayjs(a) && dayjs.isDayjs(b) ? a.isSame(b, 'day') : a === b;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, i) => item === b[i]);
+  }
+  return a === b;
+}
+
+/** Fields of the form that differ from the post as it was loaded (picked / removed files count as changes). */
+function changedFields(loaded: FormState, current: FormState): (keyof FormState)[] {
+  return (Object.keys(current) as (keyof FormState)[]).filter((key) => !sameValue(loaded[key], current[key]));
+}
+
+/**
+ * Request body of create / update — the backend ignores keys a board does not know.
+ * `files` are the file-group ids resolved on submit (after the picked files were uploaded).
+ */
+function buildBody(config: BoardConfig, form: FormState, isCreate: boolean, files: PostFileIds): Record<string, unknown> {
   const text = (value: string) => value.trim() || undefined;
   // Unchecked "Provide English" (or a board without it) saves no English text (design C02).
   const english = config.noEnglish ? true : form.english;
@@ -154,7 +187,7 @@ function buildBody(config: BoardConfig, form: FormState, isCreate: boolean): Rec
     content: form.content,
     titleEn: english ? text(form.titleEn) : undefined,
     contentEn: english ? form.contentEn || undefined : undefined,
-    attachmentFileId: form.attachments.length > 0 ? form.attachmentFileId : undefined,
+    attachmentFileId: files.attachmentFileId,
     published: form.published,
   };
   if (config.category.kind !== 'none' || config.legal) {
@@ -165,8 +198,8 @@ function buildBody(config: BoardConfig, form: FormState, isCreate: boolean): Rec
     body.pinOrder = form.pinned === 'Y' ? form.pinOrder : undefined;
   }
   if (config.summary) body.summary = text(form.summary);
-  if (config.thumbnail) body.thumbnailFileId = form.thumbnailFileId;
-  if (config.image) body.imageFileId = form.imageFileId;
+  if (config.thumbnail) body.thumbnailFileId = files.thumbnailFileId;
+  if (config.image) body.imageFileId = files.imageFileId;
   if (config.tag && (isCreate || !config.tag.createOnly)) body[config.tag.requestKey] = text(form.tag);
   if (config.person) {
     body.name = text(form.name);
@@ -231,7 +264,7 @@ export default function PostModal({
   const { data: detail, isFetching } = usePost(config, pstNo);
   const savePost = useSavePost(config);
   const deletePosts = useDeletePosts(config);
-  const uploadImage = useUploadContentImage(config.fileBoard);
+  const commitFiles = useCommitPostFiles(config.fileBoard);
 
   // Legal documents start on the "Select document type" placeholder (design); other selects on their first option.
   const defaultCategory =
@@ -241,10 +274,19 @@ export default function PostModal({
 
   // Fill the form when the detail arrives — adjusted during render, not in an effect.
   const [loadedDetail, setLoadedDetail] = useState<PostDetail | undefined>(undefined);
+  /** The post as loaded — compared with the form to know what an edit changed. */
+  const [loadedForm, setLoadedForm] = useState<FormState | null>(null);
   if (detail && detail !== loadedDetail) {
+    const loaded = toForm(detail);
     setLoadedDetail(detail);
-    setForm(toForm(detail));
+    setForm(loaded);
+    setLoadedForm(loaded);
   }
+
+  // One-call boards (News): what the edit changed decides the API, and [Edit] waits for a change.
+  const oneCallEdit = !isCreate && !!config.oneSaveCall;
+  const changes = oneCallEdit && loadedForm ? changedFields(loadedForm, form) : [];
+  const statusOnlyChange = changes.length > 0 && changes.every((key) => key === 'published');
 
   // Options may arrive after the popup opened — give a new post its first category then.
   const [appliedDefaultCategory, setAppliedDefaultCategory] = useState(defaultCategory);
@@ -263,8 +305,8 @@ export default function PostModal({
     });
   };
 
-  // Boards locked while published only accept a status change until posting is stopped.
-  const contentLocked = !isCreate && detail?.contentEditable === false;
+  // Boards locked while published only accept a status change until posting is stopped (News: never locked).
+  const contentLocked = !isCreate && !config.editWhilePublished && detail?.contentEditable === false;
   const statusDisabled = !canWrite;
   const fieldsDisabled = !canWrite || contentLocked;
   const showCategorySelect = (categoryOptions.length > 0 || !!config.legal) && category.kind !== 'fixed';
@@ -308,31 +350,80 @@ export default function PostModal({
     return found;
   };
 
+  /** Body of PATCH /{pstNo}/status (UpdatePostStatusRequest: pinned is Y/N). */
+  const statusOf = (): NonNullable<SavePostVariables['status']> => {
+    // Pin hidden (News): only the posting flag changes — never pinned ('N'), no pinOrder.
+    if (config.hidePin) return { category: form.category, published: form.published, pinned: 'N' };
+    return {
+      category: form.category,
+      published: form.published,
+      ...(config.pin
+        ? { pinned: form.pinned, pinOrder: form.pinned === 'Y' ? (form.pinOrder ?? undefined) : undefined }
+        : {}),
+    };
+  };
+
+  /** Sends one save request; toasts and closes on success. */
+  const submit = async (variables: SavePostVariables) => {
+    try {
+      await savePost.mutateAsync(variables);
+      toast.success(isCreate ? SYS_MESSAGES.created : SYS_MESSAGES.updated);
+      onClose();
+    } catch {
+      toast.warning(SYS_MESSAGES.saveFailed);
+    }
+  };
+
   const save = async () => {
+    // One-call edit, only the posting status changed: PATCH /{pstNo}/status alone (no PUT, no files).
+    if (oneCallEdit && statusOnlyChange) {
+      await submit({ pstNo, status: statusOf() });
+      return;
+    }
+    // Files go up only now: the picked attachments as one array (→ the group's fileUnqId), then the images.
+    let files: PostFileIds = {};
+    if (!contentLocked) {
+      try {
+        const { attachments, ...ids } = await commitFiles.mutateAsync({
+          attachmentFileId: form.attachmentFileId,
+          keptAttachments: form.attachments,
+          removedAttachments: form.removedAttachments,
+          pendingAttachments: form.pendingAttachments,
+          thumbnailFileId: form.thumbnailFileId,
+          pendingThumbnail: form.pendingThumbnail,
+          imageFileId: form.imageFileId,
+          pendingImage: form.pendingImage,
+        });
+        files = ids;
+        // Sent: a retry after a failed save must not upload / delete them again.
+        patch({
+          ...ids,
+          attachments,
+          removedAttachments: [],
+          pendingAttachments: [],
+          pendingThumbnail: undefined,
+          pendingImage: undefined,
+        });
+      } catch {
+        toast.warning(SYS_MESSAGES.saveFailed);
+        return;
+      }
+    }
     let variables: SavePostVariables;
     if (isCreate) {
-      variables = { pstNo: null, body: buildBody(config, form, true) };
+      variables = { pstNo: null, body: buildBody(config, form, true, files) };
+    } else if (oneCallEdit) {
+      // One-call edit with a content change: PUT /{pstNo} alone — its body carries the posting status too.
+      variables = { pstNo, body: buildBody(config, form, false, files) };
     } else {
-      variables = { pstNo, body: contentLocked ? undefined : buildBody(config, form, false) };
+      variables = { pstNo, body: contentLocked ? undefined : buildBody(config, form, false, files) };
       if (config.statusMode === 'endpoint') {
-        variables.status = {
-          category: form.category,
-          published: form.published,
-          ...(config.pin
-            ? { pinned: form.pinned, pinOrder: form.pinned === 'Y' ? (form.pinOrder ?? undefined) : undefined }
-            : {}),
-        };
+        variables.status = statusOf();
       } else if (config.statusMode === 'bulk' && detail && detail.published !== form.published) {
         variables.published = form.published;
       }
     }
-    try {
-      await savePost.mutateAsync(variables);
-      toast.success(isCreate ? SYS_MESSAGES.registered : SYS_MESSAGES.saved);
-      onClose();
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
+    await submit(variables);
   };
 
   const handleSubmit = () => {
@@ -364,8 +455,8 @@ export default function PostModal({
           await deletePosts.mutateAsync([pstNo]);
           toast.success(SYS_MESSAGES.deleted);
           onClose();
-        } catch (e) {
-          toast.error(errorMessage(e));
+        } catch {
+          toast.warning(SYS_MESSAGES.deleteFailed);
         }
       },
     });
@@ -483,10 +574,10 @@ export default function PostModal({
       <SysField label="Thumbnail" span={span}>
         <ThumbnailField
           board={config.fileBoard}
-          upload={uploadImage.mutateAsync}
           fileUnqId={form.thumbnailFileId}
+          pending={form.pendingThumbnail}
           disabled={fieldsDisabled}
-          onChange={(thumbnailFileId) => patch({ thumbnailFileId })}
+          onPick={(pendingThumbnail) => patch({ pendingThumbnail })}
         />
       </SysField>
     ),
@@ -585,10 +676,13 @@ export default function PostModal({
         node: (span) => (
           <SysField label="Image" span={span}>
             <ImageField
-              upload={uploadImage.mutateAsync}
               fileUnqId={form.imageFileId}
+              pending={form.pendingImage}
               disabled={fieldsDisabled}
-              onChange={(imageFileId) => patch({ imageFileId })}
+              onPick={(pendingImage) => patch({ pendingImage })}
+              onRemove={() =>
+                patch(form.pendingImage ? { pendingImage: undefined } : { imageFileId: undefined })
+              }
             />
           </SysField>
         ),
@@ -605,7 +699,7 @@ export default function PostModal({
         <TextInput
           placeholder={config.legal ? 'Enter the document name.' : 'Enter the title.'}
           value={form.title}
-          maxLength={1000}
+          maxLength={TITLE_MAX}
           disabled={fieldsDisabled}
           onChange={(e) => patch({ title: e.target.value })}
         />
@@ -640,6 +734,7 @@ export default function PostModal({
             disabled={fieldsDisabled}
             invalid={!!errors.content}
             ariaLabel="Content"
+            maxLength={CONTENT_MAX}
             onChange={(content) => patch({ content })}
           />
         ) : (
@@ -648,6 +743,7 @@ export default function PostModal({
             rows={10}
             placeholder="Enter the content."
             value={form.content}
+            maxLength={CONTENT_MAX}
             disabled={fieldsDisabled}
             onChange={(e) => patch({ content: e.target.value })}
           />
@@ -681,7 +777,7 @@ export default function PostModal({
             <TextInput
               placeholder="Enter the title."
               value={form.titleEn}
-              maxLength={1000}
+              maxLength={TITLE_MAX}
               disabled={englishDisabled}
               onChange={(e) => patch({ titleEn: e.target.value })}
             />
@@ -700,6 +796,7 @@ export default function PostModal({
                 disabled={englishDisabled}
                 invalid={!!errors.contentEn}
                 ariaLabel="Content (EN)"
+                maxLength={CONTENT_MAX}
                 onChange={(contentEn) => patch({ contentEn })}
               />
             ) : (
@@ -708,6 +805,7 @@ export default function PostModal({
                 rows={10}
                 placeholder="Enter the content."
                 value={form.contentEn}
+                maxLength={CONTENT_MAX}
                 disabled={englishDisabled}
                 onChange={(e) => patch({ contentEn: e.target.value })}
               />
@@ -723,13 +821,15 @@ export default function PostModal({
   return (
     <SysFormModal
       open
+      fitViewport
       width={1200}
       title={title}
       onCancel={onClose}
       onSubmit={canWrite ? handleSubmit : undefined}
       submitText={isCreate ? 'Register' : 'Edit'}
-      submitting={savePost.isPending}
-      submitDisabled={isFetching}
+      submitting={commitFiles.isPending || savePost.isPending}
+      // One-call edit: nothing changed yet (also right after opening) → nothing to save.
+      submitDisabled={isFetching || (oneCallEdit && changes.length === 0)}
       leftActions={
         !isCreate && canWrite ? (
           <SysButton look="danger" disabled={deletePosts.isPending || isFetching} onClick={handleDelete}>
@@ -742,11 +842,16 @@ export default function PostModal({
       <LoadingSpinner spinning={isFetching}>
         <SysFieldGrid columns={2}>{renderCells(cells)}</SysFieldGrid>
         <AttachmentSection
-          board={config.fileBoard}
-          fileUnqId={form.attachmentFileId}
           files={form.attachments}
+          pending={form.pendingAttachments}
           disabled={fieldsDisabled}
-          onChange={(attachmentFileId, attachments) => patch({ attachmentFileId, attachments })}
+          onRemoveSaved={(file) =>
+            patch({
+              attachments: form.attachments.filter((f) => f.fileSeq !== file.fileSeq),
+              removedAttachments: [...form.removedAttachments, file],
+            })
+          }
+          onPendingChange={(pendingAttachments) => patch({ pendingAttachments })}
         />
       </LoadingSpinner>
     </SysFormModal>

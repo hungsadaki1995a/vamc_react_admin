@@ -1,4 +1,5 @@
 import type { BoardPath, FileBoard } from '@/api/contents/post-api';
+import type { SortState } from '@/hooks/use-paged-list';
 
 // One entry per Content Management menu that is backed by a BBS board.
 // The list screen (PostBoard.tsx) and the popup (PostModal.tsx) are driven by it; columns, filters and
@@ -39,6 +40,15 @@ export type BoardConfig = {
    *  - bulk:     PATCH /publish for the single post (service guides)
    */
   statusMode: 'endpoint' | 'body' | 'bulk';
+  /** List order before a header sort is picked (and after Reset); omitted = the backend's default order. */
+  defaultSort?: SortState;
+  /** Content stays editable while the post is published (ignores the backend's `contentEditable: false` lock). */
+  editWhilePublished?: boolean;
+  /**
+   * Edit saves with exactly one call: only the posting status changed → PATCH /{pstNo}/status; anything else changed
+   * → PUT /{pstNo} (its body carries the status too); nothing changed → [Edit] disabled.
+   */
+  oneSaveCall?: boolean;
   /** Top display (pinned + order 1–5). */
   pin?: boolean;
   /** The board stores a pin but the design shows none: hidden, saved values are kept. */
@@ -94,6 +104,11 @@ const newsBoard = (id: string, title: string, itemName: string, category: string
   itemName,
   category: { kind: 'fixed', value: category },
   statusMode: 'endpoint',
+  // News lists: newest first by Created Date.
+  defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
+  // News: edit directly, no "set to Unpublished first" lock.
+  editWhilePublished: true,
+  oneSaveCall: true,
   pin: true,
   hidePin: true,
   thumbnail,

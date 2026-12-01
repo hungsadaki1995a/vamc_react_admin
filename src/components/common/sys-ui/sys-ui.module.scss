@@ -183,7 +183,8 @@ $filter-label-width: 88px;
   font-size: $fs-h4;
   font-weight: 600;
   line-height: var(--line-height-h4, 20px);
-  color: $text;
+  letter-spacing: $tracking;
+  color: #222222;
 }
 
 /* Long titles (e.g. a selected master name) end with an ellipsis; Total stays on the same line */
@@ -193,19 +194,31 @@ $filter-label-width: 88px;
   text-overflow: ellipsis;
 }
 
+/* Search result title row (Screen Design 3838:64594): "Search Results" | Total 100 — 8px gaps around a 14px
+   #E2E5EB divider, "Total" 13px medium and the count semibold, both #222. */
 .sectionTotal {
   flex: none;
   white-space: nowrap;
-  padding-left: 8px;
-  border-left: 1px solid $border-strong;
   font-size: $fs-b1;
-  font-weight: 400;
-  line-height: 14px;
-  color: $text-sub;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: $tracking;
+  color: #222222;
+
+  /* Divider; the title row's 8px flex gap sits before it. */
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: #e2e5eb;
+  }
 
   strong {
     font-weight: 600;
-    color: $text;
+    color: inherit;
   }
 }
 
@@ -287,6 +300,11 @@ $filter-label-width: 88px;
   min-height: 0 !important;
 }
 
+/* Loading: the empty body is blank (no "No results found." icon / text) until the result arrives. */
+.tableLoading :global(.ant-table-tbody > tr.ant-table-placeholder > td) {
+  visibility: hidden;
+}
+
 .rowClickable :global(.ant-table-tbody > tr) {
   cursor: pointer;
 }
@@ -357,6 +375,38 @@ $filter-label-width: 88px;
 .modal :global(.ant-modal-footer) {
   margin: 0;
   padding: 20px 30px 24px;
+}
+
+/* Fit the viewport (SysFormModal `fitViewport`): 24px clear above and below, header and footer fixed,
+   only the body scrolls. */
+.modalFit:global(.ant-modal) {
+  top: 0;
+  max-width: calc(100vw - 32px);
+  padding-bottom: 0;
+}
+
+.modalFit :global(.ant-modal-container) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+}
+
+.modalFit :global(.ant-modal-header),
+.modalFit :global(.ant-modal-footer) {
+  flex: none;
+}
+
+.modalFit :global(.ant-modal-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+
+.modalFit :global(.ant-modal-footer) {
+  padding-top: 12px;
+  border-top: 1px solid $border;
 }
 
 .modalBarTitle {

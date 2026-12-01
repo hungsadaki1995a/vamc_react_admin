@@ -98,9 +98,17 @@ $fs-b3: var(--font-size-b3, 10px);
   margin-left: auto;
 }
 
+/* [Upload File] buttons of the popup (attachments, thumbnail): fixed 80px, label centred. */
+.uploadButton:global(.ant-btn) {
+  width: 80px;
+  padding-inline: 0;
+}
+
+/* Attachments drop area (Screen Design 3838:65496): 142px, dashed #D1D1E0, padding 8 / 4. */
 .dropArea {
-  min-height: 136px;
-  padding: 4px 8px;
+  box-sizing: border-box;
+  min-height: 142px;
+  padding: 8px 4px;
   border: 1px dashed $border-strong;
   border-radius: 4px;
   background: $surface;
@@ -115,20 +123,25 @@ $fs-b3: var(--font-size-b3, 10px);
   border-color: $danger;
 }
 
+/* Empty state: 36px FilePlus icon, 4px gap, guide text 13px / 18px #929FBA, centred. */
 .dropGuide {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 126px;
-  color: $text-sub;
-  font-size: $fs-b2;
+  gap: 4px;
+  min-height: 124px;
+  color: #929fba;
+  font-size: $fs-b1;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  text-align: center;
 }
 
 .dropIcon {
-  color: $text-faint;
-  font-size: $fs-h2;
+  display: block;
+  flex-shrink: 0;
 }
 
 .attachmentsError {
@@ -142,69 +155,69 @@ $fs-b3: var(--font-size-b3, 10px);
   list-style: none;
 }
 
+/* File row (Screen Design 3838:65583): 28px, padding 4 / 8, zebra #F6F6F9; [icon 18 + name] … [delete | download]. */
 .fileRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 16px;
   height: 28px;
-  padding: 0 4px;
-  color: $text;
-  font-size: $fs-b2;
+  padding: 4px 8px;
 }
 
 .fileRow:nth-child(even) {
-  background: $row-alt;
+  background: #f6f6f9;
+}
+
+.fileInfo {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 4px;
 }
 
 .fileName {
-  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: $fs-b1;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  color: #3a404a;
 }
 
-.fileIconPdf {
-  color: $danger;
+.fileActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 
-.fileIconDoc {
-  color: $link;
-}
-
-.fileIconXls {
-  color: var(--color-green-600, #1f9d55);
-}
-
-.fileDelete,
-.fileDownload {
+.fileAction {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-size: $fs-b1;
-}
 
-.fileDelete {
-  color: $danger;
-}
+  img {
+    display: block;
+  }
 
-.fileDownload {
-  color: $text-sub;
-}
-
-.fileDelete:hover,
-.fileDownload:hover {
-  opacity: 0.7;
+  &:hover {
+    opacity: 0.7;
+  }
 }
 
 .fileDivider {
   width: 1px;
-  height: 12px;
-  background: $border-strong;
+  height: 10px;
+  background: #eaeaf1;
 }

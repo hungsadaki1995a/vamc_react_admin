@@ -1,3 +1,4 @@
+import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Form, Upload } from 'antd';
@@ -14,7 +15,6 @@ import type { FormInstance } from 'antd';
 import {
   UploadOutlined,
   DeleteOutlined,
-  PaperClipOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { MEMBER_FEE_ERRORS } from '@/api/member/member-fee-api';
@@ -281,7 +281,7 @@ function AttachmentFieldRow({
                     if (f.url) onOpen(f.url);
                   }}
                 >
-                  <PaperClipOutlined />
+                  <FileTypeIcon name={f.fileNm} size={16} />
                   <span>{f.fileNm}</span>
                 </a>
                 {!disabled && (

@@ -130,8 +130,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   const [applied, setApplied] = useState<PostSearch>({ category: scopedCategory('') });
   const [filtered, setFiltered] = useState(false);
   const [page, setPage] = useState(1);
-  /** Header sort (sorter arrows); undefined = the board's default order. */
-  const [sort, setSort] = useState<SortState | undefined>(undefined);
+  /** Header sort (sorter arrows); starts on the board's default (News: Created Date, newest first). */
+  const [sort, setSort] = useState<SortState | undefined>(config.defaultSort);
   /** undefined = closed, null = register, string = edit that post. */
   const [modalPstNo, setModalPstNo] = useState<string | null | undefined>(undefined);
 
@@ -170,11 +170,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
 
   const handleReset = () => {
     const next: PostSearch = { category: scopedCategory('') };
-    if (page === 1 && !sort && isSameQuery(next, applied)) void refetch();
+    if (page === 1 && sort === config.defaultSort && isSameQuery(next, applied)) void refetch();
     setFilter(initialFilter);
     setApplied(next);
     setFiltered(false);
-    setSort(undefined);
+    setSort(config.defaultSort);
     setPage(1);
   };
 

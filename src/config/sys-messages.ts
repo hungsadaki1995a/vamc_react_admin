@@ -30,14 +30,29 @@ export const SYS_MESSAGES = {
   get saved(): string {
     return i18n.t('messages.sys.saved');
   },
+  /** Success toast after create — "Created successfully." (Figma Toast 34241:4379). */
   get registered(): string {
     return i18n.t('messages.sys.registered');
   },
+  /** Alias of `registered`. */
+  get created(): string {
+    return i18n.t('messages.sys.registered');
+  },
+  /** Success toast after edit — "Updated successfully.". */
   get updated(): string {
     return i18n.t('messages.sys.updated');
   },
+  /** Success toast after delete — "Deleted successfully.". */
   get deleted(): string {
     return i18n.t('messages.sys.deleted');
+  },
+  /** Warning toast when a save fails — "Failed to save. Please try again.". */
+  get saveFailed(): string {
+    return i18n.t('messages.sys.saveFailed');
+  },
+  /** Warning toast when a delete fails — "Failed to delete. Please try again.". */
+  get deleteFailed(): string {
+    return i18n.t('messages.sys.deleteFailed');
   },
 };
 

@@ -1,6 +1,6 @@
 import { Suspense, useRef, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
+import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import { useTabStore } from '@/stores/tab-store';
 import { componentRegistry } from '@/config/component-registry';
 import { TabContext } from '@/contexts/tab-context';
@@ -41,11 +41,8 @@ const TabPanel = memo(function TabPanel({
           )}
           {Component ? (
             <Suspense
-              fallback={
-                <div className="text-center p-[60px]">
-                  <LoadingSpinner size="large" />
-                </div>
-              }
+              // Page code still loading (e.g. right after a reload): the common full-viewport loading.
+              fallback={<FullscreenLoading />}
             >
               <Component />
             </Suspense>

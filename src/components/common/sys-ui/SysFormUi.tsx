@@ -32,6 +32,8 @@ interface SysFormModalProps {
   /** Fixed guide text above the footer (e.g. Batch "Use and Cron changes are applied …"). */
   notice?: ReactNode;
   width?: number;
+  /** Keep the popup inside the viewport: header and footer buttons stay fixed, the content scrolls inside. */
+  fitViewport?: boolean;
 }
 
 export function SysFormModal({
@@ -47,6 +49,7 @@ export function SysFormModal({
   leftActions,
   notice,
   width = 960,
+  fitViewport = false,
 }: SysFormModalProps) {
   const { t } = useTranslation();
   const footer = (
@@ -86,7 +89,7 @@ export function SysFormModal({
       footer={footer}
       width={width}
       mask={{ closable: false }}
-      className={styles.modal}
+      className={fitViewport ? `${styles.modal} ${styles.modalFit}` : styles.modal}
     >
       <h2 className={styles.modalHeading}>{title}</h2>
       {children}

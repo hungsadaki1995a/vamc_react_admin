@@ -39,6 +39,15 @@ import bookOpenText from './files-folders/book-open-text.svg';
 import clipboardText from './files-folders/clipboard-text.svg';
 import excelFilled from './files-folders/excel-filled.svg';
 import filePlus from './files-folders/file-plus.svg';
+import filePlusFilled from './files-folders/file-plus-filled.svg';
+import fileTypePdf from './files-folders/file-type-pdf.svg';
+import fileTypeXls from './files-folders/file-type-xls.svg';
+import fileTypeDoc from './files-folders/file-type-doc.svg';
+import fileTypePpt from './files-folders/file-type-ppt.svg';
+import fileTypeHwp from './files-folders/file-type-hwp.svg';
+import fileTypePng from './files-folders/file-type-png.svg';
+import fileTypeJpg from './files-folders/file-type-jpg.svg';
+import deleteDanger from './actions/delete-danger.svg';
 import fileX from './files-folders/file-x.svg';
 import file from './files-folders/file.svg';
 import folderAdd from './files-folders/folder-add.svg';
@@ -165,6 +174,15 @@ export {
   eyFilled,
   eye,
   filePlus,
+  filePlusFilled,
+  fileTypePdf,
+  fileTypeXls,
+  fileTypeDoc,
+  fileTypePpt,
+  fileTypeHwp,
+  fileTypePng,
+  fileTypeJpg,
+  deleteDanger,
   fileX,
   file,
   flagUkRound,

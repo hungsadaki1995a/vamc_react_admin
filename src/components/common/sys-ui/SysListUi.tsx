@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import CommonStatusBadge, { type StatusBadgeColor } from '@/components/common/badge/StatusBadge';
+import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import Pagination from '@/components/common/pagination/Pagination';
 import DataTable, { type DataTableProps } from '@/components/common/table/DataTable';
 import type { ActionButtonProps } from '@/types/action-button';
@@ -264,8 +265,11 @@ export function SysTable<T extends object>({
   rowKey,
   className,
   rowClassName,
+  loading,
   ...rest
 }: SysTableProps<T>) {
+  // Common loading: the full-screen spinner centred in the viewport over the grey mask, not a spinner inside the table.
+  const spinning = typeof loading === 'object' ? !!loading?.spinning : !!loading;
   const controlledColumns = columns.map((column) => {
     if (!isServerSorted(column, onSortChange)) return column;
     const key = columnSortKey(column);
@@ -292,12 +296,16 @@ export function SysTable<T extends object>({
     return index ?? 0;
   };
 
+  // While loading, no rows are shown (not the previous page / search, nor "No results found."): only the spinner,
+  // then the result.
+  const dataSource = spinning ? [] : rest.dataSource;
   // Empty list: the frame hugs the header + "No results found." body instead of running to the page bottom.
-  const empty = fill && !rest.dataSource?.length;
+  const empty = fill && !dataSource?.length;
   const wrapperClass = [
     styles.tableWrap,
     fill ? styles.tableFill : '',
     empty ? styles.tableFillEmpty : '',
+    spinning ? styles.tableLoading : '',
     onRowClick ? styles.rowClickable : '',
     className,
   ]
@@ -323,7 +331,10 @@ export function SysTable<T extends object>({
           return [own, selected ? styles.rowSelected : ''].filter(Boolean).join(' ');
         }}
         {...rest}
+        dataSource={dataSource}
       />
+      {/* No delay: the spinner replaces the rows at once when a search / page starts loading. */}
+      <FullscreenLoading spinning={spinning} delay={0} />
     </div>
   );
 }

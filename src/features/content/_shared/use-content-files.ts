@@ -15,19 +15,60 @@ import type { ContentFile, ContentFileGroup, FileBoard } from '@/api/contents/po
 // Pure display helper (strips the stored uuid prefix) — re-exported so components need no API import.
 export { originalFileName } from '@/api/contents/post-api';
 
-export interface UploadContentFilesVariables {
-  files: File[];
-  /** Existing group to append to. */
-  fileUnqId?: string;
+/** Files picked in a post popup, sent only when [Register] / [Edit] is clicked. */
+export interface PostFilesDraft {
+  /** Saved attachment group of the post (edit). */
+  attachmentFileId?: string;
+  /** Saved attachments still kept. */
+  keptAttachments: ContentFile[];
+  /** Saved attachments removed in the popup — deleted on submit. */
+  removedAttachments: ContentFile[];
+  /** New attachments — uploaded together in one request on submit. */
+  pendingAttachments: File[];
+  thumbnailFileId?: string;
+  pendingThumbnail?: File;
+  imageFileId?: string;
+  pendingImage?: File;
 }
 
-/** Uploads files into an attachment group; resolves the whole group. */
-export function useUploadContentFiles(board: FileBoard) {
-  return useApiTask(({ files, fileUnqId }: UploadContentFilesVariables) => uploadContentFiles(board, files, fileUnqId));
+/** File-group ids to put in the create / update body. */
+export interface PostFileIds {
+  attachmentFileId?: string;
+  thumbnailFileId?: string;
+  imageFileId?: string;
 }
 
-export function useDeleteContentFile(board: FileBoard) {
-  return useApiTask((file: ContentFile) => deleteContentFile(board, file.fileUnqId, file.fileSeq));
+/** Result of a commit: the body ids plus the attachment group as saved now. */
+export interface CommittedPostFiles extends PostFileIds {
+  attachments: ContentFile[];
+}
+
+/**
+ * Sends the popup's file changes right before the post is saved: removed attachments are deleted first (a group
+ * holds at most 10), the new attachments go up as one array (appended to the kept group), then a new thumbnail /
+ * image. Resolves the ids the post body needs.
+ */
+export function useCommitPostFiles(board: FileBoard) {
+  return useApiTask(async (draft: PostFilesDraft): Promise<CommittedPostFiles> => {
+    for (const file of draft.removedAttachments) {
+      await deleteContentFile(board, file.fileUnqId, file.fileSeq);
+    }
+    let attachmentFileId = draft.keptAttachments.length > 0 ? draft.attachmentFileId : undefined;
+    let attachments = draft.keptAttachments;
+    if (draft.pendingAttachments.length > 0) {
+      // One request with the whole array; every uploaded file carries the group's fileUnqId.
+      const group = await uploadContentFiles(board, draft.pendingAttachments, attachmentFileId);
+      attachmentFileId = group.fileUnqId;
+      attachments = group.files;
+    }
+    const thumbnailFileId = draft.pendingThumbnail
+      ? (await uploadContentFiles(board, [draft.pendingThumbnail])).fileUnqId
+      : draft.thumbnailFileId;
+    const imageFileId = draft.pendingImage
+      ? (await uploadContentFiles(board, [draft.pendingImage])).fileUnqId
+      : draft.imageFileId;
+    return { attachmentFileId, thumbnailFileId, imageFileId, attachments };
+  });
 }
 
 export function useDownloadContentFile() {
@@ -48,9 +89,20 @@ export function useContentFileGroup(board: FileBoard, fileUnqId: string | undefi
   );
 }
 
-/** Tracks the pending state of an upload function handed to `ImageField`. */
-export function useImageUpload(upload: (file: File) => Promise<string>) {
-  return useApiTask(upload);
+/** Data URL of a picked (not yet uploaded) image, for its preview. */
+export function useLocalFileUrl(file: File | undefined): string | null {
+  const [read, setRead] = useState<{ file: File; url: string } | null>(null);
+  useEffect(() => {
+    if (!file) return undefined;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setRead({ file, url: reader.result });
+    };
+    reader.readAsDataURL(file);
+    return () => reader.abort();
+  }, [file]);
+  // A preview read for another (or removed) file is never shown.
+  return read && read.file === file ? read.url : null;
 }
 
 /**

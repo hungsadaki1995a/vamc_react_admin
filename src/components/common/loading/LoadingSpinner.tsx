@@ -1,4 +1,5 @@
 import { Spin, type SpinProps } from 'antd';
+import { createPortal } from 'react-dom';
 import styles from './loading-spinner.module.scss';
 
 export type LoadingSpinnerProps = SpinProps;
@@ -28,7 +29,12 @@ export function SpinnerIcon({ className }: { className?: string }) {
  */
 export const DEFAULT_SPIN_INDICATOR = <SpinnerIcon />;
 
-/** Loading spinner matching Figma Spinner (48px #EAEAF1 track / #1876FF arc) (4042:25824). */
+/**
+ * Loading spinner matching Figma Spinner (48px #EAEAF1 track / #1876FF arc) (4042:25824).
+ * `fullscreen` renders into <body>, so the grey mask always covers the whole viewport — a fixed overlay drawn inside
+ * the page would be clipped by its layout (transformed / stacked containers, header and menu above it).
+ */
 export default function LoadingSpinner({ className, ...props }: LoadingSpinnerProps) {
-  return <Spin {...props} indicator={<SpinnerIcon />} className={className} />;
+  const spin = <Spin {...props} indicator={<SpinnerIcon />} className={className} />;
+  return props.fullscreen ? createPortal(spin, document.body) : spin;
 }

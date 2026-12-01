@@ -9,8 +9,13 @@ import { statusCheckCircleFilled, statusInfoFilled, statusWarningFilled } from '
  * - Position: 160px above the bottom, centered in the content area (excluding LNB) — see `useToastArea`.
  * - Auto-dismiss after 3s (Error: 5s). Only one toast at a time — `maxCount: 1` on <AntApp message>.
  *
- * Figma only defines Success / Error (Info hidden). `warning` reuses the Error visual since it is
- * used for blocked/failed actions.
+ * Types (Figma "Usage - Messages" 34241:4379):
+ * - success — green CheckCircle (#149048): "Created / Updated / Deleted successfully." (`SYS_MESSAGES.registered` /
+ *   `updated` / `deleted`), 3s.
+ * - warning — red Warning triangle (#FF334B): a failed action the user can retry, e.g. "Failed to save. Please try
+ *   again." (`SYS_MESSAGES.saveFailed` / `deleteFailed`), 5s.
+ * - error — same look as warning (5s), for server / unexpected errors with their own text.
+ * - info — not shown in the design (kept for compatibility).
  */
 
 export const TOAST_DURATION = 3;

@@ -1,4 +1,3 @@
-import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiTask } from '@/hooks/use-api-action';
 import {
@@ -38,11 +37,10 @@ export function useLegalOptions(enabled: boolean) {
 }
 
 /** Paged post list of one board. */
+/** One list page. No previous page / search is kept while the new one loads: the list shows the spinner, then the result. */
 export function usePosts(config: BoardRef, search: PostSearch, page: number, size: number) {
-  return useApiQuery<PageResponse<Post>>(
-    POST_KEYS.list(config.id, search, page, size),
-    () => getPosts(config.board, search, page, size),
-    { placeholderData: keepPreviousData },
+  return useApiQuery<PageResponse<Post>>(POST_KEYS.list(config.id, search, page, size), () =>
+    getPosts(config.board, search, page, size),
   );
 }
 
