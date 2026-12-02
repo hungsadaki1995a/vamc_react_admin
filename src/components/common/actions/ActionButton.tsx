@@ -2,12 +2,11 @@ import { Button, type ButtonProps } from 'antd';
 import {
   CloseOutlined,
   DownloadOutlined,
-  FileExcelOutlined,
   SearchOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
 import type { CSSProperties } from 'react';
-import { refresh } from '@/assets/images';
+import { excelFilled, refresh } from '@/assets/images';
 import styles from './action-button.module.scss';
 
 /** Design-system SVG drawn as a mask so it follows the button's text colour (hover / disabled). */
@@ -46,7 +45,8 @@ const ACTION_DEFAULTS: Record<ActionButtonAction, ActionDefaults> = {
   addRow: { intent: 'quaternary' },
   deleteRow: { intent: 'danger' },
   saveChanges: { intent: 'primary' },
-  excelDownload: { intent: 'excel', icon: <FileExcelOutlined /> },
+  // [Excel Download] (Screen Design 3838:65800): filled green Excel icon of the design system.
+  excelDownload: { intent: 'excel', icon: <img src={excelFilled} alt="" width={16} height={16} /> },
   excelUpload: { intent: 'excel', icon: <UploadOutlined /> },
   register: { intent: 'primary' },
   cancel: { intent: 'quaternary' },

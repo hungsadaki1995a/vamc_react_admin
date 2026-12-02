@@ -55,9 +55,21 @@ export function SysTitleBar({ title, breadcrumb }: SysTitleBarProps) {
 }
 
 /** Gray search-condition box; children are `SysFilterItem`s laid out in `columns` (default 4, as in the design). */
-export function SysFilterPanel({ children, columns = 4 }: { children: ReactNode; columns?: 2 | 3 | 4 }) {
+/**
+ * Search condition panel. `flat` = Screen Design 3838:66855 (News boards): white, #E2E5EB border, fixed 119px
+ * right-aligned label cells, 4px around each control, no gaps between the columns.
+ */
+export function SysFilterPanel({
+  children,
+  columns = 4,
+  flat = false,
+}: {
+  children: ReactNode;
+  columns?: 2 | 3 | 4;
+  flat?: boolean;
+}) {
   return (
-    <div className={styles.filterPanel} data-cols={columns}>
+    <div className={styles.filterPanel} data-cols={columns} data-look={flat ? 'flat' : undefined}>
       {children}
     </div>
   );

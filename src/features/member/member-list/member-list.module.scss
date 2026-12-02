@@ -225,20 +225,6 @@
   }
 }
 
-.btnExcel {
-  @include btn-base(0 12px, 6px);
-  background: #ffffff;
-  color: #545c6d;
-  border: 1px solid #d3d9e3;
-  box-shadow: none;
-
-  &:hover {
-    background: #f9fafb !important;
-    border-color: #9ca3af !important;
-    color: #3a404a !important;
-  }
-}
-
 .excelIconWrapper {
   display: inline-flex;
   align-items: center;

@@ -21,6 +21,17 @@ $fs-b3: var(--font-size-b3, 10px);
   width: 100%;
 }
 
+/* Flat filter panel (News boards, 3838:66855): "DD-MM-YYYY ~ DD-MM-YYYY" with 2px around the "~", both dates share
+   the column width. */
+.rangePickerFlat {
+  gap: 2px;
+
+  > :global(.ant-picker) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
 /* ID column: blue link text (the whole row opens the popup). */
 .idLink {
   color: $link;

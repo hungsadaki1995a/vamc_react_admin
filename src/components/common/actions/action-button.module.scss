@@ -231,10 +231,12 @@
   }
 
   /* Excel */
+  /* [Excel Download] (Screen Design 3838:65800): white, #D3D9E3 border, 12px bold #545C6D label, green Excel icon. */
   &.intentExcel:global(.ant-btn) {
     border-color: var(--color-gray-300, #d3d9e3);
     background: #ffffff;
     color: var(--color-gray-800, #545c6d);
+    font-weight: 700;
 
     &:hover:not(:disabled) {
       border-color: var(--color-gray-300, #d3d9e3);

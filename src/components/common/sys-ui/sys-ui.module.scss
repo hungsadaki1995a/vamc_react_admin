@@ -143,6 +143,41 @@ $filter-label-width: 88px;
   }
 }
 
+/* Flat panel (Screen Design 3838:66855): white, #E2E5EB border, padding 8 top / bottom and 12 right; each column =
+   119px label cell (12px medium #222, right-aligned, 8px sides) + control with 4px around a 32px input. */
+.filterPanel[data-look='flat'] {
+  /* Columns always keep the design width (385 = 119 label + 266 control): on a wider screen / collapsed menu they do
+     not stretch, and on a narrower one they wrap to the next row instead of squeezing the controls. */
+  &,
+  &[data-cols='2'],
+  &[data-cols='3'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 385px), 385px));
+  }
+
+  gap: 0;
+  /* Figma draws the 1px border inside its 8px padding: 7px here keeps the 56px height (40px row). */
+  padding: 7px 12px 7px 0;
+  border-color: #e2e5eb;
+  background: $surface;
+
+  .filterItem {
+    gap: 0;
+    min-height: 40px;
+  }
+
+  .filterLabel {
+    box-sizing: border-box;
+    flex: 0 0 119px;
+    min-width: 0;
+    padding: 0 8px;
+    color: #222222;
+  }
+
+  .filterControl {
+    padding: 4px;
+  }
+}
+
 .filterHint {
   flex: 0 0 auto;
   font-size: $fs-b2;
