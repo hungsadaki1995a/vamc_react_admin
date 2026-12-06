@@ -42,10 +42,13 @@ export type BoardConfig = {
   statusMode: 'endpoint' | 'body' | 'bulk';
   /** List order before a header sort is picked (and after Reset); omitted = the backend's default order. */
   defaultSort?: SortState;
+  /** Flat filter panel: news boards (Screen Design 3838:66855), Notice (3838:64056). */
+  flatFilter?: boolean;
   /** Content stays editable while the post is published (ignores the backend's `contentEditable: false` lock). */
   editWhilePublished?: boolean;
   /**
-   * Edit saves with exactly one call: only the posting status changed → PATCH /{pstNo}/status; anything else changed
+   * Edit saves with exactly one call: only the posting status (Notice: or the pin) changed → PATCH /{pstNo}/status (`endpoint` boards) or
+   * PATCH /publish with this one post (`body` / `bulk` boards); anything else changed
    * → PUT /{pstNo} (its body carries the status too); nothing changed → [Edit] disabled.
    */
   oneSaveCall?: boolean;
@@ -109,6 +112,7 @@ const newsBoard = (id: string, title: string, itemName: string, category: string
   // News: edit directly, no "set to Unpublished first" lock.
   editWhilePublished: true,
   oneSaveCall: true,
+  flatFilter: true,
   pin: true,
   hidePin: true,
   thumbnail,
@@ -150,6 +154,10 @@ export const BOARDS = {
     // an edited one keeps its stored value. "Notice Type" is the pinned / general filter.
     category: { kind: 'none' },
     statusMode: 'endpoint',
+    // Edit directly, no "set to Unpublished first" lock (as News).
+    editWhilePublished: true,
+    // Only Publish Status / Pin changed → PATCH /{pstNo}/status; anything else → PUT; nothing changed → [Edit] disabled.
+    oneSaveCall: true,
     pin: true,
     tag: { label: 'Document No.', requestKey: 'docNumber', first: true },
     contentRequired: true,
@@ -157,6 +165,7 @@ export const BOARDS = {
     richText: true,
     englishColumn: true,
     pinnedFilter: true,
+    flatFilter: true,
   },
   /** A07020100 / 0200 / 0300 / 0400 — VPA07020101–2601 + Disclosure */
   news: newsBoard('news', 'News Management', 'News', 'NWS'),
@@ -192,6 +201,8 @@ export const BOARDS = {
     itemName: 'Career Post',
     category: { kind: 'none' },
     statusMode: 'body',
+    // Only Publish Status changed → PATCH /publish; anything else → PUT; nothing changed → [Edit] disabled.
+    oneSaveCall: true,
     pin: true,
     contentRequired: true,
     excel: true,

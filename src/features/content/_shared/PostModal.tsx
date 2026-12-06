@@ -171,7 +171,11 @@ function sameValue(a: unknown, b: unknown): boolean {
 
 /** Fields of the form that differ from the post as it was loaded (picked / removed files count as changes). */
 function changedFields(loaded: FormState, current: FormState): (keyof FormState)[] {
-  return (Object.keys(current) as (keyof FormState)[]).filter((key) => !sameValue(loaded[key], current[key]));
+  return (Object.keys(current) as (keyof FormState)[]).filter((key) => {
+    // The order means nothing while the post is not pinned (toggling Pin Y → N leaves 1 behind).
+    if (key === 'pinOrder' && loaded.pinned !== 'Y' && current.pinned !== 'Y') return false;
+    return !sameValue(loaded[key], current[key]);
+  });
 }
 
 /**
@@ -283,10 +287,13 @@ export default function PostModal({
     setLoadedForm(loaded);
   }
 
-  // One-call boards (News): what the edit changed decides the API, and [Edit] waits for a change.
+  // One-call boards (News, Notice, Careers): what the edit changed decides the API, and [Edit] waits for a change.
   const oneCallEdit = !isCreate && !!config.oneSaveCall;
   const changes = oneCallEdit && loadedForm ? changedFields(loadedForm, form) : [];
-  const statusOnlyChange = changes.length > 0 && changes.every((key) => key === 'published');
+  // The status endpoint also owns the pin where the popup shows it (Notice); PATCH /publish carries the flag only.
+  const statusKeys: (keyof FormState)[] =
+    config.statusMode === 'endpoint' && config.pin && !config.hidePin ? ['published', 'pinned', 'pinOrder'] : ['published'];
+  const statusOnlyChange = changes.length > 0 && changes.every((key) => statusKeys.includes(key));
 
   // Options may arrive after the popup opened — give a new post its first category then.
   const [appliedDefaultCategory, setAppliedDefaultCategory] = useState(defaultCategory);
@@ -375,9 +382,12 @@ export default function PostModal({
   };
 
   const save = async () => {
-    // One-call edit, only the posting status changed: PATCH /{pstNo}/status alone (no PUT, no files).
+    // One-call edit, only the posting status changed: the status call alone (no PUT, no files) —
+    // PATCH /{pstNo}/status on boards with a status endpoint (News, Notice), else PATCH /publish for this post (Careers).
     if (oneCallEdit && statusOnlyChange) {
-      await submit({ pstNo, status: statusOf() });
+      await submit(
+        config.statusMode === 'endpoint' ? { pstNo, status: statusOf() } : { pstNo, published: form.published },
+      );
       return;
     }
     // Files go up only now: the picked attachments as one array (→ the group's fileUnqId), then the images.
@@ -561,6 +571,7 @@ export default function PostModal({
             min={1}
             max={5}
             precision={0}
+            stepOnly
             disabled={statusDisabled || form.pinned !== 'Y'}
             onChange={(pinOrder) => patch({ pinOrder })}
           />

@@ -359,7 +359,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
 
   const rangePicker = (value: DateRange, onChange: (range: DateRange) => void) => (
     <AppRangePicker
-      className={config.board === 'news' ? `${styles.rangePicker} ${styles.rangePickerFlat}` : styles.rangePicker}
+      className={config.flatFilter ? `${styles.rangePicker} ${styles.rangePickerFlat}` : styles.rangePicker}
       format={SYS_DATE_FORMAT}
       placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
       allowEmpty={[true, true]}
@@ -372,8 +372,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     <SysPage>
       <SysTitleBar breadcrumb={['Content Management', ...(config.parents ?? []), config.title]} title={config.title} />
 
-      {/* News boards (News, Media, Resources, Disclosure): flat panel of Screen Design 3838:66855. */}
-      <SysFilterPanel flat={config.board === 'news'}>
+      <SysFilterPanel flat={config.flatFilter}>
         <SysFilterItem label="Publish Status">
           <AppSelect
             value={filter.published}

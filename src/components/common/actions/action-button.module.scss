@@ -18,6 +18,15 @@
       line-height: 1;
     }
 
+    /* antd wraps the icon in a block box as tall as the text line (18–20px), leaving the 16px icon 1–2px above the
+       label: centre it so icon and text share one middle line. */
+    :global(.ant-btn-icon) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
     svg,
     img {
       width: 16px;

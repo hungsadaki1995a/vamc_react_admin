@@ -53,6 +53,53 @@
   }
 }
 
+/* Value changed only by the arrows: no text caret, arrows always shown (antd reveals them only on hover/focus). 26px = antd handleWidth (controlHeightSM 28 − 2 × lineWidth). */
+.stepOnly {
+  &:global(.ant-input-number) {
+    :global(.ant-input-number-input) {
+      cursor: default;
+      caret-color: transparent;
+    }
+
+    :global(.ant-input-number-actions) {
+      display: flex;
+      width: 26px;
+      opacity: 1;
+    }
+  }
+}
+
+/* Step-only + disabled: same look as antd's disabled InputNumber, arrows kept but inert. */
+.stepOnlyDisabled {
+  &:global(.ant-input-number) {
+    &,
+    &:hover,
+    &:focus-within,
+    &:global(.ant-input-number-focused) {
+      border-color: var(--color-navy-200, #d1d1e0);
+      background: var(--color-navy-50, #f6f6f9);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    > * {
+      pointer-events: none;
+    }
+
+    :global(.ant-input-number-input) {
+      color: var(--color-gray-500, #a8b2c8);
+    }
+
+    :global(.ant-input-number-actions) {
+      background: transparent;
+    }
+
+    :global(.ant-input-number-action) {
+      color: var(--color-gray-500, #a8b2c8);
+    }
+  }
+}
+
 .readonly {
   &:global(.ant-input-number) {
     background: var(--color-navy-50, #f6f6f9) !important;
