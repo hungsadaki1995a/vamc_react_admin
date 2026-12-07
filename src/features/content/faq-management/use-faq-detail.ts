@@ -54,14 +54,15 @@ export function useSaveFaq() {
       await updateFaqStatus({ path: { pstNo }, body: { category, published }, throwOnError: true });
       if (published === 'Y') await updateFaqDisplayOrder(pstNo, displayOrder);
     },
-    { invalidate: [FAQ_KEYS.all], markStale: [FAQ_KEYS.details] },
+    // One list call after a save: the popup's published-count and the details are only marked stale.
+    { invalidate: [FAQ_KEYS.lists], markStale: [FAQ_KEYS.details, FAQ_KEYS.publishedCounts] },
   );
 }
 
 /** Published FAQs of a category (the display order range of the popup). */
 export function usePublishedFaqCount(category: string, enabled: boolean) {
   return useQuery<number>({
-    queryKey: [...FAQ_KEYS.all, 'published-count', category],
+    queryKey: [...FAQ_KEYS.publishedCounts, category],
     queryFn: async () => {
       const res = await getFaqs({
         query: { pageRequest: { page: 1, size: 1 }, cond: { category, published: 'Y' } },

@@ -27,13 +27,12 @@ interface FaqDetailModalProps {
   mode: 'create' | 'detail';
   faq: FaqItem | null;
   onClose: () => void;
-  onRefresh?: () => void;
 }
 
 type Field = 'question' | 'answer' | 'questionEn' | 'answerEn';
 type Errors = Partial<Record<Field, string>>;
 
-export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh }: FaqDetailModalProps) {
+export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const isCreate = mode === 'create';
@@ -130,7 +129,6 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
     }
     toast.success(isCreate ? t('messages.content.faq.registered') : t('messages.content.faq.updated'));
     onClose();
-    onRefresh?.();
   };
 
   const handleSubmit = () => {
@@ -164,7 +162,6 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
         }
         toast.success(t('messages.content.faq.deleted'));
         onClose();
-        onRefresh?.();
       },
     });
   };

@@ -216,7 +216,6 @@ export default function FaqManagement() {
         mode={modal?.mode ?? 'create'}
         faq={modal?.mode === 'detail' ? modal.faq : null}
         onClose={() => setModal(null)}
-        onRefresh={refetch}
       />
     </SysPage>
   );

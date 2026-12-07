@@ -18,6 +18,10 @@ export const DEFAULT_FAQ_CATEGORY = 'FAQS';
 
 export const FAQ_KEYS = {
   all: ['contents', 'faqs'] as const,
+  /** List pages — the only FAQ query reloaded after a save / delete. */
+  lists: ['contents', 'faqs', 'list'] as const,
+  /** Published-count queries of the popup — marked stale after a save / delete, fetched again only when used. */
+  publishedCounts: ['contents', 'faqs', 'published-count'] as const,
   details: ['faq-detail'] as const,
   detail: (pstNo?: string) => ['faq-detail', pstNo] as const,
 };
@@ -151,7 +155,7 @@ export function useFaqs(
   const { pageRequest, cond } = buildFaqQueryParams(params);
 
   const queryResult = useQuery<UseFaqsResult, Error>({
-    queryKey: [...FAQ_KEYS.all, pageRequest, cond],
+    queryKey: [...FAQ_KEYS.lists, pageRequest, cond],
     queryFn: async (): Promise<UseFaqsResult> => {
       // Errors surface to the caller — no mock fallback, so an API failure is visible.
       const response = await getFaqs({
@@ -198,6 +202,7 @@ export function useFaqs(
 /** Deletes the given FAQs (pstNos) and refreshes the list. */
 export function useDeleteFaqs() {
   return useApiTask((pstNos: string[]) => deleteFaqs({ body: { pstNos }, throwOnError: true }), {
-    invalidate: [FAQ_KEYS.all],
+    invalidate: [FAQ_KEYS.lists],
+    markStale: [FAQ_KEYS.publishedCounts],
   });
 }
