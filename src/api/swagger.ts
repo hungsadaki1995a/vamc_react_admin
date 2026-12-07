@@ -1370,10 +1370,10 @@ export interface paths {
          */
         get: operations["getFaq"];
         /**
-         * Update FAQ question/answer
+         * Update FAQ
          * @description **Screens:** VPA07050001, VPA070500P01
          *
-         *     Allowed while published (design). A blank English question clears the English text.
+         *     Saves the popup in one transaction: question / answer (allowed while published; a blank English question clears the English text), category, published flag and displayOrder. Absent category / published / displayOrder keep their values; displayOrder applies to a published FAQ only. 400 CNT031 outside 1..published count rolls everything back.
          */
         put: operations["updateFaq"];
         post?: never;
@@ -6297,72 +6297,6 @@ export interface paths {
          *     Re-classifies the inquiry, e.g. to consulting (CNS) before answering with the consulting application link (consulting flow step 1). Returns 400 (CNT018) for an unknown category.
          */
         patch: operations["changeCategory"];
-        trace?: never;
-    };
-    "/api/v1/contents/faqs/{pstNo}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update FAQ status
-         * @description **Screens:** VPA07050001, VPA070500P01
-         *
-         *     Category and published flag (pinning is not supported for FAQ).
-         */
-        patch: operations["updateFaqStatus"];
-        trace?: never;
-    };
-    "/api/v1/contents/faqs/{pstNo}/display-order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Change FAQ display order
-         * @description **Screens:** VPA07050001, VPA070500P01
-         *
-         *     Moves a published FAQ to displayOrder among the published FAQs of its category; the others shift by one. 400 CNT031 outside 1..published count; no change for an unpublished FAQ.
-         */
-        patch: operations["updateFaqDisplayOrder"];
-        trace?: never;
-    };
-    "/api/v1/contents/faqs/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Reorder FAQs in a category
-         * @description **Screens:** VPA07050001, VPA070500P01
-         *
-         *     pstNos must list every FAQ of the category in the desired order.
-         */
-        patch: operations["reorderFaqs"];
         trace?: never;
     };
     "/api/v1/contents/faqs/publish": {
@@ -15612,6 +15546,22 @@ export interface components {
              * @example <p>Click Sign up at the top right.</p>
              */
             answerEn?: string;
+            /**
+             * @description FAQ category (FAQ_CTGRY_CD); absent keeps the current one
+             * @example MEMB
+             */
+            category?: string;
+            /**
+             * @description Published (Y/N); absent keeps the current flag
+             * @example Y
+             */
+            published?: string;
+            /**
+             * Format: int32
+             * @description Display order among the published FAQs of the category (published FAQs only); absent keeps it
+             * @example 1
+             */
+            displayOrder?: number;
         };
         CareerRequest: {
             /**
@@ -20182,14 +20132,6 @@ export interface components {
              * @example CNS
              */
             category: string;
-        };
-        UpdateFaqDisplayOrderRequest: {
-            /**
-             * Format: int32
-             * @description Display order among the published FAQs of the category (1 = first)
-             * @example 2
-             */
-            displayOrder: number;
         };
         UpdateApprovalProcessStatusRequest: {
             /**
@@ -37105,93 +37047,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseInquiryDetailResponse"];
-                };
-            };
-        };
-    };
-    updateFaqStatus: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Post number */
-                pstNo: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePostStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePostDetailResponse"];
-                };
-            };
-        };
-    };
-    updateFaqDisplayOrder: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Post number */
-                pstNo: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateFaqDisplayOrderRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePostDetailResponse"];
-                };
-            };
-        };
-    };
-    reorderFaqs: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderFaqRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

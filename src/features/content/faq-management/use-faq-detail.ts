@@ -5,8 +5,6 @@ import {
   getFaq,
   getFaqs,
   updateFaq,
-  updateFaqDisplayOrder,
-  updateFaqStatus,
   type PostDetailResponse,
   type UpdateFaqRequest,
 } from '@/api/contents/faq-api';
@@ -40,8 +38,9 @@ export interface SaveFaqVariables {
 }
 
 /**
- * Registers a FAQ, or saves its text, then the category / publish status, then the display order.
- * Published FAQs stay editable (design); the server shifts the other FAQs when the order changes.
+ * Registers a FAQ (POST), or saves an edit with one call: PUT /{pstNo} carries the text, category, publish status
+ * and display order (order only when published). Published FAQs stay editable (design); the server shifts the
+ * other FAQs when the order changes.
  */
 export function useSaveFaq() {
   return useApiTask(
@@ -50,9 +49,11 @@ export function useSaveFaq() {
         await createFaq({ category, ...content, published, displayOrder });
         return;
       }
-      await updateFaq({ path: { pstNo }, body: content, throwOnError: true });
-      await updateFaqStatus({ path: { pstNo }, body: { category, published }, throwOnError: true });
-      if (published === 'Y') await updateFaqDisplayOrder(pstNo, displayOrder);
+      await updateFaq({
+        path: { pstNo },
+        body: { ...content, category, published, ...(published === 'Y' ? { displayOrder } : {}) },
+        throwOnError: true,
+      });
     },
     // One list call after a save: the popup's published-count and the details are only marked stale.
     { invalidate: [FAQ_KEYS.lists], markStale: [FAQ_KEYS.details, FAQ_KEYS.publishedCounts] },

@@ -2,12 +2,10 @@ import {
   getFaqs,
   getFaq,
   updateFaq,
-  updateFaqStatus,
   deleteFaqs,
   publishFaqs,
-  reorderFaqs,
 } from '@/api/generated/sdk.gen';
-import { apiPatch, apiPost } from '@/api/common/api-utils';
+import { apiPost } from '@/api/common/api-utils';
 import type {
   CreateFaqRequest as GeneratedCreateFaqRequest,
   PostDetailResponse as GeneratedPostDetailResponse,
@@ -51,10 +49,5 @@ export type CreateFaqRequest = GeneratedCreateFaqRequest & {
 /** POST /api/v1/contents/faqs — rejects (CNT031) an order outside 1..published + 1. */
 export const createFaq = (body: CreateFaqRequest) => apiPost<PostDetailResponse>('/api/v1/contents/faqs', body);
 
-/** PATCH /api/v1/contents/faqs/{pstNo}/display-order — moves a published FAQ; the others shift by one. */
-export const updateFaqDisplayOrder = (pstNo: string, displayOrder: number) =>
-  apiPatch<PostDetailResponse>(`/api/v1/contents/faqs/${encodeURIComponent(pstNo)}/display-order`, {
-    displayOrder,
-  });
-
-export { getFaqs, getFaq, updateFaq, updateFaqStatus, deleteFaqs, publishFaqs, reorderFaqs };
+// The status (PATCH /{pstNo}/status) and reorder endpoints were removed: an edit saves everything with PUT /{pstNo}.
+export { getFaqs, getFaq, updateFaq, deleteFaqs, publishFaqs };

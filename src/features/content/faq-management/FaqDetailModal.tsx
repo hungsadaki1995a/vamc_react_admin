@@ -21,6 +21,7 @@ import styles from './faq-detail-modal.module.scss';
 // still needs one: an edit keeps the stored category, a new FAQ gets the first FAQ_CTGRY_CD code.
 // Published FAQs stay editable. Display Order: spin box only (no typing), 1..published FAQs of the category
 // (+1 when this FAQ is not yet among them); new FAQs start at 1. Answers use the rich-text editor (HTML).
+// Edit saves with one PUT /{pstNo} (text + status + order); [Edit] stays disabled until a value changes.
 
 interface FaqDetailModalProps {
   visible: boolean;
@@ -31,6 +32,28 @@ interface FaqDetailModalProps {
 
 type Field = 'question' | 'answer' | 'questionEn' | 'answerEn';
 type Errors = Partial<Record<Field, string>>;
+
+interface FormSnapshot {
+  published: 'Y' | 'N';
+  displayOrder: number;
+  question: string;
+  answer: string;
+  provideEn: boolean;
+  questionEn: string;
+  answerEn: string;
+}
+
+/** Same values as saved: trimmed questions, order only when published, English only when provided. */
+function sameForm(a: FormSnapshot, b: FormSnapshot): boolean {
+  return (
+    a.published === b.published &&
+    (a.published !== 'Y' || a.displayOrder === b.displayOrder) &&
+    a.question.trim() === b.question.trim() &&
+    a.answer === b.answer &&
+    a.provideEn === b.provideEn &&
+    (!a.provideEn || (a.questionEn.trim() === b.questionEn.trim() && a.answerEn === b.answerEn))
+  );
+}
 
 export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetailModalProps) {
   const { t } = useTranslation();
@@ -54,6 +77,8 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
   const [questionEn, setQuestionEn] = useState('');
   const [answerEn, setAnswerEn] = useState('');
   const [errors, setErrors] = useState<Errors>({});
+  /** Values the edit form was filled with — [Edit] stays disabled until one of them changes. */
+  const [loaded, setLoaded] = useState<FormSnapshot | null>(null);
   const saveFaq = useSaveFaq();
   const deleteFaqs = useDeleteFaqs();
 
@@ -71,16 +96,27 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       setProvideEn(false);
       setQuestionEn('');
       setAnswerEn('');
+      setLoaded(null);
     } else if (visible) {
       const titleEn = detail?.titleEn || faq?.titleEn || '';
-      setPublished((detail?.published || faq?.published) === 'Y' ? 'Y' : 'N');
-      setDisplayOrder(detail?.displayOrder ?? faq?.displayOrder ?? 1);
-      setQuestion(detail?.title || faq?.title || '');
-      setAnswer(detail?.content || faq?.content || '');
-      // Design: checked on edit when Question (EN) exists.
-      setProvideEn(Boolean(titleEn));
-      setQuestionEn(titleEn);
-      setAnswerEn(detail?.contentEn || faq?.contentEn || '');
+      const values: FormSnapshot = {
+        published: (detail?.published || faq?.published) === 'Y' ? 'Y' : 'N',
+        displayOrder: detail?.displayOrder ?? faq?.displayOrder ?? 1,
+        question: detail?.title || faq?.title || '',
+        answer: detail?.content || faq?.content || '',
+        // Design: checked on edit when Question (EN) exists.
+        provideEn: Boolean(titleEn),
+        questionEn: titleEn,
+        answerEn: detail?.contentEn || faq?.contentEn || '',
+      };
+      setPublished(values.published);
+      setDisplayOrder(values.displayOrder);
+      setQuestion(values.question);
+      setAnswer(values.answer);
+      setProvideEn(values.provideEn);
+      setQuestionEn(values.questionEn);
+      setAnswerEn(values.answerEn);
+      setLoaded(values);
     }
   }
 
@@ -92,6 +128,16 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
   const maxOrder = Math.max(1, (publishedCount.data ?? 0) + (countedAlready ? 0 : 1));
   const orderValue = Math.min(displayOrder, maxOrder);
   const busy = saveFaq.isPending || deleteFaqs.isPending;
+  // Edit: nothing to save until a value differs from the loaded one (compared as it would be saved).
+  const unchanged =
+    !isCreate &&
+    (isLoading ||
+      (loaded !== null &&
+        sameForm(
+          // Clamped like the spin box, so the order does not count as changed while the range is loading.
+          { ...loaded, displayOrder: Math.min(loaded.displayOrder, maxOrder) },
+          { published, displayOrder: orderValue, question, answer, provideEn, questionEn, answerEn },
+        )));
 
   const clearError = (field: Field) => {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -175,7 +221,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       onSubmit={handleSubmit}
       submitText={isCreate ? 'Register' : 'Edit'}
       submitting={saveFaq.isPending}
-      submitDisabled={busy}
+      submitDisabled={busy || unchanged}
       leftActions={
         isCreate ? undefined : (
           <SysButton look="danger" onClick={handleDelete} loading={deleteFaqs.isPending} disabled={busy}>

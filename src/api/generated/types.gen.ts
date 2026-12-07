@@ -4997,6 +4997,18 @@ export type UpdateFaqRequest = {
      * English answer
      */
     answerEn?: string;
+    /**
+     * FAQ category (FAQ_CTGRY_CD); absent keeps the current one
+     */
+    category?: string;
+    /**
+     * Published (Y/N); absent keeps the current flag
+     */
+    published?: string;
+    /**
+     * Display order among the published FAQs of the category (published FAQs only); absent keeps it
+     */
+    displayOrder?: number;
 };
 
 export type CareerRequest = {
@@ -9377,13 +9389,6 @@ export type ChangeInquiryCategoryRequest = {
      * Inquiry category code of the 1:1 board (e.g. CNS: consulting)
      */
     category: string;
-};
-
-export type UpdateFaqDisplayOrderRequest = {
-    /**
-     * Display order among the published FAQs of the category (1 = first)
-     */
-    displayOrder: number;
 };
 
 export type UpdateApprovalProcessStatusRequest = {
@@ -25100,82 +25105,6 @@ export type ChangeCategoryResponses = {
 };
 
 export type ChangeCategoryResponse = ChangeCategoryResponses[keyof ChangeCategoryResponses];
-
-export type UpdateFaqStatusData = {
-    body: UpdatePostStatusRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/faqs/{pstNo}/status';
-};
-
-export type UpdateFaqStatusResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type UpdateFaqStatusResponse = UpdateFaqStatusResponses[keyof UpdateFaqStatusResponses];
-
-export type UpdateFaqDisplayOrderData = {
-    body: UpdateFaqDisplayOrderRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/faqs/{pstNo}/display-order';
-};
-
-export type UpdateFaqDisplayOrderResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type UpdateFaqDisplayOrderResponse = UpdateFaqDisplayOrderResponses[keyof UpdateFaqDisplayOrderResponses];
-
-export type ReorderFaqsData = {
-    body: ReorderFaqRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/faqs/reorder';
-};
-
-export type ReorderFaqsResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseVoid;
-};
-
-export type ReorderFaqsResponse = ReorderFaqsResponses[keyof ReorderFaqsResponses];
 
 export type PublishFaqsData = {
     body: PublishPostsRequest;
