@@ -266,7 +266,6 @@ export default function InquiryManagement() {
         visible={selected !== null}
         inquiry={selected}
         onClose={() => setSelected(null)}
-        onRefresh={refetch}
       />
     </SysPage>
   );

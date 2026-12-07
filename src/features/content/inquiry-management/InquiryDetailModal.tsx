@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
-import { DownloadOutlined } from '@ant-design/icons';
+import { download } from '@/assets/images';
 import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import type { ContentFile, NotificationChannel } from '@/api/contents/inquiry-api';
-import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
@@ -23,7 +22,6 @@ interface InquiryDetailModalProps {
   visible: boolean;
   inquiry: InquiryItem | null;
   onClose: () => void;
-  onRefresh?: () => void;
 }
 
 const CHANNEL_LABELS: Record<string, string> = { EMAIL: 'Email', ZALO: 'Zalo' };
@@ -34,11 +32,11 @@ function channelText(channels?: NotificationChannel[]): string {
   return labels.length > 0 ? labels.join(', ') : '-';
 }
 
-export default function InquiryDetailModal({ visible, inquiry, onClose, onRefresh }: InquiryDetailModalProps) {
+export default function InquiryDetailModal({ visible, inquiry, onClose }: InquiryDetailModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const pstNo = inquiry?.pstNo || inquiry?.id;
-  const { data: detail, isLoading } = useInquiryDetail(visible ? pstNo : undefined, {
+  const { data: detail, error: loadError } = useInquiryDetail(visible ? pstNo : undefined, {
     enabled: visible && Boolean(pstNo),
   });
   const answerInquiry = useAnswerInquiry();
@@ -51,10 +49,11 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
 
   if (!visible || !inquiry) return null;
 
-  const answered = (detail?.answerStatus || inquiry.answerStatus || 'UNANSWERED').toUpperCase() === 'ANSWERED';
+  // Only the detail API is shown — no list values while it loads or when it fails.
+  const answered = (detail?.answerStatus || 'UNANSWERED').toUpperCase() === 'ANSWERED';
+  const canAnswer = Boolean(detail) && !answered;
   const attachments = detail?.attachments ?? [];
   const contact = [detail?.inquirerEmail, detail?.inquirerPhone].filter(Boolean).join(', ') || '-';
-  const answeredBy = detail?.ansEmpNo || inquiry.ansEmpNo;
 
   const close = () => {
     setDraft({ text: '' });
@@ -76,9 +75,8 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
       toast.error(ApiError.from(err).message);
       return;
     }
-    toast.success(t('messages.content.inquiry.answered'));
+    toast.success(t('messages.sys.updated'));
     close();
-    onRefresh?.();
   };
 
   const handleDownload = async (file: ContentFile) => {
@@ -95,21 +93,30 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
       title="Direct Inquiry Answer"
       width={1200}
       onCancel={close}
-      onSubmit={answered ? undefined : handleAnswer}
+      onSubmit={canAnswer ? handleAnswer : undefined}
       submitText="Answer"
       submitting={answerInquiry.isPending}
     >
-      <LoadingSpinner spinning={isLoading}>
+      {loadError ? (
+        // One call; a failure is shown here (no retry, no list values), [Close] only.
+        <div className={styles.loadError} role="alert">
+          {loadError.message || t('messages.api.loadFailed')}
+        </div>
+      ) : !detail ? (
+        <LoadingSpinner spinning>
+          <div className={styles.loading} />
+        </LoadingSpinner>
+      ) : (
         <SysFieldGrid columns={2}>
-          <SysField label="Inquiry Type">{detail?.categoryNm || inquiry.categoryNm || '-'}</SysField>
+          <SysField label="Inquiry Type">{detail.categoryNm || '-'}</SysField>
           {/* Login ID of General / Full members; "-" for non-members and Temporary members. */}
-          <SysField label="Customer">{detail?.customerLoginId || inquiry.customerLoginId || '-'}</SysField>
-          <SysField label="Inquirer">{detail?.inquirerNm || inquiry.inquirerNm || '-'}</SysField>
+          <SysField label="Customer">{detail.customerLoginId || '-'}</SysField>
+          <SysField label="Inquirer">{detail.inquirerNm || '-'}</SysField>
           <SysField label="Email, Mobile">{contact}</SysField>
-          <SysField label="Answer Notification">{channelText(detail?.notificationChannels)}</SysField>
-          <SysField label="Registered Date">{formatSysDateTime(detail?.crtDt || inquiry.crtDt)}</SysField>
+          <SysField label="Answer Notification">{channelText(detail.notificationChannels)}</SysField>
+          <SysField label="Registered Date">{formatSysDateTime(detail.crtDt)}</SysField>
           <SysField label="Inquiry Title" span="full">
-            {detail?.title || inquiry.title || '-'}
+            {detail.title || '-'}
           </SysField>
           {attachments.length > 0 && (
             <SysField label="Attachments" span="full">
@@ -118,21 +125,23 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
                   <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.file}>
                     <FileTypeIcon name={originalFileName(file.fileNm)} size={18} />
                     <span className={styles.fileName}>{originalFileName(file.fileNm)}</span>
-                    <ActionButton
-                      intent="icon"
-                      size="small"
-                      icon={<DownloadOutlined />}
+                    {/* Design: bare 16px download glyph (#666699) at the end of the row, no button frame. */}
+                    <button
+                      type="button"
+                      className={styles.download}
                       title="Download"
                       aria-label={`Download ${originalFileName(file.fileNm)}`}
                       onClick={() => handleDownload(file)}
-                    />
+                    >
+                      <img src={download} alt="" width={16} height={16} />
+                    </button>
                   </li>
                 ))}
               </ul>
             </SysField>
           )}
           <SysField label="Inquiry Content" span="full">
-            <div className={styles.content}>{detail?.content || inquiry.content || ''}</div>
+            <div className={styles.content}>{detail.content || ''}</div>
           </SysField>
           <SysField label="Answer" required={!answered} span="full" error={error}>
             {answered ? (
@@ -140,7 +149,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
                 className={styles.answer}
                 // Sent answers are editor HTML (older ones plain text).
                 // eslint-disable-next-line react/no-danger -- sanitized with DOMPurify
-                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(detail?.answer || inquiry.responseContent || '-') }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(detail.answer || '-') }}
               />
             ) : (
               <div className={styles.answerEditor}>
@@ -157,13 +166,8 @@ export default function InquiryDetailModal({ visible, inquiry, onClose, onRefres
               </div>
             )}
           </SysField>
-          {answered && (
-            <SysField label="Answered Date" span="full">
-              {`${formatSysDateTime(detail?.answeredAt || inquiry.answeredAt)}${answeredBy ? ` (${answeredBy})` : ''}`}
-            </SysField>
-          )}
         </SysFieldGrid>
-      </LoadingSpinner>
+      )}
     </SysFormModal>
   );
 }

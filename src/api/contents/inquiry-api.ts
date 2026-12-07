@@ -130,6 +130,8 @@ export const getInquiry = <ThrowOnError extends boolean = false>(options: {
     'Accept-Language'?: 'vi' | 'en';
   };
   throwOnError?: ThrowOnError;
+  /** No global error toast: the caller shows the error itself. */
+  skipErrorToast?: boolean;
 }) =>
   client.get<ApiResponseInquiryDetailResponse, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

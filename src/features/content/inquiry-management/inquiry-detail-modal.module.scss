@@ -36,6 +36,34 @@ $lh-b1: var(--line-height-b1, 18px);
   white-space: nowrap;
 }
 
+/* Download: 16px icon, no frame (design 3838:66612). */
+.download {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  img {
+    display: block;
+  }
+
+  &:hover {
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $icon;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
 /* Inquiry content and a sent answer keep the user's line breaks; the design reserves a tall block. */
 .content,
 .answer {
@@ -86,4 +114,21 @@ $lh-b1: var(--line-height-b1, 18px);
   .answerEditor {
     --rte-min-height: 220px;
   }
+}
+
+/* Detail loading / failed: the popup body keeps a stable height. */
+.loading,
+.loadError {
+  min-height: 240px;
+}
+
+.loadError {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-size: $fs-b1;
+  line-height: $lh-b1;
+  color: var(--color-text-danger, #e5484d);
+  text-align: center;
 }
