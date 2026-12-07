@@ -535,9 +535,10 @@ export function useUpdateMember() {
       const res = await updateMember({ path: { mbrNo }, body, throwOnError: true });
       return res.data?.data;
     },
+    // Reload the list only; the detail is marked stale and fetched again only when it is next opened.
     onSuccess: (_data, { mbrNo }) => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
-      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo], refetchType: 'none' });
     },
   });
 }

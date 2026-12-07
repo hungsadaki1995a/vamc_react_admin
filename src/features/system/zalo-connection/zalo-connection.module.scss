@@ -1,5 +1,7 @@
 /* Zalo OA Connection (A09050600) — screen-specific layout only; header cells are in system/_shared. */
 
+@use '@/styles/breakpoints' as bp;
+
 $text-sub: var(--color-text-tertiary, #6f7b95);
 $danger: var(--color-text-negative, #e62e44);
 $success: var(--color-green-700, #107037);
@@ -79,4 +81,15 @@ $fs-b2: var(--font-size-b2, 12px);
   font-size: $fs-b2;
   line-height: var(--line-height-b2, 16px);
   color: $text-sub;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .columns {
+    gap: 12px;
+  }
+
+  .switchRow {
+    flex-wrap: wrap;
+  }
 }

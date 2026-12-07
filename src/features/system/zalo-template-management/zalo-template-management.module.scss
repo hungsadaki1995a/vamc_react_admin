@@ -1,5 +1,7 @@
 /* Zalo Templates (A09050400) — screen-specific layout only. */
 
+@use '@/styles/breakpoints' as bp;
+
 $text-sub: var(--color-text-tertiary, #6f7b95);
 
 /* List pane: header, table that fills the height, pager. */
@@ -120,4 +122,16 @@ $text-sub: var(--color-text-tertiary, #6f7b95);
   font-size: var(--font-size-b2, 12px);
   font-weight: 400;
   color: $text-sub;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .editorLayout {
+    gap: 16px;
+  }
+
+  .phoneTitle {
+    width: 100%;
+    max-width: 300px;
+  }
 }

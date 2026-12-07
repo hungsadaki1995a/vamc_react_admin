@@ -9,7 +9,7 @@ import type { MemberLookup, MemberLookupSearch } from '@/api/member/member-looku
 import { getCollateralAssets, getNplLots, getNpls } from '@/api/npl/npl-api';
 import type { CollateralAssetItem, CollateralSearch, NplItem, NplLotItem, NplSearch } from '@/api/npl/npl-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
-import { AFTER_WRITE } from './use-trade-applications';
+import { TRADE_APPLICATION_KEYS } from './use-trade-applications';
 
 // Data hooks of the manual registration / edit form (VPA050101P01 / 050102P01 / 050103P01, manual steps 3–7).
 
@@ -62,11 +62,12 @@ export function useUploadFormScans() {
   );
 }
 
-/** Create (`id` null) or edit. */
+/** Create (`id` null) or edit. Reloads the list (and approval inbox) only; the detail is marked stale
+ * and fetched again only when it is next opened. */
 export function useSaveTradeApplication() {
   return useApiAction<{ srvcAplyId: string }, { kind: TradeAppKind; id: string | null; body: SaveTradeApplicationRequest }>(
     ({ kind, id, body }) =>
       id ? updateTradeApplication(kind, id, body) : createTradeApplication(kind, body),
-    { invalidate: AFTER_WRITE },
+    { invalidate: [TRADE_APPLICATION_KEYS.lists, ['approval']], markStale: [TRADE_APPLICATION_KEYS.details] },
   );
 }

@@ -91,7 +91,7 @@ export default function BannerManagement() {
       </div>
       <SysTable<Banner>
         rowKey="bannerId"
-        className={banners.length === 0 ? styles.emptyTable : undefined}
+        className={banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable}
         tableLayout="fixed"
         columns={columns}
         dataSource={banners}

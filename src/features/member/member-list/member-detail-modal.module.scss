@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 @mixin footer-btn-base {
   height: 32px;
   padding: 0 14px;
@@ -457,4 +459,102 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+// Shared by MemberDetailModal and NewMemberModal.
+@include bp.tablet {
+  // Payment history keeps its columns and scrolls sideways
+  .tableContainer {
+    overflow-x: auto;
+  }
+
+  .historyTable {
+    min-width: 560px;
+  }
+
+  // Register Payment: Type | Period | Date | [Register] → two per row
+  .paymentFormBox {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .labelCell {
+    width: 130px;
+  }
+}
+
+@include bp.mobile {
+  .modalContent {
+    padding: 0;
+  }
+
+  .modalHeaderRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modalTitle {
+    font-size: 18px;
+  }
+
+  .modalBodyScroll {
+    max-height: 72vh;
+    padding-right: 0;
+  }
+
+  // Label | value tables: one pair per row (the desktop rows hold 2–3 pairs)
+  .detailTable,
+  .detailTable > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .detailTable tr {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    border-bottom: none;
+  }
+
+  .detailTable td {
+    display: block;
+    min-width: 100%; // beats the fixed desktop cell widths (also the w-[15%] utility)
+    border-bottom: 1px solid #eaeaf1;
+  }
+
+  .detailTable td:empty {
+    display: none;
+  }
+
+  .detailTable > tbody > tr:last-child > td:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .labelCell {
+    width: auto;
+    padding: 8px 10px;
+  }
+
+  .valueCell {
+    padding: 8px 10px;
+    border-right: none;
+  }
+
+  .ocrBanner,
+  .subHeaderRow {
+    flex-wrap: wrap;
+  }
+
+  .paymentFormBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footerActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .footerRight {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }

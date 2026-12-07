@@ -1,5 +1,7 @@
 /* Direct Inquiry Management list: layout comes from the system list components (sys-ui). */
 
+@use '@/styles/breakpoints' as bp;
+
 /* Design: post ID in blue (opens the answer popup like the row). */
 .idLink {
   color: var(--color-text-brand, #005be2);
@@ -9,3 +11,11 @@
   width: 100%;
 }
 
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  /* Fixed-layout list: keep the columns readable and scroll sideways in the frame. */
+  .listTable :global(.ant-table-content) > table {
+    min-width: 1250px;
+  }
+}

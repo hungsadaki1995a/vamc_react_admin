@@ -20,9 +20,14 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 const TERMS_KEYS = {
   all: ['system', 'terms'] as const,
+  lists: ['system', 'terms', 'list'] as const,
   list: (search: TermsPolicySearch, page: PageQuery) => ['system', 'terms', 'list', search, page] as const,
+  details: ['system', 'terms', 'detail'] as const,
   detail: (termsId: string | null) => ['system', 'terms', 'detail', termsId] as const,
 };
+
+/** Register / update: reload the list only; the detail is marked stale and fetched again only when it is next opened. */
+const AFTER_SAVE = { invalidate: [TERMS_KEYS.lists], markStale: [TERMS_KEYS.details] };
 
 /** Newest effective date first unless `sortBy` is set. */
 export function useTermsPolicies(search: TermsPolicySearch, page: PageQuery) {
@@ -40,13 +45,13 @@ export function useTermsPolicy(termsId: string | null) {
 }
 
 export function useCreateTermsPolicy() {
-  return useApiAction(createTermsPolicy, { invalidate: [TERMS_KEYS.all] });
+  return useApiAction(createTermsPolicy, AFTER_SAVE);
 }
 
 export function useUpdateTermsPolicy() {
   return useApiAction(
     ({ termsId, request }: { termsId: string; request: UpdateTermsPolicyRequest }) => updateTermsPolicy(termsId, request),
-    { invalidate: [TERMS_KEYS.all] },
+    AFTER_SAVE,
   );
 }
 

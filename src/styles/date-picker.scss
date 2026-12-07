@@ -1,5 +1,7 @@
 /* DatePicker & RangePicker popup styles from VNPL Admin Design System (Figma 4042:25814) */
 
+@use './breakpoints' as bp;
+
 .ant-picker-dropdown {
   font-family: var(--font-sans);
 
@@ -186,5 +188,17 @@
       background: var(--color-navy-50, #f6f6f9);
       color: var(--color-gray-900, #3a404a);
     }
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Multi-panel pickers stack their months instead of overflowing the phone. */
+  .ant-picker-dropdown .ant-picker-panels {
+    flex-wrap: wrap;
+  }
+
+  .ant-picker-dropdown .ant-picker-panels > .ant-picker-panel:first-child:not(:last-child) {
+    border-right: none;
   }
 }

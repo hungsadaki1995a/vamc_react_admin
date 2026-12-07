@@ -25,8 +25,10 @@ import { FALLBACK_TEMPLATE_VARIABLES, HIDDEN_ROLE_GROUP_IDS } from './notificati
 
 const NOTIFICATION_MESSAGE_KEYS = {
   all: ['system', 'notification-messages'] as const,
+  lists: ['system', 'notification-messages', 'list'] as const,
   list: (search: NotificationMessageSearch, query: PageQuery) =>
     ['system', 'notification-messages', 'list', search, query] as const,
+  details: ['system', 'notification-messages', 'detail'] as const,
   detail: (id: string | null) => ['system', 'notification-messages', 'detail', id] as const,
   roleGroups: ['system', 'notification-messages', 'role-groups'] as const,
   variables: ['system', 'notification-messages', 'variables'] as const,
@@ -88,11 +90,12 @@ export interface SaveNotificationMessageVariables {
   request: NotificationMessageRequest;
 }
 
-/** Registers or edits a template; active templates are edited directly (v0.8). */
+/** Registers or edits a template; active templates are edited directly (v0.8).
+ * Reloads the list only; the detail is marked stale and fetched again only when it is next opened. */
 export function useSaveNotificationMessage() {
   return useApiTask(
     ({ current, request }: SaveNotificationMessageVariables) =>
       current === null ? createNotificationMessage(request) : updateNotificationMessage(current.notiMsgId, request),
-    { invalidate: [NOTIFICATION_MESSAGE_KEYS.all] },
+    { invalidate: [NOTIFICATION_MESSAGE_KEYS.lists], markStale: [NOTIFICATION_MESSAGE_KEYS.details] },
   );
 }

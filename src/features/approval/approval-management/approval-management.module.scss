@@ -1,5 +1,7 @@
 // Approval Management (VPA10000001): kind chips and row actions; the rest comes from system-page.module.scss.
 
+@use '@/styles/breakpoints' as bp;
+
 .processSelect {
   width: 320px;
 }
@@ -51,4 +53,17 @@
 .rowActions {
   display: inline-flex;
   gap: 4px;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .processSelect {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .chip {
+    padding: 4px 10px;
+  }
 }

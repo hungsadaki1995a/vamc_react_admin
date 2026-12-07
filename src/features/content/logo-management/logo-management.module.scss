@@ -1,5 +1,7 @@
 /* Logo Management (VPA07060201): settings form on top of system/_shared/sys-ui. */
 
+@use '@/styles/breakpoints' as bp;
+
 /* "Current Logo" row: centered preview, FileX icon + caption when empty (design). */
 .preview {
   display: flex;
@@ -42,4 +44,11 @@
 
 .loading {
   min-height: 200px;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .previewImage {
+    max-width: 100%;
+  }
 }

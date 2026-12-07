@@ -1,5 +1,7 @@
 /* User Group Management (VPA09020301): three side-by-side panels. */
 
+@use '@/styles/breakpoints' as bp;
+
 .panels {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -25,4 +27,22 @@
   background: transparent;
   color: var(--color-text-brand, #1764ff);
   cursor: pointer;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.laptop {
+  .panels {
+    gap: 16px;
+  }
+}
+
+/* Three panels stack; each keeps room for its list. */
+@include bp.tablet {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    min-height: 320px;
+  }
 }

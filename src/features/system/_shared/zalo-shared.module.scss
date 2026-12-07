@@ -1,5 +1,7 @@
 /* Shared look of the Zalo screens (Users, Templates, Sending Limits): header cells and the detail panel. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #eaeaf1);
 $border-strong: var(--color-border-primary, #d1d1e0);
 $label-bg: var(--color-bg-secondary, #f6f6f9);
@@ -138,4 +140,51 @@ $fs-b2: var(--font-size-b2, 12px);
 .changeArrow {
   margin: 0 4px;
   color: $text-sub;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+/* Header cells wrap 2 per row from 1100px (rule above): borders follow the new rows. */
+@media (max-width: 1100px) {
+  .statCell:nth-child(2n + 1) {
+    border-left: none;
+  }
+
+  .statCell:nth-child(n + 3) {
+    border-top: 1px solid $border-strong;
+  }
+}
+
+@include bp.tablet {
+  .panel {
+    min-height: 400px;
+  }
+}
+
+@include bp.mobile {
+  .statCells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statCell {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .statCell + .statCell {
+    border-left: none;
+    border-top: 1px solid $border-strong;
+  }
+
+  .panel {
+    min-height: 320px;
+  }
+
+  .panelHeader,
+  .panelFooter,
+  .panelFooterGroup {
+    flex-wrap: wrap;
+  }
+
+  .panelBody {
+    padding: 10px;
+  }
 }

@@ -1,4 +1,5 @@
 @use './variables';
+@use './breakpoints' as bp;
 @use './date-picker';
 
 html,
@@ -1209,5 +1210,144 @@ body,
     height: 48px;
     margin: 0 auto 8px;
     background: url('../assets/images/status/empty-close-circle.svg') center / contain no-repeat;
+  }
+}
+
+/* ============================
+   Responsive (nice to have — desktop stays the default)
+   Breakpoints: src/styles/_breakpoints.scss. Laptop keeps the desktop layout with tighter spacing;
+   tablet overlays the menu panel on the page; phone turns rail + menu into a drawer.
+   ============================ */
+
+/* Phone-only hamburger in the header (hidden on desktop). */
+.app-header-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary, #3a404a);
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--color-bg-primary-hover, #f6f6f9);
+  }
+}
+
+/* Tablet / phone: dims the page while the menu is open; a tap closes it. */
+.sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 104;
+  background: rgba(24, 24, 36, 0.35);
+}
+
+@include bp.laptop {
+  .tab-item {
+    width: 148px;
+  }
+
+  .tab-content-panel > .page-container {
+    padding: 0 10px 4px;
+  }
+}
+
+@include bp.tablet {
+  .app-body {
+    position: relative;
+  }
+
+  /* The rail stays; the menu panel floats over the page instead of pushing it. */
+  .sidebar-area {
+    z-index: 105;
+  }
+
+  .flyout-panel {
+    position: absolute;
+    top: 0;
+    left: var(--rail-width);
+    z-index: 1;
+
+    &.visible {
+      box-shadow: 6px 0 16px -4px rgba(0, 0, 0, 0.16);
+    }
+  }
+
+  .sidebar-toggle-btn.is-open {
+    right: calc(-14px - var(--flyout-width));
+  }
+
+  .tab-item {
+    width: 132px;
+  }
+}
+
+@include bp.mobile {
+  .app-header {
+    padding: 0 12px;
+  }
+
+  .app-header-menu-btn {
+    display: inline-flex;
+  }
+
+  .app-header-title,
+  .app-header-user-name {
+    display: none;
+  }
+
+  /* Rail + menu slide in from the left as one drawer, under the header. */
+  .sidebar-area {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .app-layout.is-nav-open .sidebar-area {
+    transform: none;
+  }
+
+  .flyout-panel.visible {
+    width: min(var(--flyout-width), calc(100vw - var(--rail-width) - 24px));
+  }
+
+  .sidebar-toggle-btn {
+    display: none;
+  }
+
+  .tab-item {
+    width: 116px;
+    padding: 0 8px;
+
+    &.active {
+      padding: 0 6px 1px 8px;
+    }
+  }
+
+  .tab-actions {
+    padding: 0 4px;
+  }
+
+  .tab-content-panel > .page-container {
+    padding: 0 8px 4px;
+  }
+
+  .page-container {
+    padding: 12px 8px;
+  }
+
+  /* Toast sits lower so it doesn't cover the middle of a short phone screen. */
+  .ant-message.ant-message {
+    bottom: 96px;
   }
 }

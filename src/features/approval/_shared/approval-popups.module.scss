@@ -1,5 +1,7 @@
 // Common approval popups (VPA020100P01–0400P01) and the employee pick field.
 
+@use '@/styles/breakpoints' as bp;
+
 .summary {
   display: grid;
   grid-template-columns: 150px 1fr;
@@ -105,4 +107,30 @@
   background: var(--color-danger-bg, #fef2f2);
   color: var(--color-danger, #dc2626);
   white-space: pre-line;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  .steps {
+    overflow-x: auto;
+  }
+}
+
+@include bp.mobile {
+  .summary {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+
+  .summaryLabel,
+  .summaryValue {
+    padding: 8px 10px;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+
+  .footerLeft {
+    flex: 1 1 100%;
+  }
 }

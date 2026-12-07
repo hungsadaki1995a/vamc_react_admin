@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .toolbar {
   display: flex;
   align-items: center;
@@ -51,4 +53,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Responsive (nice to have): rows wrap instead of overflowing on tablet / phone. */
+@include bp.tablet {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

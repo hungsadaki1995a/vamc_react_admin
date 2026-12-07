@@ -1,5 +1,7 @@
 // Organization Chart Management: image rows (name | [Preview] [Upload File]) and two editors.
 
+@use '@/styles/breakpoints' as bp;
+
 .form {
   --rte-min-height: max(280px, calc((100vh - 450px) / 2));
 }
@@ -27,4 +29,20 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.mobile {
+  .form {
+    --rte-min-height: 240px;
+  }
+
+  // File name on its own line, [Preview] [Upload File] below it
+  .imageRow {
+    flex-wrap: wrap;
+  }
+
+  .fileName {
+    flex-basis: 100%;
+  }
 }

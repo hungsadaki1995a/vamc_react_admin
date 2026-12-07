@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   width: 100%;
   min-height: 0;
@@ -108,4 +110,21 @@
 
 .noRowsText {
   font-size: 14px;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Paging bar (summary + page controls) wraps on phones. */
+  .root :global(.ag-paging-panel) {
+    flex-wrap: wrap;
+    justify-content: center;
+    height: auto;
+    gap: 4px 12px;
+    padding: 6px 8px;
+  }
+
+  .root :global(.ag-paging-row-summary-panel),
+  .root :global(.ag-paging-page-size) {
+    margin: 0;
+  }
 }

@@ -1,5 +1,7 @@
 /* Zalo Sending Limits (A09050500) — screen-specific layout only; header cells and the detail panel are in _shared. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #eaeaf1);
 $text: var(--color-text-primary, #3a404a);
 $text-sub: var(--color-text-tertiary, #6f7b95);
@@ -219,4 +221,20 @@ $fs-h4: var(--font-size-h4, 14px);
   font-size: $fs-b1;
   font-weight: 700;
   color: $text;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .tabToolbar,
+  .channelCell {
+    flex-wrap: wrap;
+  }
+
+  .spentCell .usageTrack {
+    flex-basis: 72px;
+  }
+
+  .costTables {
+    gap: 12px;
+  }
 }

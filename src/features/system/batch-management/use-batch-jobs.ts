@@ -26,8 +26,10 @@ import type {
 export const BATCH_KEYS = {
   all: ['system', 'batch'] as const,
   jobs: ['system', 'batch', 'jobs'] as const,
-  jobList: (search: BatchJobSearch, page: PageQuery) => ['system', 'batch', 'jobs', search, page] as const,
+  jobLists: ['system', 'batch', 'jobs', 'list'] as const,
+  jobList: (search: BatchJobSearch, page: PageQuery) => ['system', 'batch', 'jobs', 'list', search, page] as const,
   registry: ['system', 'batch', 'registry'] as const,
+  jobDetails: ['system', 'batch', 'jobs', 'detail'] as const,
   job: (jobName: string) => ['system', 'batch', 'jobs', 'detail', jobName] as const,
   history: (jobName: string) => ['system', 'batch', 'history', jobName] as const,
   historyPage: (jobName: string, page: PageQuery) => ['system', 'batch', 'history', jobName, page] as const,
@@ -76,14 +78,15 @@ export function useBatchHistory(jobName: string | null, page: PageQuery) {
   );
 }
 
+/** Register / update: reload the list only; the job detail is marked stale and fetched again only when it is next opened. */
+const AFTER_SAVE = { invalidate: [BATCH_KEYS.jobLists], markStale: [BATCH_KEYS.jobDetails] };
+
 export function useCreateBatchJob() {
-  return useApiAction((body: BatchJobSaveRequest) => createBatchJob(body), { invalidate: [BATCH_KEYS.jobs] });
+  return useApiAction((body: BatchJobSaveRequest) => createBatchJob(body), AFTER_SAVE);
 }
 
 export function useUpdateBatchJob() {
-  return useApiAction(({ jobName, body }: { jobName: string; body: BatchJobSaveRequest }) => updateBatchJob(jobName, body), {
-    invalidate: [BATCH_KEYS.jobs],
-  });
+  return useApiAction(({ jobName, body }: { jobName: string; body: BatchJobSaveRequest }) => updateBatchJob(jobName, body), AFTER_SAVE);
 }
 
 export function useRefreshBatchSchedules() {

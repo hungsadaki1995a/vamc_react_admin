@@ -1,5 +1,7 @@
 /* Batch Management (VPA09040401 / P01 / P02) — screen-specific bits on top of _shared/sys-ui. */
 
+@use '@/styles/breakpoints' as bp;
+
 .fullWidth {
   width: 100%;
 }
@@ -66,4 +68,22 @@
 .linkButton:global(.ant-btn) {
   padding: 0;
   height: auto;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Action buttons wrap; the group divider would dangle on its own line. */
+  .actionDivider {
+    display: none;
+  }
+
+  .jobInfo {
+    gap: 6px 16px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+  }
+
+  .historyTable {
+    max-height: 60vh;
+  }
 }

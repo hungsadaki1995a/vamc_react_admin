@@ -1,6 +1,8 @@
 /* Content boards (PostBoard / PostModal / PostFiles) — what the shared v0.8 look of
    system/_shared/sys-ui.module.scss does not cover. Measured on the 1920px design. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border-strong: var(--color-border-primary, #d1d1e0);
 $surface: var(--color-bg-primary, #ffffff);
 $row-alt: var(--color-bg-secondary, #f6f6f9);
@@ -231,4 +233,19 @@ $fs-b3: var(--font-size-b3, 10px);
   width: 1px;
   height: 10px;
   background: #eaeaf1;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .attachmentsHeader {
+    flex-wrap: wrap;
+  }
+
+  .fileRow {
+    gap: 8px;
+  }
+
+  .editor {
+    min-height: 160px;
+  }
 }

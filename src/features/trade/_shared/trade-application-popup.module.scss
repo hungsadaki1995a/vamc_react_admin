@@ -1,5 +1,7 @@
 // Application processing popup (VPA050101P01 / 050102P01 / 050103P01).
 
+@use '@/styles/breakpoints' as bp;
+
 .header {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -205,4 +207,77 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  /* Summary strip: 4 items per row → 3. */
+  .header {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Label/value table: narrower label columns. */
+  .grid {
+    grid-template-columns: 128px minmax(0, 1fr) 128px minmax(0, 1fr);
+  }
+
+  .footerLeft {
+    flex-wrap: wrap;
+  }
+}
+
+@include bp.mobile {
+  .header {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 12px;
+  }
+
+  /* One label/value pair per row; "wide" values just take the value column. */
+  .grid {
+    grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+  }
+
+  .wide {
+    grid-column: auto;
+  }
+
+  .cellLabel,
+  .cellValue {
+    padding: 8px 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Two-field rows (start / end, etc.) stack. */
+  .formRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pickRow,
+  .fileItem,
+  .checkActions {
+    flex-wrap: wrap;
+  }
+
+  .pickRow > * {
+    min-width: 0;
+  }
+
+  .fileItem {
+    gap: 4px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .checkActions {
+    justify-content: flex-start;
+  }
+
+  .footer {
+    justify-content: flex-start;
+  }
+
+  .footerLeft {
+    width: 100%;
+    margin-right: 0;
+  }
 }

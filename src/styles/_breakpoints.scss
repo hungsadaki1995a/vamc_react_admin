@@ -1,0 +1,27 @@
+// Responsive breakpoints (nice to have — the 1920px desktop design stays the default).
+// Styles are written desktop-first; these mixins only adjust layouts on smaller screens.
+//
+// @use '@/styles/breakpoints' as bp;
+// .x { @include bp.tablet { … } }
+
+$laptop: 1440px; // ≤1440: laptop — same layout, tighter spacing
+$tablet: 1024px; // ≤1024: tablet — menu panel overlays the page, multi-column grids halve
+$mobile: 767px; // ≤767: phone — rail + menu become a drawer, grids stack in one column
+
+@mixin laptop {
+  @media (max-width: $laptop) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (max-width: $tablet) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media (max-width: $mobile) {
+    @content;
+  }
+}

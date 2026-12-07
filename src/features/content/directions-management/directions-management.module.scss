@@ -1,5 +1,7 @@
 // Directions Management: label | value grid with the map preview row, [Save] bottom right.
 
+@use '@/styles/breakpoints' as bp;
+
 .mapPreview {
   flex: 1 1 auto;
   height: 340px;
@@ -37,4 +39,11 @@
 
 .loading {
   min-height: 200px;
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.mobile {
+  .mapPreview {
+    height: 240px;
+  }
 }

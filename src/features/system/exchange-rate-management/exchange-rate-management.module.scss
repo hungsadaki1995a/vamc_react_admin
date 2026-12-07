@@ -1,5 +1,7 @@
 /* Exchange Rate Management (VPA09010401): Sync Status card, rates + recent runs side by side, both tables run to the page bottom. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #e2e5eb);
 $panel-bg: var(--color-bg-secondary, #f6f6f9);
 $text: var(--color-text-primary, #3a404a);
@@ -103,5 +105,37 @@ $text-sub: var(--color-text-tertiary, #6f7b95);
 
   .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.laptop {
+  .columns {
+    gap: 16px;
+  }
+}
+
+@include bp.mobile {
+  .syncHeader,
+  .blockHeader {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .syncCard {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 12px 0;
+  }
+
+  .syncItem + .syncItem {
+    padding-top: 12px;
+    border-left: none;
+    border-top: 1px solid $border;
+  }
+
+  .syncValue {
+    font-size: var(--font-size-h3, 16px);
+    line-height: var(--line-height-h3, 24px);
   }
 }

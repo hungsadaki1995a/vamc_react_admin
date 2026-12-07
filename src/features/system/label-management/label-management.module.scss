@@ -1,5 +1,7 @@
 /* i18n Label Management (VPA09040301 / VPA090403P01) — screen-specific bits on top of _shared/sys-ui. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #e2e5eb);
 $text: var(--color-text-primary, #3a404a);
 $text-sub: var(--color-text-secondary, #6f7b95);
@@ -148,5 +150,17 @@ $danger: var(--color-text-negative, #e62e44);
   ul {
     margin: 0;
     padding-left: 18px;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Action buttons wrap; the group divider would dangle on its own line. */
+  .actionDivider {
+    display: none;
+  }
+
+  .panelTitle {
+    flex-wrap: wrap;
   }
 }

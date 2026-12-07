@@ -2,6 +2,8 @@
    Used by SysListUi.tsx / SysFormUi.tsx; screens add their own module for anything specific.
    Measured on the 1920px design: title H3 bold, filter labels B2, table header B2, body B1, rows 38px. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #eaeaf1);
 $border-strong: var(--color-border-primary, #d1d1e0);
 $label-bg: var(--color-bg-secondary, #f6f6f9);
@@ -615,5 +617,136 @@ $filter-label-width: 88px;
 
   .notAvailableReason {
     margin-left: 4px;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.laptop {
+  .page {
+    padding: 16px 16px 20px;
+  }
+
+  .split {
+    gap: 16px;
+  }
+}
+
+@include bp.tablet {
+  /* Search conditions: 4 / 3 columns → 2; wide items take the full row. */
+  .filterPanel:not([data-look='flat']),
+  .filterPanel:not([data-look='flat'])[data-cols='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filterItem[data-span='2'],
+  .filterItem[data-span='3'] {
+    grid-column: 1 / -1;
+  }
+
+  /* Title rows and action bars wrap instead of overflowing. */
+  .titleBar,
+  .sectionHeader {
+    flex-wrap: wrap;
+  }
+
+  .sectionActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  /* Wide tables scroll sideways inside their frame. */
+  .tableWrap {
+    overflow-x: auto;
+  }
+
+  /* Master / detail panes stack; each keeps a usable height. */
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .splitPane {
+    min-height: 320px;
+  }
+
+  .pageFill > :last-child {
+    flex: 0 0 auto;
+  }
+
+  /* Register / edit popups: 3 label-value pairs per row → 2. */
+  .fieldGrid[data-cols='3'] {
+    grid-template-columns: repeat(2, $field-label-width minmax(0, 1fr));
+  }
+
+  .fieldGrid[data-cols='3'] .fieldValue[data-span='3'] {
+    grid-column: span 3;
+  }
+}
+
+@include bp.mobile {
+  .page {
+    gap: 10px;
+    padding: 12px 12px 16px;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .filterPanel:not([data-look='flat']),
+  .filterPanel:not([data-look='flat'])[data-cols='2'],
+  .filterPanel:not([data-look='flat'])[data-cols='3'] {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .filterLabel {
+    min-width: 72px;
+  }
+
+  .filterControl {
+    flex-wrap: wrap;
+  }
+
+  .searchActions > * {
+    flex: 1 1 0;
+  }
+
+  .actionDivider {
+    display: none;
+  }
+
+  /* Popups: one label-value pair per row, slimmer paddings, footer buttons wrap. */
+  .modal :global(.ant-modal-body) {
+    padding: 16px;
+  }
+
+  .modal :global(.ant-modal-footer) {
+    padding: 12px 16px 16px;
+  }
+
+  .modalHeading {
+    font-size: $fs-h3;
+  }
+
+  .modalFooter,
+  .modalFooterLeft {
+    flex-wrap: wrap;
+  }
+
+  .fieldGrid,
+  .fieldGrid[data-cols='1'],
+  .fieldGrid[data-cols='3'] {
+    grid-template-columns: min($field-label-width, 96px) minmax(0, 1fr);
+  }
+
+  .fieldGrid .fieldValue[data-span='2'],
+  .fieldGrid .fieldValue[data-span='3'],
+  .fieldGrid[data-cols='3'] .fieldValue[data-span='3'] {
+    grid-column: auto;
+  }
+
+  .fieldControl {
+    flex-wrap: wrap;
   }
 }

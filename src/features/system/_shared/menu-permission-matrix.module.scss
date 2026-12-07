@@ -1,5 +1,7 @@
 /* Menu permission matrix (VPA09010501 / VPA09020401). */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #eaeaf1);
 $border-strong: var(--color-border-primary, #d1d1e0);
 $surface: var(--color-bg-primary, #ffffff);
@@ -203,5 +205,44 @@ $edited-bg: var(--color-yellow-50, #fff9cc);
 
   [data-on] {
     color: $brand;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+/* The matrix keeps readable columns and scrolls sideways inside its frame; the frame keeps its own
+   vertical scroll (capped height) so the sticky header still works once the page no longer fills. */
+@include bp.tablet {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .tableWrap {
+    height: auto;
+    max-height: 70vh;
+  }
+
+  .matrix {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
+
+  .subHead {
+    width: 64px;
+  }
+}
+
+@include bp.mobile {
+  .codeHead {
+    width: 96px;
+  }
+
+  .nameHead {
+    width: 200px;
+  }
+
+  .codeCell,
+  .nameCell {
+    padding: 6px 8px;
   }
 }

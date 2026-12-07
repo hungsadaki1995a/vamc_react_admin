@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .wrap {
   &:global(.ant-modal-centered) {
     display: flex;
@@ -160,4 +162,75 @@
 
 .ctaRight {
   justify-content: flex-end;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .wrap {
+    &:global(.ant-modal-centered) {
+      padding: 8px;
+    }
+  }
+
+  .root {
+    :global(.ant-modal-body) {
+      padding: 16px 12px;
+    }
+
+    :global(.ant-modal-footer) {
+      padding: 0 12px 12px;
+    }
+
+    /* Bordered detail lists (2 label/value pairs per row) → one pair per row. */
+    :global(.ant-descriptions-bordered .ant-descriptions-view > table),
+    :global(.ant-descriptions-bordered .ant-descriptions-view > table > tbody) {
+      display: block;
+      width: 100%;
+    }
+
+    :global(.ant-descriptions-bordered .ant-descriptions-row) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    :global(.ant-descriptions-bordered .ant-descriptions-row > th),
+    :global(.ant-descriptions-bordered .ant-descriptions-row > td) {
+      box-sizing: border-box;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    :global(.ant-descriptions-bordered .ant-descriptions-row > th) {
+      flex: 0 0 38%;
+    }
+
+    :global(.ant-descriptions-bordered .ant-descriptions-row > td) {
+      flex: 1 1 62%;
+    }
+  }
+
+  .fit {
+    :global(.ant-modal-container) {
+      max-height: calc(100vh - 16px);
+      max-height: calc(100dvh - 16px);
+    }
+
+    :global(.ant-modal-footer) {
+      padding-top: 12px;
+    }
+  }
+
+  .messageModal {
+    :global(.ant-modal-body) {
+      padding: 20px 16px 16px;
+    }
+
+    :global(.ant-modal-footer) {
+      padding: 0 16px 20px;
+    }
+  }
+
+  .ctaRow {
+    flex-wrap: wrap;
+  }
 }

@@ -1,5 +1,7 @@
 /* Shared styles for System Operation Management screens (wireframe VPA0039xx – VPA0047xx). */
 
+@use '@/styles/breakpoints' as bp;
+
 .container {
   display: flex;
   flex-direction: column;
@@ -701,5 +703,94 @@
 
   > span:first-child {
     border-right: 1px solid var(--color-navy-100, #eaeaf1);
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.laptop {
+  .container {
+    padding: 16px 16px 20px;
+  }
+}
+
+@include bp.tablet {
+  .titleRow,
+  .summaryRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .headerActions,
+  .actions,
+  .bottomActions {
+    flex-wrap: wrap;
+  }
+
+  .tableWrapper {
+    overflow-x: auto;
+  }
+
+  /* Label/value grid: 4 pairs per row → 2 (screens only ever ask for 2 or 4). */
+  .formGrid {
+    grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .twoPane,
+  .twoPaneWide {
+    grid-template-columns: minmax(0, 1fr);
+    flex: 0 0 auto;
+  }
+
+  .matrixScroll {
+    max-height: none;
+  }
+}
+
+@include bp.mobile {
+  .container {
+    padding: 12px 12px 16px;
+  }
+
+  .breadcrumb {
+    display: none;
+  }
+
+  .filterCard {
+    gap: 10px;
+  }
+
+  .filterGroup {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .filterInput {
+    flex: 1 1 160px;
+    width: auto;
+  }
+
+  .formGrid {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .formLabel {
+    min-width: 84px;
+    max-width: 104px;
+  }
+
+  .span2 {
+    grid-column: auto;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    min-height: 360px;
   }
 }

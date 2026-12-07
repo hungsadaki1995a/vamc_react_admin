@@ -1,5 +1,7 @@
 /* Phone mock of the Zalo chat beside the template form (preview only, not interactive). */
 
+@use '@/styles/breakpoints' as bp;
+
 .phone {
   position: sticky;
   top: 0;
@@ -184,4 +186,14 @@
   font-size: var(--font-size-b2, 12px);
   color: var(--color-text-tertiary, #6f7b95);
   background: var(--color-gray-100, #e9ecf1);
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .phone {
+    position: static;
+    width: 100%;
+    max-width: 300px;
+    height: 520px;
+  }
 }

@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   display: flex;
   align-items: center;
@@ -71,4 +73,22 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* File info on top, buttons below. */
+  .root {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .infoRow {
+    flex: 1 1 100%;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
 }

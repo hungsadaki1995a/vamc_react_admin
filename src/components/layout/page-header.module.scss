@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .header {
   display: flex;
   align-items: center;
@@ -27,4 +29,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Responsive (nice to have): rows wrap instead of overflowing on tablet / phone. */
+@include bp.tablet {
+  .header,
+  .right {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

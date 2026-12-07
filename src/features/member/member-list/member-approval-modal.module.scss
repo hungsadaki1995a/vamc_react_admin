@@ -1,5 +1,7 @@
 // Member sign-up approval popup (ADF1234 P08–P12).
 
+@use '@/styles/breakpoints' as bp;
+
 .summary {
   display: flex;
   flex-direction: column;
@@ -98,4 +100,25 @@
   padding: 24px 0;
   text-align: center;
   color: var(--color-text-secondary, #64748b);
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.mobile {
+  .summaryRow {
+    flex-wrap: wrap;
+  }
+
+  // Step | actor on one line, date and comment below
+  .step {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .step > :nth-child(n + 3) {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

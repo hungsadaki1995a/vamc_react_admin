@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   display: flex;
   align-items: flex-start;
@@ -90,5 +92,32 @@
 
   .label {
     color: var(--color-gray-500, #a8b2c8);
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  /* Many steps: scroll sideways instead of overflowing the container. */
+  .root {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+}
+
+@include bp.mobile {
+  .step {
+    min-width: 88px;
+  }
+
+  .circle {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .label {
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 16px;
   }
 }

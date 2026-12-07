@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   :global(.ant-table-container) {
     border: 1px solid var(--color-navy-200, #d1d1e0);
@@ -60,5 +62,13 @@
 
   :global(.ant-table-tbody > tr.ant-table-row-selected > td) {
     background: var(--color-blue-50, #eaf8ff) !important;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  /* Tables without scroll.x: let wide content scroll sideways instead of spilling out. */
+  .root :global(.ant-table-content) {
+    overflow-x: auto;
   }
 }

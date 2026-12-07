@@ -1,8 +1,17 @@
 /* FAQ Register / Edit popup: frame and field grid come from SysFormModal / SysFieldGrid (sys-ui). */
 
+@use '@/styles/breakpoints' as bp;
+
 /* Answer / Answer (EN) rich-text editors (design: about 230px tall including the toolbar). */
 .editor {
   --rte-min-height: 230px;
 
   width: 100%;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .editor {
+    --rte-min-height: 200px;
+  }
 }

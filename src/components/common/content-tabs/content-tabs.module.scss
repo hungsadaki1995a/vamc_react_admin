@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .tabs {
   display: flex;
   align-items: stretch;
@@ -132,5 +134,30 @@
     &:hover:not(:disabled) {
       color: #101828;
     }
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Tabs keep one row and scroll sideways when they don't fit. */
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .tabBtn {
+    flex-shrink: 0;
+  }
+
+  .variantUnderline .tabBtn {
+    padding: 6px 14px;
+  }
+
+  .variantSegmented {
+    max-width: 100%;
   }
 }

@@ -271,9 +271,10 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
           kind={kind}
           detail={form === 'new' ? null : form}
           onClose={() => setForm(null)}
-          onSaved={(id) => {
+          onSaved={() => {
+            // Back to the reloaded list; the detail is not fetched again until it is opened.
             setForm(null);
-            setDetailId(id || null);
+            setDetailId(null);
           }}
         />
       )}

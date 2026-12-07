@@ -22,8 +22,10 @@ import type { PageResponse } from '@/api/common/api-utils';
 
 export const TRADE_APPLICATION_KEYS = {
   all: ['trade', 'applications'] as const,
+  lists: ['trade', 'applications', 'list'] as const,
   list: (kind: TradeAppKind, search: TradeApplicationSearch, page: number, size: number) =>
     ['trade', 'applications', 'list', kind, search, page, size] as const,
+  details: ['trade', 'applications', 'detail'] as const,
   detail: (kind: TradeAppKind, id: string | null) => ['trade', 'applications', 'detail', kind, id] as const,
 };
 

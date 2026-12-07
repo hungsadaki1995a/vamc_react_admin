@@ -1,5 +1,7 @@
 // Rich text editor frame: gray toolbar row over a white editing area (v0.8 content pages).
 
+@use '@/styles/breakpoints' as bp;
+
 .editor {
   display: flex;
   flex-direction: column;
@@ -177,5 +179,30 @@
     height: 0;
     color: var(--color-text-placeholder, #a8b2c8);
     pointer-events: none;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .editor {
+    min-height: min(var(--rte-min-height, 360px), 280px);
+  }
+
+  .toolbar {
+    padding: 4px 6px;
+  }
+
+  .divider {
+    width: 4px;
+  }
+
+  .content {
+    table {
+      table-layout: auto;
+    }
+  }
+
+  .body {
+    overflow-x: auto;
   }
 }

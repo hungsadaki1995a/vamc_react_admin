@@ -26,10 +26,14 @@ const PROCESS_KEYS = {
   all: ['system', 'approval-process'] as const,
   lists: ['system', 'approval-process', 'list'] as const,
   list: (search: ApprovalProcessSearch, page: PageQuery) => ['system', 'approval-process', 'list', search, page] as const,
+  details: ['system', 'approval-process', 'detail'] as const,
   detail: (atrzProcId: string | null) => ['system', 'approval-process', 'detail', atrzProcId] as const,
   roleGroups: ['system', 'approval-process', 'role-groups'] as const,
   roles: (roleGroupId: string | null) => ['system', 'approval-process', 'roles', roleGroupId] as const,
 };
+
+/** Register / update: reload the list only; the detail is marked stale and fetched again only when it is next opened. */
+const AFTER_SAVE = { invalidate: [PROCESS_KEYS.lists], markStale: [PROCESS_KEYS.details] };
 
 export function useApprovalProcesses(search: ApprovalProcessSearch, page: PageQuery) {
   return useApiQuery<PageResponse<ApprovalProcessItem>>(
@@ -64,21 +68,21 @@ export function useActiveRoles(roleGroupId: string | null) {
 }
 
 export function useCreateApprovalProcess() {
-  return useApiAction(createApprovalProcess, { invalidate: [PROCESS_KEYS.all] });
+  return useApiAction(createApprovalProcess, AFTER_SAVE);
 }
 
 export function useUpdateApprovalProcess() {
   return useApiAction(
     ({ atrzProcId, request }: { atrzProcId: string; request: UpdateApprovalProcessRequest }) =>
       updateApprovalProcess(atrzProcId, request),
-    { invalidate: [PROCESS_KEYS.all] },
+    AFTER_SAVE,
   );
 }
 
 export function useUpdateApprovalProcessStatus() {
   return useApiAction(
     ({ atrzProcId, useYn }: { atrzProcId: string; useYn: YesNo }) => updateApprovalProcessStatus(atrzProcId, useYn),
-    { invalidate: [PROCESS_KEYS.all] },
+    AFTER_SAVE,
   );
 }
 

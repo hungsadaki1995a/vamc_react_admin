@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   display: inline-flex;
   align-items: center;
@@ -93,4 +95,27 @@
   letter-spacing: -0.02em;
   color: #101828;
   white-space: nowrap;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* 10 page buttons + 4 arrows are wider than a phone: tighten, then wrap the page numbers. */
+  .root {
+    max-width: 100%;
+  }
+
+  .numberedMode {
+    gap: 6px;
+  }
+
+  .pageGroup {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .navGroup {
+    flex-shrink: 0;
+  }
 }

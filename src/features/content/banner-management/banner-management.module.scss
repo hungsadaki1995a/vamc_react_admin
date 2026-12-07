@@ -1,5 +1,7 @@
 /* Banner Management (VPA07060101 / VPA070601P01): screen-specific parts on top of system/_shared/sys-ui. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-primary, #d1d1e0);
 $frame-bg: var(--color-bg-secondary, #f6f6f9);
 $text: var(--color-text-primary, #3a404a);
@@ -137,3 +139,26 @@ $icon: var(--color-gray-400, #c9cfdd);
   vertical-align: middle;
 }
 
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.tablet {
+  /* Fixed-layout list: keep the columns readable and scroll sideways in the frame. */
+  .listTable :global(.ant-table-content) > table {
+    min-width: 760px;
+  }
+}
+
+@include bp.mobile {
+  .sectionHeader {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+  }
+
+  .sectionTitle {
+    flex-wrap: wrap;
+  }
+
+  .orderBox {
+    width: 100%;
+  }
+}

@@ -17,9 +17,14 @@ import type { Fee, FeeRequest, FeeSearch, YesNo } from '@/api/system/fee-api';
 
 const FEE_KEYS = {
   all: ['system', 'fees'] as const,
+  lists: ['system', 'fees', 'list'] as const,
   list: (search: FeeSearch, query: PageQuery) => ['system', 'fees', 'list', search, query] as const,
+  details: ['system', 'fees', 'detail'] as const,
   detail: (feeId: string | null) => ['system', 'fees', 'detail', feeId] as const,
 };
+
+/** Register / update: reload the list only; the detail is marked stale and fetched again only when it is next opened. */
+const AFTER_SAVE = { invalidate: [FEE_KEYS.lists], markStale: [FEE_KEYS.details] };
 
 /** Paged fee list (20 rows; default server order is batch / type / order unless `sortBy` is set). */
 export function useFees(search: FeeSearch, query: PageQuery) {
@@ -46,15 +51,13 @@ export interface SaveFeeVariables {
 export function useSaveFee() {
   return useApiAction(
     ({ feeId, request }: SaveFeeVariables) => (feeId === null ? createFee(request) : updateFee(feeId, request)),
-    { invalidate: [FEE_KEYS.all] },
+    AFTER_SAVE,
   );
 }
 
 /** Use switch of a legacy `MDT` item (PUT rejects that type). */
 export function useChangeFeeUse() {
-  return useApiAction(({ feeId, useYn }: { feeId: string; useYn: YesNo }) => changeFeeUse([feeId], useYn), {
-    invalidate: [FEE_KEYS.all],
-  });
+  return useApiAction(({ feeId, useYn }: { feeId: string; useYn: YesNo }) => changeFeeUse([feeId], useYn), AFTER_SAVE);
 }
 
 /** Deletes a legacy `MDT` item (not in use, not referenced). */

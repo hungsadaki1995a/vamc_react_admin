@@ -1,5 +1,7 @@
 // Overview Management: two full-height editors in the label | value grid, [Save] bottom right.
 
+@use '@/styles/breakpoints' as bp;
+
 .form {
   // Each editor takes about half of the page height, as in the design
   --rte-min-height: max(300px, calc((100vh - 360px) / 2));
@@ -9,4 +11,11 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.mobile {
+  .form {
+    --rte-min-height: 240px;
+  }
 }

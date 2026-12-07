@@ -842,7 +842,6 @@ export default function MemberList() {
         mode={memberFormMode}
         member={editMemberTarget}
         onClose={() => setNewMemberModalVisible(false)}
-        onSuccess={() => setSearchNonce((n) => n + 1)}
       />
     </div>
   );

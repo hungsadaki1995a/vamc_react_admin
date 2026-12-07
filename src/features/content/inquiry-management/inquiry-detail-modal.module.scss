@@ -1,5 +1,7 @@
 /* Direct Inquiry Answer popup: frame and field grid come from SysFormModal / SysFieldGrid (sys-ui). */
 
+@use '@/styles/breakpoints' as bp;
+
 $text: var(--color-text-primary, #3a404a);
 $icon: var(--color-text-brand, #005be2);
 $fs-b1: var(--font-size-b1, 13px);
@@ -68,5 +70,20 @@ $lh-b1: var(--line-height-b1, 18px);
 
   :global(img) {
     max-width: 100%;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .content {
+    min-height: 160px;
+  }
+
+  .answer {
+    min-height: 120px;
+  }
+
+  .answerEditor {
+    --rte-min-height: 220px;
   }
 }

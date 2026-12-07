@@ -1,4 +1,7 @@
 // Empty state for a menu whose screen is not built yet
+
+@use '@/styles/breakpoints' as bp;
+
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -25,4 +28,12 @@
   font-size: var(--font-size-b1, 13px);
   line-height: var(--line-height-b1, 18px);
   color: var(--color-text-tertiary, #6f7b95);
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .wrapper {
+    min-height: 240px;
+    padding: 32px 16px;
+  }
 }

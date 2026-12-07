@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 @mixin auth-input-text {
   font-size: 12px;
   line-height: 16px;
@@ -338,5 +340,37 @@
 
   &:hover {
     color: #3a404a;
+  }
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  .content {
+    align-items: flex-start;
+    padding: 24px 12px;
+  }
+
+  .card {
+    padding: 32px 20px;
+    border-radius: 16px;
+    gap: 24px;
+  }
+
+  .logo {
+    width: 112px;
+    height: 32px;
+  }
+
+  .title {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .form {
+    gap: 24px;
+  }
+
+  .links {
+    flex-wrap: wrap;
   }
 }

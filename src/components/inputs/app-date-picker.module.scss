@@ -1,3 +1,5 @@
+@use '@/styles/breakpoints' as bp;
+
 .root {
   &:global(.ant-picker) {
     height: 32px;
@@ -65,4 +67,17 @@
   line-height: 16px;
   letter-spacing: -0.02em;
   color: var(--color-gray-900, #222222);
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+@include bp.mobile {
+  /* Two dates still fit a 320px phone: each input may shrink to 110px. */
+  .rangeGroup {
+    max-width: 100%;
+  }
+
+  .rangeInput {
+    flex: 1 1 110px;
+    min-width: 110px;
+  }
 }

@@ -1,5 +1,7 @@
 /* Menu Settings (VPA09010101 / VPA09020101): tree panel + detail panel. */
 
+@use '@/styles/breakpoints' as bp;
+
 $border: var(--color-border-secondary, #eaeaf1);
 $border-strong: var(--color-border-primary, #d1d1e0);
 $label-bg: var(--color-bg-secondary, #f6f6f9);
@@ -215,4 +217,39 @@ $folder: var(--color-gray-800, #545c6d);
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
+}
+
+/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
+/* Tree and detail stack (SysSplit): the tree scrolls inside a capped height, the detail runs at its natural height. */
+@include bp.tablet {
+  .treePanel,
+  .detailPanel {
+    height: auto;
+  }
+
+  .treeBody {
+    max-height: 55vh;
+  }
+}
+
+@include bp.mobile {
+  .treeToolbar,
+  .treeToolbarRight,
+  .detailFooter {
+    flex-wrap: wrap;
+  }
+
+  .treeRow {
+    padding: 0 8px;
+  }
+
+  .detailPanel {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .detailTitle {
+    font-size: var(--font-size-h3, 16px);
+    line-height: var(--line-height-h3, 24px);
+  }
 }

@@ -1,5 +1,7 @@
 // History Management: list cells and the register / edit popup.
 
+@use '@/styles/breakpoints' as bp;
+
 // The frame runs to the bottom of the page (design); the pager stays its own height below it
 .list {
   flex: 1 1 auto;
@@ -33,4 +35,12 @@
   display: block;
   text-align: right;
   color: var(--color-text-tertiary, #929fba);
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.tablet {
+  // Fixed-layout list: keep the columns readable and scroll sideways in the frame
+  .list :global(.ant-table-content) > table {
+    min-width: 800px;
+  }
 }
