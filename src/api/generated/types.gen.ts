@@ -4,6 +4,551 @@ export type ClientOptions = {
     baseURL: `${string}://${string}` | 'http://localhost:7200' | 'http://192.168.47.250:7200' | (string & {});
 };
 
+/**
+ * Link Zalo user
+ */
+export type LinkZaloUserRequest = {
+    /**
+     * MBR member, EMP employee
+     */
+    userTypeCd: string;
+    /**
+     * MBR_NO or EMP_NO
+     */
+    userNo: string;
+};
+
+export type ApiResponseZaloUserResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloUserResponse;
+};
+
+/**
+ * Zalo user
+ */
+export type ZaloUserResponse = {
+    /**
+     * Zalo user id (MOCK-... in demo mode)
+     */
+    zaloUserId?: string;
+    /**
+     * Zalo name, masked
+     */
+    zaloNm?: string;
+    /**
+     * Shared phone, masked
+     */
+    telno?: string;
+    /**
+     * LINKED or PENDING
+     */
+    linkStatus?: string;
+    /**
+     * Following the OA
+     */
+    flwYn?: string;
+    /**
+     * Follow date
+     */
+    flwDt?: string;
+    /**
+     * Agreed to share
+     */
+    shareAgreYn?: string;
+    /**
+     * Share agreement date
+     */
+    shareAgreDt?: string;
+    /**
+     * Last interaction
+     */
+    lstItrctDt?: string;
+    /**
+     * Linked account type MBR / EMP
+     */
+    userTypeCd?: string;
+    /**
+     * Linked account number
+     */
+    userNo?: string;
+    /**
+     * Linked account name, masked
+     */
+    userNm?: string;
+    /**
+     * AUTO or MANUAL
+     */
+    linkMthdCd?: string;
+    /**
+     * Link date
+     */
+    linkDt?: string;
+    /**
+     * Created at
+     */
+    crtDt?: string;
+};
+
+/**
+ * Update Zalo template
+ */
+export type UpdateZaloTemplateRequest = {
+    /**
+     * Process group
+     */
+    procGrpCd: string;
+    /**
+     * Template name
+     */
+    tplNm: string;
+    /**
+     * Channel ZNS or OA
+     */
+    zaloSndMode: 'ZNS' | 'OA';
+    /**
+     * ZNS template id; omitted = unchanged, empty = cleared
+     */
+    znsTplId?: string;
+    /**
+     * Text with {{variables}}
+     */
+    tplCn: string;
+    /**
+     * JSON variable -> ZNS parameter; omitted = unchanged, empty = cleared
+     */
+    paramMapCn?: string;
+    /**
+     * Message type INVITE, OTP or STATUS, omitted = unchanged; sets the unit price
+     */
+    zaloMsgTypeCd?: 'INVITE' | 'OTP' | 'STATUS';
+    /**
+     * In use; omitted = unchanged
+     */
+    useYn?: string;
+};
+
+export type ApiResponseZaloTemplateResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloTemplateResponse;
+};
+
+/**
+ * Zalo template
+ */
+export type ZaloTemplateResponse = {
+    /**
+     * Template code
+     */
+    tplCd?: string;
+    /**
+     * Process group
+     */
+    procGrpCd?: string;
+    /**
+     * Template name
+     */
+    tplNm?: string;
+    /**
+     * Channel ZNS or OA
+     */
+    zaloSndMode?: string;
+    /**
+     * ZNS template id given by Zalo
+     */
+    znsTplId?: string;
+    /**
+     * Text with {{variables}}
+     */
+    tplCn?: string;
+    /**
+     * JSON variable -> ZNS parameter
+     */
+    paramMapCn?: string;
+    /**
+     * In use Y / N
+     */
+    useYn?: string;
+    /**
+     * Message type INVITE, OTP or STATUS (null before dev-sync 77)
+     */
+    zaloMsgTypeCd?: string;
+    /**
+     * Unit price in effect today, VND per send; OA messages 0; null when unknown
+     */
+    untprc?: number;
+    /**
+     * Created at
+     */
+    crtDt?: string;
+    /**
+     * Created by
+     */
+    crtBy?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by
+     */
+    mdfcnBy?: string;
+};
+
+/**
+ * Update limit rule
+ */
+export type UpdateZaloLimitRuleRequest = {
+    /**
+     * Period DAY or MONTH
+     */
+    lmtPrdCd: string;
+    /**
+     * Measure COUNT or COST
+     */
+    lmtMsrCd: string;
+    /**
+     * Limit, messages or VND
+     */
+    lmtVal: number;
+    /**
+     * Warn at, percent of the limit (1-100)
+     */
+    warnRt: number;
+    /**
+     * When exceeded: BLOCK or WARN
+     */
+    excdActCd: string;
+    /**
+     * Effective from (YYYY-MM-DD)
+     */
+    efctBgngDt: string;
+    /**
+     * Effective to, inclusive; null = open-ended
+     */
+    efctEndDt?: string;
+    /**
+     * Note; omitted = unchanged, empty = cleared
+     */
+    lmtExpln?: string;
+    /**
+     * Active; omitted = unchanged
+     */
+    useYn?: string;
+};
+
+export type ApiResponseZaloLimitRuleResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloLimitRuleResponse;
+};
+
+/**
+ * Limit rule
+ */
+export type ZaloLimitRuleResponse = {
+    /**
+     * Rule code
+     */
+    lmtCd?: string;
+    /**
+     * SYSTEM, RECIPIENT or SENDER
+     */
+    lmtScopeCd?: string;
+    /**
+     * ALL, ZNS, INVITE, OTP, STATUS, TEST or OA
+     */
+    zaloMsgTypeCd?: string;
+    /**
+     * DAY or MONTH
+     */
+    lmtPrdCd?: string;
+    /**
+     * COUNT or COST
+     */
+    lmtMsrCd?: string;
+    /**
+     * Limit
+     */
+    lmtVal?: number;
+    /**
+     * Warn at, percent
+     */
+    warnRt?: number;
+    /**
+     * BLOCK or WARN
+     */
+    excdActCd?: string;
+    /**
+     * Effective from
+     */
+    efctBgngDt?: string;
+    /**
+     * Effective to, null = open-ended
+     */
+    efctEndDt?: string;
+    /**
+     * Note
+     */
+    lmtExpln?: string;
+    /**
+     * Active Y / inactive N
+     */
+    useYn?: string;
+    /**
+     * Peak usage in the current day / month: total for SYSTEM, highest recipient / sender otherwise
+     */
+    usedVal?: number;
+    /**
+     * Peak usage in percent of the limit, at most 100
+     */
+    usedPct?: number;
+    /**
+     * Peak usage reached the warning threshold
+     */
+    atWarning?: boolean;
+    /**
+     * Number of exceptions
+     */
+    excpCount?: number;
+    /**
+     * Created at
+     */
+    crtDt?: string;
+    /**
+     * Created by
+     */
+    crtBy?: string;
+    /**
+     * Last modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Last modified by
+     */
+    mdfcnBy?: string;
+};
+
+/**
+ * Unit price of one message type
+ */
+export type Item = {
+    /**
+     * INVITE, OTP, STATUS, TEST or OA (always 0)
+     */
+    zaloMsgTypeCd: string;
+    /**
+     * VND per message, excluding VAT (0-100000)
+     */
+    untprc: number;
+};
+
+/**
+ * Save unit prices
+ */
+export type SaveZaloPricesRequest = {
+    /**
+     * Effective from (YYYY-MM-DD)
+     */
+    aplyBgngDt: string;
+    /**
+     * Price per message type
+     */
+    items: Array<Item>;
+};
+
+export type ApiResponseListZaloUnitPriceResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ZaloUnitPriceResponse>;
+};
+
+/**
+ * Unit price
+ */
+export type ZaloUnitPriceResponse = {
+    /**
+     * INVITE, OTP, STATUS, TEST or OA
+     */
+    zaloMsgTypeCd?: string;
+    /**
+     * VND per message, excluding VAT; null when none set
+     */
+    untprc?: number;
+    /**
+     * Effective from
+     */
+    aplyBgngDt?: string;
+    /**
+     * Successful sendings this month
+     */
+    sentThisMonth?: number;
+    /**
+     * Sum of the stored prices this month, VND
+     */
+    amountThisMonth?: number;
+    /**
+     * Templates of this type (TEST: Any template)
+     */
+    templates?: Array<string>;
+};
+
+/**
+ * Automatic token refresh
+ */
+export type ZaloAutoRefreshRequest = {
+    /**
+     * Y = on, N = off
+     */
+    autoRfrshYn: string;
+};
+
+export type ApiResponseZaloConnectionResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloConnectionResponse;
+};
+
+/**
+ * Connection log entry
+ */
+export type ZaloConnectionLogResponse = {
+    /**
+     * Time
+     */
+    at?: string;
+    /**
+     * By (EMP_NO, SYSTEM or ZALO)
+     */
+    by?: string;
+    /**
+     * Event: Connection test, Token refresh, Webhook, Automatic refresh
+     */
+    event?: string;
+    /**
+     * OK or Failed
+     */
+    result?: string;
+    /**
+     * Detail, never a token or secret
+     */
+    detail?: string;
+};
+
+/**
+ * Zalo OA connection
+ */
+export type ZaloConnectionResponse = {
+    /**
+     * DEMO (nothing reaches Zalo) or LIVE (ZALO_ENABLED)
+     */
+    mode?: string;
+    /**
+     * LIVE with a stored access token that has not expired
+     */
+    connected?: boolean;
+    /**
+     * OA ID from the server settings, null when not set
+     */
+    oaId?: string;
+    /**
+     * OA name
+     */
+    oaName?: string;
+    /**
+     * Zalo App ID from the server settings (not a secret)
+     */
+    appId?: string;
+    /**
+     * App secret is set on the server; never shown or stored here
+     */
+    secretConfigured?: boolean;
+    /**
+     * OA follow link
+     */
+    followLink?: string;
+    /**
+     * Webhook URL registered at Zalo, null until deployed / URL webhook
+     */
+    webhookUrl?: string;
+    /**
+     * Requests without a valid X-ZEvent-Signature are rejected
+     */
+    signatureCheck?: boolean;
+    /**
+     * Webhook events handled
+     */
+    eventsHandled?: Array<string>;
+    /**
+     * Access token expiry
+     */
+    accessTokenExprDt?: string;
+    /**
+     * Refresh token expiry
+     */
+    refreshTokenExprDt?: string;
+    /**
+     * Automatic refresh Y / N
+     */
+    autoRfrshYn?: string;
+    /**
+     * Last token refresh
+     */
+    lstRfrshDt?: string;
+    /**
+     * Last webhook call
+     */
+    lstWbhkDt?: string;
+    /**
+     * Event of the last webhook call
+     */
+    lstWbhkEvtNm?: string;
+    /**
+     * Connection log, newest first (20)
+     */
+    logs?: Array<ZaloConnectionLogResponse>;
+};
+
+export type ConsultingTargetCollateralRequest = {
+    /**
+     * Collateral major category (REST, PERS, FNRT, TSBDK)
+     */
+    cltrAstLclsfCd: string;
+    /**
+     * Collateral contract number
+     */
+    cltrCtrtNo: string;
+    /**
+     * Collateral contract date (yyyy-MM-dd)
+     */
+    ctrtDt: string;
+    /**
+     * Asset characteristics
+     */
+    astChrcCn: string;
+    /**
+     * Legal status
+     */
+    lglSttsCn?: string;
+    /**
+     * Collateral value at the loan date
+     */
+    loanTtmCltrWrthCn?: string;
+    /**
+     * Recent collateral value
+     */
+    rcntCltrWrthCn?: string;
+    /**
+     * Collateral scope applied to the loan
+     */
+    cltrAplcnScpCn?: string;
+    /**
+     * Current state
+     */
+    prstCn?: string;
+};
+
 export type SaveTradeApplicationRequest = {
     /**
      * Applicant member number (active member, required on registration)
@@ -53,6 +598,14 @@ export type SaveTradeApplicationRequest = {
      * Registration only. Officer in charge when aplySttsCd = PRCS
      */
     tkcgEmpNo?: string;
+    /**
+     * Consulting only. Listed collateral the application is about (CLTR_AST_INFO.CLTR_AST_CD); kept when omitted on edit
+     */
+    cltrAstCd?: string;
+    /**
+     * Consulting, registration only. Collaterals typed from the paper form (not on the platform), stored like the web form's target collaterals
+     */
+    targetCollaterals?: Array<ConsultingTargetCollateralRequest>;
 };
 
 export type ApiResponseTradeApplicationDetailResponse = {
@@ -104,6 +657,10 @@ export type TradeApplicationDetailResponse = {
      */
     srvcAplyId?: string;
     /**
+     * Application number
+     */
+    srvcAplyNo?: string;
+    /**
      * Processing status
      */
     srvcPrcsSttsCd?: string;
@@ -119,6 +676,12 @@ export type TradeApplicationDetailResponse = {
      * Action of the current employee
      */
     availableAction?: string;
+    /**
+     * Every action the current employee can take now (empty = view only):
+     * RECEIVE, CHANGE_OFFICER, UPDATE, CANCEL (WRITE permission); ATTACH_SCAN, CHECK_DOCUMENTS, REQUEST_APPROVAL
+     * (officer in charge with WRITE); DECIDE (approver holding step 3)
+     */
+    availableActions?: Array<string>;
     /**
      * Application date (DDMMYYYY)
      */
@@ -204,11 +767,27 @@ export type TradeApplicationDetailResponse = {
      */
     tkcgEmpNo?: string;
     /**
+     * Receiver (step 1 of the receipt session)
+     */
+    rcptEmpNo?: string;
+    /**
+     * Receiver name
+     */
+    rcptEmpNm?: string;
+    /**
+     * Received at
+     */
+    rcptDt?: string;
+    /**
+     * NPL code when the application names one NPL (null for a lot)
+     */
+    bndCd?: string;
+    /**
      * Officer in charge name
      */
     tkcgEmpNm?: string;
     /**
-     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists / Mã phiên duyệt, dùng với GET /api/v1/approvals/{atrzHstryId}
+     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
     /**
@@ -224,6 +803,10 @@ export type TradeApplicationDetailResponse = {
      */
     srvcCtrtCd?: string;
     /**
+     * Number of the contract created on approval
+     */
+    srvcCtrtNo?: string;
+    /**
      * Scanned mandatory documents (file group)
      */
     esntlDcmntScnFile?: string;
@@ -232,9 +815,21 @@ export type TradeApplicationDetailResponse = {
      */
     activePurchaseCtrtCd?: string;
     /**
+     * Number of that running purchase contract
+     */
+    activePurchaseCtrtNo?: string;
+    /**
      * NPLs of the application
      */
     npls?: Array<TradeNplDto>;
+    /**
+     * Listed collateral the consulting application is about (CLTR_AST_CD)
+     */
+    cltrAstCd?: string;
+    /**
+     * Consulting collaterals not tied to an NPL: the listed collateral and the collaterals typed by the member
+     */
+    collaterals?: Array<TradeCollateralDto>;
     /**
      * Scanned documents
      */
@@ -274,9 +869,47 @@ export type TradeApplicationHistoryDto = {
      */
     prcsBy?: string;
     /**
+     * Name of the employee or member who processed the step
+     */
+    prcsByNm?: string;
+    /**
      * Note
      */
     prcsCn?: string;
+};
+
+/**
+ * Collateral of an application NPL
+ */
+export type TradeCollateralDto = {
+    /**
+     * Registered collateral code; null for a consulting target typed by the member
+     */
+    cltrAstCd?: string;
+    /**
+     * Collateral name
+     */
+    cltrAstNm?: string;
+    /**
+     * Collateral major category (REST, PERS, FNRT)
+     */
+    cltrAstLclsfCd?: string;
+    /**
+     * Collateral contract number
+     */
+    cltrCtrtNo?: string;
+    /**
+     * Collateral contract date (ddMMyyyy)
+     */
+    ctrtDmy?: string;
+    /**
+     * Asset characteristics entered by the member (consulting)
+     */
+    astChrcCn?: string;
+    /**
+     * Collateral status (SA, UC, SD); null for a consulting target
+     */
+    cltrAstSttsCd?: string;
 };
 
 /**
@@ -349,6 +982,18 @@ export type TradeNplDto = {
      * NPL status (SA, UC, SD)
      */
     bndSttsCd?: string;
+    /**
+     * Consulting target NPL id; null for a registered NPL
+     */
+    cnsltTrgtNplId?: string;
+    /**
+     * Loan contract date (ddMMyyyy), consulting targets only
+     */
+    loanCtrtDmy?: string;
+    /**
+     * Collaterals of the NPL (consulting applications)
+     */
+    collaterals?: Array<TradeCollateralDto>;
 };
 
 export type ReceiveTradeApplicationRequest = {
@@ -396,25 +1041,49 @@ export type TradeApplicationStatusResponse = {
 
 export type ScreenRequest = {
     /**
-     * Screen ID / Mã màn hình
+     * Type: W (web) / A (admin)
+     */
+    sysSeCd: string;
+    /**
+     * Business: 1Depth menu code of the same type
+     */
+    menuCd: string;
+    /**
+     * Screen ID, unique, cannot be changed on edit
      */
     scrnId: string;
     /**
-     * Program code / Mã chương trình
+     * Screen Name
      */
-    prgrmCd: string;
+    scrnNm: string;
     /**
-     * Description / Mô tả màn hình
+     * Component Path
+     */
+    cmpntPathNm: string;
+    /**
+     * Label Key, must exist in i18n Label Management (optional)
+     */
+    lblCd?: string;
+    /**
+     * Popup (Y/N), default N
+     */
+    popupYn?: string;
+    /**
+     * Remarks
      */
     scrnExpln?: string;
     /**
-     * Display order (0-99) / Thứ tự hiển thị
+     * Legacy program code (optional)
      */
-    scrnSeq: number;
+    prgrmCd?: string;
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng
+     * Legacy display order 0-99 (optional)
      */
-    useYn: string;
+    scrnSeq?: number;
+    /**
+     * Use flag (Y/N), default Y
+     */
+    useYn?: string;
 };
 
 export type ApiResponseScreenResponse = {
@@ -424,11 +1093,61 @@ export type ApiResponseScreenResponse = {
 };
 
 export type ScreenResponse = {
+    /**
+     * Screen ID
+     */
     scrnId?: string;
+    /**
+     * Type W / A = MENU_SE_CD of the Business menu; absent for legacy rows without Business
+     */
+    sysSeCd?: string;
+    /**
+     * Business: 1Depth menu code
+     */
+    menuCd?: string;
+    /**
+     * Business name in Vietnamese
+     */
+    menuNmVn?: string;
+    /**
+     * Business name in English
+     */
+    menuNmEn?: string;
+    /**
+     * Screen Name
+     */
+    scrnNm?: string;
+    /**
+     * Component Path
+     */
+    cmpntPathNm?: string;
+    /**
+     * Label Key
+     */
+    lblCd?: string;
+    /**
+     * Popup (Y/N) / Popup
+     */
+    popupYn?: string;
+    /**
+     * Legacy program code
+     */
     prgrmCd?: string;
+    /**
+     * Legacy program name
+     */
     prgrmNm?: string;
+    /**
+     * Remarks
+     */
     scrnExpln?: string;
+    /**
+     * Legacy display order
+     */
     scrnSeq?: number;
+    /**
+     * Use flag (Y/N)
+     */
     useYn?: string;
     crtDt?: string;
     crtBy?: string;
@@ -534,6 +1253,56 @@ export type TradeAdditionalConsultationDto = {
 };
 
 /**
+ * Approval session
+ */
+export type TradeApprovalSessionDto = {
+    /**
+     * Approval session ID
+     */
+    atrzHstryId?: string;
+    /**
+     * Process (PROC_DSPSL_MDT_CTRT, _ANX, _SIGN, _END, _END_SIGN)
+     */
+    atrzProcCd?: string;
+    /**
+     * Target type (SRVC_CTRT, CTRT_END)
+     */
+    atrzTrgtSeCd?: string;
+    /**
+     * Session status
+     */
+    atrzSttsCd?: string;
+    /**
+     * Current step (2 = approver while INPROGRESS)
+     */
+    nowStpNo?: number;
+    /**
+     * Requested by
+     */
+    requesterEmpNo?: string;
+    /**
+     * Approver
+     */
+    approverEmpNo?: string;
+    /**
+     * Approver name
+     */
+    approverEmpNm?: string;
+    /**
+     * Requested at
+     */
+    requestedAt?: string;
+    /**
+     * Decided at
+     */
+    decidedAt?: string;
+    /**
+     * Approver comment or rejection reason
+     */
+    comment?: string;
+};
+
+/**
  * Sale brokerage contract detail
  */
 export type TradeContractDetailResponse = {
@@ -542,6 +1311,10 @@ export type TradeContractDetailResponse = {
      */
     srvcCtrtCd?: string;
     /**
+     * Contract number (annex: master number + -PLnn)
+     */
+    srvcCtrtNo?: string;
+    /**
      * Contract type
      */
     ctrtSeCd?: string;
@@ -549,6 +1322,10 @@ export type TradeContractDetailResponse = {
      * Parent contract (annex) or the contract itself
      */
     mstCtrtCd?: string;
+    /**
+     * Master contract number
+     */
+    mstCtrtNo?: string;
     /**
      * Contract status
      */
@@ -561,6 +1338,10 @@ export type TradeContractDetailResponse = {
      * Source application
      */
     srvcAplyId?: string;
+    /**
+     * Source application number
+     */
+    srvcAplyNo?: string;
     /**
      * Member number
      */
@@ -638,7 +1419,7 @@ export type TradeContractDetailResponse = {
      */
     feeRcptCmptnYn?: string;
     /**
-     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists / Mã phiên duyệt, dùng với GET /api/v1/approvals/{atrzHstryId}
+     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
     /**
@@ -725,6 +1506,25 @@ export type TradeContractDetailResponse = {
      * Terminations
      */
     terminations?: Array<TradeContractEndDto>;
+    /**
+     * Open approval session of the contract, its termination or its consulting report (null when none); approve / reject it with POST /api/v1/approvals/{openAtrzHstryId}/approve | reject
+     */
+    openAtrzHstryId?: string;
+    /**
+     * Open approval session with its process, current step and approver (null when none)
+     */
+    openApproval?: TradeApprovalSessionDto;
+    /**
+     * Actions the current employee can take now (empty = view only):
+     * DECIDE (approver of the open session), CHANGE_OFFICER, ASSIGN_CONSULTANT (consulting), UPDATE_DRAFT,
+     * REQUEST_DRAFT_APPROVAL, REGISTER_DRAFT, REQUEST_SIGNATURE_APPROVAL, ATTACH_SIGNED_SCAN, CONCLUDE,
+     * CONFIRM_FEE, REFUND_FEE, COMPLETE_SALE (sale), CONCLUDE_TRADE, RECORD_DELIVERY (purchase), CREATE_ANNEX,
+     * DECIDE_RENEWAL (sale, purchase), SAVE_REPORT, REQUEST_REPORT_APPROVAL, COMPLETE_REPORT,
+     * RECEIVE_ADDITIONAL_CONSULTATION, COMPLETE_ADDITIONAL_CONSULTATION (consulting), START_TERMINATION,
+     * REQUEST_TERMINATION_APPROVAL, REGISTER_TERMINATION_DRAFT, REQUEST_TERMINATION_SIGNATURE,
+     * ATTACH_TERMINATION_SCAN, COMPLETE_TERMINATION
+     */
+    availableActions?: Array<string>;
 };
 
 /**
@@ -767,6 +1567,14 @@ export type TradeContractEndDto = {
      * Note
      */
     endRsnCn?: string;
+    /**
+     * Settlement minutes draft files with downloadUrl / previewUrl
+     */
+    draftFiles?: Array<TradeFileDto>;
+    /**
+     * Signed settlement minutes scan files with downloadUrl / previewUrl
+     */
+    scanFiles?: Array<TradeFileDto>;
 };
 
 /**
@@ -836,6 +1644,10 @@ export type TradeContractListItemResponse = {
      */
     srvcCtrtCd?: string;
     /**
+     * Contract number (annex: master number + -PLnn)
+     */
+    srvcCtrtNo?: string;
+    /**
      * Contract type (CTRT_DSPSL_MDT, CTRT_DMDT_ANX, CTRT_DBAS_ANX)
      */
     ctrtSeCd?: string;
@@ -843,6 +1655,10 @@ export type TradeContractListItemResponse = {
      * Parent contract (annex) or the contract itself
      */
     mstCtrtCd?: string;
+    /**
+     * Master contract number
+     */
+    mstCtrtNo?: string;
     /**
      * Annex purpose (EXTN, PRCE, POST, ETC)
      */
@@ -859,6 +1675,10 @@ export type TradeContractListItemResponse = {
      * Source application
      */
     srvcAplyId?: string;
+    /**
+     * Source application number
+     */
+    srvcAplyNo?: string;
     /**
      * Member number
      */
@@ -937,17 +1757,24 @@ export type TradeContractListItemResponse = {
     astCtgrCd?: string;
 };
 
+export type AssignTradeContractOfficerRequest = {
+    /**
+     * New officer in charge (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_DSPSL_MDT_RCPT&stpNo=2, PROC_PUR_MDT_RCPT / PROC_CNSLT_RCPT for the other kinds)
+     */
+    tkcgEmpNo: string;
+};
+
 export type UpdateRoleRequest = {
     /**
-     * Role Name / Tên vai trò
+     * Role Name
      */
     roleNm: string;
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -960,59 +1787,59 @@ export type ApiResponseRoleResponse = {
 
 export type RoleResponse = {
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Role Name / Tên vai trò
+     * Role Name
      */
     roleNm?: string;
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId?: string;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn?: string;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Mã người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Mã người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
 
 /**
- * Batch role menu permission request / Yêu cầu lưu hàng loạt phân quyền menu cho vai trò
+ * Batch role menu permission request
  */
 export type BatchRoleMenuPermissionRequest = {
     /**
-     * List of menu permissions to assign or revoke / Danh sách quyền menu cần gán hoặc thu hồi
+     * List of menu permissions to assign or revoke
      */
     permissions: Array<RoleMenuPermissionItem>;
 };
 
 /**
- * Role menu permission item / Mục phân quyền menu cho vai trò
+ * Role menu permission item
  */
 export type RoleMenuPermissionItem = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd: string;
     /**
-     * Authority level (RD: Read-only, WT: Write, AL: All/Read-Write, NONE: Revoke/No permission) / Mức quyền (RD: Chỉ đọc, WT: Ghi, AL: Toàn quyền, NONE: Thu hồi/Không cấp quyền)
+     * Authority level (RD: Read-only, WT: Write, AL: All/Read-Write, NONE: Revoke/No permission)
      */
     menuAuthrt: string;
 };
@@ -1025,11 +1852,11 @@ export type ApiResponseVoid = {
 
 export type UpdateRoleGroupRequest = {
     /**
-     * Role Group Name / Tên nhóm vai trò
+     * Role Group Name
      */
     roleGroupNm: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -1042,46 +1869,46 @@ export type ApiResponseRoleGroupResponse = {
 
 export type RoleGroupResponse = {
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId?: string;
     /**
-     * Role Group Name / Tên nhóm vai trò
+     * Role Group Name
      */
     roleGroupNm?: string;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn?: string;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Mã người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Mã người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
     /**
-     * List of roles belonging to this group / Danh sách vai trò thuộc nhóm này
+     * List of roles belonging to this group
      */
     roles?: Array<RoleResponse>;
 };
 
 export type SaveRoleAssigneesRequest = {
     /**
-     * Employee numbers to add / Mã nhân viên cần thêm
+     * Employee numbers to add
      */
     addEmpNos?: Array<string>;
     /**
-     * Employee numbers to remove / Mã nhân viên cần gỡ
+     * Employee numbers to remove
      */
     removeEmpNos?: Array<string>;
 };
@@ -1093,90 +1920,90 @@ export type ApiResponseListRoleUserResponse = {
 };
 
 /**
- * Response DTO for users assigned to a role / Phản hồi danh sách người dùng được gán theo vai trò
+ * Response DTO for users assigned to a role
  */
 export type RoleUserResponse = {
     /**
-     * User number (EMP_NO or MBR_NO) / Mã người dùng (mã nhân viên hoặc thành viên)
+     * User number (EMP_NO or MBR_NO)
      */
     userNo?: string;
     /**
-     * User full name / Họ và tên người dùng
+     * User full name
      */
     userNm?: string;
     /**
-     * Masked email address / Địa chỉ email đã che mặt nạ
+     * Masked email address
      */
     email?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn
+     * Office landline phone number
      */
     telno?: string;
     /**
-     * Masked mobile phone number / Số điện thoại di động đã che mặt nạ
+     * Masked mobile phone number
      */
     mobilePhone?: string;
     /**
-     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended) / Mã trạng thái nhân viên
+     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId?: string;
     /**
-     * Role Group Name / Tên nhóm vai trò
+     * Role Group Name
      */
     roleGroupNm?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Role Name / Tên vai trò
+     * Role Name
      */
     roleNm?: string;
     /**
-     * Assignment timestamp / Thời điểm gán vai trò
+     * Assignment timestamp
      */
     assignedAt?: string;
     /**
-     * Assigned by user ID / Người thực hiện gán vai trò
+     * Assigned by user ID
      */
     assignedBy?: string;
 };
 
 export type ProgramRequest = {
     /**
-     * Program code / Mã chương trình
+     * Program code
      */
     prgrmCd: string;
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd: string;
     /**
-     * Category (PAGE/POPUP) / Phân loại
+     * Category (PAGE/POPUP)
      */
     prgrmSeCd: string;
     /**
-     * Program name / Tên chương trình
+     * Program name
      */
     prgrmNm: string;
     /**
-     * Description / Mô tả
+     * Description
      */
     prgrmExpln?: string;
     /**
-     * Display order (0-99) / Thứ tự hiển thị
+     * Display order (0-99)
      */
     prgrmSeq: number;
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng
+     * Use flag (Y/N)
      */
     useYn: string;
 };
@@ -1203,49 +2030,121 @@ export type ProgramResponse = {
     mdfcnByNm?: string;
 };
 
+export type FormRequest = {
+    /**
+     * Form number, 4 digits (ignored on edit)
+     */
+    formNo: string;
+    /**
+     * Language (VN, EN)
+     */
+    langCd: string;
+    /**
+     * In use (Y/N)
+     */
+    useYn: string;
+    /**
+     * Form name, up to 100 characters
+     */
+    formNm: string;
+    /**
+     * https URL of a docx, xlsx or pdf file
+     */
+    fileUrl: string;
+};
+
+export type ApiResponseFormResponse = {
+    status?: number;
+    message?: string;
+    data?: FormResponse;
+};
+
+export type FormResponse = {
+    /**
+     * Form number
+     */
+    formNo?: string;
+    /**
+     * In use (Y/N)
+     */
+    useYn?: string;
+    /**
+     * Language (VN, EN)
+     */
+    langCd?: string;
+    /**
+     * Form name
+     */
+    formNm?: string;
+    /**
+     * Form file URL
+     */
+    fileUrl?: string;
+    /**
+     * Form category (FORM_SE_CD: APFR application, CTFR contract, STFR statistical report)
+     */
+    formSeCd?: string;
+    /**
+     * Registered at
+     */
+    crtDt?: string;
+    /**
+     * Registrant
+     */
+    crtBy?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modifier
+     */
+    mdfcnBy?: string;
+};
+
 export type FeeRequest = {
     /**
-     * Fee category (FEE_ARTCL_SE_CD: ANFE membership fee, PMDT purchase brokerage, DMDT sale brokerage, CNSLT consulting) / Loại phí
+     * Fee category (FEE_ARTCL_SE_CD: ANFE membership fee, PMDT purchase brokerage, DMDT sale brokerage, CNSLT consulting)
      */
     category: string;
     /**
-     * Display order inside the category / Thứ tự hiển thị trong loại phí
+     * Display order inside the category
      */
     order: number;
     /**
-     * Fee item name / Tên mục phí
+     * Fee item name
      */
     name: string;
     /**
-     * Fee item description / Mô tả mục phí
+     * Fee item description
      */
     description?: string;
     /**
-     * Levy method (FEE_LEVY_MTH_CD: FXAMT fixed amount, TRF rate) / Cách tính phí
+     * Levy method (FEE_LEVY_MTH_CD: FXAMT fixed amount, TRF rate)
      */
     method: string;
     /**
-     * Currency (VND, USD) / Tiền tệ
+     * Currency (VND, USD)
      */
     currency: string;
     /**
-     * Fixed amount (FXAMT only) / Số tiền phí (chỉ FXAMT)
+     * Fixed amount (FXAMT only)
      */
     fee?: number;
     /**
-     * Rate in % (TRF only) / Tỷ lệ % (chỉ TRF)
+     * Rate in % (TRF only)
      */
     rate?: number;
     /**
-     * Minimum applicable amount (TRF only) / Mức phí tối thiểu (chỉ TRF)
+     * Minimum applicable amount (TRF only)
      */
     minAmount?: number;
     /**
-     * Note / Ghi chú
+     * Note
      */
     note?: string;
     /**
-     * In use (Y/N); create defaults to Y, update keeps the current value / Đang sử dụng
+     * In use (Y/N); create defaults to Y, update keeps the current value
      */
     useYn?: string;
 };
@@ -1258,95 +2157,95 @@ export type ApiResponseFeeResponse = {
 
 export type FeeResponse = {
     /**
-     * Fee item ID / Mã mục phí
+     * Fee item ID
      */
     feeId?: string;
     /**
-     * Fee batch code / Mã đợt phí
+     * Fee batch code
      */
     batchCd?: string;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Fee category code / Mã loại phí
+     * Fee category code
      */
     category?: string;
     /**
-     * Fee category name / Tên loại phí
+     * Fee category name
      */
     categoryNm?: string;
     /**
-     * Display order inside the category / Thứ tự
+     * Display order inside the category
      */
     order?: number;
     /**
-     * Fee item name / Tên mục phí
+     * Fee item name
      */
     name?: string;
     /**
-     * Fee item description / Mô tả
+     * Fee item description
      */
     description?: string;
     /**
-     * Levy method code / Mã cách tính
+     * Levy method code
      */
     method?: string;
     /**
-     * Levy method name / Tên cách tính
+     * Levy method name
      */
     methodNm?: string;
     /**
-     * Currency / Tiền tệ
+     * Currency
      */
     currency?: string;
     /**
-     * Fixed amount (FXAMT) / Số tiền cố định
+     * Fixed amount (FXAMT)
      */
     fee?: number;
     /**
-     * Rate % (TRF) / Tỷ lệ %
+     * Rate % (TRF)
      */
     rate?: number;
     /**
-     * Minimum applicable amount (TRF) / Mức tối thiểu
+     * Minimum applicable amount (TRF)
      */
     minAmount?: number;
     /**
-     * Currency of the minimum amount / Tiền tệ mức tối thiểu
+     * Currency of the minimum amount
      */
     minAmountCurrency?: string;
     /**
-     * Effective from (DDMMYYYY) / Ngày áp dụng
+     * Effective from (DDMMYYYY)
      */
     effectiveFrom?: string;
     /**
-     * Note / Ghi chú
+     * Note
      */
     note?: string;
     /**
-     * Editable; always true / Luôn có thể sửa
+     * Editable; always true
      */
     editable?: boolean;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator / Người tạo
+     * Creator
      */
     crtBy?: string;
     /**
-     * Registrant name / Tên người đăng ký
+     * Registrant name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier / Người sửa
+     * Modifier
      */
     mdfcnBy?: string;
 };
@@ -1456,49 +2355,57 @@ export type NplLotNplResponse = {
 };
 
 /**
- * Notification template / Mẫu thông báo
+ * Notification template
  */
 export type NotificationMessageRequest = {
     /**
-     * Use (default N) / Sử dụng
+     * Use (default Y = Active)
      */
     useYn?: string;
     /**
-     * Menu code of the business (MENU_MNG) / Mã menu nghiệp vụ
+     * Service type: business where the notification occurs
      */
-    menuCd: string;
+    notiSrvcNm: string;
     /**
-     * Medium: PUSH (app), MAIL, ZALO / Kênh
+     * Channel: MAIL (shown EMAIL), ZALO (shown ZALO_ZNS)
      */
-    notiMediaSe: string;
+    notiMediaSe: 'MAIL' | 'ZALO';
     /**
-     * Processing type: RCPT, PRCS, 1ST_ATRZ, 2ND_ATRZ, CMPTN / Loại xử lý
-     */
-    prcsSttsCd: string;
-    /**
-     * Recipient: MBR member, EMP staff / Người nhận
+     * Recipient type: MBR user (member), EMP admin (staff)
      */
     notiRcvrSeCd: string;
     /**
-     * Receiving staff group (ROLE_GROUP_ID), required for EMP / Nhóm nhân viên nhận
+     * Recipient user group (ROLE_GROUP_ID), required for EMP, ignored for MBR
      */
     roleGroupId?: string;
     /**
-     * Receiving role (ROLE_ID), optional / Vai trò nhận
+     * Legacy: receiving role (ROLE_ID), optional
      */
     roleId?: string;
     /**
-     * Language: VN, EN, KR / Ngôn ngữ
-     */
-    langCd: string;
-    /**
-     * Title / Tiêu đề
+     * Title template, may use {variables}
      */
     notiTtl: string;
     /**
-     * Content (HTML allowed; scripts and event handlers are rejected) / Nội dung
+     * Content template, may use {variables}
      */
     notiCn: string;
+    /**
+     * Remarks, not sent
+     */
+    noteCn?: string;
+    /**
+     * Legacy: menu code of the business, optional
+     */
+    menuCd?: string;
+    /**
+     * Legacy: processing type, optional
+     */
+    prcsSttsCd?: string;
+    /**
+     * Language, default VN (send language is Vietnamese only)
+     */
+    langCd?: string;
 };
 
 export type ApiResponseNotificationMessageResponse = {
@@ -1508,7 +2415,7 @@ export type ApiResponseNotificationMessageResponse = {
 };
 
 /**
- * Notification template / Mẫu thông báo
+ * Notification template
  */
 export type NotificationMessageResponse = {
     /**
@@ -1519,6 +2426,22 @@ export type NotificationMessageResponse = {
      * In use
      */
     useYn?: string;
+    /**
+     * Template number (No.), same as the code in the send history
+     */
+    notiTmplCd?: string;
+    /**
+     * Service type
+     */
+    notiSrvcNm?: string;
+    /**
+     * Recipient user group name, null for members
+     */
+    roleGroupNm?: string;
+    /**
+     * Remarks, detail only
+     */
+    noteCn?: string;
     /**
      * Menu code
      */
@@ -1548,7 +2471,7 @@ export type NotificationMessageResponse = {
      */
     roleId?: string;
     /**
-     * Language (VN, EN, KR)
+     * Language (VN, EN)
      */
     langCd?: string;
     /**
@@ -1560,7 +2483,7 @@ export type NotificationMessageResponse = {
      */
     notiCn?: string;
     /**
-     * Editable: only while not in use / Sửa được khi không sử dụng
+     * Editable (always true since v0.8: active templates can be edited)
      */
     editable?: boolean;
     /**
@@ -1583,84 +2506,88 @@ export type NotificationMessageResponse = {
 
 export type SaveMenuSettingRequest = {
     /**
-     * Menu type (W web, A admin) / Loại menu
+     * Menu type (W web, A admin)
      */
     menuSeCd: string;
     /**
-     * Menu code, type letter + 8 digits / Mã menu
+     * Menu code, type letter + 8 digits
      */
     menuCd: string;
     /**
-     * Parent menu code (root points to itself) / Mã menu cha
+     * Parent menu code (root points to itself)
      */
     upMenuCd: string;
     /**
-     * Vietnamese menu name / Tên menu tiếng Việt
+     * Vietnamese menu name
      */
     menuNmVn: string;
     /**
-     * English menu name / Tên menu tiếng Anh
+     * English menu name
      */
     menuNmEn: string;
     /**
-     * Display order among siblings; optional (create: appended last, update: kept) / Thứ tự hiển thị
+     * Display order among siblings; optional (create: appended last, update: kept)
      */
     menuSeq?: number;
     /**
-     * Menu URL / Đường dẫn menu
+     * Menu URL
      */
     menuUrlAddr?: string;
     /**
-     * Label code (default lbl.menu.{menuCd}) / Mã nhãn
+     * Label code (default lbl.menu.{menuCd})
      */
     lblCd?: string;
     /**
-     * Menu description / Mô tả menu
+     * Menu description
      */
     menuExpln?: string;
     /**
-     * In use (Y/N, default Y) / Đang sử dụng
+     * In use (Y/N, default Y)
      */
     useYn?: string;
+    /**
+     * Show in Menu (Y/N; N hides it from the menu but keeps access and permissions; create: default Y, update: kept when omitted)
+     */
+    menuExpsrYn?: string;
 };
 
 export type MenuItem = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd: string;
     /**
-     * Read permission / Quyền đọc
+     * Read permission
      */
     read?: boolean;
     /**
-     * Write permission (implies read) / Quyền ghi
+     * Write permission (implies read)
      */
     write?: boolean;
 };
 
 export type RoleItem = {
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId: string;
     /**
-     * Granted menus; absent or read=write=false means no permission / Menu được cấp
+     * Granted menus; absent or read=write=false means no permission
      */
     menus: Array<MenuItem>;
 };
 
 export type SaveMenuPermissionMatrixRequest = {
     /**
-     * Menu type (A admin, W web) / Loại menu
+     * Menu type (A admin, W web)
      */
     menuSeCd: string;
     /**
-     * Roles to replace; each role's permissions on this menu type are replaced / Các vai trò cần thay quyền
+     * Roles to replace; each role's permissions on this menu type are replaced
      */
     roles: Array<RoleItem>;
 };
@@ -1888,7 +2815,7 @@ export type UpdateMemberRequest = {
      */
     prmntDaddr?: string;
     /**
-     * Document upload session (POST /api/v1/member-document-sessions); needed only when a document is replaced / Phiên tải lên giấy tờ, chỉ cần khi thay giấy tờ
+     * Document upload session (POST /api/v1/member-document-sessions); needed only when a document is replaced
      */
     regSessionId?: string;
     /**
@@ -1972,7 +2899,7 @@ export type UpdateMemberRequest = {
      */
     lglDcmntIssuDmy?: string;
     /**
-     * Legal document effective / reissue date (ddMMyyyy; saved once schema/44 is applied) / Ngày hiệu lực / cấp lại
+     * Legal document effective / reissue date (ddMMyyyy; saved once schema/44 is applied)
      */
     lglDcmntEfctDmy?: string;
     /**
@@ -2284,7 +3211,7 @@ export type MemberBasicDto = {
      */
     mbrshpEndDt?: string;
     /**
-     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists / Mã phiên duyệt, dùng với GET /api/v1/approvals/{atrzHstryId}
+     * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
     /**
@@ -2296,11 +3223,11 @@ export type MemberBasicDto = {
      */
     availableAction?: string;
     /**
-     * Officer in charge (responsible employee of the latest sign-up session) / Cán bộ phụ trách
+     * Officer in charge (responsible employee of the latest sign-up session)
      */
     officerEmpNo?: string;
     /**
-     * Officer in charge name / Tên cán bộ phụ trách
+     * Officer in charge name
      */
     officerNm?: string;
 };
@@ -2342,11 +3269,11 @@ export type MemberCorporateDto = {
      */
     issuDt?: string;
     /**
-     * Effective / reissue date (DD/MM/YYYY); null until schema/44 is applied / Ngày hiệu lực / cấp lại
+     * Effective / reissue date (DD/MM/YYYY); null until schema/44 is applied
      */
     efctDt?: string;
     /**
-     * Whether the effective / reissue date can be stored (schema/44 applied); hide the field when false / Đã có cột lưu ngày hiệu lực
+     * Whether the effective / reissue date can be stored (schema/44 applied); hide the field when false
      */
     efctDtEnabled?: boolean;
     /**
@@ -2369,43 +3296,43 @@ export type MemberCorporateDto = {
 
 export type MemberDeletionDto = {
     /**
-     * Deleted date / Ngày xoá
+     * Deleted date
      */
     delDt?: string;
     /**
-     * Retention end date = deleted date + 1 year / Ngày hết hạn lưu giữ
+     * Retention end date = deleted date + 1 year
      */
     rtnEndDt?: string;
     /**
-     * Deletion reason / Lý do xoá
+     * Deletion reason
      */
     delRsn?: string;
     /**
-     * Requester employee number / Người yêu cầu
+     * Requester employee number
      */
     requesterEmpNo?: string;
     /**
-     * Requester name, partially masked / Tên người yêu cầu (che một phần)
+     * Requester name, partially masked
      */
     requesterNm?: string;
     /**
-     * Approver employee number / Người duyệt
+     * Approver employee number
      */
     approverEmpNo?: string;
     /**
-     * Approver name, partially masked / Tên người duyệt (che một phần)
+     * Approver name, partially masked
      */
     approverNm?: string;
     /**
-     * Restore can be requested: within one year of the deletion (retention end date) and no restoration request open / Có thể yêu cầu khôi phục: trong 1 năm kể từ ngày xoá và chưa có yêu cầu đang chờ
+     * Restore can be requested: within one year of the deletion (retention end date) and no restoration request open
      */
     restorable?: boolean;
     /**
-     * Restoration request waiting for approval, null when none / Yêu cầu khôi phục đang chờ duyệt
+     * Restoration request waiting for approval, null when none
      */
     pendingRestoration?: PendingRequest;
     /**
-     * The signed-in employee is the approver of the pending restoration / Người đang xem là người duyệt
+     * The signed-in employee is the approver of the pending restoration
      */
     canDecideRestoration?: boolean;
 };
@@ -2519,23 +3446,23 @@ export type MemberDetailResponse = {
      */
     availableAction?: string;
     /**
-     * Deletion information, deleted members only (VPA030100P02 item 11) / Thông tin xoá
+     * Deletion information, deleted members only (VPA030100P02 item 11)
      */
     deletion?: MemberDeletionDto;
     /**
-     * Deletion request waiting for approval, null when none / Yêu cầu xoá đang chờ duyệt
+     * Deletion request waiting for approval, null when none
      */
     deletionRequest?: PendingRequest;
     /**
-     * The signed-in employee is the approver of the pending deletion / Người đang xem là người duyệt xoá
+     * The signed-in employee is the approver of the pending deletion
      */
     canDecideDeletion?: boolean;
     /**
-     * Deletion may be requested now: Pending Approval past the payment deadline, or a Full Member without an application, contract or bid in progress, and no request open / Có thể trình xoá
+     * Deletion may be requested now: Pending Approval past the payment deadline, or a Full Member without an application, contract or bid in progress, and no request open
      */
     deletable?: boolean;
     /**
-     * Why the deletion cannot be requested (error code, e.g. MBR017, MBR018, or E09 transactionInProgress), null when deletable / Lý do không trình xoá được
+     * Why the deletion cannot be requested (error code, e.g. MBR017, MBR018, or E09 transactionInProgress), null when deletable
      */
     deletionBlockCd?: string;
     /**
@@ -2653,31 +3580,31 @@ export type MemberRepresentativeDto = {
 };
 
 /**
- * Deletion or restoration request waiting for approval / Yêu cầu xoá hoặc khôi phục đang chờ duyệt
+ * Deletion or restoration request waiting for approval
  */
 export type PendingRequest = {
     /**
-     * Approval session ID / Mã phiên duyệt
+     * Approval session ID
      */
     atrzHstryId?: string;
     /**
-     * Requested at / Thời điểm trình
+     * Requested at
      */
     requestedAt?: string;
     /**
-     * Requester employee number / Người trình
+     * Requester employee number
      */
     requesterEmpNo?: string;
     /**
-     * Requester name, partially masked / Tên người trình
+     * Requester name, partially masked
      */
     requesterNm?: string;
     /**
-     * Approver employee number / Người duyệt
+     * Approver employee number
      */
     approverEmpNo?: string;
     /**
-     * Approver name, partially masked / Tên người duyệt
+     * Approver name, partially masked
      */
     approverNm?: string;
 };
@@ -2721,7 +3648,7 @@ export type MembershipStatusResponse = {
 
 export type AssignMemberOfficerRequest = {
     /**
-     * Employee number of the officer in charge (processing role) / Mã nhân viên cán bộ phụ trách
+     * Employee number of the officer in charge (processing role)
      */
     assigneeEmpNo: string;
 };
@@ -2761,15 +3688,15 @@ export type MemberApprovalResponse = {
 
 export type UpdateProvinceRequest = {
     /**
-     * Province/City Name / Tên Tỉnh/Thành phố
+     * Province/City Name
      */
     mctpvNm: string;
     /**
-     * Sort Order (optional, unchanged if omitted) / Thứ tự sắp xếp (tùy chọn)
+     * Sort Order (optional, unchanged if omitted)
      */
     sortSeq?: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -2782,62 +3709,62 @@ export type ApiResponseProvinceResponse = {
 
 export type ProvinceResponse = {
     /**
-     * Province/City Code (PK) / Mã Tỉnh/Thành phố
+     * Province/City Code (PK)
      */
     mctpvCd?: string;
     /**
-     * Province/City Name / Tên Tỉnh/Thành phố
+     * Province/City Name
      */
     mctpvNm?: string;
     /**
-     * GSO Administrative Province Code / Mã hành chính Tổng cục Thống kê (GSO)
+     * GSO Administrative Province Code
      */
     admdstCd?: number;
     /**
-     * Sort Order / Thứ tự sắp xếp
+     * Sort Order
      */
     sortSeq?: number;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn?: string;
     /**
-     * Number of child districts/wards / Số lượng quận huyện trực thuộc
+     * Number of child districts/wards
      */
     districtCount?: number;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Mã người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Mã người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
 
 export type UpdateDistrictRequest = {
     /**
-     * Province/City Code (FK → MCTPV_CD) / Mã Tỉnh/Thành phố
+     * Province/City Code (FK → MCTPV_CD)
      */
     mctpvCd: string;
     /**
-     * District/Ward Name / Tên Quận/Huyện/Phường/Xã
+     * District/Ward Name
      */
     distNm: string;
     /**
-     * Sort Order / Thứ tự sắp xếp
+     * Sort Order
      */
     sortSeq?: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -2850,85 +3777,85 @@ export type ApiResponseDistrictResponse = {
 
 export type DistrictResponse = {
     /**
-     * District/Ward Code (PK) / Mã Quận/Huyện/Phường/Xã
+     * District/Ward Code (PK)
      */
     distCd?: string;
     /**
-     * Province/City Code / Mã Tỉnh/Thành phố
+     * Province/City Code
      */
     mctpvCd?: string;
     /**
-     * Province/City Name / Tên Tỉnh/Thành phố
+     * Province/City Name
      */
     mctpvNm?: string;
     /**
-     * District/Ward Name / Tên Quận/Huyện/Phường/Xã
+     * District/Ward Name
      */
     distNm?: string;
     /**
-     * Sort Order / Thứ tự sắp xếp
+     * Sort Order
      */
     sortSeq?: number;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn?: string;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Mã người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Creator name (employee) / Tên người tạo (nhân viên)
+     * Creator name (employee)
      */
     crtByNm?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Mã người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
 
 export type LabelSaveRequest = {
     /**
-     * Screen ID / Mã màn hình
+     * Screen ID
      */
     scrnId: string;
     /**
-     * Label category / Phân loại nhãn
+     * Label category
      */
     lblSeCd: string;
     /**
-     * Label code / Mã nhãn
+     * Label key as stored (LBL_CD)
      */
     lblCd: string;
     /**
-     * In use (Y/N); create defaults to Y / Sử dụng
+     * In use (Y/N); create defaults to Y
      */
     useYn?: string;
     /**
-     * Description / Mô tả
+     * Description
      */
     lblExpln?: string;
     /**
-     * Translations per language / Bản dịch theo ngôn ngữ
+     * Translations per language
      */
     translations?: Array<LabelTranslationRequest>;
 };
 
 export type LabelTranslationRequest = {
     /**
-     * Language code / Mã ngôn ngữ
+     * Language code
      */
     langCd: string;
     /**
-     * Translated text; blank removes the translation on update / Nội dung dịch
+     * Translated text; blank removes the translation on update
      */
     trslLtr?: string;
 };
@@ -2941,77 +3868,81 @@ export type ApiResponseLabelDetailResponse = {
 
 export type LabelDetailResponse = {
     /**
-     * In use (Y/N) / Sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Screen ID / Mã màn hình
+     * Screen ID
      */
     scrnId?: string;
     /**
-     * Label category / Phân loại
+     * Label category
      */
     lblSeCd?: string;
     /**
-     * Label code / Mã nhãn
+     * Label key as stored (LBL_CD)
      */
     lblCd?: string;
     /**
-     * Description / Mô tả
+     * Type: W (web) / A (admin); null = shared or not classified
+     */
+    sysSeCd?: string;
+    /**
+     * Description
      */
     lblExpln?: string;
     /**
-     * Created time / Ngày tạo
+     * Created time
      */
     crtDt?: string;
     /**
-     * Created by (user ID) / Người tạo
+     * Created by (user ID)
      */
     crtBy?: string;
     /**
-     * Modified time / Ngày sửa
+     * Modified time
      */
     mdfcnDt?: string;
     /**
-     * Modified by (user ID) / Người sửa
+     * Modified by (user ID)
      */
     mdfcnBy?: string;
     /**
-     * Translations by language / Bản dịch
+     * Translations by language
      */
     translations?: Array<LabelTranslationResponse>;
 };
 
 export type LabelTranslationResponse = {
     /**
-     * Language code / Mã ngôn ngữ
+     * Language code
      */
     langCd?: string;
     /**
-     * Language name / Tên ngôn ngữ
+     * Language name
      */
     langNm?: string;
     /**
-     * Translated text, null if missing / Nội dung dịch
+     * Translated text, null if missing
      */
     trslLtr?: string;
     /**
-     * Last modified time / Ngày sửa
+     * Last modified time
      */
     mdfcnDt?: string;
 };
 
 export type UpdateInstitutionRequest = {
     /**
-     * Financial Institution Full Name / Tên đầy đủ tổ chức tài chính
+     * Financial Institution Full Name
      */
     fnstNm: string;
     /**
-     * Financial Institution Abbreviation / Tên viết tắt tổ chức tài chính
+     * Financial Institution Abbreviation
      */
     fnstAbbrNm?: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -3024,74 +3955,74 @@ export type ApiResponseInstitutionResponse = {
 
 export type InstitutionResponse = {
     /**
-     * Financial Institution ID / Mã định danh tổ chức tài chính
+     * Financial Institution ID
      */
     fnstId?: number;
     /**
-     * Financial Institution Code / Mã tổ chức tài chính
+     * Financial Institution Code
      */
     fnstCd?: number;
     /**
-     * Financial Institution Full Name / Tên đầy đủ tổ chức tài chính
+     * Financial Institution Full Name
      */
     fnstNm?: string;
     /**
-     * Financial Institution Abbreviation / Tên viết tắt tổ chức tài chính
+     * Financial Institution Abbreviation
      */
     fnstAbbrNm?: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng
+     * Use status (Y: Active, N: Inactive)
      */
     useYn?: string;
     /**
-     * Number of child branches / Số lượng chi nhánh trực thuộc
+     * Number of child branches
      */
     branchCount?: number;
     /**
-     * Creation Timestamp / Thời gian tạo
+     * Creation Timestamp
      */
     crtDt?: string;
     /**
-     * Created By / Người tạo
+     * Created By
      */
     crtBy?: string;
     /**
-     * Last Modification Timestamp / Thời gian cập nhật
+     * Last Modification Timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modified By / Người cập nhật
+     * Modified By
      */
     mdfcnBy?: string;
 };
 
 export type UpdateBranchRequest = {
     /**
-     * Financial Institution Code (FK → FNST_CD) / Mã tổ chức tài chính
+     * Financial Institution Code (FK → FNST_CD)
      */
     fnstCd: number;
     /**
-     * Branch Name / Tên chi nhánh
+     * Branch Name
      */
     fnstBrnchNm: string;
     /**
-     * Sales Branch / Office Name / Tên phòng giao dịch
+     * Sales Branch / Office Name
      */
     fnstSlsbrNm?: string;
     /**
-     * Branch Address / Địa chỉ chi nhánh
+     * Branch Address
      */
     fnstBrnchAddr?: string;
     /**
-     * Classification Code (FBC01: Head Office, FBC02: Tier 1, FBC03: Tier 2, etc.) / Mã phân loại chi nhánh
+     * Classification Code (FBC01: Head Office, FBC02: Tier 1, FBC03: Tier 2, etc.)
      */
     fnstBrnchClsfCd: string;
     /**
-     * GSO Administrative Province Code / Mã tỉnh/thành phố theo GSO
+     * GSO Administrative Province Code
      */
     admdstCd: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
@@ -3104,93 +4035,93 @@ export type ApiResponseBranchResponse = {
 
 export type BranchResponse = {
     /**
-     * Branch ID / Mã định danh chi nhánh
+     * Branch ID
      */
     fnstBrnchId?: number;
     /**
-     * Financial Institution Code / Mã tổ chức tài chính
+     * Financial Institution Code
      */
     fnstCd?: number;
     /**
-     * Financial Institution Name / Tên tổ chức tài chính
+     * Financial Institution Name
      */
     fnstNm?: string;
     /**
-     * Financial Institution Abbreviation / Tên viết tắt tổ chức tài chính
+     * Financial Institution Abbreviation
      */
     fnstAbbrNm?: string;
     /**
-     * Branch Code / Mã chi nhánh
+     * Branch Code
      */
     fnstBrnchCd?: number;
     /**
-     * Branch Name / Tên chi nhánh
+     * Branch Name
      */
     fnstBrnchNm?: string;
     /**
-     * Sales Branch / Office Name / Tên phòng giao dịch
+     * Sales Branch / Office Name
      */
     fnstSlsbrNm?: string;
     /**
-     * Branch Address / Địa chỉ chi nhánh
+     * Branch Address
      */
     fnstBrnchAddr?: string;
     /**
-     * Branch Classification Code / Mã phân loại chi nhánh
+     * Branch Classification Code
      */
     fnstBrnchClsfCd?: string;
     /**
-     * GSO Administrative Province Code / Mã tỉnh/thành phố theo GSO
+     * GSO Administrative Province Code
      */
     admdstCd?: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng
+     * Use status (Y: Active, N: Inactive)
      */
     useYn?: string;
     /**
-     * Creation Timestamp / Thời gian tạo
+     * Creation Timestamp
      */
     crtDt?: string;
     /**
-     * Created By / Người tạo
+     * Created By
      */
     crtBy?: string;
     /**
-     * Last Modification Timestamp / Thời gian cập nhật
+     * Last Modification Timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modified By / Người cập nhật
+     * Modified By
      */
     mdfcnBy?: string;
 };
 
 /**
- * Update Employee Request / Yêu cầu Cập nhật Hồ sơ Nhân viên
+ * Update Employee Request
  */
 export type UpdateEmpRequest = {
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm: string;
     /**
-     * Email address / Địa chỉ email
+     * Email address
      */
     empEmlAddr: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Mobile phone number / Số điện thoại di động
+     * Mobile phone number
      */
     empMoblTelno: string;
     /**
-     * Employee status code (H, L, R, S) / Mã trạng thái nhân viên (H, L, R, S)
+     * Employee status code (H, L, R, S)
      */
     empSttsCd: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
 };
@@ -3202,98 +4133,98 @@ export type ApiResponseEmpDetailResponse = {
 };
 
 /**
- * Employee Detail Response / Phản hồi chi tiết hồ sơ nhân viên
+ * Employee Detail Response
  */
 export type EmpDetailResponse = {
     /**
-     * Employee number / login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Full email address / Địa chỉ email đầy đủ
+     * Full email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Mobile phone number / Số điện thoại di động
+     * Mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Last password change date (DDMMYYYY) / Ngày đổi mật khẩu gần nhất (DDMMYYYY)
+     * Last password change date (DDMMYYYY)
      */
     pswdChgDmy?: string;
     /**
-     * Password failure attempt count / Số lần đăng nhập sai mật khẩu
+     * Password failure attempt count
      */
     pswdFailNmtm?: number;
     /**
-     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended) / Mã trạng thái nhân viên
+     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Creation date / Thời điểm tạo
+     * Creation date
      */
     createdAt?: string;
     /**
-     * Created by user ID / Người tạo
+     * Created by user ID
      */
     createdBy?: string;
     /**
-     * Last modification date / Thời điểm cập nhật cuối
+     * Last modification date
      */
     updatedAt?: string;
     /**
-     * Last modified by user ID / Người cập nhật cuối
+     * Last modified by user ID
      */
     updatedBy?: string;
 };
 
 /**
- * Update Employee Status Request / Yêu cầu Cập nhật Trạng thái Nhân viên
+ * Update Employee Status Request
  */
 export type UpdateEmpStatusRequest = {
     /**
-     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended) / Mã trạng thái nhân viên (H: Đang làm việc, L: Nghỉ phép, R: Nghỉ việc, S: Đình chỉ)
+     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended)
      */
     empSttsCd: string;
 };
 
 export type UpdateTermsPolicyRequest = {
     /**
-     * Ignored; regenerated from the effective date / Bỏ qua, tự sinh từ ngày hiệu lực
+     * Ignored; regenerated from the effective date
      *
      * @deprecated
      */
     version?: string;
     /**
-     * Effective date (yyyy-MM-dd) / Ngày hiệu lực
+     * Effective date (yyyy-MM-dd)
      */
     effectiveDate: string;
     /**
-     * Title (Vietnamese), empty keeps the stored value / Tiêu đề (tiếng Việt), trống giữ giá trị cũ
+     * Title (Vietnamese), empty keeps the stored value
      */
     title?: string;
     /**
-     * Title (English), omitted keeps the stored value / Tiêu đề (tiếng Anh), bỏ trống giữ giá trị cũ
+     * Title (English), omitted keeps the stored value
      */
     titleEn?: string;
     /**
-     * Content HTML (Vietnamese) / Nội dung HTML (tiếng Việt)
+     * Content HTML (Vietnamese)
      */
     content: string;
     /**
-     * Content HTML (English), null keeps the stored value, blank removes it / Nội dung HTML (tiếng Anh), null giữ giá trị cũ, rỗng xoá
+     * Content HTML (English), null keeps the stored value, blank removes it
      */
     contentEn?: string;
 };
@@ -3306,118 +4237,118 @@ export type ApiResponseTermsPolicyDetailResponse = {
 
 export type TermsPolicyDetailResponse = {
     /**
-     * Document ID / Mã văn bản
+     * Document ID
      */
     termsId?: string;
     /**
-     * Kind: TRMS or PRVC / Loại văn bản
+     * Kind: TRMS or PRVC
      */
     type?: string;
     /**
-     * Version label / Phiên bản
+     * Version label
      */
     version?: string;
     /**
-     * Effective date / Ngày hiệu lực
+     * Effective date
      */
     effectiveDate?: string;
     /**
-     * Title (Vietnamese) / Tiêu đề (tiếng Việt)
+     * Title (Vietnamese)
      */
     title?: string;
     /**
-     * Title (English) / Tiêu đề (tiếng Anh)
+     * Title (English)
      */
     titleEn?: string;
     /**
-     * Deprecated, always Y for new rows / Đã công bố
+     * Deprecated, always Y for new rows
      *
      * @deprecated
      */
     published?: string;
     /**
-     * Status by date: SCHEDULED, IN_EFFECT or PREVIOUS / Trạng thái theo ngày
+     * Status by date: SCHEDULED, IN_EFFECT or PREVIOUS
      */
     status?: string;
     /**
-     * Has English content / Có nội dung tiếng Anh
+     * Has English content
      */
     hasEn?: boolean;
     /**
-     * Available languages: VN, EN / Ngôn ngữ có sẵn
+     * Available languages: VN, EN
      */
     languages?: Array<string>;
     /**
-     * Version currently in force for its kind / Phiên bản hiện hành
+     * Version currently in force for its kind
      */
     current?: boolean;
     /**
-     * Editable (true only while scheduled) / Có thể sửa
+     * Editable (true only while scheduled)
      */
     editable?: boolean;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator / Người tạo
+     * Creator
      */
     crtBy?: string;
     /**
-     * Creator name / Tên người tạo
+     * Creator name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier / Người sửa
+     * Modifier
      */
     mdfcnBy?: string;
     /**
-     * Content HTML (Vietnamese) / Nội dung HTML (tiếng Việt)
+     * Content HTML (Vietnamese)
      */
     content?: string;
     /**
-     * Content HTML (English) / Nội dung HTML (tiếng Anh)
+     * Content HTML (English)
      */
     contentEn?: string;
 };
 
 /**
- * Text per language / Nội dung theo ngôn ngữ
+ * Text per language
  */
 export type LocalizedText = {
     /**
-     * Vietnamese / Tiếng Việt
+     * Vietnamese
      */
     vi: string;
     /**
-     * English (optional) / Tiếng Anh (không bắt buộc)
+     * English (optional)
      */
     en?: string;
 };
 
 export type SupportContactRequest = {
     /**
-     * Hotline / Đường dây nóng
+     * Hotline
      */
     phone: string;
     /**
-     * Support e-mail / E-mail hỗ trợ
+     * Support e-mail
      */
     email: string;
     /**
-     * Phone operating hours / Giờ nghe máy
+     * Phone operating hours
      */
     phoneHours: LocalizedText;
     /**
-     * Portal operating hours headline / Giờ hoạt động của cổng
+     * Portal operating hours headline
      */
     portalHours: LocalizedText;
     /**
-     * Note under the portal hours (optional) / Ghi chú dưới giờ hoạt động (không bắt buộc)
+     * Note under the portal hours (optional)
      */
     portalHoursNote?: LocalizedText;
 };
@@ -3429,76 +4360,120 @@ export type ApiResponseSupportContactResponse = {
 };
 
 /**
- * Support contact channels / Kênh liên hệ hỗ trợ
+ * Support contact channels
  */
 export type SupportContactResponse = {
     /**
-     * False until the channels are saved once; the user platform then shows its defaults / False khi chưa lưu lần nào (nền tảng hiển thị giá trị mặc định)
+     * False until the channels are saved once; the user platform then shows its defaults
      */
     registered?: boolean;
     /**
-     * Post number of the SPCT item / Mã bài SPCT
+     * Post number of the SPCT item
      */
     pstNo?: string;
     /**
-     * Hotline / Đường dây nóng
+     * Hotline
      */
     phone?: string;
     /**
-     * Support e-mail / E-mail hỗ trợ
+     * Support e-mail
      */
     email?: string;
     /**
-     * Phone operating hours / Giờ nghe máy
+     * Phone operating hours
      */
     phoneHours?: LocalizedText;
     /**
-     * Portal operating hours headline / Giờ hoạt động của cổng
+     * Portal operating hours headline
      */
     portalHours?: LocalizedText;
     /**
-     * Note under the portal hours / Ghi chú dưới giờ hoạt động
+     * Note under the portal hours
      */
     portalHoursNote?: LocalizedText;
     /**
-     * Last modified at / Sửa lần cuối lúc
+     * Last modified at
      */
     mdfcnDt?: string;
     /**
-     * Last modified by (employee number) / Người sửa cuối
+     * Last modified by (employee number)
      */
     mdfcnBy?: string;
     /**
-     * Last modified by (name) / Tên người sửa cuối
+     * Last modified by (name)
      */
     mdfcnByNm?: string;
 };
 
-export type SloganRequest = {
+export type UpdateSloganRequest = {
     /**
-     * Main slogan text (VI) / Slogan chính (VI)
+     * Slogan (VN), line break with \n
+     */
+    sloganVi: string;
+    /**
+     * Slogan (EN), line break with \n
+     */
+    sloganEn: string;
+};
+
+export type ApiResponseSloganSettingResponse = {
+    status?: number;
+    message?: string;
+    data?: SloganSettingResponse;
+};
+
+export type SloganSettingResponse = {
+    /**
+     * Slogan record ID (BBS_MNG.PST_NO)
+     */
+    sloganId?: string;
+    /**
+     * Display position
+     */
+    positionId?: string;
+    /**
+     * Slogan (VN)
+     */
+    sloganVi?: string;
+    /**
+     * Slogan (EN)
+     */
+    sloganEn?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modifier
+     */
+    mdfcnBy?: string;
+};
+
+export type UpdateServiceGuideSectionRequest = {
+    /**
+     * Vietnamese title
      */
     title: string;
     /**
-     * Main slogan text (EN) / Slogan chính (EN)
+     * Vietnamese content
+     */
+    content: string;
+    /**
+     * English title
      */
     titleEn?: string;
     /**
-     * Sub-slogan or description (VI) / Slogan phụ hoặc mô tả (VI)
+     * English content
      */
-    subSlogan?: string;
+    contentEn?: string;
     /**
-     * Sub-slogan or description (EN) / Slogan phụ hoặc mô tả (EN)
+     * Summary (PST_SMRY_CN)
      */
-    subSloganEn?: string;
+    summary?: string;
     /**
-     * Display position key / Vị trí hiển thị
+     * Attachment file group ID (null removes the link)
      */
-    positionId: string;
-    /**
-     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
-     */
-    useYn?: string;
+    attachmentFileId?: string;
 };
 
 export type ApiResponsePostDetailResponse = {
@@ -3509,411 +4484,409 @@ export type ApiResponsePostDetailResponse = {
 
 export type ContentFileResponse = {
     /**
-     * File group ID / Mã nhóm tệp
+     * File group ID
      */
     fileUnqId?: string;
     /**
-     * File sequence in the group / Số thứ tự tệp trong nhóm
+     * File sequence in the group
      */
     fileSeq?: number;
     /**
-     * File type code (DOC, IMG) / Loại tệp
+     * File type code (DOC, IMG)
      */
     fileTypeCd?: string;
     /**
-     * Stored file name / Tên tệp đã lưu
+     * Stored file name
      */
     fileNm?: string;
     /**
-     * File extension / Phần mở rộng
+     * File extension
      */
     fileExtnNm?: string;
     /**
-     * File size in bytes / Dung lượng (byte)
+     * File size in bytes
      */
     fileSz?: number;
     /**
-     * Download URL / Đường dẫn tải xuống
+     * Download URL
      */
     downloadUrl?: string;
     /**
-     * In-browser preview URL (PDF and images) / Đường dẫn xem trực tiếp
+     * In-browser preview URL (PDF and images)
      */
     previewUrl?: string;
 };
 
 export type PostDetailResponse = {
     /**
-     * Post number / Mã bài viết
+     * Post number
      */
     pstNo?: string;
     /**
-     * Category code / Mã danh mục
+     * Category code
      */
     category?: string;
     /**
-     * Category name / Tên danh mục
+     * Category name
      */
     categoryNm?: string;
     /**
-     * Title (question for FAQ) / Tiêu đề (câu hỏi với FAQ)
+     * Title (question for FAQ)
      */
     title?: string;
     /**
-     * Content (answer for FAQ) / Nội dung (câu trả lời với FAQ)
+     * Content (answer for FAQ)
      */
     content?: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Thumbnail file group ID (news) / Mã nhóm ảnh thumbnail
+     * Thumbnail file group ID (news)
      */
     thumbnailFileId?: string;
     /**
-     * Legal document number/sign / Số, ký hiệu văn bản
+     * Legal document number/sign
      */
     docNumber?: string;
     /**
-     * Legal issue date (DDMMYYYY) / Ngày ban hành
+     * Legal issue date (DDMMYYYY)
      */
     issueDate?: string;
     /**
-     * Legal document group code / Mã nhóm văn bản
+     * Legal document group code
      */
     lawGroup?: string;
     /**
-     * Legal document group name / Tên nhóm văn bản
+     * Legal document group name
      */
     lawGroupNm?: string;
     /**
-     * Legal field code / Mã lĩnh vực
+     * Legal field code
      */
     lawField?: string;
     /**
-     * Legal field name / Tên lĩnh vực
+     * Legal field name
      */
     lawFieldNm?: string;
     /**
-     * Issuing authority code / Mã cơ quan ban hành
+     * Issuing authority code
      */
     issuingAuthority?: string;
     /**
-     * Issuing authority name / Tên cơ quan ban hành
+     * Issuing authority name
      */
     issuingAuthorityNm?: string;
     /**
-     * INQRY_NM: legal signer or about-section name / Người ký hoặc tên
+     * INQRY_NM: legal signer or about-section name
      */
     name?: string;
     /**
-     * PST_TAG: document number (NPL announcement) or section key (service guide) / Số văn bản hoặc khóa section
+     * PST_TAG: document number (NPL announcement) or section key (service guide)
      */
     tag?: string;
     /**
-     * Summary (NPL announcement, service guide) / Tóm tắt
+     * Summary (NPL announcement, service guide)
      */
     summary?: string;
     /**
-     * Published (Y/N) / Trạng thái đăng
+     * Published (Y/N)
      */
     published?: string;
     /**
-     * Pinned to top (Y/N) / Ghim đầu trang
+     * Pinned to top (Y/N)
      */
     pinned?: string;
     /**
-     * Pin order / Thứ tự ghim
+     * Pin order
      */
     pinOrder?: number;
     /**
-     * Title/content editable (false while published) / Có thể sửa nội dung (false khi đang đăng)
+     * Title/content editable (false while published)
      */
     contentEditable?: boolean;
     /**
-     * View count / Số lượt xem
+     * FAQ display order among the published posts of the category (null when unpublished)
+     */
+    displayOrder?: number;
+    /**
+     * FAQ: largest display order when published (other published posts of the category + 1)
+     */
+    displayOrderMax?: number;
+    /**
+     * View count
      */
     viewCount?: number;
     /**
-     * Attachment file group ID / Mã nhóm tệp đính kèm
+     * Attachment file group ID
      */
     attachmentFileId?: string;
     /**
-     * ATCH_FILE single image group (about: CEO image) / Mã nhóm ảnh
+     * ATCH_FILE single image group (about: CEO image)
      */
     imageFileId?: string;
     /**
-     * INQRY_ENCPT_EML_ADDR (about: company name / e-mail) / Giá trị phụ
+     * INQRY_ENCPT_EML_ADDR (about: company name / e-mail)
      */
     email?: string;
     /**
-     * INQRY_ENCPT_TELNO (about: signatory title / phone) / Giá trị phụ
+     * INQRY_ENCPT_TELNO (about: signatory title / phone)
      */
     phone?: string;
     /**
-     * INQRY_ANS_CN JSON (about: directions details, department list) / JSON phụ
+     * INQRY_ANS_CN JSON (about: directions details, department list)
      */
     extraJson?: string;
     /**
-     * Attachments / Danh sách tệp đính kèm
+     * Attachments
      */
     attachments?: Array<ContentFileResponse>;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator employee number / Mã nhân viên tạo
+     * Creator employee number
      */
     crtBy?: string;
     /**
-     * Creator name / Tên người tạo
+     * Creator name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier employee number / Mã nhân viên sửa
+     * Modifier employee number
      */
     mdfcnBy?: string;
     /**
-     * Modifier name / Tên người sửa
+     * Modifier name
      */
     mdfcnByNm?: string;
 };
 
-export type UpdateServiceGuideSectionRequest = {
-    /**
-     * Vietnamese title / Tiêu đề tiếng Việt
-     */
-    title: string;
-    /**
-     * Vietnamese content / Nội dung tiếng Việt
-     */
-    content: string;
-    /**
-     * English title / Tiêu đề tiếng Anh
-     */
-    titleEn?: string;
-    /**
-     * English content / Nội dung tiếng Anh
-     */
-    contentEn?: string;
-    /**
-     * Summary (PST_SMRY_CN) / Tóm tắt
-     */
-    summary?: string;
-    /**
-     * Attachment file group ID (null removes the link) / Mã nhóm tệp đính kèm
-     */
-    attachmentFileId?: string;
-};
-
 export type UpdateNplAnnouncementRequest = {
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung (HTML)
+     * Content (HTML from editor)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Document number (PST_TAG) / Số văn bản
+     * Document number (PST_TAG)
      */
     docNumber?: string;
     /**
-     * Summary (PST_SMRY_CN) / Tóm tắt
+     * Summary (PST_SMRY_CN)
      */
     summary?: string;
     /**
-     * Attachment file group ID (null removes the link) / Mã nhóm tệp đính kèm
+     * Attachment file group ID (null removes the link)
      */
     attachmentFileId?: string;
 };
 
 export type UpdateNoticeRequest = {
     /**
-     * Title / Tiêu đề
+     * Document number, optional (PST_TAG); null clears it
+     */
+    docNumber?: string;
+    /**
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung (HTML từ trình soạn thảo)
+     * Content (HTML from editor)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Attachment file group ID (null removes the link) / Mã nhóm tệp đính kèm (null để bỏ liên kết)
+     * Attachment file group ID (null removes the link)
      */
     attachmentFileId?: string;
 };
 
 export type NewsRequest = {
     /**
-     * Category: NWS news, MED media, RSC resources (create only) / Danh mục (chỉ khi tạo)
+     * Category: NWS news, MED media, RSC resources (create only)
      */
     category?: string;
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content (HTML: images, links, YouTube) / Nội dung (HTML)
+     * Content (HTML: images, links, YouTube)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Excerpt shown in the list (PST_SMRY_CN) / Tóm tắt
+     * Excerpt shown in the list (PST_SMRY_CN)
      */
     summary?: string;
     /**
-     * Thumbnail file group ID (default image when empty) / Mã nhóm ảnh thumbnail
+     * Thumbnail file group ID (default image when empty)
      */
     thumbnailFileId?: string;
     /**
-     * Attachment file group ID / Mã nhóm tệp đính kèm
+     * Attachment file group ID
      */
     attachmentFileId?: string;
     /**
-     * Published (Y/N, default N; create only) / Đăng bài (chỉ khi tạo)
+     * Published (Y/N, default N; create only)
      */
     published?: string;
     /**
-     * Featured on the platform (pinned; create only) / Bài nổi bật (chỉ khi tạo)
+     * Featured on the platform (pinned; create only)
      */
     pinned?: string;
     /**
-     * Featured order (1~5; the lowest is shown first) / Thứ tự nổi bật
+     * Featured order (1~5; the lowest is shown first)
      */
     pinOrder?: number;
 };
 
-export type LogoRequest = {
+export type UpdateLogoRequest = {
     /**
-     * Logo name (VI) / Tên logo (VI)
-     */
-    title: string;
-    /**
-     * Logo name (EN) / Tên logo (EN)
-     */
-    titleEn?: string;
-    /**
-     * Display position key / Vị trí hiển thị
-     */
-    positionId: string;
-    /**
-     * Uploaded logo image file group ID / Mã nhóm tệp ảnh logo
+     * Logo file group ID from POST /api/v1/contents/logos/images
      */
     imageFileId: string;
+};
+
+export type ApiResponseLogoSettingResponse = {
+    status?: number;
+    message?: string;
+    data?: LogoSettingResponse;
+};
+
+export type LogoSettingResponse = {
     /**
-     * Optional link URL / Đường dẫn liên kết
+     * Logo record ID (BBS_MNG.PST_NO)
      */
-    linkUrl?: string;
+    logoId?: string;
     /**
-     * Alt text or description (VI) / Mô tả hoặc alt text (VI)
+     * Display position
      */
-    description?: string;
+    positionId?: string;
     /**
-     * Alt text or description (EN) / Mô tả hoặc alt text (EN)
+     * Logo file group ID
      */
-    descriptionEn?: string;
+    imageFileId?: string;
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
+     * File sequence of the logo image
      */
-    useYn?: string;
+    imageFileSeq?: number;
+    /**
+     * Original logo file name
+     */
+    imageFileName?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modifier
+     */
+    mdfcnBy?: string;
+    /**
+     * Logo preview URL
+     */
+    imagePreviewUrl?: string;
 };
 
 export type LegalDocumentRequest = {
     /**
-     * Document type (LAW_DOC_TYPE_CD) / Loại văn bản
+     * Document type (LAW_DOC_TYPE_CD)
      */
     docType: string;
     /**
-     * Group (LAW_GROUP_CD) / Nhóm
+     * Group (LAW_GROUP_CD)
      */
     group?: string;
     /**
-     * Field (LAW_FIELD_CD) / Lĩnh vực
+     * Field (LAW_FIELD_CD)
      */
     field?: string;
     /**
-     * Issuing authority (LAW_AGENCY_CD) / Cơ quan ban hành
+     * Issuing authority (LAW_AGENCY_CD)
      */
     issuingAuthority?: string;
     /**
-     * Number / sign / Số, ký hiệu
+     * Number / sign
      */
     docNumber: string;
     /**
-     * Issue date (dd/MM/yyyy) / Ngày ban hành
+     * Issue date (dd/MM/yyyy)
      */
     issueDate: string;
     /**
-     * Signer / Người ký
+     * Signer
      */
     signer?: string;
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung
+     * Content (HTML from editor)
      */
     content?: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Description shown in the list (PST_SMRY_CN) / Mô tả
+     * Description shown in the list (PST_SMRY_CN)
      */
     description?: string;
     /**
-     * Published (Y/N, default Y) / Trạng thái công bố (mặc định Y)
+     * Published (Y/N, default Y)
      */
     published?: string;
     /**
-     * Attachment file group ID (pdf, doc, docx, xlsx) / Mã nhóm tệp đính kèm
+     * Attachment file group ID (pdf, doc, docx, xlsx)
      */
     attachmentFileId?: string;
 };
 
 export type AnswerInquiryRequest = {
     /**
-     * Answer text / Nội dung trả lời
+     * Answer (HTML of the rich-text editor)
      */
     answer: string;
     /**
@@ -3930,144 +4903,148 @@ export type ApiResponseInquiryDetailResponse = {
 
 export type InquiryDetailResponse = {
     /**
-     * Post number / Mã bài viết
+     * Post number
      */
     pstNo?: string;
     /**
-     * Answer status (ANSWERED / UNANSWERED) / Trạng thái trả lời
+     * Answer status (ANSWERED / UNANSWERED)
      */
     answerStatus?: string;
     /**
-     * Inquiry type code (INQRY_SE_CD: GEN, BND, TRN, CNS, ERR) / Mã loại câu hỏi
+     * Inquiry type code (INQRY_SE_CD: GEN, BND, TRN, CNS, ERR)
      */
     category?: string;
     /**
-     * Inquiry type name / Tên loại câu hỏi
+     * Inquiry type name
      */
     categoryNm?: string;
     /**
-     * Inquiry title / Tiêu đề câu hỏi
+     * Inquiry title
      */
     title?: string;
     /**
-     * Inquiry content / Nội dung câu hỏi
+     * Inquiry content
      */
     content?: string;
     /**
-     * Member number (null for guests) / Mã hội viên
+     * Member number (null for guests)
      */
     mbrNo?: string;
     /**
-     * Inquirer name (masked) / Tên người hỏi (đã che)
+     * Customer: member login ID (masked) for General / Full members, null for guests and Temporary members
+     */
+    customerLoginId?: string;
+    /**
+     * Inquirer name (masked)
      */
     inquirerNm?: string;
     /**
-     * Inquirer email (masked) / Email người hỏi (đã che)
+     * Answer notification channels (EMAIL, ZALO): the channels used when answered, else the channels the answer will use
+     */
+    notificationChannels?: Array<string>;
+    /**
+     * True when notificationChannels records a sent answer notification
+     */
+    notificationSent?: boolean;
+    /**
+     * Inquirer email (masked)
      */
     inquirerEmail?: string;
     /**
-     * Inquirer phone (masked) / Số điện thoại người hỏi (đã che)
+     * Inquirer phone (masked)
      */
     inquirerPhone?: string;
     /**
-     * Answer text (null while unanswered) / Nội dung trả lời
+     * Answer text (null while unanswered)
      */
     answer?: string;
     /**
-     * Answering employee number / Mã nhân viên trả lời
+     * Answering employee number
      */
     ansEmpNo?: string;
     /**
-     * Answering employee name / Tên nhân viên trả lời
+     * Answering employee name
      */
     ansEmpNm?: string;
     /**
-     * Registered at / Ngày đăng ký
+     * Registered at
      */
     crtDt?: string;
     /**
-     * Answered at / Thời điểm trả lời
+     * Answered at
      */
     answeredAt?: string;
     /**
-     * Attachments sent by the inquirer / Tệp người hỏi đính kèm
+     * Attachments sent by the inquirer
      */
     attachments?: Array<ContentFileResponse>;
 };
 
 export type UpdateFaqRequest = {
     /**
-     * Question / Câu hỏi
+     * Question
      */
     question: string;
     /**
-     * Answer (HTML) / Câu trả lời (HTML)
+     * Answer (HTML)
      */
     answer: string;
     /**
-     * English question / Câu hỏi tiếng Anh
+     * English question
      */
     questionEn?: string;
     /**
-     * English answer / Câu trả lời tiếng Anh
+     * English answer
      */
     answerEn?: string;
 };
 
 export type CareerRequest = {
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung
+     * Content (HTML from editor)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Published (Y/N, default Y) / Trạng thái công bố (mặc định Y)
+     * Published (Y/N, default Y)
      */
     published?: string;
     /**
-     * Pin to top with a Notice badge (Y/N) / Ghim đầu trang
+     * Pin to top with a Notice badge (Y/N)
      */
     pinned?: string;
     /**
-     * Pin order (optional) / Thứ tự ghim (tùy chọn)
+     * Pin order (optional)
      */
     pinOrder?: number;
     /**
-     * Attachment file group ID / Mã nhóm tệp đính kèm
+     * Attachment file group ID
      */
     attachmentFileId?: string;
 };
 
 export type BannerRequest = {
     /**
-     * Banner title / Tiêu đề banner
+     * Banner title, also the image alt text
      */
     title: string;
     /**
-     * Position: screen ID or menu ID of the banner area / Vị trí (mã màn hình hoặc menu)
+     * Display order, 1 ~ number of banners; empty = last. Other banners move to keep 1..n
      */
-    positionId: string;
+    order?: number;
     /**
-     * Display order in the position / Thứ tự hiển thị
-     */
-    order: number;
-    /**
-     * Target URL (empty = no link) / Đường dẫn khi bấm (trống = không liên kết)
-     */
-    linkUrl?: string;
-    /**
-     * Image file group ID from POST /api/v1/contents/banners/images / Mã nhóm ảnh banner
+     * Image file group ID from POST /api/v1/contents/banners/images
      */
     imageFileId: string;
 };
@@ -4080,128 +5057,444 @@ export type ApiResponseBannerResponse = {
 
 export type BannerResponse = {
     /**
-     * Banner ID / Mã banner
+     * Banner ID
      */
     bannerId?: string;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * Shown on the user home (Y/N); always Y for banners saved on this screen
      */
     useYn?: string;
     /**
-     * Display order / Thứ tự
+     * Display order
      */
     order?: number;
     /**
-     * Position ID / Vị trí
+     * Position ID
      */
     positionId?: string;
     /**
-     * Banner title / Tiêu đề
+     * Banner title
      */
     title?: string;
     /**
-     * Target URL / Đường dẫn
+     * Target URL
      */
     linkUrl?: string;
     /**
-     * Link connected (Y/N) / Có liên kết
+     * Link connected (Y/N)
      */
     linked?: string;
     /**
-     * Image file group ID / Mã nhóm ảnh
+     * Image file group ID
      */
     imageFileId?: string;
     /**
-     * Editable (only when not in use) / Có thể sửa (chỉ khi không sử dụng)
-     */
-    editable?: boolean;
-    /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator / Người tạo
+     * Creator
      */
     crtBy?: string;
     /**
-     * Creator name / Tên người tạo
+     * Creator name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier / Người sửa
+     * Modifier
      */
     mdfcnBy?: string;
     /**
-     * Image preview URL / Đường dẫn xem ảnh
+     * Original image file name
+     */
+    imageFileName?: string;
+    /**
+     * Image preview URL
      */
     imagePreviewUrl?: string;
 };
 
 export type AboutSectionRequest = {
     /**
-     * Section: CEOM, HIST, HSTI, MSSN, FUNC, ORGS, DIRC, BEXB, BDIR, BSPV, PRTN, SPCT (create only) / Section (chỉ khi tạo)
+     * Section: CEOM, HIST, HSTI, MSSN, FUNC, ORGS, DIRC, BEXB, BDIR, BSPV, PRTN, SPCT (create only)
      */
     section?: string;
     /**
-     * PST_TAG (period, icon, division code, coordinates, gender M/F, partner group DOMESTIC/FOREIGN) / Giá trị thẻ
+     * PST_TAG (period, icon, division code, coordinates, gender M/F, partner group DOMESTIC/FOREIGN)
      */
     tag?: string;
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content / Nội dung
+     * Content
      */
     content?: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * PST_SMRY_CN (overview, address). ORGS overview: plain text or {"vi": "...", "en": "..."} / Tóm tắt; ORGS nhận văn bản hoặc JSON vi/en
+     * PST_SMRY_CN (overview, address). ORGS overview: plain text or {"vi": "...", "en": "..."}
      */
     summary?: string;
     /**
-     * INQRY_NM (signatory, organization name, board member name) / Tên
+     * INQRY_NM (signatory, organization name, board member name)
      */
     name?: string;
     /**
-     * INQRY_ENCPT_EML_ADDR (DIRC / SPCT e-mail; ignored for CEOM) / E-mail (DIRC, SPCT; bỏ qua với CEOM)
+     * INQRY_ENCPT_EML_ADDR (DIRC / SPCT e-mail; ignored for CEOM)
      */
     email?: string;
     /**
-     * INQRY_ENCPT_TELNO (DIRC phone / SPCT hotline; ignored for CEOM) / Điện thoại (DIRC, hotline SPCT; bỏ qua với CEOM)
+     * INQRY_ENCPT_TELNO (DIRC phone / SPCT hotline; ignored for CEOM)
      */
     phone?: string;
     /**
-     * INQRY_ANS_CN JSON: ORGS = department array or {"vi": [...], "en": [...]}; MSSN = {"keyFunctionsTitle", "organizationTitle"} with string or {"vi", "en"} values; SPCT = {"phoneHours", "portalHours", "portalHoursNote"} with string or {"vi", "en"} values; DIRC = {workingHours, lunchTime, closedDays, fax} with string or {"vi", "en"} values; PRTN = {"url": "https://..."} / JSON phụ theo section
+     * INQRY_ANS_CN JSON: ORGS = department array or {"vi": [...], "en": [...]}; MSSN = {"keyFunctionsTitle", "organizationTitle"} with string or {"vi", "en"} values; SPCT = {"phoneHours", "portalHours", "portalHoursNote"} with string or {"vi", "en"} values; DIRC = {workingHours, lunchTime, closedDays, fax} with string or {"vi", "en"} values; PRTN = {"url": "https://..."}
      */
     extraJson?: string;
     /**
-     * Image file group (ATCH_FILE; CEO photo, history / mission illustration, portrait, partner logo) / Mã nhóm ảnh
+     * Image file group (ATCH_FILE; CEO photo, history / mission illustration, portrait, partner logo)
      */
     imageFileId?: string;
     /**
-     * Secondary image group (THMB_FILE_UNQ_ID; CEOM signature image) / Mã nhóm ảnh phụ (chữ ký CEO)
+     * Secondary image group (THMB_FILE_UNQ_ID; CEOM signature image)
      */
     thumbnailFileId?: string;
     /**
-     * Attachment file group ID / Mã nhóm tệp đính kèm
+     * Attachment file group ID
      */
     attachmentFileId?: string;
     /**
-     * Published (Y/N, default Y) / Đăng (mặc định Y)
+     * Published (Y/N, default Y)
      */
     published?: string;
+};
+
+/**
+ * Overview page body
+ */
+export type AboutOverviewRequest = {
+    /**
+     * Body (VN), editor HTML
+     */
+    bodyVn: string;
+    /**
+     * Body (EN), optional: the user EN screen shows the VN body when empty
+     */
+    bodyEn?: string;
+};
+
+/**
+ * Overview page
+ */
+export type AboutOverviewResponse = {
+    /**
+     * Saved at least once
+     */
+    registered?: boolean;
+    /**
+     * Post number
+     */
+    pstNo?: string;
+    /**
+     * Body (VN), HTML
+     */
+    bodyVn?: string;
+    /**
+     * Body (EN), HTML
+     */
+    bodyEn?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by
+     */
+    mdfcnBy?: string;
+};
+
+export type ApiResponseAboutOverviewResponse = {
+    status?: number;
+    message?: string;
+    data?: AboutOverviewResponse;
+};
+
+/**
+ * Organization chart page
+ */
+export type AboutOrgChartRequest = {
+    /**
+     * Chart image (VN) file group, jpg / jpeg / png up to 10MB
+     */
+    chartImageVnFileId: string;
+    /**
+     * Chart image (EN) file group, optional: the user EN screen shows the VN image when empty
+     */
+    chartImageEnFileId?: string;
+    /**
+     * Body (VN), editor HTML
+     */
+    bodyVn: string;
+    /**
+     * Body (EN), optional
+     */
+    bodyEn?: string;
+};
+
+/**
+ * Organization chart page
+ */
+export type AboutOrgChartResponse = {
+    /**
+     * Saved at least once
+     */
+    registered?: boolean;
+    /**
+     * Post number
+     */
+    pstNo?: string;
+    /**
+     * Chart image (VN) file group
+     */
+    chartImageVnFileId?: string;
+    /**
+     * Chart image (VN): first file of the group
+     */
+    chartImageVn?: ContentFileResponse;
+    /**
+     * Chart image (EN) file group
+     */
+    chartImageEnFileId?: string;
+    /**
+     * Chart image (EN): first file of the group
+     */
+    chartImageEn?: ContentFileResponse;
+    /**
+     * Body (VN), HTML
+     */
+    bodyVn?: string;
+    /**
+     * Body (EN), HTML
+     */
+    bodyEn?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by
+     */
+    mdfcnBy?: string;
+};
+
+export type ApiResponseAboutOrgChartResponse = {
+    status?: number;
+    message?: string;
+    data?: AboutOrgChartResponse;
+};
+
+/**
+ * History item
+ */
+export type AboutHistoryRequest = {
+    /**
+     * Year, 4 digits; sort key of the list and the user timeline
+     */
+    year: string;
+    /**
+     * Period label (VN), shown at the year position of the user timeline
+     */
+    periodVn: string;
+    /**
+     * Period label (EN), optional
+     */
+    periodEn?: string;
+    /**
+     * Content (VN)
+     */
+    contentVn: string;
+    /**
+     * Content (EN), optional
+     */
+    contentEn?: string;
+};
+
+/**
+ * History item
+ */
+export type AboutHistoryResponse = {
+    /**
+     * Post number
+     */
+    pstNo?: string;
+    /**
+     * Registration sequence (1 = first registered)
+     */
+    no?: number;
+    /**
+     * Year
+     */
+    year?: string;
+    /**
+     * Period label (VN)
+     */
+    periodVn?: string;
+    /**
+     * Period label (EN)
+     */
+    periodEn?: string;
+    /**
+     * Content (VN)
+     */
+    contentVn?: string;
+    /**
+     * Content (EN)
+     */
+    contentEn?: string;
+    /**
+     * Published (Y/N)
+     */
+    published?: string;
+    /**
+     * Registered at
+     */
+    crtDt?: string;
+    /**
+     * Modified at (registered at when never modified)
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by (registered by when never modified)
+     */
+    mdfcnBy?: string;
+};
+
+export type ApiResponseAboutHistoryResponse = {
+    status?: number;
+    message?: string;
+    data?: AboutHistoryResponse;
+};
+
+/**
+ * Directions page
+ */
+export type AboutDirectionsRequest = {
+    /**
+     * Address (VN)
+     */
+    addressVn: string;
+    /**
+     * Address (EN), optional
+     */
+    addressEn?: string;
+    /**
+     * Map location searched on Google Maps; "latitude,longitude" also sets the pin coordinates
+     */
+    mapLocation: string;
+    /**
+     * Phone
+     */
+    phone: string;
+    /**
+     * E-mail / E-mail
+     */
+    email: string;
+    /**
+     * Business hours (VN)
+     */
+    businessHoursVn: string;
+    /**
+     * Business hours (EN), optional
+     */
+    businessHoursEn?: string;
+    /**
+     * Closed days (VN), optional: not shown on the user screen when empty
+     */
+    closedDaysVn?: string;
+    /**
+     * Closed days (EN), optional
+     */
+    closedDaysEn?: string;
+};
+
+/**
+ * Directions page
+ */
+export type AboutDirectionsResponse = {
+    /**
+     * Saved at least once
+     */
+    registered?: boolean;
+    /**
+     * Post number
+     */
+    pstNo?: string;
+    /**
+     * Address (VN)
+     */
+    addressVn?: string;
+    /**
+     * Address (EN)
+     */
+    addressEn?: string;
+    /**
+     * Map location text
+     */
+    mapLocation?: string;
+    /**
+     * Pin coordinates "latitude,longitude" used by the user map
+     */
+    coordinates?: string;
+    /**
+     * Phone
+     */
+    phone?: string;
+    /**
+     * E-mail / E-mail
+     */
+    email?: string;
+    /**
+     * Business hours (VN)
+     */
+    businessHoursVn?: string;
+    /**
+     * Business hours (EN)
+     */
+    businessHoursEn?: string;
+    /**
+     * Closed days (VN)
+     */
+    closedDaysVn?: string;
+    /**
+     * Closed days (EN)
+     */
+    closedDaysEn?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by
+     */
+    mdfcnBy?: string;
+};
+
+export type ApiResponseAboutDirectionsResponse = {
+    status?: number;
+    message?: string;
+    data?: AboutDirectionsResponse;
 };
 
 export type SaveConsultingReportRequest = {
@@ -4224,7 +5517,7 @@ export type AssignConsultantRequest = {
 
 export type AdditionalConsultingSettingRequest = {
     /**
-     * Y: members can request additional consultations
+     * Y or true: members can request additional consultations; N or false hides the button. A JSON boolean is accepted like GET returns it.
      */
     enabled: string;
 };
@@ -4236,19 +5529,19 @@ export type ApiResponseBoolean = {
 };
 
 /**
- * Common Code Group Update Request / Yêu cầu cập nhật Nhóm mã dùng chung
+ * Common Code Group Update Request
  */
 export type UpdateCodeGroupRequest = {
     /**
-     * Code Group Name / Tên nhóm mã
+     * Code Group Name
      */
     groupNm: string;
     /**
-     * Code Group Description / Mô tả nhóm mã
+     * Code Group Description
      */
     groupExpln?: string;
     /**
-     * Use Status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use Status (Y/N)
      */
     useYn?: string;
 };
@@ -4260,57 +5553,57 @@ export type ApiResponseCodeGroupResponse = {
 };
 
 /**
- * Common Code Group Response / Thông tin Nhóm mã dùng chung
+ * Common Code Group Response
  */
 export type CodeGroupResponse = {
     /**
-     * Code Group ID / Mã nhóm mã
+     * Code Group ID
      */
     groupCd?: string;
     /**
-     * Code Group Name / Tên nhóm mã
+     * Code Group Name
      */
     groupNm?: string;
     /**
-     * Code Group Description / Mô tả nhóm mã
+     * Code Group Description
      */
     groupExpln?: string;
     /**
-     * Use Status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use Status (Y/N)
      */
     useYn?: string;
     /**
-     * Multilingual Label Code / Mã nhãn đa ngôn ngữ
+     * Multilingual Label Code
      */
     lblCd?: string;
     /**
-     * Total child codes count / Số lượng mã chi tiết trực thuộc
+     * Total child codes count
      */
     codeCount?: number;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
 
 /**
- * Auction notice / Thông báo đấu giá
+ * Auction notice
  */
 export type AuctionRequest = {
     /**
-     * Auction name / Tên đấu giá
+     * Auction name
      */
     auctnNm: string;
     /**
@@ -4322,67 +5615,67 @@ export type AuctionRequest = {
      */
     auctnBidType?: string;
     /**
-     * Assignee name / Người phụ trách
+     * Assignee name
      */
     picNm?: string;
     /**
-     * Visibility (default Y) / Hiển thị
+     * Visibility (default Y)
      */
     expsrYn?: string;
     /**
-     * Main posting (default N) / Đăng trang chủ
+     * Main posting (default N)
      */
     mainPstgYn?: string;
     /**
-     * Linked NPL code / Mã NPL
+     * Linked NPL code
      */
     bndCd: string;
     /**
-     * Linked collateral code, must belong to the NPL / Mã tài sản bảo đảm
+     * Linked collateral code, must belong to the NPL
      */
     cltrAstCd?: string;
     /**
-     * Appraised value / Giá thẩm định
+     * Appraised value
      */
     apprc?: number;
     /**
-     * Minimum bid price, also the starting price / Giá khởi điểm
+     * Minimum bid price, also the starting price
      */
     lowstBidPrc: number;
     /**
-     * Bid unit / Bước giá
+     * Bid unit
      */
     lowstBidUntprc?: number;
     /**
-     * Deposit rate (%) / Tỷ lệ đặt cọc
+     * Deposit rate (%)
      */
     granteAmtRt?: number;
     /**
-     * Currency (default VND) / Tiền tệ
+     * Currency (default VND)
      */
     crncCd?: string;
     /**
-     * Notice start date (YYYY-MM-DD) / Ngày bắt đầu thông báo
+     * Notice start date (YYYY-MM-DD)
      */
     pbancBgngDate?: string;
     /**
-     * Notice end date (YYYY-MM-DD) / Ngày kết thúc thông báo
+     * Notice end date (YYYY-MM-DD)
      */
     pbancEndDate?: string;
     /**
-     * Auction start (YYYY-MM-DDTHH:mm:ss) / Bắt đầu đấu giá
+     * Auction start (YYYY-MM-DDTHH:mm:ss)
      */
     auctnBgngDt: string;
     /**
-     * Auction end (YYYY-MM-DDTHH:mm:ss) / Kết thúc đấu giá
+     * Auction end (YYYY-MM-DDTHH:mm:ss)
      */
     auctnEndDt: string;
     /**
-     * Representative image URL (http/https) / URL ảnh đại diện
+     * Representative image URL (http/https)
      */
     infoRlsUrlAddr?: string;
     /**
-     * Public description / Mô tả công khai
+     * Public description
      */
     infoRlsCn?: string;
 };
@@ -4394,7 +5687,7 @@ export type ApiResponseAuctionResponse = {
 };
 
 /**
- * Auction notice / Thông báo đấu giá
+ * Auction notice
  */
 export type AuctionResponse = {
     /**
@@ -4518,7 +5811,7 @@ export type AuctionResponse = {
      */
     itrpRsn?: string;
     /**
-     * Publication approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists / Mã phiên duyệt, dùng với GET /api/v1/approvals/{atrzHstryId}
+     * Publication approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
     /**
@@ -4561,38 +5854,38 @@ export type AuctionResponse = {
 
 export type ApprovalProcessStepRequest = {
     /**
-     * Step number (1..99) / Số thứ tự bước
+     * Step number (1..99)
      */
     stpNo: number;
     /**
-     * Step name (e.g. RCPT, PRCS, 1ST_ATRZ) / Tên bước duyệt
+     * Step name (e.g. RCPT, PRCS, 1ST_ATRZ)
      */
     stpNm: string;
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId: string;
     /**
-     * Step number to return to on rejection (optional) / Bước quay lại khi từ chối (tùy chọn)
+     * Step number to return to on rejection (optional)
      */
     rjctStpNo?: number;
 };
 
 export type UpdateApprovalProcessRequest = {
     /**
-     * Process name (max 36 chars) / Tên quy trình (tối đa 36 ký tự)
+     * Process name (max 36 chars)
      */
     atrzProcNm: string;
     /**
-     * Use flag (Y or N) / Trạng thái sử dụng (Y/N)
+     * Use flag (Y or N)
      */
     useYn: string;
     /**
-     * Ordered list of approval steps (stpNo = 1, 2, ...) / Danh sách các bước phê duyệt
+     * Ordered list of approval steps (stpNo = 1, 2, ...)
      */
     steps: Array<ApprovalProcessStepRequest>;
 };
@@ -4605,118 +5898,118 @@ export type ApiResponseApprovalProcessDetailResponse = {
 
 export type ApprovalProcessDetailResponse = {
     /**
-     * Process UUID / Mã UUID quy trình
+     * Process UUID
      */
     atrzProcId?: string;
     /**
-     * Process code / Mã quy trình
+     * Process code
      */
     atrzProcCd?: string;
     /**
-     * Process name / Tên quy trình
+     * Process name
      */
     atrzProcNm?: string;
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng
+     * Use flag (Y/N)
      */
     useYn?: string;
     /**
-     * Created date / Ngày tạo
+     * Created date
      */
     crtDt?: string;
     /**
-     * Created by / Người tạo
+     * Created by
      */
     crtBy?: string;
     /**
-     * Modified date / Ngày cập nhật
+     * Modified date
      */
     mdfcnDt?: string;
     /**
-     * Modified by / Người cập nhật
+     * Modified by
      */
     mdfcnBy?: string;
     /**
-     * Ordered steps / Danh sách bước duyệt
+     * Ordered steps
      */
     steps?: Array<ApprovalProcessStepResponse>;
 };
 
 export type ApprovalProcessStepResponse = {
     /**
-     * Step UUID / Mã UUID bước
+     * Step UUID
      */
     atrzStpId?: string;
     /**
-     * Step number / Số thứ tự bước
+     * Step number
      */
     stpNo?: number;
     /**
-     * Step name / Tên bước
+     * Step name
      */
     stpNm?: string;
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId?: string;
     /**
-     * Role group name / Tên nhóm vai trò
+     * Role group name
      */
     roleGroupNm?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Role name / Tên vai trò
+     * Role name
      */
     roleNm?: string;
     /**
-     * Step number on rejection / Bước quay lại khi từ chối
+     * Step number on rejection
      */
     rjctStpNo?: number;
 };
 
 /**
- * Change Own Password Request / Yêu cầu tự đổi mật khẩu
+ * Change Own Password Request
  */
 export type ChangeOwnPasswordRequest = {
     /**
-     * Current password: RSA-OAEP Base64 like login, or plain when RSA is optional / Mật khẩu hiện tại
+     * Current password: RSA-OAEP Base64 like login, or plain when RSA is optional
      */
     currentPassword: string;
     /**
-     * New password: RSA-OAEP Base64 like login, or plain when RSA is optional / Mật khẩu mới
+     * New password: RSA-OAEP Base64 like login, or plain when RSA is optional
      */
     newPassword: string;
 };
 
 /**
- * Batch job configuration request / Yêu cầu cấu hình batch job
+ * Batch job configuration request
  */
 export type BatchJobConfigRequest = {
     /**
-     * Batch job name (matches @BatchJob.name) / Tên batch job (khớp với @BatchJob.name)
+     * Batch job name (matches @BatchJob.name)
      */
     btchJobNm: string;
     /**
-     * Batch group / Nhóm batch
+     * Batch group
      */
     btchGroup: string;
     /**
-     * Job description / Mô tả công việc
+     * Job description
      */
     jobExpln?: string;
     /**
-     * 6-field Cron expression / Biểu thức Cron 6 trường
+     * 6-field Cron expression
      */
     cronExpression: string;
     /**
-     * Schedule enabled status (true = Active) / Trạng thái kích hoạt lịch chạy
+     * Schedule enabled status (true = Active)
      */
     scheduleVtlzYn: boolean;
     /**
-     * JSON format parameters / Tham số định dạng JSON
+     * JSON format parameters
      */
     jobParameters?: string;
 };
@@ -4728,75 +6021,505 @@ export type ApiResponseBatchJobConfigResponse = {
 };
 
 /**
- * Batch job configuration response / Phản hồi cấu hình batch job
+ * Batch job configuration response
  */
 export type BatchJobConfigResponse = {
     /**
-     * Batch configuration ID / Mã cấu hình batch
+     * Batch configuration ID
      */
     btchStngId?: number;
     /**
-     * Batch job name / Tên batch job
+     * Batch job name
      */
     btchJobNm?: string;
     /**
-     * Batch group / Nhóm batch
+     * Batch group
      */
     btchGroup?: string;
     /**
-     * Job description / Mô tả công việc
+     * Job description
      */
     jobExpln?: string;
     /**
-     * Cron expression / Biểu thức Cron
+     * Cron expression
      */
     cronExpression?: string;
     /**
-     * Schedule enabled status (0/1) / Trạng thái kích hoạt lịch chạy (0/1)
+     * Schedule enabled status (0/1)
      */
     scheduleVtlzYn?: boolean;
     /**
-     * JSON format parameters / Tham số định dạng JSON
+     * JSON format parameters
      */
     jobParameters?: string;
     /**
-     * Last execution time / Thời điểm thực thi lần cuối
+     * Last execution time
      */
     lastExcnAt?: string;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator / Người tạo
+     * Creator
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier / Người cập nhật
+     * Modifier
      */
     mdfcnBy?: string;
     /**
-     * Latest run status: RUNNING, COMPLETED, FAILED; null if never run / Trạng thái lần chạy gần nhất
+     * Latest run status: RUNNING, COMPLETED, FAILED; null if never run
      */
     lastBtchStts?: string;
 };
 
 /**
- * Batch schedule update request / Yêu cầu cập nhật lịch chạy batch
+ * Batch schedule update request
  */
 export type ScheduleUpdateRequest = {
     /**
-     * 6-field Cron expression / Biểu thức Cron 6 trường
+     * 6-field Cron expression
      */
     cronExpression: string;
     /**
-     * Schedule enabled status (true = Active) / Trạng thái kích hoạt lịch chạy
+     * Schedule enabled status (true = Active)
      */
     scheduleVtlzYn: boolean;
+};
+
+/**
+ * Send test message to a Zalo user
+ */
+export type ZaloUserTestMessageRequest = {
+    /**
+     * Template code of a template in use
+     */
+    tplCd: string;
+};
+
+export type ApiResponseZaloSendResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloSendResponse;
+};
+
+/**
+ * Zalo send result
+ */
+export type ZaloSendResponse = {
+    /**
+     * Send history id
+     */
+    logId?: string;
+    /**
+     * Message id returned by Zalo, MOCK-... in demo mode
+     */
+    extMsgId?: string;
+    /**
+     * Channel ZNS or OA
+     */
+    zaloSndMode?: string;
+    /**
+     * True when sent in demo mode
+     */
+    mock?: boolean;
+};
+
+/**
+ * Simulated OA follow
+ */
+export type SimulateZaloFollowRequest = {
+    /**
+     * Zalo display name
+     */
+    zaloNm: string;
+    /**
+     * Shared mobile 0xxxxxxxxx or 84xxxxxxxxx
+     */
+    phone: string;
+};
+
+export type ApiResponseZaloSimulateResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloSimulateResponse;
+};
+
+/**
+ * Simulated OA follow result
+ */
+export type ZaloSimulateResponse = {
+    /**
+     * Zalo user
+     */
+    user?: ZaloUserResponse;
+    /**
+     * Linked now to the only account with this phone
+     */
+    autoLinked?: boolean;
+    /**
+     * Accounts with this phone
+     */
+    matchCount?: number;
+};
+
+export type ApiResponseZaloPhoneIndexResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloPhoneIndexResponse;
+};
+
+/**
+ * Phone index rebuild
+ */
+export type ZaloPhoneIndexResponse = {
+    /**
+     * Members changed
+     */
+    members?: number;
+    /**
+     * Employees changed
+     */
+    employees?: number;
+};
+
+/**
+ * Zalo link invitation
+ */
+export type ZaloInvitationRequest = {
+    /**
+     * Mobile 0xxxxxxxxx or 84xxxxxxxxx
+     */
+    phone: string;
+    /**
+     * Name in the greeting, default "Quý khách" (Vietnamese for "Dear customer")
+     */
+    recipientName?: string;
+};
+
+/**
+ * Register Zalo template
+ */
+export type CreateZaloTemplateRequest = {
+    /**
+     * Template code, A-Z 0-9 _ (3-20)
+     */
+    tplCd: string;
+    /**
+     * Process group, e.g. MBR_JOIN, AUTH
+     */
+    procGrpCd: string;
+    /**
+     * Template name
+     */
+    tplNm: string;
+    /**
+     * Channel ZNS or OA
+     */
+    zaloSndMode: 'ZNS' | 'OA';
+    /**
+     * ZNS template id given by Zalo; required to send ZNS for real
+     */
+    znsTplId?: string;
+    /**
+     * Text with {{variables}}
+     */
+    tplCn: string;
+    /**
+     * JSON object variable -> ZNS parameter
+     */
+    paramMapCn?: string;
+    /**
+     * Message type INVITE, OTP or STATUS, default STATUS; sets the unit price
+     */
+    zaloMsgTypeCd?: 'INVITE' | 'OTP' | 'STATUS';
+    /**
+     * In use, default Y
+     */
+    useYn?: string;
+};
+
+/**
+ * Zalo test sending
+ */
+export type ZaloTestSendRequest = {
+    /**
+     * Mobile 0xxxxxxxxx or 84xxxxxxxxx
+     */
+    phone: string;
+    /**
+     * Values that replace the sample data
+     */
+    params?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * Zalo template preview
+ */
+export type ZaloPreviewRequest = {
+    /**
+     * Text with {{variables}}
+     */
+    tplCn: string;
+    /**
+     * Values that replace the sample data
+     */
+    params?: {
+        [key: string]: string;
+    };
+};
+
+export type ApiResponseZaloPreviewResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloPreviewResponse;
+};
+
+/**
+ * Zalo template preview
+ */
+export type ZaloPreviewResponse = {
+    /**
+     * Rendered text
+     */
+    text?: string;
+    /**
+     * Variables without a value
+     */
+    missingVariables?: Array<string>;
+};
+
+/**
+ * Create limit rule
+ */
+export type CreateZaloLimitRuleRequest = {
+    /**
+     * Scope; read-only after creation
+     */
+    lmtScopeCd: 'SYSTEM' | 'RECIPIENT' | 'SENDER';
+    /**
+     * Message type; ZNS = every paid type; read-only after creation
+     */
+    zaloMsgTypeCd: string;
+    /**
+     * Period DAY or MONTH
+     */
+    lmtPrdCd: string;
+    /**
+     * Measure COUNT (messages) or COST (VND)
+     */
+    lmtMsrCd: string;
+    /**
+     * Limit, messages or VND
+     */
+    lmtVal: number;
+    /**
+     * Warn at, percent of the limit (1-100)
+     */
+    warnRt: number;
+    /**
+     * When exceeded: BLOCK or WARN (send and log)
+     */
+    excdActCd: string;
+    /**
+     * Effective from (YYYY-MM-DD)
+     */
+    efctBgngDt: string;
+    /**
+     * Effective to, inclusive; null = open-ended
+     */
+    efctEndDt?: string;
+    /**
+     * Note
+     */
+    lmtExpln?: string;
+    /**
+     * Active, default Y
+     */
+    useYn?: string;
+};
+
+/**
+ * Limit exception
+ */
+export type ZaloLimitExceptionRequest = {
+    /**
+     * Account: EMP_NO of the sender, or MBR_NO / EMP_NO of the recipient
+     */
+    trgtId: string;
+    /**
+     * Limit of this account (0 = not allowed)
+     */
+    excpLmtVal: number;
+    /**
+     * Expires after this date (YYYY-MM-DD); null = open-ended
+     */
+    expryDt?: string;
+    /**
+     * Reason
+     */
+    excpRsn: string;
+};
+
+export type ApiResponseZaloLimitExceptionResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloLimitExceptionResponse;
+};
+
+/**
+ * Limit exception
+ */
+export type ZaloLimitExceptionResponse = {
+    /**
+     * Rule code
+     */
+    lmtCd?: string;
+    /**
+     * Account (EMP_NO / MBR_NO)
+     */
+    trgtId?: string;
+    /**
+     * Limit of this account
+     */
+    excpLmtVal?: number;
+    /**
+     * Expires after, null = open-ended
+     */
+    expryDt?: string;
+    /**
+     * Reason
+     */
+    excpRsn?: string;
+    /**
+     * Expired: the rule limit applies again
+     */
+    expired?: boolean;
+    /**
+     * Last modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Last modified by
+     */
+    mdfcnBy?: string;
+};
+
+/**
+ * Stop Zalo sending
+ */
+export type StopZaloChannelRequest = {
+    /**
+     * ALL = every message, ZNS = paid messages only (OA messages keep going)
+     */
+    stopScopeCd: string;
+    /**
+     * Y = verification codes keep going
+     */
+    otpKeepYn: string;
+    /**
+     * Resume MANUAL, HOUR (in 1 hour) or DAY (tomorrow 00:00)
+     */
+    rsmptMthdCd: string;
+    /**
+     * Reason
+     */
+    stopRsn: string;
+};
+
+export type ApiResponseZaloChannelResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloChannelResponse;
+};
+
+/**
+ * Zalo channel status
+ */
+export type ZaloChannelResponse = {
+    /**
+     * Y = stopped
+     */
+    stopYn?: string;
+    /**
+     * ALL or ZNS
+     */
+    stopScopeCd?: string;
+    /**
+     * Y = verification codes keep going
+     */
+    otpKeepYn?: string;
+    /**
+     * MANUAL, HOUR or DAY
+     */
+    rsmptMthdCd?: string;
+    /**
+     * Planned automatic resume
+     */
+    rsmptPrnmntDt?: string;
+    /**
+     * Reason of the stop
+     */
+    stopRsn?: string;
+    /**
+     * Stopped at
+     */
+    stopDt?: string;
+    /**
+     * Stopped by
+     */
+    stopBy?: string;
+    /**
+     * Resumed at
+     */
+    rsmptDt?: string;
+    /**
+     * Resumed by (SYSTEM for an automatic resume)
+     */
+    rsmptBy?: string;
+    /**
+     * Sendings held since the last stop (logged as failed, not sent again)
+     */
+    heldCount?: number;
+};
+
+export type ApiResponseZaloConnectionActionResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloConnectionActionResponse;
+};
+
+/**
+ * Connection action result
+ */
+export type ZaloConnectionActionResponse = {
+    /**
+     * A call was made to Zalo
+     */
+    performed?: boolean;
+    /**
+     * The call succeeded
+     */
+    ok?: boolean;
+    /**
+     * DEMO or LIVE
+     */
+    mode?: string;
+    /**
+     * Detail, never a token or secret
+     */
+    message?: string;
+    /**
+     * Duration of the call in ms, 0 when none
+     */
+    elapsedMs?: number;
 };
 
 export type ApiResponseContentFileGroupResponse = {
@@ -4807,11 +6530,11 @@ export type ApiResponseContentFileGroupResponse = {
 
 export type ContentFileGroupResponse = {
     /**
-     * File group ID to pass as attachmentFileId / Mã nhóm tệp dùng cho attachmentFileId
+     * File group ID to pass as attachmentFileId
      */
     fileUnqId?: string;
     /**
-     * Active files of the group / Các tệp còn hiệu lực trong nhóm
+     * Active files of the group
      */
     files?: Array<ContentFileResponse>;
 };
@@ -4989,48 +6712,48 @@ export type CreateTradeAnnexRequest = {
 
 export type CreateRoleRequest = {
     /**
-     * Role ID (max 7 characters, uppercase letters/digits) / Mã vai trò (tối đa 7 ký tự, chữ hoa/số)
+     * Role ID (max 7 characters, uppercase letters/digits)
      */
     roleId: string;
     /**
-     * Role Name / Tên vai trò
+     * Role Name
      */
     roleNm: string;
     /**
-     * Role Group ID to assign this role to / Mã nhóm vai trò cần gán vai trò này vào
+     * Role Group ID to assign this role to
      */
     roleGroupId: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
 
 /**
- * Single role menu permission request / Yêu cầu gán quyền menu đơn lẻ cho vai trò
+ * Single role menu permission request
  */
 export type RoleMenuPermissionRequest = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd: string;
     /**
-     * Authority level (RD: Read-only, WT: Write, AL: All/Read-Write) / Mức quyền (RD: Chỉ đọc, WT: Ghi, AL: Toàn quyền)
+     * Authority level (RD: Read-only, WT: Write, AL: All/Read-Write)
      */
     menuAuthrt: string;
 };
 
 export type UserRoleAssignRequest = {
     /**
-     * User number (EMP_INFO.EMP_NO or MBR_INFO.MBR_ID) / Mã người dùng (mã nhân viên hoặc mã thành viên)
+     * User number (EMP_INFO.EMP_NO or MBR_INFO.MBR_ID)
      */
     userNo: string;
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId: string;
 };
@@ -5043,48 +6766,124 @@ export type ApiResponseListUserRoleMpngResponse = {
 
 export type UserRoleMpngResponse = {
     /**
-     * User number / Mã người dùng
+     * User number
      */
     userNo?: string;
     /**
-     * Role Group ID / Mã nhóm vai trò
+     * Role Group ID
      */
     roleGroupId?: string;
     /**
-     * Role Group Name / Tên nhóm vai trò
+     * Role Group Name
      */
     roleGroupNm?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Role Name / Tên vai trò
+     * Role Name
      */
     roleNm?: string;
     /**
-     * Assignment timestamp / Thời điểm gán vai trò
+     * Assignment timestamp
      */
     crtDt?: string;
     /**
-     * Assigned by / Người thực hiện gán vai trò
+     * Assigned by
      */
     crtBy?: string;
 };
 
 export type CreateRoleGroupRequest = {
     /**
-     * Role Group ID (format: RG + 5 digits) / Mã nhóm vai trò (định dạng: RG + 5 chữ số)
+     * Role Group ID (format: RG + 5 digits)
      */
     roleGroupId: string;
     /**
-     * Role Group Name / Tên nhóm vai trò
+     * Role Group Name
      */
     roleGroupNm: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
+};
+
+/**
+ * Print token request
+ */
+export type IssuePrintTokenRequest = {
+    /**
+     * Report code from GET /api/v1/reports
+     */
+    reportCd: string;
+    /**
+     * Document key: application ID, contract code or auction number
+     */
+    targetId: string;
+};
+
+export type ApiResponsePrintTokenResponse = {
+    status?: number;
+    message?: string;
+    data?: PrintTokenResponse;
+};
+
+/**
+ * One page of a generated report
+ */
+export type Page = {
+    /**
+     * Page number
+     */
+    page?: number;
+    /**
+     * Report file of the page
+     */
+    mrdFile?: string;
+    /**
+     * Data line of the page for /rfn [..], no JWT needed
+     */
+    dataUrl?: string;
+    /**
+     * Ready viewer parameter of the page: /rfn [dataUrl] plus the PDF font parameter
+     */
+    mrdParam?: string;
+};
+
+/**
+ * Print token
+ */
+export type PrintTokenResponse = {
+    /**
+     * Token, valid a few minutes
+     */
+    token?: string;
+    /**
+     * Expiry time (Vietnam time)
+     */
+    expiresAt?: string;
+    /**
+     * Data path read with the token, no JWT needed
+     */
+    dataPath?: string;
+    /**
+     * Data URL for the report server (report.crownix.data-base-url + dataPath)
+     */
+    dataUrl?: string;
+    /**
+     * Report code
+     */
+    reportCd?: string;
+    /**
+     * Report file path on the Crownix server
+     */
+    mrdFile?: string;
+    /**
+     * Generated reports only: one .mrd per page, opened together with viewer.openFile(mrdList); each page reads its own data line (FILE connection) from dataUrl
+     */
+    pages?: Array<Page>;
 };
 
 export type RecordDeliveryRequest = {
@@ -5106,84 +6905,84 @@ export type ApiResponseExchangeRateStatusResponse = {
 
 export type ExchangeRateResponse = {
     /**
-     * Currency code / Mã tiền tệ
+     * Currency code
      */
     currencyCode?: string;
     /**
-     * Currency name / Tên tiền tệ
+     * Currency name
      */
     currencyName?: string;
     /**
-     * Cash buying rate, omitted when not quoted / Tỷ giá mua tiền mặt
+     * Cash buying rate, omitted when not quoted
      */
     cashBuy?: number;
     /**
-     * Transfer buying rate, omitted when not quoted / Tỷ giá mua chuyển khoản
+     * Transfer buying rate, omitted when not quoted
      */
     transferBuy?: number;
     /**
-     * Selling rate, omitted when not quoted / Tỷ giá bán
+     * Selling rate, omitted when not quoted
      */
     sell?: number;
     /**
-     * Shown on the user web (Y/N) / Hiển thị trên web người dùng
+     * Shown on the user web (Y/N)
      */
     displayed?: string;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * In use (Y/N)
      */
     inUse?: string;
     /**
-     * Reference date/time of the source / Thời điểm tham chiếu của nguồn
+     * Reference date/time of the source
      */
     referenceDateTime?: string;
     /**
-     * Last modified at / Thời điểm cập nhật cuối
+     * Last modified at
      */
     lastModifiedAt?: string;
 };
 
 /**
- * Exchange rate sync status / Trạng thái đồng bộ tỷ giá
+ * Exchange rate sync status
  */
 export type ExchangeRateStatusResponse = {
     /**
-     * Rate source / Nguồn tỷ giá
+     * Rate source
      */
     source?: string;
     /**
-     * Base date/time of the displayed rates / Thời điểm cơ sở của tỷ giá
+     * Base date/time of the displayed rates
      */
     baseDateTime?: string;
     /**
-     * Latest run, null if never run / Lần chạy gần nhất
+     * Latest run, null if never run
      */
     lastRun?: RunItem;
     /**
-     * Schedule of the automatic run / Lịch chạy tự động
+     * Schedule of the automatic run
      */
     schedule?: Schedule;
     /**
-     * Whether the caller may run Sync Now / Người dùng có quyền Sync Now
+     * Whether the caller may run Sync Now
      */
     canSync?: boolean;
     /**
-     * Rates shown to users (displayed and in use) / Tỷ giá đang hiển thị
+     * Rates shown to users (displayed and in use)
      */
     rates?: Array<ExchangeRateResponse>;
     /**
-     * Up to 5 latest runs, newest first / Tối đa 5 lần chạy gần nhất
+     * Up to 5 latest runs, newest first
      */
     recentRuns?: Array<RunItem>;
 };
 
 export type RunItem = {
     /**
-     * Start time / Thời điểm bắt đầu
+     * Start time
      */
     startedAt?: string;
     /**
-     * End time, null while running / Thời điểm kết thúc
+     * End time, null while running
      */
     finishedAt?: string;
     /**
@@ -5195,7 +6994,7 @@ export type RunItem = {
      */
     triggerType?: string;
     /**
-     * AUTO for scheduled runs, otherwise the executor / AUTO hoặc người chạy
+     * AUTO for scheduled runs, otherwise the executor
      */
     runBy?: string;
 };
@@ -5210,7 +7009,7 @@ export type Schedule = {
      */
     zone?: string;
     /**
-     * Whether the scheduled run is enabled / Lịch chạy có bật
+     * Whether the scheduled run is enabled
      */
     enabled?: boolean;
 };
@@ -5244,7 +7043,7 @@ export type CreateMemberRequest = {
      */
     mbrTypeCd: string;
     /**
-     * Document upload session (POST /api/v1/member-document-sessions), required: the documents of the request must be uploaded in it / Phiên tải lên giấy tờ, bắt buộc
+     * Document upload session (POST /api/v1/member-document-sessions), required: the documents of the request must be uploaded in it
      */
     regSessionId?: string;
     /**
@@ -5425,7 +7224,7 @@ export type TemporaryPasswordResponse = {
      */
     mbrNo?: string;
     /**
-     * Address the password was sent to, partially masked / Nơi nhận (che một phần)
+     * Address the password was sent to, partially masked
      */
     sentTo?: string;
     /**
@@ -5436,14 +7235,14 @@ export type TemporaryPasswordResponse = {
 
 export type RequestSupplementRequest = {
     /**
-     * What the applicant must supplement, shown to the applicant and mailed / Nội dung cần bổ sung, gửi cho người đăng ký
+     * What the applicant must supplement, shown to the applicant and mailed
      */
     supplementNote: string;
 };
 
 export type MemberRestorationRequest = {
     /**
-     * Approver employee number (VPA020500P01) / Mã nhân viên người duyệt
+     * Approver employee number (VPA020500P01)
      */
     approverEmpNo: string;
 };
@@ -5502,19 +7301,19 @@ export type PasswordSetupLinkResponse = {
 };
 
 /**
- * Membership period registered by the officer / Đăng ký kỳ hội viên
+ * Membership period registered by the officer
  */
 export type RegisterMembershipPaymentRequest = {
     /**
-     * PAID (fee received) or EXEMPT (period without fee) / Đã nộp hoặc miễn phí
+     * PAID (fee received) or EXEMPT (period without fee)
      */
     payType: string;
     /**
-     * Period start; must be after the end of the period still valid (E06) / Ngày bắt đầu kỳ
+     * Period start; must be after the end of the period still valid (E06)
      */
     periodStartDate: string;
     /**
-     * Payment date, required for PAID, ignored for EXEMPT / Ngày nộp phí (bắt buộc khi PAID)
+     * Payment date, required for PAID, ignored for EXEMPT
      */
     paymentDate?: string;
     exempt?: boolean;
@@ -5537,18 +7336,18 @@ export type CheckMemberDocumentsRequest = {
 
 export type MemberDeletionRequest = {
     /**
-     * Deletion reason / Lý do xoá
+     * Deletion reason
      */
     reason: string;
     /**
-     * Approver employee number (candidates of PROC_MBR_LOSS step 2) / Mã nhân viên người duyệt
+     * Approver employee number (candidates of PROC_MBR_LOSS step 2)
      */
     approverEmpNo: string;
 };
 
 export type ReceiveMemberApprovalRequest = {
     /**
-     * Ignored: assign the officer in charge after the document check / Không dùng: giao cán bộ phụ trách sau khi kiểm hồ sơ
+     * Ignored: assign the officer in charge after the document check
      *
      * @deprecated
      */
@@ -5557,7 +7356,7 @@ export type ReceiveMemberApprovalRequest = {
 
 export type RequestMemberApprovalRequest = {
     /**
-     * Approver employee number. Leave empty: sign-up has no approval step. Required only for an application received with the former 3-step process / Mã nhân viên phê duyệt. Để trống: đăng ký hội viên không có bước phê duyệt. Chỉ bắt buộc với hồ sơ đã tiếp nhận theo quy trình 3 bước cũ
+     * Approver employee number. Leave empty: sign-up has no approval step. Required only for an application received with the former 3-step process
      */
     approverEmpNo?: string;
     /**
@@ -5648,7 +7447,7 @@ export type BatchCreateMembersResponse = {
 
 export type OpenMemberDocumentSessionRequest = {
     /**
-     * Member type: P Individual, F Foreigner, O Organization / Loại hội viên
+     * Member type: P Individual, F Foreigner, O Organization
      */
     mbrTypeCd: string;
 };
@@ -5660,37 +7459,37 @@ export type ApiResponseMemberDocumentSessionResponse = {
 };
 
 /**
- * Member document upload session / Phiên tải lên giấy tờ hội viên
+ * Member document upload session
  */
 export type MemberDocumentSessionResponse = {
     /**
-     * Session id; send it as regSessionId when saving the member / Mã phiên, gửi lại ở regSessionId khi lưu hội viên
+     * Session id; send it as regSessionId when saving the member
      */
     regSessionId?: string;
     /**
-     * Member type / Loại hội viên: P, F, O
+     * Member type
      */
     mbrTypeCd?: string;
     /**
-     * Expiry when idle; extended by every upload / Thời điểm hết hạn khi không thao tác
+     * Expiry when idle; extended by every upload
      */
     expiresAt?: string;
     /**
-     * Document slots of the member type / Các ô giấy tờ của loại hội viên
+     * Document slots of the member type
      */
     slots?: Array<SlotInfo>;
 };
 
 /**
- * Document slot / Ô giấy tờ
+ * Document slot
  */
 export type SlotInfo = {
     /**
-     * Slot name / Tên ô
+     * Slot name
      */
     slot?: string;
     /**
-     * Maximum number of files; 1 = a new upload replaces the file / Số tệp tối đa
+     * Maximum number of files; 1 = a new upload replaces the file
      */
     maxFiles?: number;
 };
@@ -5702,84 +7501,84 @@ export type ApiResponseMemberDocumentUploadResponse = {
 };
 
 /**
- * Uploaded member document / Giấy tờ hội viên đã tải lên
+ * Uploaded member document
  */
 export type MemberDocumentUploadResponse = {
     /**
-     * File id to reference in the member request / Mã tệp dùng trong yêu cầu lưu hội viên
+     * File id to reference in the member request
      */
     fileId?: string;
     /**
-     * Slot / Ô giấy tờ
+     * Slot
      */
     slot?: string;
     /**
-     * Content type / Kiểu nội dung
+     * Content type
      */
     contentType?: string;
     /**
-     * Size in bytes / Dung lượng (byte)
+     * Size in bytes
      */
     fileSize?: number;
     /**
-     * File replaced in a single-file slot / Tệp bị thay thế ở ô một tệp
+     * File replaced in a single-file slot
      */
     replacedFileId?: string;
     /**
-     * New session expiry / Thời điểm hết hạn mới của phiên
+     * New session expiry
      */
     sessionExpiresAt?: string;
 };
 
 export type CreateProvinceRequest = {
     /**
-     * Province/City Code (3 characters, uppercase) / Mã Tỉnh/Thành phố (3 ký tự in hoa)
+     * Province/City Code (3 characters, uppercase)
      */
     mctpvCd: string;
     /**
-     * Province/City Name / Tên Tỉnh/Thành phố
+     * Province/City Name
      */
     mctpvNm: string;
     /**
-     * GSO Administrative Province Code / Mã hành chính Tổng cục Thống kê (GSO)
+     * GSO Administrative Province Code
      */
     admdstCd: number;
     /**
-     * Sort Order (optional, defaults to the administrative code) / Thứ tự sắp xếp (tùy chọn)
+     * Sort Order (optional, defaults to the administrative code)
      */
     sortSeq?: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
 
 export type BatchSaveDistrictsRequest = {
     /**
-     * Rows to insert or update (max 500) / Các dòng thêm hoặc sửa (tối đa 500)
+     * Rows to insert or update (max 500)
      */
     toSave?: Array<SaveDistrictItemRequest>;
     /**
-     * District codes to delete (max 500) / Mã cần xóa (tối đa 500)
+     * District codes to delete (max 500)
      */
     deleteDistCds?: Array<string>;
 };
 
 export type SaveDistrictItemRequest = {
     /**
-     * District/Ward Code / Mã Quận/Huyện/Phường/Xã
+     * District/Ward Code
      */
     distCd: string;
     /**
-     * District/Ward Name / Tên Quận/Huyện/Phường/Xã
+     * District/Ward Name
      */
     distNm: string;
     /**
-     * Sort Order (default 0) / Thứ tự sắp xếp (mặc định 0)
+     * Sort Order (default 0)
      */
     sortSeq?: number;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn: string;
     /**
@@ -5796,41 +7595,41 @@ export type ApiResponseListDistrictResponse = {
 
 export type CreateDistrictRequest = {
     /**
-     * District/Ward Code (5 digits) / Mã Quận/Huyện/Phường/Xã (5 chữ số)
+     * District/Ward Code (5 digits)
      */
     distCd: string;
     /**
-     * Province/City Code (FK → MCTPV_CD) / Mã Tỉnh/Thành phố
+     * Province/City Code (FK → MCTPV_CD)
      */
     mctpvCd: string;
     /**
-     * District/Ward Name / Tên Quận/Huyện/Phường/Xã
+     * District/Ward Name
      */
     distNm: string;
     /**
-     * Sort Order / Thứ tự sắp xếp
+     * Sort Order
      */
     sortSeq?: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
 
 /**
- * Suspend and repost / Tạm dừng và đăng lại
+ * Suspend and repost
  */
 export type AuctionRepostRequest = {
     /**
-     * Suspension reason / Lý do tạm dừng
+     * Suspension reason
      */
     itrpRsn: string;
     /**
-     * Start of the new cycle; default = the current schedule / Bắt đầu vòng mới
+     * Start of the new cycle; default = the current schedule
      */
     auctnBgngDt?: string;
     /**
-     * End of the new cycle / Kết thúc vòng mới
+     * End of the new cycle
      */
     auctnEndDt?: string;
 };
@@ -5842,7 +7641,7 @@ export type ApiResponseLiveAuctionSummaryResponse = {
 };
 
 /**
- * Bid / Lượt đặt giá
+ * Bid
  */
 export type BidResponse = {
     /**
@@ -5880,7 +7679,7 @@ export type BidResponse = {
 };
 
 /**
- * Live auction summary / Tóm tắt đấu giá trực tiếp
+ * Live auction summary
  */
 export type LiveAuctionSummaryResponse = {
     /**
@@ -5961,6 +7760,37 @@ export type LiveAuctionSummaryResponse = {
     newBids?: Array<BidResponse>;
 };
 
+export type CreateLabelRequest = {
+    /**
+     * Type: W (web) / A (admin)
+     */
+    sysSeCd: string;
+    /**
+     * Screen ID registered in Screen Management, COM for the Common scope
+     */
+    scrnId: string;
+    /**
+     * Label Type (COM_CD group LBL_SE_CD)
+     */
+    lblSeCd: string;
+    /**
+     * Label Code, the last part of the key
+     */
+    lblCode: string;
+    /**
+     * In use (Y/N), default Y
+     */
+    useYn?: string;
+    /**
+     * Description, admin memo
+     */
+    lblExpln?: string;
+    /**
+     * Translations per language (optional)
+     */
+    translations?: Array<LabelTranslationRequest>;
+};
+
 export type ApiResponseExcelParseResult = {
     status?: number;
     message?: string;
@@ -5994,72 +7824,72 @@ export type ApiResponseLabelCacheReloadResponse = {
 
 export type LabelCacheReloadResponse = {
     /**
-     * Caches cleared / Cache đã xoá
+     * Caches cleared
      */
     caches?: Array<string>;
     /**
-     * Reload time / Thời điểm reload
+     * Reload time
      */
     reloadedAt?: string;
 };
 
 export type CreateInstitutionRequest = {
     /**
-     * Financial Institution Code (3 digits) / Mã tổ chức tài chính (3 chữ số)
+     * Financial Institution Code (3 digits)
      */
     fnstCd: number;
     /**
-     * Financial Institution Full Name / Tên đầy đủ tổ chức tài chính
+     * Financial Institution Full Name
      */
     fnstNm: string;
     /**
-     * Financial Institution Abbreviation / Tên viết tắt tổ chức tài chính
+     * Financial Institution Abbreviation
      */
     fnstAbbrNm?: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
 
 export type BatchSaveBranchesRequest = {
     /**
-     * Rows to insert or update (max 500) / Các dòng thêm hoặc sửa (tối đa 500)
+     * Rows to insert or update (max 500)
      */
     toSave?: Array<SaveBranchItemRequest>;
     /**
-     * Branch codes to delete (max 500) / Mã chi nhánh cần xóa (tối đa 500)
+     * Branch codes to delete (max 500)
      */
     deleteFnstBrnchCds?: Array<number>;
 };
 
 export type SaveBranchItemRequest = {
     /**
-     * Branch Code (up to 8 digits) / Mã chi nhánh (tối đa 8 chữ số)
+     * Branch Code (up to 8 digits)
      */
     fnstBrnchCd: number;
     /**
-     * Branch Name / Tên chi nhánh
+     * Branch Name
      */
     fnstBrnchNm: string;
     /**
-     * Sales Branch / Office Name / Tên phòng giao dịch
+     * Sales Branch / Office Name
      */
     fnstSlsbrNm?: string;
     /**
-     * Branch Address / Địa chỉ chi nhánh
+     * Branch Address
      */
     fnstBrnchAddr?: string;
     /**
-     * Classification Code (COM_CD group FNST_BRNCH_CLSF_CD) / Mã phân loại chi nhánh
+     * Classification Code (COM_CD group FNST_BRNCH_CLSF_CD)
      */
     fnstBrnchClsfCd: string;
     /**
-     * GSO Administrative Province Code / Mã tỉnh/thành phố theo GSO
+     * GSO Administrative Province Code
      */
     admdstCd: number;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn: string;
     /**
@@ -6076,69 +7906,69 @@ export type ApiResponseListBranchResponse = {
 
 export type CreateBranchRequest = {
     /**
-     * Branch Code (up to 8 digits) / Mã chi nhánh (tối đa 8 chữ số)
+     * Branch Code (up to 8 digits)
      */
     fnstBrnchCd: number;
     /**
-     * Financial Institution Code (FK → FNST_CD) / Mã tổ chức tài chính
+     * Financial Institution Code (FK → FNST_CD)
      */
     fnstCd: number;
     /**
-     * Branch Name / Tên chi nhánh
+     * Branch Name
      */
     fnstBrnchNm: string;
     /**
-     * Sales Branch / Office Name / Tên phòng giao dịch
+     * Sales Branch / Office Name
      */
     fnstSlsbrNm?: string;
     /**
-     * Branch Address / Địa chỉ chi nhánh
+     * Branch Address
      */
     fnstBrnchAddr?: string;
     /**
-     * Classification Code (FBC01: Head Office, FBC02: Tier 1, FBC03: Tier 2, etc.) / Mã phân loại chi nhánh
+     * Classification Code (FBC01: Head Office, FBC02: Tier 1, FBC03: Tier 2, etc.)
      */
     fnstBrnchClsfCd: string;
     /**
-     * GSO Administrative Province Code / Mã tỉnh/thành phố theo GSO
+     * GSO Administrative Province Code
      */
     admdstCd: number;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng (Y: Hoạt động, N: Không hoạt động)
+     * Use status (Y: Active, N: Inactive)
      */
     useYn: string;
 };
 
 /**
- * Create Employee Request / Yêu cầu Tạo mới Nhân viên
+ * Create Employee Request
  */
 export type CreateEmpRequest = {
     /**
-     * Employee number / login ID (3-10 alphanumeric characters) / Mã nhân viên / ID đăng nhập (3-10 ký tự chữ và số)
+     * Employee number / login ID (3-10 alphanumeric characters)
      */
     empNo: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm: string;
     /**
-     * Email address / Địa chỉ email
+     * Email address
      */
     empEmlAddr: string;
     /**
-     * Office landline phone number (02XX...) / Số điện thoại bàn văn phòng (02XX...)
+     * Office landline phone number (02XX...)
      */
     empTelno?: string;
     /**
-     * Mobile phone number / Số điện thoại di động
+     * Mobile phone number
      */
     empMoblTelno: string;
     /**
-     * Employee status code (H: Active, L: On Leave, R: Retired, S: Suspended) / Mã trạng thái nhân viên (H: Đang làm việc, L: Nghỉ phép, R: Nghỉ việc, S: Đình chỉ)
+     * Employee status code (H: Active, L: On Leave, R: Retired, S: Suspended)
      */
     empSttsCd: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
 };
@@ -6150,67 +7980,67 @@ export type ApiResponseEmpCreateResponse = {
 };
 
 /**
- * Create Employee Response / Phản hồi tạo nhân viên
+ * Create Employee Response
  */
 export type EmpCreateResponse = {
     /**
-     * Employee number / login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Full email address / Địa chỉ email đầy đủ
+     * Full email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Mobile phone number / Số điện thoại di động
+     * Mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Last password change date (DDMMYYYY) / Ngày đổi mật khẩu gần nhất (DDMMYYYY)
+     * Last password change date (DDMMYYYY)
      */
     pswdChgDmy?: string;
     /**
-     * Password failure attempt count / Số lần đăng nhập sai mật khẩu
+     * Password failure attempt count
      */
     pswdFailNmtm?: number;
     /**
-     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended) / Mã trạng thái nhân viên
+     * Employee status code (H: Active, L: Leave, R: Retired, S: Suspended)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Creation date / Thời điểm tạo
+     * Creation date
      */
     createdAt?: string;
     /**
-     * Created by user ID / Người tạo
+     * Created by user ID
      */
     createdBy?: string;
     /**
-     * Last modification date / Thời điểm cập nhật cuối
+     * Last modification date
      */
     updatedAt?: string;
     /**
-     * Last modified by user ID / Người cập nhật cuối
+     * Last modified by user ID
      */
     updatedBy?: string;
     /**
-     * Whether the temporary password e-mail was sent; false when sending failed or e-mail delivery is disabled / Email mật khẩu tạm đã được gửi hay chưa; false khi gửi lỗi hoặc hệ thống chưa bật gửi email
+     * Whether the temporary password e-mail was sent; false when sending failed or e-mail delivery is disabled
      */
     mailSent?: boolean;
     /**
-     * Masked e-mail the password was sent to / Email đã che nơi gửi mật khẩu
+     * Masked e-mail the password was sent to
      */
     mailSentTo?: string;
 };
@@ -6222,56 +8052,56 @@ export type ApiResponseEmpPasswordResetResponse = {
 };
 
 /**
- * Reset Password Response / Phản hồi cấp lại mật khẩu
+ * Reset Password Response
  */
 export type EmpPasswordResetResponse = {
     /**
-     * Employee number / Mã nhân viên
+     * Employee number
      */
     empNo?: string;
     /**
-     * Whether the temporary password e-mail was sent; false when sending failed or e-mail delivery is disabled / Email mật khẩu tạm đã được gửi hay chưa; false khi gửi lỗi hoặc hệ thống chưa bật gửi email
+     * Whether the temporary password e-mail was sent; false when sending failed or e-mail delivery is disabled
      */
     mailSent?: boolean;
     /**
-     * Masked e-mail the password was sent to / Email đã che nơi gửi mật khẩu
+     * Masked e-mail the password was sent to
      */
     mailSentTo?: string;
 };
 
 export type CreateTermsPolicyRequest = {
     /**
-     * Kind: TRMS (terms of use) or PRVC (privacy policy) / Loại văn bản
+     * Kind: TRMS (terms of use) or PRVC (privacy policy)
      */
     type: string;
     /**
-     * Ignored; generated from the effective date / Bỏ qua, tự sinh từ ngày hiệu lực
+     * Ignored; generated from the effective date
      *
      * @deprecated
      */
     version?: string;
     /**
-     * Effective date (yyyy-MM-dd) / Ngày hiệu lực
+     * Effective date (yyyy-MM-dd)
      */
     effectiveDate: string;
     /**
-     * Title (Vietnamese), empty = default by kind / Tiêu đề (tiếng Việt), trống = mặc định theo loại
+     * Title (Vietnamese), empty = default by kind
      */
     title?: string;
     /**
-     * Title (English) / Tiêu đề (tiếng Anh)
+     * Title (English)
      */
     titleEn?: string;
     /**
-     * Content HTML (Vietnamese) / Nội dung HTML (tiếng Việt)
+     * Content HTML (Vietnamese)
      */
     content: string;
     /**
-     * Content HTML (English) / Nội dung HTML (tiếng Anh)
+     * Content HTML (English)
      */
     contentEn?: string;
     /**
-     * Ignored; new rows are always published / Bỏ qua, luôn công bố
+     * Ignored; new rows are always published
      *
      * @deprecated
      */
@@ -6280,39 +8110,39 @@ export type CreateTermsPolicyRequest = {
 
 export type CreateServiceGuideSectionRequest = {
     /**
-     * Guide page: TRD trading, BUY purchase, SELL sale, CNSL consulting, FEE fee schedule, AUC auction guide / Trang hướng dẫn
+     * Guide page: TRD trading, BUY purchase, SELL sale, CNSL consulting, FEE fee schedule, AUC auction guide
      */
     page: string;
     /**
-     * Section key read by the platform (PST_TAG), e.g. OVERVIEW, ELIGIBLE_ASSETS, PROCESS_STEPS / Khóa section
+     * Section key read by the platform (PST_TAG), e.g. OVERVIEW, ELIGIBLE_ASSETS, PROCESS_STEPS
      */
     sectionKey: string;
     /**
-     * Vietnamese title / Tiêu đề tiếng Việt
+     * Vietnamese title
      */
     title: string;
     /**
-     * Vietnamese content / Nội dung tiếng Việt
+     * Vietnamese content
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Summary (PST_SMRY_CN) / Tóm tắt
+     * Summary (PST_SMRY_CN)
      */
     summary?: string;
     /**
-     * Published (Y/N, default Y) / Đăng (mặc định Y)
+     * Published (Y/N, default Y)
      */
     published?: string;
     /**
-     * Attachment file group ID, e.g. the fee schedule document of FEE / FEE_SCHEDULE / Mã nhóm tệp đính kèm
+     * Attachment file group ID, e.g. the fee schedule document of FEE / FEE_SCHEDULE
      */
     attachmentFileId?: string;
 };
@@ -6331,115 +8161,123 @@ export type BatchJobResult = {
 
 export type CreateNplAnnouncementRequest = {
     /**
-     * Announcement type (NPL_NTC_TYPE: APPR appraisal, SALE sale, AUCT auction) / Loại thông báo
+     * Announcement type (NPL_NTC_TYPE: APPR appraisal, SALE sale, AUCT auction)
      */
     category: string;
     /**
-     * Title / Tiêu đề
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung (HTML)
+     * Content (HTML from editor)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Document number shown on the platform (PST_TAG) / Số văn bản
+     * Document number shown on the platform (PST_TAG)
      */
     docNumber?: string;
     /**
-     * Summary shown in the list (PST_SMRY_CN) / Tóm tắt
+     * Summary shown in the list (PST_SMRY_CN)
      */
     summary?: string;
     /**
-     * Published (Y/N, default N) / Đăng bài (mặc định N)
+     * Published (Y/N, default N)
      */
     published?: string;
     /**
-     * Top display (Y/N, default N) / Hiển thị đầu trang
+     * Top display (Y/N, default N)
      */
     pinned?: string;
     /**
-     * Top display order (1~5, required when pinned) / Thứ tự hiển thị đầu trang
+     * Top display order (1~5, required when pinned)
      */
     pinOrder?: number;
     /**
-     * Attachment file group ID from POST /api/v1/contents/files / Mã nhóm tệp đính kèm
+     * Attachment file group ID from POST /api/v1/contents/files
      */
     attachmentFileId?: string;
 };
 
 export type CreateNoticeRequest = {
     /**
-     * Notice type (NTC_MTTR_SE_CD: SVC service notice, BID bid notice) / Loại thông báo (SVC: dịch vụ, BID: đấu thầu)
+     * Category (NTC_MTTR_SE_CD: SVC service notice, BID bid notice; default SVC, not in the v0.8 popup)
      */
-    category: string;
+    category?: string;
     /**
-     * Title / Tiêu đề
+     * Document number, optional (PST_TAG)
+     */
+    docNumber?: string;
+    /**
+     * Title
      */
     title: string;
     /**
-     * Content (HTML from editor) / Nội dung (HTML từ trình soạn thảo)
+     * Content (HTML from editor)
      */
     content: string;
     /**
-     * English title / Tiêu đề tiếng Anh
+     * English title
      */
     titleEn?: string;
     /**
-     * English content / Nội dung tiếng Anh
+     * English content
      */
     contentEn?: string;
     /**
-     * Published (Y/N, default N) / Đăng bài (Y/N, mặc định N)
+     * Published (Y/N, default N)
      */
     published?: string;
     /**
-     * Pin to top (Y/N, default N) / Ghim đầu trang (Y/N, mặc định N)
+     * Pin to top (Y/N, default N)
      */
     pinned?: string;
     /**
-     * Pin order (1~5, required when pinned) / Thứ tự ghim (1~5, bắt buộc khi ghim)
+     * Pin order (1~5, required when pinned)
      */
     pinOrder?: number;
     /**
-     * Attachment file group ID from POST /api/v1/contents/files / Mã nhóm tệp đính kèm
+     * Attachment file group ID from POST /api/v1/contents/files
      */
     attachmentFileId?: string;
 };
 
 export type CreateFaqRequest = {
     /**
-     * FAQ category (FAQ_CTGRY_CD) / Danh mục FAQ
+     * FAQ category (FAQ_CTGRY_CD)
      */
     category: string;
     /**
-     * Question / Câu hỏi
+     * Question
      */
     question: string;
     /**
-     * Answer (HTML) / Câu trả lời (HTML)
+     * Answer (HTML)
      */
     answer: string;
     /**
-     * English question / Câu hỏi tiếng Anh
+     * English question
      */
     questionEn?: string;
     /**
-     * English answer / Câu trả lời tiếng Anh
+     * English answer
      */
     answerEn?: string;
     /**
-     * Published (Y/N, default N) / Đăng bài (Y/N, mặc định N)
+     * Published (Y/N, default N)
      */
     published?: string;
+    /**
+     * Display order among the published FAQs of the category when published (default 1)
+     */
+    displayOrder?: number;
 };
 
 export type ApiResponseListTradeAdditionalConsultationDto = {
@@ -6460,67 +8298,67 @@ export type CompleteAdditionalConsultationRequest = {
 };
 
 /**
- * Common Code Group Creation Request / Yêu cầu tạo mới Nhóm mã dùng chung
+ * Common Code Group Creation Request
  */
 export type CreateCodeGroupRequest = {
     /**
-     * Code Group ID / Mã nhóm mã (VD: USER_STTS_CD, LN_DOC_TYPE)
+     * Code Group ID (e.g. USER_STTS_CD, LN_DOC_TYPE)
      */
     groupCd: string;
     /**
-     * Code Group Name / Tên nhóm mã
+     * Code Group Name
      */
     groupNm: string;
     /**
-     * Code Group Description / Mô tả nhóm mã
+     * Code Group Description
      */
     groupExpln?: string;
     /**
-     * Use Status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use Status (Y/N)
      */
     useYn?: string;
 };
 
 /**
- * Common Code Batch Save Request / Yêu cầu lưu / xóa hàng loạt mã chi tiết
+ * Common Code Batch Save Request
  */
 export type BatchSaveCodesRequest = {
     /**
-     * List of codes to insert or update / Danh sách mã cần thêm mới hoặc cập nhật
+     * List of codes to insert or update
      */
     toSave?: Array<SaveCodeItemRequest>;
     /**
-     * List of code values to delete / Danh sách giá trị mã cần xóa
+     * List of code values to delete
      */
     deleteCodes?: Array<string>;
 };
 
 /**
- * Common Code Detail Item Request / Yêu cầu bản ghi mã chi tiết
+ * Common Code Detail Item Request
  */
 export type SaveCodeItemRequest = {
     /**
-     * Code value / Giá trị mã
+     * Code value
      */
     cd: string;
     /**
-     * Code display name / Tên hiển thị mã
+     * Code display name
      */
     cdNm: string;
     /**
-     * Code description / Mô tả mã
+     * Code description
      */
     cdExpln?: string;
     /**
-     * Sort sequence (0 - 999) / Thứ tự hiển thị
+     * Sort sequence (0 - 999)
      */
     sortSeq?: number;
     /**
-     * Use Status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use Status (Y/N)
      */
     useYn?: string;
     /**
-     * Multilingual Label Code (optional, auto-generated if omitted) / Mã nhãn đa ngôn ngữ (tùy chọn)
+     * Multilingual Label Code (optional, auto-generated if omitted)
      */
     lblCd?: string;
     /**
@@ -6536,83 +8374,83 @@ export type ApiResponseListCodeResponse = {
 };
 
 /**
- * Common Code Detail Response / Thông tin Mã chi tiết
+ * Common Code Detail Response
  */
 export type CodeResponse = {
     /**
-     * Code Group ID / Mã nhóm mã
+     * Code Group ID
      */
     groupCd?: string;
     /**
-     * Code Value / Giá trị mã
+     * Code Value
      */
     cd?: string;
     /**
-     * Code Name / Tên mã
+     * Code Name
      */
     cdNm?: string;
     /**
-     * Code Description / Mô tả mã
+     * Code Description
      */
     cdExpln?: string;
     /**
-     * Sort sequence / Thứ tự hiển thị
+     * Sort sequence
      */
     sortSeq?: number;
     /**
-     * Use Status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use Status (Y/N)
      */
     useYn?: string;
     /**
-     * Multilingual Label Code / Mã nhãn đa ngôn ngữ
+     * Multilingual Label Code
      */
     lblCd?: string;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
 
 /**
- * Common Code Group Domain Copy Request / Yêu cầu sao chép nhóm mã
+ * Common Code Group Domain Copy Request
  */
 export type CopyCodeGroupRequest = {
     /**
-     * Source Code Group ID / Mã nhóm mã nguồn
+     * Source Code Group ID
      */
     sourceGroupCd: string;
     /**
-     * Target Code Group ID / Mã nhóm mã đích mới
+     * Target Code Group ID
      */
     targetGroupCd: string;
     /**
-     * Target Code Group Name / Tên nhóm mã đích
+     * Target Code Group Name
      */
     targetGroupNm: string;
 };
 
 /**
- * Bidder action / Thao tác với người đấu giá
+ * Bidder action
  */
 export type BidderActionRequest = {
     /**
-     * Reason: required to forfeit a deposit or disqualify / Lý do
+     * Reason: required to forfeit a deposit or disqualify
      */
     reason?: string;
     /**
-     * Deposit confirm: amount received; default = minimum bid price x deposit rate / Số tiền cọc
+     * Deposit confirm: amount received; default = minimum bid price x deposit rate
      */
     grnteAmt?: number;
 };
@@ -6624,7 +8462,7 @@ export type ApiResponseBidderResponse = {
 };
 
 /**
- * Bidder / Người tham gia đấu giá
+ * Bidder
  */
 export type BidderResponse = {
     /**
@@ -6710,7 +8548,7 @@ export type BidderResponse = {
 };
 
 /**
- * Auction notice approval request / Yêu cầu phê duyệt công bố
+ * Auction notice approval request
  */
 export type AuctionApprovalRequest = {
     /**
@@ -6781,9 +8619,95 @@ export type ApprovalDetailResponse = {
      */
     rtsoDt?: string;
     /**
+     * Readable number of the target (application / contract number, member number)
+     */
+    atrzTrgtNo?: string;
+    /**
+     * Business summary of the target (member, NPL / LOT, price, fee)
+     */
+    target?: ApprovalTargetSummaryDto;
+    /**
      * List of steps and their history
      */
     steps?: Array<ApprovalStepDetailDto>;
+};
+
+/**
+ * Approval target summary
+ */
+export type ApprovalTargetSummaryDto = {
+    /**
+     * Readable number of the target: application or contract number, member number for members, the target ID otherwise
+     */
+    atrzTrgtNo?: string;
+    /**
+     * Application ID (key)
+     */
+    srvcAplyId?: string;
+    /**
+     * Application number
+     */
+    srvcAplyNo?: string;
+    /**
+     * Contract code (key) of contract, annex and termination targets
+     */
+    srvcCtrtCd?: string;
+    /**
+     * Contract or annex number
+     */
+    srvcCtrtNo?: string;
+    /**
+     * Contract type (CTRT_DSPSL_MDT, CTRT_PUR_MDT, CTRT_CNSLT, annex types)
+     */
+    ctrtSeCd?: string;
+    /**
+     * Main contract number of an annex, null otherwise
+     */
+    mstCtrtNo?: string;
+    /**
+     * Member number
+     */
+    mbrNo?: string;
+    /**
+     * Member name
+     */
+    mbrNm?: string;
+    /**
+     * Lot (Y) or single NPL (N)
+     */
+    bndLotYn?: string;
+    /**
+     * NPL code
+     */
+    bndCd?: string;
+    /**
+     * NPL lot ID
+     */
+    bndLotId?: string;
+    /**
+     * NPL lot name
+     */
+    bndLotNm?: string;
+    /**
+     * Total evaluation value of the NPLs
+     */
+    totEvlAmt?: number;
+    /**
+     * Currency
+     */
+    crncCd?: string;
+    /**
+     * Proposed price: the contract's PRP_PRC, or the application's desired price
+     */
+    prpPrc?: number;
+    /**
+     * Fee method of the contract (LUMP, AFTR, STAG)
+     */
+    feeClclnMthCd?: string;
+    /**
+     * Fee amount of the contract
+     */
+    feeAmt?: number;
 };
 
 export type ApproveApprovalRequest = {
@@ -6799,19 +8723,19 @@ export type ApproveApprovalRequest = {
 
 export type CreateApprovalProcessRequest = {
     /**
-     * Unique process code (uppercase, digits, underscore, max 30 chars) / Mã quy trình (chữ hoa, số, gạch dưới)
+     * Unique process code (uppercase, digits, underscore, max 30 chars)
      */
     atrzProcCd: string;
     /**
-     * Process name (max 36 chars) / Tên quy trình (tối đa 36 ký tự)
+     * Process name (max 36 chars)
      */
     atrzProcNm: string;
     /**
-     * Use flag (Y or N, defaults to Y) / Trạng thái sử dụng (Y/N, mặc định Y)
+     * Use flag (Y or N, defaults to Y)
      */
     useYn?: string;
     /**
-     * Ordered list of approval steps (stpNo = 1, 2, ...) / Danh sách các bước phê duyệt
+     * Ordered list of approval steps (stpNo = 1, 2, ...)
      */
     steps: Array<ApprovalProcessStepRequest>;
 };
@@ -6826,79 +8750,79 @@ export type LblSaveItem = {
 };
 
 /**
- * File Upload Response / Phản hồi tải lên tập tin
+ * File Upload Response
  */
 export type FileUploadResponse = {
     /**
-     * Stored file name / Tên tập tin đã lưu
+     * Stored file name
      */
     fileName?: string;
     /**
-     * File download URI / Đường dẫn tải về tập tin
+     * File download URI
      */
     fileDownloadUri?: string;
     /**
-     * File MIME type / Loại MIME của tập tin
+     * File MIME type
      */
     fileType?: string;
     /**
-     * File size in bytes / Kích thước tập tin (bytes)
+     * File size in bytes
      */
     size?: number;
 };
 
 /**
- * Dữ liệu hồ sơ nhân viên / Employee profile data
+ * Employee profile data
  */
 export type EmployeeProfileDto = {
     /**
-     * Employee number / login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Masked email address / Địa chỉ email đã che mặt nạ
+     * Masked email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Masked mobile phone number / Số điện thoại di động đã che mặt nạ
+     * Masked mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Employee status code (H, L, R, S) / Mã trạng thái nhân viên (H, L, R, S)
+     * Employee status code (H, L, R, S)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
 };
 
 /**
- * Login Response / Phản hồi đăng nhập
+ * Login Response
  */
 export type LoginResponse = {
     /**
-     * Access token / Token truy cập (Access Token)
+     * Access token
      */
     accessToken?: string;
     /**
-     * Refresh token / Token làm mới (Refresh Token)
+     * Refresh token
      */
     refreshToken?: string;
     /**
-     * Token type / Loại Token
+     * Token type
      */
     tokenType?: string;
     /**
-     * Token expiration duration in milliseconds / Thời gian hết hạn của token (mili giây)
+     * Token expiration duration in milliseconds
      */
     expiresIn?: number;
     /**
@@ -6931,6 +8855,7 @@ export type MenuMng = {
     menuSeq?: number;
     menuDpth?: number;
     useYn?: string;
+    menuExpsrYn?: string;
     crtDt?: string;
     crtBy?: string;
     mdfcnDt?: string;
@@ -6942,37 +8867,37 @@ export type MenuMng = {
 };
 
 /**
- * Employee password reset / Đặt lại mật khẩu nhân viên
+ * Employee password reset
  */
 export type EmpPasswordResetRequest = {
     /**
-     * Token from the reset mail link / Token trong liên kết đặt lại mật khẩu
+     * Token from the reset mail link
      */
     token: string;
     /**
-     * New password: 8-72 characters with letters, digits and special characters / Mật khẩu mới: 8-72 ký tự gồm chữ, số và ký tự đặc biệt
+     * New password: 8-72 characters with letters, digits and special characters
      */
     newPassword: string;
 };
 
 /**
- * Employee password reset verification / Xác minh đặt lại mật khẩu nhân viên
+ * Employee password reset verification
  */
 export type EmpPasswordResetVerifyRequest = {
     /**
-     * Channel used in step 1; EMAIL when omitted / Kênh đã dùng ở bước 1; mặc định EMAIL
+     * Channel used in step 1; EMAIL when omitted
      */
     channel?: 'EMAIL' | 'ZALO';
     /**
-     * EMAIL: token from the reset mail link / EMAIL: token trong liên kết đặt lại mật khẩu
+     * EMAIL: token from the reset mail link
      */
     token?: string;
     /**
-     * ZALO: requestId returned by POST /api/auth/password-reset/request / ZALO: requestId trả về ở bước 1
+     * ZALO: requestId returned by POST /api/auth/password-reset/request
      */
     requestId?: string;
     /**
-     * ZALO: 6-digit code / ZALO: mã 6 số
+     * ZALO: 6-digit code
      */
     code?: string;
 };
@@ -6984,41 +8909,41 @@ export type ApiResponseEmpPasswordResetTokenResponse = {
 };
 
 /**
- * Password reset token check result / Kết quả kiểm tra token đặt lại mật khẩu
+ * Password reset token check result
  */
 export type EmpPasswordResetTokenResponse = {
     /**
-     * Channel that was verified: EMAIL or ZALO / Kênh đã xác minh
+     * Channel that was verified: EMAIL or ZALO
      */
     channel?: string;
     /**
-     * Employee number (login ID), not masked / Mã nhân viên (ID đăng nhập), không che
+     * Employee number (login ID), not masked
      */
     loginId?: string;
     /**
-     * ZALO only: one-time reset token for POST /api/auth/password-reset / Chỉ với ZALO: token dùng một lần để gọi POST /api/auth/password-reset
+     * ZALO only: one-time reset token for POST /api/auth/password-reset
      */
     token?: string;
 };
 
 /**
- * Employee password reset link request / Yêu cầu liên kết đặt lại mật khẩu nhân viên
+ * Employee password reset link request
  */
 export type EmpPasswordResetLinkRequest = {
     /**
-     * Verification channel: EMAIL mails a reset link, ZALO issues a 6-digit code / Kênh xác minh: EMAIL gửi liên kết, ZALO cấp mã 6 số
+     * Verification channel: EMAIL mails a reset link, ZALO issues a 6-digit code
      */
     channel: 'EMAIL' | 'ZALO';
     /**
-     * Registered e-mail (required for EMAIL) / Email đã đăng ký (bắt buộc với EMAIL)
+     * Registered e-mail (required for EMAIL)
      */
     email?: string;
     /**
-     * Registered mobile (required for ZALO) / Số di động đã đăng ký (bắt buộc với ZALO)
+     * Registered mobile (required for ZALO)
      */
     phone?: string;
     /**
-     * Page of the admin web that opens the reset link (optional; must be an allowed CORS origin) / Trang admin mở liên kết đặt lại (tùy chọn; phải thuộc origin CORS được phép)
+     * Page of the admin web that opens the reset link (optional; must be an allowed CORS origin)
      */
     urlCallback?: string;
 };
@@ -7030,93 +8955,93 @@ export type ApiResponseEmpAccountRecoveryResponse = {
 };
 
 /**
- * Account recovery request accepted / Đã nhận yêu cầu khôi phục tài khoản
+ * Account recovery request accepted
  */
 export type EmpAccountRecoveryResponse = {
     /**
-     * Channel the information is sent through / Kênh gửi thông tin
+     * Channel the information is sent through
      */
     channel?: string;
     /**
-     * Masked destination / Địa chỉ nhận đã che
+     * Masked destination
      */
     destination?: string;
     /**
-     * ZALO find ID: requestId for POST /api/auth/find-id/confirm / ZALO: requestId dùng ở bước xác nhận
+     * ZALO find ID: requestId for POST /api/auth/find-id/confirm
      */
     requestId?: string;
     /**
-     * When the link / code expires / Thời điểm liên kết / mã hết hạn
+     * When the link / code expires
      */
     expiresAt?: string;
     /**
-     * Local/dev only (auth.recovery.expose-dev-secrets=true), never in production: the mail link token / Chỉ local/dev: token của liên kết trong email
+     * Local/dev only (auth.recovery.expose-dev-secrets=true), never in production: the mail link token
      */
     devToken?: string;
     /**
-     * Local/dev only (auth.recovery.expose-dev-secrets=true), never in production: the 6-digit code / Chỉ local/dev: mã 6 số
+     * Local/dev only (auth.recovery.expose-dev-secrets=true), never in production: the 6-digit code
      */
     devCode?: string;
 };
 
 /**
- * Login Request / Yêu cầu đăng nhập
+ * Login Request
  */
 export type LoginRequest = {
     /**
-     * Login ID: employee number (EMP_INFO.EMP_NO), e-mail or mobile number / Mã đăng nhập: mã nhân viên (EMP_INFO.EMP_NO), email hoặc số điện thoại di động
+     * Login ID: employee number (EMP_INFO.EMP_NO), e-mail or mobile number
      */
     loginId: string;
     /**
-     * Password / Mật khẩu
+     * Password
      */
     password: string;
 };
 
 /**
- * Employee find ID request / Yêu cầu tìm mã đăng nhập của nhân viên
+ * Employee find ID request
  */
 export type EmpFindIdRequest = {
     /**
-     * Verification channel: EMAIL (link by e-mail) or ZALO (6-digit code to the mobile) / Kênh xác minh: EMAIL (liên kết qua email) hoặc ZALO (mã 6 số tới số di động)
+     * Verification channel: EMAIL (link by e-mail) or ZALO (6-digit code to the mobile)
      */
     channel: 'EMAIL' | 'ZALO';
     /**
-     * Registered full name (compared ignoring case, accents and spaces) / Họ tên đã đăng ký (so khớp không phân biệt hoa thường, dấu, khoảng trắng)
+     * Registered full name (compared ignoring case, accents and spaces)
      */
     fullName: string;
     /**
-     * Registered e-mail (required for EMAIL) / Email đã đăng ký (bắt buộc với EMAIL)
+     * Registered e-mail (required for EMAIL)
      */
     email?: string;
     /**
-     * Registered mobile (required for ZALO; 0901234567, 84901234567 and +84901234567 are the same) / Số di động đã đăng ký (bắt buộc với ZALO)
+     * Registered mobile (required for ZALO; 0901234567, 84901234567 and +84901234567 are the same)
      */
     phone?: string;
     /**
-     * Page of the admin web that opens the mail link (optional; must be an allowed CORS origin) / Trang admin mở liên kết trong email (tùy chọn; phải thuộc origin CORS được phép)
+     * Page of the admin web that opens the mail link (optional; must be an allowed CORS origin)
      */
     urlCallback?: string;
 };
 
 /**
- * Employee find ID confirmation / Xác nhận tìm mã đăng nhập của nhân viên
+ * Employee find ID confirmation
  */
 export type EmpFindIdConfirmRequest = {
     /**
-     * Channel used in step 1; EMAIL when omitted / Kênh đã dùng ở bước 1; mặc định EMAIL
+     * Channel used in step 1; EMAIL when omitted
      */
     channel?: 'EMAIL' | 'ZALO';
     /**
-     * EMAIL: one-time token from the mail link (?token=) / EMAIL: token dùng một lần trong liên kết
+     * EMAIL: one-time token from the mail link (?token=)
      */
     token?: string;
     /**
-     * ZALO: requestId returned by POST /api/auth/find-id / ZALO: requestId trả về ở bước 1
+     * ZALO: requestId returned by POST /api/auth/find-id
      */
     requestId?: string;
     /**
-     * ZALO: 6-digit code / ZALO: mã 6 số
+     * ZALO: 6-digit code
      */
     code?: string;
 };
@@ -7128,15 +9053,15 @@ export type ApiResponseEmpFindIdResultResponse = {
 };
 
 /**
- * Employee find ID result / Kết quả tìm mã đăng nhập của nhân viên
+ * Employee find ID result
  */
 export type EmpFindIdResultResponse = {
     /**
-     * Channel used: EMAIL or ZALO / Kênh đã dùng
+     * Channel used: EMAIL or ZALO
      */
     channel?: string;
     /**
-     * Masked employee number (login ID) / Mã nhân viên (ID đăng nhập) đã che
+     * Masked employee number (login ID)
      */
     loginId?: string;
 };
@@ -7148,70 +9073,80 @@ export type ApiResponseBatchJobHistoryResponse = {
 };
 
 /**
- * Batch job execution history response / Phản hồi lịch sử thực thi batch job
+ * Batch job execution history response
  */
 export type BatchJobHistoryResponse = {
     /**
-     * Batch history ID / Mã lịch sử batch
+     * Batch history ID
      */
     btchHstryId?: number;
     /**
-     * Batch job name / Tên batch job
+     * Batch job name
      */
     btchJobNm?: string;
     /**
-     * Batch group / Nhóm batch
+     * Batch group
      */
     btchGroup?: string;
     /**
-     * Batch status (RUNNING/COMPLETED/FAILED) / Trạng thái batch (RUNNING/COMPLETED/FAILED)
+     * Batch status (RUNNING/COMPLETED/FAILED)
      */
     btchStts?: string;
     /**
-     * Start timestamp / Thời điểm bắt đầu
+     * Start timestamp
      */
     bgngDt?: string;
     /**
-     * End timestamp / Thời điểm kết thúc
+     * End timestamp
      */
     endDt?: string;
     /**
-     * Duration in milliseconds / Thời gian thực thi (ms)
+     * Duration in milliseconds
      */
     prgrsHr?: number;
     /**
-     * Total processed count / Tổng số lượng xử lý
+     * Total processed count
      */
     tprcsNocs?: number;
     /**
-     * Success count / Số lượng thành công
+     * Success count
      */
     scsNocs?: number;
     /**
-     * Failure count / Số lượng thất bại
+     * Failure count
      */
     failNocs?: number;
     /**
-     * Error message / Thông báo lỗi
+     * Error message
      */
     errMsg?: string;
     /**
-     * Executor / Người thực thi
+     * Executor
      */
     excnBy?: string;
     /**
-     * Trigger type (SCHEDULED/MANUAL) / Loại kích hoạt (SCHEDULED/MANUAL)
+     * Trigger type (SCHEDULED/MANUAL)
      */
     trgrType?: string;
 };
 
+/**
+ * Use switch
+ */
+export type ZaloUseRequest = {
+    /**
+     * Y = on, N = off
+     */
+    useYn: string;
+};
+
 export type FeeIdsRequest = {
     /**
-     * Fee item IDs selected in the grid / Mã mục phí được chọn
+     * Fee item IDs selected in the grid
      */
     feeIds: Array<string>;
     /**
-     * Use flag for PATCH /use (Y/N); ignored by DELETE / Trạng thái sử dụng
+     * Use flag for PATCH /use (Y/N); ignored by DELETE
      */
     useYn?: string;
 };
@@ -7223,15 +9158,15 @@ export type ApiResponseInteger = {
 };
 
 /**
- * Home posting flags / Cờ đăng trang chủ (bỏ trống = giữ nguyên)
+ * Home posting flags
  */
 export type HomePostingRequest = {
     /**
-     * Main posting: listed on the user web home (MSCRN_PSTG_YN) / Đăng trang chủ
+     * Main posting: listed on the user web home (MSCRN_PSTG_YN)
      */
     mscrnPstgYn?: string;
     /**
-     * Recommended (RCMDTN_YN) / Đề xuất
+     * Recommended (RCMDTN_YN)
      */
     rcmdtnYn?: string;
 };
@@ -7243,7 +9178,7 @@ export type ApiResponseHomePostingResponse = {
 };
 
 /**
- * Home posting state / Trạng thái đăng trang chủ
+ * Home posting state
  */
 export type HomePostingResponse = {
     /**
@@ -7263,7 +9198,7 @@ export type HomePostingResponse = {
      */
     rcmdtnYn?: string;
     /**
-     * Shown on the user web home now: displayed and main posting / Đang hiện trên trang chủ
+     * Shown on the user web home now: displayed and main posting
      */
     onHome?: boolean;
 };
@@ -7284,7 +9219,7 @@ export type NplDisclosureRequest = {
 };
 
 /**
- * Use switch / Bật tắt sử dụng
+ * Use switch
  */
 export type NotificationUseRequest = {
     /**
@@ -7295,11 +9230,11 @@ export type NotificationUseRequest = {
 
 export type MoveMenuRequest = {
     /**
-     * Target parent menu code / Mã menu cha đích
+     * Target parent menu code
      */
     upMenuCd: string;
     /**
-     * Full new order of the target parent's children, including the moved menu / Thứ tự mới của các menu con
+     * Full new order of the target parent's children, including the moved menu
      */
     siblingOrder: Array<string>;
 };
@@ -7312,134 +9247,127 @@ export type ApiResponseListMenuSettingResponse = {
 
 export type MenuSettingResponse = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd?: string;
     /**
-     * Parent menu code / Mã menu cha
+     * Parent menu code
      */
     upMenuCd?: string;
     /**
-     * Menu type (W/A) / Loại menu
+     * Menu type (W/A)
      */
     menuSeCd?: string;
     /**
-     * Display order / Thứ tự
+     * Display order
      */
     menuSeq?: number;
     /**
-     * Depth (0 = root) / Cấp
+     * Depth (0 = root)
      */
     menuDpth?: number;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Vietnamese name / Tên tiếng Việt
+     * Show in Menu (Y/N)
+     */
+    menuExpsrYn?: string;
+    /**
+     * Vietnamese name
      */
     menuNmVn?: string;
     /**
-     * English name / Tên tiếng Anh
+     * English name
      */
     menuNmEn?: string;
     /**
-     * Menu URL / Đường dẫn
+     * Menu URL
      */
     menuUrlAddr?: string;
     /**
-     * Label code / Mã nhãn
+     * Label code
      */
     lblCd?: string;
     /**
-     * Description / Mô tả
+     * Description
      */
     menuExpln?: string;
     /**
-     * Tree sort path / Đường dẫn sắp xếp
+     * Tree sort path
      */
     sortPath?: string;
     /**
-     * Number of child menus (detail only) / Số menu con
+     * Number of child menus (detail only)
      */
     childCount?: number;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Created by / Người tạo
+     * Created by
      */
     crtBy?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modified by / Người sửa
+     * Modified by
      */
     mdfcnBy?: string;
 };
 
 export type TermsPolicyIdsRequest = {
     /**
-     * Document IDs selected in the grid / Mã văn bản được chọn
+     * Document IDs selected in the grid
      */
     termsIds: Array<string>;
     /**
-     * Publish flag for PATCH /publish (Y/N) / Trạng thái công bố
+     * Publish flag for PATCH /publish (Y/N)
      */
     published?: string;
 };
 
-export type ChangeSiteDisplayUseRequest = {
-    /**
-     * Target item IDs / Danh sách mã mục
-     */
-    ids: Array<string>;
-    /**
-     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
-     */
-    useYn: string;
-};
-
 export type ReorderFaqRequest = {
     /**
-     * FAQ category (FAQ_CTGRY_CD) / Danh mục FAQ
+     * FAQ category (FAQ_CTGRY_CD)
      */
     category: string;
     /**
-     * Every FAQ of the category in the desired display order / Toàn bộ FAQ của danh mục theo thứ tự mong muốn
+     * Every FAQ of the category in the desired display order
      */
     pstNos: Array<string>;
 };
 
 export type PublishPostsRequest = {
     /**
-     * Post numbers selected in the grid / Danh sách mã bài viết được chọn
+     * Post numbers selected in the grid
      */
     pstNos: Array<string>;
     /**
-     * Y: post, N: stop posting / Y: đăng, N: dừng đăng
+     * Y: post, N: stop posting
      */
     published: string;
 };
 
 export type UpdatePostStatusRequest = {
     /**
-     * Post category (notice type / FAQ category) / Danh mục bài viết
+     * Post category (notice type / FAQ category)
      */
     category: string;
     /**
-     * Published (Y/N) / Đăng bài (Y/N)
+     * Published (Y/N)
      */
     published: string;
     /**
-     * Pin to top (Y/N, notices only) / Ghim đầu trang (Y/N, chỉ cho thông báo)
+     * Pin to top (Y/N, notices only)
      */
     pinned?: string;
     /**
-     * Pin order (1~5, required when pinned) / Thứ tự ghim (1~5, bắt buộc khi ghim)
+     * Pin order (1~5, required when pinned)
      */
     pinOrder?: number;
 };
@@ -7451,46 +9379,386 @@ export type ChangeInquiryCategoryRequest = {
     category: string;
 };
 
-export type BannerIdsRequest = {
+export type UpdateFaqDisplayOrderRequest = {
     /**
-     * Banner IDs selected in the grid / Mã banner được chọn
+     * Display order among the published FAQs of the category (1 = first)
      */
-    bannerIds: Array<string>;
-    /**
-     * Use flag for PATCH /use (Y/N) / Trạng thái sử dụng
-     */
-    useYn?: string;
+    displayOrder: number;
 };
 
 export type UpdateApprovalProcessStatusRequest = {
     /**
-     * Use flag (Y or N) / Trạng thái sử dụng (Y/N)
+     * Use flag (Y or N)
      */
     useYn: string;
 };
 
+export type ApiResponsePageResponseZaloUserResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseZaloUserResponse;
+};
+
 /**
- * Pagination Request / Yêu cầu phân trang
+ * Paginated Response
  */
-export type PageRequest = {
+export type PageResponseZaloUserResponse = {
     /**
-     * Page number (1-based) / Số trang (bắt đầu từ 1)
+     * Data list
+     */
+    content?: Array<ZaloUserResponse>;
+    /**
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Sort column / Cột cần sắp xếp
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseListZaloUserMessageResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ZaloUserMessageResponse>;
+};
+
+/**
+ * Zalo message sent to the user
+ */
+export type ZaloUserMessageResponse = {
+    /**
+     * Send history id (LOG_NOTI_SNDNG.LOG_ID)
+     */
+    logId?: string;
+    /**
+     * Sent at
+     */
+    sentAt?: string;
+    /**
+     * Template code
+     */
+    tplCd?: string;
+    /**
+     * ZNS or OA
+     */
+    mode?: string;
+    /**
+     * Delivered
+     */
+    success?: boolean;
+    /**
+     * Failure reason, phone and secrets masked
+     */
+    failRsn?: string;
+};
+
+export type ApiResponseListZaloChangeHistoryResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ZaloChangeHistoryResponse>;
+};
+
+/**
+ * Change history item
+ */
+export type ZaloChangeHistoryResponse = {
+    /**
+     * Changed at
+     */
+    chgDt?: string;
+    /**
+     * Changed by (EMP_NO, SYSTEM or ZALO)
+     */
+    chgBy?: string;
+    /**
+     * Changed item
+     */
+    chgItemNm?: string;
+    /**
+     * Value before, null when created
+     */
+    bfrVal?: string;
+    /**
+     * Value after, null when removed
+     */
+    aftrVal?: string;
+};
+
+export type ApiResponseZaloUserSummaryResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloUserSummaryResponse;
+};
+
+/**
+ * Zalo user totals
+ */
+export type ZaloUserSummaryResponse = {
+    /**
+     * Linked
+     */
+    linked?: number;
+    /**
+     * Waiting for a link
+     */
+    pending?: number;
+    /**
+     * Following the OA
+     */
+    following?: number;
+    /**
+     * Successful invitations sent today by the current user
+     */
+    invitesToday?: number;
+    /**
+     * Daily invitation limit of the current user (active SENDER INVITE DAY COUNT rule or its exception); null when none
+     */
+    inviteLimit?: number;
+    /**
+     * Rule of the invitation limit
+     */
+    inviteLmtCd?: string;
+};
+
+export type ApiResponsePageResponseZaloTemplateResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseZaloTemplateResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseZaloTemplateResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<ZaloTemplateResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseZaloStatusResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloStatusResponse;
+};
+
+/**
+ * Zalo status
+ */
+export type ZaloStatusResponse = {
+    /**
+     * Real sending on
+     */
+    enabled?: boolean;
+    /**
+     * Demo mode, simulation available
+     */
+    mockMode?: boolean;
+    /**
+     * Phone index key configured
+     */
+    phoneIndexReady?: boolean;
+};
+
+export type ApiResponseListZaloLimitRuleResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ZaloLimitRuleResponse>;
+};
+
+export type ApiResponseListZaloLimitExceptionResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ZaloLimitExceptionResponse>;
+};
+
+export type ApiResponseZaloLimitOverviewResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloLimitOverviewResponse;
+};
+
+/**
+ * Zalo sending overview
+ */
+export type ZaloLimitOverviewResponse = {
+    /**
+     * Successful Zalo sendings today
+     */
+    sentToday?: number;
+    /**
+     * Daily message limit (SYSTEM, DAY, COUNT, ALL)
+     */
+    dayCountLimit?: number;
+    /**
+     * Rule of the daily message limit
+     */
+    dayCountLmtCd?: string;
+    /**
+     * Cost of today's paid sendings, VND
+     */
+    costToday?: number;
+    /**
+     * Daily cost limit (SYSTEM, DAY, COST)
+     */
+    costDayLimit?: number;
+    /**
+     * Rule of the daily cost limit
+     */
+    costDayLmtCd?: string;
+    /**
+     * Cost of this month's paid sendings, VND
+     */
+    costMonth?: number;
+    /**
+     * Monthly budget (SYSTEM, MONTH, COST)
+     */
+    costMonthLimit?: number;
+    /**
+     * Rule of the monthly budget
+     */
+    costMonthLmtCd?: string;
+    /**
+     * Zalo channel
+     */
+    channel?: ZaloChannelResponse;
+};
+
+export type ApiResponseZaloCostSummaryResponse = {
+    status?: number;
+    message?: string;
+    data?: ZaloCostSummaryResponse;
+};
+
+/**
+ * Paid sendings of one sender
+ */
+export type SenderCost = {
+    /**
+     * EMP_NO, SYSTEM for automatic sendings
+     */
+    sndrId?: string;
+    /**
+     * Sent
+     */
+    sent?: number;
+    /**
+     * Amount
+     */
+    amount?: number;
+    /**
+     * Share of the spent amount, percent with one decimal
+     */
+    sharePct?: number;
+};
+
+/**
+ * Cost of one message type
+ */
+export type TypeCost = {
+    /**
+     * Message type
+     */
+    zaloMsgTypeCd?: string;
+    /**
+     * Sent
+     */
+    sent?: number;
+    /**
+     * Current unit price
+     */
+    untprc?: number;
+    /**
+     * Sum of the stored prices
+     */
+    amount?: number;
+};
+
+/**
+ * Zalo cost summary
+ */
+export type ZaloCostSummaryResponse = {
+    /**
+     * Month yyyyMM
+     */
+    month?: string;
+    /**
+     * Monthly budget (SYSTEM, MONTH, COST rule), null when none
+     */
+    budget?: number;
+    /**
+     * Rule of the budget
+     */
+    budgetLmtCd?: string;
+    /**
+     * Spent to date, VND
+     */
+    spent?: number;
+    /**
+     * Budget minus spent, not below 0; null without a budget
+     */
+    remaining?: number;
+    /**
+     * Projected month-end: spent / days elapsed x days of the month (past month: spent)
+     */
+    projected?: number;
+    /**
+     * By message type
+     */
+    byType?: Array<TypeCost>;
+    /**
+     * Top 5 senders of paid messages; SYSTEM = automatic
+     */
+    topSenders?: Array<SenderCost>;
+};
+
+/**
+ * Pagination Request
+ */
+export type PageRequest = {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Sort column
      */
     sortBy?: string;
     /**
-     * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+     * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    safeSortBy?: string;
     safeSortDirection?: string;
+    safeSortBy?: string;
     offset?: number;
 };
 
@@ -7568,27 +9836,27 @@ export type ApiResponsePageResponseTradeApplicationListItemResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseTradeApplicationListItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<TradeApplicationListItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -7605,6 +9873,10 @@ export type TradeApplicationListItemResponse = {
      * Application ID
      */
     srvcAplyId?: string;
+    /**
+     * Application number
+     */
+    srvcAplyNo?: string;
     /**
      * Processing status (RCPT, PRCS, DCIN, DCOK, CMPL, CNCL)
      */
@@ -7714,6 +9986,10 @@ export type TradeApplicationListItemResponse = {
      */
     srvcCtrtCd?: string;
     /**
+     * Number of the contract created on approval
+     */
+    srvcCtrtNo?: string;
+    /**
      * Action of the current employee: RECEIVE, CHECK_DOCUMENTS, REQUEST_APPROVAL, DECIDE, VIEW
      */
     availableAction?: string;
@@ -7721,6 +9997,14 @@ export type TradeApplicationListItemResponse = {
      * Asset category: VAMC = VAMC asset, BRKR = brokerage
      */
     astCtgrCd?: string;
+    /**
+     * Running purchase contract of another application on the same NPL / LOT (purchase applications not yet approved; null otherwise): approval would be refused with 409
+     */
+    activePurchaseCtrtCd?: string;
+    /**
+     * Number of that running purchase contract
+     */
+    activePurchaseCtrtNo?: string;
 };
 
 export type ApiResponseListTradeApplicationHistoryDto = {
@@ -7731,21 +10015,29 @@ export type ApiResponseListTradeApplicationHistoryDto = {
 
 export type ScreenSearchRequest = {
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
+     * Type: W (web) / A (admin), type of the Business menu; empty = all
      */
-    useYn?: string;
+    sysSeCd?: string;
     /**
-     * Program code (LIKE) / Mã chương trình
+     * Business: 1Depth menu code (exact)
      */
-    prgrmCd?: string;
+    menuCd?: string;
     /**
-     * Screen ID (LIKE) / Mã màn hình
+     * Screen ID (contains)
      */
     scrnId?: string;
     /**
-     * Keyword on description or program name / Từ khóa mô tả hoặc tên chương trình
+     * Screen Name (contains)
      */
-    keyword?: string;
+    scrnNm?: string;
+    /**
+     * Use flag (Y/N), not on the v0.8 screen
+     */
+    useYn?: string;
+    /**
+     * Legacy program code (contains), not on the v0.8 screen
+     */
+    prgrmCd?: string;
 };
 
 export type ApiResponsePageResponseScreenResponse = {
@@ -7755,27 +10047,27 @@ export type ApiResponsePageResponseScreenResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseScreenResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<ScreenResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -7808,11 +10100,11 @@ export type TradeContractSearchRequest = {
      */
     tkcgEmpNo?: string;
     /**
-     * Contract concluded on or after this date
+     * Contract period from: the contract term (conclusion, or start / creation for drafts, to end) overlaps the period; open-ended contracts match
      */
     ctrtFromDt?: string;
     /**
-     * Contract ending on or before this date
+     * Contract period to: the contract was concluded (or started / created for drafts) on or before this date
      */
     ctrtToDt?: string;
     /**
@@ -7840,27 +10132,27 @@ export type ApiResponsePageResponseTradeContractListItemResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseTradeContractListItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<TradeContractListItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -7871,50 +10163,10 @@ export type ApiResponseListTradeApprovalSessionDto = {
     data?: Array<TradeApprovalSessionDto>;
 };
 
-/**
- * Approval session
- */
-export type TradeApprovalSessionDto = {
-    /**
-     * Approval session ID
-     */
-    atrzHstryId?: string;
-    /**
-     * Process (PROC_DSPSL_MDT_CTRT, _ANX, _SIGN, _END, _END_SIGN)
-     */
-    atrzProcCd?: string;
-    /**
-     * Target type (SRVC_CTRT, CTRT_END)
-     */
-    atrzTrgtSeCd?: string;
-    /**
-     * Session status
-     */
-    atrzSttsCd?: string;
-    /**
-     * Requested by
-     */
-    requesterEmpNo?: string;
-    /**
-     * Approver
-     */
-    approverEmpNo?: string;
-    /**
-     * Approver name
-     */
-    approverEmpNm?: string;
-    /**
-     * Requested at
-     */
-    requestedAt?: string;
-    /**
-     * Decided at
-     */
-    decidedAt?: string;
-    /**
-     * Approver comment or rejection reason
-     */
-    comment?: string;
+export type ApiResponseListFeeResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<FeeResponse>;
 };
 
 export type ApiResponsePageResponseRoleResponse = {
@@ -7924,27 +10176,27 @@ export type ApiResponsePageResponseRoleResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseRoleResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<RoleResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -7956,67 +10208,67 @@ export type ApiResponseListRoleMenuPermissionResponse = {
 };
 
 /**
- * Role menu permission matrix item / Mục ma trận phân quyền menu theo vai trò
+ * Role menu permission matrix item
  */
 export type RoleMenuPermissionResponse = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd?: string;
     /**
-     * Parent menu code / Mã menu cha
+     * Parent menu code
      */
     upMenuCd?: string;
     /**
-     * Menu name display (with indentation) / Tên hiển thị menu (kèm thụt lề)
+     * Menu name display (with indentation)
      */
     menuNmDisplay?: string;
     /**
-     * Multilingual translated label value / Giá trị nhãn đa ngôn ngữ đã dịch
+     * Multilingual translated label value
      */
     menuLblVal?: string;
     /**
-     * Menu URL address / Địa chỉ đường dẫn URL của menu
+     * Menu URL address
      */
     menuUrlAddr?: string;
     /**
-     * Menu hierarchy depth / Cấp độ sâu phân tầng của menu
+     * Menu hierarchy depth
      */
     menuDpth?: number;
     /**
-     * Display sequence order / Thứ tự sắp xếp hiển thị
+     * Display sequence order
      */
     menuSeq?: number;
     /**
-     * Hierarchy sort path / Đường dẫn sắp xếp cây phân cấp
+     * Hierarchy sort path
      */
     sortPath?: string;
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Assigned authority level (AL, WT, RD, or null if unassigned) / Mức quyền được gán (AL, WT, RD, hoặc null nếu chưa gán)
+     * Assigned authority level (AL, WT, RD, or null if unassigned)
      */
     menuAuthrt?: string;
     /**
-     * Created date / Ngày tạo
+     * Created date
      */
     crtDt?: string;
     /**
-     * Created by user ID / Người tạo
+     * Created by user ID
      */
     crtBy?: string;
     /**
-     * Modified date / Ngày chỉnh sửa
+     * Modified date
      */
     mdfcnDt?: string;
     /**
-     * Modified by user ID / Người chỉnh sửa
+     * Modified by user ID
      */
     mdfcnBy?: string;
 };
@@ -8034,27 +10286,27 @@ export type ApiResponsePageResponseRoleUserResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseRoleUserResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<RoleUserResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -8072,27 +10324,27 @@ export type ApiResponsePageResponseRoleGroupResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseRoleGroupResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<RoleGroupResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -8103,327 +10355,310 @@ export type ApiResponseListRoleGroupResponse = {
     data?: Array<RoleGroupResponse>;
 };
 
-export type ProgramSearchRequest = {
-    /**
-     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
-     */
-    useYn?: string;
-    /**
-     * Category (PAGE/POPUP) / Phân loại
-     */
-    prgrmSeCd?: string;
-    /**
-     * Program code (LIKE) / Mã chương trình
-     */
-    prgrmCd?: string;
-    /**
-     * Program name (LIKE) / Tên chương trình
-     */
-    prgrmNm?: string;
-    /**
-     * Menu code / Mã menu
-     */
-    menuCd?: string;
-};
-
-export type ApiResponsePageResponseProgramResponse = {
+export type ApiResponseReportCatalogResponse = {
     status?: number;
     message?: string;
-    data?: PageResponseProgramResponse;
+    data?: ReportCatalogResponse;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Report catalog
  */
-export type PageResponseProgramResponse = {
+export type ReportCatalogResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * True when a Crownix server is configured
      */
-    content?: Array<ProgramResponse>;
+    configured?: boolean;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Crownix server or HTML5 viewer URL
      */
-    page?: number;
+    serverUrl?: string;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Folder of the .mrd files
      */
-    size?: number;
+    mrdRoot?: string;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Reports readable by the caller
      */
-    totalElements?: number;
-    /**
-     * Total number of pages / Tổng số trang
-     */
-    totalPages?: number;
+    reports?: Array<Item>;
 };
 
-export type ApiResponseListProgramResponse = {
+export type ApiResponseReportDataResponseTradeContractReportData = {
     status?: number;
     message?: string;
-    data?: Array<ProgramResponse>;
-};
-
-export type FeeSearchRequest = {
-    /**
-     * In use filter (Y/N, empty = all) / Lọc trạng thái sử dụng
-     */
-    useYn?: string;
-    /**
-     * Fee category (ANFE, PMDT, DMDT, CNSLT) / Loại phí
-     */
-    category?: string;
-    /**
-     * Registration date from (dd/MM/yyyy) / Ngày đăng ký từ
-     */
-    fromDate?: string;
-    /**
-     * Registration date to (dd/MM/yyyy) / Ngày đăng ký đến
-     */
-    toDate?: string;
-    /**
-     * Keyword on item name or content / Từ khóa theo tên hoặc nội dung
-     */
-    keyword?: string;
-};
-
-export type ApiResponsePageResponseFeeResponse = {
-    status?: number;
-    message?: string;
-    data?: PageResponseFeeResponse;
+    data?: ReportDataResponseTradeContractReportData;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Report data bound by the Crownix .mrd
  */
-export type PageResponseFeeResponse = {
+export type ReportDataResponseTradeContractReportData = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Report code
      */
-    content?: Array<FeeResponse>;
+    reportCd?: string;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Report name
      */
-    page?: number;
+    reportNm?: string;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Report file path on the Crownix server
      */
-    size?: number;
+    mrdFile?: string;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Generation time, dd/MM/yyyy HH:mm Vietnam time
      */
-    totalElements?: number;
+    generatedAt?: string;
     /**
-     * Total number of pages / Tổng số trang
+     * Employee number of the requester
      */
-    totalPages?: number;
-};
-
-export type NplSearchRequest = {
+    generatedBy?: string;
     /**
-     * NPL statuses (BND_STTS_CD)
+     * Document data (application or contract)
      */
-    bndSttsCds?: Array<string>;
+    data?: TradeContractReportData;
     /**
-     * Exposed on the platform (Y/N)
+     * Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[])
      */
-    expsrYn?: string;
-    /**
-     * Posted on the user web home (Y/N) / Đăng trang chủ
-     */
-    mscrnPstgYn?: string;
-    /**
-     * Recommended (Y/N) / Đề xuất
-     */
-    rcmdtnYn?: string;
-    /**
-     * Asset types: V = VAMC, P = brokerage, D = DATC
-     */
-    nplAstSeCds?: Array<string>;
-    /**
-     * In a lot (Y) or single NPL (N)
-     */
-    lotYn?: string;
-    /**
-     * NPL code keyword
-     */
-    bndCd?: string;
-    /**
-     * NPL name (Vietnamese or English) keyword
-     */
-    bndNm?: string;
-    /**
-     * Debtor code keyword
-     */
-    dbtrCd?: string;
-    /**
-     * Loan period ends on or after this date
-     */
-    loanFromDt?: string;
-    /**
-     * Loan period starts on or before this date
-     */
-    loanToDt?: string;
-};
-
-export type ApiResponsePageResponseNplListItemResponse = {
-    status?: number;
-    message?: string;
-    data?: PageResponseNplListItemResponse;
+    rows?: Array<TradeContractReportData>;
 };
 
 /**
- * NPL list row
+ * Contract report data
  */
-export type NplListItemResponse = {
+export type TradeContractReportData = {
     /**
-     * NPL code
+     * Contract detail
      */
-    bndCd?: string;
+    contract?: TradeContractDetailResponse;
     /**
-     * NPL name
+     * Fee installments
      */
-    bndNm?: string;
-    /**
-     * NPL English name
-     */
-    bndEngNm?: string;
-    /**
-     * Exposed on the platform (Y/N)
-     */
-    expsrYn?: string;
-    /**
-     * Posted on the main screen (Y/N)
-     */
-    mscrnPstgYn?: string;
-    /**
-     * Recommended (Y/N)
-     */
-    rcmdtnYn?: string;
-    /**
-     * NPL status
-     */
-    bndSttsCd?: string;
-    /**
-     * Asset type (V/P/D)
-     */
-    nplAstSeCd?: string;
-    /**
-     * In a lot (Y) or single (N)
-     */
-    lotYn?: string;
-    /**
-     * Lot ID
-     */
-    bndLotId?: string;
-    /**
-     * Lot number
-     */
-    bndLotNo?: string;
-    /**
-     * Representative debtor code
-     */
-    rprsDbtrCd?: string;
-    /**
-     * Debtor count
-     */
-    dbtrCnt?: number;
-    /**
-     * Collateral count
-     */
-    cltrAstCnt?: number;
-    /**
-     * Loan execution date (DDMMYYYY)
-     */
-    loanExcnDmy?: string;
-    /**
-     * Loan maturity date (DDMMYYYY)
-     */
-    loanMtryDmy?: string;
-    /**
-     * Loan term in months
-     */
-    loanMcnt?: number;
-    /**
-     * Loan repayment amount
-     */
-    loanRpmtAmt?: number;
-    /**
-     * NPL valuation amount
-     */
-    bndEvlAmt?: number;
-    /**
-     * On-balance principal
-     */
-    prnBlncOn?: number;
-    /**
-     * Off-balance principal
-     */
-    prnBlncOff?: number;
-    /**
-     * Total interest
-     */
-    tint?: number;
-    /**
-     * Published (Y/N)
-     */
-    pblntYn?: string;
-    /**
-     * Publication end date (DDMMYYYY)
-     */
-    pblntEndDmy?: string;
-    /**
-     * Evaluation completed (Y/N)
-     */
-    evlCmplYn?: string;
-    /**
-     * Created at
-     */
-    crtDt?: string;
-    /**
-     * Created by (name)
-     */
-    crtByNm?: string;
-    /**
-     * Modified at
-     */
-    mdfcnDt?: string;
-    /**
-     * Modified by (name)
-     */
-    mdfcnByNm?: string;
+    fees?: Array<TradeContractFeeDto>;
+};
+
+export type ApiResponseReportDataResponseTradeApplicationDetailResponse = {
+    status?: number;
+    message?: string;
+    data?: ReportDataResponseTradeApplicationDetailResponse;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Report data bound by the Crownix .mrd
  */
-export type PageResponseNplListItemResponse = {
+export type ReportDataResponseTradeApplicationDetailResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Report code
      */
-    content?: Array<NplListItemResponse>;
+    reportCd?: string;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Report name
      */
-    page?: number;
+    reportNm?: string;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Report file path on the Crownix server
      */
-    size?: number;
+    mrdFile?: string;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Generation time, dd/MM/yyyy HH:mm Vietnam time
      */
-    totalElements?: number;
+    generatedAt?: string;
     /**
-     * Total number of pages / Tổng số trang
+     * Employee number of the requester
      */
-    totalPages?: number;
+    generatedBy?: string;
+    /**
+     * Document data (application or contract)
+     */
+    data?: TradeApplicationDetailResponse;
+    /**
+     * Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[])
+     */
+    rows?: Array<TradeApplicationDetailResponse>;
 };
 
-export type ApiResponseNplDetailResponse = {
+export type ApiResponseReportDataResponseObject = {
     status?: number;
     message?: string;
-    data?: NplDetailResponse;
+    data?: ReportDataResponseObject;
+};
+
+/**
+ * Report data bound by the Crownix .mrd
+ */
+export type ReportDataResponseObject = {
+    /**
+     * Report code
+     */
+    reportCd?: string;
+    /**
+     * Report name
+     */
+    reportNm?: string;
+    /**
+     * Report file path on the Crownix server
+     */
+    mrdFile?: string;
+    /**
+     * Generation time, dd/MM/yyyy HH:mm Vietnam time
+     */
+    generatedAt?: string;
+    /**
+     * Employee number of the requester
+     */
+    generatedBy?: string;
+    /**
+     * Document data (application or contract)
+     */
+    data?: unknown;
+    /**
+     * Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[])
+     */
+    rows?: Array<unknown>;
+};
+
+/**
+ * Amounts of form 17A
+ */
+export type Amounts = {
+    /**
+     * Starting price
+     */
+    startPrice?: number;
+    /**
+     * Starting price in words
+     */
+    startPriceWords?: string;
+    /**
+     * Sale price (winning bid)
+     */
+    salePrice?: number;
+    /**
+     * Sale price in words
+     */
+    salePriceWords?: string;
+    /**
+     * Deposit (guarantee paid before the auction)
+     */
+    deposit?: number;
+    /**
+     * Deposit in words
+     */
+    depositWords?: string;
+    /**
+     * Amount still to pay
+     */
+    balance?: number;
+    /**
+     * Amount still to pay in words
+     */
+    balanceWords?: string;
+    /**
+     * Outstanding principal (on- plus off-balance)
+     */
+    principal?: number;
+    /**
+     * Unpaid interest, penalty and fees
+     */
+    interestAndFees?: number;
+    /**
+     * Total debt value (principal + interest and fees)
+     */
+    totalDebt?: number;
+    /**
+     * Total debt value in words
+     */
+    totalDebtWords?: string;
+};
+
+export type ApiResponseReportDataResponseAuctionDebtContractReportData = {
+    status?: number;
+    message?: string;
+    data?: ReportDataResponseAuctionDebtContractReportData;
+};
+
+/**
+ * Form 17A data: auctioned debt sale contract
+ */
+export type AuctionDebtContractReportData = {
+    /**
+     * Auction, winner and amounts (winning bid certificate)
+     */
+    auction?: AuctionResultResponse;
+    /**
+     * Auctioned debt: loan, debtors, creditor bank, collaterals
+     */
+    debt?: NplDetailResponse;
+    /**
+     * Buyer (party B): the winning member, personal data in clear
+     */
+    buyer?: MemberDetailResponse;
+    /**
+     * Amounts of the form with their Vietnamese reading
+     */
+    amounts?: Amounts;
+    /**
+     * Dates of the form, formatted dd/MM/yyyy (Crownix JSON fields have no date type)
+     */
+    dates?: Dates;
+};
+
+/**
+ * Auction result (certificate / record)
+ */
+export type AuctionResultResponse = {
+    /**
+     * Auction notice: overview, target item, prices and schedule
+     */
+    auction?: AuctionResponse;
+    /**
+     * Result: AW awarded, FL failed
+     */
+    auctnSttsCd?: string;
+    /**
+     * Bidders who placed a valid bid
+     */
+    participantCount?: number;
+    /**
+     * Valid bids
+     */
+    totalBidCount?: number;
+    /**
+     * Winning bidder number
+     */
+    winnerBdrNo?: string;
+    /**
+     * Winning member number
+     */
+    winnerMbrNo?: string;
+    /**
+     * Winner name (certificate: full; record: masked)
+     */
+    winnerNm?: string;
+    /**
+     * Awarded price
+     */
+    scsbdAmt?: number;
+    /**
+     * Deposit applied to the price
+     */
+    grnteAmt?: number;
+    /**
+     * Balance to pay
+     */
+    balPayAmt?: number;
+    /**
+     * Winning bid time
+     */
+    lastBidDt?: string;
+    /**
+     * Award time
+     */
+    scsbdDt?: string;
+    /**
+     * Record only: valid bids, oldest first
+     */
+    bids?: Array<BidResponse>;
 };
 
 /**
@@ -8453,6 +10688,32 @@ export type Creditor = {
     fnstNm?: string;
     crdtrBrnchCd?: string;
     fnstBrnchNm?: string;
+};
+
+/**
+ * Dates of form 17A, dd/MM/yyyy; null when unknown
+ */
+export type Dates = {
+    /**
+     * Award date (auction record date)
+     */
+    awardDate?: string;
+    /**
+     * Auction date
+     */
+    auctionDate?: string;
+    /**
+     * Auction start time
+     */
+    auctionStartTime?: string;
+    /**
+     * Loan contract execution date
+     */
+    loanExecutionDate?: string;
+    /**
+     * ID issue date of the first debtor
+     */
+    debtorIdIssueDate?: string;
 };
 
 /**
@@ -8710,6 +10971,410 @@ export type NplDetailResponse = {
     debtors?: Array<Debtor>;
 };
 
+/**
+ * Report data bound by the Crownix .mrd
+ */
+export type ReportDataResponseAuctionDebtContractReportData = {
+    /**
+     * Report code
+     */
+    reportCd?: string;
+    /**
+     * Report name
+     */
+    reportNm?: string;
+    /**
+     * Report file path on the Crownix server
+     */
+    mrdFile?: string;
+    /**
+     * Generation time, dd/MM/yyyy HH:mm Vietnam time
+     */
+    generatedAt?: string;
+    /**
+     * Employee number of the requester
+     */
+    generatedBy?: string;
+    /**
+     * Document data (application or contract)
+     */
+    data?: AuctionDebtContractReportData;
+    /**
+     * Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[])
+     */
+    rows?: Array<AuctionDebtContractReportData>;
+};
+
+export type ProgramSearchRequest = {
+    /**
+     * Use flag (Y/N)
+     */
+    useYn?: string;
+    /**
+     * Category (PAGE/POPUP)
+     */
+    prgrmSeCd?: string;
+    /**
+     * Program code (LIKE)
+     */
+    prgrmCd?: string;
+    /**
+     * Program name (LIKE)
+     */
+    prgrmNm?: string;
+    /**
+     * Menu code
+     */
+    menuCd?: string;
+};
+
+export type ApiResponsePageResponseProgramResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseProgramResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseProgramResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<ProgramResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseListProgramResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<ProgramResponse>;
+};
+
+export type FormSearchRequest = {
+    /**
+     * In use filter (Y/N, empty = all)
+     */
+    useYn?: string;
+    /**
+     * Language filter (VN/EN, empty = all)
+     */
+    langCd?: string;
+    /**
+     * Form name, partial match
+     */
+    formNm?: string;
+};
+
+export type ApiResponsePageResponseFormResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseFormResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseFormResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<FormResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type FeeSearchRequest = {
+    /**
+     * In use filter (Y/N, empty = all)
+     */
+    useYn?: string;
+    /**
+     * Fee category (ANFE, PMDT, DMDT, CNSLT)
+     */
+    category?: string;
+    /**
+     * Registration date from (dd/MM/yyyy)
+     */
+    fromDate?: string;
+    /**
+     * Registration date to (dd/MM/yyyy)
+     */
+    toDate?: string;
+    /**
+     * Keyword on item name or content
+     */
+    keyword?: string;
+};
+
+export type ApiResponsePageResponseFeeResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseFeeResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseFeeResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<FeeResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type NplSearchRequest = {
+    /**
+     * NPL statuses (BND_STTS_CD)
+     */
+    bndSttsCds?: Array<string>;
+    /**
+     * Exposed on the platform (Y/N)
+     */
+    expsrYn?: string;
+    /**
+     * Posted on the user web home (Y/N)
+     */
+    mscrnPstgYn?: string;
+    /**
+     * Recommended (Y/N)
+     */
+    rcmdtnYn?: string;
+    /**
+     * Asset types: V = VAMC, P = brokerage, D = DATC
+     */
+    nplAstSeCds?: Array<string>;
+    /**
+     * In a lot (Y) or single NPL (N)
+     */
+    lotYn?: string;
+    /**
+     * NPL code keyword
+     */
+    bndCd?: string;
+    /**
+     * NPL name (Vietnamese or English) keyword
+     */
+    bndNm?: string;
+    /**
+     * Debtor code keyword
+     */
+    dbtrCd?: string;
+    /**
+     * Loan period ends on or after this date
+     */
+    loanFromDt?: string;
+    /**
+     * Loan period starts on or before this date
+     */
+    loanToDt?: string;
+};
+
+export type ApiResponsePageResponseNplListItemResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseNplListItemResponse;
+};
+
+/**
+ * NPL list row
+ */
+export type NplListItemResponse = {
+    /**
+     * NPL code
+     */
+    bndCd?: string;
+    /**
+     * NPL name
+     */
+    bndNm?: string;
+    /**
+     * NPL English name
+     */
+    bndEngNm?: string;
+    /**
+     * Exposed on the platform (Y/N)
+     */
+    expsrYn?: string;
+    /**
+     * Posted on the main screen (Y/N)
+     */
+    mscrnPstgYn?: string;
+    /**
+     * Recommended (Y/N)
+     */
+    rcmdtnYn?: string;
+    /**
+     * NPL status
+     */
+    bndSttsCd?: string;
+    /**
+     * Asset type (V/P/D)
+     */
+    nplAstSeCd?: string;
+    /**
+     * In a lot (Y) or single (N)
+     */
+    lotYn?: string;
+    /**
+     * Lot ID
+     */
+    bndLotId?: string;
+    /**
+     * Lot number
+     */
+    bndLotNo?: string;
+    /**
+     * Representative debtor code
+     */
+    rprsDbtrCd?: string;
+    /**
+     * Debtor count
+     */
+    dbtrCnt?: number;
+    /**
+     * Collateral count
+     */
+    cltrAstCnt?: number;
+    /**
+     * Loan execution date (DDMMYYYY)
+     */
+    loanExcnDmy?: string;
+    /**
+     * Loan maturity date (DDMMYYYY)
+     */
+    loanMtryDmy?: string;
+    /**
+     * Loan term in months
+     */
+    loanMcnt?: number;
+    /**
+     * Loan repayment amount
+     */
+    loanRpmtAmt?: number;
+    /**
+     * NPL valuation amount
+     */
+    bndEvlAmt?: number;
+    /**
+     * On-balance principal
+     */
+    prnBlncOn?: number;
+    /**
+     * Off-balance principal
+     */
+    prnBlncOff?: number;
+    /**
+     * Total interest
+     */
+    tint?: number;
+    /**
+     * Published (Y/N)
+     */
+    pblntYn?: string;
+    /**
+     * Publication end date (DDMMYYYY)
+     */
+    pblntEndDmy?: string;
+    /**
+     * Evaluation completed (Y/N)
+     */
+    evlCmplYn?: string;
+    /**
+     * Created at
+     */
+    crtDt?: string;
+    /**
+     * Created by (name)
+     */
+    crtByNm?: string;
+    /**
+     * Modified at
+     */
+    mdfcnDt?: string;
+    /**
+     * Modified by (name)
+     */
+    mdfcnByNm?: string;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseNplListItemResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<NplListItemResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseNplDetailResponse = {
+    status?: number;
+    message?: string;
+    data?: NplDetailResponse;
+};
+
 export type NplLotSearchRequest = {
     /**
      * LOT ID (partial match)
@@ -8763,27 +11428,27 @@ export type NplLotListItemResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseNplLotListItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<NplLotListItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -8795,29 +11460,57 @@ export type ApiResponsePageResponseNotificationMessageResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseNotificationMessageResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<NotificationMessageResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
+};
+
+export type ApiResponseListNotificationVariableResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<NotificationVariableResponse>;
+};
+
+/**
+ * Template variable
+ */
+export type NotificationVariableResponse = {
+    /**
+     * Variable name
+     */
+    name?: string;
+    /**
+     * Placeholder inserted in the template
+     */
+    placeholder?: string;
+    /**
+     * Meaning
+     */
+    description?: string;
+    /**
+     * Masked as ****** in the send history
+     */
+    secret?: boolean;
 };
 
 export type ApiResponsePageResponseNotificationHistoryResponse = {
@@ -8827,7 +11520,7 @@ export type ApiResponsePageResponseNotificationHistoryResponse = {
 };
 
 /**
- * Sent notification / Thông báo đã gửi
+ * Sent notification
  */
 export type NotificationHistoryResponse = {
     /**
@@ -8839,7 +11532,15 @@ export type NotificationHistoryResponse = {
      */
     logId?: string;
     /**
-     * Channel (PUSH, MAIL, ZALO)
+     * Template number (Code), null when not sent from a template
+     */
+    notiTmplCd?: string;
+    /**
+     * Service: template service type, or the internal mail key when not sent from a template
+     */
+    notiSrvcNm?: string;
+    /**
+     * Channel (PUSH, MAIL shown EMAIL, ZALO shown ZALO_ZNS)
      */
     notiMediaSe?: string;
     /**
@@ -8851,9 +11552,13 @@ export type NotificationHistoryResponse = {
      */
     notiRcvrSeCd?: string;
     /**
-     * Recipient member or employee number
+     * Recipient member or employee number, null when unknown (shared mailbox)
      */
     notiRcvrId?: string;
+    /**
+     * Recipient e-mail address or phone, masked
+     */
+    notiRcvrAddr?: string;
     /**
      * Sent at
      */
@@ -8863,7 +11568,7 @@ export type NotificationHistoryResponse = {
      */
     sndngScsYn?: string;
     /**
-     * Content, detail only
+     * Content as sent, secrets masked as ******, detail only
      */
     notiCn?: string;
     /**
@@ -8873,27 +11578,27 @@ export type NotificationHistoryResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseNotificationHistoryResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<NotificationHistoryResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -8906,23 +11611,23 @@ export type ApiResponseNotificationHistoryResponse = {
 
 export type MenuSettingSearchRequest = {
     /**
-     * Menu type (W web, A admin) / Loại menu
+     * Menu type (W web, A admin)
      */
     menuSeCd: string;
     /**
-     * Menu code keyword / Từ khóa mã menu
+     * Menu code keyword
      */
     menuCd?: string;
     /**
-     * Vietnamese name keyword / Từ khóa tên tiếng Việt
+     * Vietnamese name keyword
      */
     menuNmVn?: string;
     /**
-     * English name keyword / Từ khóa tên tiếng Anh
+     * English name keyword
      */
     menuNmEn?: string;
     /**
-     * In use filter (Y/N, empty = all) / Lọc trạng thái sử dụng
+     * In use filter (Y/N, empty = all)
      */
     useYn?: string;
 };
@@ -8935,11 +11640,11 @@ export type ApiResponseMenuSettingResponse = {
 
 export type MenuOptionSearchRequest = {
     /**
-     * Menu type (W web, A admin, empty = both) / Loại menu
+     * Menu type (W web, A admin, empty = both)
      */
     menuSeCd?: string;
     /**
-     * In use filter (Y/N, empty = all) / Lọc trạng thái sử dụng
+     * In use filter (Y/N, empty = all)
      */
     useYn?: string;
 };
@@ -8952,23 +11657,23 @@ export type ApiResponseListMenuOptionResponse = {
 
 export type MenuOptionResponse = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd?: string;
     /**
-     * Menu type (W/A) / Loại menu
+     * Menu type (W/A)
      */
     menuSeCd?: string;
     /**
-     * Vietnamese name / Tên tiếng Việt
+     * Vietnamese name
      */
     menuNmVn?: string;
     /**
-     * English name / Tên tiếng Anh
+     * English name
      */
     menuNmEn?: string;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
 };
@@ -8981,92 +11686,92 @@ export type ApiResponseMenuPermissionMatrixResponse = {
 
 export type Column = {
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId?: string;
     /**
-     * Role group name / Tên nhóm vai trò
+     * Role group name
      */
     roleGroupNm?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Role name / Tên vai trò
+     * Role name
      */
     roleNm?: string;
     /**
-     * Fixed full-access column, not editable / Cột toàn quyền cố định, không sửa
+     * Fixed full-access column, not editable
      */
     superAdmin?: boolean;
 };
 
 export type MenuPermissionMatrixResponse = {
     /**
-     * Menu type (A) / Loại menu
+     * Menu type (A)
      */
     menuSeCd?: string;
     /**
-     * Role columns; the first is the fixed Super Admin / Cột vai trò, cột đầu là Super Admin cố định
+     * Role columns; the first is the fixed Super Admin
      */
     columns?: Array<Column>;
     /**
-     * Menu rows in tree order / Dòng menu theo thứ tự cây
+     * Menu rows in tree order
      */
     rows?: Array<Row>;
 };
 
 export type Permission = {
     /**
-     * Role group ID / Mã nhóm vai trò
+     * Role group ID
      */
     roleGroupId?: string;
     /**
-     * Role ID / Mã vai trò
+     * Role ID
      */
     roleId?: string;
     /**
-     * Can read / Được đọc
+     * Can read
      */
     read?: boolean;
     /**
-     * Can write / Được ghi
+     * Can write
      */
     write?: boolean;
 };
 
 export type Row = {
     /**
-     * Menu code / Mã menu
+     * Menu code
      */
     menuCd?: string;
     /**
-     * Parent menu code / Mã menu cha
+     * Parent menu code
      */
     upMenuCd?: string;
     /**
-     * Depth (1 = top level) / Cấp
+     * Depth (1 = top level)
      */
     menuDpth?: number;
     /**
-     * Tree sort path / Đường dẫn sắp xếp
+     * Tree sort path
      */
     sortPath?: string;
     /**
-     * In use (Y/N) / Đang sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Vietnamese name / Tên tiếng Việt
+     * Vietnamese name
      */
     menuNmVn?: string;
     /**
-     * English name / Tên tiếng Anh
+     * English name
      */
     menuNmEn?: string;
     /**
-     * Permission of each role column / Quyền của từng vai trò
+     * Permission of each role column
      */
     permissions?: Array<Permission>;
 };
@@ -9123,7 +11828,7 @@ export type MemberResponse = {
      */
     mbrClsCd?: string;
     /**
-     * Approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists / Mã phiên duyệt, dùng với GET /api/v1/approvals/{atrzHstryId}
+     * Approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
     /**
@@ -9171,35 +11876,35 @@ export type MemberResponse = {
      */
     acntSttsCd?: string;
     /**
-     * SGDN member code / Mã hội viên SGDN
+     * SGDN member code
      */
     sgdnMbrNo?: string;
     /**
-     * Membership: type of the currently valid period (PAID, EXEMPT) or NONE / Loại kỳ hội viên còn hiệu lực hoặc NONE
+     * Membership: type of the currently valid period (PAID, EXEMPT) or NONE
      */
     mbrshpPayCd?: string;
     /**
-     * Status label (PENDING_APPROVAL, SUPPLEMENT_REQUESTED, REJECTED, ACTIVE, LOCKED, DELETED, CANCELLED) / Nhãn trạng thái
+     * Status label (PENDING_APPROVAL, SUPPLEMENT_REQUESTED, REJECTED, ACTIVE, LOCKED, DELETED, CANCELLED)
      */
     sttsCd?: string;
     /**
-     * Sign-up channel (ON online, OFF offline) / Kênh đăng ký
+     * Sign-up channel (ON online, OFF offline)
      */
     mbrJoinChnlCd?: string;
     /**
-     * Membership expiry date: end of the most recent period / Ngày hết hạn hội viên
+     * Membership expiry date: end of the most recent period
      */
     mbrshpExprDt?: string;
     /**
-     * Payment deadline of an application in Pending Approval whose fee is neither paid nor exempt: sign-up or re-application date + 15 days; null otherwise (a General Member has none). Past it the officer in charge may request the deletion / Hạn nộp phí của hồ sơ chờ duyệt: ngày đăng ký hoặc nộp lại + 15 ngày
+     * Payment deadline of an application in Pending Approval whose fee is neither paid nor exempt: sign-up or re-application date + 15 days; null otherwise (a General Member has none). Past it the officer in charge may request the deletion
      */
     payDdlnDt?: string;
     /**
-     * Deleted date, only with Show Deleted Members / Ngày xoá (khi hiện hội viên đã xoá)
+     * Deleted date, only with Show Deleted Members
      */
     delDt?: string;
     /**
-     * Retention end date = deleted date + 1 year / Ngày hết hạn lưu giữ
+     * Retention end date = deleted date + 1 year
      */
     rtnEndDt?: string;
     /**
@@ -9207,33 +11912,33 @@ export type MemberResponse = {
      */
     availableAction?: string;
     /**
-     * Application round: 1 + earlier sign-up rounds sent back or rejected (2+ = re-submitted) / Lần nộp hồ sơ
+     * Application round: 1 + earlier sign-up rounds sent back or rejected (2+ = re-submitted)
      */
     aplyRndNo?: number;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseMemberResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<MemberResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9245,35 +11950,35 @@ export type ApiResponseListMemberFeePaymentResponse = {
 };
 
 /**
- * Membership fee payment / Lần nộp phí hội viên
+ * Membership fee payment
  */
 export type MemberFeePaymentResponse = {
     /**
-     * Payment type: JOIN (at sign-up completion), FRST (first fee or new period), RNWL (renewal), EXMP (exempt period), MIGR (last payment before the history existed) / Loại nộp
+     * Payment type: JOIN (at sign-up completion), FRST (first fee or new period), RNWL (renewal), EXMP (exempt period), MIGR (last payment before the history existed)
      */
     paySeCd?: string;
     /**
-     * Payment confirmation date / Ngày xác nhận nộp
+     * Payment confirmation date
      */
     payDt?: string;
     /**
-     * Membership period start covered / Bắt đầu kỳ hội viên
+     * Membership period start covered
      */
     periodBgngDt?: string;
     /**
-     * Membership period end covered / Kết thúc kỳ hội viên
+     * Membership period end covered
      */
     periodEndDt?: string;
     /**
-     * Confirming employee number / Mã nhân viên xác nhận
+     * Confirming employee number
      */
     cnfmEmpNo?: string;
     /**
-     * Confirming employee name, partially masked / Tên nhân viên xác nhận (che một phần)
+     * Confirming employee name, partially masked
      */
     cnfmEmpNm?: string;
     /**
-     * Recorded at / Thời điểm ghi
+     * Recorded at
      */
     crtDt?: string;
 };
@@ -9413,7 +12118,7 @@ export type ApiResponseMemberApplicationHistoryResponse = {
 };
 
 /**
- * Sign-up application history / Lịch sử các lần nộp hồ sơ đăng ký
+ * Sign-up application history
  */
 export type MemberApplicationHistoryResponse = {
     /**
@@ -9425,41 +12130,41 @@ export type MemberApplicationHistoryResponse = {
      */
     mbrSttsCd?: string;
     /**
-     * Current application round: 1 + earlier rounds that were sent back or rejected / Lần nộp hiện tại
+     * Current application round: 1 + earlier rounds that were sent back or rejected
      */
     aplyRndNo?: number;
     /**
-     * True when an earlier round was sent back or rejected / Hồ sơ nộp lại
+     * True when an earlier round was sent back or rejected
      */
     reapplied?: boolean;
     /**
-     * Open supplement note while the status is U (also set when it was requested before receipt) / Yêu cầu bổ sung hiện tại
+     * Open supplement note while the status is U (also set when it was requested before receipt)
      */
     splmntRqstCn?: string;
     /**
-     * Date of the open supplement request / Ngày yêu cầu bổ sung
+     * Date of the open supplement request
      */
     splmntRqstDt?: string;
     /**
-     * Rejection reason while the status is R / Lý do từ chối hiện tại
+     * Rejection reason while the status is R
      */
     rjctRsnCn?: string;
     /**
-     * Rejection date while the status is R / Ngày từ chối
+     * Rejection date while the status is R
      */
     rjctDt?: string;
     /**
-     * Review rounds, oldest first / Các vòng xét duyệt, cũ nhất trước
+     * Review rounds, oldest first
      */
     rounds?: Array<MemberApplicationRoundDto>;
 };
 
 /**
- * One review round of a sign-up application / Một vòng xét duyệt hồ sơ đăng ký
+ * One review round of a sign-up application
  */
 export type MemberApplicationRoundDto = {
     /**
-     * Round number, 1 = first application / Lần nộp (1 = lần đầu)
+     * Round number, 1 = first application
      */
     rndNo?: number;
     /**
@@ -9467,39 +12172,39 @@ export type MemberApplicationRoundDto = {
      */
     atrzHstryId?: string;
     /**
-     * Outcome: IN_PROGRESS, APPROVED, SUPPLEMENT_REQUESTED (sent back for documents), REJECTED / Kết quả vòng
+     * Outcome: IN_PROGRESS, APPROVED, SUPPLEMENT_REQUESTED (sent back for documents), REJECTED
      */
     outcome?: 'IN_PROGRESS' | 'APPROVED' | 'SUPPLEMENT_REQUESTED' | 'REJECTED';
     /**
-     * Receipt date (round start) / Ngày tiếp nhận
+     * Receipt date (round start)
      */
     rcptDt?: string;
     /**
-     * Closing date, null while in progress / Ngày kết thúc vòng
+     * Closing date, null while in progress
      */
     closeDt?: string;
     /**
-     * Assignee employee number / Mã nhân viên phụ trách
+     * Assignee employee number
      */
     assigneeEmpNo?: string;
     /**
-     * Assignee name / Tên nhân viên phụ trách
+     * Assignee name
      */
     assigneeNm?: string;
     /**
-     * Step that closed the round (2 processing, 3 approval) / Bước kết thúc vòng
+     * Step that closed the round (2 processing, 3 approval)
      */
     closeStpNo?: number;
     /**
-     * Employee who closed the round / Mã nhân viên kết thúc vòng
+     * Employee who closed the round
      */
     dcsnEmpNo?: string;
     /**
-     * Name of the employee who closed the round / Tên nhân viên kết thúc vòng
+     * Name of the employee who closed the round
      */
     dcsnEmpNm?: string;
     /**
-     * Supplement note or rejection reason of the round / Nội dung yêu cầu bổ sung hoặc lý do từ chối
+     * Supplement note or rejection reason of the round
      */
     rsnCn?: string;
 };
@@ -9534,19 +12239,19 @@ export type MemberApprovalSummaryResponse = {
 
 export type ProvinceSearchRequest = {
     /**
-     * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+     * Use status filter (Y/N, empty = all)
      */
     useYn?: string;
     /**
-     * Keyword on province code or name / Từ khóa theo mã hoặc tên
+     * Keyword on province code or name
      */
     keyword?: string;
     /**
-     * Province code (partial match) / Mã tỉnh (khớp một phần)
+     * Province code (partial match)
      */
     mctpvCd?: string;
     /**
-     * Province name (partial match) / Tên tỉnh (khớp một phần)
+     * Province name (partial match)
      */
     mctpvNm?: string;
 };
@@ -9558,27 +12263,27 @@ export type ApiResponsePageResponseProvinceResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseProvinceResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<ProvinceResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9591,43 +12296,43 @@ export type ApiResponseProvinceDetailResponse = {
 
 export type ProvinceDetailResponse = {
     /**
-     * Province/City Code (PK) / Mã Tỉnh/Thành phố
+     * Province/City Code (PK)
      */
     mctpvCd?: string;
     /**
-     * Province/City Name / Tên Tỉnh/Thành phố
+     * Province/City Name
      */
     mctpvNm?: string;
     /**
-     * GSO Administrative Province Code / Mã hành chính Tổng cục Thống kê (GSO)
+     * GSO Administrative Province Code
      */
     admdstCd?: number;
     /**
-     * Sort Order / Thứ tự sắp xếp
+     * Sort Order
      */
     sortSeq?: number;
     /**
-     * Use status (Y/N) / Trạng thái sử dụng (Y/N)
+     * Use status (Y/N)
      */
     useYn?: string;
     /**
-     * List of child districts/wards / Danh sách các quận/huyện trực thuộc
+     * List of child districts/wards
      */
     districts?: Array<DistrictResponse>;
     /**
-     * Creation timestamp / Thời điểm tạo
+     * Creation timestamp
      */
     crtDt?: string;
     /**
-     * Creator user ID / Mã người tạo
+     * Creator user ID
      */
     crtBy?: string;
     /**
-     * Modification timestamp / Thời điểm cập nhật
+     * Modification timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modifier user ID / Mã người cập nhật
+     * Modifier user ID
      */
     mdfcnBy?: string;
 };
@@ -9639,27 +12344,27 @@ export type ApiResponsePageResponseDistrictResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseDistrictResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<DistrictResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9671,27 +12376,27 @@ export type ApiResponsePageResponseAuctionResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseAuctionResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<AuctionResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9702,64 +12407,6 @@ export type ApiResponseAuctionResultResponse = {
     data?: AuctionResultResponse;
 };
 
-/**
- * Auction result (certificate / record) / Kết quả đấu giá
- */
-export type AuctionResultResponse = {
-    /**
-     * Auction notice: overview, target item, prices and schedule
-     */
-    auction?: AuctionResponse;
-    /**
-     * Result: AW awarded, FL failed
-     */
-    auctnSttsCd?: string;
-    /**
-     * Bidders who placed a valid bid
-     */
-    participantCount?: number;
-    /**
-     * Valid bids
-     */
-    totalBidCount?: number;
-    /**
-     * Winning bidder number
-     */
-    winnerBdrNo?: string;
-    /**
-     * Winning member number
-     */
-    winnerMbrNo?: string;
-    /**
-     * Winner name (certificate: full; record: masked)
-     */
-    winnerNm?: string;
-    /**
-     * Awarded price
-     */
-    scsbdAmt?: number;
-    /**
-     * Deposit applied to the price
-     */
-    grnteAmt?: number;
-    /**
-     * Balance to pay
-     */
-    balPayAmt?: number;
-    /**
-     * Winning bid time
-     */
-    lastBidDt?: string;
-    /**
-     * Award time
-     */
-    scsbdDt?: string;
-    /**
-     * Record only: valid bids, oldest first
-     */
-    bids?: Array<BidResponse>;
-};
-
 export type ApiResponsePageResponseBidResponse = {
     status?: number;
     message?: string;
@@ -9767,27 +12414,27 @@ export type ApiResponsePageResponseBidResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBidResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BidResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9800,38 +12447,38 @@ export type ApiResponseListLanguageResponse = {
 
 export type LanguageResponse = {
     /**
-     * Language code / Mã ngôn ngữ
+     * Language code
      */
     langCd?: string;
     /**
-     * Language name / Tên ngôn ngữ
+     * Language name
      */
     langNm?: string;
     /**
-     * In use (Y/N) / Sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Sort order / Thứ tự
+     * Sort order
      */
     sortSeq?: number;
 };
 
 export type LabelSearchRequest = {
     /**
-     * Type: W (web) / A (admin). No label is classified until the column exists, so a value returns an empty page. / Loại
+     * Type: W (web) / A (admin); empty = all
      */
     sysSeCd?: string;
     /**
-     * Label key (contains) / Khoá nhãn
+     * Label key (contains)
      */
     lblKey?: string;
     /**
-     * Keyword in description or any active-language text (contains) / Từ khoá
+     * Keyword in description or any active-language text (contains)
      */
     keyword?: string;
     /**
-     * Only labels missing text in at least one active language / Chỉ nhãn thiếu bản dịch
+     * Only labels missing text in at least one active language
      */
     missingOnly?: boolean;
 };
@@ -9844,96 +12491,100 @@ export type ApiResponsePageResponseLabelListResponse = {
 
 export type LabelListResponse = {
     /**
-     * Type: W (web) / A (admin); null until the column exists / Loại
+     * Type: W (web) / A (admin); null = shared or not classified
      */
     sysSeCd?: string;
     /**
-     * Scope: C (common, screen ID COM) / B (screen specific) / Phạm vi
+     * Scope: C (common, screen ID COM) / B (screen specific)
      */
     scopeCd?: string;
     /**
-     * Label key shown in the list (the stored label code) / Khoá nhãn
+     * Label key (the stored LBL_CD)
      */
     lblKey?: string;
     /**
-     * Screen ID / Mã màn hình
+     * Screen ID
      */
     scrnId?: string;
     /**
-     * Label category / Phân loại
+     * Label category
      */
     lblSeCd?: string;
     /**
-     * Label code / Mã nhãn
+     * Label key as stored, identifies the label with scrnId and lblSeCd
      */
     lblCd?: string;
     /**
-     * Description / Mô tả
+     * Label Code part of the key; the whole key for legacy labels not built as [Screen ID].[Label Type]_[Label Code]
+     */
+    lblCode?: string;
+    /**
+     * Description
      */
     lblExpln?: string;
     /**
-     * In use (Y/N) / Sử dụng
+     * In use (Y/N)
      */
     useYn?: string;
     /**
-     * Number of active languages without text; 0 means complete / Số ngôn ngữ thiếu
+     * Number of active languages without text; 0 means complete
      */
     missingCnt?: number;
     /**
-     * Last modified time, created time if never modified / Ngày sửa
+     * Last modified time, created time if never modified
      */
     mdfcnDt?: string;
     /**
-     * Last modified by, creator if never modified / Người sửa
+     * Last modified by, creator if never modified
      */
     mdfcnBy?: string;
     /**
-     * Text for every active language, null text if missing / Bản dịch
+     * Text for every active language, null text if missing
      */
     translations?: Array<LabelTranslationResponse>;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseLabelListResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<LabelListResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type InstitutionSearchRequest = {
     /**
-     * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+     * Use status filter (Y/N, empty = all)
      */
     useYn?: string;
     /**
-     * Keyword on code, name or abbreviation / Từ khóa theo mã, tên hoặc tên viết tắt
+     * Keyword on code, name or abbreviation
      */
     keyword?: string;
     /**
-     * Institution code (partial match, text) / Mã tổ chức (khớp một phần)
+     * Institution code (partial match, text)
      */
     fnstCd?: string;
     /**
-     * Institution name (partial match) / Tên tổ chức (khớp một phần)
+     * Institution name (partial match)
      */
     fnstNm?: string;
 };
@@ -9945,27 +12596,27 @@ export type ApiResponsePageResponseInstitutionResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseInstitutionResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<InstitutionResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -9978,43 +12629,43 @@ export type ApiResponseInstitutionDetailResponse = {
 
 export type InstitutionDetailResponse = {
     /**
-     * Financial Institution ID / Mã định danh tổ chức tài chính
+     * Financial Institution ID
      */
     fnstId?: number;
     /**
-     * Financial Institution Code / Mã tổ chức tài chính
+     * Financial Institution Code
      */
     fnstCd?: number;
     /**
-     * Financial Institution Full Name / Tên đầy đủ tổ chức tài chính
+     * Financial Institution Full Name
      */
     fnstNm?: string;
     /**
-     * Financial Institution Abbreviation / Tên viết tắt tổ chức tài chính
+     * Financial Institution Abbreviation
      */
     fnstAbbrNm?: string;
     /**
-     * Use status (Y: Active, N: Inactive) / Trạng thái sử dụng
+     * Use status (Y: Active, N: Inactive)
      */
     useYn?: string;
     /**
-     * Child branches / Danh sách chi nhánh trực thuộc
+     * Child branches
      */
     branches?: Array<BranchResponse>;
     /**
-     * Creation Timestamp / Thời gian tạo
+     * Creation Timestamp
      */
     crtDt?: string;
     /**
-     * Created By / Người tạo
+     * Created By
      */
     crtBy?: string;
     /**
-     * Last Modification Timestamp / Thời gian cập nhật
+     * Last Modification Timestamp
      */
     mdfcnDt?: string;
     /**
-     * Modified By / Người cập nhật
+     * Modified By
      */
     mdfcnBy?: string;
 };
@@ -10026,27 +12677,27 @@ export type ApiResponsePageResponseBranchResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBranchResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BranchResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -10058,98 +12709,102 @@ export type ApiResponsePageResponseEmpResponse = {
 };
 
 /**
- * Employee List Item Response / Phản hồi phần tử danh sách nhân viên
+ * Employee List Item Response
  */
 export type EmpResponse = {
     /**
-     * Employee number / login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Masked email address / Địa chỉ email đã che mặt nạ
+     * Masked email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Masked mobile phone number / Số điện thoại di động đã che mặt nạ
+     * Masked mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Employee status code (H, L, R, S) / Mã trạng thái nhân viên (H, L, R, S)
+     * Employee status code (H, L, R, S)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Password failure attempt count / Số lần đăng nhập sai mật khẩu
+     * Password failure attempt count
      */
     pswdFailNmtm?: number;
     /**
-     * Account status derived from failed password attempts (ACTIVE, LOCKED) / Trạng thái tài khoản (ACTIVE, LOCKED)
+     * Account status derived from failed password attempts (ACTIVE, LOCKED)
      */
     acntSttsCd?: string;
     /**
-     * Registered date / Ngày đăng ký
+     * Registered date
      */
     createdAt?: string;
     /**
-     * Last modification date / Thời điểm cập nhật cuối
+     * Last modification date
      */
     updatedAt?: string;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseEmpResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<EmpResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type EmployeeLookupRequest = {
     /**
-     * Employee number keyword / Từ khóa mã nhân viên
+     * Employee number keyword
      */
     empNo?: string;
     /**
-     * Employee name keyword (matched after decryption) / Từ khóa tên nhân viên (so khớp sau giải mã)
+     * Employee name keyword (matched after decryption)
      */
     empNm?: string;
     /**
-     * Exclude employees already assigned to this role group / Loại nhân viên đã gán nhóm vai trò này
+     * Exclude employees already assigned to this role group
      */
     excludeRoleGroupId?: string;
     /**
-     * Exclude employees already assigned to this role / Loại nhân viên đã gán vai trò này
+     * Exclude employees already assigned to this role
      */
     excludeRoleId?: string;
+    /**
+     * Keep only employees holding this role in any role group (e.g. PRCS, RCPT)
+     */
+    roleId?: string;
 };
 
 export type ApiResponsePageResponseEmployeeLookupResponse = {
@@ -10160,45 +12815,45 @@ export type ApiResponsePageResponseEmployeeLookupResponse = {
 
 export type EmployeeLookupResponse = {
     /**
-     * Employee number / Mã nhân viên
+     * Employee number
      */
     empNo?: string;
     /**
-     * Employee name / Tên nhân viên
+     * Employee name
      */
     empNm?: string;
     /**
-     * Position name / Chức vụ
+     * Position name
      */
     jbpsNm?: string;
     /**
-     * Employee status code / Mã trạng thái
+     * Employee status code
      */
     empSttsCd?: string;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseEmployeeLookupResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<EmployeeLookupResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -10355,27 +13010,27 @@ export type DebtorListItemResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseDebtorListItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<DebtorListItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -10553,19 +13208,19 @@ export type ApiResponseDashboardSummaryResponse = {
 };
 
 /**
- * Admin dashboard counters (provisional, VPA01000001 widgets are TBD) / Số liệu dashboard (tạm)
+ * Admin dashboard counters (provisional, VPA01000001 widgets are TBD)
  */
 export type DashboardSummaryResponse = {
     /**
-     * Approval sessions waiting for the signed-in employee / Phê duyệt đang chờ tôi
+     * Approval sessions waiting for the signed-in employee
      */
     myApprovals?: number;
     /**
-     * Sign-up work; null without sign-up menu permission / Công việc duyệt đăng ký
+     * Sign-up work; null without sign-up menu permission
      */
     members?: Members;
     /**
-     * User web home posting; null without NPL or collateral menu permission / Đăng trang chủ
+     * User web home posting; null without NPL or collateral menu permission
      */
     homePosting?: HomePosting;
 };
@@ -10612,21 +13267,21 @@ export type Members = {
 
 export type TermsPolicySearchRequest = {
     /**
-     * Kind filter: TRMS or PRVC (empty = all) / Lọc loại
+     * Kind filter: TRMS or PRVC (empty = all)
      */
     type?: string;
     /**
-     * Status filter: SCHEDULED, IN_EFFECT or PREVIOUS (empty = all) / Lọc trạng thái theo ngày
+     * Status filter: SCHEDULED, IN_EFFECT or PREVIOUS (empty = all)
      */
     status?: string;
     /**
-     * Deprecated, published filter (Y/N, empty = all) / Lọc trạng thái công bố
+     * Deprecated, published filter (Y/N, empty = all)
      *
      * @deprecated
      */
     published?: string;
     /**
-     * Deprecated, keyword on version or title / Từ khóa theo phiên bản hoặc tiêu đề
+     * Deprecated, keyword on version or title
      *
      * @deprecated
      */
@@ -10640,147 +13295,151 @@ export type ApiResponsePageResponseTermsPolicyResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseTermsPolicyResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<TermsPolicyResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type TermsPolicyResponse = {
     /**
-     * Document ID / Mã văn bản
+     * Document ID
      */
     termsId?: string;
     /**
-     * Kind: TRMS or PRVC / Loại văn bản
+     * Kind: TRMS or PRVC
      */
     type?: string;
     /**
-     * Version label / Phiên bản
+     * Version label
      */
     version?: string;
     /**
-     * Effective date / Ngày hiệu lực
+     * Effective date
      */
     effectiveDate?: string;
     /**
-     * Title (Vietnamese) / Tiêu đề (tiếng Việt)
+     * Title (Vietnamese)
      */
     title?: string;
     /**
-     * Title (English) / Tiêu đề (tiếng Anh)
+     * Title (English)
      */
     titleEn?: string;
     /**
-     * Deprecated, always Y for new rows / Đã công bố
+     * Deprecated, always Y for new rows
      *
      * @deprecated
      */
     published?: string;
     /**
-     * Status by date: SCHEDULED, IN_EFFECT or PREVIOUS / Trạng thái theo ngày
+     * Status by date: SCHEDULED, IN_EFFECT or PREVIOUS
      */
     status?: string;
     /**
-     * Has English content / Có nội dung tiếng Anh
+     * Has English content
      */
     hasEn?: boolean;
     /**
-     * Available languages: VN, EN / Ngôn ngữ có sẵn
+     * Available languages: VN, EN
      */
     languages?: Array<string>;
     /**
-     * Version currently in force for its kind / Phiên bản hiện hành
+     * Version currently in force for its kind
      */
     current?: boolean;
     /**
-     * Editable (true only while scheduled) / Có thể sửa
+     * Editable (true only while scheduled)
      */
     editable?: boolean;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator / Người tạo
+     * Creator
      */
     crtBy?: string;
     /**
-     * Creator name / Tên người tạo
+     * Creator name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier / Người sửa
+     * Modifier
      */
     mdfcnBy?: string;
 };
 
 export type PostSearchRequest = {
     /**
-     * Published filter (Y/N, empty = all) / Lọc trạng thái đăng (Y/N, trống = tất cả)
+     * Published filter (Y/N, empty = all)
      */
     published?: string;
     /**
-     * Category filter (notice type / FAQ category) / Lọc danh mục
+     * Category filter (notice type / FAQ category)
      */
     category?: string;
     /**
-     * Registration date from (dd/MM/yyyy) / Ngày đăng ký từ
+     * Registration date from (dd/MM/yyyy)
      */
     fromDate?: string;
     /**
-     * Registration date to (dd/MM/yyyy) / Ngày đăng ký đến
+     * Registration date to (dd/MM/yyyy)
      */
     toDate?: string;
     /**
-     * Keyword on post number or title / Từ khóa theo mã hoặc tiêu đề
+     * Keyword on post number or title
      */
     keyword?: string;
     /**
-     * Only pinned posts (View Major Notices) / Chỉ bài được ghim
+     * Only pinned posts (View Major Notices)
      */
     pinnedOnly?: boolean;
     /**
-     * Legal document group (LAW_GROUP_CD) / Nhóm văn bản
+     * Notice type filter: Y = pinned (Notice), N = not pinned (General), empty = all
+     */
+    pinned?: string;
+    /**
+     * Legal document group (LAW_GROUP_CD)
      */
     lawGroup?: string;
     /**
-     * Legal document field (LAW_FIELD_CD) / Lĩnh vực
+     * Legal document field (LAW_FIELD_CD)
      */
     lawField?: string;
     /**
-     * Legal issue date from (dd/MM/yyyy) / Ngày ban hành từ
+     * Legal issue date from (dd/MM/yyyy)
      */
     issueFromDate?: string;
     /**
-     * Legal issue date to (dd/MM/yyyy) / Ngày ban hành đến
+     * Legal issue date to (dd/MM/yyyy)
      */
     issueToDate?: string;
     /**
-     * Exact tag / position filter (PST_TAG) / Lọc theo vị trí hoặc tag
+     * Exact tag / position filter (PST_TAG)
      */
     tag?: string;
 };
@@ -10792,142 +13451,146 @@ export type ApiResponsePageResponsePostResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponsePostResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<PostResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type PostResponse = {
     /**
-     * Numeric post ID (PST_SN) shown as ID / Mã số bài viết hiển thị là ID
+     * Numeric post ID (PST_SN) shown as ID
      */
     postSn?: number;
     /**
-     * Post number / Mã bài viết
+     * Post number
      */
     pstNo?: string;
     /**
-     * Category code / Mã danh mục
+     * Category code
      */
     category?: string;
     /**
-     * Category name / Tên danh mục
+     * Category name
      */
     categoryNm?: string;
     /**
-     * Title (question for FAQ) / Tiêu đề (câu hỏi với FAQ)
+     * Title (question for FAQ)
      */
     title?: string;
     /**
-     * Thumbnail file group ID (news) / Mã nhóm ảnh thumbnail
+     * Thumbnail file group ID (news)
      */
     thumbnailFileId?: string;
     /**
-     * Legal document number/sign / Số, ký hiệu văn bản
+     * Legal document number/sign
      */
     docNumber?: string;
     /**
-     * Legal issue date (DDMMYYYY) / Ngày ban hành
+     * Legal issue date (DDMMYYYY)
      */
     issueDate?: string;
     /**
-     * Legal document group code / Mã nhóm văn bản
+     * Legal document group code
      */
     lawGroup?: string;
     /**
-     * Legal document group name / Tên nhóm văn bản
+     * Legal document group name
      */
     lawGroupNm?: string;
     /**
-     * Legal field code / Mã lĩnh vực
+     * Legal field code
      */
     lawField?: string;
     /**
-     * Legal field name / Tên lĩnh vực
+     * Legal field name
      */
     lawFieldNm?: string;
     /**
-     * Issuing authority code / Mã cơ quan ban hành
+     * Issuing authority code
      */
     issuingAuthority?: string;
     /**
-     * Issuing authority name / Tên cơ quan ban hành
+     * Issuing authority name
      */
     issuingAuthorityNm?: string;
     /**
-     * INQRY_NM: legal signer or about-section name / Người ký hoặc tên
+     * INQRY_NM: legal signer or about-section name
      */
     name?: string;
     /**
-     * PST_TAG: document number (NPL announcement) or section key (service guide) / Số văn bản hoặc khóa section
+     * PST_TAG: document number (NPL announcement) or section key (service guide)
      */
     tag?: string;
     /**
-     * Published (Y/N) / Trạng thái đăng
+     * Published (Y/N)
      */
     published?: string;
     /**
-     * Pinned to top (Y/N) / Ghim đầu trang
+     * Pinned to top (Y/N)
      */
     pinned?: string;
     /**
-     * Pin order / Thứ tự ghim
+     * Pin order
      */
     pinOrder?: number;
     /**
-     * Display order inside the category (FAQ) / Thứ tự hiển thị trong danh mục (FAQ)
+     * Display order inside the category (FAQ: published posts only, null when unpublished)
      */
     displayOrder?: number;
     /**
-     * Number of attachments / Số tệp đính kèm
+     * English provided (Y/N, FAQ list)
+     */
+    hasEnglish?: string;
+    /**
+     * Number of attachments
      */
     attachmentCount?: number;
     /**
-     * View count / Số lượt xem
+     * View count
      */
     viewCount?: number;
     /**
-     * Created at / Ngày tạo
+     * Created at
      */
     crtDt?: string;
     /**
-     * Creator employee number / Mã nhân viên tạo
+     * Creator employee number
      */
     crtBy?: string;
     /**
-     * Creator name / Tên người tạo
+     * Creator name
      */
     crtByNm?: string;
     /**
-     * Modified at / Ngày sửa
+     * Modified at
      */
     mdfcnDt?: string;
     /**
-     * Modifier employee number / Mã nhân viên sửa
+     * Modifier employee number
      */
     mdfcnBy?: string;
     /**
-     * Modifier name / Tên người sửa
+     * Modifier name
      */
     mdfcnByNm?: string;
 };
@@ -10948,34 +13611,34 @@ export type ApiResponseMapStringListCodeOptionResponse = {
 
 export type CodeOptionResponse = {
     /**
-     * Code / Mã
+     * Code
      */
     code?: string;
     /**
-     * Name / Tên
+     * Name
      */
     name?: string;
 };
 
 export type InquirySearchRequest = {
     /**
-     * Answer status: UNANSWERED (default), ANSWERED, ALL / Trạng thái trả lời: UNANSWERED (mặc định), ANSWERED, ALL
+     * Answer status: UNANSWERED (default), ANSWERED, ALL
      */
     answerStatus?: string;
     /**
-     * Inquiry type (INQRY_SE_CD: GEN general, BND bond/collateral, TRN transaction procedure, CNS consulting, ERR system error) / Loại câu hỏi
+     * Inquiry type (INQRY_SE_CD: GEN general, BND bond/collateral, TRN transaction procedure, CNS consulting, ERR system error)
      */
     category?: string;
     /**
-     * Registration date from (dd/MM/yyyy) / Ngày đăng ký từ
+     * Registration date from (dd/MM/yyyy)
      */
     fromDate?: string;
     /**
-     * Registration date to (dd/MM/yyyy) / Ngày đăng ký đến
+     * Registration date to (dd/MM/yyyy)
      */
     toDate?: string;
     /**
-     * Keyword on post number, member number, inquirer name or title (e-mail is encrypted, not searchable) / Từ khóa theo mã bài, mã hội viên, tên hoặc tiêu đề
+     * Keyword on post number, member number, inquirer name or title (e-mail is encrypted, not searchable)
      */
     keyword?: string;
 };
@@ -10988,96 +13651,104 @@ export type ApiResponsePageResponseInquiryResponse = {
 
 export type InquiryResponse = {
     /**
-     * Post number / Mã bài viết
+     * Post number
      */
     pstNo?: string;
     /**
-     * Answer status (ANSWERED / UNANSWERED) / Trạng thái trả lời
+     * Answer status (ANSWERED / UNANSWERED)
      */
     answerStatus?: string;
     /**
-     * Inquiry type code (INQRY_SE_CD: GEN, BND, TRN, CNS, ERR) / Mã loại câu hỏi
+     * Inquiry type code (INQRY_SE_CD: GEN, BND, TRN, CNS, ERR)
      */
     category?: string;
     /**
-     * Inquiry type name / Tên loại câu hỏi
+     * Inquiry type name
      */
     categoryNm?: string;
     /**
-     * Inquiry title / Tiêu đề câu hỏi
+     * Inquiry title
      */
     title?: string;
     /**
-     * Member number (null for guests) / Mã hội viên (null với khách)
+     * Member number (null for guests)
      */
     mbrNo?: string;
     /**
-     * Inquirer name (masked) / Tên người hỏi (đã che)
+     * Customer: member login ID (masked) for General / Full members, null for guests and Temporary members
+     */
+    customerLoginId?: string;
+    /**
+     * Inquirer name (masked)
      */
     inquirerNm?: string;
     /**
-     * Registered at / Ngày đăng ký
+     * Number of attached files
+     */
+    attachmentCount?: number;
+    /**
+     * Registered at
      */
     crtDt?: string;
     /**
-     * Answering employee number / Mã nhân viên trả lời
+     * Answering employee number
      */
     ansEmpNo?: string;
     /**
-     * Answering employee name / Tên nhân viên trả lời
+     * Answering employee name
      */
     ansEmpNm?: string;
     /**
-     * Answered at (INQRY_ANS_DT) / Thời điểm trả lời
+     * Answered at (INQRY_ANS_DT)
      */
     answeredAt?: string;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseInquiryResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<InquiryResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type BannerSearchRequest = {
     /**
-     * In use filter (Y/N, empty = all) / Lọc trạng thái sử dụng
+     * In use filter (Y/N, empty = all)
      */
     useYn?: string;
     /**
-     * Position ID / Vị trí
+     * Position ID
      */
     positionId?: string;
     /**
-     * Registration date from (dd/MM/yyyy) / Ngày đăng ký từ
+     * Registration date from (dd/MM/yyyy)
      */
     fromDate?: string;
     /**
-     * Registration date to (dd/MM/yyyy) / Ngày đăng ký đến
+     * Registration date to (dd/MM/yyyy)
      */
     toDate?: string;
     /**
-     * Keyword on banner ID or title / Từ khóa theo mã hoặc tiêu đề
+     * Keyword on banner ID or title
      */
     keyword?: string;
 };
@@ -11089,46 +13760,78 @@ export type ApiResponsePageResponseBannerResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBannerResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BannerResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponsePageResponseAboutHistoryResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseAboutHistoryResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseAboutHistoryResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<AboutHistoryResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
      */
     totalPages?: number;
 };
 
 export type CodeGroupSearchRequest = {
     /**
-     * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+     * Use status filter (Y/N, empty = all)
      */
     useYn?: string;
     /**
-     * Keyword on group code or group name / Từ khóa theo mã hoặc tên nhóm
+     * Keyword on group code or group name
      */
     keyword?: string;
     /**
-     * Group code (partial match) / Mã nhóm (khớp một phần)
+     * Group code (partial match)
      */
     groupCd?: string;
     /**
-     * Group name (partial match) / Tên nhóm (khớp một phần)
+     * Group name (partial match)
      */
     groupNm?: string;
 };
@@ -11140,27 +13843,27 @@ export type ApiResponsePageResponseCodeGroupResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseCodeGroupResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<CodeGroupResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -11177,11 +13880,11 @@ export type CollateralAssetSearchRequest = {
      */
     expsrYn?: string;
     /**
-     * Posted on the user web home (Y/N) / Đăng trang chủ
+     * Posted on the user web home (Y/N)
      */
     mscrnPstgYn?: string;
     /**
-     * Recommended (Y/N) / Đề xuất
+     * Recommended (Y/N)
      */
     rcmdtnYn?: string;
     /**
@@ -11355,27 +14058,27 @@ export type CollateralAssetListItemResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseCollateralAssetListItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<CollateralAssetListItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -11681,27 +14384,27 @@ export type ApiResponsePageResponseBidderResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBidderResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BidderResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -11713,7 +14416,7 @@ export type ApiResponseListAuctionCollateralResponse = {
 };
 
 /**
- * Collateral of the NPL / Tài sản bảo đảm của NPL
+ * Collateral of the NPL
  */
 export type AuctionCollateralResponse = {
     /**
@@ -11732,7 +14435,7 @@ export type AuctionCollateralResponse = {
 
 export type ApprovalInboxSearchRequest = {
     /**
-     * Process kind (member, sale, purchase, consulting)
+     * Process kind (member, sale, purchase, consulting, other = any other process, e.g. auction publication)
      */
     kind?: string;
     /**
@@ -11784,15 +14487,15 @@ export type ApprovalInboxItemResponse = {
      */
     stpNm?: string;
     /**
-     * Employee who started the session (receipt step)
+     * Employee who requested the current step (decided the step before it, e.g. the officer for the approver step); the receiver while the session is at its first step
      */
     requesterEmpNo?: string;
     /**
-     * Name of the employee who started the session
+     * Name of the employee who requested the current step
      */
     requesterEmpNm?: string;
     /**
-     * When the session was started
+     * When the current step was requested (decision time of the step before it)
      */
     requestedAt?: string;
     /**
@@ -11831,30 +14534,38 @@ export type ApprovalInboxItemResponse = {
      * Member number (MBR targets)
      */
     mbrNo?: string;
+    /**
+     * Application number (SRVC_APLY targets)
+     */
+    srvcAplyNo?: string;
+    /**
+     * Contract number (contract and termination targets)
+     */
+    srvcCtrtNo?: string;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseApprovalInboxItemResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<ApprovalInboxItemResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -11939,65 +14650,65 @@ export type ApiResponsePageResponseApprovalProcessResponse = {
 
 export type ApprovalProcessResponse = {
     /**
-     * Process UUID / Mã UUID quy trình
+     * Process UUID
      */
     atrzProcId?: string;
     /**
-     * Process code / Mã quy trình
+     * Process code
      */
     atrzProcCd?: string;
     /**
-     * Process name / Tên quy trình
+     * Process name
      */
     atrzProcNm?: string;
     /**
-     * Use flag (Y/N) / Trạng thái sử dụng
+     * Use flag (Y/N)
      */
     useYn?: string;
     /**
-     * Number of configured steps / Số bước cấu hình
+     * Number of configured steps
      */
     stepCount?: number;
     /**
-     * Created date / Ngày tạo
+     * Created date
      */
     crtDt?: string;
     /**
-     * Created by / Người tạo
+     * Created by
      */
     crtBy?: string;
     /**
-     * Modified date / Ngày cập nhật
+     * Modified date
      */
     mdfcnDt?: string;
     /**
-     * Modified by / Người cập nhật
+     * Modified by
      */
     mdfcnBy?: string;
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseApprovalProcessResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<ApprovalProcessResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -12124,55 +14835,55 @@ export type ApiResponseUserProfileResponse = {
 };
 
 /**
- * Authenticated User Profile & Roles Response / Phản hồi thông tin tài khoản và vai trò người dùng hiện tại
+ * Authenticated User Profile & Roles Response
  */
 export type UserProfileResponse = {
     /**
-     * Employee number / login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Masked email address / Địa chỉ email đã che mặt nạ
+     * Masked email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn văn phòng
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Masked mobile phone number / Số điện thoại di động đã che mặt nạ
+     * Masked mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Employee status code (H, L, R, S) / Mã trạng thái nhân viên (H, L, R, S)
+     * Employee status code (H, L, R, S)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Last password change date (DDMMYYYY) / Ngày đổi mật khẩu gần nhất (DDMMYYYY)
+     * Last password change date (DDMMYYYY)
      */
     pswdChgDmy?: string;
     /**
-     * Flag indicating password change required (initial default password or >90 days) / Cờ yêu cầu đổi mật khẩu
+     * Flag indicating password change required (initial default password or >90 days)
      */
     requirePasswordChange?: boolean;
     /**
-     * Employee profile summary object / Đối tượng tóm tắt hồ sơ nhân viên
+     * Employee profile summary object
      */
     employee?: EmployeeProfileDto;
     /**
-     * List of assigned Role IDs / Danh sách mã vai trò được gán
+     * List of assigned Role IDs
      */
     roles?: Array<string>;
     /**
-     * Role-based Admin Menu Hierarchy / Cây menu phân quyền theo vai trò
+     * Role-based Admin Menu Hierarchy
      */
     menuTrees?: Array<MenuMng>;
 };
@@ -12186,19 +14897,19 @@ export type ApiResponseMapStringObject = {
 };
 
 /**
- * Batch job list filter / Bộ lọc danh sách batch job
+ * Batch job list filter
  */
 export type BatchJobSearchRequest = {
     /**
-     * Use flag: Y = Active, N = Inactive / Cờ sử dụng
+     * Use flag: Y = Active, N = Inactive
      */
     useYn?: string;
     /**
-     * Batch group (partial match) / Nhóm batch (khớp một phần)
+     * Batch group (partial match)
      */
     btchGroup?: string;
     /**
-     * Job name (partial match) / Tên batch job (khớp một phần)
+     * Job name (partial match)
      */
     btchJobNm?: string;
 };
@@ -12210,27 +14921,27 @@ export type ApiResponsePageResponseBatchJobConfigResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBatchJobConfigResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BatchJobConfigResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -12242,27 +14953,27 @@ export type ApiResponsePageResponseBatchJobHistoryResponse = {
 };
 
 /**
- * Paginated Response / Phản hồi phân trang
+ * Paginated Response
  */
 export type PageResponseBatchJobHistoryResponse = {
     /**
-     * Data list / Danh sách dữ liệu
+     * Data list
      */
     content?: Array<BatchJobHistoryResponse>;
     /**
-     * Current page number (1-based) / Số trang hiện tại
+     * Current page number (1-based)
      */
     page?: number;
     /**
-     * Page size / Số lượng bản ghi mỗi trang
+     * Page size
      */
     size?: number;
     /**
-     * Total number of records / Tổng số bản ghi
+     * Total number of records
      */
     totalElements?: number;
     /**
-     * Total number of pages / Tổng số trang
+     * Total number of pages
      */
     totalPages?: number;
 };
@@ -12274,23 +14985,23 @@ export type ApiResponseLoginAttemptStatusResponse = {
 };
 
 /**
- * Login failure & lockout status response / Phản hồi trạng thái thất bại & khóa đăng nhập
+ * Login failure & lockout status response
  */
 export type LoginAttemptStatusResponse = {
     /**
-     * Login ID (Employee number EMP_INFO.EMP_NO) / Mã đăng nhập (Mã nhân viên EMP_INFO.EMP_NO)
+     * Login ID (Employee number EMP_INFO.EMP_NO)
      */
     loginId?: string;
     /**
-     * Blocked status / Trạng thái khóa
+     * Blocked status
      */
     blocked?: boolean;
     /**
-     * Current login failure count / Số lần đăng nhập thất bại hiện tại
+     * Current login failure count
      */
     failCount?: number;
     /**
-     * Remaining lockout time (minutes, rounded up) / Thời gian khóa còn lại (phút, làm tròn lên)
+     * Remaining lockout time (minutes, rounded up)
      */
     remainingLockMinutes?: number;
 };
@@ -12302,75 +15013,75 @@ export type ApiResponseListLockedAccountResponse = {
 };
 
 /**
- * Locked employee account details / Chi tiết tài khoản nhân viên bị khóa
+ * Locked employee account details
  */
 export type LockedAccountResponse = {
     /**
-     * Employee number / Login ID / Mã nhân viên / ID đăng nhập
+     * Employee number / Login ID
      */
     empNo?: string;
     /**
-     * Employee full name / Họ và tên nhân viên
+     * Employee full name
      */
     empNm?: string;
     /**
-     * Masked email address / Địa chỉ email đã che mặt nạ
+     * Masked email address
      */
     empEmlAddr?: string;
     /**
-     * Office landline phone number / Số điện thoại bàn
+     * Office landline phone number
      */
     empTelno?: string;
     /**
-     * Masked mobile phone number / Số điện thoại di động đã che mặt nạ
+     * Masked mobile phone number
      */
     empMoblTelno?: string;
     /**
-     * Employee status code (H, L, R, S) / Mã trạng thái nhân viên
+     * Employee status code (H, L, R, S)
      */
     empSttsCd?: string;
     /**
-     * Job position name / Chức danh vị trí công việc
+     * Job position name
      */
     jbpsNm?: string;
     /**
-     * Login failure attempt count / Số lần đăng nhập sai
+     * Login failure attempt count
      */
     failCount?: number;
     /**
-     * Whether account is blocked / Trạng thái đang bị khóa
+     * Whether account is blocked
      */
     blocked?: boolean;
     /**
-     * Remaining lockout time in minutes (Redis TTL) / Thời gian khóa còn lại (phút)
+     * Remaining lockout time in minutes (Redis TTL)
      */
     remainingLockMinutes?: number;
     /**
-     * Lockout source (DATABASE, REDIS, BOTH) / Nguồn khóa tài khoản
+     * Lockout source (DATABASE, REDIS, BOTH)
      */
     lockoutSource?: string;
     /**
-     * Last updated / locked timestamp / Thời điểm cập nhật / khóa gần nhất
+     * Last updated / locked timestamp
      */
     updatedAt?: string;
 };
 
 export type DeleteScreensRequest = {
     /**
-     * Screen IDs to delete / Danh sách mã màn hình cần xóa
+     * Screen IDs to delete
      */
     scrnIds: Array<string>;
 };
 
 export type DeleteProgramsRequest = {
     /**
-     * Program codes to delete / Danh sách mã chương trình cần xóa
+     * Program codes to delete
      */
     prgrmCds: Array<string>;
 };
 
 /**
- * Notification template IDs / Danh sách mã mẫu thông báo
+ * Notification template IDs
  */
 export type NotificationMessageIdsRequest = {
     /**
@@ -12386,22 +15097,22 @@ export type DebtorDeleteRequest = {
     dbtrCds: Array<string>;
 };
 
-export type DeleteSiteDisplayRequest = {
-    /**
-     * Target item IDs to delete / Danh sách mã mục cần xóa
-     */
-    ids: Array<string>;
-};
-
 export type DeletePostsRequest = {
     /**
-     * Post numbers selected in the grid / Danh sách mã bài viết được chọn
+     * Post numbers selected in the grid
      */
     pstNos: Array<string>;
 };
 
+export type BannerIdsRequest = {
+    /**
+     * Banner IDs to delete
+     */
+    bannerIds: Array<string>;
+};
+
 /**
- * Auction numbers / Danh sách số đấu giá
+ * Auction numbers
  */
 export type AuctionNosRequest = {
     /**
@@ -12410,11 +15121,239 @@ export type AuctionNosRequest = {
     auctnNos: Array<string>;
 };
 
+export type UnlinkData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}/link';
+};
+
+export type UnlinkResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloUserResponse;
+};
+
+export type UnlinkResponse = UnlinkResponses[keyof UnlinkResponses];
+
+export type LinkData = {
+    body: LinkZaloUserRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}/link';
+};
+
+export type LinkResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloUserResponse;
+};
+
+export type LinkResponse = LinkResponses[keyof LinkResponses];
+
+export type GetTemplateData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Template code
+         */
+        tplCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/templates/{tplCd}';
+};
+
+export type GetTemplateResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloTemplateResponse;
+};
+
+export type GetTemplateResponse = GetTemplateResponses[keyof GetTemplateResponses];
+
+export type UpdateTemplateData = {
+    body: UpdateZaloTemplateRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Template code
+         */
+        tplCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/templates/{tplCd}';
+};
+
+export type UpdateTemplateResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloTemplateResponse;
+};
+
+export type UpdateTemplateResponse = UpdateTemplateResponses[keyof UpdateTemplateResponses];
+
+export type GetRuleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}';
+};
+
+export type GetRuleResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitRuleResponse;
+};
+
+export type GetRuleResponse = GetRuleResponses[keyof GetRuleResponses];
+
+export type UpdateRuleData = {
+    body: UpdateZaloLimitRuleRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}';
+};
+
+export type UpdateRuleResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitRuleResponse;
+};
+
+export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
+
+export type GetPricesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/prices';
+};
+
+export type GetPricesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloUnitPriceResponse;
+};
+
+export type GetPricesResponse = GetPricesResponses[keyof GetPricesResponses];
+
+export type SavePricesData = {
+    body: SaveZaloPricesRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/prices';
+};
+
+export type SavePricesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloUnitPriceResponse;
+};
+
+export type SavePricesResponse = SavePricesResponses[keyof SavePricesResponses];
+
+export type SetAutoRefreshData = {
+    body: ZaloAutoRefreshRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/connection/auto-refresh';
+};
+
+export type SetAutoRefreshResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloConnectionResponse;
+};
+
+export type SetAutoRefreshResponse = SetAutoRefreshResponses[keyof SetAutoRefreshResponses];
+
 export type GetApplicationData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12441,7 +15380,7 @@ export type UpdateData = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12468,7 +15407,7 @@ export type ReassignOfficerData = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12495,7 +15434,7 @@ export type GetApplication1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12522,7 +15461,7 @@ export type Update1Data = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12549,7 +15488,7 @@ export type ReassignOfficer1Data = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12576,7 +15515,7 @@ export type GetApplication2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12603,7 +15542,7 @@ export type Update2Data = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12630,7 +15569,7 @@ export type ReassignOfficer2Data = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12657,7 +15596,7 @@ export type DetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12681,7 +15620,7 @@ export type Update3Data = {
     body: ScreenRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12705,7 +15644,7 @@ export type GetContractData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12732,7 +15671,7 @@ export type UpdateDraftData = {
     body: UpdateTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -12755,17 +15694,44 @@ export type UpdateDraftResponses = {
 
 export type UpdateDraftResponse = UpdateDraftResponses[keyof UpdateDraftResponses];
 
-export type DeleteRoleData = {
-    body?: never;
+export type ReassignOfficer3Data = {
+    body: AssignTradeContractOfficerRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/officer';
+};
+
+export type ReassignOfficer3Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type ReassignOfficer3Response = ReassignOfficer3Responses[keyof ReassignOfficer3Responses];
+
+export type DeleteRoleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Role ID
          */
         roleId: string;
     };
@@ -12786,13 +15752,13 @@ export type GetRoleData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -12813,13 +15779,13 @@ export type UpdateRoleData = {
     body: UpdateRoleRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -12840,13 +15806,13 @@ export type RevokeAllRoleMenuPermissionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -12867,19 +15833,19 @@ export type GetRoleMenuPermissionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
     query?: {
         /**
-         * Language code for translations / Mã ngôn ngữ dịch
+         * Language code for translations
          */
         langCd?: string;
     };
@@ -12899,13 +15865,13 @@ export type AssignRoleMenuPermissionData = {
     body: RoleMenuPermissionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -12926,13 +15892,13 @@ export type BatchSaveRoleMenuPermissionsData = {
     body: BatchRoleMenuPermissionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -12953,13 +15919,13 @@ export type DeleteRoleGroupData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role Group ID / Mã nhóm vai trò
+         * Role Group ID
          */
         roleGroupId: string;
     };
@@ -12980,13 +15946,13 @@ export type GetRoleGroupData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role Group ID / Mã nhóm vai trò
+         * Role Group ID
          */
         roleGroupId: string;
     };
@@ -13007,13 +15973,13 @@ export type UpdateRoleGroupData = {
     body: UpdateRoleGroupRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role Group ID / Mã nhóm vai trò
+         * Role Group ID
          */
         roleGroupId: string;
     };
@@ -13034,17 +16000,17 @@ export type SaveAssigneesData = {
     body: SaveRoleAssigneesRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role Group ID / Mã nhóm vai trò
+         * Role Group ID
          */
         roleGroupId: string;
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -13065,7 +16031,7 @@ export type GetContract1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13092,7 +16058,7 @@ export type UpdateDraft1Data = {
     body: UpdateTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13115,11 +16081,38 @@ export type UpdateDraft1Responses = {
 
 export type UpdateDraft1Response = UpdateDraft1Responses[keyof UpdateDraft1Responses];
 
+export type ReassignOfficer4Data = {
+    body: AssignTradeContractOfficerRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/officer';
+};
+
+export type ReassignOfficer4Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type ReassignOfficer4Response = ReassignOfficer4Responses[keyof ReassignOfficer4Responses];
+
 export type Detail1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13143,7 +16136,7 @@ export type Update4Data = {
     body: ProgramRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13163,17 +16156,71 @@ export type Update4Responses = {
 
 export type Update4Response = Update4Responses[keyof Update4Responses];
 
-export type GetFeeData = {
+export type GetFormData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Fee item ID / Mã mục phí
+         * Form number
+         */
+        formNo: string;
+    };
+    query?: never;
+    url: '/api/v1/platform/forms/{formNo}';
+};
+
+export type GetFormResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseFormResponse;
+};
+
+export type GetFormResponse = GetFormResponses[keyof GetFormResponses];
+
+export type UpdateFormData = {
+    body: FormRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Form number
+         */
+        formNo: string;
+    };
+    query?: never;
+    url: '/api/v1/platform/forms/{formNo}';
+};
+
+export type UpdateFormResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseFormResponse;
+};
+
+export type UpdateFormResponse = UpdateFormResponses[keyof UpdateFormResponses];
+
+export type GetFeeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Fee item ID
          */
         feeId: string;
     };
@@ -13194,13 +16241,13 @@ export type UpdateFeeData = {
     body: FeeRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Fee item ID / Mã mục phí
+         * Fee item ID
          */
         feeId: string;
     };
@@ -13221,7 +16268,7 @@ export type DeleteNplLotData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13248,7 +16295,7 @@ export type GetNplLotData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13275,7 +16322,7 @@ export type UpdateNplLotData = {
     body: NplLotSaveRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13302,7 +16349,7 @@ export type GetLotNplsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13329,7 +16376,7 @@ export type ReplaceLotNplsData = {
     body: NplLotNplsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13356,7 +16403,7 @@ export type GetMessageData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13383,7 +16430,7 @@ export type UpdateMessageData = {
     body: NotificationMessageRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13410,13 +16457,13 @@ export type DeleteMenuData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -13437,13 +16484,13 @@ export type GetMenuData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -13464,13 +16511,13 @@ export type UpdateMenuData = {
     body: SaveMenuSettingRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -13491,14 +16538,14 @@ export type GetMatrixData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Menu type (A: Admin, W: Web) / Loại menu
+         * Menu type (A: Admin, W: Web)
          */
         menuSeCd?: string;
     };
@@ -13518,7 +16565,7 @@ export type SaveMatrixData = {
     body: SaveMenuPermissionMatrixRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13540,7 +16587,7 @@ export type GetMemberData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13572,7 +16619,7 @@ export type UpdateMemberData = {
     body: UpdateMemberRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13599,7 +16646,7 @@ export type UnlockData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13626,7 +16673,7 @@ export type ReassignData = {
     body: AssignMemberOfficerRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13653,13 +16700,13 @@ export type DeleteProvinceData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
@@ -13680,13 +16727,13 @@ export type GetProvinceDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
@@ -13707,13 +16754,13 @@ export type UpdateProvinceData = {
     body: UpdateProvinceRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
@@ -13734,13 +16781,13 @@ export type DeleteDistrictData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * District code / Mã Quận/Huyện
+         * District code
          */
         distCd: string;
     };
@@ -13761,13 +16808,13 @@ export type GetDistrictDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * District code / Mã Quận/Huyện
+         * District code
          */
         distCd: string;
     };
@@ -13788,13 +16835,13 @@ export type UpdateDistrictData = {
     body: UpdateDistrictRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * District code / Mã Quận/Huyện
+         * District code
          */
         distCd: string;
     };
@@ -13811,11 +16858,46 @@ export type UpdateDistrictResponses = {
 
 export type UpdateDistrictResponse = UpdateDistrictResponses[keyof UpdateDistrictResponses];
 
+export type DeleteData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        /**
+         * Screen ID
+         */
+        scrnId: string;
+        /**
+         * Label category
+         */
+        lblSeCd: string;
+        /**
+         * Label code
+         */
+        lblCd: string;
+    };
+    url: '/api/v1/labels';
+};
+
+export type DeleteResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseVoid;
+};
+
+export type DeleteResponse = DeleteResponses[keyof DeleteResponses];
+
 export type ListData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13837,10 +16919,10 @@ export type ListResponses = {
 export type ListResponse = ListResponses[keyof ListResponses];
 
 export type CreateData = {
-    body: LabelSaveRequest;
+    body: CreateLabelRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13862,7 +16944,7 @@ export type Update5Data = {
     body: LabelSaveRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -13884,13 +16966,13 @@ export type DeleteInstitutionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
@@ -13911,13 +16993,13 @@ export type GetInstitutionDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
@@ -13938,13 +17020,13 @@ export type UpdateInstitutionData = {
     body: UpdateInstitutionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
@@ -13965,13 +17047,13 @@ export type DeleteBranchData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Branch Code / Mã chi nhánh
+         * Branch Code
          */
         fnstBrnchCd: number;
     };
@@ -13992,13 +17074,13 @@ export type GetBranchDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Branch Code / Mã chi nhánh
+         * Branch Code
          */
         fnstBrnchCd: number;
     };
@@ -14019,13 +17101,13 @@ export type UpdateBranchData = {
     body: UpdateBranchRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Branch Code / Mã chi nhánh
+         * Branch Code
          */
         fnstBrnchCd: number;
     };
@@ -14046,13 +17128,13 @@ export type DeleteEmployeeData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -14073,13 +17155,13 @@ export type GetEmployeeData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -14100,13 +17182,13 @@ export type UpdateEmployeeData = {
     body: UpdateEmpRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -14127,13 +17209,13 @@ export type UnlockAccountData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -14154,13 +17236,13 @@ export type UpdateStatusData = {
     body: UpdateEmpStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -14181,13 +17263,13 @@ export type Detail2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Document ID / Mã văn bản
+         * Document ID
          */
         termsId: string;
     };
@@ -14208,13 +17290,13 @@ export type Update6Data = {
     body: UpdateTermsPolicyRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Document ID / Mã văn bản
+         * Document ID
          */
         termsId: string;
     };
@@ -14235,7 +17317,7 @@ export type GetData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14257,7 +17339,7 @@ export type SaveData = {
     body: SupportContactRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14275,65 +17357,61 @@ export type SaveResponses = {
 
 export type SaveResponse = SaveResponses[keyof SaveResponses];
 
-export type Detail3Data = {
+export type CurrentData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
-    path: {
-        id: string;
-    };
+    path?: never;
     query?: never;
-    url: '/api/v1/contents/slogans/{id}';
+    url: '/api/v1/contents/slogans/current';
 };
 
-export type Detail3Responses = {
+export type CurrentResponses = {
     /**
      * OK
      */
-    200: ApiResponsePostDetailResponse;
+    200: ApiResponseSloganSettingResponse;
 };
 
-export type Detail3Response = Detail3Responses[keyof Detail3Responses];
+export type CurrentResponse = CurrentResponses[keyof CurrentResponses];
 
-export type Update7Data = {
-    body: SloganRequest;
+export type Save1Data = {
+    body: UpdateSloganRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
-    path: {
-        id: string;
-    };
+    path?: never;
     query?: never;
-    url: '/api/v1/contents/slogans/{id}';
+    url: '/api/v1/contents/slogans/current';
 };
 
-export type Update7Responses = {
+export type Save1Responses = {
     /**
      * OK
      */
-    200: ApiResponsePostDetailResponse;
+    200: ApiResponseSloganSettingResponse;
 };
 
-export type Update7Response = Update7Responses[keyof Update7Responses];
+export type Save1Response = Save1Responses[keyof Save1Responses];
 
 export type GetSectionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14354,13 +17432,13 @@ export type UpdateSectionData = {
     body: UpdateServiceGuideSectionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14381,13 +17459,13 @@ export type GetAnnouncementData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14408,13 +17486,13 @@ export type UpdateAnnouncementData = {
     body: UpdateNplAnnouncementRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14435,13 +17513,13 @@ export type GetNoticeData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14462,13 +17540,13 @@ export type UpdateNoticeData = {
     body: UpdateNoticeRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14485,22 +17563,120 @@ export type UpdateNoticeResponses = {
 
 export type UpdateNoticeResponse = UpdateNoticeResponses[keyof UpdateNoticeResponses];
 
-export type Detail4Data = {
+export type Detail3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
     url: '/api/v1/contents/news/{pstNo}';
+};
+
+export type Detail3Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePostDetailResponse;
+};
+
+export type Detail3Response = Detail3Responses[keyof Detail3Responses];
+
+export type Update7Data = {
+    body: NewsRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/news/{pstNo}';
+};
+
+export type Update7Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePostDetailResponse;
+};
+
+export type Update7Response = Update7Responses[keyof Update7Responses];
+
+export type Current1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/logos/current';
+};
+
+export type Current1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseLogoSettingResponse;
+};
+
+export type Current1Response = Current1Responses[keyof Current1Responses];
+
+export type Save2Data = {
+    body: UpdateLogoRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/logos/current';
+};
+
+export type Save2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseLogoSettingResponse;
+};
+
+export type Save2Response = Save2Responses[keyof Save2Responses];
+
+export type Detail4Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/legal-documents/{pstNo}';
 };
 
 export type Detail4Responses = {
@@ -14513,21 +17689,21 @@ export type Detail4Responses = {
 export type Detail4Response = Detail4Responses[keyof Detail4Responses];
 
 export type Update8Data = {
-    body: NewsRequest;
+    body: LegalDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
-    url: '/api/v1/contents/news/{pstNo}';
+    url: '/api/v1/contents/legal-documents/{pstNo}';
 };
 
 export type Update8Responses = {
@@ -14539,119 +17715,17 @@ export type Update8Responses = {
 
 export type Update8Response = Update8Responses[keyof Update8Responses];
 
-export type Detail5Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/logos/{id}';
-};
-
-export type Detail5Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Detail5Response = Detail5Responses[keyof Detail5Responses];
-
-export type Update9Data = {
-    body: LogoRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/logos/{id}';
-};
-
-export type Update9Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Update9Response = Update9Responses[keyof Update9Responses];
-
-export type Detail6Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number / Mã bài viết
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/legal-documents/{pstNo}';
-};
-
-export type Detail6Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Detail6Response = Detail6Responses[keyof Detail6Responses];
-
-export type Update10Data = {
-    body: LegalDocumentRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number / Mã bài viết
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/legal-documents/{pstNo}';
-};
-
-export type Update10Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Update10Response = Update10Responses[keyof Update10Responses];
-
 export type AnswerInquiryData = {
     body: AnswerInquiryRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14672,13 +17746,13 @@ export type GetFaqData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14699,13 +17773,13 @@ export type UpdateFaqData = {
     body: UpdateFaqRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -14722,22 +17796,130 @@ export type UpdateFaqResponses = {
 
 export type UpdateFaqResponse = UpdateFaqResponses[keyof UpdateFaqResponses];
 
-export type Detail7Data = {
+export type Detail5Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
     url: '/api/v1/contents/careers/{pstNo}';
+};
+
+export type Detail5Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePostDetailResponse;
+};
+
+export type Detail5Response = Detail5Responses[keyof Detail5Responses];
+
+export type Update9Data = {
+    body: CareerRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/careers/{pstNo}';
+};
+
+export type Update9Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePostDetailResponse;
+};
+
+export type Update9Response = Update9Responses[keyof Update9Responses];
+
+export type Detail6Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Banner ID
+         */
+        bannerId: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/banners/{bannerId}';
+};
+
+export type Detail6Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseBannerResponse;
+};
+
+export type Detail6Response = Detail6Responses[keyof Detail6Responses];
+
+export type Update10Data = {
+    body: BannerRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Banner ID
+         */
+        bannerId: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/banners/{bannerId}';
+};
+
+export type Update10Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseBannerResponse;
+};
+
+export type Update10Response = Update10Responses[keyof Update10Responses];
+
+export type Detail7Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/about/{pstNo}';
 };
 
 export type Detail7Responses = {
@@ -14750,21 +17932,21 @@ export type Detail7Responses = {
 export type Detail7Response = Detail7Responses[keyof Detail7Responses];
 
 export type Update11Data = {
-    body: CareerRequest;
+    body: AboutSectionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
-    url: '/api/v1/contents/careers/{pstNo}';
+    url: '/api/v1/contents/about/{pstNo}';
 };
 
 export type Update11Responses = {
@@ -14776,119 +17958,224 @@ export type Update11Responses = {
 
 export type Update11Response = Update11Responses[keyof Update11Responses];
 
-export type Detail8Data = {
+export type GetOverviewData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
-    path: {
-        /**
-         * Banner ID / Mã banner
-         */
-        bannerId: string;
-    };
+    path?: never;
     query?: never;
-    url: '/api/v1/contents/banners/{bannerId}';
+    url: '/api/v1/contents/about-pages/overview';
 };
 
-export type Detail8Responses = {
+export type GetOverviewResponses = {
     /**
      * OK
      */
-    200: ApiResponseBannerResponse;
+    200: ApiResponseAboutOverviewResponse;
 };
 
-export type Detail8Response = Detail8Responses[keyof Detail8Responses];
+export type GetOverviewResponse = GetOverviewResponses[keyof GetOverviewResponses];
 
-export type Update12Data = {
-    body: BannerRequest;
+export type SaveOverviewData = {
+    body: AboutOverviewRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
-    path: {
-        /**
-         * Banner ID / Mã banner
-         */
-        bannerId: string;
-    };
+    path?: never;
     query?: never;
-    url: '/api/v1/contents/banners/{bannerId}';
+    url: '/api/v1/contents/about-pages/overview';
 };
 
-export type Update12Responses = {
+export type SaveOverviewResponses = {
     /**
      * OK
      */
-    200: ApiResponseBannerResponse;
+    200: ApiResponseAboutOverviewResponse;
 };
 
-export type Update12Response = Update12Responses[keyof Update12Responses];
+export type SaveOverviewResponse = SaveOverviewResponses[keyof SaveOverviewResponses];
 
-export type Detail9Data = {
+export type GetOrgChartData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/about-pages/organization-chart';
+};
+
+export type GetOrgChartResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutOrgChartResponse;
+};
+
+export type GetOrgChartResponse = GetOrgChartResponses[keyof GetOrgChartResponses];
+
+export type SaveOrgChartData = {
+    body: AboutOrgChartRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/about-pages/organization-chart';
+};
+
+export type SaveOrgChartResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutOrgChartResponse;
+};
+
+export type SaveOrgChartResponse = SaveOrgChartResponses[keyof SaveOrgChartResponses];
+
+export type DeleteHistoryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
-    url: '/api/v1/contents/about/{pstNo}';
+    url: '/api/v1/contents/about-pages/history/{pstNo}';
 };
 
-export type Detail9Responses = {
+export type DeleteHistoryResponses = {
     /**
      * OK
      */
-    200: ApiResponsePostDetailResponse;
+    200: ApiResponseVoid;
 };
 
-export type Detail9Response = Detail9Responses[keyof Detail9Responses];
+export type DeleteHistoryResponse = DeleteHistoryResponses[keyof DeleteHistoryResponses];
 
-export type Update13Data = {
-    body: AboutSectionRequest;
+export type HistoryDetailData = {
+    body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
     query?: never;
-    url: '/api/v1/contents/about/{pstNo}';
+    url: '/api/v1/contents/about-pages/history/{pstNo}';
 };
 
-export type Update13Responses = {
+export type HistoryDetailResponses = {
     /**
      * OK
      */
-    200: ApiResponsePostDetailResponse;
+    200: ApiResponseAboutHistoryResponse;
 };
 
-export type Update13Response = Update13Responses[keyof Update13Responses];
+export type HistoryDetailResponse = HistoryDetailResponses[keyof HistoryDetailResponses];
+
+export type UpdateHistoryData = {
+    body: AboutHistoryRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/about-pages/history/{pstNo}';
+};
+
+export type UpdateHistoryResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutHistoryResponse;
+};
+
+export type UpdateHistoryResponse = UpdateHistoryResponses[keyof UpdateHistoryResponses];
+
+export type GetDirectionsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/about-pages/directions';
+};
+
+export type GetDirectionsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutDirectionsResponse;
+};
+
+export type GetDirectionsResponse = GetDirectionsResponses[keyof GetDirectionsResponses];
+
+export type SaveDirectionsData = {
+    body: AboutDirectionsRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/about-pages/directions';
+};
+
+export type SaveDirectionsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutDirectionsResponse;
+};
+
+export type SaveDirectionsResponse = SaveDirectionsResponses[keyof SaveDirectionsResponses];
 
 export type GetContract2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14915,7 +18202,7 @@ export type UpdateDraft2Data = {
     body: UpdateTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14942,7 +18229,7 @@ export type SaveReportData = {
     body: SaveConsultingReportRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14965,11 +18252,38 @@ export type SaveReportResponses = {
 
 export type SaveReportResponse = SaveReportResponses[keyof SaveReportResponses];
 
+export type ReassignOfficer5Data = {
+    body: AssignTradeContractOfficerRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/consulting-contracts/{ctrtCd}/officer';
+};
+
+export type ReassignOfficer5Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type ReassignOfficer5Response = ReassignOfficer5Responses[keyof ReassignOfficer5Responses];
+
 export type AssignConsultantData = {
     body: AssignConsultantRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -14996,7 +18310,7 @@ export type GetAdditionalConsultingSettingData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15018,7 +18332,7 @@ export type UpdateAdditionalConsultingSettingData = {
     body: AdditionalConsultingSettingRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15040,13 +18354,13 @@ export type DeleteGroupData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCd: string;
     };
@@ -15067,13 +18381,13 @@ export type GetGroupDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCd: string;
     };
@@ -15094,13 +18408,13 @@ export type UpdateGroupData = {
     body: UpdateCodeGroupRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCd: string;
     };
@@ -15121,7 +18435,7 @@ export type DeleteAuctionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15148,7 +18462,7 @@ export type GetAuctionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15175,7 +18489,7 @@ export type UpdateAuctionData = {
     body: AuctionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15202,13 +18516,13 @@ export type DeleteProcessData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Process UUID / Mã UUID quy trình
+         * Process UUID
          */
         atrzProcId: string;
     };
@@ -15229,13 +18543,13 @@ export type GetProcessData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Process UUID / Mã UUID quy trình
+         * Process UUID
          */
         atrzProcId: string;
     };
@@ -15256,13 +18570,13 @@ export type UpdateProcessData = {
     body: UpdateApprovalProcessRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Process UUID / Mã UUID quy trình
+         * Process UUID
          */
         atrzProcId: string;
     };
@@ -15283,7 +18597,7 @@ export type ChangeOwnPasswordData = {
     body: ChangeOwnPasswordRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15305,7 +18619,7 @@ export type GetJobData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15329,7 +18643,7 @@ export type UpdateJobData = {
     body: BatchJobConfigRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15353,7 +18667,7 @@ export type UpdateScheduleData = {
     body: ScheduleUpdateRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15373,6 +18687,428 @@ export type UpdateScheduleResponses = {
 
 export type UpdateScheduleResponse = UpdateScheduleResponses[keyof UpdateScheduleResponses];
 
+export type SendTestMessageData = {
+    body: ZaloUserTestMessageRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}/test-message';
+};
+
+export type SendTestMessageResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloSendResponse;
+};
+
+export type SendTestMessageResponse = SendTestMessageResponses[keyof SendTestMessageResponses];
+
+export type SimulateFollowData = {
+    body: SimulateZaloFollowRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/users/simulate-follow';
+};
+
+export type SimulateFollowResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloSimulateResponse;
+};
+
+export type SimulateFollowResponse = SimulateFollowResponses[keyof SimulateFollowResponses];
+
+export type RebuildPhoneIndexData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/users/phone-index/rebuild';
+};
+
+export type RebuildPhoneIndexResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloPhoneIndexResponse;
+};
+
+export type RebuildPhoneIndexResponse = RebuildPhoneIndexResponses[keyof RebuildPhoneIndexResponses];
+
+export type InviteData = {
+    body: ZaloInvitationRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/users/invitations';
+};
+
+export type InviteResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloSendResponse;
+};
+
+export type InviteResponse = InviteResponses[keyof InviteResponses];
+
+export type GetTemplatesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Process group
+         */
+        procGrpCd?: string;
+        /**
+         * Channel ZNS or OA
+         */
+        zaloSndMode?: 'ZNS' | 'OA';
+        /**
+         * In use Y / N; empty = all
+         */
+        useYn?: string;
+        /**
+         * Template code or name, partial
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/zalo/templates';
+};
+
+export type GetTemplatesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseZaloTemplateResponse;
+};
+
+export type GetTemplatesResponse = GetTemplatesResponses[keyof GetTemplatesResponses];
+
+export type CreateTemplateData = {
+    body: CreateZaloTemplateRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/templates';
+};
+
+export type CreateTemplateResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloTemplateResponse;
+};
+
+export type CreateTemplateResponse = CreateTemplateResponses[keyof CreateTemplateResponses];
+
+export type TestSendData = {
+    body: ZaloTestSendRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Template code
+         */
+        tplCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/templates/{tplCd}/test-send';
+};
+
+export type TestSendResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloSendResponse;
+};
+
+export type TestSendResponse = TestSendResponses[keyof TestSendResponses];
+
+export type PreviewData = {
+    body: ZaloPreviewRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/templates/preview';
+};
+
+export type PreviewResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloPreviewResponse;
+};
+
+export type PreviewResponse = PreviewResponses[keyof PreviewResponses];
+
+export type GetRulesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Scope SYSTEM, RECIPIENT or SENDER
+         */
+        lmtScopeCd?: string;
+        /**
+         * Message type ALL, ZNS, INVITE, OTP, STATUS, TEST or OA
+         */
+        zaloMsgTypeCd?: string;
+        /**
+         * Active Y / inactive N
+         */
+        useYn?: string;
+        /**
+         * In effect on this date (YYYY-MM-DD)
+         */
+        efctDt?: string;
+    };
+    url: '/api/v1/zalo/limits/rules';
+};
+
+export type GetRulesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloLimitRuleResponse;
+};
+
+export type GetRulesResponse = GetRulesResponses[keyof GetRulesResponses];
+
+export type CreateRuleData = {
+    body: CreateZaloLimitRuleRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/rules';
+};
+
+export type CreateRuleResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitRuleResponse;
+};
+
+export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
+
+export type GetExceptionsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}/exceptions';
+};
+
+export type GetExceptionsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloLimitExceptionResponse;
+};
+
+export type GetExceptionsResponse = GetExceptionsResponses[keyof GetExceptionsResponses];
+
+export type SaveExceptionData = {
+    body: ZaloLimitExceptionRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}/exceptions';
+};
+
+export type SaveExceptionResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitExceptionResponse;
+};
+
+export type SaveExceptionResponse = SaveExceptionResponses[keyof SaveExceptionResponses];
+
+export type StopChannelData = {
+    body: StopZaloChannelRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/channel/stop';
+};
+
+export type StopChannelResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloChannelResponse;
+};
+
+export type StopChannelResponse = StopChannelResponses[keyof StopChannelResponses];
+
+export type ResumeChannelData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/channel/resume';
+};
+
+export type ResumeChannelResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloChannelResponse;
+};
+
+export type ResumeChannelResponse = ResumeChannelResponses[keyof ResumeChannelResponses];
+
+export type RefreshTokenData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/connection/token/refresh';
+};
+
+export type RefreshTokenResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloConnectionActionResponse;
+};
+
+export type RefreshTokenResponse = RefreshTokenResponses[keyof RefreshTokenResponses];
+
+export type TestConnectionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/connection/test';
+};
+
+export type TestConnectionResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloConnectionActionResponse;
+};
+
+export type TestConnectionResponse = TestConnectionResponses[keyof TestConnectionResponses];
+
 export type UploadData = {
     body?: {
         /**
@@ -15382,7 +19118,7 @@ export type UploadData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15417,7 +19153,7 @@ export type GetApplicationsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15442,7 +19178,7 @@ export type Create1Data = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15464,7 +19200,7 @@ export type AttachScanData = {
     body: AttachTradeScanRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15491,7 +19227,7 @@ export type ReceiveData = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15518,7 +19254,7 @@ export type CheckDocumentsData = {
     body: CheckTradeDocumentsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15545,7 +19281,7 @@ export type CancelData = {
     body: CancelTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15572,7 +19308,7 @@ export type RequestApprovalData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15599,7 +19335,7 @@ export type GetApplications1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15624,7 +19360,7 @@ export type Create2Data = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15646,7 +19382,7 @@ export type AttachScan1Data = {
     body: AttachTradeScanRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15673,7 +19409,7 @@ export type Receive1Data = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15700,7 +19436,7 @@ export type CheckDocuments1Data = {
     body: CheckTradeDocumentsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15727,7 +19463,7 @@ export type Cancel1Data = {
     body: CancelTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15754,7 +19490,7 @@ export type RequestApproval1Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15781,7 +19517,7 @@ export type GetApplications2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15806,7 +19542,7 @@ export type Create3Data = {
     body: SaveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15828,7 +19564,7 @@ export type AttachScan2Data = {
     body: AttachTradeScanRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15855,7 +19591,7 @@ export type Receive2Data = {
     body: ReceiveTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15882,7 +19618,7 @@ export type CheckDocuments2Data = {
     body: CheckTradeDocumentsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15909,7 +19645,7 @@ export type Cancel2Data = {
     body: CancelTradeApplicationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15936,7 +19672,7 @@ export type RequestApproval2Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15959,11 +19695,11 @@ export type RequestApproval2Responses = {
 
 export type RequestApproval2Response = RequestApproval2Responses[keyof RequestApproval2Responses];
 
-export type DeleteData = {
+export type Delete1Data = {
     body: DeleteScreensRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -15972,20 +19708,20 @@ export type DeleteData = {
     url: '/api/v1/screens';
 };
 
-export type DeleteResponses = {
+export type Delete1Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type DeleteResponse = DeleteResponses[keyof DeleteResponses];
+export type Delete1Response = Delete1Responses[keyof Delete1Responses];
 
 export type List1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16010,7 +19746,7 @@ export type Create4Data = {
     body: ScreenRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16032,7 +19768,7 @@ export type StartTerminationData = {
     body: StartTerminationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16059,7 +19795,7 @@ export type AttachTerminationScanData = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16086,7 +19822,7 @@ export type RequestTerminationSignatureData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16113,7 +19849,7 @@ export type RegisterTerminationDraftData = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16140,7 +19876,7 @@ export type CompleteTerminationData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16167,7 +19903,7 @@ export type RequestTerminationApprovalData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16194,7 +19930,7 @@ export type AttachSignedScanData = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16221,7 +19957,7 @@ export type RequestSignatureApprovalData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16248,7 +19984,7 @@ export type CompleteTradeData = {
     body: TradeCompletionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16275,7 +20011,7 @@ export type DecideRenewalData = {
     body: RenewalDecisionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16302,7 +20038,7 @@ export type RefundFeeData = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16333,7 +20069,7 @@ export type ConfirmFeeReceiptData = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16364,7 +20100,7 @@ export type RegisterDraftData = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16391,7 +20127,7 @@ export type ConcludeData = {
     body?: ConcludeTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16418,7 +20154,7 @@ export type RequestDraftApprovalData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16445,7 +20181,7 @@ export type CreateAnnexData = {
     body: CreateTradeAnnexRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16472,7 +20208,7 @@ export type GetRolesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16480,15 +20216,15 @@ export type GetRolesData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Role Group ID filter / Bộ lọc mã nhóm vai trò
+         * Role Group ID filter
          */
         roleGroupId?: string;
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái sử dụng
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (ID or name) / Từ khóa tìm kiếm (mã hoặc tên)
+         * Search keyword (ID or name)
          */
         keyword?: string;
     };
@@ -16508,7 +20244,7 @@ export type CreateRoleData = {
     body: CreateRoleRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16530,13 +20266,13 @@ export type BatchSaveRoleMenuPermissionsAliasData = {
     body: BatchRoleMenuPermissionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
     };
@@ -16557,7 +20293,7 @@ export type RevokeRoleData = {
     body: UserRoleAssignRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16579,14 +20315,14 @@ export type GetUserRolesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * User number (employee or member ID) / Mã người dùng (nhân viên hoặc thành viên)
+         * User number (employee or member ID)
          */
         userNo: string;
     };
@@ -16606,7 +20342,7 @@ export type AssignRoleData = {
     body: UserRoleAssignRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16628,7 +20364,7 @@ export type GetRoleGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16636,11 +20372,11 @@ export type GetRoleGroupsData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái (Y/N, trống = tất cả)
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (ID or name) / Từ khóa tìm kiếm (mã hoặc tên)
+         * Search keyword (ID or name)
          */
         keyword?: string;
     };
@@ -16660,7 +20396,7 @@ export type CreateRoleGroupData = {
     body: CreateRoleGroupRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16678,11 +20414,33 @@ export type CreateRoleGroupResponses = {
 
 export type CreateRoleGroupResponse = CreateRoleGroupResponses[keyof CreateRoleGroupResponses];
 
+export type IssuePrintTokenData = {
+    body: IssuePrintTokenRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/reports/print-tokens';
+};
+
+export type IssuePrintTokenResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePrintTokenResponse;
+};
+
+export type IssuePrintTokenResponse = IssuePrintTokenResponses[keyof IssuePrintTokenResponses];
+
 export type CompleteTrade1Data = {
     body: TradeCompletionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16709,7 +20467,7 @@ export type StartTermination1Data = {
     body: StartTerminationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16736,7 +20494,7 @@ export type AttachTerminationScan1Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16763,7 +20521,7 @@ export type RequestTerminationSignature1Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16790,7 +20548,7 @@ export type RegisterTerminationDraft1Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16817,7 +20575,7 @@ export type CompleteTermination1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16844,7 +20602,7 @@ export type RequestTerminationApproval1Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16871,7 +20629,7 @@ export type AttachSignedScan1Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16898,7 +20656,7 @@ export type RequestSignatureApproval1Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16925,7 +20683,7 @@ export type DecideRenewal1Data = {
     body: RenewalDecisionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16952,7 +20710,7 @@ export type RefundFee1Data = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -16983,7 +20741,7 @@ export type ConfirmFeeReceipt1Data = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17014,7 +20772,7 @@ export type RegisterDraft1Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17041,7 +20799,7 @@ export type RecordDeliveryData = {
     body: RecordDeliveryRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17068,7 +20826,7 @@ export type Conclude1Data = {
     body?: ConcludeTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17095,7 +20853,7 @@ export type RequestDraftApproval1Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17122,7 +20880,7 @@ export type CreateAnnex1Data = {
     body: CreateTradeAnnexRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17145,11 +20903,11 @@ export type CreateAnnex1Responses = {
 
 export type CreateAnnex1Response = CreateAnnex1Responses[keyof CreateAnnex1Responses];
 
-export type Delete1Data = {
+export type Delete2Data = {
     body: DeleteProgramsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17158,20 +20916,20 @@ export type Delete1Data = {
     url: '/api/v1/programs';
 };
 
-export type Delete1Responses = {
+export type Delete2Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete1Response = Delete1Responses[keyof Delete1Responses];
+export type Delete2Response = Delete2Responses[keyof Delete2Responses];
 
 export type List2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17196,7 +20954,7 @@ export type Create5Data = {
     body: ProgramRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17214,11 +20972,58 @@ export type Create5Responses = {
 
 export type Create5Response = Create5Responses[keyof Create5Responses];
 
+export type GetFormsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        cond: FormSearchRequest;
+    };
+    url: '/api/v1/platform/forms';
+};
+
+export type GetFormsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseFormResponse;
+};
+
+export type GetFormsResponse = GetFormsResponses[keyof GetFormsResponses];
+
+export type CreateFormData = {
+    body: FormRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform/forms';
+};
+
+export type CreateFormResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseFormResponse;
+};
+
+export type CreateFormResponse = CreateFormResponses[keyof CreateFormResponses];
+
 export type DeleteFeesData = {
     body: FeeIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17240,7 +21045,7 @@ export type GetFeesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17265,7 +21070,7 @@ export type CreateFeeData = {
     body: FeeRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17287,7 +21092,7 @@ export type SyncData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17309,7 +21114,7 @@ export type GetNplLotsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17334,7 +21139,7 @@ export type CreateNplLotData = {
     body: NplLotSaveRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17356,7 +21161,7 @@ export type DeleteMessagesData = {
     body: NotificationMessageIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17378,48 +21183,60 @@ export type GetMessagesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
-         * Registration date from (YYYY-MM-DD) / Ngày đăng ký từ
+         * Registration date from (YYYY-MM-DD)
          */
         crtFromDt?: string;
         /**
-         * Registration date to, inclusive (YYYY-MM-DD) / Ngày đăng ký đến
+         * Registration date to, inclusive (YYYY-MM-DD)
          */
         crtToDt?: string;
         /**
-         * Status: Y used, N unused; empty = all / Trạng thái
+         * Status: Y used, N unused; empty = all
          */
         useYns?: Array<string>;
         /**
-         * Processing type (PRCS_STTS_CD) / Loại xử lý
+         * Processing type (PRCS_STTS_CD)
          */
         prcsSttsCd?: string;
         /**
-         * Title, partial match / Tiêu đề (khớp một phần)
+         * Title, partial match
          */
         notiTtl?: string;
+        /**
+         * Channel: MAIL (EMAIL), ZALO (ZALO_ZNS); empty = all
+         */
+        notiMediaSe?: string;
+        /**
+         * Recipient type: MBR user, EMP admin; empty = all
+         */
+        notiRcvrSeCd?: string;
+        /**
+         * No. or service type, partial match
+         */
+        keyword?: string;
     };
     url: '/api/v1/notification-messages';
 };
@@ -17437,7 +21254,7 @@ export type CreateMessageData = {
     body: NotificationMessageRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17459,7 +21276,7 @@ export type GetMenusData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17483,7 +21300,7 @@ export type CreateMenuData = {
     body: SaveMenuSettingRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17505,106 +21322,106 @@ export type GetMembersData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
-         * Approval period from (YYYY-MM-DD): date the member became a General Member; members without an approval date are excluded / Kỳ duyệt từ: ngày chuyển thành hội viên thường; hội viên chưa có ngày duyệt bị loại
+         * Approval period from (YYYY-MM-DD): date the member became a General Member; members without an approval date are excluded
          */
         aprvFromDt?: string;
         /**
-         * Approval period to, inclusive (YYYY-MM-DD) / Kỳ duyệt đến (bao gồm)
+         * Approval period to, inclusive (YYYY-MM-DD)
          */
         aprvToDt?: string;
         /**
-         * Field searched by searchText (omitted: MBR_NO) / Trường tìm kiếm (không gửi: mã hội viên): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only / ALL hoặc rỗng = tìm mọi trường; login, SĐT, email, MST chỉ khớp nguyên giá trị
+         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only
          */
         searchField?: 'ALL' | 'MBR_NO' | 'SGDN_MBR_NO' | 'LGN_ID' | 'MBR_NM' | 'TELNO' | 'EML_ADDR' | 'ORGNZ_NM' | 'MST_NO';
         /**
-         * Search text, partial match on searchField / Từ khoá, khớp một phần theo searchField
+         * Search text, partial match on searchField
          */
         searchText?: string;
         /**
-         * Member grade / Hạng hội viên: T Temporary / Tạm thời, G General / Thường, F Full / Chính thức, DELETED deleted members / hội viên đã xoá (Show Deleted Members). Without DELETED, deleted members are excluded
+         * Member grade: T Temporary, G General, F Full, DELETED deleted members (Show Deleted Members). Without DELETED, deleted members are excluded
          */
         mbrGrdCds?: Array<'T' | 'G' | 'F' | 'DELETED'>;
         /**
-         * Member type / Loại hội viên (MBR_TYPE_CD): P Individual / Cá nhân, F Foreigner / Người nước ngoài, O Organization / Tổ chức
+         * Member type (MBR_TYPE_CD): P Individual, F Foreigner, O Organization
          */
         mbrTypeCds?: Array<'P' | 'F' | 'O'>;
         /**
-         * Status / Trạng thái: PENDING_APPROVAL chờ duyệt, SUPPLEMENT_REQUESTED yêu cầu bổ sung, REJECTED từ chối, ACTIVE hoạt động, LOCKED bị khoá (status L or 5 wrong passwords / sai mật khẩu 5 lần)
+         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords)
          */
         sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'>;
         /**
-         * Membership / Phí hội viên: PAID paid / đã nộp, EXEMPT exempt / miễn phí (both with a currently valid membership period / có kỳ hội viên còn hiệu lực), NONE no currently valid membership period / không có kỳ hội viên còn hiệu lực
+         * Membership: PAID paid, EXEMPT exempt (both with a currently valid membership period), NONE no currently valid membership period
          */
         mbrshpPayCds?: Array<'PAID' | 'EXEMPT' | 'NONE'>;
         /**
-         * Legacy account status (ACTIVE, LOCKED) - use sttsCds / Trạng thái tài khoản cũ - dùng sttsCds
+         * Legacy account status (ACTIVE, LOCKED) - use sttsCds
          */
         acntSttsCds?: Array<'ACTIVE' | 'LOCKED'>;
         /**
-         * Legacy member classification / Phân loại hội viên cũ
+         * Legacy member classification
          */
         mbrClsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'PENDING_PAYMENT' | 'VERIFIED' | 'REJECTED' | 'CANCELLED'>;
         /**
-         * Legacy approval stage / Giai đoạn phê duyệt cũ
+         * Legacy approval stage
          */
         atrzStages?: Array<'NOT_RECEIVED' | 'REQUESTED' | 'IN_PROGRESS' | 'APPROVED' | 'REJECTED' | 'SUPPLEMENT_REQUESTED'>;
         /**
-         * Re-application: Y = an earlier round was sent back or rejected, N = first applications only / Hồ sơ nộp lại
+         * Re-application: Y = an earlier round was sent back or rejected, N = first applications only
          */
         reappliedYn?: 'Y' | 'N';
         /**
-         * Raw member status / Trạng thái hội viên gốc (MBR_STTS_CD)
+         * Raw member status (MBR_STTS_CD)
          */
         mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'D'>;
         /**
-         * Legacy: member or assignee name keyword - use searchField=MBR_NM / Từ khoá tên (cũ)
+         * Legacy: member or assignee name keyword - use searchField=MBR_NM
          */
         mbrNm?: string;
         /**
-         * Legacy: organization name keyword - use searchField=ORGNZ_NM / Từ khoá tên tổ chức (cũ)
+         * Legacy: organization name keyword - use searchField=ORGNZ_NM
          */
         orgnzNm?: string;
         /**
-         * Legacy: phone keyword - use searchField=TELNO / Từ khoá số điện thoại (cũ)
+         * Legacy: phone keyword - use searchField=TELNO
          */
         telno?: string;
         /**
-         * Legacy: member code keyword - use searchField=MBR_NO / Từ khoá mã hội viên (cũ)
+         * Legacy: member code keyword - use searchField=MBR_NO
          */
         mbrNo?: string;
         /**
-         * Legacy: email keyword - use searchField=EML_ADDR / Từ khoá email (cũ)
+         * Legacy: email keyword - use searchField=EML_ADDR
          */
         emlAddr?: string;
         /**
-         * Legacy: registration date from (YYYY-MM-DD) / Ngày đăng ký từ (cũ)
+         * Legacy: registration date from (YYYY-MM-DD)
          */
         regFromDt?: string;
         /**
-         * Legacy: registration date to, inclusive (YYYY-MM-DD) / Ngày đăng ký đến (cũ)
+         * Legacy: registration date to, inclusive (YYYY-MM-DD)
          */
         regToDt?: string;
     };
@@ -17624,7 +21441,7 @@ export type CreateMemberData = {
     body: CreateMemberRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17646,7 +21463,7 @@ export type ResendTemporaryPasswordData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17673,7 +21490,7 @@ export type RequestSupplementData = {
     body: RequestSupplementRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17700,7 +21517,7 @@ export type RequestRestorationData = {
     body: MemberRestorationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17727,7 +21544,7 @@ export type ResendPasswordSetupLinkData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17754,7 +21571,7 @@ export type RegisterMembershipPaymentData = {
     body: RegisterMembershipPaymentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17781,7 +21598,7 @@ export type ConfirmMembershipFeeData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17808,7 +21625,7 @@ export type CheckDocuments3Data = {
     body: CheckMemberDocumentsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17837,7 +21654,7 @@ export type UploadDocumentScansData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17869,7 +21686,7 @@ export type RequestDeletionData = {
     body: MemberDeletionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17896,7 +21713,7 @@ export type RequestDeletion1Data = {
     body: MemberDeletionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17923,7 +21740,7 @@ export type Receive3Data = {
     body?: ReceiveMemberApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17950,7 +21767,7 @@ export type GetApprovalContextData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -17977,7 +21794,7 @@ export type RequestApproval3Data = {
     body: RequestMemberApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18004,7 +21821,7 @@ export type BatchGenerateData = {
     body?: BatchCreateMembersRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18026,7 +21843,7 @@ export type OpenSessionData = {
     body: OpenMemberDocumentSessionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18050,7 +21867,7 @@ export type Upload1Data = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18082,7 +21899,7 @@ export type GetProvincesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18107,7 +21924,7 @@ export type CreateProvinceData = {
     body: CreateProvinceRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18129,13 +21946,13 @@ export type SaveDistrictsBatchData = {
     body: BatchSaveDistrictsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
@@ -18156,7 +21973,7 @@ export type GetDistrictsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18164,15 +21981,15 @@ export type GetDistrictsData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Province code filter / Bộ lọc mã Tỉnh/Thành phố
+         * Province code filter
          */
         mctpvCd?: string;
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (code or name) / Từ khóa tìm kiếm
+         * Search keyword (code or name)
          */
         keyword?: string;
     };
@@ -18192,7 +22009,7 @@ export type CreateDistrictData = {
     body: CreateDistrictRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18214,7 +22031,7 @@ export type SuspendRepostData = {
     body: AuctionRepostRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18238,7 +22055,7 @@ export type StartData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18262,7 +22079,7 @@ export type CloseData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18288,7 +22105,7 @@ export type UploadExcelData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18310,7 +22127,7 @@ export type ReloadCacheData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18332,7 +22149,7 @@ export type GetInstitutionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18357,7 +22174,7 @@ export type CreateInstitutionData = {
     body: CreateInstitutionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18379,13 +22196,13 @@ export type SaveBranchesBatchData = {
     body: BatchSaveBranchesRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
@@ -18406,7 +22223,7 @@ export type GetBranchesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18414,23 +22231,23 @@ export type GetBranchesData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Financial Institution Code filter / Bộ lọc mã tổ chức tài chính
+         * Financial Institution Code filter
          */
         fnstCd?: number;
         /**
-         * GSO Province Code filter / Bộ lọc mã tỉnh
+         * GSO Province Code filter
          */
         admdstCd?: number;
         /**
-         * Branch Classification Code / Bộ lọc mã phân loại
+         * Branch Classification Code
          */
         fnstBrnchClsfCd?: string;
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (code or name) / Từ khóa tìm kiếm
+         * Search keyword (code or name)
          */
         keyword?: string;
     };
@@ -18450,7 +22267,7 @@ export type CreateBranchData = {
     body: CreateBranchRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18472,7 +22289,7 @@ export type GetEmployeesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18480,19 +22297,19 @@ export type GetEmployeesData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Employee number search keyword / Từ khóa tìm kiếm mã nhân viên
+         * Employee number search keyword
          */
         empNo?: string;
         /**
-         * Employee name search keyword / Từ khóa tìm kiếm tên nhân viên
+         * Employee name search keyword
          */
         empNm?: string;
         /**
-         * Employee status filter (H, L, R, S) / Bộ lọc trạng thái nhân viên (H, L, R, S)
+         * Employee status filter (H, L, R, S)
          */
         empSttsCd?: string;
         /**
-         * Position name search keyword / Từ khóa tìm kiếm chức vụ
+         * Position name search keyword
          */
         jbpsNm?: string;
     };
@@ -18512,7 +22329,7 @@ export type CreateEmployeeData = {
     body: CreateEmpRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18534,13 +22351,13 @@ export type ResetEmployeePasswordData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Employee number / Mã nhân viên
+         * Employee number
          */
         empNo: string;
     };
@@ -18557,11 +22374,11 @@ export type ResetEmployeePasswordResponses = {
 
 export type ResetEmployeePasswordResponse = ResetEmployeePasswordResponses[keyof ResetEmployeePasswordResponses];
 
-export type Delete2Data = {
+export type Delete3Data = {
     body: TermsPolicyIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18570,20 +22387,20 @@ export type Delete2Data = {
     url: '/api/v1/contents/terms-policies';
 };
 
-export type Delete2Responses = {
+export type Delete3Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete2Response = Delete2Responses[keyof Delete2Responses];
+export type Delete3Response = Delete3Responses[keyof Delete3Responses];
 
 export type List3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18608,7 +22425,7 @@ export type Create6Data = {
     body: CreateTermsPolicyRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18626,80 +22443,11 @@ export type Create6Responses = {
 
 export type Create6Response = Create6Responses[keyof Create6Responses];
 
-export type Delete3Data = {
-    body: DeleteSiteDisplayRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/slogans';
-};
-
-export type Delete3Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type Delete3Response = Delete3Responses[keyof Delete3Responses];
-
-export type List4Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        pageRequest: PageRequest;
-        cond: PostSearchRequest;
-    };
-    url: '/api/v1/contents/slogans';
-};
-
-export type List4Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePageResponsePostResponse;
-};
-
-export type List4Response = List4Responses[keyof List4Responses];
-
-export type Create7Data = {
-    body: SloganRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/slogans';
-};
-
-export type Create7Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Create7Response = Create7Responses[keyof Create7Responses];
-
 export type DeleteSectionsData = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18721,7 +22469,7 @@ export type GetSectionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18746,7 +22494,7 @@ export type CreateSectionData = {
     body: CreateServiceGuideSectionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18768,7 +22516,7 @@ export type SyncExchangeRatesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18790,7 +22538,7 @@ export type DeleteAnnouncementsData = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18812,7 +22560,7 @@ export type GetAnnouncementsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18837,7 +22585,7 @@ export type CreateAnnouncementData = {
     body: CreateNplAnnouncementRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18859,7 +22607,7 @@ export type DeleteNoticesData = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18881,7 +22629,7 @@ export type GetNoticesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18906,7 +22654,7 @@ export type CreateNoticeData = {
     body: CreateNoticeRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18928,7 +22676,7 @@ export type Delete4Data = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18946,11 +22694,11 @@ export type Delete4Responses = {
 
 export type Delete4Response = Delete4Responses[keyof Delete4Responses];
 
-export type List5Data = {
+export type List4Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18962,20 +22710,20 @@ export type List5Data = {
     url: '/api/v1/contents/news';
 };
 
-export type List5Responses = {
+export type List4Responses = {
     /**
      * OK
      */
     200: ApiResponsePageResponsePostResponse;
 };
 
-export type List5Response = List5Responses[keyof List5Responses];
+export type List4Response = List4Responses[keyof List4Responses];
 
-export type Create8Data = {
+export type Create7Data = {
     body: NewsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -18984,91 +22732,22 @@ export type Create8Data = {
     url: '/api/v1/contents/news';
 };
 
-export type Create8Responses = {
+export type Create7Responses = {
     /**
      * OK
      */
     200: ApiResponsePostDetailResponse;
 };
 
-export type Create8Response = Create8Responses[keyof Create8Responses];
-
-export type Delete5Data = {
-    body: DeleteSiteDisplayRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/logos';
-};
-
-export type Delete5Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type Delete5Response = Delete5Responses[keyof Delete5Responses];
-
-export type List6Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        pageRequest: PageRequest;
-        cond: PostSearchRequest;
-    };
-    url: '/api/v1/contents/logos';
-};
-
-export type List6Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePageResponsePostResponse;
-};
-
-export type List6Response = List6Responses[keyof List6Responses];
-
-export type Create9Data = {
-    body: LogoRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/logos';
-};
-
-export type Create9Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type Create9Response = Create9Responses[keyof Create9Responses];
+export type Create7Response = Create7Responses[keyof Create7Responses];
 
 export type UploadImageData = {
     body?: {
-        files: Array<Blob | File>;
+        files?: Array<Blob | File>;
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19086,11 +22765,11 @@ export type UploadImageResponses = {
 
 export type UploadImageResponse = UploadImageResponses[keyof UploadImageResponses];
 
-export type Delete6Data = {
+export type Delete5Data = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19099,20 +22778,20 @@ export type Delete6Data = {
     url: '/api/v1/contents/legal-documents';
 };
 
-export type Delete6Responses = {
+export type Delete5Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete6Response = Delete6Responses[keyof Delete6Responses];
+export type Delete5Response = Delete5Responses[keyof Delete5Responses];
 
-export type List7Data = {
+export type List5Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19124,20 +22803,20 @@ export type List7Data = {
     url: '/api/v1/contents/legal-documents';
 };
 
-export type List7Responses = {
+export type List5Responses = {
     /**
      * OK
      */
     200: ApiResponsePageResponsePostResponse;
 };
 
-export type List7Response = List7Responses[keyof List7Responses];
+export type List5Response = List5Responses[keyof List5Responses];
 
-export type Create10Data = {
+export type Create8Data = {
     body: LegalDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19146,33 +22825,33 @@ export type Create10Data = {
     url: '/api/v1/contents/legal-documents';
 };
 
-export type Create10Responses = {
+export type Create8Responses = {
     /**
      * OK
      */
     200: ApiResponsePostDetailResponse;
 };
 
-export type Create10Response = Create10Responses[keyof Create10Responses];
+export type Create8Response = Create8Responses[keyof Create8Responses];
 
 export type Upload2Data = {
     body?: {
-        files: Array<Blob | File>;
+        files?: Array<Blob | File>;
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * Board the files belong to (NOTICE, FAQ) / Bảng tin sở hữu tệp
+         * Board the files belong to (NOTICE, FAQ)
          */
         board: 'NOTICE' | 'FAQ' | 'INQUIRY' | 'NPL_ANNOUNCEMENT' | 'SERVICE_GUIDE' | 'LEGAL' | 'NEWS' | 'CAREER' | 'ABOUT' | 'SITE_DISPLAY';
         /**
-         * Existing group to append to / Nhóm tệp cần thêm vào
+         * Existing group to append to
          */
         fileUnqId?: string;
     };
@@ -19192,7 +22871,7 @@ export type DeleteFaqsData = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19214,7 +22893,7 @@ export type GetFaqsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19239,7 +22918,7 @@ export type CreateFaqData = {
     body: CreateFaqRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19257,11 +22936,11 @@ export type CreateFaqResponses = {
 
 export type CreateFaqResponse = CreateFaqResponses[keyof CreateFaqResponses];
 
-export type Delete7Data = {
+export type Delete6Data = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19270,20 +22949,20 @@ export type Delete7Data = {
     url: '/api/v1/contents/careers';
 };
 
-export type Delete7Responses = {
+export type Delete6Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete7Response = Delete7Responses[keyof Delete7Responses];
+export type Delete6Response = Delete6Responses[keyof Delete6Responses];
 
-export type List8Data = {
+export type List6Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19295,20 +22974,20 @@ export type List8Data = {
     url: '/api/v1/contents/careers';
 };
 
-export type List8Responses = {
+export type List6Responses = {
     /**
      * OK
      */
     200: ApiResponsePageResponsePostResponse;
 };
 
-export type List8Response = List8Responses[keyof List8Responses];
+export type List6Response = List6Responses[keyof List6Responses];
 
-export type Create11Data = {
+export type Create9Data = {
     body: CareerRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19317,20 +22996,20 @@ export type Create11Data = {
     url: '/api/v1/contents/careers';
 };
 
-export type Create11Responses = {
+export type Create9Responses = {
     /**
      * OK
      */
     200: ApiResponsePostDetailResponse;
 };
 
-export type Create11Response = Create11Responses[keyof Create11Responses];
+export type Create9Response = Create9Responses[keyof Create9Responses];
 
-export type Delete8Data = {
+export type Delete7Data = {
     body: BannerIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19339,20 +23018,20 @@ export type Delete8Data = {
     url: '/api/v1/contents/banners';
 };
 
-export type Delete8Responses = {
+export type Delete7Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete8Response = Delete8Responses[keyof Delete8Responses];
+export type Delete7Response = Delete7Responses[keyof Delete7Responses];
 
-export type List9Data = {
+export type List7Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19364,20 +23043,20 @@ export type List9Data = {
     url: '/api/v1/contents/banners';
 };
 
-export type List9Responses = {
+export type List7Responses = {
     /**
      * OK
      */
     200: ApiResponsePageResponseBannerResponse;
 };
 
-export type List9Response = List9Responses[keyof List9Responses];
+export type List7Response = List7Responses[keyof List7Responses];
 
-export type Create12Data = {
+export type Create10Data = {
     body: BannerRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19386,22 +23065,22 @@ export type Create12Data = {
     url: '/api/v1/contents/banners';
 };
 
-export type Create12Responses = {
+export type Create10Responses = {
     /**
      * OK
      */
     200: ApiResponseBannerResponse;
 };
 
-export type Create12Response = Create12Responses[keyof Create12Responses];
+export type Create10Response = Create10Responses[keyof Create10Responses];
 
 export type UploadImage1Data = {
     body?: {
-        files: Array<Blob | File>;
+        files?: Array<Blob | File>;
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19419,11 +23098,11 @@ export type UploadImage1Responses = {
 
 export type UploadImage1Response = UploadImage1Responses[keyof UploadImage1Responses];
 
-export type Delete9Data = {
+export type Delete8Data = {
     body: DeletePostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19432,20 +23111,20 @@ export type Delete9Data = {
     url: '/api/v1/contents/about';
 };
 
-export type Delete9Responses = {
+export type Delete8Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type Delete9Response = Delete9Responses[keyof Delete9Responses];
+export type Delete8Response = Delete8Responses[keyof Delete8Responses];
 
-export type List10Data = {
+export type List8Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19457,20 +23136,20 @@ export type List10Data = {
     url: '/api/v1/contents/about';
 };
 
-export type List10Responses = {
+export type List8Responses = {
     /**
      * OK
      */
     200: ApiResponsePageResponsePostResponse;
 };
 
-export type List10Response = List10Responses[keyof List10Responses];
+export type List8Response = List8Responses[keyof List8Responses];
 
-export type Create13Data = {
+export type Create11Data = {
     body: AboutSectionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19479,20 +23158,66 @@ export type Create13Data = {
     url: '/api/v1/contents/about';
 };
 
-export type Create13Responses = {
+export type Create11Responses = {
     /**
      * OK
      */
     200: ApiResponsePostDetailResponse;
 };
 
-export type Create13Response = Create13Responses[keyof Create13Responses];
+export type Create11Response = Create11Responses[keyof Create11Responses];
+
+export type HistoryListData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+    };
+    url: '/api/v1/contents/about-pages/history';
+};
+
+export type HistoryListResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseAboutHistoryResponse;
+};
+
+export type HistoryListResponse = HistoryListResponses[keyof HistoryListResponses];
+
+export type CreateHistoryData = {
+    body: AboutHistoryRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/about-pages/history';
+};
+
+export type CreateHistoryResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseAboutHistoryResponse;
+};
+
+export type CreateHistoryResponse = CreateHistoryResponses[keyof CreateHistoryResponses];
 
 export type StartTermination2Data = {
     body: StartTerminationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19519,7 +23244,7 @@ export type AttachTerminationScan2Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19546,7 +23271,7 @@ export type RequestTerminationSignature2Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19573,7 +23298,7 @@ export type RegisterTerminationDraft2Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19600,7 +23325,7 @@ export type CompleteTermination2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19627,7 +23352,7 @@ export type RequestTerminationApproval2Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19654,7 +23379,7 @@ export type AttachSignedScan2Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19681,7 +23406,7 @@ export type RequestSignatureApproval2Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19708,7 +23433,7 @@ export type CompleteReportData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19735,7 +23460,7 @@ export type RequestReportApprovalData = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19762,7 +23487,7 @@ export type RefundFee2Data = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19793,7 +23518,7 @@ export type ConfirmFeeReceipt2Data = {
     body: TradeFeeReceiptRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19824,7 +23549,7 @@ export type RegisterDraft2Data = {
     body: TradeDocumentRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19851,7 +23576,7 @@ export type Conclude2Data = {
     body?: ConcludeTradeContractRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19878,7 +23603,7 @@ export type RequestDraftApproval2Data = {
     body: RequestTradeApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19905,7 +23630,7 @@ export type ReceiveAdditionalConsultationData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19936,7 +23661,7 @@ export type CompleteAdditionalConsultationData = {
     body: CompleteAdditionalConsultationRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19967,7 +23692,7 @@ export type GetCodeGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -19992,7 +23717,7 @@ export type CreateGroupData = {
     body: CreateCodeGroupRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20014,13 +23739,13 @@ export type SaveCodesBatchData = {
     body: BatchSaveCodesRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCd: string;
     };
@@ -20041,7 +23766,7 @@ export type CopyGroupData = {
     body: CopyCodeGroupRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20063,7 +23788,7 @@ export type RejectData = {
     body: BidderActionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20087,7 +23812,7 @@ export type ConfirmReceiptData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20111,7 +23836,7 @@ export type CancelReceiptData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20135,7 +23860,7 @@ export type RefundData = {
     body?: BidderActionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20159,7 +23884,7 @@ export type ForfeitData = {
     body: BidderActionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20183,7 +23908,7 @@ export type ConfirmDepositData = {
     body?: BidderActionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20207,7 +23932,7 @@ export type ApproveData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20231,7 +23956,7 @@ export type DeleteAuctionsData = {
     body: AuctionNosRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20253,34 +23978,34 @@ export type GetAuctionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
-         * Auction start from (YYYY-MM-DD) / Bắt đầu từ ngày
+         * Auction start from (YYYY-MM-DD)
          */
         auctnFromDate?: string;
         /**
-         * Auction start to, inclusive (YYYY-MM-DD) / Bắt đầu đến ngày
+         * Auction start to, inclusive (YYYY-MM-DD)
          */
         auctnToDate?: string;
         /**
@@ -20296,7 +24021,7 @@ export type GetAuctionsData = {
          */
         auctnType?: string;
         /**
-         * Auction number or name, partial match / Số hoặc tên đấu giá
+         * Auction number or name, partial match
          */
         keyword?: string;
     };
@@ -20316,7 +24041,7 @@ export type CreateAuctionData = {
     body: AuctionRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20338,7 +24063,7 @@ export type GetApprovalData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20365,7 +24090,7 @@ export type RequestApproval4Data = {
     body: AuctionApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20392,7 +24117,7 @@ export type Reject1Data = {
     body: RejectApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20419,7 +24144,7 @@ export type Approve1Data = {
     body: ApproveApprovalRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20446,34 +24171,34 @@ export type GetProcessesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
-         * Keyword on process code or process name / Từ khóa theo mã hoặc tên quy trình
+         * Keyword on process code or process name
          */
         keyword?: string;
         /**
-         * Use status (Y or N) / Trạng thái sử dụng (Y hoặc N)
+         * Use status (Y or N)
          */
         useYn?: string;
     };
@@ -20493,7 +24218,7 @@ export type CreateProcessData = {
     body: CreateApprovalProcessRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20517,7 +24242,7 @@ export type UploadExcel1Data = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20539,7 +24264,7 @@ export type SaveBatchData = {
     body: Array<LblSaveItem>;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20563,7 +24288,7 @@ export type UploadFileData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20579,18 +24304,22 @@ export type UploadFileData = {
 
 export type UploadFileErrors = {
     /**
-     * Bad request (empty file, etc.) / Yêu cầu không hợp lệ (tập tin rỗng...)
+     * Bad request (empty file, etc.)
      */
     400: unknown;
     /**
-     * Internal server error (storage failed) / Lỗi máy chủ nội bộ (lưu trữ thất bại)
+     * Not an administrator
+     */
+    403: unknown;
+    /**
+     * Internal server error (storage failed)
      */
     500: unknown;
 };
 
 export type UploadFileResponses = {
     /**
-     * Upload successful / Tải lên thành công
+     * Upload successful
      */
     200: FileUploadResponse;
 };
@@ -20603,7 +24332,7 @@ export type UploadFileWithDataData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20634,7 +24363,7 @@ export type UploadMultipleFilesData = {
     };
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20661,7 +24390,7 @@ export type RefreshData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20683,7 +24412,7 @@ export type ResetPasswordData = {
     body: EmpPasswordResetRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20705,7 +24434,7 @@ export type VerifyResetTokenData = {
     body: EmpPasswordResetVerifyRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20727,7 +24456,7 @@ export type RequestPasswordResetData = {
     body: EmpPasswordResetLinkRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20750,7 +24479,7 @@ export type LogoutData = {
     headers?: {
         Authorization?: string;
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20771,7 +24500,7 @@ export type LoginData = {
     headers?: {
         'X-Lang'?: string;
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20793,7 +24522,7 @@ export type FindIdData = {
     body: EmpFindIdRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20815,7 +24544,7 @@ export type ConfirmFindIdData = {
     body: EmpFindIdConfirmRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20837,7 +24566,7 @@ export type RefreshSchedulesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20859,7 +24588,7 @@ export type GetJobsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20884,7 +24613,7 @@ export type CreateJobData = {
     body: BatchJobConfigRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20906,7 +24635,7 @@ export type ExecuteJobData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20927,10 +24656,64 @@ export type ExecuteJobResponses = {
 export type ExecuteJobResponse = ExecuteJobResponses[keyof ExecuteJobResponses];
 
 export type UpdateUseData = {
+    body: ZaloUseRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Template code
+         */
+        tplCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/templates/{tplCd}/use';
+};
+
+export type UpdateUseResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloTemplateResponse;
+};
+
+export type UpdateUseResponse = UpdateUseResponses[keyof UpdateUseResponses];
+
+export type UpdateUse1Data = {
+    body: ZaloUseRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}/use';
+};
+
+export type UpdateUse1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitRuleResponse;
+};
+
+export type UpdateUse1Response = UpdateUse1Responses[keyof UpdateUse1Responses];
+
+export type UpdateUse2Data = {
     body: FeeIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20939,20 +24722,20 @@ export type UpdateUseData = {
     url: '/api/v1/platform/fees/use';
 };
 
-export type UpdateUseResponses = {
+export type UpdateUse2Responses = {
     /**
      * OK
      */
     200: ApiResponseInteger;
 };
 
-export type UpdateUseResponse = UpdateUseResponses[keyof UpdateUseResponses];
+export type UpdateUse2Response = UpdateUse2Responses[keyof UpdateUse2Responses];
 
 export type UpdateNplData = {
     body: HomePostingRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -20979,7 +24762,7 @@ export type UpdateDisclosureData = {
     body: NplDisclosureRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21002,11 +24785,11 @@ export type UpdateDisclosureResponses = {
 
 export type UpdateDisclosureResponse = UpdateDisclosureResponses[keyof UpdateDisclosureResponses];
 
-export type UpdateUse1Data = {
+export type UpdateUse3Data = {
     body: NotificationUseRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21020,26 +24803,26 @@ export type UpdateUse1Data = {
     url: '/api/v1/notification-messages/{notiMsgId}/use';
 };
 
-export type UpdateUse1Responses = {
+export type UpdateUse3Responses = {
     /**
      * OK
      */
     200: ApiResponseNotificationMessageResponse;
 };
 
-export type UpdateUse1Response = UpdateUse1Responses[keyof UpdateUse1Responses];
+export type UpdateUse3Response = UpdateUse3Responses[keyof UpdateUse3Responses];
 
 export type MoveMenuData = {
     body: MoveMenuRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -21060,7 +24843,7 @@ export type PublishData = {
     body: TermsPolicyIdsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21078,33 +24861,11 @@ export type PublishResponses = {
 
 export type PublishResponse = PublishResponses[keyof PublishResponses];
 
-export type ChangeUseData = {
-    body: ChangeSiteDisplayUseRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/slogans/use';
-};
-
-export type ChangeUseResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type ChangeUseResponse = ChangeUseResponses[keyof ChangeUseResponses];
-
 export type ReorderSectionsData = {
     body: ReorderFaqRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21126,7 +24887,7 @@ export type PublishSectionsData = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21148,13 +24909,13 @@ export type UpdateAnnouncementStatusData = {
     body: UpdatePostStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -21175,7 +24936,7 @@ export type PublishAnnouncementsData = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21197,13 +24958,13 @@ export type UpdateNoticeStatusData = {
     body: UpdatePostStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -21224,7 +24985,7 @@ export type PublishNoticesData = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21246,13 +25007,13 @@ export type UpdateStatus1Data = {
     body: UpdatePostStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -21273,7 +25034,7 @@ export type Publish1Data = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21291,33 +25052,11 @@ export type Publish1Responses = {
 
 export type Publish1Response = Publish1Responses[keyof Publish1Responses];
 
-export type ChangeUse1Data = {
-    body: ChangeSiteDisplayUseRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/logos/use';
-};
-
-export type ChangeUse1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type ChangeUse1Response = ChangeUse1Responses[keyof ChangeUse1Responses];
-
 export type Publish2Data = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21339,7 +25078,7 @@ export type ChangeCategoryData = {
     body: ChangeInquiryCategoryRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21366,13 +25105,13 @@ export type UpdateFaqStatusData = {
     body: UpdatePostStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -21389,11 +25128,38 @@ export type UpdateFaqStatusResponses = {
 
 export type UpdateFaqStatusResponse = UpdateFaqStatusResponses[keyof UpdateFaqStatusResponses];
 
+export type UpdateFaqDisplayOrderData = {
+    body: UpdateFaqDisplayOrderRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Post number
+         */
+        pstNo: string;
+    };
+    query?: never;
+    url: '/api/v1/contents/faqs/{pstNo}/display-order';
+};
+
+export type UpdateFaqDisplayOrderResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePostDetailResponse;
+};
+
+export type UpdateFaqDisplayOrderResponse = UpdateFaqDisplayOrderResponses[keyof UpdateFaqDisplayOrderResponses];
+
 export type ReorderFaqsData = {
     body: ReorderFaqRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21415,7 +25181,7 @@ export type PublishFaqsData = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21437,7 +25203,7 @@ export type Publish3Data = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21455,33 +25221,11 @@ export type Publish3Responses = {
 
 export type Publish3Response = Publish3Responses[keyof Publish3Responses];
 
-export type UpdateUse2Data = {
-    body: BannerIdsRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/contents/banners/use';
-};
-
-export type UpdateUse2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type UpdateUse2Response = UpdateUse2Responses[keyof UpdateUse2Responses];
-
 export type ReorderData = {
     body: ReorderFaqRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21503,7 +25247,7 @@ export type Publish4Data = {
     body: PublishPostsRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21525,7 +25269,7 @@ export type UpdateCollateralData = {
     body: HomePostingRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21552,13 +25296,13 @@ export type UpdateStatus2Data = {
     body: UpdateApprovalProcessStatusRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Process UUID / Mã UUID quy trình
+         * Process UUID
          */
         atrzProcId: string;
     };
@@ -21575,11 +25319,474 @@ export type UpdateStatus2Responses = {
 
 export type UpdateStatus2Response = UpdateStatus2Responses[keyof UpdateStatus2Responses];
 
+export type GetUsersData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * LINKED = linked, PENDING = waiting for a link
+         */
+        linkStatus?: 'LINKED' | 'PENDING';
+        /**
+         * Following the OA Y / N
+         */
+        followYn?: string;
+        /**
+         * Linked account type MBR / EMP
+         */
+        userTypeCd?: string;
+        /**
+         * Zalo name (partial) or account number (exact)
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/zalo/users';
+};
+
+export type GetUsersResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseZaloUserResponse;
+};
+
+export type GetUsersResponse = GetUsersResponses[keyof GetUsersResponses];
+
+export type GetUserData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}';
+};
+
+export type GetUserResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloUserResponse;
+};
+
+export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
+
+export type GetMessages1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}/messages';
+};
+
+export type GetMessages1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloUserMessageResponse;
+};
+
+export type GetMessages1Response = GetMessages1Responses[keyof GetMessages1Responses];
+
+export type GetHistoryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Zalo user id
+         */
+        zaloUserId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/users/{zaloUserId}/history';
+};
+
+export type GetHistoryResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloChangeHistoryResponse;
+};
+
+export type GetHistoryResponse = GetHistoryResponses[keyof GetHistoryResponses];
+
+export type GetSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/users/summary';
+};
+
+export type GetSummaryResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloUserSummaryResponse;
+};
+
+export type GetSummaryResponse = GetSummaryResponses[keyof GetSummaryResponses];
+
+export type ExportUsersData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * LINKED = linked, PENDING = waiting for a link
+         */
+        linkStatus?: 'LINKED' | 'PENDING';
+        /**
+         * Following the OA Y / N
+         */
+        followYn?: string;
+        /**
+         * Linked account type MBR / EMP
+         */
+        userTypeCd?: string;
+        /**
+         * Zalo name (partial) or account number (exact)
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/zalo/users/excel';
+};
+
+export type ExportUsersResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetHistory1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Template code
+         */
+        tplCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/templates/{tplCd}/history';
+};
+
+export type GetHistory1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloChangeHistoryResponse;
+};
+
+export type GetHistory1Response = GetHistory1Responses[keyof GetHistory1Responses];
+
+export type ExportTemplatesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Process group
+         */
+        procGrpCd?: string;
+        /**
+         * Channel ZNS or OA
+         */
+        zaloSndMode?: 'ZNS' | 'OA';
+        /**
+         * In use Y / N; empty = all
+         */
+        useYn?: string;
+        /**
+         * Template code or name, partial
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/zalo/templates/excel';
+};
+
+export type ExportTemplatesResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetStatusData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/status';
+};
+
+export type GetStatusResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloStatusResponse;
+};
+
+export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
+
+export type GetHistory2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}/history';
+};
+
+export type GetHistory2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListZaloChangeHistoryResponse;
+};
+
+export type GetHistory2Response = GetHistory2Responses[keyof GetHistory2Responses];
+
+export type ExportRulesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Scope SYSTEM, RECIPIENT or SENDER
+         */
+        lmtScopeCd?: string;
+        /**
+         * Message type ALL, ZNS, INVITE, OTP, STATUS, TEST or OA
+         */
+        zaloMsgTypeCd?: string;
+        /**
+         * Active Y / inactive N
+         */
+        useYn?: string;
+        /**
+         * In effect on this date (YYYY-MM-DD)
+         */
+        efctDt?: string;
+    };
+    url: '/api/v1/zalo/limits/rules/excel';
+};
+
+export type ExportRulesResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetOverview1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/overview';
+};
+
+export type GetOverview1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloLimitOverviewResponse;
+};
+
+export type GetOverview1Response = GetOverview1Responses[keyof GetOverview1Responses];
+
+export type GetCostSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Month yyyyMM, default the current month
+         */
+        month?: string;
+    };
+    url: '/api/v1/zalo/limits/cost-summary';
+};
+
+export type GetCostSummaryResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloCostSummaryResponse;
+};
+
+export type GetCostSummaryResponse = GetCostSummaryResponses[keyof GetCostSummaryResponses];
+
+export type ExportCostSummaryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Month yyyyMM, default the current month
+         */
+        month?: string;
+    };
+    url: '/api/v1/zalo/limits/cost-summary/excel';
+};
+
+export type ExportCostSummaryResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetChannelData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/limits/channel';
+};
+
+export type GetChannelResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloChannelResponse;
+};
+
+export type GetChannelResponse = GetChannelResponses[keyof GetChannelResponses];
+
+export type GetConnectionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/zalo/connection';
+};
+
+export type GetConnectionResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseZaloConnectionResponse;
+};
+
+export type GetConnectionResponse = GetConnectionResponses[keyof GetConnectionResponses];
+
 export type GetGroupData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21615,7 +25822,7 @@ export type GetHistoriesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21642,7 +25849,7 @@ export type GetApplicationMemberData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21669,7 +25876,7 @@ export type ExportExcelData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21692,7 +25899,7 @@ export type GetHistories1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21719,7 +25926,7 @@ export type GetApplicationMember1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21746,7 +25953,7 @@ export type ExportExcel1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21769,7 +25976,7 @@ export type GetHistories2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21796,7 +26003,7 @@ export type GetApplicationMember2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21823,7 +26030,7 @@ export type ExportExcel2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21846,7 +26053,7 @@ export type OptionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21854,6 +26061,7 @@ export type OptionsData = {
     query?: {
         prgrmCd?: string;
         useYn?: string;
+        sysSeCd?: string;
     };
     url: '/api/v1/screens/options';
 };
@@ -21871,12 +26079,13 @@ export type ExportExcel3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
+        sort: PageRequest;
         cond: ScreenSearchRequest;
     };
     url: '/api/v1/screens/excel';
@@ -21893,7 +26102,7 @@ export type GetContractsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21918,7 +26127,7 @@ export type GetContractMemberData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21945,7 +26154,7 @@ export type GetFees1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21972,7 +26181,7 @@ export type GetApprovalHistoriesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -21995,11 +26204,33 @@ export type GetApprovalHistoriesResponses = {
 
 export type GetApprovalHistoriesResponse = GetApprovalHistoriesResponses[keyof GetApprovalHistoriesResponses];
 
+export type GetFeeItemsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/sale-brokerage-contracts/fee-items';
+};
+
+export type GetFeeItemsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListFeeResponse;
+};
+
+export type GetFeeItemsResponse = GetFeeItemsResponses[keyof GetFeeItemsResponses];
+
 export type ExportExcel4Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22022,17 +26253,17 @@ export type RevokeRoleMenuPermissionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -22053,23 +26284,23 @@ export type GetRoleMenuPermissionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Role ID / Mã vai trò
+         * Role ID
          */
         roleId: string;
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
     query?: {
         /**
-         * Language code for translations / Mã ngôn ngữ dịch
+         * Language code for translations
          */
         langCd?: string;
     };
@@ -22089,7 +26320,7 @@ export type GetUsersByRoleData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22097,15 +26328,15 @@ export type GetUsersByRoleData = {
     query: {
         pageRequest: PageRequest;
         /**
-         * Role Group ID filter / Bộ lọc mã nhóm vai trò
+         * Role Group ID filter
          */
         roleGroupId?: string;
         /**
-         * Role ID filter / Bộ lọc mã vai trò
+         * Role ID filter
          */
         roleId?: string;
         /**
-         * Search keyword (userNo, name, role) / Từ khóa tìm kiếm
+         * Search keyword (userNo, name, role)
          */
         keyword?: string;
     };
@@ -22125,22 +26356,22 @@ export type GetAllUsersByRoleData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Role Group ID filter / Bộ lọc mã nhóm vai trò
+         * Role Group ID filter
          */
         roleGroupId?: string;
         /**
-         * Role ID filter / Bộ lọc mã vai trò
+         * Role ID filter
          */
         roleId?: string;
         /**
-         * Search keyword (userNo, name, role) / Từ khóa tìm kiếm
+         * Search keyword (userNo, name, role)
          */
         keyword?: string;
     };
@@ -22160,22 +26391,22 @@ export type GetAllRolesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Role Group ID filter / Bộ lọc mã nhóm vai trò
+         * Role Group ID filter
          */
         roleGroupId?: string;
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái sử dụng
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (ID or name) / Từ khóa tìm kiếm (mã hoặc tên)
+         * Search keyword (ID or name)
          */
         keyword?: string;
     };
@@ -22195,18 +26426,18 @@ export type GetAllRoleGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái (Y/N, trống = tất cả)
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (ID or name) / Từ khóa tìm kiếm (mã hoặc tên)
+         * Search keyword (ID or name)
          */
         keyword?: string;
     };
@@ -22222,11 +26453,207 @@ export type GetAllRoleGroupsResponses = {
 
 export type GetAllRoleGroupsResponse = GetAllRoleGroupsResponses[keyof GetAllRoleGroupsResponses];
 
+export type GetCatalogData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/reports';
+};
+
+export type GetCatalogResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportCatalogResponse;
+};
+
+export type GetCatalogResponse = GetCatalogResponses[keyof GetCatalogResponses];
+
+export type GetContractReportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * purchase | sale
+         */
+        kind: string;
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/{kind}/contracts/{ctrtCd}';
+};
+
+export type GetContractReportResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseTradeContractReportData;
+};
+
+export type GetContractReportResponse = GetContractReportResponses[keyof GetContractReportResponses];
+
+export type GetApplicationReportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * purchase | sale | consulting
+         */
+        kind: string;
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/{kind}/applications/{srvcAplyId}';
+};
+
+export type GetApplicationReportResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseTradeApplicationDetailResponse;
+};
+
+export type GetApplicationReportResponse = GetApplicationReportResponses[keyof GetApplicationReportResponses];
+
+export type GetPrintDataData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Print token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/print-data/{token}';
+};
+
+export type GetPrintDataResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseObject;
+};
+
+export type GetPrintDataResponse = GetPrintDataResponses[keyof GetPrintDataResponses];
+
+export type GetPrintPageData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Print token
+         */
+        token: string;
+        /**
+         * Page number, from 1
+         */
+        page: number;
+    };
+    query?: never;
+    url: '/api/v1/reports/print-data/{token}/pages/{page}';
+};
+
+export type GetPrintPageResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type GetPrintPageResponse = GetPrintPageResponses[keyof GetPrintPageResponses];
+
+export type GetDebtSaleContractData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Auction number
+         */
+        auctnNo: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/auctions/{auctnNo}/debt-sale-contract';
+};
+
+export type GetDebtSaleContractResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseAuctionDebtContractReportData;
+};
+
+export type GetDebtSaleContractResponse = GetDebtSaleContractResponses[keyof GetDebtSaleContractResponses];
+
+export type GetDebtSaleContractPdfData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Auction number
+         */
+        auctnNo: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/auctions/{auctnNo}/debt-sale-contract/pdf';
+};
+
+export type GetDebtSaleContractPdfResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type GetDebtSaleContractPdfResponse = GetDebtSaleContractPdfResponses[keyof GetDebtSaleContractPdfResponses];
+
 export type GetContracts1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22251,7 +26678,7 @@ export type GetContractMember1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22278,7 +26705,7 @@ export type GetFees2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22305,7 +26732,7 @@ export type GetApprovalHistories1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22328,11 +26755,33 @@ export type GetApprovalHistories1Responses = {
 
 export type GetApprovalHistories1Response = GetApprovalHistories1Responses[keyof GetApprovalHistories1Responses];
 
+export type GetFeeItems1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/purchase-brokerage-contracts/fee-items';
+};
+
+export type GetFeeItems1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListFeeResponse;
+};
+
+export type GetFeeItems1Response = GetFeeItems1Responses[keyof GetFeeItems1Responses];
+
 export type ExportExcel5Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22355,7 +26804,7 @@ export type Options1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22380,7 +26829,7 @@ export type ExportExcel6Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22398,11 +26847,34 @@ export type ExportExcel6Responses = {
     200: unknown;
 };
 
+export type ExportFormsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        cond: FormSearchRequest;
+        sort: PageRequest;
+    };
+    url: '/api/v1/platform/forms/excel';
+};
+
+export type ExportFormsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type ExportFeesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22420,11 +26892,11 @@ export type ExportFeesResponses = {
     200: unknown;
 };
 
-export type GetStatusData = {
+export type GetStatus1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22433,20 +26905,20 @@ export type GetStatusData = {
     url: '/api/v1/platform/exchange-rates/status';
 };
 
-export type GetStatusResponses = {
+export type GetStatus1Responses = {
     /**
      * OK
      */
     200: ApiResponseExchangeRateStatusResponse;
 };
 
-export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
+export type GetStatus1Response = GetStatus1Responses[keyof GetStatus1Responses];
 
 export type GetNplsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22471,7 +26943,7 @@ export type GetNplData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22494,11 +26966,33 @@ export type GetNplResponses = {
 
 export type GetNplResponse = GetNplResponses[keyof GetNplResponses];
 
+export type ExportNplsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        searchRequest: NplSearchRequest;
+    };
+    url: '/api/v1/npls/excel';
+};
+
+export type ExportNplsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type ExportNplLotsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22516,54 +27010,145 @@ export type ExportNplLotsResponses = {
     200: unknown;
 };
 
+export type GetVariablesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/notification-messages/variables';
+};
+
+export type GetVariablesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListNotificationVariableResponse;
+};
+
+export type GetVariablesResponse = GetVariablesResponses[keyof GetVariablesResponses];
+
+export type ExportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Registration date from (YYYY-MM-DD)
+         */
+        crtFromDt?: string;
+        /**
+         * Registration date to, inclusive (YYYY-MM-DD)
+         */
+        crtToDt?: string;
+        /**
+         * Status: Y used, N unused; empty = all
+         */
+        useYns?: Array<string>;
+        /**
+         * Processing type (PRCS_STTS_CD)
+         */
+        prcsSttsCd?: string;
+        /**
+         * Title, partial match
+         */
+        notiTtl?: string;
+        /**
+         * Channel: MAIL (EMAIL), ZALO (ZALO_ZNS); empty = all
+         */
+        notiMediaSe?: string;
+        /**
+         * Recipient type: MBR user, EMP admin; empty = all
+         */
+        notiRcvrSeCd?: string;
+        /**
+         * No. or service type, partial match
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/notification-messages/excel';
+};
+
+export type ExportResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type GetHistories3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
-         * Sent date from (YYYY-MM-DD), required / Gửi từ ngày
+         * Sent date from (YYYY-MM-DD), required
          */
         fromDt: string;
         /**
-         * Sent date to, inclusive (YYYY-MM-DD), required; at most 92 days after fromDt / Gửi đến ngày
+         * Sent date to, inclusive (YYYY-MM-DD), required; at most 92 days after fromDt
          */
         toDt: string;
         /**
-         * Keyword target: TITLE (default), CONTENT, RECIPIENT (member / employee number) / Tìm theo
+         * Keyword target: TITLE (default), CONTENT (partial match), RECIPIENT (full e-mail address or phone, exact match)
          */
         searchType?: 'TITLE' | 'CONTENT' | 'RECIPIENT';
         /**
-         * Keyword, partial match / Từ khoá
+         * Keyword, partial match
          */
         keyword?: string;
         /**
-         * Channel / Kênh
+         * Channel
          */
         notiMediaSe?: string;
         /**
-         * Delivery result: Y sent, N failed / Kết quả gửi
+         * Delivery result: Y sent, N failed
          */
         sndngScsYn?: string;
     };
@@ -22579,11 +27164,11 @@ export type GetHistories3Responses = {
 
 export type GetHistories3Response = GetHistories3Responses[keyof GetHistories3Responses];
 
-export type GetHistoryData = {
+export type GetHistory3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22597,54 +27182,54 @@ export type GetHistoryData = {
     url: '/api/v1/notification-histories/{logId}';
 };
 
-export type GetHistoryResponses = {
+export type GetHistory3Responses = {
     /**
      * OK
      */
     200: ApiResponseNotificationHistoryResponse;
 };
 
-export type GetHistoryResponse = GetHistoryResponses[keyof GetHistoryResponses];
+export type GetHistory3Response = GetHistory3Responses[keyof GetHistory3Responses];
 
-export type ExportData = {
+export type Export1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * Sent date from (YYYY-MM-DD), required / Gửi từ ngày
+         * Sent date from (YYYY-MM-DD), required
          */
         fromDt: string;
         /**
-         * Sent date to, inclusive (YYYY-MM-DD), required; at most 92 days after fromDt / Gửi đến ngày
+         * Sent date to, inclusive (YYYY-MM-DD), required; at most 92 days after fromDt
          */
         toDt: string;
         /**
-         * Keyword target: TITLE (default), CONTENT, RECIPIENT (member / employee number) / Tìm theo
+         * Keyword target: TITLE (default), CONTENT (partial match), RECIPIENT (full e-mail address or phone, exact match)
          */
         searchType?: 'TITLE' | 'CONTENT' | 'RECIPIENT';
         /**
-         * Keyword, partial match / Từ khoá
+         * Keyword, partial match
          */
         keyword?: string;
         /**
-         * Channel / Kênh
+         * Channel
          */
         notiMediaSe?: string;
         /**
-         * Delivery result: Y sent, N failed / Kết quả gửi
+         * Delivery result: Y sent, N failed
          */
         sndngScsYn?: string;
     };
     url: '/api/v1/notification-histories/excel';
 };
 
-export type ExportResponses = {
+export type Export1Responses = {
     /**
      * OK
      */
@@ -22655,7 +27240,7 @@ export type GetMenuOptionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22679,7 +27264,7 @@ export type GetFeePaymentsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22706,7 +27291,7 @@ export type GetApplicationHistoryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22733,94 +27318,94 @@ export type ExcelData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Approval period from (YYYY-MM-DD): date the member became a General Member; members without an approval date are excluded / Kỳ duyệt từ: ngày chuyển thành hội viên thường; hội viên chưa có ngày duyệt bị loại
+         * Approval period from (YYYY-MM-DD): date the member became a General Member; members without an approval date are excluded
          */
         aprvFromDt?: string;
         /**
-         * Approval period to, inclusive (YYYY-MM-DD) / Kỳ duyệt đến (bao gồm)
+         * Approval period to, inclusive (YYYY-MM-DD)
          */
         aprvToDt?: string;
         /**
-         * Field searched by searchText (omitted: MBR_NO) / Trường tìm kiếm (không gửi: mã hội viên): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only / ALL hoặc rỗng = tìm mọi trường; login, SĐT, email, MST chỉ khớp nguyên giá trị
+         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only
          */
         searchField?: 'ALL' | 'MBR_NO' | 'SGDN_MBR_NO' | 'LGN_ID' | 'MBR_NM' | 'TELNO' | 'EML_ADDR' | 'ORGNZ_NM' | 'MST_NO';
         /**
-         * Search text, partial match on searchField / Từ khoá, khớp một phần theo searchField
+         * Search text, partial match on searchField
          */
         searchText?: string;
         /**
-         * Member grade / Hạng hội viên: T Temporary / Tạm thời, G General / Thường, F Full / Chính thức, DELETED deleted members / hội viên đã xoá (Show Deleted Members). Without DELETED, deleted members are excluded
+         * Member grade: T Temporary, G General, F Full, DELETED deleted members (Show Deleted Members). Without DELETED, deleted members are excluded
          */
         mbrGrdCds?: Array<'T' | 'G' | 'F' | 'DELETED'>;
         /**
-         * Member type / Loại hội viên (MBR_TYPE_CD): P Individual / Cá nhân, F Foreigner / Người nước ngoài, O Organization / Tổ chức
+         * Member type (MBR_TYPE_CD): P Individual, F Foreigner, O Organization
          */
         mbrTypeCds?: Array<'P' | 'F' | 'O'>;
         /**
-         * Status / Trạng thái: PENDING_APPROVAL chờ duyệt, SUPPLEMENT_REQUESTED yêu cầu bổ sung, REJECTED từ chối, ACTIVE hoạt động, LOCKED bị khoá (status L or 5 wrong passwords / sai mật khẩu 5 lần)
+         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords)
          */
         sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'>;
         /**
-         * Membership / Phí hội viên: PAID paid / đã nộp, EXEMPT exempt / miễn phí (both with a currently valid membership period / có kỳ hội viên còn hiệu lực), NONE no currently valid membership period / không có kỳ hội viên còn hiệu lực
+         * Membership: PAID paid, EXEMPT exempt (both with a currently valid membership period), NONE no currently valid membership period
          */
         mbrshpPayCds?: Array<'PAID' | 'EXEMPT' | 'NONE'>;
         /**
-         * Legacy account status (ACTIVE, LOCKED) - use sttsCds / Trạng thái tài khoản cũ - dùng sttsCds
+         * Legacy account status (ACTIVE, LOCKED) - use sttsCds
          */
         acntSttsCds?: Array<'ACTIVE' | 'LOCKED'>;
         /**
-         * Legacy member classification / Phân loại hội viên cũ
+         * Legacy member classification
          */
         mbrClsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'PENDING_PAYMENT' | 'VERIFIED' | 'REJECTED' | 'CANCELLED'>;
         /**
-         * Legacy approval stage / Giai đoạn phê duyệt cũ
+         * Legacy approval stage
          */
         atrzStages?: Array<'NOT_RECEIVED' | 'REQUESTED' | 'IN_PROGRESS' | 'APPROVED' | 'REJECTED' | 'SUPPLEMENT_REQUESTED'>;
         /**
-         * Re-application: Y = an earlier round was sent back or rejected, N = first applications only / Hồ sơ nộp lại
+         * Re-application: Y = an earlier round was sent back or rejected, N = first applications only
          */
         reappliedYn?: 'Y' | 'N';
         /**
-         * Raw member status / Trạng thái hội viên gốc (MBR_STTS_CD)
+         * Raw member status (MBR_STTS_CD)
          */
         mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'D'>;
         /**
-         * Legacy: member or assignee name keyword - use searchField=MBR_NM / Từ khoá tên (cũ)
+         * Legacy: member or assignee name keyword - use searchField=MBR_NM
          */
         mbrNm?: string;
         /**
-         * Legacy: organization name keyword - use searchField=ORGNZ_NM / Từ khoá tên tổ chức (cũ)
+         * Legacy: organization name keyword - use searchField=ORGNZ_NM
          */
         orgnzNm?: string;
         /**
-         * Legacy: phone keyword - use searchField=TELNO / Từ khoá số điện thoại (cũ)
+         * Legacy: phone keyword - use searchField=TELNO
          */
         telno?: string;
         /**
-         * Legacy: member code keyword - use searchField=MBR_NO / Từ khoá mã hội viên (cũ)
+         * Legacy: member code keyword - use searchField=MBR_NO
          */
         mbrNo?: string;
         /**
-         * Legacy: email keyword - use searchField=EML_ADDR / Từ khoá email (cũ)
+         * Legacy: email keyword - use searchField=EML_ADDR
          */
         emlAddr?: string;
         /**
-         * Legacy: registration date from (YYYY-MM-DD) / Ngày đăng ký từ (cũ)
+         * Legacy: registration date from (YYYY-MM-DD)
          */
         regFromDt?: string;
         /**
-         * Legacy: registration date to, inclusive (YYYY-MM-DD) / Ngày đăng ký đến (cũ)
+         * Legacy: registration date to, inclusive (YYYY-MM-DD)
          */
         regToDt?: string;
         /**
-         * Sort column, same keys as the list / Cột sắp xếp
+         * Sort column, same keys as the list
          */
         sortBy?: string;
         /**
@@ -22842,7 +27427,7 @@ export type GetApprovalSummaryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22864,27 +27449,27 @@ export type GetDistrictsByProvinceData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
     query?: {
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * District code (partial match) / Mã Quận/Huyện (khớp một phần)
+         * District code (partial match)
          */
         distCd?: string;
         /**
-         * District name (partial match) / Tên Quận/Huyện (khớp một phần)
+         * District name (partial match)
          */
         distNm?: string;
     };
@@ -22904,7 +27489,7 @@ export type ExportProvincesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22926,26 +27511,26 @@ export type GetAuctions1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
@@ -22969,11 +27554,11 @@ export type GetAuctions1Responses = {
 
 export type GetAuctions1Response = GetAuctions1Responses[keyof GetAuctions1Responses];
 
-export type GetSummaryData = {
+export type GetSummary1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -22984,20 +27569,20 @@ export type GetSummaryData = {
     url: '/api/v1/live-auctions/{auctnNo}';
 };
 
-export type GetSummaryResponses = {
+export type GetSummary1Responses = {
     /**
      * OK
      */
     200: ApiResponseLiveAuctionSummaryResponse;
 };
 
-export type GetSummaryResponse = GetSummaryResponses[keyof GetSummaryResponses];
+export type GetSummary1Response = GetSummary1Responses[keyof GetSummary1Responses];
 
 export type GetCertificateData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23021,7 +27606,7 @@ export type GetSnapshotData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23050,7 +27635,7 @@ export type GetBidsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23059,19 +27644,19 @@ export type GetBidsData = {
     };
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
     };
@@ -23091,7 +27676,7 @@ export type GetRecordData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23115,7 +27700,7 @@ export type GetLanguagesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23137,7 +27722,7 @@ export type Excel1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23159,22 +27744,22 @@ export type GetDetailData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * Screen ID / Mã màn hình
+         * Screen ID
          */
         scrnId: string;
         /**
-         * Label category / Phân loại
+         * Label category
          */
         lblSeCd: string;
         /**
-         * Label code / Mã nhãn
+         * Label code
          */
         lblCd: string;
     };
@@ -23194,19 +27779,19 @@ export type GetBranchesByInstitutionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
     query?: {
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
     };
@@ -23226,7 +27811,7 @@ export type ExportInstitutionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23248,7 +27833,7 @@ export type LookupEmployeesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23273,26 +27858,26 @@ export type ExportEmployeesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Employee number search keyword / Từ khóa mã nhân viên
+         * Employee number search keyword
          */
         empNo?: string;
         /**
-         * Employee name search keyword, accent-insensitive / Từ khóa tên nhân viên
+         * Employee name search keyword, accent-insensitive
          */
         empNm?: string;
         /**
-         * Employee status filter (H, L, R, S) / Trạng thái nhân viên
+         * Employee status filter (H, L, R, S)
          */
         empSttsCd?: string;
         /**
-         * Position name search keyword / Từ khóa chức vụ
+         * Position name search keyword
          */
         jbpsNm?: string;
     };
@@ -23310,7 +27895,7 @@ export type DeleteDebtorsData = {
     body: DebtorDeleteRequest;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23332,7 +27917,7 @@ export type GetDebtorsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23357,7 +27942,7 @@ export type GetDebtorData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23384,7 +27969,7 @@ export type ExportDebtorsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23402,11 +27987,11 @@ export type ExportDebtorsResponses = {
     200: unknown;
 };
 
-export type GetSummary1Data = {
+export type GetSummary2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23415,27 +28000,27 @@ export type GetSummary1Data = {
     url: '/api/v1/dashboard/summary';
 };
 
-export type GetSummary1Responses = {
+export type GetSummary2Responses = {
     /**
      * OK
      */
     200: ApiResponseDashboardSummaryResponse;
 };
 
-export type GetSummary1Response = GetSummary1Responses[keyof GetSummary1Responses];
+export type GetSummary2Response = GetSummary2Responses[keyof GetSummary2Responses];
 
 export type GetExchangeRatesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Only rates shown on the user web / Chỉ tỷ giá đang hiển thị
+         * Only rates shown on the user web
          */
         displayedOnly?: boolean;
     };
@@ -23451,11 +28036,80 @@ export type GetExchangeRatesResponses = {
 
 export type GetExchangeRatesResponse = GetExchangeRatesResponses[keyof GetExchangeRatesResponses];
 
+export type Excel2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        cond: PostSearchRequest;
+        sort: PageRequest;
+    };
+    url: '/api/v1/contents/npl-announcements/excel';
+};
+
+export type Excel2Responses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type Excel3Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        cond: PostSearchRequest;
+        sort: PageRequest;
+    };
+    url: '/api/v1/contents/notices/excel';
+};
+
+export type Excel3Responses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type Excel4Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        cond: PostSearchRequest;
+        sort: PageRequest;
+    };
+    url: '/api/v1/contents/news/excel';
+};
+
+export type Excel4Responses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type Options2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23473,23 +28127,23 @@ export type Options2Responses = {
 
 export type Options2Response = Options2Responses[keyof Options2Responses];
 
-export type Excel2Data = {
+export type Excel5Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         cond: PostSearchRequest;
-        sortBy?: string;
+        sort: PageRequest;
     };
     url: '/api/v1/contents/legal-documents/excel';
 };
 
-export type Excel2Responses = {
+export type Excel5Responses = {
     /**
      * OK
      */
@@ -23500,7 +28154,7 @@ export type GetInquiriesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23525,13 +28179,13 @@ export type GetInquiryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Post number / Mã bài viết
+         * Post number
          */
         pstNo: string;
     };
@@ -23548,22 +28202,24 @@ export type GetInquiryResponses = {
 
 export type GetInquiryResponse = GetInquiryResponses[keyof GetInquiryResponses];
 
-export type Excel3Data = {
+export type Excel6Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         cond: InquirySearchRequest;
+        sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/contents/inquiries/excel';
 };
 
-export type Excel3Responses = {
+export type Excel6Responses = {
     /**
      * OK
      */
@@ -23574,19 +28230,19 @@ export type GetGroup1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * File group ID / Mã nhóm tệp
+         * File group ID
          */
         fileUnqId: string;
     };
     query: {
         /**
-         * Board the files belong to / Bảng tin sở hữu tệp
+         * Board the files belong to
          */
         board: 'NOTICE' | 'FAQ' | 'INQUIRY' | 'NPL_ANNOUNCEMENT' | 'SERVICE_GUIDE' | 'LEGAL' | 'NEWS' | 'CAREER' | 'ABOUT' | 'SITE_DISPLAY';
     };
@@ -23602,11 +28258,11 @@ export type GetGroup1Responses = {
 
 export type GetGroup1Response = GetGroup1Responses[keyof GetGroup1Responses];
 
-export type Excel4Data = {
+export type Excel7Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23614,45 +28270,46 @@ export type Excel4Data = {
     query: {
         cond: PostSearchRequest;
         sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/contents/faqs/excel';
 };
 
-export type Excel4Responses = {
+export type Excel7Responses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type Excel5Data = {
+export type Excel8Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         cond: PostSearchRequest;
-        sortBy?: string;
+        sort: PageRequest;
     };
     url: '/api/v1/contents/careers/excel';
 };
 
-export type Excel5Responses = {
+export type Excel8Responses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type Excel6Data = {
+export type Excel9Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23663,7 +28320,7 @@ export type Excel6Data = {
     url: '/api/v1/contents/banners/excel';
 };
 
-export type Excel6Responses = {
+export type Excel9Responses = {
     /**
      * OK
      */
@@ -23674,7 +28331,7 @@ export type GetContracts2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23699,7 +28356,7 @@ export type GetContractMember2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23726,7 +28383,7 @@ export type GetFees3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23753,7 +28410,7 @@ export type GetApprovalHistories2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23776,11 +28433,33 @@ export type GetApprovalHistories2Responses = {
 
 export type GetApprovalHistories2Response = GetApprovalHistories2Responses[keyof GetApprovalHistories2Responses];
 
+export type GetFeeItems2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/consulting-contracts/fee-items';
+};
+
+export type GetFeeItems2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListFeeResponse;
+};
+
+export type GetFeeItems2Response = GetFeeItems2Responses[keyof GetFeeItems2Responses];
+
 export type ExportExcel7Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23803,19 +28482,19 @@ export type GetCodesByGroupData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCd: string;
     };
     query?: {
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
     };
@@ -23835,7 +28514,7 @@ export type ExportCodeGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23857,18 +28536,18 @@ export type GetAllCodeGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Use status filter (Y/N, empty = all) / Bộ lọc trạng thái
+         * Use status filter (Y/N, empty = all)
          */
         useYn?: string;
         /**
-         * Search keyword (groupCd or groupNm) / Từ khóa tìm kiếm
+         * Search keyword (groupCd or groupNm)
          */
         keyword?: string;
     };
@@ -23888,7 +28567,7 @@ export type GetCollateralAssetsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23913,7 +28592,7 @@ export type GetCollateralAssetData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23940,7 +28619,7 @@ export type ExportCollateralAssetsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23958,11 +28637,11 @@ export type ExportCollateralAssetsResponses = {
     200: unknown;
 };
 
-export type Delete10Data = {
+export type Delete9Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -23973,20 +28652,20 @@ export type Delete10Data = {
     url: '/api/v1/bidders/{bdrNo}';
 };
 
-export type Delete10Responses = {
+export type Delete9Responses = {
     /**
      * OK
      */
     200: ApiResponseVoid;
 };
 
-export type Delete10Response = Delete10Responses[keyof Delete10Responses];
+export type Delete9Response = Delete9Responses[keyof Delete9Responses];
 
 export type GetBidderData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24013,26 +28692,26 @@ export type GetAuctions2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
@@ -24060,7 +28739,7 @@ export type GetBiddersData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24072,19 +28751,19 @@ export type GetBiddersData = {
     };
     query?: {
         /**
-         * Page number (1-based) / Số trang (bắt đầu từ 1)
+         * Page number (1-based)
          */
         page?: number;
         /**
-         * Page size / Số lượng bản ghi mỗi trang
+         * Page size
          */
         size?: number;
         /**
-         * Sort column / Cột cần sắp xếp
+         * Sort column
          */
         sortBy?: string;
         /**
-         * Sort direction (ASC/DESC) / Hướng sắp xếp (ASC/DESC)
+         * Sort direction (ASC/DESC)
          */
         sortDirection?: string;
         /**
@@ -24108,7 +28787,7 @@ export type GetCollateralsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24131,22 +28810,22 @@ export type GetCollateralsResponses = {
 
 export type GetCollateralsResponse = GetCollateralsResponses[keyof GetCollateralsResponses];
 
-export type Export1Data = {
+export type Export2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Auction start from (YYYY-MM-DD) / Bắt đầu từ ngày
+         * Auction start from (YYYY-MM-DD)
          */
         auctnFromDate?: string;
         /**
-         * Auction start to, inclusive (YYYY-MM-DD) / Bắt đầu đến ngày
+         * Auction start to, inclusive (YYYY-MM-DD)
          */
         auctnToDate?: string;
         /**
@@ -24162,25 +28841,25 @@ export type Export1Data = {
          */
         auctnType?: string;
         /**
-         * Auction number or name, partial match / Số hoặc tên đấu giá
+         * Auction number or name, partial match
          */
         keyword?: string;
     };
     url: '/api/v1/auctions/excel';
 };
 
-export type Export1Responses = {
+export type Export2Responses = {
     /**
      * OK
      */
     200: unknown;
 };
 
-export type PreviewData = {
+export type Preview1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24198,20 +28877,20 @@ export type PreviewData = {
     url: '/api/v1/attachments/{fileUnqId}/{fileSeq}/preview';
 };
 
-export type PreviewResponses = {
+export type Preview1Responses = {
     /**
      * OK
      */
     200: Blob | File;
 };
 
-export type PreviewResponse = PreviewResponses[keyof PreviewResponses];
+export type Preview1Response = Preview1Responses[keyof Preview1Responses];
 
 export type DownloadData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24242,7 +28921,7 @@ export type GetDetail1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24269,7 +28948,7 @@ export type GetInboxData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24294,7 +28973,7 @@ export type GetInboxSummaryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24316,7 +28995,7 @@ export type GetCandidatesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24331,15 +29010,15 @@ export type GetCandidatesData = {
          */
         stpNo: number;
         /**
-         * Employee number, partial match / Mã nhân viên (khớp một phần)
+         * Employee number, partial match
          */
         keyword?: string;
         /**
-         * Employee name, partial match, case-insensitive (VPA020500P01) / Tên nhân viên (khớp một phần)
+         * Employee name, partial match, case-insensitive (VPA020500P01)
          */
         empNm?: string;
         /**
-         * Session in progress: candidates from the roles snapshotted when it started, not the current process (which may have been edited since) / Phiên đang xử lý: lấy vai trò theo ảnh chụp của phiên
+         * Session in progress: candidates from the roles snapshotted when it started, not the current process (which may have been edited since)
          */
         atrzHstryId?: string;
     };
@@ -24359,7 +29038,7 @@ export type DeleteLabelData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24385,7 +29064,7 @@ export type GetLabelsByScrnData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24410,7 +29089,7 @@ export type GetLabelRowsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24436,7 +29115,7 @@ export type GetLanguages1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24458,7 +29137,7 @@ export type DownloadTemplateData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24478,7 +29157,7 @@ export type DownloadExcelData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24499,7 +29178,7 @@ export type GetBulkLabelsData = {
     headers?: {
         'X-Lang'?: string;
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24521,7 +29200,7 @@ export type DownloadFileData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24534,14 +29213,14 @@ export type DownloadFileData = {
 
 export type DownloadFileErrors = {
     /**
-     * File not found / Không tìm thấy tập tin
+     * File not found
      */
     404: unknown;
 };
 
 export type DownloadFileResponses = {
     /**
-     * Download successful / Tải về thành công
+     * Download successful
      */
     200: Blob | File;
 };
@@ -24552,7 +29231,7 @@ export type DownloadFile1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24563,14 +29242,14 @@ export type DownloadFile1Data = {
 
 export type DownloadFile1Errors = {
     /**
-     * File not found / Không tìm thấy tập tin
+     * File not found
      */
     404: unknown;
 };
 
 export type DownloadFile1Responses = {
     /**
-     * Download successful / Tải về thành công
+     * Download successful
      */
     200: Blob | File;
 };
@@ -24581,13 +29260,13 @@ export type GetProgramsByMenuCdData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Menu code / Mã menu
+         * Menu code
          */
         menuCd: string;
     };
@@ -24608,7 +29287,7 @@ export type GetMyPermissionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24630,14 +29309,14 @@ export type GetMyMenusData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Language code (EN, VN, KR) / Mã ngôn ngữ (EN, VN, KR)
+         * Language code (VN, EN)
          */
         langCd?: string;
     };
@@ -24657,22 +29336,22 @@ export type GetAllMenusData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query?: {
         /**
-         * Language code for translation label lookup / Mã ngôn ngữ tra cứu nhãn bản dịch
+         * Language code for translation label lookup
          */
         langCd?: string;
         /**
-         * Menu code search keyword / Từ khóa tìm kiếm mã menu
+         * Menu code search keyword
          */
         menuCd?: string;
         /**
-         * Menu name search keyword / Từ khóa tìm kiếm tên menu
+         * Menu name search keyword
          */
         menuNm?: string;
     };
@@ -24692,7 +29371,7 @@ export type GetActiveProvincesData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24714,13 +29393,13 @@ export type GetActiveDistrictsByProvinceData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Province code / Mã Tỉnh/Thành phố
+         * Province code
          */
         mctpvCd: string;
     };
@@ -24741,7 +29420,7 @@ export type GetActiveInstitutionsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24763,13 +29442,13 @@ export type GetActiveBranchesByInstitutionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Financial Institution Code / Mã tổ chức tài chính
+         * Financial Institution Code
          */
         fnstCd: number;
     };
@@ -24790,14 +29469,14 @@ export type GetCodesByGroupsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path?: never;
     query: {
         /**
-         * List of Code Group IDs / Danh sách mã nhóm
+         * List of Code Group IDs
          */
         groups: Array<string>;
     };
@@ -24817,13 +29496,13 @@ export type GetCodesByGroup1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCode: string;
     };
@@ -24844,17 +29523,17 @@ export type GetCodeData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * Code Group ID / Mã nhóm mã
+         * Code Group ID
          */
         groupCode: string;
         /**
-         * Code Value / Giá trị mã
+         * Code Value
          */
         code: string;
     };
@@ -24875,7 +29554,7 @@ export type GetPublicKeyData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24898,7 +29577,7 @@ export type GetMeData = {
     headers?: {
         'X-Lang'?: string;
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24920,7 +29599,7 @@ export type GetRegistryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24942,7 +29621,7 @@ export type GetJobHistoryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24968,7 +29647,7 @@ export type ExportJobsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -24990,7 +29669,7 @@ export type GetAllHistoryData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25016,7 +29695,7 @@ export type ResetData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25036,11 +29715,11 @@ export type ResetResponses = {
 
 export type ResetResponse = ResetResponses[keyof ResetResponses];
 
-export type GetStatus1Data = {
+export type GetStatus2Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25051,20 +29730,20 @@ export type GetStatus1Data = {
     url: '/api/admin/auth/login-attempts/{loginId}';
 };
 
-export type GetStatus1Responses = {
+export type GetStatus2Responses = {
     /**
      * OK
      */
     200: ApiResponseLoginAttemptStatusResponse;
 };
 
-export type GetStatus1Response = GetStatus1Responses[keyof GetStatus1Responses];
+export type GetStatus2Response = GetStatus2Responses[keyof GetStatus2Responses];
 
 export type Reset1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25084,11 +29763,11 @@ export type Reset1Responses = {
 
 export type Reset1Response = Reset1Responses[keyof Reset1Responses];
 
-export type GetStatus2Data = {
+export type GetStatus3Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25099,20 +29778,20 @@ export type GetStatus2Data = {
     url: '/api/admin/auth/lockouts/{loginId}';
 };
 
-export type GetStatus2Responses = {
+export type GetStatus3Responses = {
     /**
      * OK
      */
     200: ApiResponseLoginAttemptStatusResponse;
 };
 
-export type GetStatus2Response = GetStatus2Responses[keyof GetStatus2Responses];
+export type GetStatus3Response = GetStatus3Responses[keyof GetStatus3Responses];
 
 export type ResetAllData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25134,7 +29813,7 @@ export type GetLockedAccountsData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25156,7 +29835,7 @@ export type ResetAll1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25178,7 +29857,7 @@ export type GetLockedAccounts1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25196,11 +29875,42 @@ export type GetLockedAccounts1Responses = {
 
 export type GetLockedAccounts1Response = GetLockedAccounts1Responses[keyof GetLockedAccounts1Responses];
 
+export type DeleteExceptionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Rule code
+         */
+        lmtCd: string;
+        /**
+         * Account
+         */
+        trgtId: string;
+    };
+    query?: never;
+    url: '/api/v1/zalo/limits/rules/{lmtCd}/exceptions/{trgtId}';
+};
+
+export type DeleteExceptionResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseVoid;
+};
+
+export type DeleteExceptionResponse = DeleteExceptionResponses[keyof DeleteExceptionResponses];
+
 export type CancelSessionData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25227,7 +29937,7 @@ export type RemoveFileData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25254,47 +29964,47 @@ export type RemoveFileResponses = {
 
 export type RemoveFileResponse = RemoveFileResponses[keyof RemoveFileResponses];
 
-export type Delete11Data = {
+export type Delete10Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
     path: {
         /**
-         * File group ID / Mã nhóm tệp
+         * File group ID
          */
         fileUnqId: string;
         /**
-         * File sequence / Số thứ tự tệp
+         * File sequence
          */
         fileSeq: number;
     };
     query: {
         /**
-         * Board the files belong to / Bảng tin sở hữu tệp
+         * Board the files belong to
          */
         board: 'NOTICE' | 'FAQ' | 'INQUIRY' | 'NPL_ANNOUNCEMENT' | 'SERVICE_GUIDE' | 'LEGAL' | 'NEWS' | 'CAREER' | 'ABOUT' | 'SITE_DISPLAY';
     };
     url: '/api/v1/contents/files/{fileUnqId}/{fileSeq}';
 };
 
-export type Delete11Responses = {
+export type Delete10Responses = {
     /**
      * OK
      */
     200: ApiResponseVoid;
 };
 
-export type Delete11Response = Delete11Responses[keyof Delete11Responses];
+export type Delete10Response = Delete10Responses[keyof Delete10Responses];
 
 export type DeleteFileData = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25305,14 +30015,14 @@ export type DeleteFileData = {
 
 export type DeleteFileErrors = {
     /**
-     * File not found / Không tìm thấy tập tin
+     * File not found
      */
     404: unknown;
 };
 
 export type DeleteFileResponses = {
     /**
-     * Deletion successful / Xóa thành công
+     * Deletion successful
      */
     200: {
         [key: string]: string;
@@ -25325,7 +30035,7 @@ export type DeleteFile1Data = {
     body?: never;
     headers?: {
         /**
-         * Response language: vi (Vietnamese, default) or en (English) / Ngôn ngữ phản hồi
+         * Response language: vi (Vietnamese, default) or en (English)
          */
         'Accept-Language'?: 'vi' | 'en';
     };
@@ -25338,14 +30048,14 @@ export type DeleteFile1Data = {
 
 export type DeleteFile1Errors = {
     /**
-     * File not found / Không tìm thấy tập tin
+     * File not found
      */
     404: unknown;
 };
 
 export type DeleteFile1Responses = {
     /**
-     * Deletion successful / Xóa thành công
+     * Deletion successful
      */
     200: {
         [key: string]: string;

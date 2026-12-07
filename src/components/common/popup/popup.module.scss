@@ -66,6 +66,32 @@
   }
 }
 
+/* Form popups stay inside the viewport (16px margin): title bar and CTA row fixed, the body scrolls inside. */
+.fit {
+  :global(.ant-modal-container) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+
+  :global(.ant-modal-header),
+  :global(.ant-modal-footer) {
+    flex: none;
+  }
+
+  :global(.ant-modal-body) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  :global(.ant-modal-footer) {
+    padding-top: 12px;
+    border-top: 1px solid var(--color-navy-100, #eaeaf1);
+  }
+}
+
 .messageModal {
   :global(.ant-modal-body) {
     padding: 24px 32px 20px;

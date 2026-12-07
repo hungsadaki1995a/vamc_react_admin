@@ -29,7 +29,6 @@ export interface UseFaqsParams {
   pageSize?: number;
   sortBy?: string;
   sortDirection?: 'ASC' | 'DESC';
-  category?: string;  // FAQ_CTGRY_CD code; empty or 'ALL' = every category
   fromDate?: string;  // 'DD/MM/YYYY'; empty = no lower bound
   toDate?: string;    // 'DD/MM/YYYY'; empty = no upper bound
   published?: string; // '' for All, 'Y' for Posted, 'N' for Not Posted
@@ -125,12 +124,9 @@ export function buildFaqQueryParams(params: UseFaqsParams): {
     ...(params.sortDirection ? { sortDirection: params.sortDirection } : {}),
   };
 
-  // Search conditions:
-  // 1. category: one FAQ_CTGRY_CD code, or none for all categories
-  // 2. fromDate / toDate: registration period, only when the user picks one
+  // Search conditions (no category: the list shows every FAQ_CTGRY_CD category):
+  // fromDate / toDate: registration period, only when the user picks one
   const cond: PostSearchRequest = {
-    // category is an exact match on FAQ_CTGRY_CD — leave it out to list every category.
-    ...(params.category && params.category !== 'ALL' ? { category: params.category } : {}),
     ...(params.fromDate ? { fromDate: params.fromDate } : {}),
     ...(params.toDate ? { toDate: params.toDate } : {}),
     ...(params.published && params.published !== 'ALL' ? { published: params.published } : {}),

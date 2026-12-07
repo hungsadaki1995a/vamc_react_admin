@@ -1,10 +1,5 @@
 /* FAQ Register / Edit popup: frame and field grid come from SysFormModal / SysFieldGrid (sys-ui). */
 
-/* Category select keeps the width of a normal field instead of the full row. */
-.category {
-  max-width: 320px;
-}
-
 /* Answer / Answer (EN) rich-text editors (design: about 230px tall including the toolbar). */
 .editor {
   --rte-min-height: 230px;

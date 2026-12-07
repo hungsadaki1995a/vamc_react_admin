@@ -222,7 +222,11 @@ export default function RichTextEditor({
     content: value,
     editable: !disabled,
     editorProps: { attributes: { class: styles.content, ...(ariaLabel ? { 'aria-label': ariaLabel } : {}) } },
-    onUpdate: ({ editor: e }) => onChange(toHtml(e)),
+    // Only real edits reach the form. TipTap also fires `update` without a document change (e.g. setEditable); an
+    // early one reported '' and, when the loaded value arrived in the same tick, wiped it (Edit FAQ: empty Answer).
+    onUpdate: ({ editor: e, transaction }) => {
+      if (transaction.docChanged) onChange(toHtml(e));
+    },
   });
 
   // Value replaced from outside (data loaded after mount)
@@ -233,7 +237,8 @@ export default function RichTextEditor({
   }, [editor, value]);
 
   useEffect(() => {
-    editor?.setEditable(!disabled);
+    // No `update` event: toggling editable does not change the value.
+    editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
 
   const frameClass = [styles.editor, invalid ? styles.invalid : '', disabled ? styles.disabled : ''].filter(Boolean).join(' ');

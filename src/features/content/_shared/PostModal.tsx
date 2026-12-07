@@ -832,7 +832,6 @@ export default function PostModal({
   return (
     <SysFormModal
       open
-      fitViewport
       width={1200}
       title={title}
       onCancel={onClose}

@@ -109,7 +109,7 @@ export default function Popup({
       closeIcon={closeIcon ?? <img src={popupClose} alt="" className={styles.closeIcon} />}
       title={modalTitle}
       footer={defaultFooter}
-      className={[styles.root, isMessagePopup ? styles.messageModal : '', className].filter(Boolean).join(' ')}
+      className={[styles.root, isMessagePopup ? styles.messageModal : styles.fit, className].filter(Boolean).join(' ')}
       wrapClassName={[styles.wrap, wrapClassName].filter(Boolean).join(' ')}
     >
       {isMessagePopup ? (

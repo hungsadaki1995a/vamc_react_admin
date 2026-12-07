@@ -405,44 +405,15 @@ $filter-label-width: 88px;
   background: $label-bg;
 }
 
+/* The popup fits the viewport (Popup): header and footer fixed, the body scrolls; the footer's top line marks the
+   edge of a scrolled body. */
 .modal :global(.ant-modal-body) {
-  padding: 20px 30px 0;
+  padding: 20px 30px;
 }
 
 .modal :global(.ant-modal-footer) {
   margin: 0;
-  padding: 20px 30px 24px;
-}
-
-/* Fit the viewport (SysFormModal `fitViewport`): 24px clear above and below, header and footer fixed,
-   only the body scrolls. */
-.modalFit:global(.ant-modal) {
-  top: 0;
-  max-width: calc(100vw - 32px);
-  padding-bottom: 0;
-}
-
-.modalFit :global(.ant-modal-container) {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 48px);
-  max-height: calc(100dvh - 48px);
-}
-
-.modalFit :global(.ant-modal-header),
-.modalFit :global(.ant-modal-footer) {
-  flex: none;
-}
-
-.modalFit :global(.ant-modal-body) {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding-bottom: 20px;
-}
-
-.modalFit :global(.ant-modal-footer) {
-  padding-top: 12px;
+  padding: 12px 30px 24px;
   border-top: 1px solid $border;
 }
 

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppRadio from '@/components/inputs/AppRadio';
-import AppSelect from '@/components/inputs/AppSelect';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
@@ -13,12 +12,13 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import type { FaqItem } from './faq.types';
 import { useFaqDetail, usePublishedFaqCount, useSaveFaq } from './use-faq-detail';
-import { useDeleteFaqs } from './use-faqs';
+import { DEFAULT_FAQ_CATEGORY, useDeleteFaqs } from './use-faqs';
 import { useFaqCategories } from './use-faq-categories';
 import styles from './faq-detail-modal.module.scss';
 
 // FAQ Management - Register / Edit (VPA070500P01).
-// Register: [Cancel] [Register]; Edit: [Delete] … [Cancel] [Edit]. Category is kept although the design has none.
+// Register: [Cancel] [Register]; Edit: [Delete] … [Cancel] [Edit]. No Category field (as the design), but the API
+// still needs one: an edit keeps the stored category, a new FAQ gets the first FAQ_CTGRY_CD code.
 // Published FAQs stay editable. Display Order: spin box only (no typing), 1..published FAQs of the category
 // (+1 when this FAQ is not yet among them); new FAQs start at 1. Answers use the rich-text editor (HTML).
 
@@ -30,7 +30,7 @@ interface FaqDetailModalProps {
   onRefresh?: () => void;
 }
 
-type Field = 'category' | 'question' | 'answer' | 'questionEn' | 'answerEn';
+type Field = 'question' | 'answer' | 'questionEn' | 'answerEn';
 type Errors = Partial<Record<Field, string>>;
 
 export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh }: FaqDetailModalProps) {
@@ -44,7 +44,9 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
   });
 
   const categoryOptions = useFaqCategories();
-  const [category, setCategory] = useState('');
+  const category = isCreate
+    ? categoryOptions[0]?.value || DEFAULT_FAQ_CATEGORY
+    : detail?.category || faq?.category || DEFAULT_FAQ_CATEGORY;
   const [published, setPublished] = useState<'Y' | 'N'>('N');
   const [displayOrder, setDisplayOrder] = useState(1);
   const [question, setQuestion] = useState('');
@@ -57,13 +59,12 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
   const deleteFaqs = useDeleteFaqs();
 
   // (Re)fill the form whenever the popup opens or its source data changes — adjusted during render, not in an effect.
-  const formSource = [visible, isCreate, detail, faq, categoryOptions];
+  const formSource = [visible, isCreate, detail, faq];
   const [syncedSource, setSyncedSource] = useState<unknown[]>([]);
   if (formSource.some((value, index) => value !== syncedSource[index])) {
     setSyncedSource(formSource);
     setErrors({});
     if (visible && isCreate) {
-      setCategory(categoryOptions[0]?.value ?? '');
       setPublished('N');
       setDisplayOrder(1);
       setQuestion('');
@@ -73,7 +74,6 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
       setAnswerEn('');
     } else if (visible) {
       const titleEn = detail?.titleEn || faq?.titleEn || '';
-      setCategory(detail?.category || faq?.category || '');
       setPublished((detail?.published || faq?.published) === 'Y' ? 'Y' : 'N');
       setDisplayOrder(detail?.displayOrder ?? faq?.displayOrder ?? 1);
       setQuestion(detail?.title || faq?.title || '');
@@ -85,7 +85,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
     }
   }
 
-  // Range of the order: published FAQs of the selected category, plus this FAQ when it is not among them yet.
+  // Range of the order: published FAQs of the FAQ's category, plus this FAQ when it is not among them yet.
   const publishedCount = usePublishedFaqCount(category, visible && published === 'Y');
   if (!visible) return null;
 
@@ -101,7 +101,6 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
   const validate = (): boolean => {
     const next: Errors = {};
     const required = (field: string) => t('messages.sys.fieldRequired', { label: field });
-    if (!category) next.category = required(t('messages.content.faq.fields.category'));
     if (!question.trim()) next.question = required(t('messages.content.faq.fields.question'));
     if (!answer) next.answer = required(t('messages.content.faq.fields.answer'));
     if (provideEn && !questionEn.trim()) next.questionEn = required(t('messages.content.faq.fields.questionEn'));
@@ -209,17 +208,6 @@ export default function FaqDetailModal({ visible, mode, faq, onClose, onRefresh 
                 if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Tab') e.preventDefault();
               }}
               onChange={(value) => setDisplayOrder(Math.min(Math.max(value ?? 1, 1), maxOrder))}
-            />
-          </SysField>
-          <SysField label="Category" required span="full" error={errors.category}>
-            <AppSelect
-              className={styles.category}
-              value={category || undefined}
-              options={categoryOptions}
-              onChange={(value) => {
-                setCategory(String(value));
-                clearError('category');
-              }}
             />
           </SysField>
           <SysField label="Question" required span="full" error={errors.question}>

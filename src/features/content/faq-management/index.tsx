@@ -24,10 +24,9 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { FaqItem } from './faq.types';
 import { buildFaqQueryParams, useFaqs } from './use-faqs';
 import FaqDetailModal from './FaqDetailModal';
-import { useFaqCategories } from './use-faq-categories';
 import styles from './faq-management.module.scss';
 
-// FAQ Management - List (VPA07050001). Category (COM_CD FAQ_CTGRY_CD) is kept although the design has none.
+// FAQ Management - List (VPA07050001). As the design: no category filter or column — every category is listed.
 
 /** Design: 16 rows per page. */
 const PAGE_SIZE = 16;
@@ -41,15 +40,13 @@ const PUBLISH_OPTIONS = [
 
 interface FaqFilter {
   published: string;
-  category: string;
   keyword: string;
 }
 
-const INITIAL_FILTER: FaqFilter = { published: ALL, category: ALL, keyword: '' };
+const INITIAL_FILTER: FaqFilter = { published: ALL, keyword: '' };
 
 /**
  * Design column set and alignment; every column sorts on the server (`sorter: true`, key = API sort field).
- * Category is kept although the design has none.
  */
 const COLUMNS: TableColumnsType<FaqItem> = [
   {
@@ -80,15 +77,6 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     sorter: true,
     // Unpublished posts have no display order.
     render: (value: number | undefined, row) => (row.published === 'Y' && value != null ? value : '-'),
-  },
-  {
-    title: 'Category',
-    dataIndex: 'categoryNm',
-    key: 'category',
-    width: 130,
-    ellipsis: true,
-    sorter: true,
-    render: (value?: string) => value || '-',
   },
   {
     title: 'Question',
@@ -150,8 +138,6 @@ type ModalState = { mode: 'create' } | { mode: 'detail'; faq: FaqItem } | null;
 export default function FaqManagement() {
   const { t } = useTranslation();
   const list = usePagedList<FaqFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
-  const categories = useFaqCategories();
-  const categoryOptions = [{ value: ALL, label: 'All' }, ...categories];
   const params = {
     page: list.page,
     pageSize: PAGE_SIZE,
@@ -172,8 +158,7 @@ export default function FaqManagement() {
   const handleSearch = () => {
     if (!list.search({ keyword: list.draft.keyword.trim() })) void refetch();
   };
-  const filtered =
-    list.applied.published !== ALL || list.applied.category !== ALL || Boolean(list.applied.keyword);
+  const filtered = list.applied.published !== ALL || Boolean(list.applied.keyword);
 
   return (
     <SysPage>
@@ -184,13 +169,6 @@ export default function FaqManagement() {
             value={list.draft.published}
             options={PUBLISH_OPTIONS}
             onChange={(published) => list.setDraft({ published: String(published) })}
-          />
-        </SysFilterItem>
-        <SysFilterItem label="Category">
-          <AppSelect
-            value={list.draft.category}
-            options={categoryOptions}
-            onChange={(category) => list.setDraft({ category: String(category) })}
           />
         </SysFilterItem>
         <SysFilterItem label="Question">
