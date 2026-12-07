@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { QueryKey, UseMutationResult } from '@tanstack/react-query';
+import type { QueryClient, QueryKey, UseMutationResult } from '@tanstack/react-query';
 import { App } from 'antd';
 import i18n from '@/lib/i18n';
 import { ApiError } from '@/lib/api/error';
@@ -8,6 +8,23 @@ import type { ApiResponse } from '@/lib/api/types';
 interface ApiActionOptions {
   /** Query keys (prefixes) refetched after the action succeeds. */
   invalidate?: QueryKey[];
+  /**
+   * Query keys (prefixes) marked stale after the action succeeds, without calling the API now.
+   * Used for detail queries after a register/update: the list reloads, and the detail is
+   * fetched fresh only the next time it is opened.
+   */
+  markStale?: QueryKey[];
+}
+
+/** Refetches `invalidate` and only marks `markStale` stale. A failed refetch must not turn a completed write into an error. */
+function refreshAfterSuccess(
+  queryClient: QueryClient,
+  { invalidate = [], markStale = [] }: ApiActionOptions,
+): Promise<void> {
+  return Promise.allSettled([
+    ...invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ...markStale.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType: 'none' })),
+  ]).then(() => undefined);
 }
 
 /**
@@ -22,7 +39,7 @@ interface ApiActionOptions {
  */
 export function useApiAction<TData, TVariables = void>(
   action: (variables: TVariables) => Promise<ApiResponse<TData>>,
-  { invalidate = [] }: ApiActionOptions = {},
+  options: ApiActionOptions = {},
 ): UseMutationResult<ApiResponse<TData>, ApiError, TVariables> {
   const queryClient = useQueryClient();
   return useMutation<ApiResponse<TData>, ApiError, TVariables>({
@@ -35,16 +52,14 @@ export function useApiAction<TData, TVariables = void>(
         throw ApiError.from(error);
       }
     },
-    onSuccess: () =>
-      // A failed refetch must not turn a completed write into an error.
-      Promise.allSettled(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))).then(() => undefined),
+    onSuccess: () => refreshAfterSuccess(queryClient, options),
   });
 }
 
 /** Mutation wrapper for calls that resolve nothing useful (file downloads, uploads). */
 export function useApiTask<TResult, TVariables = void>(
   task: (variables: TVariables) => Promise<TResult>,
-  { invalidate = [] }: ApiActionOptions = {},
+  options: ApiActionOptions = {},
 ): UseMutationResult<TResult, ApiError, TVariables> {
   const queryClient = useQueryClient();
   return useMutation<TResult, ApiError, TVariables>({
@@ -55,9 +70,7 @@ export function useApiTask<TResult, TVariables = void>(
         throw ApiError.from(error);
       }
     },
-    onSuccess: () =>
-      // A failed refetch must not turn a completed write into an error.
-      Promise.allSettled(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))).then(() => undefined),
+    onSuccess: () => refreshAfterSuccess(queryClient, options),
   });
 }
 

@@ -30,6 +30,6 @@ export function useAnswerInquiry() {
   return useApiTask(
     ({ pstNo, answer }: AnswerInquiryVariables) =>
       answerInquiry({ path: { pstNo }, body: { answer }, throwOnError: true }),
-    { invalidate: [INQUIRY_KEYS.all, INQUIRY_KEYS.details] },
+    { invalidate: [INQUIRY_KEYS.all], markStale: [INQUIRY_KEYS.details] },
   );
 }

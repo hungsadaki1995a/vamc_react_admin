@@ -22,8 +22,10 @@ type BoardRef = Pick<BoardConfig, 'id' | 'board'>;
 
 const POST_KEYS = {
   all: (boardId: string) => ['contents', 'posts', boardId] as const,
+  lists: (boardId: string) => ['contents', 'posts', boardId, 'list'] as const,
   list: (boardId: string, search: PostSearch, page: number, size: number) =>
     ['contents', 'posts', boardId, 'list', search, page, size] as const,
+  details: (boardId: string) => ['contents', 'posts', boardId, 'detail'] as const,
   detail: (boardId: string, pstNo: string | null) => ['contents', 'posts', boardId, 'detail', pstNo] as const,
   legalOptions: ['contents', 'legal-options'] as const,
 };
@@ -61,7 +63,7 @@ export interface PublishPostsVariables {
 export function usePublishPosts(config: BoardRef) {
   return useApiAction(
     ({ pstNos, published }: PublishPostsVariables) => publishPosts(config.board, pstNos, published),
-    { invalidate: [POST_KEYS.all(config.id)] },
+    { invalidate: [POST_KEYS.lists(config.id)], markStale: [POST_KEYS.details(config.id)] },
   );
 }
 
@@ -98,6 +100,7 @@ export function useSavePost(config: BoardRef) {
       if (status) await updatePostStatus(config.board, pstNo, status);
       else if (published) await publishPosts(config.board, [pstNo], published);
     },
-    { invalidate: [POST_KEYS.all(config.id)] },
+    // Only the list reloads; the post is fetched fresh the next time it is opened.
+    { invalidate: [POST_KEYS.lists(config.id)], markStale: [POST_KEYS.details(config.id)] },
   );
 }

@@ -15,7 +15,9 @@ import type { AboutHistory, AboutHistoryRequest } from '@/api/contents/about-pag
 
 const HISTORY_KEYS = {
   all: ['contents', 'about-pages', 'history'] as const,
+  lists: ['contents', 'about-pages', 'history', 'list'] as const,
   list: (query: PageQuery) => ['contents', 'about-pages', 'history', 'list', query] as const,
+  details: ['contents', 'about-pages', 'history', 'detail'] as const,
   detail: (pstNo: string | null) => ['contents', 'about-pages', 'history', 'detail', pstNo] as const,
 };
 
@@ -45,7 +47,8 @@ export function useSaveAboutHistory() {
   return useApiAction(
     ({ pstNo, request }: SaveAboutHistoryVariables) =>
       pstNo === null ? createAboutHistory(request) : updateAboutHistory(pstNo, request),
-    { invalidate: [HISTORY_KEYS.all] },
+    // Only the list reloads; the item is fetched fresh the next time it is opened.
+    { invalidate: [HISTORY_KEYS.lists], markStale: [HISTORY_KEYS.details] },
   );
 }
 

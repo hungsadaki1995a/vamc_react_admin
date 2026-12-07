@@ -54,7 +54,7 @@ export function useSaveFaq() {
       await updateFaqStatus({ path: { pstNo }, body: { category, published }, throwOnError: true });
       if (published === 'Y') await updateFaqDisplayOrder(pstNo, displayOrder);
     },
-    { invalidate: [FAQ_KEYS.all, FAQ_KEYS.details] },
+    { invalidate: [FAQ_KEYS.all], markStale: [FAQ_KEYS.details] },
   );
 }
 
