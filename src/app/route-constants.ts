@@ -27,6 +27,7 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/content/news/media': ['A07020200'],
   '/content/news/resources': ['A07020300'],
   '/content/news/disclosure': ['A07020400'],
+  '/content/appraisal-notice': ['A07030100'],
   '/content/direct-inquiry': ['A07040000'],
   '/content/faq': ['A07050000'],
   '/content/banner': ['A07060100'],

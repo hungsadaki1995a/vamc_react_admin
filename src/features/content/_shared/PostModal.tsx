@@ -287,9 +287,10 @@ export default function PostModal({
     setLoadedForm(loaded);
   }
 
-  // One-call boards (News, Notice, Careers): what the edit changed decides the API, and [Edit] waits for a change.
+  // Every board: [Edit] waits for a change. One-call boards (News, Notice, Careers): what changed also decides the API.
+  const changes = !isCreate && loadedForm ? changedFields(loadedForm, form) : [];
+  const unchanged = !isCreate && changes.length === 0;
   const oneCallEdit = !isCreate && !!config.oneSaveCall;
-  const changes = oneCallEdit && loadedForm ? changedFields(loadedForm, form) : [];
   // The status endpoint also owns the pin where the popup shows it (Notice); PATCH /publish carries the flag only.
   const statusKeys: (keyof FormState)[] =
     config.statusMode === 'endpoint' && config.pin && !config.hidePin ? ['published', 'pinned', 'pinOrder'] : ['published'];
@@ -312,10 +313,10 @@ export default function PostModal({
     });
   };
 
-  // Boards locked while published only accept a status change until posting is stopped (News: never locked).
-  const contentLocked = !isCreate && !config.editWhilePublished && detail?.contentEditable === false;
+  // Edit opens with every field enabled on every board — the backend's `contentEditable: false` (published) lock is
+  // not applied; only a missing write permission disables the form.
   const statusDisabled = !canWrite;
-  const fieldsDisabled = !canWrite || contentLocked;
+  const fieldsDisabled = !canWrite;
   const showCategorySelect = (categoryOptions.length > 0 || !!config.legal) && category.kind !== 'fixed';
   // The category of a saved post can only change where the board has a status endpoint.
   const categoryDisabled = statusDisabled || (!isCreate && config.statusMode !== 'endpoint' && !config.legal);
@@ -392,32 +393,30 @@ export default function PostModal({
     }
     // Files go up only now: the picked attachments as one array (→ the group's fileUnqId), then the images.
     let files: PostFileIds = {};
-    if (!contentLocked) {
-      try {
-        const { attachments, ...ids } = await commitFiles.mutateAsync({
-          attachmentFileId: form.attachmentFileId,
-          keptAttachments: form.attachments,
-          removedAttachments: form.removedAttachments,
-          pendingAttachments: form.pendingAttachments,
-          thumbnailFileId: form.thumbnailFileId,
-          pendingThumbnail: form.pendingThumbnail,
-          imageFileId: form.imageFileId,
-          pendingImage: form.pendingImage,
-        });
-        files = ids;
-        // Sent: a retry after a failed save must not upload / delete them again.
-        patch({
-          ...ids,
-          attachments,
-          removedAttachments: [],
-          pendingAttachments: [],
-          pendingThumbnail: undefined,
-          pendingImage: undefined,
-        });
-      } catch {
-        toast.warning(SYS_MESSAGES.saveFailed);
-        return;
-      }
+    try {
+      const { attachments, ...ids } = await commitFiles.mutateAsync({
+        attachmentFileId: form.attachmentFileId,
+        keptAttachments: form.attachments,
+        removedAttachments: form.removedAttachments,
+        pendingAttachments: form.pendingAttachments,
+        thumbnailFileId: form.thumbnailFileId,
+        pendingThumbnail: form.pendingThumbnail,
+        imageFileId: form.imageFileId,
+        pendingImage: form.pendingImage,
+      });
+      files = ids;
+      // Sent: a retry after a failed save must not upload / delete them again.
+      patch({
+        ...ids,
+        attachments,
+        removedAttachments: [],
+        pendingAttachments: [],
+        pendingThumbnail: undefined,
+        pendingImage: undefined,
+      });
+    } catch {
+      toast.warning(SYS_MESSAGES.saveFailed);
+      return;
     }
     let variables: SavePostVariables;
     if (isCreate) {
@@ -426,7 +425,7 @@ export default function PostModal({
       // One-call edit with a content change: PUT /{pstNo} alone — its body carries the posting status too.
       variables = { pstNo, body: buildBody(config, form, false, files) };
     } else {
-      variables = { pstNo, body: contentLocked ? undefined : buildBody(config, form, false, files) };
+      variables = { pstNo, body: buildBody(config, form, false, files) };
       if (config.statusMode === 'endpoint') {
         variables.status = statusOf();
       } else if (config.statusMode === 'bulk' && detail && detail.published !== form.published) {
@@ -437,19 +436,17 @@ export default function PostModal({
   };
 
   const handleSubmit = () => {
-    if (!contentLocked) {
-      const found = validate();
-      setErrors(found);
-      if (Object.keys(found).length > 0) return;
-      // C02: English typed but "Provide English" unchecked.
-      if (showEnglish && !form.english && (form.titleEn.trim() || form.contentEn.trim())) {
-        dialogs.confirm({
-          content: t('messages.content.post.englishDropped'),
-          okText: t('messages.dialog.save'),
-          onOk: save,
-        });
-        return;
-      }
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    // C02: English typed but "Provide English" unchecked.
+    if (showEnglish && !form.english && (form.titleEn.trim() || form.contentEn.trim())) {
+      dialogs.confirm({
+        content: t('messages.content.post.englishDropped'),
+        okText: t('messages.dialog.save'),
+        onOk: save,
+      });
+      return;
     }
     save();
   };
@@ -839,7 +836,7 @@ export default function PostModal({
       submitText={isCreate ? 'Register' : 'Edit'}
       submitting={commitFiles.isPending || savePost.isPending}
       // One-call edit: nothing changed yet (also right after opening) → nothing to save.
-      submitDisabled={isFetching || (oneCallEdit && changes.length === 0)}
+      submitDisabled={isFetching || unchanged}
       leftActions={
         !isCreate && canWrite ? (
           <SysButton look="danger" disabled={deletePosts.isPending || isFetching} onClick={handleDelete}>
@@ -847,7 +844,6 @@ export default function PostModal({
           </SysButton>
         ) : undefined
       }
-      notice={contentLocked ? t('messages.content.post.contentLockedNotice') : undefined}
     >
       <LoadingSpinner spinning={isFetching}>
         <SysFieldGrid columns={2}>{renderCells(cells)}</SysFieldGrid>
