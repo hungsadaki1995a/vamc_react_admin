@@ -166,7 +166,7 @@ export const BOARDS = {
   disclosure: newsBoard('disclosure', 'Disclosure Management', 'Disclosure', 'DSC', false),
   /** A07030100 / 0200 / 0300 — VPA07030101–2901 */
   appraisalNotice: nplBoard('appraisal-notice', 'Appraisal Notice Management', 'Appraisal Notice', 'APPR'),
-  saleNotice: nplBoard('sale-notice', 'Sale Brokerage Notice Management', 'Sale Brokerage Notice', 'SALE'),
+  saleBrokerageNotice: nplBoard('sale-brokerage-notice', 'Sale Brokerage Notice Management', 'Sale Brokerage Notice', 'SALE'),
   auctionNotice: nplBoard('auction-notice', 'Online Auction Notice Management', 'Online Auction Notice', 'AUCT'),
   /** A07070000 — VPA07070001 / VPA070700P01 */
   legal: {

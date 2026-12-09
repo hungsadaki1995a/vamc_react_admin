@@ -57,6 +57,9 @@ const overrides: Record<string, ComponentType> = {
   'faq-management': lazy(() => import('@/features/content/faq-management')),
   'FAQ Management': lazy(() => import('@/features/content/faq-management')),
   FaqManagement: lazy(() => import('@/features/content/faq-management')),
+  // A07030200: MENU_MNG.MENU_URL_ADDR still holds the pre-rename screen name; drop once the DB is updated.
+  SaleNoticeManagement: lazy(() => import('@/features/content/sale-brokerage-notice-management')),
+  'sale-notice-management': lazy(() => import('@/features/content/sale-brokerage-notice-management')),
   SYS020101SC: lazy(() => import('@/features/system/platform-menu-management')),
   SYS020102SC: lazy(() => import('@/features/system/form-management')),
   SYS020103SC: lazy(() => import('@/features/system/fee-management')),

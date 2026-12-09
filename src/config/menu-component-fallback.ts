@@ -36,7 +36,7 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A07020300: 'ResourcesManagement',
   A07020400: 'DisclosureManagement',
   A07030100: 'AppraisalNoticeManagement',
-  A07030200: 'SaleNoticeManagement',
+  A07030200: 'SaleBrokerageNoticeManagement',
   A07030300: 'AuctionNoticeManagement',
   A07040000: 'InquiryManagement', // Direct (1:1) Inquiry Management
   A07050000: 'FaqManagement',

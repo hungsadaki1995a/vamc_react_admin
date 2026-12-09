@@ -54,7 +54,7 @@ export const SCREENS: ScreenEntry[] = [
   s('A07020300', 'Content Management > VAMC News Management > Resources Management', 'ResourcesManagement'),
   s('A07020400', 'Content Management > VAMC News Management > Disclosure Management', 'DisclosureManagement'),
   s('A07030100', 'Content Management > NPL Announcement Management > Appraisal Notice Management', 'AppraisalNoticeManagement'),
-  s('A07030200', 'Content Management > NPL Announcement Management > Sale Brokerage Notice Management', 'SaleNoticeManagement'),
+  s('A07030200', 'Content Management > NPL Announcement Management > Sale Brokerage Notice Management', 'SaleBrokerageNoticeManagement'),
   s('A07030300', 'Content Management > NPL Announcement Management > Online Auction Notice Management', 'AuctionNoticeManagement'),
   s('A07040000', 'Content Management > Direct Inquiry Management', 'InquiryManagement'),
   s('A07050000', 'Content Management > FAQ Management', 'FaqManagement'),
