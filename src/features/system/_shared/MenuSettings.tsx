@@ -6,7 +6,7 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useMenuStore } from '@/stores/menu-store';
 import type { MenuSeCd, MenuSetting, SaveMenuSettingRequest } from '@/api/system/menu-setting-api';
 import { SysPage, SysSplit, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
-import { SYS_MESSAGES } from '@/config/sys-messages';
+import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
@@ -14,16 +14,15 @@ import { buildMenuTree, menuName, parentCodes, visibleNodes } from './menu-tree'
 import type { MenuMove, MenuNode } from './menu-tree';
 import {
   REQUIRED_MENU_FIELDS,
-  defaultLabelKey,
   emptyMenuForm,
   menuCodePattern,
   sameMenuForm,
-  suggestMenuCode,
   toMenuForm,
 } from './menu-settings-form';
 import type { MenuForm, MenuFormKey } from './menu-settings-form';
 import MenuSettingsTree from './MenuSettingsTree';
 import MenuSettingsDetail from './MenuSettingsDetail';
+import type { MenuPosition } from './MenuSettingsDetail';
 import { useMenuSettings, useMoveMenuSetting, useSaveMenuSetting } from './use-menu-settings';
 
 // Menu Settings (VPA09010101, menuSeCd=W) and Admin Menu Settings (VPA09020101, menuSeCd=A):
@@ -53,14 +52,17 @@ const SCREEN = {
   },
 } as const;
 
-const EMPTY_FORM = emptyMenuForm('');
+const EMPTY_FORM = emptyMenuForm();
 
 export default function MenuSettings({ menuSeCd }: Props) {
   const { t } = useTranslation();
   const screen = SCREEN[menuSeCd];
   const maxDepth = menuSeCd === 'W' ? WEB_MAX_DEPTH : ADMIN_MAX_DEPTH;
   const { toast } = useNotify();
-  const { guardDiscard } = useSysDialogs();
+  const { guardDiscard: guardDiscardBase } = useSysDialogs();
+  // C01 of this screen's message map: "Unsaved changes will be lost. Leave? [Cancel] [Leave]".
+  const guardDiscard = (dirty: boolean, proceed: () => void) =>
+    guardDiscardBase(dirty, proceed, 'leave', SYS_DIALOG_LABELS.cancel);
   const { canWrite } = useMenuPermission();
 
   const { data, isLoading, error } = useMenuSettings(menuSeCd);
@@ -101,20 +103,13 @@ export default function MenuSettings({ menuSeCd }: Props) {
 
   const startDraft = (upMenuCd: string) => {
     guardDiscard(dirty, () => {
-      load({ menuCd: null, upMenuCd }, emptyMenuForm(suggestMenuCode(menuSeCd, tree, upMenuCd)));
+      load({ menuCd: null, upMenuCd }, emptyMenuForm());
       setExpanded((prev) => (prev.has(upMenuCd) ? prev : new Set(prev).add(upMenuCd)));
     });
   };
 
   const handleChange = (patch: Partial<MenuForm>) => {
-    setForm((prev) => {
-      const next = { ...prev, ...patch };
-      // Keep the conventional label key in step with a new menu code.
-      if (patch.menuCd !== undefined && prev.lblCd === defaultLabelKey(prev.menuCd)) {
-        next.lblCd = defaultLabelKey(patch.menuCd);
-      }
-      return next;
-    });
+    setForm((prev) => ({ ...prev, ...patch }));
     (Object.keys(patch) as MenuFormKey[]).forEach(clearError);
   };
 
@@ -131,7 +126,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
   const handleMove = async (menuCd: string, move: MenuMove) => {
     try {
       await moveMenu.mutateAsync({ menuCd, request: move });
-      toast.success(t('messages.system.menu.positionSaved'));
+      toast.success(SYS_MESSAGES.updated);
       void useMenuStore.getState().invalidateMenuCache();
     } catch (e) {
       if (apiErrorCode(e) === 'MNU006') toast.error(t('messages.system.menu.cannotPlaceBelow', { maxDepth }));
@@ -171,7 +166,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
 
     try {
       await saveMenu.mutateAsync({ isEdit: !isNew, request });
-      toast.success(isNew ? SYS_MESSAGES.registered : SYS_MESSAGES.saved);
+      toast.success(isNew ? SYS_MESSAGES.registered : SYS_MESSAGES.updated);
       load({ menuCd: form.menuCd, upMenuCd: request.upMenuCd }, form);
       void useMenuStore.getState().invalidateMenuCache();
     } catch (e) {
@@ -191,6 +186,28 @@ export default function MenuSettings({ menuSeCd }: Props) {
   const parentPath = parentNode ? [...parentNode.path, parentNode.menu].map(menuName) : [];
   const title = selectedNode ? menuName(selectedNode.menu) : form.menuNmEn || form.menuNmVn || 'New Menu';
   const location = [...parentPath, title].join(' > ');
+
+  // Parent Menu Code / Menu Level / Menu Order: read-only, from the tree position ('-' parent for top menus).
+  // The list is refetched after a drag & drop, so these follow a move at once.
+  const position: MenuPosition = (() => {
+    if (!selection) return { parentCd: '-', level: 0, order: 0 };
+    if (selectedNode) {
+      const parent = selectedNode.path.length ? tree.byCd.get(selectedNode.menu.upMenuCd) : undefined;
+      const siblings = parent ? parent.children : tree.roots;
+      return {
+        parentCd: parent ? parent.menu.menuCd : '-',
+        level: selectedNode.level,
+        order: siblings.indexOf(selectedNode) + 1,
+      };
+    }
+    // Draft: appended at the end of its parent's submenus.
+    const parent = tree.byCd.get(selection.upMenuCd);
+    return {
+      parentCd: parent ? parent.menu.menuCd : '-',
+      level: (parent?.level ?? 0) + 1,
+      order: (parent ? parent.children : tree.roots).length + 1,
+    };
+  })();
 
   const addSubDisabled = !selectedNode || (menuSeCd === 'W' && selectedNode.level >= WEB_MAX_DEPTH);
 
@@ -230,6 +247,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
             isNew={isNew}
             title={title}
             location={location}
+            position={position}
             form={form}
             errors={errors}
             canWrite={canWrite}

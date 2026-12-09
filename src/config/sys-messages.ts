@@ -61,6 +61,10 @@ export const SYS_DIALOG_LABELS = {
   get close(): string {
     return i18n.t('messages.dialog.close');
   },
+  /** For the few message maps that name the dismiss button [Cancel] (e.g. Menu Settings C01). */
+  get cancel(): string {
+    return i18n.t('messages.dialog.cancel');
+  },
   get leave(): string {
     return i18n.t('messages.dialog.leave');
   },

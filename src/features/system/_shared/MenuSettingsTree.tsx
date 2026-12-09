@@ -5,7 +5,6 @@ import {
   FileOutlined,
   FolderFilled,
   FolderOpenFilled,
-  HolderOutlined,
   MinusSquareOutlined,
   PlusSquareOutlined,
 } from '@ant-design/icons';
@@ -16,6 +15,23 @@ import type { DropPosition, MenuMove, MenuNode, MenuTree } from './menu-tree';
 import styles from './menu-settings.module.scss';
 
 // Left panel of Menu Settings: [Expand All] / [Add Sub Menu] [Add Top Menu] and the drag & drop tree.
+
+/** Drag handle: the design's 16×16 "move" icon (two lines), coloured by .dragHandle. */
+function DragHandle({ disabled }: { disabled?: boolean }) {
+  return (
+    <svg
+      className={styles.dragHandle}
+      data-disabled={disabled || undefined}
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12.333 9.4a.6.6 0 0 1 0 1.2H3a.6.6 0 0 1 0-1.2h9.333Zm0-4a.6.6 0 0 1 0 1.2H3a.6.6 0 0 1 0-1.2h9.333Z" />
+    </svg>
+  );
+}
 
 /** Unsaved menu added with [Add Sub Menu] / [Add Top Menu], shown at the end of its parent. */
 export interface MenuDraftRow {
@@ -149,7 +165,7 @@ export default function MenuSettingsTree({
         onDrop={(event) => handleDrop(event, menu.menuCd)}
         onClick={() => onSelect(node)}
       >
-        <HolderOutlined className={styles.dragHandle} data-disabled={!draggable || undefined} />
+        <DragHandle disabled={!draggable} />
         <span className={styles.treeIndent} />
         {hasChildren ? (
           <button
@@ -189,7 +205,7 @@ export default function MenuSettingsTree({
         data-draft
         style={{ '--level': parent ? parent.level : 0 } as CSSProperties}
       >
-        <HolderOutlined className={styles.dragHandle} data-disabled />
+        <DragHandle disabled />
         <span className={styles.treeIndent} />
         <span className={styles.treeToggleSpacer} />
         <span className={styles.treeIcon}>

@@ -12,7 +12,6 @@ $brand: var(--color-text-brand, #005be2);
 $surface: var(--color-bg-primary, #ffffff);
 $hover-bg: var(--color-bg-primary-hover, #f6f6f9);
 $drop-bg: var(--color-blue-50, #eaf8ff);
-$handle: var(--color-gray-400, #c9cfdd);
 $fs-h1: var(--font-size-h1, 20px);
 $fs-b1: var(--font-size-b1, 13px);
 $fs-b2: var(--font-size-b2, 12px);
@@ -117,7 +116,8 @@ $folder: var(--color-gray-800, #545c6d);
 }
 
 .dragHandle {
-  color: $handle;
+  flex: 0 0 auto;
+  color: $border-strong;
   cursor: grab;
 }
 
@@ -215,8 +215,6 @@ $folder: var(--color-gray-800, #545c6d);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 16px;
 }
 
 /* ── Responsive (nice to have — desktop stays the default) ──────────────── */

@@ -59,10 +59,11 @@ export function useSysDialogs() {
 
   /**
    * C01 unsaved-changes guard: runs `proceed` at once when nothing is dirty,
-   * otherwise after the user confirms. `kind` picks the leave / refresh wording.
+   * otherwise after the user confirms. `kind` picks the leave / refresh wording;
+   * `cancelText` overrides the [Close] button where the screen's message map says otherwise.
    */
   const guardDiscard = useCallback(
-    (dirty: boolean, proceed: () => void, kind: 'leave' | 'refresh' = 'leave') => {
+    (dirty: boolean, proceed: () => void, kind: 'leave' | 'refresh' = 'leave', cancelText?: string) => {
       if (!dirty) {
         proceed();
         return;
@@ -70,7 +71,7 @@ export function useSysDialogs() {
       dialog.confirm({
         content: kind === 'refresh' ? SYS_MESSAGES.discardRefresh : SYS_MESSAGES.discardLeave,
         okText: kind === 'refresh' ? SYS_DIALOG_LABELS.refresh : SYS_DIALOG_LABELS.leave,
-        cancelText: SYS_DIALOG_LABELS.close,
+        cancelText: cancelText ?? SYS_DIALOG_LABELS.close,
         onOk: proceed,
       });
     },
