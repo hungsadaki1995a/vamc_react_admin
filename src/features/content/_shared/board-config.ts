@@ -174,7 +174,14 @@ export const BOARDS = {
     // Newest first by Created Date.
     defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
   },
-  auctionNotice: nplBoard('auction-notice', 'Online Auction Notice Management', 'Online Auction Notice', 'AUCT'),
+  /** VPA07030301 / VPA070303P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
+  auctionNotice: {
+    ...nplBoard('auction-notice', 'Online Auction Notice Management', 'Online Auction Notice', 'AUCT'),
+    pinnedFilter: false,
+    hidePin: true,
+    // Newest first by Created Date.
+    defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
+  },
   /** A07070000 — VPA07070001 / VPA070700P01 */
   legal: {
     id: 'legal',
