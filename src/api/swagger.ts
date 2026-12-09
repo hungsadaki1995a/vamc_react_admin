@@ -1183,7 +1183,7 @@ export interface paths {
          * Update guide section
          * @description **Screens:** VPA005701, VPA0057P01
          *
-         *     Editable while published; the section key cannot change.
+         *     Saves the content and, when sent, the published flag in one transaction (all or nothing); absent published keeps the current flag. Editable while published; the section key cannot change.
          */
         put: operations["updateSection"];
         post?: never;
@@ -1208,10 +1208,10 @@ export interface paths {
          */
         get: operations["getAnnouncement"];
         /**
-         * Update NPL announcement content
+         * Edit NPL announcement
          * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
          *
-         *     Returns 409 (CNT001) while published.
+         *     Saves content, plus type, published flag and top display when sent, in one transaction (all or nothing). Absent type / published keep their values; absent pinned keeps the top display and its order. Moving to another type needs write access on both sub-menus.
          */
         put: operations["updateAnnouncement"];
         post?: never;
@@ -1236,10 +1236,10 @@ export interface paths {
          */
         get: operations["getNotice"];
         /**
-         * Update notice content
+         * Edit notice
          * @description **Screens:** VPA07010001, VPA070100P01
          *
-         *     Edits title, content and attachments. Returns 409 (CNT001) while published.
+         *     Saves title, content and attachments, plus notice type, published flag and pin when sent, in one transaction (all or nothing). Absent type / published keep their values; absent pinned keeps the pin and its order.
          */
         put: operations["updateNotice"];
         post?: never;
@@ -1264,10 +1264,10 @@ export interface paths {
          */
         get: operations["detail_3"];
         /**
-         * Edit news content
+         * Edit news
          * @description **Screens:** VPA07020101, VPA07020201, VPA07020301, VPA070201P01, VPA070202P01, VPA070203P01
          *
-         *     Returns 409 (CNT001) while published. Category, publication and featured flags are changed with PATCH /{pstNo}/status.
+         *     Saves content, plus category and published flag when sent, in one transaction (also while published), all or nothing. Absent category / published keep their values; absent pinned keeps the featured setting and its order. Moving to another category needs write access on both sub-menus.
          */
         put: operations["update_7"];
         post?: never;
@@ -1323,7 +1323,7 @@ export interface paths {
          * Edit legal document
          * @description **Screens:** VPA07070001, VPA070700P01
          *
-         *     Updates content, document type and publication status in one call.
+         *     Updates content, document type and publication status in one transaction; absent published keeps the current flag.
          */
         put: operations["update_8"];
         post?: never;
@@ -1401,7 +1401,7 @@ export interface paths {
          * Edit career posting
          * @description **Screens:** VPA07080001, VPA070800P01
          *
-         *     Updates content, publication status and pin in one call.
+         *     Updates content, publication status and pin in one transaction; absent published keeps the current flag, absent pinned keeps the pin and its order.
          */
         put: operations["update_9"];
         post?: never;
@@ -1451,7 +1451,7 @@ export interface paths {
         get: operations["detail_7"];
         /**
          * Edit item
-         * @description Updates every value and the publication status; the section cannot change.
+         * @description Updates every value and, when sent, the publication status in one transaction; absent published keeps the current flag. The section cannot change.
          */
         put: operations["update_11"];
         post?: never;
@@ -4540,7 +4540,7 @@ export interface paths {
          * Register news
          * @description **Screens:** VPA07020101, VPA07020201, VPA07020301, VPA070201P01, VPA070202P01, VPA070203P01
          *
-         *     category = NWS, MED or RSC. Default unpublished.
+         *     category = NWS (news), MED (media), RSC (resources) or DSC (disclosure). Default unpublished.
          */
         post: operations["create_7"];
         /**
@@ -4710,7 +4710,7 @@ export interface paths {
          * List banners
          * @description **Screens:** VPA07060101, VPA070601P01
          *
-         *     Ordered by position and display order.
+         *     Ordered by position and display order. sortBy: bannerId, useYn, positionId, order, title, linkUrl, crtDt, mdfcnDt (sortDirection ASC/DESC).
          */
         get: operations["list_7"];
         put?: never;
@@ -6123,28 +6123,6 @@ export interface paths {
         patch: operations["publishSections"];
         trace?: never;
     };
-    "/api/v1/contents/npl-announcements/{pstNo}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update NPL announcement status
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
-         *
-         *     Type, published flag and top display (editable while published).
-         */
-        patch: operations["updateAnnouncementStatus"];
-        trace?: never;
-    };
     "/api/v1/contents/npl-announcements/publish": {
         parameters: {
             query?: never;
@@ -6167,28 +6145,6 @@ export interface paths {
         patch: operations["publishAnnouncements"];
         trace?: never;
     };
-    "/api/v1/contents/notices/{pstNo}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update notice status
-         * @description **Screens:** VPA07010001, VPA070100P01
-         *
-         *     Notice type, published flag and pin settings (editable while published).
-         */
-        patch: operations["updateNoticeStatus"];
-        trace?: never;
-    };
     "/api/v1/contents/notices/publish": {
         parameters: {
             query?: never;
@@ -6209,28 +6165,6 @@ export interface paths {
          *     Returns the number of updated notices.
          */
         patch: operations["publishNotices"];
-        trace?: never;
-    };
-    "/api/v1/contents/news/{pstNo}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update news status
-         * @description **Screens:** VPA07020101, VPA07020201, VPA07020301, VPA070201P01, VPA070202P01, VPA070203P01
-         *
-         *     Category, published flag and featured (pinned) settings.
-         */
-        patch: operations["updateStatus_1"];
         trace?: never;
     };
     "/api/v1/contents/news/publish": {
@@ -6422,7 +6356,7 @@ export interface paths {
          * Toggle approval process status
          * @description Updates USE_YN (Y/N) of an approval process.
          */
-        patch: operations["updateStatus_2"];
+        patch: operations["updateStatus_1"];
         trace?: never;
     };
     "/api/v1/zalo/users": {
@@ -8608,7 +8542,7 @@ export interface paths {
          * Excel download
          * @description **Screens:** VPA07050001, VPA070500P01
          *
-         *     Exports the FAQ list with the same search conditions (max 10,000 rows).
+         *     Exports the FAQ list with the same filters and header sort (sortBy / sortDirection, max 10,000 rows).
          */
         get: operations["excel_7"];
         put?: never;
@@ -8652,7 +8586,7 @@ export interface paths {
          * Excel download
          * @description **Screens:** VPA07060101, VPA070601P01
          *
-         *     Exports the list with the same search conditions (max 10,000 rows).
+         *     Exports the list with the same filters and header sort (sortBy / sortDirection, max 10,000 rows).
          */
         get: operations["excel_9"];
         put?: never;
@@ -14916,6 +14850,11 @@ export interface components {
              * @example 3f2b1c9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b
              */
             attachmentFileId?: string;
+            /**
+             * @description Published (Y/N; absent keeps the current flag)
+             * @example Y
+             */
+            published?: string;
         };
         ApiResponsePostDetailResponse: {
             /** Format: int32 */
@@ -15198,6 +15137,27 @@ export interface components {
              * @example 3f2b1c9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b
              */
             attachmentFileId?: string;
+            /**
+             * @description Announcement type (NPL_NTC_TYPE: APPR, SALE, AUCT; absent keeps the current type)
+             * @example APPR
+             */
+            category?: string;
+            /**
+             * @description Published (Y/N; absent keeps the current flag)
+             * @example N
+             */
+            published?: string;
+            /**
+             * @description Top display (Y/N; absent keeps the top display and its order)
+             * @example N
+             */
+            pinned?: string;
+            /**
+             * Format: int32
+             * @description Top display order (1~5, required when pinned)
+             * @example 1
+             */
+            pinOrder?: number;
         };
         UpdateNoticeRequest: {
             /**
@@ -15230,10 +15190,31 @@ export interface components {
              * @example 3f2b1c9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b
              */
             attachmentFileId?: string;
+            /**
+             * @description Notice type (absent keeps the current type)
+             * @example SVC
+             */
+            category?: string;
+            /**
+             * @description Published (Y/N; absent keeps the current flag)
+             * @example N
+             */
+            published?: string;
+            /**
+             * @description Pin to top (Y/N; absent keeps the pin and its order)
+             * @example N
+             */
+            pinned?: string;
+            /**
+             * Format: int32
+             * @description Pin order (1~5, required when pinned)
+             * @example 1
+             */
+            pinOrder?: number;
         };
         NewsRequest: {
             /**
-             * @description Category: NWS news, MED media, RSC resources (create only)
+             * @description Category: NWS news, MED media, RSC resources, DSC disclosure (on edit: absent keeps the current one)
              * @example MED
              */
             category?: string;
@@ -15270,12 +15251,12 @@ export interface components {
              */
             attachmentFileId?: string;
             /**
-             * @description Published (Y/N, default N; create only)
+             * @description Published (Y/N; default N on create, absent keeps the current flag on edit)
              * @example N
              */
             published?: string;
             /**
-             * @description Featured on the platform (pinned; create only)
+             * @description Featured on the platform (Y/N; absent keeps the featured setting on edit)
              * @example N
              */
             pinned?: string;
@@ -15401,7 +15382,7 @@ export interface components {
              */
             description?: string;
             /**
-             * @description Published (Y/N, default Y)
+             * @description Published (Y/N; default Y on create, absent keeps the current flag on edit)
              * @example Y
              */
             published?: string;
@@ -15582,12 +15563,12 @@ export interface components {
             /** @description English content */
             contentEn?: string;
             /**
-             * @description Published (Y/N, default Y)
+             * @description Published (Y/N; default Y on create, absent keeps the current flag on edit)
              * @example Y
              */
             published?: string;
             /**
-             * @description Pin to top with a Notice badge (Y/N)
+             * @description Pin to top with a Notice badge (Y/N; absent keeps the pin on edit)
              * @example N
              */
             pinned?: string;
@@ -15783,7 +15764,7 @@ export interface components {
              */
             attachmentFileId?: string;
             /**
-             * @description Published (Y/N, default Y)
+             * @description Published (Y/N; default Y on create, absent keeps the current flag on edit)
              * @example Y
              */
             published?: string;
@@ -20103,29 +20084,6 @@ export interface components {
              */
             published: string;
         };
-        UpdatePostStatusRequest: {
-            /**
-             * @description Post category (notice type / FAQ category)
-             * @example SVC
-             */
-            category: string;
-            /**
-             * @description Published (Y/N)
-             * @example Y
-             */
-            published: string;
-            /**
-             * @description Pin to top (Y/N, notices only)
-             * @example N
-             */
-            pinned?: string;
-            /**
-             * Format: int32
-             * @description Pin order (1~5, required when pinned)
-             * @example 1
-             */
-            pinOrder?: number;
-        };
         ChangeInquiryCategoryRequest: {
             /**
              * @description Inquiry category code of the 1:1 board (e.g. CNS: consulting)
@@ -20528,10 +20486,10 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            safeSortDirection?: string;
-            safeSortBy?: string;
             /** Format: int32 */
             offset?: number;
+            safeSortBy?: string;
+            safeSortDirection?: string;
         };
         TradeApplicationSearchRequest: {
             /**
@@ -24214,7 +24172,7 @@ export interface components {
         PostResponse: {
             /**
              * Format: int64
-             * @description Numeric post ID (PST_SN) shown as ID
+             * @description Post number within its board (BBS_PST_SN) shown as ID / Số thứ tự bài viết trong từng loại bảng tin
              * @example 12
              */
             postSn?: number;
@@ -24430,6 +24388,12 @@ export interface components {
              * @example 3f2b1c9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b
              */
             pstNo?: string;
+            /**
+             * Format: int32
+             * @description BBS post sequence
+             * @example 1
+             */
+            bbsPstSn?: number;
             /**
              * @description Answer status (ANSWERED / UNANSWERED)
              * @example UNANSWERED
@@ -36823,36 +36787,6 @@ export interface operations {
             };
         };
     };
-    updateAnnouncementStatus: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Post number */
-                pstNo: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePostStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePostDetailResponse"];
-                };
-            };
-        };
-    };
     publishAnnouncements: {
         parameters: {
             query?: never;
@@ -36880,36 +36814,6 @@ export interface operations {
             };
         };
     };
-    updateNoticeStatus: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Post number */
-                pstNo: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePostStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePostDetailResponse"];
-                };
-            };
-        };
-    };
     publishNotices: {
         parameters: {
             query?: never;
@@ -36933,36 +36837,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseInteger"];
-                };
-            };
-        };
-    };
-    updateStatus_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Post number */
-                pstNo: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePostStatusRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponsePostDetailResponse"];
                 };
             };
         };
@@ -37192,7 +37066,7 @@ export interface operations {
             };
         };
     };
-    updateStatus_2: {
+    updateStatus_1: {
         parameters: {
             query?: never;
             header?: {
@@ -40223,8 +40097,7 @@ export interface operations {
         parameters: {
             query: {
                 cond: components["schemas"]["InquirySearchRequest"];
-                sortBy?: string;
-                sortDirection?: string;
+                sort: components["schemas"]["PageRequest"];
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -40280,8 +40153,7 @@ export interface operations {
         parameters: {
             query: {
                 cond: components["schemas"]["PostSearchRequest"];
-                sortBy?: string;
-                sortDirection?: string;
+                sort: components["schemas"]["PageRequest"];
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -40329,6 +40201,7 @@ export interface operations {
         parameters: {
             query: {
                 cond: components["schemas"]["BannerSearchRequest"];
+                sort: components["schemas"]["PageRequest"];
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */

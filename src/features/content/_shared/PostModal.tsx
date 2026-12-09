@@ -197,7 +197,10 @@ function buildBody(config: BoardConfig, form: FormState, isCreate: boolean, file
   if (config.category.kind !== 'none' || config.legal) {
     body[config.categoryKey ?? 'category'] = form.category;
   }
-  if (config.pin) {
+  if (config.hidePin) {
+    // Pin hidden (News): never pinned, no order.
+    body.pinned = 'N';
+  } else if (config.pin) {
     body.pinned = form.pinned;
     body.pinOrder = form.pinned === 'Y' ? form.pinOrder : undefined;
   }
@@ -291,10 +294,9 @@ export default function PostModal({
   const changes = !isCreate && loadedForm ? changedFields(loadedForm, form) : [];
   const unchanged = !isCreate && changes.length === 0;
   const oneCallEdit = !isCreate && !!config.oneSaveCall;
-  // The status endpoint also owns the pin where the popup shows it (Notice); PATCH /publish carries the flag only.
-  const statusKeys: (keyof FormState)[] =
-    config.statusMode === 'endpoint' && config.pin && !config.hidePin ? ['published', 'pinned', 'pinOrder'] : ['published'];
-  const statusOnlyChange = changes.length > 0 && changes.every((key) => statusKeys.includes(key));
+  // Only the posting flag changed on a board that has PATCH /publish for it (Careers); `put` boards always use the PUT.
+  const publishOnlyChange =
+    config.statusMode !== 'put' && changes.length > 0 && changes.every((key) => key === 'published');
 
   // Options may arrive after the popup opened — give a new post its first category then.
   const [appliedDefaultCategory, setAppliedDefaultCategory] = useState(defaultCategory);
@@ -318,8 +320,8 @@ export default function PostModal({
   const statusDisabled = !canWrite;
   const fieldsDisabled = !canWrite;
   const showCategorySelect = (categoryOptions.length > 0 || !!config.legal) && category.kind !== 'fixed';
-  // The category of a saved post can only change where the board has a status endpoint.
-  const categoryDisabled = statusDisabled || (!isCreate && config.statusMode !== 'endpoint' && !config.legal);
+  // The category of a saved post can only change where the PUT carries it.
+  const categoryDisabled = statusDisabled || (!isCreate && config.statusMode !== 'put' && !config.legal);
   const tagEditable = !!config.tag && (isCreate || !config.tag.createOnly);
   const showPin = !!config.pin && !config.hidePin;
   const showEnglish = !config.noEnglish;
@@ -358,19 +360,6 @@ export default function PostModal({
     return found;
   };
 
-  /** Body of PATCH /{pstNo}/status (UpdatePostStatusRequest: pinned is Y/N). */
-  const statusOf = (): NonNullable<SavePostVariables['status']> => {
-    // Pin hidden (News): only the posting flag changes — never pinned ('N'), no pinOrder.
-    if (config.hidePin) return { category: form.category, published: form.published, pinned: 'N' };
-    return {
-      category: form.category,
-      published: form.published,
-      ...(config.pin
-        ? { pinned: form.pinned, pinOrder: form.pinned === 'Y' ? (form.pinOrder ?? undefined) : undefined }
-        : {}),
-    };
-  };
-
   /** Sends one save request; toasts and closes on success. */
   const submit = async (variables: SavePostVariables) => {
     try {
@@ -383,12 +372,9 @@ export default function PostModal({
   };
 
   const save = async () => {
-    // One-call edit, only the posting status changed: the status call alone (no PUT, no files) —
-    // PATCH /{pstNo}/status on boards with a status endpoint (News, Notice), else PATCH /publish for this post (Careers).
-    if (oneCallEdit && statusOnlyChange) {
-      await submit(
-        config.statusMode === 'endpoint' ? { pstNo, status: statusOf() } : { pstNo, published: form.published },
-      );
+    // One-call edit, only the posting flag changed (Careers): PATCH /publish for this post alone (no PUT, no files).
+    if (oneCallEdit && publishOnlyChange) {
+      await submit({ pstNo, published: form.published });
       return;
     }
     // Files go up only now: the picked attachments as one array (→ the group's fileUnqId), then the images.
@@ -422,13 +408,12 @@ export default function PostModal({
     if (isCreate) {
       variables = { pstNo: null, body: buildBody(config, form, true, files) };
     } else if (oneCallEdit) {
-      // One-call edit with a content change: PUT /{pstNo} alone — its body carries the posting status too.
+      // One-call edit: PUT /{pstNo} alone — its body carries the posting status too.
       variables = { pstNo, body: buildBody(config, form, false, files) };
     } else {
+      // PUT /{pstNo} (on `put` boards it also carries category, posting status and pin); `bulk` boards add PATCH /publish.
       variables = { pstNo, body: buildBody(config, form, false, files) };
-      if (config.statusMode === 'endpoint') {
-        variables.status = statusOf();
-      } else if (config.statusMode === 'bulk' && detail && detail.published !== form.published) {
+      if (config.statusMode === 'bulk' && detail && detail.published !== form.published) {
         variables.published = form.published;
       }
     }

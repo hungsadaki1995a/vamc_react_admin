@@ -4474,6 +4474,10 @@ export type UpdateServiceGuideSectionRequest = {
      * Attachment file group ID (null removes the link)
      */
     attachmentFileId?: string;
+    /**
+     * Published (Y/N; absent keeps the current flag)
+     */
+    published?: string;
 };
 
 export type ApiResponsePostDetailResponse = {
@@ -4701,6 +4705,22 @@ export type UpdateNplAnnouncementRequest = {
      * Attachment file group ID (null removes the link)
      */
     attachmentFileId?: string;
+    /**
+     * Announcement type (NPL_NTC_TYPE: APPR, SALE, AUCT; absent keeps the current type)
+     */
+    category?: string;
+    /**
+     * Published (Y/N; absent keeps the current flag)
+     */
+    published?: string;
+    /**
+     * Top display (Y/N; absent keeps the top display and its order)
+     */
+    pinned?: string;
+    /**
+     * Top display order (1~5, required when pinned)
+     */
+    pinOrder?: number;
 };
 
 export type UpdateNoticeRequest = {
@@ -4728,11 +4748,27 @@ export type UpdateNoticeRequest = {
      * Attachment file group ID (null removes the link)
      */
     attachmentFileId?: string;
+    /**
+     * Notice type (absent keeps the current type)
+     */
+    category?: string;
+    /**
+     * Published (Y/N; absent keeps the current flag)
+     */
+    published?: string;
+    /**
+     * Pin to top (Y/N; absent keeps the pin and its order)
+     */
+    pinned?: string;
+    /**
+     * Pin order (1~5, required when pinned)
+     */
+    pinOrder?: number;
 };
 
 export type NewsRequest = {
     /**
-     * Category: NWS news, MED media, RSC resources (create only)
+     * Category: NWS news, MED media, RSC resources, DSC disclosure (on edit: absent keeps the current one)
      */
     category?: string;
     /**
@@ -4764,11 +4800,11 @@ export type NewsRequest = {
      */
     attachmentFileId?: string;
     /**
-     * Published (Y/N, default N; create only)
+     * Published (Y/N; default N on create, absent keeps the current flag on edit)
      */
     published?: string;
     /**
-     * Featured on the platform (pinned; create only)
+     * Featured on the platform (Y/N; absent keeps the featured setting on edit)
      */
     pinned?: string;
     /**
@@ -4875,7 +4911,7 @@ export type LegalDocumentRequest = {
      */
     description?: string;
     /**
-     * Published (Y/N, default Y)
+     * Published (Y/N; default Y on create, absent keeps the current flag on edit)
      */
     published?: string;
     /**
@@ -5029,11 +5065,11 @@ export type CareerRequest = {
      */
     contentEn?: string;
     /**
-     * Published (Y/N, default Y)
+     * Published (Y/N; default Y on create, absent keeps the current flag on edit)
      */
     published?: string;
     /**
-     * Pin to top with a Notice badge (Y/N)
+     * Pin to top with a Notice badge (Y/N; absent keeps the pin on edit)
      */
     pinned?: string;
     /**
@@ -5188,7 +5224,7 @@ export type AboutSectionRequest = {
      */
     attachmentFileId?: string;
     /**
-     * Published (Y/N, default Y)
+     * Published (Y/N; default Y on create, absent keeps the current flag on edit)
      */
     published?: string;
 };
@@ -9365,25 +9401,6 @@ export type PublishPostsRequest = {
     published: string;
 };
 
-export type UpdatePostStatusRequest = {
-    /**
-     * Post category (notice type / FAQ category)
-     */
-    category: string;
-    /**
-     * Published (Y/N)
-     */
-    published: string;
-    /**
-     * Pin to top (Y/N, notices only)
-     */
-    pinned?: string;
-    /**
-     * Pin order (1~5, required when pinned)
-     */
-    pinOrder?: number;
-};
-
 export type ChangeInquiryCategoryRequest = {
     /**
      * Inquiry category code of the 1:1 board (e.g. CNS: consulting)
@@ -9762,9 +9779,9 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    safeSortDirection?: string;
-    safeSortBy?: string;
     offset?: number;
+    safeSortBy?: string;
+    safeSortDirection?: string;
 };
 
 export type TradeApplicationSearchRequest = {
@@ -13483,7 +13500,7 @@ export type PageResponsePostResponse = {
 
 export type PostResponse = {
     /**
-     * Numeric post ID (PST_SN) shown as ID
+     * Post number within its board (BBS_PST_SN) shown as ID / Số thứ tự bài viết trong từng loại bảng tin
      */
     postSn?: number;
     /**
@@ -13659,6 +13676,10 @@ export type InquiryResponse = {
      * Post number
      */
     pstNo?: string;
+    /**
+     * BBS post sequence
+     */
+    bbsPstSn?: number;
     /**
      * Answer status (ANSWERED / UNANSWERED)
      */
@@ -24910,33 +24931,6 @@ export type PublishSectionsResponses = {
 
 export type PublishSectionsResponse = PublishSectionsResponses[keyof PublishSectionsResponses];
 
-export type UpdateAnnouncementStatusData = {
-    body: UpdatePostStatusRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/npl-announcements/{pstNo}/status';
-};
-
-export type UpdateAnnouncementStatusResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type UpdateAnnouncementStatusResponse = UpdateAnnouncementStatusResponses[keyof UpdateAnnouncementStatusResponses];
-
 export type PublishAnnouncementsData = {
     body: PublishPostsRequest;
     headers?: {
@@ -24959,33 +24953,6 @@ export type PublishAnnouncementsResponses = {
 
 export type PublishAnnouncementsResponse = PublishAnnouncementsResponses[keyof PublishAnnouncementsResponses];
 
-export type UpdateNoticeStatusData = {
-    body: UpdatePostStatusRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/notices/{pstNo}/status';
-};
-
-export type UpdateNoticeStatusResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type UpdateNoticeStatusResponse = UpdateNoticeStatusResponses[keyof UpdateNoticeStatusResponses];
-
 export type PublishNoticesData = {
     body: PublishPostsRequest;
     headers?: {
@@ -25007,33 +24974,6 @@ export type PublishNoticesResponses = {
 };
 
 export type PublishNoticesResponse = PublishNoticesResponses[keyof PublishNoticesResponses];
-
-export type UpdateStatus1Data = {
-    body: UpdatePostStatusRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Post number
-         */
-        pstNo: string;
-    };
-    query?: never;
-    url: '/api/v1/contents/news/{pstNo}/status';
-};
-
-export type UpdateStatus1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePostDetailResponse;
-};
-
-export type UpdateStatus1Response = UpdateStatus1Responses[keyof UpdateStatus1Responses];
 
 export type Publish1Data = {
     body: PublishPostsRequest;
@@ -25221,7 +25161,7 @@ export type UpdateCollateralResponses = {
 
 export type UpdateCollateralResponse = UpdateCollateralResponses[keyof UpdateCollateralResponses];
 
-export type UpdateStatus2Data = {
+export type UpdateStatus1Data = {
     body: UpdateApprovalProcessStatusRequest;
     headers?: {
         /**
@@ -25239,14 +25179,14 @@ export type UpdateStatus2Data = {
     url: '/api/v1/approval-processes/{atrzProcId}/status';
 };
 
-export type UpdateStatus2Responses = {
+export type UpdateStatus1Responses = {
     /**
      * OK
      */
     200: ApiResponseVoid;
 };
 
-export type UpdateStatus2Response = UpdateStatus2Responses[keyof UpdateStatus2Responses];
+export type UpdateStatus1Response = UpdateStatus1Responses[keyof UpdateStatus1Responses];
 
 export type GetUsersData = {
     body?: never;
@@ -28142,8 +28082,7 @@ export type Excel6Data = {
     path?: never;
     query: {
         cond: InquirySearchRequest;
-        sortBy?: string;
-        sortDirection?: string;
+        sort: PageRequest;
     };
     url: '/api/v1/contents/inquiries/excel';
 };
@@ -28198,8 +28137,7 @@ export type Excel7Data = {
     path?: never;
     query: {
         cond: PostSearchRequest;
-        sortBy?: string;
-        sortDirection?: string;
+        sort: PageRequest;
     };
     url: '/api/v1/contents/faqs/excel';
 };
@@ -28245,6 +28183,7 @@ export type Excel9Data = {
     path?: never;
     query: {
         cond: BannerSearchRequest;
+        sort: PageRequest;
     };
     url: '/api/v1/contents/banners/excel';
 };

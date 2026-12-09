@@ -19,7 +19,6 @@ export type {
   ApiResponsePageResponsePostResponse,
   ApiResponsePostDetailResponse,
   UpdateFaqRequest,
-  UpdatePostStatusRequest,
   DeletePostsRequest,
   PublishPostsRequest,
   ReorderFaqRequest,

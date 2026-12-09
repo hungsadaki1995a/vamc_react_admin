@@ -35,19 +35,18 @@ export type BoardConfig = {
   category: CategoryMode;
   /**
    * How posting status is saved on edit:
-   *  - endpoint: PATCH /{pstNo}/status (notices, news, npl-announcements)
+   *  - put:      the PUT body carries category, posting status and pin — no status endpoint (notices, news, npl-announcements)
    *  - body:     `published` travels in the PUT body (careers, legal, about)
    *  - bulk:     PATCH /publish for the single post (service guides)
    */
-  statusMode: 'endpoint' | 'body' | 'bulk';
+  statusMode: 'put' | 'body' | 'bulk';
   /** List order before a header sort is picked (and after Reset); omitted = the backend's default order. */
   defaultSort?: SortState;
   /** Flat filter panel: news boards (Screen Design 3838:66855), Notice (3838:64056). */
   flatFilter?: boolean;
   /**
-   * Edit saves with exactly one call: only the posting status (Notice: or the pin) changed → PATCH /{pstNo}/status (`endpoint` boards) or
-   * PATCH /publish with this one post (`body` / `bulk` boards); anything else changed
-   * → PUT /{pstNo} (its body carries the status too); nothing changed → [Edit] disabled.
+   * Edit saves with exactly one call: only the posting status changed on a `body` / `bulk` board → PATCH /publish with
+   * this one post; anything else (and every change on a `put` board) → PUT /{pstNo}, whose body carries the status too.
    */
   oneSaveCall?: boolean;
   /** Top display (pinned + order 1–5). */
@@ -104,7 +103,7 @@ const newsBoard = (id: string, title: string, itemName: string, category: string
   title,
   itemName,
   category: { kind: 'fixed', value: category },
-  statusMode: 'endpoint',
+  statusMode: 'put',
   // News lists: newest first by Created Date.
   defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
   oneSaveCall: true,
@@ -126,7 +125,7 @@ const nplBoard = (id: string, title: string, itemName: string, category: string)
   title,
   itemName,
   category: { kind: 'fixed', value: category },
-  statusMode: 'endpoint',
+  statusMode: 'put',
   pin: true,
   summary: true,
   hideSummary: true,
@@ -149,8 +148,7 @@ export const BOARDS = {
     // The v0.8 design has no category (NTC_MTTR_SE_CD): a new notice gets the backend default (SVC),
     // an edited one keeps its stored value. "Notice Type" is the pinned / general filter.
     category: { kind: 'none' },
-    statusMode: 'endpoint',
-    // Only Publish Status / Pin changed → PATCH /{pstNo}/status; anything else → PUT; nothing changed → [Edit] disabled.
+    statusMode: 'put',
     oneSaveCall: true,
     pin: true,
     tag: { label: 'Document No.', requestKey: 'docNumber', first: true },

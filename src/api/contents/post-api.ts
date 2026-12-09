@@ -131,12 +131,6 @@ export const createPost = (board: BoardPath, body: object) => apiPost<PostDetail
 export const updatePost = (board: BoardPath, pstNo: string, body: object) =>
   apiPut<PostDetail>(`${base(board)}/${encodeURIComponent(pstNo)}`, body);
 
-/** Category / posting / top-display of one post (notices, news, npl-announcements). */
-export const updatePostStatus = (
-  board: BoardPath,
-  pstNo: string,
-  body: { category: string; published: YesNo; pinned?: YesNo; pinOrder?: number },
-) => apiPatch<PostDetail>(`${base(board)}/${encodeURIComponent(pstNo)}/status`, body);
 
 /** Bulk post / stop posting. */
 export const publishPosts = (board: BoardPath, pstNos: string[], published: YesNo) =>

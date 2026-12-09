@@ -9,7 +9,6 @@ import {
   getPosts,
   publishPosts,
   updatePost,
-  updatePostStatus,
 } from '@/api/contents/post-api';
 import type { LegalOptions, Post, PostDetail, PostSearch, YesNo } from '@/api/contents/post-api';
 import type { PageResponse } from '@/api/common/api-utils';
@@ -80,25 +79,22 @@ export function useDownloadPostExcel(config: BoardRef) {
 export interface SavePostVariables {
   /** null = register. */
   pstNo: string | null;
-  /** Create / update body; omitted when the content is locked (only the status changes). */
+  /** Create / update body (PUT /{pstNo}); omitted when only the posting flag changes through PATCH /publish. */
   body?: Record<string, unknown>;
-  /** Boards with a status endpoint: category / posting / top display applied after the update. */
-  status?: { category: string; published: YesNo; pinned?: YesNo; pinOrder?: number };
-  /** Boards without a status endpoint: posting flag applied through the bulk endpoint. */
+  /** Posting flag applied through the bulk endpoint (PATCH /publish with this one post). */
   published?: YesNo;
 }
 
-/** Registers / edits a post, then applies its status. */
+/** Registers / edits a post (PUT carries the status too); PATCH /publish only where a board still needs it. */
 export function useSavePost(config: BoardRef) {
   return useApiTask(
-    async ({ pstNo, body, status, published }: SavePostVariables) => {
+    async ({ pstNo, body, published }: SavePostVariables) => {
       if (pstNo === null) {
         await createPost(config.board, body ?? {});
         return;
       }
       if (body) await updatePost(config.board, pstNo, body);
-      if (status) await updatePostStatus(config.board, pstNo, status);
-      else if (published) await publishPosts(config.board, [pstNo], published);
+      if (published) await publishPosts(config.board, [pstNo], published);
     },
     // Only the list reloads; the post is fetched fresh the next time it is opened.
     { invalidate: [POST_KEYS.lists(config.id)], markStale: [POST_KEYS.details(config.id)] },
