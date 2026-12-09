@@ -72,7 +72,7 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
         bodyVn: values.bodyVn,
         bodyEn: values.bodyEn || undefined,
       });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (error) {
       const validation = apiValidationErrors(error);
       if (validation) {

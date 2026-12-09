@@ -145,7 +145,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
     if (!validate()) return;
     try {
       await save.mutateAsync(toRequest(values));
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (error) {
       if (!applyApiError(error)) toast.error(errorMessage(error));
     }

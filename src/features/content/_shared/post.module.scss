@@ -39,6 +39,16 @@ $fs-b3: var(--font-size-b3, 10px);
   color: $link;
 }
 
+/* ID as the only way into the edit popup (Legal Documents): a bare text button. */
+.idButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
 /* ── Popup ──────────────────────────────────────────────────────────────── */
 
 .fullWidth {

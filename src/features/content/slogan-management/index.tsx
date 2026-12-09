@@ -17,12 +17,12 @@ import { useCurrentSlogan, useSaveSlogan } from './use-slogans';
 import styles from './slogan-management.module.scss';
 
 // Slogan Management (VPA07060301), menu A07060300: the user home hero text.
-// Design: Slogan (VN)* / (EN)* textareas, max 100 characters and 2 lines each, counter, [Save] (applied at once).
+// Design: Slogan (VN)* / (EN)* textareas, max 60 characters and 2 lines each, counter, [Save] (applied at once).
 
 const TITLE = 'Slogan Management';
 const BREADCRUMB = ['Content Management', 'Site Display Management', TITLE];
 
-const SLOGAN_MAX = 100;
+const SLOGAN_MAX = 60;
 const SLOGAN_MAX_LINES = 2;
 
 type SloganFieldKey = 'sloganVi' | 'sloganEn';
@@ -83,7 +83,7 @@ function SloganForm({ slogan }: { slogan: SloganSetting }) {
   const onValidSubmit = async (values: SloganFormValues) => {
     try {
       await save.mutateAsync({ sloganVi: values.sloganVi, sloganEn: values.sloganEn });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (e) {
       const validation = apiValidationErrors(e);
       if (validation) {

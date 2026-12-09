@@ -192,6 +192,8 @@ export const BOARDS = {
     category: { kind: 'none' },
     categoryKey: 'docType',
     statusMode: 'body',
+    // Search panel 3838:71287: same flat 4 × 385px columns as the news boards.
+    flatFilter: true,
     legal: true,
     hideSummary: true,
     noEnglish: true,

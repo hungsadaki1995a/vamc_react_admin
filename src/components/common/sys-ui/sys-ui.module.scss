@@ -315,9 +315,19 @@ $filter-label-width: 88px;
   border-radius: $radius;
   background: $surface;
 
+  /* DataTable clips the container (`overflow: hidden`, for its rounded border); here the frame carries the border
+     and does the scrolling, so the container must let wide columns through or they are cut off with no scrollbar. */
   :global(.ant-table-container) {
     border: 0;
     border-radius: 0;
+    overflow: visible !important;
+  }
+
+  /* antd's "more columns" edge shadows track the table's own scroll box, which never scrolls here (the frame does):
+     they would stay on, drawn mid-table at the container edge and moving with the columns. */
+  :global(.ant-table-container)::before,
+  :global(.ant-table-container)::after {
+    box-shadow: none !important;
   }
 
   /* One scroll box (this frame) for both axes, so the sticky header follows it. */

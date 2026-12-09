@@ -81,7 +81,7 @@ function LogoForm({ logo }: { logo: LogoSetting }) {
   const onValidSubmit = async (values: LogoFormValues) => {
     try {
       await save.mutateAsync(values.imageFileId);
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (e) {
       if (apiErrorCode(e) === SITE_DISPLAY_ERRORS.logoImageInvalid) {
         setError('imageFileId', { type: 'server', message: t('messages.content.logo.invalidImage') });

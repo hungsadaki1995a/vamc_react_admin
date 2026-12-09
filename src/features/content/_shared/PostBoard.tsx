@@ -197,7 +197,15 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     sorter: true,
     width: 64,
     align: 'center',
-    render: (_v, row) => <span className={styles.idLink}>{row.postSn ?? row.pstNo}</span>,
+    // Legal documents open only from the ID (the row itself is not clickable); the other boards open on row click.
+    render: (_v, row) =>
+      config.legal ? (
+        <button type="button" className={`${styles.idLink} ${styles.idButton}`} onClick={() => setModalPstNo(row.pstNo)}>
+          {row.postSn ?? row.pstNo}
+        </button>
+      ) : (
+        <span className={styles.idLink}>{row.postSn ?? row.pstNo}</span>
+      ),
   };
   const statusColumn: Column = {
     title: 'Publish Status',
@@ -451,7 +459,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         dataSource={rows}
         loading={isFetching}
         locale={{ emptyText: filtered ? t('messages.content.post.noResults') : t('messages.content.post.noPosts') }}
-        onRowClick={(row) => setModalPstNo(row.pstNo)}
+        onRowClick={config.legal ? undefined : (row) => setModalPstNo(row.pstNo)}
       />
 
       <SysPager page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
