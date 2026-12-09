@@ -166,7 +166,14 @@ export const BOARDS = {
   disclosure: newsBoard('disclosure', 'Disclosure Management', 'Disclosure', 'DSC', false),
   /** A07030100 / 0200 / 0300 — VPA07030101–2901 */
   appraisalNotice: nplBoard('appraisal-notice', 'Appraisal Notice Management', 'Appraisal Notice', 'APPR'),
-  saleBrokerageNotice: nplBoard('sale-brokerage-notice', 'Sale Brokerage Notice Management', 'Sale Brokerage Notice', 'SALE'),
+  /** VPA07030201 / VPA070302P01 v0.8: no "Notice Type" filter and no "Pin to Top" (list or popup). */
+  saleBrokerageNotice: {
+    ...nplBoard('sale-brokerage-notice', 'Sale Brokerage Notice Management', 'Sale Brokerage Notice', 'SALE'),
+    pinnedFilter: false,
+    hidePin: true,
+    // Newest first by Created Date.
+    defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
+  },
   auctionNotice: nplBoard('auction-notice', 'Online Auction Notice Management', 'Online Auction Notice', 'AUCT'),
   /** A07070000 — VPA07070001 / VPA070700P01 */
   legal: {

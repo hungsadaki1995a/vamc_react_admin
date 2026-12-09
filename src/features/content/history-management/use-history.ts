@@ -52,7 +52,7 @@ export function useSaveAboutHistory() {
   );
 }
 
-/** [Delete] after the C01 confirmation. */
+/** [Delete] after the C01 confirmation. Only the list reloads: the open popup's detail query must not refetch the deleted item. */
 export function useDeleteAboutHistory() {
-  return useApiAction(deleteAboutHistory, { invalidate: [HISTORY_KEYS.all] });
+  return useApiAction(deleteAboutHistory, { invalidate: [HISTORY_KEYS.lists], markStale: [HISTORY_KEYS.details] });
 }

@@ -66,9 +66,11 @@ export function usePublishPosts(config: BoardRef) {
   );
 }
 
+/** Only the list reloads: the popup that deleted the post still holds its detail query, which must not refetch a deleted post. */
 export function useDeletePosts(config: BoardRef) {
   return useApiAction((pstNos: string[]) => deletePosts(config.board, pstNos), {
-    invalidate: [POST_KEYS.all(config.id)],
+    invalidate: [POST_KEYS.lists(config.id)],
+    markStale: [POST_KEYS.details(config.id)],
   });
 }
 
