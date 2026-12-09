@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { credentials, loginThroughUi, forceEnglish } from '../support/session';
+import { messageDialog } from '../support/shell';
 
 // L-01 … L-07: public pages and the login / logout round trip (no stored session).
 // Wrong-password checks use a non-existent account so the real test account never gets locked.
@@ -55,13 +56,13 @@ test('L-06 login, cancel logout, then log out', async ({ page }) => {
 
   const logout = page.locator('.rail-bottom-item').last();
   await logout.click();
-  const dialog = page.locator('.ant-modal-confirm');
+  const dialog = messageDialog(page).filter({ hasText: 'Are you sure you want to log out?' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(page).toHaveURL(/\/members/);
 
   await logout.click();
-  await page.locator('.ant-modal-confirm').getByRole('button', { name: 'Log Out' }).click();
+  await dialog.getByRole('button', { name: 'Log Out' }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.goto('/members');
   await expect(page).toHaveURL(/\/login/);

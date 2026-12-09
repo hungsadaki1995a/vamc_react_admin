@@ -103,6 +103,14 @@ export function watchProblems(page: Page): PageProblems {
   return problems;
 }
 
+/**
+ * Visible global message / confirm dialog (useNotify().dialog, rendered by AppDialogHost as a Popup in message
+ * layout). It no longer carries antd's .ant-modal-confirm, so it is found by the Popup message body.
+ */
+export function messageDialog(page: Page): Locator {
+  return page.locator('.ant-modal').filter({ visible: true, has: page.locator('[class*="messageBody"]') });
+}
+
 /** Visible antd modal (popup) on top. */
 export function topModal(page: Page): Locator {
   return page.locator('.ant-modal-wrap').filter({ visible: true }).last();
@@ -115,6 +123,6 @@ export async function closeTopModal(page: Page): Promise<void> {
   if (await button.count()) await button.click();
   else await modal.locator('.ant-modal-close').click();
   // A "discard changes?" confirmation may follow — confirm it.
-  const confirm = page.locator('.ant-modal-confirm').filter({ visible: true });
+  const confirm = messageDialog(page);
   if (await confirm.count()) await confirm.getByRole('button').last().click();
 }

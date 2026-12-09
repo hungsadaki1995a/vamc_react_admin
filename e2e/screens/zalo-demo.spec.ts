@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { activePanel, openMenu, topModal, watchProblems } from '../support/shell';
+import { activePanel, messageDialog, openMenu, topModal, watchProblems } from '../support/shell';
 import { forceEnglish } from '../support/session';
 import { zaloApi, zaloUsersOf } from '../support/zalo-setup';
 import type { ZaloStatusBody } from '../support/zalo-setup';
@@ -139,7 +139,7 @@ test.describe('Zalo demo flow', () => {
       await modal.getByRole('button', { name: 'Send', exact: true }).click();
       // A repeated invitation to the same phone is blocked by LMT-003 / LMT-004 (ZAL017): both outcomes are valid.
       const sent = toast(page).filter({ hasText: 'Sent (simulated)' });
-      const blocked = page.locator('.ant-modal-confirm').filter({ visible: true, hasText: 'blocked by sending limit' });
+      const blocked = messageDialog(page).filter({ hasText: 'blocked by sending limit' });
       await expect(sent.or(blocked).first()).toBeVisible();
       if (await blocked.isVisible()) {
         await expect(blocked).toContainText(/LMT-00[34]/);
@@ -175,7 +175,7 @@ test.describe('Zalo demo flow', () => {
       await expect(panel).toContainText('User Details');
       await expect(field(panel, 'Linked Account')).toContainText(MEMBER_NO);
       await panel.getByRole('button', { name: 'Unlink' }).click();
-      const confirm = page.locator('.ant-modal-confirm').filter({ visible: true });
+      const confirm = messageDialog(page);
       await expect(confirm).toContainText(MEMBER_NO);
       await confirm.getByRole('button', { name: 'Unlink' }).click();
       await expect(toast(page)).toContainText('Link removed');
