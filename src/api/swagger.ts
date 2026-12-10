@@ -606,6 +606,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/fees/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get fee schedule
+         * @description **Screens:** VPA09010301, VPA090103P01
+         *
+         *     Effective date, basis, notes and PDF of the current batch (VPA090103P02); empty when no item exists.
+         */
+        get: operations["getSchedule"];
+        /**
+         * Update fee schedule
+         * @description **Screens:** VPA09010301, VPA090103P01
+         *
+         *     Applies to every item of the current batch. 409 FEE007 when no fee item is registered; 400 FEE008 unless fileId holds one PDF.
+         */
+        put: operations["updateSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/npl-lots/{bndLotId}": {
         parameters: {
             query?: never;
@@ -1855,7 +1883,7 @@ export interface paths {
          * Update batch schedule
          * @description **Screens:** VPA09040401, VPA090404P01
          */
-        put: operations["updateSchedule"];
+        put: operations["updateSchedule_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3540,16 +3568,32 @@ export interface paths {
          * Register fee item
          * @description **Screens:** VPA09010301, VPA090103P01
          *
-         *     Fee code is generated; the item joins the current batch; useYn defaults to Y.
+         *     Fee code is the next 4-digit number (0001, 0002, ...); the item joins the current batch; useYn defaults to Y.
          */
         post: operations["createFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/fees/schedule/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * Delete fee items
+         * Upload fee schedule PDF
          * @description **Screens:** VPA09010301, VPA090103P01
          *
-         *     Only items not in use (409 FEE001) and not referenced by an application fee group (409 FEE003).
+         *     One PDF (content.file.allowed-extensions.FEE); pass the returned fileUnqId as fileId of PUT /schedule.
          */
-        delete: operations["deleteFees"];
+        post: operations["uploadScheduleFile"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5946,28 +5990,6 @@ export interface paths {
         patch: operations["updateUse_1"];
         trace?: never;
     };
-    "/api/v1/platform/fees/use": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Switch fee items in use
-         * @description **Screens:** VPA09010301, VPA090103P01
-         *
-         *     useYn is required.
-         */
-        patch: operations["updateUse_2"];
-        trace?: never;
-    };
     "/api/v1/npls/{bndCd}/home-posting": {
         parameters: {
             query?: never;
@@ -6031,7 +6053,7 @@ export interface paths {
          *
          *     Y = Active, N = Inactive. Requires WRITE permission.
          */
-        patch: operations["updateUse_3"];
+        patch: operations["updateUse_2"];
         trace?: never;
     };
     "/api/v1/menus/{menuCd}/move": {
@@ -8412,7 +8434,7 @@ export interface paths {
          * Dropdown options
          * @description **Screens:** VPA07070001, VPA070700P01
          *
-         *     Document types, groups, fields and issuing authorities.
+         *     Document types, groups, fields and issuing authorities, named in the Accept-Language language (vi / en).
          */
         get: operations["options_2"];
         put?: never;
@@ -11224,7 +11246,7 @@ export interface components {
             feeClclnMthCd?: string;
             /**
              * @description Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID); defaults to the first item in use of the trade kind (sale DMDT, purchase PMDT, consulting CNSLT)
-             * @example FEE-SBR-0001
+             * @example 0001
              */
             feeMngId?: string;
             /**
@@ -11475,7 +11497,7 @@ export interface components {
             feeClclnMthCd?: string;
             /**
              * @description Fee schedule item
-             * @example FEE-SBR-0001
+             * @example 0001
              */
             feeMngId?: string;
             /**
@@ -12309,11 +12331,6 @@ export interface components {
              */
             minAmount?: number;
             /**
-             * @description Note
-             * @example VAT not included
-             */
-            note?: string;
-            /**
              * @description In use (Y/N); create defaults to Y, update keeps the current value
              * @example Y
              */
@@ -12328,7 +12345,7 @@ export interface components {
         FeeResponse: {
             /**
              * @description Fee item ID
-             * @example FEE-CNS-0001
+             * @example 0001
              */
             feeId?: string;
             /**
@@ -12347,7 +12364,7 @@ export interface components {
              */
             category?: string;
             /**
-             * @description Fee category name
+             * @description Fee category name in the request language
              * @example Consulting
              */
             categoryNm?: string;
@@ -12373,8 +12390,8 @@ export interface components {
              */
             method?: string;
             /**
-             * @description Levy method name
-             * @example Percentage / Rate
+             * @description Levy method name in the request language
+             * @example Rate
              */
             methodNm?: string;
             /**
@@ -12408,11 +12425,6 @@ export interface components {
              */
             effectiveFrom?: string;
             /**
-             * @description Note
-             * @example VAT not included
-             */
-            note?: string;
-            /**
              * @description Editable; always true
              * @example true
              */
@@ -12442,6 +12454,107 @@ export interface components {
              * @example admin
              */
             mdfcnBy?: string;
+        };
+        FeeScheduleRequest: {
+            /**
+             * @description Effective date (dd/MM/yyyy) / Ngày áp dụng
+             * @example 23/08/2021
+             */
+            effectiveDate: string;
+            /**
+             * @description Basis (regulation) / Căn cứ
+             * @example Decision No. 123/QD-VAMC
+             */
+            basis?: string;
+            /**
+             * @description Notes / Ghi chú
+             * @example Fees do not include VAT.
+             */
+            notes?: string;
+            /**
+             * @description Fee schedule PDF group (fileUnqId from POST /platform/fees/schedule/files); empty removes it / Nhóm tệp PDF biểu phí
+             * @example 7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
+             */
+            fileId?: string;
+        };
+        ApiResponseFeeScheduleResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["FeeScheduleResponse"];
+        };
+        ContentFileResponse: {
+            /**
+             * @description File group ID
+             * @example 7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
+             */
+            fileUnqId?: string;
+            /**
+             * Format: int32
+             * @description File sequence in the group
+             * @example 1
+             */
+            fileSeq?: number;
+            /**
+             * @description File type code (DOC, IMG)
+             * @example DOC
+             */
+            fileTypeCd?: string;
+            /**
+             * @description Stored file name
+             * @example a1b2c3_guide.pdf
+             */
+            fileNm?: string;
+            /**
+             * @description File extension
+             * @example pdf
+             */
+            fileExtnNm?: string;
+            /**
+             * Format: int64
+             * @description File size in bytes
+             * @example 204800
+             */
+            fileSz?: number;
+            /**
+             * @description Download URL
+             * @example /api/v1/attachments/7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f/1/download
+             */
+            downloadUrl?: string;
+            /**
+             * @description In-browser preview URL (PDF and images)
+             * @example /api/v1/attachments/7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f/1/preview
+             */
+            previewUrl?: string;
+        };
+        FeeScheduleResponse: {
+            /**
+             * @description Fee batch code / Mã đợt phí
+             * @example FEE_20210823
+             */
+            batchCd?: string;
+            /**
+             * @description Effective date (dd/MM/yyyy) / Ngày áp dụng
+             * @example 23/08/2021
+             */
+            effectiveDate?: string;
+            /**
+             * @description Basis (regulation) / Căn cứ
+             * @example Decision No. 123/QD-VAMC
+             */
+            basis?: string;
+            /**
+             * @description Notes / Ghi chú
+             * @example Fees do not include VAT.
+             */
+            notes?: string;
+            /**
+             * @description Fee schedule PDF group / Nhóm tệp PDF biểu phí
+             * @example 7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
+             */
+            fileId?: string;
+            /** @description Fee schedule PDF with download and preview URLs / Tệp PDF biểu phí */
+            files?: components["schemas"]["ContentFileResponse"][];
         };
         NplLotSaveRequest: {
             /**
@@ -14861,50 +14974,6 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["PostDetailResponse"];
-        };
-        ContentFileResponse: {
-            /**
-             * @description File group ID
-             * @example 7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
-             */
-            fileUnqId?: string;
-            /**
-             * Format: int32
-             * @description File sequence in the group
-             * @example 1
-             */
-            fileSeq?: number;
-            /**
-             * @description File type code (DOC, IMG)
-             * @example DOC
-             */
-            fileTypeCd?: string;
-            /**
-             * @description Stored file name
-             * @example a1b2c3_guide.pdf
-             */
-            fileNm?: string;
-            /**
-             * @description File extension
-             * @example pdf
-             */
-            fileExtnNm?: string;
-            /**
-             * Format: int64
-             * @description File size in bytes
-             * @example 204800
-             */
-            fileSz?: number;
-            /**
-             * @description Download URL
-             * @example /api/v1/attachments/7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f/1/download
-             */
-            downloadUrl?: string;
-            /**
-             * @description In-browser preview URL (PDF and images)
-             * @example /api/v1/attachments/7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f/1/preview
-             */
-            previewUrl?: string;
         };
         PostDetailResponse: {
             /**
@@ -19851,27 +19920,6 @@ export interface components {
              */
             useYn: string;
         };
-        FeeIdsRequest: {
-            /**
-             * @description Fee item IDs selected in the grid
-             * @example [
-             *       "FEE-CNS-0001"
-             *     ]
-             */
-            feeIds: string[];
-            /**
-             * @description Use flag for PATCH /use (Y/N); ignored by DELETE
-             * @example Y
-             */
-            useYn?: string;
-        };
-        ApiResponseInteger: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            /** Format: int32 */
-            data?: number;
-        };
         /** @description Home posting flags */
         HomePostingRequest: {
             /**
@@ -20054,6 +20102,13 @@ export interface components {
              * @example Y
              */
             published?: string;
+        };
+        ApiResponseInteger: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            /** Format: int32 */
+            data?: number;
         };
         ReorderFaqRequest: {
             /**
@@ -20486,10 +20541,10 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
+            safeSortDirection?: string;
+            safeSortBy?: string;
             /** Format: int32 */
             offset?: number;
-            safeSortBy?: string;
-            safeSortDirection?: string;
         };
         TradeApplicationSearchRequest: {
             /**
@@ -27025,7 +27080,7 @@ export interface operations {
             path: {
                 /**
                  * @description Fee item ID
-                 * @example FEE-CNS-0001
+                 * @example 0001
                  */
                 feeId: string;
             };
@@ -27054,7 +27109,7 @@ export interface operations {
             path: {
                 /**
                  * @description Fee item ID
-                 * @example FEE-CNS-0001
+                 * @example 0001
                  */
                 feeId: string;
             };
@@ -27073,6 +27128,56 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseFeeResponse"];
+                };
+            };
+        };
+    };
+    getSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFeeScheduleResponse"];
+                };
+            };
+        };
+    };
+    updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseFeeScheduleResponse"];
                 };
             };
         };
@@ -29688,7 +29793,7 @@ export interface operations {
             };
         };
     };
-    updateSchedule: {
+    updateSchedule_1: {
         parameters: {
             query?: never;
             header?: {
@@ -32420,7 +32525,7 @@ export interface operations {
             };
         };
     };
-    deleteFees: {
+    uploadScheduleFile: {
         parameters: {
             query?: never;
             header?: {
@@ -32430,9 +32535,12 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["FeeIdsRequest"];
+                "multipart/form-data": {
+                    /** @description Fee schedule PDF */
+                    files?: string[];
+                };
             };
         };
         responses: {
@@ -32442,7 +32550,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseInteger"];
+                    "*/*": components["schemas"]["ApiResponseContentFileGroupResponse"];
                 };
             };
         };
@@ -36550,33 +36658,6 @@ export interface operations {
             };
         };
     };
-    updateUse_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeeIdsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseInteger"];
-                };
-            };
-        };
-    };
     updateNpl: {
         parameters: {
             query?: never;
@@ -36643,7 +36724,7 @@ export interface operations {
             };
         };
     };
-    updateUse_3: {
+    updateUse_2: {
         parameters: {
             query?: never;
             header?: {

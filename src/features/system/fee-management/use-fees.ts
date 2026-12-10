@@ -1,5 +1,6 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
+import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import {
@@ -8,12 +9,22 @@ import {
   deleteFees,
   downloadFeeExcel,
   getFee,
+  getFeeSchedule,
   getFees,
   updateFee,
+  updateFeeSchedule,
 } from '@/api/system/fee-api';
-import type { Fee, FeeRequest, FeeSearch, YesNo } from '@/api/system/fee-api';
+import type { Fee, FeeRequest, FeeSchedule, FeeScheduleRequest, FeeSearch, YesNo } from '@/api/system/fee-api';
 
 // Data hooks of Fee Management (VPA09010301 / VPA090103P01) — the screen never calls the API itself.
+
+/** Fee Type (FEE_ITEM_SE_CD values) comes from COM_CD group FEE_ARTCL_SE_CD — never hardcode the list. */
+export const FEE_TYPE_CODE_GROUP = 'FEE_ARTCL_SE_CD';
+
+/** Type options of the filter and the popup: `cd` = value, `cdNm` = label (GET /api/common/codes/{groupCode}). */
+export function useFeeTypeOptions() {
+  return useCommonCodes(FEE_TYPE_CODE_GROUP);
+}
 
 const FEE_KEYS = {
   all: ['system', 'fees'] as const,
@@ -21,6 +32,7 @@ const FEE_KEYS = {
   list: (search: FeeSearch, query: PageQuery) => ['system', 'fees', 'list', search, query] as const,
   details: ['system', 'fees', 'detail'] as const,
   detail: (feeId: string | null) => ['system', 'fees', 'detail', feeId] as const,
+  schedule: ['system', 'fees', 'schedule'] as const,
 };
 
 /** Register / update: reload the list only; the detail is marked stale and fetched again only when it is next opened. */
@@ -41,6 +53,11 @@ export function useFee(feeId: string | null) {
   });
 }
 
+/** Fee Schedule popup (VPA090103P02): reloaded each time the popup opens. */
+export function useFeeSchedule() {
+  return useApiQuery<FeeSchedule>(FEE_KEYS.schedule, getFeeSchedule, { gcTime: 0 });
+}
+
 export interface SaveFeeVariables {
   /** null = register. */
   feeId: string | null;
@@ -53,6 +70,11 @@ export function useSaveFee() {
     ({ feeId, request }: SaveFeeVariables) => (feeId === null ? createFee(request) : updateFee(feeId, request)),
     AFTER_SAVE,
   );
+}
+
+/** Fee Schedule [Edit] (PUT /platform/fees/schedule). */
+export function useSaveFeeSchedule() {
+  return useApiAction((request: FeeScheduleRequest) => updateFeeSchedule(request), { invalidate: [FEE_KEYS.schedule] });
 }
 
 /** Use switch of a legacy `MDT` item (PUT rejects that type). */

@@ -86,6 +86,8 @@ export const FEE_ERRORS = {
   referenced: 'FEE003',
   invalid: 'FEE004',
   amountRequired: 'FEE005',
+  /** Fee schedule saved before any fee item is registered. */
+  scheduleNoItems: 'FEE007',
 } as const;
 
 const BASE = '/api/v1/platform/fees';
@@ -111,29 +113,32 @@ export const deleteFees = (feeIds: string[]) => apiDelete<number>(BASE, { feeIds
 export const downloadFeeExcel = (search: FeeSearch) => apiDownload(`${BASE}/excel`, 'fees.xlsx', search);
 
 // ── Fee Schedule (VPA090103P02) ──────────────────────────────────────────────
-// No endpoint yet: waits for the Basis column / fee schedule storage DDL
-// (`figma-v08/01-platform.md` §3.4-3). The popup never calls these while FEE_SCHEDULE_API_AVAILABLE is false.
+// One record per fee batch, shown at the bottom of the user Fee Guide (VPW03020601).
 
-/** Flip to true once `/api/v1/platform/fees/schedule` is deployed. TODO(api) */
-export const FEE_SCHEDULE_API_AVAILABLE = false;
-
+/** GET answer (FeeScheduleResponse); every field is empty when no fee item exists yet. */
 export interface FeeSchedule {
-  /** yyyy-MM-dd */
-  effectiveDate: string;
+  /** Fee batch code. */
+  batchCd?: string;
+  /** dd/MM/yyyy */
+  effectiveDate?: string;
   /** ≤ 500 */
   basis?: string;
   /** ≤ 1000, shown line by line on the user Fee Guide. */
   notes?: string;
-  /** ATCH_FILE id of the pdf. */
+  /** Fee schedule PDF file group (not edited by the popup). */
   fileId?: string;
-  fileName?: string;
-  mdfcnDt?: string;
-  mdfcnBy?: string;
 }
 
-// TODO(api) GET /platform/fees/schedule
-export const getFeeSchedule = () => apiGet<FeeSchedule>(`${BASE}/schedule`);
+/** PUT body (FeeScheduleRequest). 409 FEE007 when no fee item is registered. */
+export interface FeeScheduleRequest {
+  /** dd/MM/yyyy */
+  effectiveDate: string;
+  basis?: string;
+  notes?: string;
+  /** Fee schedule PDF group: empty removes the PDF. Not sent by the popup for now. */
+  fileId?: string;
+}
 
-// TODO(api) PUT /platform/fees/schedule
-export const updateFeeSchedule = (request: Omit<FeeSchedule, 'fileName' | 'mdfcnDt' | 'mdfcnBy'>) =>
-  apiPut<FeeSchedule>(`${BASE}/schedule`, request);
+export const getFeeSchedule = () => apiGet<FeeSchedule>(`${BASE}/schedule`, undefined, {});
+
+export const updateFeeSchedule = (request: FeeScheduleRequest) => apiPut<FeeSchedule>(`${BASE}/schedule`, request);

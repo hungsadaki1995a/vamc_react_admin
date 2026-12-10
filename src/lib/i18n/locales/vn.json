@@ -443,11 +443,10 @@
       },
       "fee": {
         "loadFailed": "Không thể tải mục phí.",
+        "scheduleLoadFailed": "Không thể tải biểu phí.",
         "rateRange": "Vui lòng nhập tỷ lệ lớn hơn 0 và tối đa 100.",
         "positive": "Vui lòng nhập số tiền lớn hơn 0.",
-        "legacyNotice": "Mục này sử dụng loại Môi giới cũ, không thể lưu chỉnh sửa được nữa. Chỉ có thể thay đổi trạng thái Sử dụng; hãy đăng ký lại dưới dạng Môi giới mua hoặc Môi giới bán.",
-        "scheduleNotAvailable": "Việc lưu biểu phí đang chờ thay đổi lược đồ dữ liệu (Căn cứ và lưu trữ biểu phí).",
-        "scheduleFileHint": "Chỉ hỗ trợ PDF."
+        "legacyNotice": "Mục này sử dụng loại Môi giới cũ, không thể lưu chỉnh sửa được nữa. Chỉ có thể thay đổi trạng thái Sử dụng; hãy đăng ký lại dưới dạng Môi giới mua hoặc Môi giới bán."
       },
       "financeCode": {
         "emptyDetail": "Vui lòng chọn một tổ chức tài chính.",

@@ -2140,10 +2140,6 @@ export type FeeRequest = {
      */
     minAmount?: number;
     /**
-     * Note
-     */
-    note?: string;
-    /**
      * In use (Y/N); create defaults to Y, update keeps the current value
      */
     useYn?: string;
@@ -2173,7 +2169,7 @@ export type FeeResponse = {
      */
     category?: string;
     /**
-     * Fee category name
+     * Fee category name in the request language
      */
     categoryNm?: string;
     /**
@@ -2193,7 +2189,7 @@ export type FeeResponse = {
      */
     method?: string;
     /**
-     * Levy method name
+     * Levy method name in the request language
      */
     methodNm?: string;
     /**
@@ -2221,10 +2217,6 @@ export type FeeResponse = {
      */
     effectiveFrom?: string;
     /**
-     * Note
-     */
-    note?: string;
-    /**
      * Editable; always true
      */
     editable?: boolean;
@@ -2248,6 +2240,93 @@ export type FeeResponse = {
      * Modifier
      */
     mdfcnBy?: string;
+};
+
+export type FeeScheduleRequest = {
+    /**
+     * Effective date (dd/MM/yyyy) / Ngày áp dụng
+     */
+    effectiveDate: string;
+    /**
+     * Basis (regulation) / Căn cứ
+     */
+    basis?: string;
+    /**
+     * Notes / Ghi chú
+     */
+    notes?: string;
+    /**
+     * Fee schedule PDF group (fileUnqId from POST /platform/fees/schedule/files); empty removes it / Nhóm tệp PDF biểu phí
+     */
+    fileId?: string;
+};
+
+export type ApiResponseFeeScheduleResponse = {
+    status?: number;
+    message?: string;
+    data?: FeeScheduleResponse;
+};
+
+export type ContentFileResponse = {
+    /**
+     * File group ID
+     */
+    fileUnqId?: string;
+    /**
+     * File sequence in the group
+     */
+    fileSeq?: number;
+    /**
+     * File type code (DOC, IMG)
+     */
+    fileTypeCd?: string;
+    /**
+     * Stored file name
+     */
+    fileNm?: string;
+    /**
+     * File extension
+     */
+    fileExtnNm?: string;
+    /**
+     * File size in bytes
+     */
+    fileSz?: number;
+    /**
+     * Download URL
+     */
+    downloadUrl?: string;
+    /**
+     * In-browser preview URL (PDF and images)
+     */
+    previewUrl?: string;
+};
+
+export type FeeScheduleResponse = {
+    /**
+     * Fee batch code / Mã đợt phí
+     */
+    batchCd?: string;
+    /**
+     * Effective date (dd/MM/yyyy) / Ngày áp dụng
+     */
+    effectiveDate?: string;
+    /**
+     * Basis (regulation) / Căn cứ
+     */
+    basis?: string;
+    /**
+     * Notes / Ghi chú
+     */
+    notes?: string;
+    /**
+     * Fee schedule PDF group / Nhóm tệp PDF biểu phí
+     */
+    fileId?: string;
+    /**
+     * Fee schedule PDF with download and preview URLs / Tệp PDF biểu phí
+     */
+    files?: Array<ContentFileResponse>;
 };
 
 export type NplLotSaveRequest = {
@@ -4484,41 +4563,6 @@ export type ApiResponsePostDetailResponse = {
     status?: number;
     message?: string;
     data?: PostDetailResponse;
-};
-
-export type ContentFileResponse = {
-    /**
-     * File group ID
-     */
-    fileUnqId?: string;
-    /**
-     * File sequence in the group
-     */
-    fileSeq?: number;
-    /**
-     * File type code (DOC, IMG)
-     */
-    fileTypeCd?: string;
-    /**
-     * Stored file name
-     */
-    fileNm?: string;
-    /**
-     * File extension
-     */
-    fileExtnNm?: string;
-    /**
-     * File size in bytes
-     */
-    fileSz?: number;
-    /**
-     * Download URL
-     */
-    downloadUrl?: string;
-    /**
-     * In-browser preview URL (PDF and images)
-     */
-    previewUrl?: string;
 };
 
 export type PostDetailResponse = {
@@ -9188,23 +9232,6 @@ export type ZaloUseRequest = {
     useYn: string;
 };
 
-export type FeeIdsRequest = {
-    /**
-     * Fee item IDs selected in the grid
-     */
-    feeIds: Array<string>;
-    /**
-     * Use flag for PATCH /use (Y/N); ignored by DELETE
-     */
-    useYn?: string;
-};
-
-export type ApiResponseInteger = {
-    status?: number;
-    message?: string;
-    data?: number;
-};
-
 /**
  * Home posting flags
  */
@@ -9377,6 +9404,12 @@ export type TermsPolicyIdsRequest = {
      * Publish flag for PATCH /publish (Y/N)
      */
     published?: string;
+};
+
+export type ApiResponseInteger = {
+    status?: number;
+    message?: string;
+    data?: number;
 };
 
 export type ReorderFaqRequest = {
@@ -9779,9 +9812,9 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    offset?: number;
-    safeSortBy?: string;
     safeSortDirection?: string;
+    safeSortBy?: string;
+    offset?: number;
 };
 
 export type TradeApplicationSearchRequest = {
@@ -16290,6 +16323,50 @@ export type UpdateFeeResponses = {
 
 export type UpdateFeeResponse = UpdateFeeResponses[keyof UpdateFeeResponses];
 
+export type GetScheduleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform/fees/schedule';
+};
+
+export type GetScheduleResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseFeeScheduleResponse;
+};
+
+export type GetScheduleResponse = GetScheduleResponses[keyof GetScheduleResponses];
+
+export type UpdateScheduleData = {
+    body: FeeScheduleRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform/fees/schedule';
+};
+
+export type UpdateScheduleResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseFeeScheduleResponse;
+};
+
+export type UpdateScheduleResponse = UpdateScheduleResponses[keyof UpdateScheduleResponses];
+
 export type DeleteNplLotData = {
     body?: never;
     headers?: {
@@ -18689,7 +18766,7 @@ export type UpdateJobResponses = {
 
 export type UpdateJobResponse = UpdateJobResponses[keyof UpdateJobResponses];
 
-export type UpdateScheduleData = {
+export type UpdateSchedule1Data = {
     body: ScheduleUpdateRequest;
     headers?: {
         /**
@@ -18704,14 +18781,14 @@ export type UpdateScheduleData = {
     url: '/api/admin/batch/jobs/{jobName}/schedule';
 };
 
-export type UpdateScheduleResponses = {
+export type UpdateSchedule1Responses = {
     /**
      * OK
      */
     200: ApiResponseBatchJobConfigResponse;
 };
 
-export type UpdateScheduleResponse = UpdateScheduleResponses[keyof UpdateScheduleResponses];
+export type UpdateSchedule1Response = UpdateSchedule1Responses[keyof UpdateSchedule1Responses];
 
 export type SendTestMessageData = {
     body: ZaloUserTestMessageRequest;
@@ -21045,28 +21122,6 @@ export type CreateFormResponses = {
 
 export type CreateFormResponse = CreateFormResponses[keyof CreateFormResponses];
 
-export type DeleteFeesData = {
-    body: FeeIdsRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/platform/fees';
-};
-
-export type DeleteFeesResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type DeleteFeesResponse = DeleteFeesResponses[keyof DeleteFeesResponses];
-
 export type GetFeesData = {
     body?: never;
     headers?: {
@@ -21113,6 +21168,33 @@ export type CreateFeeResponses = {
 };
 
 export type CreateFeeResponse = CreateFeeResponses[keyof CreateFeeResponses];
+
+export type UploadScheduleFileData = {
+    body?: {
+        /**
+         * Fee schedule PDF
+         */
+        files?: Array<Blob | File>;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/platform/fees/schedule/files';
+};
+
+export type UploadScheduleFileResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseContentFileGroupResponse;
+};
+
+export type UploadScheduleFileResponse = UploadScheduleFileResponses[keyof UploadScheduleFileResponses];
 
 export type SyncData = {
     body?: never;
@@ -24735,28 +24817,6 @@ export type UpdateUse1Responses = {
 
 export type UpdateUse1Response = UpdateUse1Responses[keyof UpdateUse1Responses];
 
-export type UpdateUse2Data = {
-    body: FeeIdsRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/platform/fees/use';
-};
-
-export type UpdateUse2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type UpdateUse2Response = UpdateUse2Responses[keyof UpdateUse2Responses];
-
 export type UpdateNplData = {
     body: HomePostingRequest;
     headers?: {
@@ -24811,7 +24871,7 @@ export type UpdateDisclosureResponses = {
 
 export type UpdateDisclosureResponse = UpdateDisclosureResponses[keyof UpdateDisclosureResponses];
 
-export type UpdateUse3Data = {
+export type UpdateUse2Data = {
     body: NotificationUseRequest;
     headers?: {
         /**
@@ -24829,14 +24889,14 @@ export type UpdateUse3Data = {
     url: '/api/v1/notification-messages/{notiMsgId}/use';
 };
 
-export type UpdateUse3Responses = {
+export type UpdateUse2Responses = {
     /**
      * OK
      */
     200: ApiResponseNotificationMessageResponse;
 };
 
-export type UpdateUse3Response = UpdateUse3Responses[keyof UpdateUse3Responses];
+export type UpdateUse2Response = UpdateUse2Responses[keyof UpdateUse2Responses];
 
 export type MoveMenuData = {
     body: MoveMenuRequest;

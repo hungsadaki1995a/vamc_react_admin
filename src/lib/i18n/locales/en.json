@@ -443,11 +443,10 @@
       },
       "fee": {
         "loadFailed": "The fee item could not be loaded.",
+        "scheduleLoadFailed": "The fee schedule could not be loaded.",
         "rateRange": "Enter a rate greater than 0 and up to 100.",
         "positive": "Enter an amount greater than 0.",
-        "legacyNotice": "This item uses the old Brokerage type, which can no longer be saved. Only Use can be changed; register it again as Purchase Brokerage or Sale Brokerage.",
-        "scheduleNotAvailable": "Saving the fee schedule waits for a schema change (Basis and fee schedule storage).",
-        "scheduleFileHint": "PDF only."
+        "legacyNotice": "This item uses the old Brokerage type, which can no longer be saved. Only Use can be changed; register it again as Purchase Brokerage or Sale Brokerage."
       },
       "financeCode": {
         "emptyDetail": "Select a financial institution.",

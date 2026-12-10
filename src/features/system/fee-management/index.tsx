@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
@@ -23,7 +23,6 @@ import {
 import { ALL, API_DATE_DMY, SYS_DATE_FORMAT, SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import {
-  FEE_CATEGORY_FILTER_OPTIONS,
   FEE_METHOD_LABELS,
   feeCategoryLabel,
   feeValueText,
@@ -31,7 +30,7 @@ import {
 } from './fee-constants';
 import FeeModal from './FeeModal';
 import FeeScheduleModal from './FeeScheduleModal';
-import { useDownloadFeeExcel, useFees } from './use-fees';
+import { useDownloadFeeExcel, useFeeTypeOptions, useFees } from './use-fees';
 import styles from './fee-management.module.scss';
 
 // Fee Management - List (VPA09010301). Saved items apply to the user Fee Guide immediately.
@@ -103,18 +102,20 @@ export default function FeeManagement() {
   const [modal, setModal] = useState<ModalState>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const total = data?.totalElements ?? 0;
+  const typeOptions = useFeeTypeOptions();
+  const typeFilterOptions = useMemo(() => [{ value: ALL, label: 'All' }, ...typeOptions], [typeOptions]);
 
   return (
     <SysPage>
       <SysTitleBar title="Fee Management" breadcrumb={['System Operation Management', 'NPL Platform Management', 'Fee Management']} />
-      <SysFilterPanel>
+      <SysFilterPanel className={styles.filterPanel}>
         <SysFilterItem label="Use">
           <AppSelect value={list.draft.useYn} options={USE_YN_FILTER_OPTIONS} onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })} />
         </SysFilterItem>
         <SysFilterItem label="Type">
           <AppSelect
             value={list.draft.category}
-            options={FEE_CATEGORY_FILTER_OPTIONS}
+            options={typeFilterOptions}
             onChange={(category) => list.setDraft({ category: String(category ?? '') as FeeCategory | '' })}
           />
         </SysFilterItem>

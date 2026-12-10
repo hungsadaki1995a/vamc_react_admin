@@ -63,13 +63,16 @@ export function SysFilterPanel({
   children,
   columns = 4,
   flat = false,
+  className,
 }: {
   children: ReactNode;
   columns?: 2 | 3 | 4;
   flat?: boolean;
+  /** Screen-specific layout, e.g. custom column widths. */
+  className?: string;
 }) {
   return (
-    <div className={styles.filterPanel} data-cols={columns} data-look={flat ? 'flat' : undefined}>
+    <div className={className ? `${styles.filterPanel} ${className}` : styles.filterPanel} data-cols={columns} data-look={flat ? 'flat' : undefined}>
       {children}
     </div>
   );
@@ -308,9 +311,9 @@ export function SysTable<T extends object>({
     return index ?? 0;
   };
 
-  // While loading, no rows are shown (not the previous page / search, nor "No results found."): only the spinner,
-  // then the result.
-  const dataSource = spinning ? [] : rest.dataSource;
+  // While loading, the current rows stay under the spinner and are swapped for the result when it arrives
+  // (no empty flash in between). The list hooks keep the previous page via `placeholderData: keepPreviousData`.
+  const dataSource = rest.dataSource;
   // Empty list: the frame hugs the header + "No results found." body instead of running to the page bottom.
   const empty = fill && !dataSource?.length;
   const wrapperClass = [

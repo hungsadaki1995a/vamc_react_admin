@@ -134,8 +134,8 @@ export default function FormManagement() {
         rowKey="formNo"
         className={styles.listTable}
         fill
+        // Fixed layout without scroll.x: the columns fit the frame (no horizontal scroll), Form Name / File ellipsize.
         tableLayout="fixed"
-        scroll={{ x: 1000 }}
         columns={columns}
         dataSource={data?.content ?? []}
         loading={isFetching}

@@ -1,6 +1,5 @@
 import { LEGACY_FEE_CATEGORY } from '@/api/system/fee-api';
 import type { Fee, FeeCategory, FeeCurrency, FeeMethod } from '@/api/system/fee-api';
-import { ALL } from '@/config/sys-constants';
 
 // Labels and formatting of Fee Management (v0.8 wording).
 
@@ -10,16 +9,6 @@ export const FEE_CATEGORY_LABELS: Record<FeeCategory, string> = {
   DMDT: 'Sale Brokerage',
   CNSLT: 'Consulting',
 };
-
-export const FEE_CATEGORY_OPTIONS = (Object.keys(FEE_CATEGORY_LABELS) as FeeCategory[]).map((value) => ({
-  value,
-  label: FEE_CATEGORY_LABELS[value],
-}));
-
-export const FEE_CATEGORY_FILTER_OPTIONS: { value: FeeCategory | ''; label: string }[] = [
-  { value: ALL, label: 'All' },
-  ...FEE_CATEGORY_OPTIONS,
-];
 
 export const FEE_METHOD_LABELS: Record<FeeMethod, string> = { FXAMT: 'Fixed', TRF: 'Rate' };
 

@@ -35,7 +35,11 @@
   white-space: nowrap;
 }
 
-.upload {
-  width: 100%;
+/* Search conditions on one row: Use / Type are short selects, Registration Period (longer label + two dates) and
+   Item/Content get more room so no control is squeezed. Desktop only — tablet / mobile keep the shared 2 → 1 columns. */
+@media (min-width: 1025px) {
+  .filterPanel[data-cols] {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr) minmax(0, 4fr);
+    column-gap: 24px;
+  }
 }
-

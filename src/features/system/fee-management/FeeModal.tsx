@@ -16,7 +16,6 @@ import { errorMessage } from '@/utils/system-utils';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import {
-  FEE_CATEGORY_OPTIONS,
   FEE_CURRENCY_OPTIONS,
   FEE_METHOD_OPTIONS,
   amountFormatter,
@@ -24,7 +23,7 @@ import {
   feeCategoryLabel,
   isLegacyFee,
 } from './fee-constants';
-import { useChangeFeeUse, useDeleteFee, useFee, useSaveFee } from './use-fees';
+import { useChangeFeeUse, useDeleteFee, useFee, useFeeTypeOptions, useSaveFee } from './use-fees';
 import styles from './fee-management.module.scss';
 
 // Fee Management - Register / Edit popup (VPA090103P01).
@@ -110,6 +109,7 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
   const saveFee = useSaveFee();
   const changeUse = useChangeFeeUse();
   const deleteFee = useDeleteFee();
+  const typeOptions = useFeeTypeOptions();
   const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<FieldKey>();
   const [values, setValues] = useState<FeeFormState>(() => (fee ? toState(fee) : NEW_FEE));
 
@@ -207,9 +207,11 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
     });
   };
 
-  const categoryOptions = legacy && fee
-    ? [{ value: values.category, label: feeCategoryLabel(fee) }, ...FEE_CATEGORY_OPTIONS]
-    : FEE_CATEGORY_OPTIONS;
+  // A legacy row's type (e.g. MDT) is no longer an active code: keep it selectable so the row still shows its type.
+  const categoryOptions =
+    legacy && fee && !typeOptions.some((option) => option.value === values.category)
+      ? [{ value: values.category, label: feeCategoryLabel(fee) }, ...typeOptions]
+      : typeOptions;
 
   return (
     <SysFormModal

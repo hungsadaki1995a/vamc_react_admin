@@ -324,10 +324,12 @@ $filter-label-width: 88px;
   }
 
   /* antd's "more columns" edge shadows track the table's own scroll box, which never scrolls here (the frame does):
-     they would stay on, drawn mid-table at the container edge and moving with the columns. */
+     they would stay on, drawn mid-table at the container edge and moving with the columns. Removed outright, not just
+     their shadow: the overlays reach 1px below the container (`bottom: -1px`), so the frame would overflow by 1px
+     and show a vertical scrollbar even for an empty list. */
   :global(.ant-table-container)::before,
   :global(.ant-table-container)::after {
-    box-shadow: none !important;
+    display: none !important;
   }
 
   /* One scroll box (this frame) for both axes, so the sticky header follows it. */
