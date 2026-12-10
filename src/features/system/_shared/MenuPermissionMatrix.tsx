@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
-import { CaretDownOutlined, CaretUpOutlined, MinusSquareOutlined, PlusSquareOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CaretDownOutlined, CaretUpOutlined, MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
+import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { useNotify } from '@/hooks/use-notify';
@@ -248,7 +249,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
     }
     try {
       await saveMatrix.mutateAsync(buildRequest());
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
       setEdits(new Map());
       void useMenuStore.getState().invalidateMenuCache();
     } catch (e) {
@@ -330,9 +331,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
       <SysTitleBar title={screen.title} breadcrumb={[...screen.breadcrumb]} />
       <div className={styles.toolbar}>
         {dirty && <span className={styles.dirtyNote}>{t('messages.system.menu.unsavedChanges', { count: edits.size })}</span>}
-        <SysButton look="outline" icon={<ReloadOutlined />} onClick={handleRefresh}>
+        <ActionButton action="refresh" onClick={handleRefresh}>
           Refresh
-        </SysButton>
+        </ActionButton>
         {canWrite && (
           <SysButton look="primary" loading={saveMatrix.isPending} onClick={() => void handleSave()}>
             Save

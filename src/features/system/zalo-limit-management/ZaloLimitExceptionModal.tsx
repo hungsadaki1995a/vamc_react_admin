@@ -65,7 +65,7 @@ export default function ZaloLimitExceptionModal({ rule, exception, onClose }: Za
           excpRsn: values.excpRsn.trim(),
         },
       });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
       onClose();
     } catch (error) {
       const handled = applyApiError(error, {

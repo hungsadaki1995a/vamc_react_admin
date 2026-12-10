@@ -87,7 +87,7 @@ export default function LabelTextPanel({
 
     try {
       await updateLabel.run({ ...selected, translations: texts });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
       setEditingLang(null);
       onSaved();
     } catch (error) {

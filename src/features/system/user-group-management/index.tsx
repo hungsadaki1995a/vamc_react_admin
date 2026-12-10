@@ -59,7 +59,7 @@ export default function UserGroupManagement() {
     if (!groupId || !roleId) return;
     try {
       await saveAssignees.mutateAsync({ roleGroupId: groupId, roleId, addEmpNos: empNos, removeEmpNos: [] });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
       setStaffSearchOpen(false);
     } catch (e) {
       toast.error(errorMessage(e));

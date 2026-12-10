@@ -40,6 +40,8 @@ type ActionDefaults = {
 const ACTION_DEFAULTS: Record<ActionButtonAction, ActionDefaults> = {
   // Filter [Reset] / [Search]: one look on every screen — set the colour here, never per call site.
   reset: { intent: 'primary', appearance: 'outlined', icon: maskIcon(refresh) },
+  // [Refresh] (Screen Design 4268:121940): same blue outlined button and design-system refresh icon as [Reset].
+  refresh: { intent: 'primary', appearance: 'outlined', icon: maskIcon(refresh) },
   search: { intent: 'primary', appearance: 'filled', icon: <SearchOutlined /> },
   copy: { intent: 'quaternary' },
   addRow: { intent: 'quaternary' },

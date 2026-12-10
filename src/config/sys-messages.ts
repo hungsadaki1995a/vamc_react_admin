@@ -26,10 +26,6 @@ export const SYS_MESSAGES = {
   /** C02 — [Delete Row] without a checked row. */
   selectToDelete: (item = i18n.t('messages.sys.items.codes')): string =>
     i18n.t('messages.sys.selectToDelete', { item }),
-  /** Generic save / delete toasts. */
-  get saved(): string {
-    return i18n.t('messages.sys.saved');
-  },
   /** Success toast after create — "Created successfully." (Figma Toast 34241:4379). */
   get registered(): string {
     return i18n.t('messages.sys.registered');

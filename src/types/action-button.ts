@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 export type ActionButtonAction =
   | 'reset'
+  | 'refresh'
   | 'search'
   | 'copy'
   | 'addRow'

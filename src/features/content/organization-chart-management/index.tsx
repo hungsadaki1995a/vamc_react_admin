@@ -122,7 +122,7 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
         bodyVn: values.bodyVn,
         bodyEn: values.bodyEn || undefined,
       });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (error) {
       if (apiErrorCode(error) === ABOUT_PAGE_ERRORS.imageInvalid) {
         setError('chartImageVnFileId', { type: 'server', message: t('messages.content.orgChart.invalidImage') });

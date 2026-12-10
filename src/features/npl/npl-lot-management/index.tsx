@@ -159,7 +159,7 @@ function LotModal({ item, canWrite, onClose }: { item: NplLotItem | null; canWri
         bndLotNm: bndLotNm.trim(),
         bndLotExpln: bndLotExpln.trim() || undefined,
       });
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));

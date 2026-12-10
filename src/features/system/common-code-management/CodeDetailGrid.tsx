@@ -234,13 +234,13 @@ export function CodeDetailGrid({
       })
       .map((row) => ({ values: trimValues(row.values), isNew: row.isNew }));
     if (toSave.length === 0 && deleted.length === 0) {
-      toast.info(SYS_MESSAGES.saved);
+      toast.info(SYS_MESSAGES.updated);
       return;
     }
     try {
       await onSave({ toSave, deleted });
       onDirtyChange?.(false);
-      toast.success(SYS_MESSAGES.saved);
+      toast.success(SYS_MESSAGES.updated);
     } catch (e) {
       if (isDuplicateError?.(e)) {
         // The server does not name the code: mark every added row.
