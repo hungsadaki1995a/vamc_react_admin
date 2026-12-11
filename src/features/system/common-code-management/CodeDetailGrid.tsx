@@ -234,7 +234,8 @@ export function CodeDetailGrid({
       })
       .map((row) => ({ values: trimValues(row.values), isNew: row.isNew }));
     if (toSave.length === 0 && deleted.length === 0) {
-      toast.info(SYS_MESSAGES.updated);
+      // Nothing changed: same success toast (Figma Toast 34241:4524) as a real save; the design has no info toast.
+      toast.success(SYS_MESSAGES.updated);
       return;
     }
     try {

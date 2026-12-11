@@ -518,7 +518,6 @@
         "empNoPattern": "Use 3 to 10 letters, digits, \"_\" or \"-\".",
         "invalidEmail": "Invalid email format.",
         "invalidMobile": "Please check the mobile number format.",
-        "registeredMailSent": "The user was registered. A temporary password was sent to {{email}}.",
         "registeredMailFailed": "The user was registered, but the temporary password mail could not be sent. Open the user and use [Reset Password] to send it again.",
         "confirmResetPassword": "Send a temporary password to {{target}}? The lock will also be released.",
         "theUser": "the user",

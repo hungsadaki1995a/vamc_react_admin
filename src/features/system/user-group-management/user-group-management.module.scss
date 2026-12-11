@@ -7,6 +7,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   min-height: 0;
+  /* 24px below the title: the page's 12px gap + 12px. */
+  margin-top: 12px;
 }
 
 .panel {
@@ -45,4 +47,55 @@
   .panel {
     min-height: 320px;
   }
+}
+
+/* ── Staff Search popup (Figma 4281-160205) ─────────────────────────────── */
+/* Filter → 16px → [Reset][Search] → 16px → results; header, table and pager 8px / 12px apart. */
+.staffSearch {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.staffSearch > :global(*) {
+  margin-top: 0;
+}
+
+/* Plain two-column filter: no panel box, labels left-aligned (16px in, 8px to the control), 40px rows. */
+.staffFilter {
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  > :global(*) {
+    gap: 0;
+    min-height: 40px;
+  }
+
+  > * > span:first-child {
+    box-sizing: border-box;
+    min-width: 97px;
+    padding: 0 8px 0 16px;
+    text-align: left;
+    color: #545c6d;
+  }
+
+  > * > div {
+    padding: 4px;
+  }
+}
+
+.staffResults {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.staffResults > :global(*) {
+  margin-top: 0;
+}
+
+.staffResults > :last-child:not(:nth-child(2)) {
+  margin-top: 4px;
 }

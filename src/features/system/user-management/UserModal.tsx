@@ -101,12 +101,9 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
         toast.success(SYS_MESSAGES.updated);
       } else {
         const response = await createEmployee.mutateAsync({ ...request, empNo: form.empNo.trim() });
-        const result = response.data;
-        if (result?.mailSent) {
-          notify.success(t('messages.system.user.registeredMailSent', { email: result.mailSentTo ?? form.empEmlAddr }));
-        } else {
-          notify.warning(t('messages.system.user.registeredMailFailed'));
-        }
+        toast.success(SYS_MESSAGES.registered);
+        // The user exists either way; only a failed temporary-password mail needs the admin to act.
+        if (!response.data?.mailSent) notify.warning(t('messages.system.user.registeredMailFailed'));
       }
       onClose();
     } catch (e) {

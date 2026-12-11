@@ -1,35 +1,73 @@
-.root {
+// Radio Button of the design system (Figma 4042:25800, used e.g. in 4268-116671):
+// 15px ring (#b3b3cc, #1876ff when checked) on white with an 8px #1876ff dot, label 6px away,
+// 12px / 16px #3a404a text, 8px between options.
+// antd 6 draws the ring on `.ant-radio` itself (no `.ant-radio-inner`) and the dot as its ::after.
+
+$ring: var(--color-navy-300, #b3b3cc);
+$checked: var(--color-blue-500, #1876ff);
+$text: var(--color-gray-900, #3a404a);
+$disabled-text: var(--color-gray-500, #a8b2c8);
+$disabled-bg: var(--color-navy-50, #f6f6f9);
+$disabled-ring: var(--color-navy-200, #d1d1e0);
+$disabled-checked: #8bbdff;
+
+@mixin radio-look {
   &:global(.ant-radio-wrapper) {
+    margin-inline-end: 0;
     font-size: 12px;
     line-height: 16px;
     letter-spacing: -0.02em;
-    color: var(--color-gray-900, #3a404a);
+    color: $text;
+  }
 
-    :global(.ant-radio-inner) {
-      width: 15px;
-      height: 15px;
-      border-color: var(--color-navy-300, #b3b3cc);
-    }
+  :global(.ant-radio) {
+    width: 15px;
+    height: 15px;
+    border-color: $ring;
+    background-color: #fff;
 
-    :global(.ant-radio-checked .ant-radio-inner) {
-      border-color: var(--color-blue-500, #1876ff);
-      background-color: var(--color-blue-500, #1876ff);
-    }
-
-    &:global(.ant-radio-wrapper-disabled) {
-      color: var(--color-gray-500, #a8b2c8);
-
-      :global(.ant-radio-inner) {
-        background-color: var(--color-navy-50, #f6f6f9);
-        border-color: var(--color-navy-200, #d1d1e0);
-      }
-
-      :global(.ant-radio-checked .ant-radio-inner) {
-        background-color: #8bbdff;
-        border-color: #8bbdff;
-      }
+    &::after {
+      width: 8px;
+      height: 8px;
+      background-color: $checked;
     }
   }
+
+  :global(.ant-radio-label) {
+    padding-inline: 6px 0;
+  }
+
+  // Checked: white ring with the blue dot (antd fills it solid blue with a white dot), hover included.
+  :global(.ant-radio.ant-radio-checked),
+  &:hover :global(.ant-radio.ant-radio-checked:not(.ant-radio-disabled)) {
+    border-color: $checked;
+    background-color: #fff;
+  }
+
+  &:hover :global(.ant-radio:not(.ant-radio-disabled)) {
+    border-color: $checked;
+  }
+
+  &:global(.ant-radio-wrapper-disabled) {
+    color: $disabled-text;
+
+    :global(.ant-radio) {
+      border-color: $disabled-ring;
+      background-color: $disabled-bg;
+
+      &::after {
+        background-color: $disabled-checked;
+      }
+    }
+
+    :global(.ant-radio.ant-radio-checked) {
+      border-color: $disabled-checked;
+    }
+  }
+}
+
+.root {
+  @include radio-look;
 }
 
 .group {
@@ -37,24 +75,10 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+  }
 
-    :global(.ant-radio-wrapper) {
-      font-size: 12px;
-      line-height: 16px;
-      letter-spacing: -0.02em;
-      color: var(--color-gray-900, #3a404a);
-    }
-
-    :global(.ant-radio-inner) {
-      width: 15px;
-      height: 15px;
-      border-color: var(--color-navy-300, #b3b3cc);
-    }
-
-    :global(.ant-radio-checked .ant-radio-inner) {
-      border-color: var(--color-blue-500, #1876ff);
-      background-color: var(--color-blue-500, #1876ff);
-    }
+  :global(.ant-radio-wrapper) {
+    @include radio-look;
   }
 }

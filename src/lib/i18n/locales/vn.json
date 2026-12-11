@@ -518,7 +518,6 @@
         "empNoPattern": "Sử dụng 3 đến 10 chữ cái, chữ số, \"_\" hoặc \"-\".",
         "invalidEmail": "Định dạng email không hợp lệ.",
         "invalidMobile": "Vui lòng kiểm tra định dạng số điện thoại.",
-        "registeredMailSent": "Đã đăng ký người dùng. Mật khẩu tạm thời đã được gửi đến {{email}}.",
         "registeredMailFailed": "Đã đăng ký người dùng, nhưng không thể gửi email mật khẩu tạm thời. Hãy mở người dùng và dùng [Đặt lại mật khẩu] để gửi lại.",
         "confirmResetPassword": "Gửi mật khẩu tạm thời đến {{target}}? Tài khoản cũng sẽ được mở khóa.",
         "theUser": "người dùng",

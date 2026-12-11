@@ -104,7 +104,7 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
             value={form.id}
             maxLength={7}
             disabled={isEdit || !canWrite}
-            placeholder={isGroup ? 'e.g. RG00010' : 'e.g. RCPT'}
+            placeholder=""
             onChange={(e) => change({ id: isGroup ? e.target.value.trim().toUpperCase() : e.target.value.trim() })}
           />
         </SysField>
