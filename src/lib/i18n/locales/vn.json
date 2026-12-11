@@ -483,7 +483,6 @@
         "cannotAddBelow": "Không thể thêm menu dưới cấp {{maxDepth}}Depth.",
         "loadListFailed": "Không thể tải danh sách menu.",
         "emptyDetail": "Chọn một menu trong cây hoặc thêm menu mới.",
-        "menuCodeHint": "{{prefix}} theo sau là 8 chữ số, không thể thay đổi sau khi lưu.",
         "noPermissionChanges": "Không có thay đổi nào để lưu.",
         "loadMatrixFailed": "Không thể tải ma trận phân quyền.",
         "unsavedChanges": "{{count}} thay đổi chưa lưu"

@@ -26,7 +26,8 @@ import type { MenuPosition } from './MenuSettingsDetail';
 import { useMenuSettings, useMoveMenuSetting, useSaveMenuSetting } from './use-menu-settings';
 
 // Menu Settings (VPA09010101, menuSeCd=W) and Admin Menu Settings (VPA09020101, menuSeCd=A):
-// tree on the left (drag & drop saved on drop), details of the selected menu on the right. No delete.
+// same layout and rules for both (Figma 4268-129258 / 4268-129472): tree on the left (drag & drop saved on drop),
+// details of the selected menu on the right, at most 3 levels. No delete.
 
 interface Props {
   menuSeCd: MenuSeCd;
@@ -38,8 +39,7 @@ interface Selection {
   upMenuCd: string;
 }
 
-const WEB_MAX_DEPTH = 3;
-const ADMIN_MAX_DEPTH = 9;
+const MAX_DEPTH = 3;
 
 const SCREEN = {
   W: {
@@ -57,7 +57,7 @@ const EMPTY_FORM = emptyMenuForm();
 export default function MenuSettings({ menuSeCd }: Props) {
   const { t } = useTranslation();
   const screen = SCREEN[menuSeCd];
-  const maxDepth = menuSeCd === 'W' ? WEB_MAX_DEPTH : ADMIN_MAX_DEPTH;
+  const maxDepth = MAX_DEPTH;
   const { toast } = useNotify();
   const { guardDiscard: guardDiscardBase } = useSysDialogs();
   // C01 of this screen's message map: "Unsaved changes will be lost. Leave? [Cancel] [Leave]".
@@ -156,12 +156,12 @@ export default function MenuSettings({ menuSeCd }: Props) {
       upMenuCd: stored?.upMenuCd ?? selection.upMenuCd,
       menuNmVn: form.menuNmVn.trim(),
       menuNmEn: form.menuNmEn.trim(),
-      menuUrlAddr: form.menuUrlAddr || undefined,
+      // Web Path / Screen ID and Show in Menu are no longer on the screen: keep the stored values.
+      menuUrlAddr: stored?.menuUrlAddr || undefined,
       lblCd: form.lblCd,
       menuExpln: stored?.menuExpln,
       useYn: form.useYn,
-      // Show in Menu is an Admin-only field; Web menus keep the stored value (server default Y).
-      menuExpsrYn: menuSeCd === 'A' ? form.showInMenu : undefined,
+      menuExpsrYn: stored?.menuExpsrYn,
     };
 
     try {
@@ -209,7 +209,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
     };
   })();
 
-  const addSubDisabled = !selectedNode || (menuSeCd === 'W' && selectedNode.level >= WEB_MAX_DEPTH);
+  const addSubDisabled = !selectedNode || selectedNode.level >= MAX_DEPTH;
 
   return (
     <SysPage fill>
@@ -242,7 +242,6 @@ export default function MenuSettings({ menuSeCd }: Props) {
         }
         right={
           <MenuSettingsDetail
-            menuSeCd={menuSeCd}
             active={selection !== null}
             isNew={isNew}
             title={title}

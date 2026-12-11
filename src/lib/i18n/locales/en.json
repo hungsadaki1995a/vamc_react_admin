@@ -483,7 +483,6 @@
         "cannotAddBelow": "A menu cannot be added below {{maxDepth}}Depth.",
         "loadListFailed": "The menu list could not be loaded.",
         "emptyDetail": "Select a menu in the tree, or add a new one.",
-        "menuCodeHint": "{{prefix}} followed by 8 digits, cannot be changed after saving.",
         "noPermissionChanges": "There are no changes to save.",
         "loadMatrixFailed": "The permission matrix could not be loaded.",
         "unsavedChanges": "{{count}} unsaved change(s)"

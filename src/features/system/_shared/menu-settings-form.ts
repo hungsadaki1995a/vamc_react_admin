@@ -8,10 +8,6 @@ export interface MenuForm {
   menuNmVn: string;
   menuNmEn: string;
   lblCd: string;
-  /** Web Path (W) / Screen ID (A). */
-  menuUrlAddr: string;
-  /** Admin "Show in Menu" (MENU_EXPSR_YN): N hides it from the LNB, access and permissions stay. */
-  showInMenu: YesNo;
 }
 
 export type MenuFormKey = keyof MenuForm;
@@ -27,8 +23,6 @@ export function toMenuForm(menu: MenuSetting): MenuForm {
     menuNmVn: menu.menuNmVn ?? '',
     menuNmEn: menu.menuNmEn ?? '',
     lblCd: menu.lblCd ?? '',
-    menuUrlAddr: menu.menuUrlAddr ?? '',
-    showInMenu: menu.menuExpsrYn ?? 'Y',
   };
 }
 
@@ -40,8 +34,6 @@ export function emptyMenuForm(): MenuForm {
     menuNmVn: '',
     menuNmEn: '',
     lblCd: '',
-    menuUrlAddr: '',
-    showInMenu: 'Y',
   };
 }
 
