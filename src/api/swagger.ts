@@ -8883,6 +8883,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Codes of several groups
+         * @description Map of group to its active codes, in request order.
+         */
+        get: operations["getCodesByGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codes/{groupCd}/{cd}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One code
+         * @description The code whether in use or not; data is null when it does not exist.
+         */
+        get: operations["getCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/codes/{groupCds}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Codes of one or more groups
+         * @description Comma-separated groups (e.g. TRMS_STTS_CD,TRMS_SE_CD). Always a map of group to its active codes in request order; an unknown group maps to []. cdNmLocalized follows Accept-Language.
+         */
+        get: operations["getCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bidders/{bdrNo}": {
         parameters: {
             query?: never;
@@ -9491,12 +9551,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get multiple groups at once
-         * @description **Screens:** VPA09030101, VPA090301P01
-         *
-         *     Returns map of group codes to their respective code lists.
+         * Codes of several groups (legacy path)
+         * @deprecated
+         * @description Same as GET /api/v1/codes?groups=.
          */
-        get: operations["getCodesByGroups"];
+        get: operations["getCodesByGroups_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9513,10 +9572,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get code list by group
-         * @description **Screens:** VPA09030101, VPA090301P01
-         *
-         *     Returns active common codes for a specific group (cached).
+         * Codes of a group (legacy path)
+         * @deprecated
+         * @description Same as GET /api/v1/codes/{groupCode}.
          */
         get: operations["getCodesByGroup_1"];
         put?: never;
@@ -9535,12 +9593,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get single code
-         * @description **Screens:** VPA09030101, VPA090301P01
-         *
-         *     Returns single common code detail.
+         * One code (legacy path)
+         * @deprecated
+         * @description Same as GET /api/v1/codes/{groupCode}/{code}.
          */
-        get: operations["getCode"];
+        get: operations["getCode_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -20541,10 +20598,10 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            safeSortDirection?: string;
-            safeSortBy?: string;
             /** Format: int32 */
             offset?: number;
+            safeSortDirection?: string;
+            safeSortBy?: string;
         };
         TradeApplicationSearchRequest: {
             /**
@@ -25043,6 +25100,83 @@ export interface components {
             /** @description Image files: representative image first, then the multi-image group */
             imageFiles?: components["schemas"]["TradeFileDto"][];
         };
+        ApiResponseMapStringListCodeLookupResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: {
+                [key: string]: components["schemas"]["CodeLookupResponse"][];
+            };
+        };
+        CodeLookupResponse: {
+            /**
+             * @description Code group / Nhóm mã
+             * @example TRMS_STTS_CD
+             */
+            groupCd?: string;
+            /**
+             * @description Code / Mã
+             * @example IN_EFFECT
+             */
+            cd?: string;
+            /**
+             * @description Stored code name (COM_CD.CD_NM, English) / Tên mã lưu trong COM_CD
+             * @example In Effect
+             */
+            cdNm?: string;
+            /**
+             * @description Code name in the request language (Accept-Language), COM_CD.CD_NM when untranslated / Tên mã theo ngôn ngữ yêu cầu
+             * @example Đang hiệu lực
+             */
+            cdNmLocalized?: string;
+            /**
+             * @description Code description / Mô tả
+             * @example Newest effective date on or before today
+             */
+            cdExpln?: string;
+            /**
+             * Format: int32
+             * @description Display order / Thứ tự
+             * @example 2
+             */
+            sortSeq?: number;
+            /**
+             * @description In use (Y/N) / Sử dụng
+             * @example Y
+             */
+            useYn?: string;
+            /**
+             * @description Label key / Mã nhãn
+             * @example COM.CODE_trmssttscd_in_effect
+             */
+            lblCd?: string;
+            /**
+             * Format: date-time
+             * @description Created at / Ngày tạo
+             */
+            crtDt?: string;
+            /**
+             * @description Creator / Người tạo
+             * @example SYSTEM
+             */
+            crtBy?: string;
+            /**
+             * Format: date-time
+             * @description Modified at / Ngày sửa
+             */
+            mdfcnDt?: string;
+            /**
+             * @description Modifier / Người sửa
+             * @example SYSTEM
+             */
+            mdfcnBy?: string;
+        };
+        ApiResponseCodeLookupResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CodeLookupResponse"];
+        };
         ApiResponsePageResponseBidderResponse: {
             /** Format: int32 */
             status?: number;
@@ -25498,41 +25632,11 @@ export interface components {
             message?: string;
             data?: components["schemas"]["InstitutionResponse"][];
         };
-        ApiResponseMapStringListCommonCode: {
+        ApiResponseListCodeLookupResponse: {
             /** Format: int32 */
             status?: number;
             message?: string;
-            data?: {
-                [key: string]: components["schemas"]["CommonCode"][];
-            };
-        };
-        CommonCode: {
-            groupCd?: string;
-            cd?: string;
-            cdNm?: string;
-            cdExpln?: string;
-            /** Format: int32 */
-            sortSeq?: number;
-            useYn?: string;
-            lblCd?: string;
-            /** Format: date-time */
-            crtDt?: string;
-            crtBy?: string;
-            /** Format: date-time */
-            mdfcnDt?: string;
-            mdfcnBy?: string;
-        };
-        ApiResponseListCommonCode: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["CommonCode"][];
-        };
-        ApiResponseCommonCode: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["CommonCode"];
+            data?: components["schemas"]["CodeLookupResponse"][];
         };
         ApiResponseUserProfileResponse: {
             /** Format: int32 */
@@ -40623,6 +40727,98 @@ export interface operations {
             };
         };
     };
+    getCodesByGroups: {
+        parameters: {
+            query: {
+                /**
+                 * @description Code groups
+                 * @example TRMS_SE_CD,TRMS_STTS_CD
+                 */
+                groups: string[];
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringListCodeLookupResponse"];
+                };
+            };
+        };
+    };
+    getCode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Code group
+                 * @example TRMS_STTS_CD
+                 */
+                groupCd: string;
+                /**
+                 * @description Code
+                 * @example IN_EFFECT
+                 */
+                cd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCodeLookupResponse"];
+                };
+            };
+        };
+    };
+    getCodes: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Code groups, comma-separated
+                 * @example TRMS_STTS_CD,TRMS_SE_CD
+                 */
+                groupCds: string[];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringListCodeLookupResponse"];
+                };
+            };
+        };
+    };
     getBidder: {
         parameters: {
             query?: never;
@@ -41502,15 +41698,12 @@ export interface operations {
             };
         };
     };
-    getCodesByGroups: {
+    getCodesByGroups_1: {
         parameters: {
             query: {
                 /**
-                 * @description List of Code Group IDs
-                 * @example [
-                 *       "USER_STTS_CD",
-                 *       "LN_DOC_TYPE"
-                 *     ]
+                 * @description Code groups
+                 * @example TRMS_SE_CD,TRMS_STTS_CD
                  */
                 groups: string[];
             };
@@ -41529,7 +41722,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseMapStringListCommonCode"];
+                    "*/*": components["schemas"]["ApiResponseMapStringListCodeLookupResponse"];
                 };
             };
         };
@@ -41543,8 +41736,8 @@ export interface operations {
             };
             path: {
                 /**
-                 * @description Code Group ID
-                 * @example USER_STTS_CD
+                 * @description Code group
+                 * @example TRMS_STTS_CD
                  */
                 groupCode: string;
             };
@@ -41558,12 +41751,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListCommonCode"];
+                    "*/*": components["schemas"]["ApiResponseListCodeLookupResponse"];
                 };
             };
         };
     };
-    getCode: {
+    getCode_1: {
         parameters: {
             query?: never;
             header?: {
@@ -41572,13 +41765,13 @@ export interface operations {
             };
             path: {
                 /**
-                 * @description Code Group ID
-                 * @example USER_STTS_CD
+                 * @description Code group
+                 * @example TRMS_STTS_CD
                  */
                 groupCode: string;
                 /**
-                 * @description Code Value
-                 * @example H
+                 * @description Code
+                 * @example IN_EFFECT
                  */
                 code: string;
             };
@@ -41592,7 +41785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseCommonCode"];
+                    "*/*": components["schemas"]["ApiResponseCodeLookupResponse"];
                 };
             };
         };

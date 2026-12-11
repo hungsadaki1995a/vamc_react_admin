@@ -15,7 +15,7 @@ import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
-import { TERMS_TYPE_OPTIONS } from './terms-constants';
+import type { TermsOption } from './terms-constants';
 import { useCreateTermsPolicy, useDeleteTermsPolicy, useTermsPolicy, useUpdateTermsPolicy } from './use-terms-policies';
 import styles from './terms-management.module.scss';
 
@@ -24,16 +24,21 @@ import styles from './terms-management.module.scss';
 
 type Field = 'type' | 'effectiveDate' | 'content' | 'contentEn';
 
+// Content (VN) and Content (EN) are each capped at 4,000 characters.
+const TERMS_CONTENT_MAX = 4000;
+
 const isFromTomorrow = (date: Dayjs) => date.startOf('day').isAfter(dayjs().startOf('day'));
 
 interface TermsFormModalProps {
   /** null = register. */
   detail: TermsPolicyDetail | null;
+  /** TRMS_SE_CD options, loaded by the list page. */
+  typeOptions: TermsOption<TermsType>[];
   canWrite: boolean;
   onClose: () => void;
 }
 
-function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
+function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormModalProps) {
   const { t } = useTranslation();
   const isCreate = detail === null;
   const readOnly = !isCreate && detail.status !== 'SCHEDULED';
@@ -127,7 +132,7 @@ function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
         <SysField label="Terms Type" required error={errors.type}>
           <AppSelect<TermsType>
             className={styles.fullWidth}
-            options={TERMS_TYPE_OPTIONS}
+            options={typeOptions}
             value={values.type}
             disabled={!isCreate}
             onChange={(v) => change('type', v)}
@@ -137,7 +142,6 @@ function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
           label="Effective Date"
           required
           error={errors.effectiveDate}
-          hint={editable ? t('messages.system.terms.effectiveDateHint') : undefined}
         >
           <AppDatePicker
             className={styles.fullWidth}
@@ -153,6 +157,7 @@ function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
           <TextArea
             rows={7}
             value={values.content}
+            maxLength={TERMS_CONTENT_MAX}
             readOnly={!editable}
             onChange={(e) => change('content', e.target.value)}
           />
@@ -161,11 +166,11 @@ function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
           label="Content (EN)"
           span="full"
           error={errors.contentEn}
-          hint={editable ? t('messages.system.terms.contentEnHint') : undefined}
         >
           <TextArea
             rows={7}
             value={values.contentEn}
+            maxLength={TERMS_CONTENT_MAX}
             readOnly={!editable}
             onChange={(e) => change('contentEn', e.target.value)}
           />
@@ -178,15 +183,17 @@ function TermsFormModal({ detail, canWrite, onClose }: TermsFormModalProps) {
 interface TermsModalProps {
   /** null = register; otherwise the row to open. */
   termsId: string | null;
+  /** TRMS_SE_CD options, loaded by the list page. */
+  typeOptions: TermsOption<TermsType>[];
   canWrite: boolean;
   onClose: () => void;
 }
 
 /** Loads the detail (content) before opening the edit / detail form. */
-export function TermsModal({ termsId, canWrite, onClose }: TermsModalProps) {
+export function TermsModal({ termsId, typeOptions, canWrite, onClose }: TermsModalProps) {
   const { data, isError, error } = useTermsPolicy(termsId);
-  if (termsId === null) return <TermsFormModal detail={null} canWrite={canWrite} onClose={onClose} />;
-  if (data) return <TermsFormModal key={data.termsId} detail={data} canWrite={canWrite} onClose={onClose} />;
+  if (termsId === null) return <TermsFormModal detail={null} typeOptions={typeOptions} canWrite={canWrite} onClose={onClose} />;
+  if (data) return <TermsFormModal key={data.termsId} detail={data} typeOptions={typeOptions} canWrite={canWrite} onClose={onClose} />;
   return (
     <SysFormModal open title="Terms Detail" onCancel={onClose}>
       <div className={styles.loading}>{isError ? errorMessage(error) : <LoadingSpinner />}</div>

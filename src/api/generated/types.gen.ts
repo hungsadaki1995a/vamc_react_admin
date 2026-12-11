@@ -9812,9 +9812,9 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
+    offset?: number;
     safeSortDirection?: string;
     safeSortBy?: string;
-    offset?: number;
 };
 
 export type TradeApplicationSearchRequest = {
@@ -14436,6 +14436,71 @@ export type CollateralAssetDetailResponse = {
     imageFiles?: Array<TradeFileDto>;
 };
 
+export type ApiResponseMapStringListCodeLookupResponse = {
+    status?: number;
+    message?: string;
+    data?: {
+        [key: string]: Array<CodeLookupResponse>;
+    };
+};
+
+export type CodeLookupResponse = {
+    /**
+     * Code group / Nhóm mã
+     */
+    groupCd?: string;
+    /**
+     * Code / Mã
+     */
+    cd?: string;
+    /**
+     * Stored code name (COM_CD.CD_NM, English) / Tên mã lưu trong COM_CD
+     */
+    cdNm?: string;
+    /**
+     * Code name in the request language (Accept-Language), COM_CD.CD_NM when untranslated / Tên mã theo ngôn ngữ yêu cầu
+     */
+    cdNmLocalized?: string;
+    /**
+     * Code description / Mô tả
+     */
+    cdExpln?: string;
+    /**
+     * Display order / Thứ tự
+     */
+    sortSeq?: number;
+    /**
+     * In use (Y/N) / Sử dụng
+     */
+    useYn?: string;
+    /**
+     * Label key / Mã nhãn
+     */
+    lblCd?: string;
+    /**
+     * Created at / Ngày tạo
+     */
+    crtDt?: string;
+    /**
+     * Creator / Người tạo
+     */
+    crtBy?: string;
+    /**
+     * Modified at / Ngày sửa
+     */
+    mdfcnDt?: string;
+    /**
+     * Modifier / Người sửa
+     */
+    mdfcnBy?: string;
+};
+
+export type ApiResponseCodeLookupResponse = {
+    status?: number;
+    message?: string;
+    data?: CodeLookupResponse;
+};
+
 export type ApiResponsePageResponseBidderResponse = {
     status?: number;
     message?: string;
@@ -14853,38 +14918,10 @@ export type ApiResponseListInstitutionResponse = {
     data?: Array<InstitutionResponse>;
 };
 
-export type ApiResponseMapStringListCommonCode = {
+export type ApiResponseListCodeLookupResponse = {
     status?: number;
     message?: string;
-    data?: {
-        [key: string]: Array<CommonCode>;
-    };
-};
-
-export type CommonCode = {
-    groupCd?: string;
-    cd?: string;
-    cdNm?: string;
-    cdExpln?: string;
-    sortSeq?: number;
-    useYn?: string;
-    lblCd?: string;
-    crtDt?: string;
-    crtBy?: string;
-    mdfcnDt?: string;
-    mdfcnBy?: string;
-};
-
-export type ApiResponseListCommonCode = {
-    status?: number;
-    message?: string;
-    data?: Array<CommonCode>;
-};
-
-export type ApiResponseCommonCode = {
-    status?: number;
-    message?: string;
-    data?: CommonCode;
+    data?: Array<CodeLookupResponse>;
 };
 
 export type ApiResponseUserProfileResponse = {
@@ -28565,6 +28602,91 @@ export type ExportCollateralAssetsResponses = {
     200: unknown;
 };
 
+export type GetCodesByGroupsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        /**
+         * Code groups
+         */
+        groups: Array<string>;
+    };
+    url: '/api/v1/codes';
+};
+
+export type GetCodesByGroupsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMapStringListCodeLookupResponse;
+};
+
+export type GetCodesByGroupsResponse = GetCodesByGroupsResponses[keyof GetCodesByGroupsResponses];
+
+export type GetCodeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Code group
+         */
+        groupCd: string;
+        /**
+         * Code
+         */
+        cd: string;
+    };
+    query?: never;
+    url: '/api/v1/codes/{groupCd}/{cd}';
+};
+
+export type GetCodeResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCodeLookupResponse;
+};
+
+export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
+
+export type GetCodesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Code groups, comma-separated
+         */
+        groupCds: Array<string>;
+    };
+    query?: never;
+    url: '/api/v1/codes/{groupCds}';
+};
+
+export type GetCodesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMapStringListCodeLookupResponse;
+};
+
+export type GetCodesResponse = GetCodesResponses[keyof GetCodesResponses];
+
 export type Delete9Data = {
     body?: never;
     headers?: {
@@ -29393,7 +29515,7 @@ export type GetActiveBranchesByInstitutionResponses = {
 
 export type GetActiveBranchesByInstitutionResponse = GetActiveBranchesByInstitutionResponses[keyof GetActiveBranchesByInstitutionResponses];
 
-export type GetCodesByGroupsData = {
+export type GetCodesByGroups1Data = {
     body?: never;
     headers?: {
         /**
@@ -29404,21 +29526,21 @@ export type GetCodesByGroupsData = {
     path?: never;
     query: {
         /**
-         * List of Code Group IDs
+         * Code groups
          */
         groups: Array<string>;
     };
     url: '/api/common/codes';
 };
 
-export type GetCodesByGroupsResponses = {
+export type GetCodesByGroups1Responses = {
     /**
      * OK
      */
-    200: ApiResponseMapStringListCommonCode;
+    200: ApiResponseMapStringListCodeLookupResponse;
 };
 
-export type GetCodesByGroupsResponse = GetCodesByGroupsResponses[keyof GetCodesByGroupsResponses];
+export type GetCodesByGroups1Response = GetCodesByGroups1Responses[keyof GetCodesByGroups1Responses];
 
 export type GetCodesByGroup1Data = {
     body?: never;
@@ -29430,7 +29552,7 @@ export type GetCodesByGroup1Data = {
     };
     path: {
         /**
-         * Code Group ID
+         * Code group
          */
         groupCode: string;
     };
@@ -29442,12 +29564,12 @@ export type GetCodesByGroup1Responses = {
     /**
      * OK
      */
-    200: ApiResponseListCommonCode;
+    200: ApiResponseListCodeLookupResponse;
 };
 
 export type GetCodesByGroup1Response = GetCodesByGroup1Responses[keyof GetCodesByGroup1Responses];
 
-export type GetCodeData = {
+export type GetCode1Data = {
     body?: never;
     headers?: {
         /**
@@ -29457,11 +29579,11 @@ export type GetCodeData = {
     };
     path: {
         /**
-         * Code Group ID
+         * Code group
          */
         groupCode: string;
         /**
-         * Code Value
+         * Code
          */
         code: string;
     };
@@ -29469,14 +29591,14 @@ export type GetCodeData = {
     url: '/api/common/codes/{groupCode}/{code}';
 };
 
-export type GetCodeResponses = {
+export type GetCode1Responses = {
     /**
      * OK
      */
-    200: ApiResponseCommonCode;
+    200: ApiResponseCodeLookupResponse;
 };
 
-export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
+export type GetCode1Response = GetCode1Responses[keyof GetCode1Responses];
 
 export type GetPublicKeyData = {
     body?: never;

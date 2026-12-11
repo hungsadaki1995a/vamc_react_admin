@@ -1,26 +1,22 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
-import { ALL } from '@/config/sys-constants';
-import type { TermsStatus, TermsType } from '@/api/system/terms-api';
+import type { TermsStatus } from '@/api/system/terms-api';
 
-export const TERMS_TYPE_OPTIONS: { value: TermsType; label: string }[] = [
-  { value: 'TRMS', label: 'Terms of Use' },
-  { value: 'PRVC', label: 'Privacy Policy' },
-];
+// Code groups (COM_CD) that drive the Terms Type and Status options and labels.
+export const TERMS_TYPE_CODE_GROUP = 'TRMS_SE_CD';
+export const TERMS_STATUS_CODE_GROUP = 'TRMS_STTS_CD';
 
-export const TERMS_TYPE_FILTER_OPTIONS: { value: '' | TermsType; label: string }[] = [
-  { value: ALL, label: 'All' },
-  ...TERMS_TYPE_OPTIONS,
-];
+export interface TermsOption<V extends string> {
+  value: V;
+  label: string;
+}
 
-export const TERMS_STATUS: Record<TermsStatus, { label: string; tone: BadgeTone }> = {
-  SCHEDULED: { label: 'Scheduled', tone: 'orange' },
-  IN_EFFECT: { label: 'In Effect', tone: 'blue' },
-  PREVIOUS: { label: 'Previous Version', tone: 'gray' },
+/** Badge colour per status; a status code not listed here shows gray. */
+export const TERMS_STATUS_TONE: Partial<Record<TermsStatus, BadgeTone>> = {
+  SCHEDULED: 'orange',
+  IN_EFFECT: 'blue',
+  PREVIOUS: 'gray',
 };
 
-export const TERMS_STATUS_FILTER_OPTIONS: { value: '' | TermsStatus; label: string }[] = [
-  { value: ALL, label: 'All' },
-  ...(Object.keys(TERMS_STATUS) as TermsStatus[]).map((value) => ({ value, label: TERMS_STATUS[value].label })),
-];
-
-export const termsTypeLabel = (value?: string) => TERMS_TYPE_OPTIONS.find((o) => o.value === value)?.label ?? value ?? '-';
+/** Label of a code; the raw value while the codes load or when it is unknown. */
+export const codeLabel = (options: TermsOption<string>[], value?: string) =>
+  options.find((o) => o.value === value)?.label ?? value ?? '-';

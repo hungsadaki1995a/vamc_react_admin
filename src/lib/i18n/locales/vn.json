@@ -512,9 +512,7 @@
         "duplicateDate": "Đã tồn tại điều khoản có cùng ngày hiệu lực.",
         "fromTomorrow": "Vui lòng chọn ngày hiệu lực từ ngày mai.",
         "confirmDelete": "Xóa điều khoản đã lên lịch?",
-        "locked": "Chỉ có thể chỉnh sửa hoặc xóa điều khoản đang lên lịch.",
-        "effectiveDateHint": "Từ ngày mai; mỗi ngày và mỗi loại chỉ có một phiên bản.",
-        "contentEnHint": "Nếu để trống, bản gốc tiếng Việt sẽ hiển thị trên màn hình người dùng tiếng Anh."
+        "locked": "Chỉ có thể chỉnh sửa hoặc xóa điều khoản đang lên lịch."
       },
       "user": {
         "loadFailed": "Không thể tải thông tin người dùng.",

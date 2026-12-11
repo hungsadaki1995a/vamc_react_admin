@@ -512,9 +512,7 @@
         "duplicateDate": "Terms with the same effective date already exist.",
         "fromTomorrow": "Please select an effective date from tomorrow.",
         "confirmDelete": "Delete the scheduled terms?",
-        "locked": "Only scheduled terms can be edited or deleted.",
-        "effectiveDateHint": "From tomorrow; one version per date and type.",
-        "contentEnHint": "If empty, the VN original is shown on the English user screen."
+        "locked": "Only scheduled terms can be edited or deleted."
       },
       "user": {
         "loadFailed": "The user could not be loaded.",

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -16,11 +16,11 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { ALL, SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { TERMS_STATUS, TERMS_STATUS_FILTER_OPTIONS, TERMS_TYPE_FILTER_OPTIONS, termsTypeLabel } from './terms-constants';
+import { TERMS_STATUS_TONE, codeLabel } from './terms-constants';
 import { TermsModal } from './TermsModal';
-import { useTermsPolicies } from './use-terms-policies';
+import { useTermsCodes, useTermsPolicies } from './use-terms-policies';
 import styles from './terms-management.module.scss';
 
 // VPA09010701 Terms Management: versions of Terms of Use / Privacy Policy by effective date.
@@ -33,6 +33,10 @@ export default function TermsManagement() {
   // undefined = closed, null = register, string = row opened.
   const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const { data, isFetching, refetch } = useTermsPolicies(list.applied, list.pageQuery);
+  // Loaded once here and handed to the modal, so opening it needs no extra call.
+  const { typeOptions, statusOptions } = useTermsCodes();
+  const typeFilterOptions = useMemo(() => [{ value: ALL, label: 'All' }, ...typeOptions], [typeOptions]);
+  const statusFilterOptions = useMemo(() => [{ value: ALL, label: 'All' }, ...statusOptions], [statusOptions]);
 
   const columns: TableColumnsType<TermsPolicyItem> = [
     {
@@ -49,10 +53,10 @@ export default function TermsManagement() {
       sorter: true,
       align: 'center',
       width: 140,
-      render: (v: TermsStatus) =>
-        TERMS_STATUS[v] ? <StatusBadge tone={TERMS_STATUS[v].tone}>{TERMS_STATUS[v].label}</StatusBadge> : (v ?? '-'),
+      render: (v?: TermsStatus) =>
+        v ? <StatusBadge tone={TERMS_STATUS_TONE[v] ?? 'gray'}>{codeLabel(statusOptions, v)}</StatusBadge> : '-',
     },
-    { title: 'Terms Type', dataIndex: 'type', sorter: true, align: 'center', width: 180, render: (v: string) => termsTypeLabel(v) },
+    { title: 'Terms Type', dataIndex: 'type', sorter: true, align: 'center', width: 180, render: (v: string) => codeLabel(typeOptions, v) },
     {
       title: 'Language',
       dataIndex: 'languages',
@@ -79,11 +83,11 @@ export default function TermsManagement() {
       <SysTitleBar title="Terms Management" breadcrumb={['System Operation Management', 'NPL Platform Management', 'Terms Management']} />
       <SysFilterPanel>
         <SysFilterItem label="Terms Type">
-          <AppSelect options={TERMS_TYPE_FILTER_OPTIONS} value={list.draft.type} onChange={(type) => list.setDraft({ type })} />
+          <AppSelect options={typeFilterOptions} value={list.draft.type} onChange={(type) => list.setDraft({ type })} />
         </SysFilterItem>
         <SysFilterItem label="Status">
           <AppSelect
-            options={TERMS_STATUS_FILTER_OPTIONS}
+            options={statusFilterOptions}
             value={list.draft.status}
             onChange={(status) => list.setDraft({ status })}
           />
@@ -117,7 +121,7 @@ export default function TermsManagement() {
       <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
 
       {openId !== undefined && (
-        <TermsModal key={openId ?? 'new'} termsId={openId} canWrite={canWrite} onClose={() => setOpenId(undefined)} />
+        <TermsModal key={openId ?? 'new'} termsId={openId} typeOptions={typeOptions} canWrite={canWrite} onClose={() => setOpenId(undefined)} />
       )}
     </SysPage>
   );
