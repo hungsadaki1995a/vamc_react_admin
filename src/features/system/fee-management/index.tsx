@@ -141,7 +141,7 @@ export default function FeeManagement() {
       <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} />}
+        actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} disabled={total === 0} />}
         primaryActions={
           // Frame: [Excel Download] | [Fee Schedule] [New]
           <>

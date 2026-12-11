@@ -203,7 +203,7 @@ export default function ZaloUserManagement() {
               total={total}
               actions={
                 <>
-                  <SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} />
+                  <SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />
                   {canWrite && status?.mockMode && (
                     <SysButton onClick={() => setModal({ type: 'simulate' })}>{t('zalo.users.buttons.simulate')}</SysButton>
                   )}

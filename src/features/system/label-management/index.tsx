@@ -325,7 +325,7 @@ export default function LabelManagement() {
                       </Upload>
                     </>
                   )}
-                  <SysExcelButton loading={download.isPending} onClick={() => download.mutate(search)} />
+                  <SysExcelButton loading={download.isPending} onClick={() => download.mutate(search)} disabled={total === 0} />
                 </>
               }
               primaryActions={

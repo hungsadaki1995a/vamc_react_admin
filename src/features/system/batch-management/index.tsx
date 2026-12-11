@@ -154,7 +154,7 @@ export default function BatchManagement() {
                 <span className={styles.actionDivider} />
               </>
             )}
-            <SysExcelButton loading={download.isPending} onClick={() => download.mutate(list.applied)} />
+            <SysExcelButton loading={download.isPending} onClick={() => download.mutate(list.applied)} disabled={total === 0} />
           </>
         }
         primaryActions={

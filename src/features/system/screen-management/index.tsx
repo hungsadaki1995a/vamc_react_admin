@@ -176,6 +176,7 @@ export default function ScreenManagement() {
                 },
               })
             }
+            disabled={!data?.totalElements}
           />
         }
         primaryActions={

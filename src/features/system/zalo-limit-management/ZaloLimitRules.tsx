@@ -212,7 +212,7 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
             <SysSectionHeader
               title={t('zalo.limits.listTitle')}
               total={rows.length}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} />}
+              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={rows.length === 0} />}
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModal({ source: null })}>

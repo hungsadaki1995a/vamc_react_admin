@@ -166,7 +166,7 @@ export default function NotificationMessageManagement() {
       <SysSectionHeader
         total={total}
         actions={
-          <SysExcelButton onClick={() => excel.mutate({ search, query: list.pageQuery })} loading={excel.isPending} />
+          <SysExcelButton onClick={() => excel.mutate({ search, query: list.pageQuery })} loading={excel.isPending} disabled={total === 0} />
         }
         primaryActions={
           canWrite && (

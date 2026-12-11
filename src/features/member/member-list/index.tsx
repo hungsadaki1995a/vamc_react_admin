@@ -775,7 +775,7 @@ export default function MemberList() {
         </div>
 
         <div className={styles.resultsActions}>
-          <ActionButton action="excelDownload" loading={isExporting} onClick={handleExportExcel}>
+          <ActionButton action="excelDownload" disabled={totalCount === 0} loading={isExporting} onClick={handleExportExcel}>
             Excel Download
           </ActionButton>
           <span className={styles.toolbarActionDivider} />

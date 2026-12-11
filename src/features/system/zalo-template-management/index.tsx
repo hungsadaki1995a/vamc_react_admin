@@ -164,7 +164,7 @@ export default function ZaloTemplateManagement() {
             <SysSectionHeader
               title={t('zalo.templates.listTitle')}
               total={total}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} />}
+              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />}
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModal({ source: null })}>

@@ -120,7 +120,7 @@ export default function NplLotManagement() {
       )}
       <div className={styles.summaryRow}>
         <span className={styles.totalCount}>Total ({total})</span>
-        <ActionButton action="excelDownload" size="small" onClick={() => downloadExcel.mutate(applied)}>Excel Download</ActionButton>
+        <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate(applied)}>Excel Download</ActionButton>
       </div>
       <div className={styles.tableWrapper}>
         <DataTable<NplLotItem> rowKey="bndLotId" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />

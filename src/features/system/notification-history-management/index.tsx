@@ -212,7 +212,7 @@ export default function NotificationHistoryManagement() {
       {recipientError && <Alert type="error" showIcon title={t('messages.system.notificationHistory.recipientUnavailable')} />}
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} />}
+        actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} disabled={total === 0} />}
       />
       <SysTable<NotificationHistoryItem>
         rowKey="logId"

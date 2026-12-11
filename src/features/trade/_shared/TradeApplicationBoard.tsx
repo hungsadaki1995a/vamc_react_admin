@@ -246,7 +246,7 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
               {t('trade.common.addNew')}
             </ActionButton>
           )}
-          <ActionButton action="excelDownload" size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
+          <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
             {t('trade.common.excelDownload')}
           </ActionButton>
         </span>

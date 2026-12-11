@@ -120,6 +120,7 @@ export default function FormManagement() {
               excel.mutate({ search, sort: { sortBy: list.pageQuery.sortBy, sortDirection: list.pageQuery.sortDirection } })
             }
             loading={excel.isPending}
+            disabled={total === 0}
           />
         }
         primaryActions={

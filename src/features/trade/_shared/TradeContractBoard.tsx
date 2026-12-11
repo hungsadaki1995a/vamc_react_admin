@@ -221,7 +221,7 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
             />
           </label>
         )}
-        <ActionButton action="excelDownload" size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
+        <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
           {t('trade.common.excelDownload')}
         </ActionButton>
       </div>

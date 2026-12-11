@@ -174,7 +174,7 @@ export default function RegionCodeManagement() {
             <SysSectionHeader
               title="Province / City"
               total={data?.totalElements ?? 0}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} />}
+              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} disabled={!data?.totalElements} />}
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>

@@ -169,7 +169,7 @@ export default function CommonCodeManagement() {
             <SysSectionHeader
               title="Code Groups"
               total={groups.length}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} />}
+              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} disabled={groups.length === 0} />}
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>

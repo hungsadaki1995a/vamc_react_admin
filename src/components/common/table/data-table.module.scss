@@ -52,6 +52,13 @@
     border: 0 !important;
   }
 
+  /* Empty list with scroll.x: antd sizes the "No results" box to the table's visible width and pulls it out over the
+     cell padding with antd's own -8px side margins. The cells above use 10px, so the box stuck out 2px on each side,
+     made the table 4px wider than its frame and showed a horizontal scrollbar the list with rows does not have. */
+  :global(.ant-table-tbody > tr.ant-table-placeholder .ant-table-expanded-row-fixed) {
+    margin-inline: -10px;
+  }
+
   :global(.ant-table-tbody > tr:last-child > td) {
     border-bottom: none !important;
   }

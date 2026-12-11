@@ -132,7 +132,7 @@ export default function UserManagement() {
 
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} />}
+        actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />}
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setTarget(null)}>
