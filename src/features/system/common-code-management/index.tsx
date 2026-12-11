@@ -19,6 +19,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
+import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode } from '@/utils/system-utils';
@@ -26,7 +27,6 @@ import { CodeDetailGrid } from './CodeDetailGrid';
 import type { GridChanges, GridColumn, GridRecord } from './CodeDetailGrid';
 import { CodeGroupModal } from './CodeGroupModal';
 import {
-  CODE_GROUP_PAGE_SIZE,
   useBatchSaveCodes,
   useCodeGroups,
   useCodes,
@@ -55,7 +55,7 @@ export default function CommonCodeManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const { guardDiscard } = useSysDialogs();
-  const list = usePagedList<CodeGroupSearch>(INITIAL_FILTER, { pageSize: CODE_GROUP_PAGE_SIZE });
+  const list = usePagedList<CodeGroupSearch>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE });
   const [selected, setSelected] = useState<CodeGroupItem | null>(null);
   const [modalItem, setModalItem] = useState<CodeGroupItem | null | undefined>(undefined);
   const dirty = useRef(false);
@@ -201,7 +201,7 @@ export default function CommonCodeManagement() {
               sort={list.sort}
               onSortChange={list.setSort}
             />
-            <SysPager page={list.page} pageSize={CODE_GROUP_PAGE_SIZE} total={total} onChange={list.setPage} />
+            <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
           </div>
         }
         right={

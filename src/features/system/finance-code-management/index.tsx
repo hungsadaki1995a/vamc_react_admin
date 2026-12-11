@@ -19,7 +19,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode } from '@/utils/system-utils';
@@ -50,7 +50,7 @@ export default function FinanceCodeManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const { guardDiscard } = useSysDialogs();
-  const list = usePagedList<InstitutionSearch>(INITIAL_FILTER);
+  const list = usePagedList<InstitutionSearch>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE });
   const [selected, setSelected] = useState<InstitutionItem | null>(null);
   const [modalItem, setModalItem] = useState<InstitutionItem | null | undefined>(undefined);
   const dirty = useRef(false);
@@ -216,7 +216,7 @@ export default function FinanceCodeManagement() {
               sort={list.sort}
               onSortChange={list.setSort}
             />
-            <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+            <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
           </div>
         }
         right={

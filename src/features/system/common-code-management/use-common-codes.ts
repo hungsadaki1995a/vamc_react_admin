@@ -27,9 +27,6 @@ const COMMON_CODE_KEYS = {
   codeList: (groupCd: string | null) => ['system', 'common-codes', 'codes', groupCd] as const,
 };
 
-/** Code Groups list page size (Figma 4268-116892: pager under the list; also the server maximum, @Max(100)). */
-export const CODE_GROUP_PAGE_SIZE = 100;
-
 export function useCodeGroups(search: CodeGroupSearch, page: PageQuery) {
   return useApiQuery<PageResponse<CodeGroupItem>>(COMMON_CODE_KEYS.groupList(search, page), () => getCodeGroups(search, page), {
     placeholderData: keepPreviousData,

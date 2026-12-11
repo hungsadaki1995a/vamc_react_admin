@@ -3,6 +3,10 @@
 /** Fixed list size of every v0.8 list ("Fixed 20 items per page"). */
 export const SYS_PAGE_SIZE = 20;
 
+/** Page size of the code master lists (Common Code groups, Region Code provinces, Finance Code institutions);
+ * also the server maximum (PageRequest @Max(100)). */
+export const SYS_CODE_PAGE_SIZE = 100;
+
 /** Display formats of the v0.8 design. */
 export const SYS_DATE_FORMAT = 'DD-MM-YYYY';
 export const SYS_DATETIME_FORMAT = 'DD-MM-YYYY HH:mm';

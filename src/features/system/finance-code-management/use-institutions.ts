@@ -28,7 +28,9 @@ const FINANCE_KEYS = {
   institutionList: (search: InstitutionSearch, page: PageQuery) => ['system', 'institutions', 'list', search, page] as const,
   branches: ['system', 'institutions', 'branches'] as const,
   branchList: (fnstCd: number | null) => ['system', 'institutions', 'branches', fnstCd] as const,
-  provinces: ['system', 'institutions', 'admin-units'] as const,
+  // Outside the 'institutions' prefix: saving an institution or its branches invalidates that prefix, and the
+  // province options (not changed by those saves) must not be fetched again.
+  provinces: ['system', 'finance-admin-units'] as const,
 };
 
 export function useInstitutions(search: InstitutionSearch, page: PageQuery) {

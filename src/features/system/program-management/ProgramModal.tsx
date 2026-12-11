@@ -113,7 +113,7 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
         <SysField label="Order" required error={errors.prgrmSeq}>
           <Spinbox
             value={values.prgrmSeq}
-            min={0}
+            min={1}
             max={99}
             precision={0}
             onChange={(v) => change('prgrmSeq', typeof v === 'number' ? v : null)}

@@ -19,7 +19,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode } from '@/utils/system-utils';
@@ -50,7 +50,7 @@ export default function RegionCodeManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const { guardDiscard } = useSysDialogs();
-  const list = usePagedList<ProvinceSearch>(INITIAL_FILTER);
+  const list = usePagedList<ProvinceSearch>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE });
   const [selected, setSelected] = useState<ProvinceItem | null>(null);
   const [modalItem, setModalItem] = useState<ProvinceItem | null | undefined>(undefined);
   const dirty = useRef(false);
@@ -196,7 +196,7 @@ export default function RegionCodeManagement() {
               sort={list.sort}
               onSortChange={list.setSort}
             />
-            <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+            <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
           </div>
         }
         right={
