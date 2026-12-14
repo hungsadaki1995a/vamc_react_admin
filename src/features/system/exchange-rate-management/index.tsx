@@ -177,7 +177,7 @@ export default function ExchangeRateManagement() {
       </div>
 
       {historyOpen && (
-        <BatchHistoryModal jobName={EXCHANGE_RATE_SYNC_JOB} allowRerun={false} onClose={() => setHistoryOpen(false)} />
+        <BatchHistoryModal jobName={EXCHANGE_RATE_SYNC_JOB} onClose={() => setHistoryOpen(false)} />
       )}
     </SysPage>
   );

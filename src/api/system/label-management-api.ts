@@ -89,11 +89,6 @@ export interface LabelLanguage {
   sortSeq?: number;
 }
 
-export interface LabelCacheReloadResult {
-  caches: string[];
-  reloadedAt?: string;
-}
-
 export interface LabelExcelRowError {
   row: number;
   col?: string;
@@ -125,9 +120,6 @@ export const createLabel = (body: CreateLabelRequest) => apiPost<LabelDetail>(BA
 
 /** Null fields keep stored values; 400 LBL005 empty default text, LBL006 variables differ. */
 export const updateLabel = (body: LabelSaveRequest) => apiPut<LabelDetail>(BASE, body);
-
-/** Clears the admin label caches (the client app expires its own). */
-export const reloadLabelCache = () => apiPost<LabelCacheReloadResult>(`${BASE}/cache/reload`);
 
 export const downloadLabelsExcel = (search: LabelSearch) =>
   apiDownload(`${BASE}/excel`, 'labels.xlsx', { ...search, missingOnly: search.missingOnly || undefined });

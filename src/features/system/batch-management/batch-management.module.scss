@@ -2,10 +2,6 @@
 
 @use '@/styles/breakpoints' as bp;
 
-.fullWidth {
-  width: 100%;
-}
-
 /* Table frame runs to the bottom of the page (design), pager below it. */
 .listBody {
   display: flex;
@@ -18,72 +14,63 @@
 }
 
 /* JSON parameters. */
-.code:global(.ant-input) {
-  font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: var(--font-size-b2, 12px);
-}
-
-.errorText {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
+/* History table (design 4268:127511): a 262px frame = header 34 + 6 rows × 38. It keeps that height with fewer rows
+   too (the popup does not change size between pages) and scrolls only when the page has more than 6 rows.
+   Overrides the fill frame's flex sizing (it grows to the page bottom in list screens). */
 .historyTable {
-  max-height: 520px;
-  overflow-y: auto;
+  flex: none !important;
+  height: 262px;
+  min-height: 0 !important;
+  margin-top: 20px;
+
+  /* "No results found." fills the 223px body (262 − 37 header − 2 frame border) instead of the shared 240px, which
+     would overflow the frame and show a scrollbar on an empty result. */
+  :global(.ant-table-tbody > tr.ant-table-placeholder > td) {
+    height: 223px !important;
+  }
 }
 
-/* Divider between [Refresh Schedule] and [Excel Download] (design groups). */
-.actionDivider {
-  width: 1px;
-  height: 24px;
-  margin: 0 6px;
-  background: var(--color-border-primary, #d1d1e0);
-}
-
-/* Job Information strip of the history popup. */
+/* Job information box of the history popup: Job Name on the first line, Cron and Use on the second. */
 .jobInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: var(--color-bg-secondary, #f6f6f9);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.jobInfoRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  margin-bottom: 20px;
-  padding: 10px 16px;
-  border-radius: 4px;
-  background: var(--color-bg-secondary, #f6f6f9);
-  color: var(--color-text-primary, #3a404a);
-  font-size: var(--font-size-b2, 12px);
+  gap: 8px 32px;
 }
 
 .jobInfoItem {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .jobInfoLabel {
+  flex: 0 0 auto;
   color: var(--color-text-tertiary, #6f7b95);
 }
 
-.linkButton:global(.ant-btn) {
-  padding: 0;
-  height: auto;
+.jobInfoValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  color: var(--color-text-primary, #3a404a);
 }
 
 /* ── Responsive (nice to have — desktop stays the default) ──────────────── */
 @include bp.mobile {
-  /* Action buttons wrap; the group divider would dangle on its own line. */
-  .actionDivider {
-    display: none;
-  }
-
   .jobInfo {
-    gap: 6px 16px;
-    margin-bottom: 12px;
     padding: 10px 12px;
-  }
-
-  .historyTable {
-    max-height: 60vh;
   }
 }

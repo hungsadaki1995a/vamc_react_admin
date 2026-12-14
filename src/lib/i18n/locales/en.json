@@ -414,16 +414,7 @@
       },
       "batch": {
         "duplicate": "This job name is already registered.",
-        "invalidCron": "Invalid Cron format. (e.g. 0 0 3 * * ?)",
-        "invalidJson": "Please enter in JSON format.",
-        "notice": "Use and Cron changes are applied to the execution server after [Refresh Schedule] on the list.",
-        "confirmRunNow": "Run {{jobName}} once now?",
-        "confirmRefresh": "Apply the changed schedule to the execution server?",
-        "confirmRerun": "Run the failed execution again?",
-        "runStarted": "{{jobName}} started. Check the result in Execution History.",
-        "refreshed": "The schedule was applied to the execution server.",
-        "inactive": "An inactive job cannot be run.",
-        "alreadyRunning": "This job is already running."
+        "invalidCron": "Invalid Cron format. (e.g. 0 0 3 * * *)"
       },
       "commonCode": {
         "emptyDetail": "Select a code group."
@@ -459,8 +450,6 @@
         "duplicate": "This label key is already registered.",
         "variableMismatch": "Variables (%1, %2) do not match Tiếng Việt.",
         "confirmDelete": "If a label in use is deleted, the label key will be shown on user screens. Delete?",
-        "confirmRefreshCache": "Apply the edited labels to admin screens now? User screens pick them up when their own cache expires.",
-        "cacheRefreshed": "Label cache refreshed.",
         "menuScreenReserved": "Menu labels are managed in Menu Settings.",
         "invalidScreenId": "Use letters, numbers and _ only.",
         "invalidLabelCode": "Use letters, numbers, _ . - only.",
@@ -470,9 +459,7 @@
         "uploadFailed": "Nothing was saved. Fix the rows below and upload again.",
         "uploadRow": "Row {{row}}{{header}}: {{message}}",
         "uploadMoreErrors": "… {{count}} more",
-        "emptyTextPanel": "Select a label to see its text by language.",
-        "textHint": "Data values use %1, %2 …, line breaks use <br>. Empty languages show the {{defaultName}} text on user screens.",
-        "emptyPlaceholder": "(empty — shows {{defaultName}})"
+        "emptyTextPanel": "Select a label to see its text by language."
       },
       "menu": {
         "positionSaved": "The menu position was saved.",
@@ -505,7 +492,8 @@
       "screen": {
         "businessInvalid": "Select a 1Depth menu of the selected type.",
         "labelKeyNotFound": "This label key does not exist.",
-        "hasLabels": "This screen cannot be deleted while labels still use it."
+        "hasLabels": "This screen cannot be deleted while labels still use it.",
+        "screenIdChars": "Screen ID may contain letters, numbers and _ only."
       },
       "terms": {
         "duplicateDate": "Terms with the same effective date already exist.",

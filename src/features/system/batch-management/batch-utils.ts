@@ -1,6 +1,3 @@
-import i18n from '@/lib/i18n';
-import { apiErrorCode, errorMessage } from '@/utils/system-utils';
-
 // Display / validation helpers of Batch Management (VPA09040401, P01, P02).
 
 export const BATCH_BREADCRUMB = ['System Operation Management', 'System Management', 'Batch Management'];
@@ -14,44 +11,24 @@ export function toResult(status?: string | null): string | undefined {
   return status.toUpperCase() === 'COMPLETED' ? 'SUCCESS' : status;
 }
 
-/** Milliseconds → `HH:MM:SS`; `-` when unknown. */
-export function formatDuration(ms?: number | null): string {
-  if (ms === undefined || ms === null || ms < 0) return '-';
-  const total = Math.floor(ms / 1000);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+/** Cron input: at most 20 characters. */
+export const CRON_MAX_LENGTH = 20;
+
+/** Characters a Cron value may contain: digits, `*`, `/` and spaces. */
+const CRON_DISALLOWED = /[^0-9*/ ]/g;
+
+/** Drops every character that may not be entered in the Cron field (typed or pasted). */
+export function toCronInput(value: string): string {
+  return value.replace(CRON_DISALLOWED, '').slice(0, CRON_MAX_LENGTH);
 }
 
-const COUNT_FORMAT = new Intl.NumberFormat('vi-VN');
-
-/** `1.245` as in the design; `-` when unknown. */
-export function formatCount(value?: number | null): string {
-  return value === undefined || value === null ? '-' : COUNT_FORMAT.format(value);
-}
-
-const CRON_FIELD = /^[0-9A-Za-z*?/,\-#]+$/;
-
-/** Spring 6-field cron (sec min hour day month weekday); the server re-checks (BAT004). */
+/**
+ * Spring 6-field cron (sec min hour day month weekday), E03 otherwise: at most 20 characters, only digits / `*` /
+ * `/` / spaces, and exactly 6 space-separated fields (`1 1 1 1 * *` is valid, `1 1 1 1 * * *` is not).
+ * The server re-checks (BAT004).
+ */
 export function isValidCron(value: string): boolean {
-  const fields = value.trim().split(/\s+/);
-  return fields.length === 6 && fields.every((field) => CRON_FIELD.test(field));
-}
-
-/** Empty is allowed (optional); otherwise must parse as JSON (BAT005). */
-export function isValidJson(value: string): boolean {
-  if (value.trim() === '') return true;
-  try {
-    JSON.parse(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Message of a failed Run Now / Rerun (BAT006 inactive, BAT007 already running). */
-export function runErrorMessage(error: unknown): string {
-  const code = apiErrorCode(error);
-  if (code === 'BAT006') return i18n.t('messages.system.batch.inactive');
-  if (code === 'BAT007') return i18n.t('messages.system.batch.alreadyRunning');
-  return errorMessage(error);
+  const cron = value.trim();
+  if (cron.length === 0 || cron.length > CRON_MAX_LENGTH || /[^0-9*/ ]/.test(cron)) return false;
+  return cron.split(/ +/).length === 6;
 }

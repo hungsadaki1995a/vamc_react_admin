@@ -286,7 +286,7 @@ export interface paths {
          * Update
          * @description **Screens:** VPA09040201, VPA090402P01
          *
-         *     Screen ID from the path, cannot change; null legacy fields (prgrmCd, scrnSeq, useYn) keep stored values. 404 SYS404; 400 SCR001 / SCR002.
+         *     Screen ID from the path, cannot change; null legacy fields (prgrmCd, scrnSeq, useYn) keep stored values. 404 SCR003; 400 SCR001 / SCR002.
          */
         put: operations["update_3"];
         post?: never;
@@ -951,7 +951,7 @@ export interface paths {
          * Create label
          * @description **Screens:** VPA09040301, VPA090403P01
          *
-         *     Generates the key [Screen ID].[Label Type]_[Label Code] (COM for Common) into lblCd. 409 LBL002 if the key exists; 400 LBL012 if the Screen ID is not in Screen Management; 400 LBL013 if the key exceeds 100 characters; 400 LBL004 / LBL010 for menu / code screens; 400 LBL005 / LBL006 as on update.
+         *     Generates the key [Screen ID].[Label Type]_[Label Code] (COM for Common) into lblCd. 409 LBL002 if the key exists; 400 LBL012 if the Screen ID is not in Screen Management; 400 LBL015 if the Type (W/A) differs from the Type of the screen's Business menu; 400 LBL013 if the key exceeds 100 characters; 400 LBL004 / LBL010 for menu / code screens; 400 LBL005 / LBL006 as on update.
          */
         post: operations["create"];
         /**
@@ -1052,7 +1052,7 @@ export interface paths {
          * Update employee profile
          * @description **Screens:** VPA09020201, VPA090202P01
          *
-         *     Updates employee profile attributes (name, email, phone, position, status). 403 EMP009 when the target holds ADMIN and the caller does not; 409 EMP010 when it would deactivate the last active ADMIN.
+         *     Updates employee profile attributes (name, email, phone, position, status). 403 EMP009 when the target holds ADMIN and the caller does not; 409 EMP010 when it would deactivate the last active ADMIN; 400 EMP013 for your own account.
          */
         put: operations["updateEmployee"];
         post?: never;
@@ -1060,7 +1060,7 @@ export interface paths {
          * Delete employee
          * @description **Screens:** VPA09020201, VPA090202P01
          *
-         *     Deletes an employee and the role assignments. 409 EMP003 when business data references the employee, EMP004 for the last active ADMIN, EMP009 when a non-ADMIN targets an ADMIN; 400 CANNOT_DELETE_SELF.
+         *     Deletes an employee and the role assignments. 409 EMP003 when business data references the employee, EMP004 for the last active ADMIN, EMP009 when a non-ADMIN targets an ADMIN; 400 EMP014 on your own account.
          */
         delete: operations["deleteEmployee"];
         options?: never;
@@ -1862,28 +1862,10 @@ export interface paths {
         /**
          * Update batch job config
          * @description **Screens:** VPA09040401, VPA090404P01
+         *
+         *     Updates use, cron and description; job name and class are read-only. The schedule is applied to this server right after saving.
          */
         put: operations["updateJob"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/batch/jobs/{jobName}/schedule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update batch schedule
-         * @description **Screens:** VPA09040401, VPA090404P01
-         */
-        put: operations["updateSchedule_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2618,14 +2600,14 @@ export interface paths {
          * Create
          * @description **Screens:** VPA09040201, VPA090402P01
          *
-         *     409 SYS409 duplicate Screen ID; 400 SCR001 Business is not a 1Depth menu of the Type; 400 SCR002 unknown Label Key.
+         *     409 SCR004 duplicate Screen ID; 400 SCR001 Business is not a 1Depth menu of the Type; 400 SCR002 unknown Label Key.
          */
         post: operations["create_4"];
         /**
          * Delete
          * @description **Screens:** VPA09040201, VPA090402P01
          *
-         *     409 SYS409 while labels still use the screen.
+         *     409 SCR006 while labels still use the screen.
          */
         delete: operations["delete_1"];
         options?: never;
@@ -3560,7 +3542,7 @@ export interface paths {
          * List fee items
          * @description **Screens:** VPA09010301, VPA090103P01
          *
-         *     Ordered by batch, category (Membership fee, Purchase brokerage, Sale brokerage, Consulting) and display order.
+         *     Ordered by batch, category (Membership fee, Purchase brokerage, Sale brokerage, Consulting) and display order. sortBy=fee sorts the Fee column: Fixed rows by amount, then Rate rows by %.
          */
         get: operations["getFees"];
         put?: never;
@@ -3669,13 +3651,7 @@ export interface paths {
          *     No. (CODEnnnn-E / -Z) is assigned on save. Active (useYn Y) by default. Admin recipients (EMP) need an existing user group (400 NTF006). Title and content accept only the listed variables (400 NTF007). Requires WRITE permission.
          */
         post: operations["createMessage"];
-        /**
-         * Delete notification templates
-         * @description **Screens:** VPA09050101, VPA090501P01
-         *
-         *     All or nothing: 404 (NTF001) for an unknown ID, 409 (NTF002) when one is in use. Requires WRITE permission.
-         */
-        delete: operations["deleteMessages"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3700,7 +3676,7 @@ export interface paths {
          * Create menu
          * @description **Screens:** VPA09020101, VPA090201P01
          *
-         *     New menus are in use by default; menuSeq is optional (appended last).
+         *     New menus are in use by default; menuSeq is optional (appended last). Web and admin menus are limited to 3 levels (400 MNU006).
          */
         post: operations["createMenu"];
         delete?: never;
@@ -4247,7 +4223,7 @@ export interface paths {
          * Excel upload
          * @description **Screens:** VPA09040301, VPA090403P01
          *
-         *     Edits the text of existing labels from the downloaded layout; columns are matched by header in any order; a header or row error (unknown label, LBL005/LBL006 on changed rows) rejects the whole file with success=false. 400 LBL007 over 10,000 rows, LBL008 over 5 MB.
+         *     Edits the text of existing labels from the downloaded layout; columns are matched by header in any order; a header or row error (unknown label, duplicate row, LBL005/LBL006 on changed rows) rejects the whole file: 400 LBL016 with the row errors in data.errors, nothing saved. 400 LBL007 over 10,000 rows, LBL008 over 5 MB.
          */
         post: operations["uploadExcel"];
         delete?: never;
@@ -4375,7 +4351,7 @@ export interface paths {
          * Create employee
          * @description **Screens:** VPA09020201, VPA090202P01
          *
-         *     Registers a new employee with a generated temporary password sent by e-mail; mobile is required. 409 EMP001/EMP002 on duplicate e-mail/mobile, EMP_DUPLICATED on duplicate ID. If the mail fails the employee is still created (mailSent=false).
+         *     Registers a new employee with a generated temporary password sent by e-mail; mobile is required. 409 EMP001/EMP002 on duplicate e-mail/mobile, EMP012 on duplicate ID. If the mail fails the employee is still created (mailSent=false).
          */
         post: operations["createEmployee"];
         delete?: never;
@@ -5586,52 +5562,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/lbl/excel/upload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload labels Excel
-         * @deprecated
-         * @description **Screens:** VPA09040301, VPA090403P01
-         *
-         *     Deprecated: use POST /api/v1/labels/excel/upload. Parses Excel file and batch saves labels
-         */
-        post: operations["uploadExcel_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/lbl/batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Batch save labels / translations
-         * @deprecated
-         * @description **Screens:** VPA09040301, VPA090403P01
-         *
-         *     Deprecated: use POST / PUT /api/v1/labels, which validate the text. Upserts labels and translations (requires write permission)
-         */
-        post: operations["saveBatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/files/upload": {
         parameters: {
             query?: never;
@@ -5884,26 +5814,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/batch/schedules/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Force refresh all schedules
-         * @description **Screens:** VPA09040401, VPA090404P01
-         */
-        post: operations["refreshSchedules"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/batch/jobs": {
         parameters: {
             query?: never;
@@ -5920,30 +5830,10 @@ export interface paths {
         /**
          * Create batch job config
          * @description **Screens:** VPA09040401, VPA090404P01
+         *
+         *     Job name must be a @BatchJob in the code and clsNm (required, BAT010) its class (BAT008 / BAT009); 409 BAT002 on a duplicate name; the group comes from the code. The schedule is applied to this server right after saving.
          */
         post: operations["createJob"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/batch/jobs/{jobName}/execute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Run batch job now
-         * @description **Screens:** VPA09040401, VPA090404P01
-         *
-         *     Starts an Active job in the background and returns its RUNNING history row. 409 if inactive or already running.
-         */
-        post: operations["executeJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6032,28 +5922,6 @@ export interface paths {
          *     Shows / hides an NPL and its collaterals on the platform and optionally sets the NPL status (SA, UC, SD), with a reason. The contract flow publishes at conclusion and marks sold at the sale completion. Requires WRITE permission.
          */
         patch: operations["updateDisclosure"];
-        trace?: never;
-    };
-    "/api/v1/notification-messages/{notiMsgId}/use": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Switch notification template use
-         * @description **Screens:** VPA09050101, VPA090501P01
-         *
-         *     Y = Active, N = Inactive. Requires WRITE permission.
-         */
-        patch: operations["updateUse_2"];
         trace?: never;
     };
     "/api/v1/menus/{menuCd}/move": {
@@ -7790,7 +7658,7 @@ export interface paths {
          * Excel download
          * @description **Screens:** VPA09050201
          *
-         *     Same conditions and order as the list (Code, Channel, Service, Title, masked Recipient, Result, Sent At), max 10,000 rows, content not exported. Requires READ permission.
+         *     Same conditions, sort (sortBy / sortDirection) and No as the list (Code, Channel, Service, Title, masked Recipient, Result, Sent At), max 10,000 rows, content not exported. Requires READ permission.
          */
         get: operations["export_1"];
         put?: never;
@@ -8230,7 +8098,7 @@ export interface paths {
          * Excel download
          * @description **Screens:** VPA09020201, VPA090202P01
          *
-         *     Exports the list with the same search conditions and order (max 10,000 rows).
+         *     Exports the list with the same search conditions and sort (sortBy / sortDirection as in the list; max 10,000 rows).
          */
         get: operations["exportEmployees"];
         put?: never;
@@ -9203,13 +9071,7 @@ export interface paths {
         get: operations["getLabelsByScrn"];
         put?: never;
         post?: never;
-        /**
-         * Delete label
-         * @description **Screens:** VPA09040301, VPA090403P01
-         *
-         *     Deletes label and all associated translations
-         */
-        delete: operations["deleteLabel"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -12198,35 +12060,36 @@ export interface components {
         };
         ProgramRequest: {
             /**
-             * @description Program code
+             * @description Program code / Mã chương trình
              * @example SYS04010000
              */
             prgrmCd: string;
             /**
-             * @description Menu code
+             * @description Menu code / Mã menu
              * @example A09040100
              */
             menuCd: string;
             /**
-             * @description Category (PAGE/POPUP)
+             * @description Type: PAGE or POPUP / Loại: PAGE hoặc POPUP
              * @example PAGE
+             * @enum {string}
              */
-            prgrmSeCd: string;
+            prgrmSeCd: "PAGE" | "POPUP";
             /**
-             * @description Program name
+             * @description Program name / Tên chương trình
              * @example Program Management
              */
             prgrmNm: string;
-            /** @description Description */
+            /** @description Description / Mô tả */
             prgrmExpln?: string;
             /**
              * Format: int32
-             * @description Display order (0-99)
+             * @description Display order (0-99) / Thứ tự hiển thị (0-99)
              * @example 1
              */
             prgrmSeq: number;
             /**
-             * @description Use flag (Y/N)
+             * @description Use flag (Y/N) / Trạng thái sử dụng (Y/N)
              * @example Y
              */
             useYn: string;
@@ -14294,38 +14157,38 @@ export interface components {
         };
         LabelSaveRequest: {
             /**
-             * @description Screen ID
+             * @description Screen ID / Mã màn hình
              * @example BG_TEST
              */
             scrnId: string;
             /**
-             * @description Label category
+             * @description Label type / Loại nhãn
              * @example TEXT
              */
             lblSeCd: string;
             /**
-             * @description Label key as stored (LBL_CD)
+             * @description Label key as stored (LBL_CD) / Khoá nhãn đã lưu (LBL_CD)
              * @example WB_AB_10004.BUTTON_download
              */
             lblCd: string;
             /**
-             * @description In use (Y/N); create defaults to Y
+             * @description In use (Y/N); create defaults to Y / Sử dụng (Y/N); tạo mới mặc định Y
              * @example Y
              */
             useYn?: string;
-            /** @description Description */
+            /** @description Description / Mô tả */
             lblExpln?: string;
-            /** @description Translations per language */
+            /** @description Translations per language / Bản dịch theo ngôn ngữ */
             translations?: components["schemas"]["LabelTranslationRequest"][];
         };
         LabelTranslationRequest: {
             /**
-             * @description Language code
+             * @description Language code / Mã ngôn ngữ
              * @example VN
              */
             langCd: string;
             /**
-             * @description Translated text; blank removes the translation on update
+             * @description Translated text; blank removes the translation on update / Nội dung dịch; để trống thì xoá bản dịch khi sửa
              * @example Nhãn
              */
             trslLtr?: string;
@@ -14362,6 +14225,16 @@ export interface components {
              * @example W
              */
             sysSeCd?: string;
+            /**
+             * @description Scope: C (common, screen ID COM) / B (screen specific)
+             * @example B
+             */
+            scopeCd?: string;
+            /**
+             * @description Label Code part of the key; the whole key for legacy labels not built as [Screen ID].[Label Type]_[Label Code]
+             * @example download
+             */
+            lblCode?: string;
             /** @description Description */
             lblExpln?: string;
             /**
@@ -16700,29 +16573,30 @@ export interface components {
              */
             newPassword: string;
         };
-        /** @description Batch job configuration request */
+        /** @description Batch job register / edit request / Yêu cầu đăng ký / sửa batch job */
         BatchJobConfigRequest: {
             /**
-             * @description Batch job name (matches @BatchJob.name)
-             * @example demo-loan-status-summary
+             * @description Job name (@BatchJob.name), read-only when editing / Tên job (@BatchJob.name), không sửa khi chỉnh
+             * @example member-renewal-notice
              */
             btchJobNm: string;
             /**
-             * @description Batch group
-             * @example DEMO
+             * @description Class name of the job (full or simple), required on register, ignored on edit / Tên class của job (đầy đủ hoặc rút gọn), bắt buộc khi đăng ký, bỏ qua khi sửa
+             * @example com.vamc.vamcnpladminbackend.service.member.MembershipBatchJobs
              */
-            btchGroup: string;
-            /** @description Job description */
+            clsNm?: string;
+            /** @description Description; null keeps the stored value on edit / Mô tả; null giữ giá trị cũ khi sửa */
             jobExpln?: string;
             /**
-             * @description 6-field Cron expression
+             * @description 6-field cron / Cron 6 trường
              * @example 0
              */
             cronExpression: string;
-            /** @description Schedule enabled status (true = Active) */
+            /**
+             * @description Use (true = Active) / Sử dụng (true = Active)
+             * @example true
+             */
             scheduleVtlzYn: boolean;
-            /** @description JSON format parameters */
-            jobParameters?: string;
         };
         ApiResponseBatchJobConfigResponse: {
             /** Format: int32 */
@@ -16739,15 +16613,17 @@ export interface components {
             btchStngId?: number;
             /** @description Batch job name */
             btchJobNm?: string;
-            /** @description Batch group */
+            /** @description Batch group (from @BatchJob, not shown on the screen) */
             btchGroup?: string;
+            /** @description Class name of the job in the code; null if no longer in the code / Tên class của job */
+            clsNm?: string;
             /** @description Job description */
             jobExpln?: string;
             /** @description Cron expression */
             cronExpression?: string;
             /** @description Schedule enabled status (0/1) */
             scheduleVtlzYn?: boolean;
-            /** @description JSON format parameters */
+            /** @description JSON parameters (kept, no longer edited) */
             jobParameters?: string;
             /**
              * Format: date-time
@@ -16770,16 +16646,6 @@ export interface components {
             mdfcnBy?: string;
             /** @description Latest run status: RUNNING, COMPLETED, FAILED; null if never run */
             lastBtchStts?: string;
-        };
-        /** @description Batch schedule update request */
-        ScheduleUpdateRequest: {
-            /**
-             * @description 6-field Cron expression
-             * @example 0
-             */
-            cronExpression: string;
-            /** @description Schedule enabled status (true = Active) */
-            scheduleVtlzYn: boolean;
         };
         /** @description Send test message to a Zalo user */
         ZaloUserTestMessageRequest: {
@@ -18339,8 +18205,11 @@ export interface components {
              * @example Y
              */
             useYn: string;
-            /** @description True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows */
-            isNew?: boolean;
+            /**
+             * @description Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
+             * @example true
+             */
+            isNew: boolean;
         };
         ApiResponseListDistrictResponse: {
             /** Format: int32 */
@@ -18636,8 +18505,11 @@ export interface components {
              * @example Y
              */
             useYn: string;
-            /** @description True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows */
-            isNew?: boolean;
+            /**
+             * @description Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
+             * @example true
+             */
+            isNew: boolean;
         };
         ApiResponseListBranchResponse: {
             /** Format: int32 */
@@ -19173,8 +19045,11 @@ export interface components {
              * @example lbl.code.cust_type_cd.vip
              */
             lblCd?: string;
-            /** @description True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows */
-            isNew?: boolean;
+            /**
+             * @description Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
+             * @example true
+             */
+            isNew: boolean;
         };
         ApiResponseListCodeResponse: {
             /** Format: int32 */
@@ -19582,14 +19457,6 @@ export interface components {
             /** @description Ordered list of approval steps (stpNo = 1, 2, ...) */
             steps: components["schemas"]["ApprovalProcessStepRequest"][];
         };
-        LblSaveItem: {
-            lblCd: string;
-            scrnId: string;
-            lblSeCd: string;
-            lblExpln?: string;
-            langCd?: string;
-            trslLtr?: string;
-        };
         /** @description File Upload Response */
         FileUploadResponse: {
             /**
@@ -19913,62 +19780,6 @@ export interface components {
              */
             loginId?: string;
         };
-        ApiResponseBatchJobHistoryResponse: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["BatchJobHistoryResponse"];
-        };
-        /** @description Batch job execution history response */
-        BatchJobHistoryResponse: {
-            /**
-             * Format: int64
-             * @description Batch history ID
-             */
-            btchHstryId?: number;
-            /** @description Batch job name */
-            btchJobNm?: string;
-            /** @description Batch group */
-            btchGroup?: string;
-            /** @description Batch status (RUNNING/COMPLETED/FAILED) */
-            btchStts?: string;
-            /**
-             * Format: date-time
-             * @description Start timestamp
-             */
-            bgngDt?: string;
-            /**
-             * Format: date-time
-             * @description End timestamp
-             */
-            endDt?: string;
-            /**
-             * Format: int64
-             * @description Duration in milliseconds
-             */
-            prgrsHr?: number;
-            /**
-             * Format: int64
-             * @description Total processed count
-             */
-            tprcsNocs?: number;
-            /**
-             * Format: int64
-             * @description Success count
-             */
-            scsNocs?: number;
-            /**
-             * Format: int64
-             * @description Failure count
-             */
-            failNocs?: number;
-            /** @description Error message */
-            errMsg?: string;
-            /** @description Executor */
-            excnBy?: string;
-            /** @description Trigger type (SCHEDULED/MANUAL) */
-            trgrType?: string;
-        };
         /** @description Use switch */
         ZaloUseRequest: {
             /**
@@ -20040,14 +19851,6 @@ export interface components {
              * @example Published again after the holder's request.
              */
             reason: string;
-        };
-        /** @description Use switch */
-        NotificationUseRequest: {
-            /**
-             * @description Y = use, N = stop (unlocks editing)
-             * @example Y
-             */
-            useYn: string;
         };
         MoveMenuRequest: {
             /**
@@ -20598,10 +20401,10 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            /** Format: int32 */
-            offset?: number;
             safeSortDirection?: string;
             safeSortBy?: string;
+            /** Format: int32 */
+            offset?: number;
         };
         TradeApplicationSearchRequest: {
             /**
@@ -22278,8 +22081,8 @@ export interface components {
         NotificationHistoryResponse: {
             /**
              * Format: int64
-             * @description Row number (newest first = highest)
-             * @example 12
+             * @description Row number from 1 on the first row; sorted by no DESC it counts down from the total, so the newest row is always 1
+             * @example 1
              */
             no?: number;
             /**
@@ -25554,6 +25357,14 @@ export interface components {
             message?: string;
             data?: components["schemas"]["LblSaveItem"][];
         };
+        LblSaveItem: {
+            lblCd: string;
+            scrnId: string;
+            lblSeCd: string;
+            lblExpln?: string;
+            langCd?: string;
+            trslLtr?: string;
+        };
         ApiResponseListLangMngItem: {
             /** Format: int32 */
             status?: number;
@@ -25718,8 +25529,6 @@ export interface components {
              * @example Y
              */
             useYn?: string;
-            /** @description Batch group (partial match) */
-            btchGroup?: string;
             /** @description Job name (partial match) */
             btchJobNm?: string;
         };
@@ -25759,6 +25568,56 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["PageResponseBatchJobHistoryResponse"];
+        };
+        /** @description Batch job execution history response */
+        BatchJobHistoryResponse: {
+            /**
+             * Format: int64
+             * @description Batch history ID
+             */
+            btchHstryId?: number;
+            /** @description Batch job name */
+            btchJobNm?: string;
+            /** @description Batch group */
+            btchGroup?: string;
+            /** @description Batch status (RUNNING/COMPLETED/FAILED) */
+            btchStts?: string;
+            /**
+             * Format: date-time
+             * @description Start timestamp
+             */
+            bgngDt?: string;
+            /**
+             * Format: date-time
+             * @description End timestamp
+             */
+            endDt?: string;
+            /**
+             * Format: int64
+             * @description Duration in milliseconds
+             */
+            prgrsHr?: number;
+            /**
+             * Format: int64
+             * @description Total processed count
+             */
+            tprcsNocs?: number;
+            /**
+             * Format: int64
+             * @description Success count
+             */
+            scsNocs?: number;
+            /**
+             * Format: int64
+             * @description Failure count
+             */
+            failNocs?: number;
+            /** @description Error message */
+            errMsg?: string;
+            /** @description Executor */
+            excnBy?: string;
+            /** @description Trigger type (SCHEDULED/MANUAL) */
+            trgrType?: string;
         };
         /** @description Paginated Response */
         PageResponseBatchJobHistoryResponse: {
@@ -25892,16 +25751,6 @@ export interface components {
         DeleteProgramsRequest: {
             /** @description Program codes to delete */
             prgrmCds: string[];
-        };
-        /** @description Notification template IDs */
-        NotificationMessageIdsRequest: {
-            /**
-             * @description Template IDs (NOTI_MSG_ID)
-             * @example [
-             *       "3fa85f64-5717-4562-b3fc-2c963f66afa6"
-             *     ]
-             */
-            notiMsgIds: string[];
         };
         DebtorDeleteRequest: {
             /**
@@ -29897,35 +29746,6 @@ export interface operations {
             };
         };
     };
-    updateSchedule_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                jobName: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseBatchJobConfigResponse"];
-                };
-            };
-        };
-    };
     sendTestMessage: {
         parameters: {
             query?: never;
@@ -32839,33 +32659,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseNotificationMessageResponse"];
-                };
-            };
-        };
-    };
-    deleteMessages: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NotificationMessageIdsRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseInteger"];
                 };
             };
         };
@@ -36213,63 +36006,6 @@ export interface operations {
             };
         };
     };
-    uploadExcel_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseExcelParseResult"];
-                };
-            };
-        };
-    };
-    saveBatch: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LblSaveItem"][];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     uploadFile: {
         parameters: {
             query?: {
@@ -36601,29 +36337,6 @@ export interface operations {
             };
         };
     };
-    refreshSchedules: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
     getJobs: {
         parameters: {
             query: {
@@ -36673,31 +36386,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseBatchJobConfigResponse"];
-                };
-            };
-        };
-    };
-    executeJob: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                jobName: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseBatchJobHistoryResponse"];
                 };
             };
         };
@@ -36824,36 +36512,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    updateUse_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Template ID */
-                notiMsgId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NotificationUseRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseNotificationMessageResponse"];
                 };
             };
         };
@@ -39286,6 +38944,26 @@ export interface operations {
                  * @example N
                  */
                 sndngScsYn?: string;
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -39934,6 +39612,26 @@ export interface operations {
                 empSttsCd?: string;
                 /** @description Position name search keyword */
                 jbpsNm?: string;
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -41265,33 +40963,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListLblSaveItem"];
-                };
-            };
-        };
-    };
-    deleteLabel: {
-        parameters: {
-            query: {
-                lblCd: string;
-                scrnId: string;
-                lblSeCd: string;
-            };
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };

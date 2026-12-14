@@ -10,7 +10,6 @@ import { useNotify } from '@/hooks/use-notify';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { LabelKey, LabelListItem, LabelSearch } from '@/api/system/label-management-api';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
-import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
 import {
   DateTimeText,
   SysButton,
@@ -36,7 +35,6 @@ import {
   useLabelDetail,
   useLabelLanguages,
   useLabels,
-  useReloadLabelCache,
   useUploadLabelsExcel,
 } from './use-labels';
 import styles from './label-management.module.scss';
@@ -82,7 +80,7 @@ const toKey = ({ scrnId, lblSeCd, lblCd }: LabelKey): LabelKey => ({
 export default function LabelManagement() {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
-  const { confirm, guardDiscard } = useSysDialogs();
+  const { guardDiscard } = useSysDialogs();
   const { canWrite } = useMenuPermission();
 
   const list = usePagedList<LabelFilter>(INITIAL_FILTER);
@@ -97,7 +95,6 @@ export default function LabelManagement() {
 
   const download = useDownloadLabels();
   const upload = useUploadLabelsExcel();
-  const reloadCache = useReloadLabelCache();
 
   const dirty = selected !== null && hasTextChanges(drafts, storedTexts(detail));
 
@@ -128,20 +125,6 @@ export default function LabelManagement() {
         setEditTarget(row);
       });
   };
-
-  const refreshCache = () =>
-    confirm({
-      content: t('messages.system.label.confirmRefreshCache'),
-      okText: SYS_DIALOG_LABELS.apply,
-      onOk: async () => {
-        try {
-          await reloadCache.run();
-          toast.success(t('messages.system.label.cacheRefreshed'));
-        } catch (error) {
-          toast.error(errorMessage(error));
-        }
-      },
-    });
 
   const uploadExcel = async (file: File) => {
     try {
@@ -253,7 +236,7 @@ export default function LabelManagement() {
         title="i18n Label Management"
         breadcrumb={['System Operation Management', 'System Management', 'i18n Label Management']}
       />
-      <SysFilterPanel>
+      <SysFilterPanel flat className={styles.filter}>
         <SysFilterItem label="Type">
           <AppSelect
             options={TYPE_FILTER_OPTIONS}
@@ -307,10 +290,6 @@ export default function LabelManagement() {
                 <>
                   {canWrite && (
                     <>
-                      <SysButton loading={reloadCache.isPending} onClick={refreshCache}>
-                        Refresh Cache
-                      </SysButton>
-                      <span className={styles.actionDivider} />
                       <Upload
                         accept=".xlsx"
                         showUploadList={false}
@@ -349,12 +328,15 @@ export default function LabelManagement() {
                 sort={list.sort}
                 onSortChange={(sort) => guarded(() => list.setSort(sort))}
               />
-              <SysPager
-                page={list.page}
-                pageSize={SYS_PAGE_SIZE}
-                total={total}
-                onChange={(page) => guarded(() => list.setPage(page))}
-              />
+              {/* Fixed slot (kept when there is no pager) so the list and Text by Language tables end on one line. */}
+              <div className={styles.pagerSlot}>
+                <SysPager
+                  page={list.page}
+                  pageSize={SYS_PAGE_SIZE}
+                  total={total}
+                  onChange={(page) => guarded(() => list.setPage(page))}
+                />
+              </div>
             </div>
           </>
         }

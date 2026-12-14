@@ -414,16 +414,7 @@
       },
       "batch": {
         "duplicate": "Tên tác vụ này đã được đăng ký.",
-        "invalidCron": "Định dạng Cron không hợp lệ. (ví dụ: 0 0 3 * * ?)",
-        "invalidJson": "Vui lòng nhập theo định dạng JSON.",
-        "notice": "Thay đổi về Sử dụng và Cron được áp dụng lên máy chủ thực thi sau khi nhấn [Làm mới lịch] trên danh sách.",
-        "confirmRunNow": "Chạy {{jobName}} ngay bây giờ?",
-        "confirmRefresh": "Áp dụng lịch đã thay đổi lên máy chủ thực thi?",
-        "confirmRerun": "Chạy lại lượt thực thi thất bại?",
-        "runStarted": "{{jobName}} đã bắt đầu. Kiểm tra kết quả trong Lịch sử thực thi.",
-        "refreshed": "Đã áp dụng lịch lên máy chủ thực thi.",
-        "inactive": "Không thể chạy tác vụ đang ngừng sử dụng.",
-        "alreadyRunning": "Tác vụ này đang chạy."
+        "invalidCron": "Định dạng Cron không hợp lệ. (ví dụ: 0 0 3 * * *)"
       },
       "commonCode": {
         "emptyDetail": "Vui lòng chọn một nhóm mã."
@@ -459,8 +450,6 @@
         "duplicate": "Khóa nhãn này đã được đăng ký.",
         "variableMismatch": "Các biến (%1, %2) không khớp với Tiếng Việt.",
         "confirmDelete": "Nếu xóa nhãn đang sử dụng, khóa nhãn sẽ hiển thị trên màn hình người dùng. Vẫn xóa?",
-        "confirmRefreshCache": "Áp dụng các nhãn đã chỉnh sửa lên màn hình quản trị ngay bây giờ? Màn hình người dùng sẽ cập nhật khi bộ nhớ đệm hết hạn.",
-        "cacheRefreshed": "Đã làm mới bộ nhớ đệm nhãn.",
         "menuScreenReserved": "Nhãn menu được quản lý trong Cài đặt menu.",
         "invalidScreenId": "Chỉ sử dụng chữ cái, chữ số và _.",
         "invalidLabelCode": "Chỉ sử dụng chữ cái, chữ số, _ . -.",
@@ -470,9 +459,7 @@
         "uploadFailed": "Chưa có dữ liệu nào được lưu. Vui lòng sửa các dòng bên dưới và tải lên lại.",
         "uploadRow": "Dòng {{row}}{{header}}: {{message}}",
         "uploadMoreErrors": "… còn {{count}} lỗi khác",
-        "emptyTextPanel": "Chọn một nhãn để xem nội dung theo ngôn ngữ.",
-        "textHint": "Giá trị dữ liệu dùng %1, %2 …, xuống dòng dùng <br>. Ngôn ngữ để trống sẽ hiển thị nội dung {{defaultName}} trên màn hình người dùng.",
-        "emptyPlaceholder": "(trống — hiển thị {{defaultName}})"
+        "emptyTextPanel": "Chọn một nhãn để xem nội dung theo ngôn ngữ."
       },
       "menu": {
         "positionSaved": "Đã lưu vị trí menu.",
@@ -505,7 +492,8 @@
       "screen": {
         "businessInvalid": "Vui lòng chọn một menu cấp 1Depth thuộc loại đã chọn.",
         "labelKeyNotFound": "Khóa nhãn này không tồn tại.",
-        "hasLabels": "Không thể xóa màn hình này khi vẫn còn nhãn đang sử dụng."
+        "hasLabels": "Không thể xóa màn hình này khi vẫn còn nhãn đang sử dụng.",
+        "screenIdChars": "Mã màn hình chỉ được chứa chữ cái, chữ số và dấu _."
       },
       "terms": {
         "duplicateDate": "Đã tồn tại điều khoản có cùng ngày hiệu lực.",

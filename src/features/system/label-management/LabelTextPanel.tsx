@@ -54,7 +54,6 @@ export default function LabelTextPanel({
     text: drafts[lang.langCd] ?? stored[lang.langCd] ?? '',
   }));
   const dirty = hasTextChanges(drafts, stored);
-  const defaultName = languages.find((lang) => lang.langCd === DEFAULT_LANG_CD)?.langNm ?? 'Tiếng Việt';
 
   const change = (langCd: string, text: string) => {
     onDraftChange(langCd, text);
@@ -108,31 +107,34 @@ export default function LabelTextPanel({
     {
       title: 'Text',
       dataIndex: 'text',
-      render: (value: string, row) =>
-        canWrite && editingLang === row.langCd ? (
-          <TextArea
-            autoFocus
-            value={value}
-            autoSize={{ minRows: 1, maxRows: 6 }}
-            status={errors[row.langCd] ? 'error' : undefined}
-            onChange={(e) => change(row.langCd, e.target.value)}
-            onBlur={() => setEditingLang(null)}
-          />
-        ) : (
-          <div
-            className={styles.textCell}
-            data-error={errors[row.langCd] ? true : undefined}
-            data-editable={canWrite || undefined}
-          >
-            {value || (
-              <span className={styles.placeholder}>{t('messages.system.label.emptyPlaceholder', { defaultName })}</span>
-            )}
-          </div>
-        ),
+      render: (value: string, row) => (
+        <>
+          {canWrite && editingLang === row.langCd ? (
+            <TextArea
+              autoFocus
+              value={value}
+              autoSize={{ minRows: 1, maxRows: 6 }}
+              status={errors[row.langCd] ? 'error' : undefined}
+              onChange={(e) => change(row.langCd, e.target.value)}
+              onBlur={() => setEditingLang(null)}
+            />
+          ) : (
+            <div
+              className={styles.textCell}
+              data-error={errors[row.langCd] ? true : undefined}
+              data-editable={canWrite || undefined}
+            >
+              {value}
+            </div>
+          )}
+          {/* E01 sits under its own text box; other errors (variable mismatch) stay under the table. */}
+          {errors[row.langCd] === SYS_MESSAGES.required && <p className={styles.fieldError}>{SYS_MESSAGES.required}</p>}
+        </>
+      ),
     },
   ];
 
-  const errorText = Object.values(errors)[0];
+  const errorText = Object.values(errors).find((message) => message !== SYS_MESSAGES.required);
 
   return (
     <>
@@ -172,8 +174,8 @@ export default function LabelTextPanel({
           onRowClick={canWrite && selected ? (row) => setEditingLang(row.langCd) : undefined}
           selectedRowKey={editingLang}
         />
-        {errorText && <p className={styles.panelError}>{errorText}</p>}
-        {selected && <p className={styles.panelHint}>{t('messages.system.label.textHint', { defaultName })}</p>}
+        {/* Same height as the list's pager slot, so both tables end on one line. */}
+        <div className={styles.pagerSlot}>{errorText && <p className={styles.panelError}>{errorText}</p>}</div>
       </div>
     </>
   );

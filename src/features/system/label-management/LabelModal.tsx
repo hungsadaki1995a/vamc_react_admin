@@ -27,7 +27,8 @@ import styles from './label-management.module.scss';
 
 type Scope = 'B' | 'C';
 type LabelType = 'W' | 'A';
-type FieldKey = 'scrnId' | 'lblSeCd' | 'code';
+/** lblKey: the composed (read-only) Label Key, marked by LBL002. */
+type FieldKey = 'scrnId' | 'lblSeCd' | 'code' | 'lblKey';
 
 interface FormValues {
   type: LabelType;
@@ -95,6 +96,8 @@ export default function LabelModal({ label, canWrite, onClose, onSaved, onDelete
     (['scrnId', 'lblSeCd', 'code'] as const).forEach((key) => {
       if (key in patch) clearError(key);
     });
+    // A changed key part changes the composed Label Key: its duplicate message no longer applies.
+    if (['type', 'scope', 'scrnId', 'lblSeCd', 'code'].some((key) => key in patch)) clearError('lblKey');
   };
 
   const changeScope = (scope: Scope) =>
@@ -140,15 +143,11 @@ export default function LabelModal({ label, canWrite, onClose, onSaved, onDelete
           LBL004: ['scrnId', t('messages.system.label.menuScreenReserved')],
           LBL012: ['scrnId', t('messages.system.label.screenNotRegistered')],
           LBL013: ['code', t('messages.system.label.keyTooLong')],
+          // E02 duplicate label: shown only under the Label Key it composes.
+          LBL002: ['lblKey', t('messages.system.label.duplicate')],
         })
       )
         return;
-      if (applyApiError(error, { LBL002: ['scrnId', t('messages.system.label.duplicate')] })) {
-        // E02 marks Screen ID, Label Type and Label Code.
-        setError('lblSeCd', t('messages.system.label.duplicate'));
-        setError('code', t('messages.system.label.duplicate'));
-        return;
-      }
       toast.error(errorMessage(error));
     }
   };
@@ -251,7 +250,7 @@ export default function LabelModal({ label, canWrite, onClose, onSaved, onDelete
             onChange={(e) => change({ code: e.target.value })}
           />
         </SysField>
-        <SysField label="Label Key" span="full">
+        <SysField label="Label Key" span="full" error={errors.lblKey}>
           <TextInput value={labelKey} placeholder="[Screen ID].[Label Type]_[Label Code]" disabled />
         </SysField>
         <SysField label="Description" span="full">

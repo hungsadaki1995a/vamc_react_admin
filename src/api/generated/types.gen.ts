@@ -1979,31 +1979,31 @@ export type RoleUserResponse = {
 
 export type ProgramRequest = {
     /**
-     * Program code
+     * Program code / Mã chương trình
      */
     prgrmCd: string;
     /**
-     * Menu code
+     * Menu code / Mã menu
      */
     menuCd: string;
     /**
-     * Category (PAGE/POPUP)
+     * Type: PAGE or POPUP / Loại: PAGE hoặc POPUP
      */
-    prgrmSeCd: string;
+    prgrmSeCd: 'PAGE' | 'POPUP';
     /**
-     * Program name
+     * Program name / Tên chương trình
      */
     prgrmNm: string;
     /**
-     * Description
+     * Description / Mô tả
      */
     prgrmExpln?: string;
     /**
-     * Display order (0-99)
+     * Display order (0-99) / Thứ tự hiển thị (0-99)
      */
     prgrmSeq: number;
     /**
-     * Use flag (Y/N)
+     * Use flag (Y/N) / Trạng thái sử dụng (Y/N)
      */
     useYn: string;
 };
@@ -3903,38 +3903,38 @@ export type DistrictResponse = {
 
 export type LabelSaveRequest = {
     /**
-     * Screen ID
+     * Screen ID / Mã màn hình
      */
     scrnId: string;
     /**
-     * Label category
+     * Label type / Loại nhãn
      */
     lblSeCd: string;
     /**
-     * Label key as stored (LBL_CD)
+     * Label key as stored (LBL_CD) / Khoá nhãn đã lưu (LBL_CD)
      */
     lblCd: string;
     /**
-     * In use (Y/N); create defaults to Y
+     * In use (Y/N); create defaults to Y / Sử dụng (Y/N); tạo mới mặc định Y
      */
     useYn?: string;
     /**
-     * Description
+     * Description / Mô tả
      */
     lblExpln?: string;
     /**
-     * Translations per language
+     * Translations per language / Bản dịch theo ngôn ngữ
      */
     translations?: Array<LabelTranslationRequest>;
 };
 
 export type LabelTranslationRequest = {
     /**
-     * Language code
+     * Language code / Mã ngôn ngữ
      */
     langCd: string;
     /**
-     * Translated text; blank removes the translation on update
+     * Translated text; blank removes the translation on update / Nội dung dịch; để trống thì xoá bản dịch khi sửa
      */
     trslLtr?: string;
 };
@@ -3966,6 +3966,14 @@ export type LabelDetailResponse = {
      * Type: W (web) / A (admin); null = shared or not classified
      */
     sysSeCd?: string;
+    /**
+     * Scope: C (common, screen ID COM) / B (screen specific)
+     */
+    scopeCd?: string;
+    /**
+     * Label Code part of the key; the whole key for legacy labels not built as [Screen ID].[Label Type]_[Label Code]
+     */
+    lblCode?: string;
     /**
      * Description
      */
@@ -6077,33 +6085,29 @@ export type ChangeOwnPasswordRequest = {
 };
 
 /**
- * Batch job configuration request
+ * Batch job register / edit request / Yêu cầu đăng ký / sửa batch job
  */
 export type BatchJobConfigRequest = {
     /**
-     * Batch job name (matches @BatchJob.name)
+     * Job name (@BatchJob.name), read-only when editing / Tên job (@BatchJob.name), không sửa khi chỉnh
      */
     btchJobNm: string;
     /**
-     * Batch group
+     * Class name of the job (full or simple), required on register, ignored on edit / Tên class của job (đầy đủ hoặc rút gọn), bắt buộc khi đăng ký, bỏ qua khi sửa
      */
-    btchGroup: string;
+    clsNm?: string;
     /**
-     * Job description
+     * Description; null keeps the stored value on edit / Mô tả; null giữ giá trị cũ khi sửa
      */
     jobExpln?: string;
     /**
-     * 6-field Cron expression
+     * 6-field cron / Cron 6 trường
      */
     cronExpression: string;
     /**
-     * Schedule enabled status (true = Active)
+     * Use (true = Active) / Sử dụng (true = Active)
      */
     scheduleVtlzYn: boolean;
-    /**
-     * JSON format parameters
-     */
-    jobParameters?: string;
 };
 
 export type ApiResponseBatchJobConfigResponse = {
@@ -6125,9 +6129,13 @@ export type BatchJobConfigResponse = {
      */
     btchJobNm?: string;
     /**
-     * Batch group
+     * Batch group (from @BatchJob, not shown on the screen)
      */
     btchGroup?: string;
+    /**
+     * Class name of the job in the code; null if no longer in the code / Tên class của job
+     */
+    clsNm?: string;
     /**
      * Job description
      */
@@ -6141,7 +6149,7 @@ export type BatchJobConfigResponse = {
      */
     scheduleVtlzYn?: boolean;
     /**
-     * JSON format parameters
+     * JSON parameters (kept, no longer edited)
      */
     jobParameters?: string;
     /**
@@ -6168,20 +6176,6 @@ export type BatchJobConfigResponse = {
      * Latest run status: RUNNING, COMPLETED, FAILED; null if never run
      */
     lastBtchStts?: string;
-};
-
-/**
- * Batch schedule update request
- */
-export type ScheduleUpdateRequest = {
-    /**
-     * 6-field Cron expression
-     */
-    cronExpression: string;
-    /**
-     * Schedule enabled status (true = Active)
-     */
-    scheduleVtlzYn: boolean;
 };
 
 /**
@@ -7674,9 +7668,9 @@ export type SaveDistrictItemRequest = {
      */
     useYn: string;
     /**
-     * True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows
+     * Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
      */
-    isNew?: boolean;
+    isNew: boolean;
 };
 
 export type ApiResponseListDistrictResponse = {
@@ -7985,9 +7979,9 @@ export type SaveBranchItemRequest = {
      */
     useYn: string;
     /**
-     * True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows
+     * Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
      */
-    isNew?: boolean;
+    isNew: boolean;
 };
 
 export type ApiResponseListBranchResponse = {
@@ -8454,9 +8448,9 @@ export type SaveCodeItemRequest = {
      */
     lblCd?: string;
     /**
-     * True: new row (409 if code exists), false: existing row (404 if missing), omitted: upsert for legacy clients; send true for new rows
+     * Required. True: new row (409 if the code exists), false: existing row (404 if missing) / Bắt buộc. true: dòng mới (409 nếu mã đã có), false: dòng đã có (404 nếu không tồn tại)
      */
-    isNew?: boolean;
+    isNew: boolean;
 };
 
 export type ApiResponseListCodeResponse = {
@@ -8832,15 +8826,6 @@ export type CreateApprovalProcessRequest = {
     steps: Array<ApprovalProcessStepRequest>;
 };
 
-export type LblSaveItem = {
-    lblCd: string;
-    scrnId: string;
-    lblSeCd: string;
-    lblExpln?: string;
-    langCd?: string;
-    trslLtr?: string;
-};
-
 /**
  * File Upload Response
  */
@@ -9158,70 +9143,6 @@ export type EmpFindIdResultResponse = {
     loginId?: string;
 };
 
-export type ApiResponseBatchJobHistoryResponse = {
-    status?: number;
-    message?: string;
-    data?: BatchJobHistoryResponse;
-};
-
-/**
- * Batch job execution history response
- */
-export type BatchJobHistoryResponse = {
-    /**
-     * Batch history ID
-     */
-    btchHstryId?: number;
-    /**
-     * Batch job name
-     */
-    btchJobNm?: string;
-    /**
-     * Batch group
-     */
-    btchGroup?: string;
-    /**
-     * Batch status (RUNNING/COMPLETED/FAILED)
-     */
-    btchStts?: string;
-    /**
-     * Start timestamp
-     */
-    bgngDt?: string;
-    /**
-     * End timestamp
-     */
-    endDt?: string;
-    /**
-     * Duration in milliseconds
-     */
-    prgrsHr?: number;
-    /**
-     * Total processed count
-     */
-    tprcsNocs?: number;
-    /**
-     * Success count
-     */
-    scsNocs?: number;
-    /**
-     * Failure count
-     */
-    failNocs?: number;
-    /**
-     * Error message
-     */
-    errMsg?: string;
-    /**
-     * Executor
-     */
-    excnBy?: string;
-    /**
-     * Trigger type (SCHEDULED/MANUAL)
-     */
-    trgrType?: string;
-};
-
 /**
  * Use switch
  */
@@ -9291,16 +9212,6 @@ export type NplDisclosureRequest = {
      * Reason of the manual change
      */
     reason: string;
-};
-
-/**
- * Use switch
- */
-export type NotificationUseRequest = {
-    /**
-     * Y = use, N = stop (unlocks editing)
-     */
-    useYn: string;
 };
 
 export type MoveMenuRequest = {
@@ -9812,9 +9723,9 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    offset?: number;
     safeSortDirection?: string;
     safeSortBy?: string;
+    offset?: number;
 };
 
 export type TradeApplicationSearchRequest = {
@@ -11579,7 +11490,7 @@ export type ApiResponsePageResponseNotificationHistoryResponse = {
  */
 export type NotificationHistoryResponse = {
     /**
-     * Row number (newest first = highest)
+     * Row number from 1 on the first row; sorted by no DESC it counts down from the total, so the newest row is always 1
      */
     no?: number;
     /**
@@ -14843,6 +14754,15 @@ export type ApiResponseListLblSaveItem = {
     data?: Array<LblSaveItem>;
 };
 
+export type LblSaveItem = {
+    lblCd: string;
+    scrnId: string;
+    lblSeCd: string;
+    lblExpln?: string;
+    langCd?: string;
+    trslLtr?: string;
+};
+
 export type ApiResponseListLangMngItem = {
     status?: number;
     message?: string;
@@ -15001,10 +14921,6 @@ export type BatchJobSearchRequest = {
      */
     useYn?: string;
     /**
-     * Batch group (partial match)
-     */
-    btchGroup?: string;
-    /**
      * Job name (partial match)
      */
     btchJobNm?: string;
@@ -15046,6 +14962,64 @@ export type ApiResponsePageResponseBatchJobHistoryResponse = {
     status?: number;
     message?: string;
     data?: PageResponseBatchJobHistoryResponse;
+};
+
+/**
+ * Batch job execution history response
+ */
+export type BatchJobHistoryResponse = {
+    /**
+     * Batch history ID
+     */
+    btchHstryId?: number;
+    /**
+     * Batch job name
+     */
+    btchJobNm?: string;
+    /**
+     * Batch group
+     */
+    btchGroup?: string;
+    /**
+     * Batch status (RUNNING/COMPLETED/FAILED)
+     */
+    btchStts?: string;
+    /**
+     * Start timestamp
+     */
+    bgngDt?: string;
+    /**
+     * End timestamp
+     */
+    endDt?: string;
+    /**
+     * Duration in milliseconds
+     */
+    prgrsHr?: number;
+    /**
+     * Total processed count
+     */
+    tprcsNocs?: number;
+    /**
+     * Success count
+     */
+    scsNocs?: number;
+    /**
+     * Failure count
+     */
+    failNocs?: number;
+    /**
+     * Error message
+     */
+    errMsg?: string;
+    /**
+     * Executor
+     */
+    excnBy?: string;
+    /**
+     * Trigger type (SCHEDULED/MANUAL)
+     */
+    trgrType?: string;
 };
 
 /**
@@ -15174,16 +15148,6 @@ export type DeleteProgramsRequest = {
      * Program codes to delete
      */
     prgrmCds: Array<string>;
-};
-
-/**
- * Notification template IDs
- */
-export type NotificationMessageIdsRequest = {
-    /**
-     * Template IDs (NOTI_MSG_ID)
-     */
-    notiMsgIds: Array<string>;
 };
 
 export type DebtorDeleteRequest = {
@@ -18803,30 +18767,6 @@ export type UpdateJobResponses = {
 
 export type UpdateJobResponse = UpdateJobResponses[keyof UpdateJobResponses];
 
-export type UpdateSchedule1Data = {
-    body: ScheduleUpdateRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        jobName: string;
-    };
-    query?: never;
-    url: '/api/admin/batch/jobs/{jobName}/schedule';
-};
-
-export type UpdateSchedule1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseBatchJobConfigResponse;
-};
-
-export type UpdateSchedule1Response = UpdateSchedule1Responses[keyof UpdateSchedule1Responses];
-
 export type SendTestMessageData = {
     body: ZaloUserTestMessageRequest;
     headers?: {
@@ -21301,28 +21241,6 @@ export type CreateNplLotResponses = {
 };
 
 export type CreateNplLotResponse = CreateNplLotResponses[keyof CreateNplLotResponses];
-
-export type DeleteMessagesData = {
-    body: NotificationMessageIdsRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/notification-messages';
-};
-
-export type DeleteMessagesResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type DeleteMessagesResponse = DeleteMessagesResponses[keyof DeleteMessagesResponses];
 
 export type GetMessagesData = {
     body?: never;
@@ -24381,52 +24299,6 @@ export type CreateProcessResponses = {
 
 export type CreateProcessResponse = CreateProcessResponses[keyof CreateProcessResponses];
 
-export type UploadExcel1Data = {
-    body?: {
-        file: Blob | File;
-    };
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/lbl/excel/upload';
-};
-
-export type UploadExcel1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseExcelParseResult;
-};
-
-export type UploadExcel1Response = UploadExcel1Responses[keyof UploadExcel1Responses];
-
-export type SaveBatchData = {
-    body: Array<LblSaveItem>;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/lbl/batch';
-};
-
-export type SaveBatchResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseVoid;
-};
-
-export type SaveBatchResponse = SaveBatchResponses[keyof SaveBatchResponses];
-
 export type UploadFileData = {
     body?: {
         file: Blob | File;
@@ -24707,28 +24579,6 @@ export type ConfirmFindIdResponses = {
 
 export type ConfirmFindIdResponse = ConfirmFindIdResponses[keyof ConfirmFindIdResponses];
 
-export type RefreshSchedulesData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/admin/batch/schedules/refresh';
-};
-
-export type RefreshSchedulesResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseVoid;
-};
-
-export type RefreshSchedulesResponse = RefreshSchedulesResponses[keyof RefreshSchedulesResponses];
-
 export type GetJobsData = {
     body?: never;
     headers?: {
@@ -24775,30 +24625,6 @@ export type CreateJobResponses = {
 };
 
 export type CreateJobResponse = CreateJobResponses[keyof CreateJobResponses];
-
-export type ExecuteJobData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        jobName: string;
-    };
-    query?: never;
-    url: '/api/admin/batch/jobs/{jobName}/execute';
-};
-
-export type ExecuteJobResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseBatchJobHistoryResponse;
-};
-
-export type ExecuteJobResponse = ExecuteJobResponses[keyof ExecuteJobResponses];
 
 export type UpdateUseData = {
     body: ZaloUseRequest;
@@ -24907,33 +24733,6 @@ export type UpdateDisclosureResponses = {
 };
 
 export type UpdateDisclosureResponse = UpdateDisclosureResponses[keyof UpdateDisclosureResponses];
-
-export type UpdateUse2Data = {
-    body: NotificationUseRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Template ID
-         */
-        notiMsgId: string;
-    };
-    query?: never;
-    url: '/api/v1/notification-messages/{notiMsgId}/use';
-};
-
-export type UpdateUse2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseNotificationMessageResponse;
-};
-
-export type UpdateUse2Response = UpdateUse2Responses[keyof UpdateUse2Responses];
 
 export type MoveMenuData = {
     body: MoveMenuRequest;
@@ -27191,6 +26990,22 @@ export type Export1Data = {
          * Delivery result: Y sent, N failed
          */
         sndngScsYn?: string;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/notification-histories/excel';
 };
@@ -27846,6 +27661,22 @@ export type ExportEmployeesData = {
          * Position name search keyword
          */
         jbpsNm?: string;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/employees/excel';
 };
@@ -29083,32 +28914,6 @@ export type GetCandidatesResponses = {
 };
 
 export type GetCandidatesResponse = GetCandidatesResponses[keyof GetCandidatesResponses];
-
-export type DeleteLabelData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        lblCd: string;
-        scrnId: string;
-        lblSeCd: string;
-    };
-    url: '/api/lbl';
-};
-
-export type DeleteLabelResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseVoid;
-};
-
-export type DeleteLabelResponse = DeleteLabelResponses[keyof DeleteLabelResponses];
 
 export type GetLabelsByScrnData = {
     body?: never;

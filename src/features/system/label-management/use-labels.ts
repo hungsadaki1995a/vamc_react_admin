@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
-import { useLabelStore } from '@/stores/label-store';
 import type { ApiResponse } from '@/lib/api/types';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import {
@@ -13,13 +12,11 @@ import {
   getLabelDetail,
   getLabelLanguages,
   getLabels,
-  reloadLabelCache,
   updateLabel,
   uploadLabelsExcel,
 } from '@/api/system/label-management-api';
 import type {
   CreateLabelRequest,
-  LabelCacheReloadResult,
   LabelDetail,
   LabelKey,
   LabelLanguage,
@@ -69,12 +66,15 @@ export function useLabelDetail(key: LabelKey | null) {
   });
 }
 
-/** After a write: refetch list / detail and reload this app's label map. */
+/**
+ * After a write: refetch list / detail only.
+ * No GET /api/lbl/bulk here: the app no longer loads the label map at startup (screens use their i18n texts), so
+ * re-downloading every label after each create / edit / delete / upload / cache reload only cost a heavy request.
+ */
 function useAfterLabelWrite() {
   const queryClient = useQueryClient();
   return useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: LABEL_KEYS.all });
-    void useLabelStore.getState().invalidateLabelCache();
   }, [queryClient]);
 }
 
@@ -102,7 +102,6 @@ export const useDeleteLabel = () => useLabelAction((key: LabelKey) => deleteLabe
 
 export const useUploadLabelsExcel = () => useLabelAction((file: File) => uploadLabelsExcel(file));
 
-export const useReloadLabelCache = () => useLabelAction<LabelCacheReloadResult, void>(() => reloadLabelCache());
 
 export function useDownloadLabels() {
   return useApiDownload((search: LabelSearch) => downloadLabelsExcel(search));

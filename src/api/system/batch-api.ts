@@ -10,6 +10,8 @@ export interface BatchJobItem {
   btchStngId?: number;
   btchJobNm: string;
   btchGroup?: string;
+  /** Class Name of the job (read only when editing). */
+  clsNm?: string;
   jobExpln?: string;
   cronExpression?: string;
   /** true = Active (schedule enabled). */
@@ -28,19 +30,17 @@ export interface BatchJobSearch {
   /** '' = all, Y = Active, N = Inactive. */
   useYn: '' | 'Y' | 'N';
   /** Partial match. */
-  btchGroup: string;
-  /** Partial match. */
   btchJobNm: string;
 }
 
 export interface BatchJobSaveRequest {
   btchJobNm: string;
-  btchGroup: string;
+  /** Class Name, max 100. */
+  clsNm: string;
   jobExpln?: string;
+  /** 6 fields, max 20 characters. */
   cronExpression: string;
   scheduleVtlzYn: boolean;
-  /** JSON text; BAT005 when not valid JSON. */
-  jobParameters?: string;
 }
 
 export interface BatchHistoryItem {
@@ -61,14 +61,6 @@ export interface BatchHistoryItem {
   trgrType?: string;
 }
 
-/** A `@BatchJob` registered in the backend code. */
-export interface BatchRegistryJob {
-  jobName: string;
-  jobGroup: string;
-  className?: string;
-  methodName?: string;
-}
-
 const BATCH_BASE = '/api/admin/batch';
 const jobPath = (jobName: string) => `${BATCH_BASE}/jobs/${encodeURIComponent(jobName)}`;
 
@@ -80,22 +72,13 @@ export const downloadBatchJobsExcel = (search: BatchJobSearch) =>
 
 export const getBatchJob = (jobName: string) => apiGet<BatchJobItem>(jobPath(jobName));
 
-/** BAT002 duplicate, BAT004 cron, BAT005 parameters, BAT008 job not in the code registry. */
+/** BAT002 duplicate job name, BAT004 cron. */
 export const createBatchJob = (body: BatchJobSaveRequest) => apiPost<BatchJobItem>(`${BATCH_BASE}/jobs`, body);
 
-/** Saves to DB only; the scheduler applies it on [Refresh Schedule]. */
+/** Saves the job settings (Use / Cron included). */
 export const updateBatchJob = (jobName: string, body: BatchJobSaveRequest) =>
   apiPut<BatchJobItem>(jobPath(jobName), body);
-
-/** Re-registers the schedules of all jobs from the saved Use / Cron. */
-export const refreshBatchSchedules = () => apiPost<void>(`${BATCH_BASE}/schedules/refresh`);
-
-/** Starts the job in the background and returns its RUNNING history row (BAT006 inactive, BAT007 running). */
-export const executeBatchJob = (jobName: string) => apiPost<BatchHistoryItem>(`${jobPath(jobName)}/execute`);
 
 /** Execution history of one job, newest first. */
 export const getBatchJobHistory = (jobName: string, page: PageQuery) =>
   apiGet<PageResponse<BatchHistoryItem>>(`${jobPath(jobName)}/history`, page);
-
-export const getBatchRegistry = () =>
-  apiGet<{ count: number; jobs: BatchRegistryJob[] }>(`${BATCH_BASE}/registry`);
