@@ -22,13 +22,16 @@ export function toCronInput(value: string): string {
   return value.replace(CRON_DISALLOWED, '').slice(0, CRON_MAX_LENGTH);
 }
 
+/** Cron value: at most 6 space-separated fields. */
+export const CRON_MAX_FIELDS = 6;
+
 /**
- * Spring 6-field cron (sec min hour day month weekday), E03 otherwise: at most 20 characters, only digits / `*` /
- * `/` / spaces, and exactly 6 space-separated fields (`1 1 1 1 * *` is valid, `1 1 1 1 * * *` is not).
+ * Cron value, E03 otherwise: at most 20 characters, only digits / `*` / `/` / spaces, and at most 6
+ * space-separated fields (`5 4 * * *` and `1 1 1 1 * *` are valid, `1 1 1 1 * * *` is not).
  * The server re-checks (BAT004).
  */
 export function isValidCron(value: string): boolean {
   const cron = value.trim();
   if (cron.length === 0 || cron.length > CRON_MAX_LENGTH || /[^0-9*/ ]/.test(cron)) return false;
-  return cron.split(/ +/).length === 6;
+  return cron.split(/ +/).length <= CRON_MAX_FIELDS;
 }

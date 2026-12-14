@@ -62,6 +62,8 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/system-operation/system/label': ['A09040300'],
   '/system-operation/system/batch': ['A09040400'],
   '/system-operation/system/approval-process': ['A09040500'],
+  '/system-operation/notification/message': ['A09050100'],
+  '/system-operation/notification/history': ['A09050200'],
   '/content-management/inquiry-management': ['inquiry-management', 'InquiryManagement'],
   '/content-management/faq': ['faq-management', 'faq', 'FaqManagement'],
 };

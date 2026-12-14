@@ -1,5 +1,10 @@
 /* Notification Send History (VPA09050201 / VPA090502P01) — screen-specific layout only. */
 
+/* Search panel (Screen Design 4268-120737): flat 385px columns with a 100px label cell. */
+.filter[data-look][data-cols] > :global(*) > span:first-child {
+  flex-basis: 100px;
+}
+
 .rangePicker {
   width: 100%;
 }

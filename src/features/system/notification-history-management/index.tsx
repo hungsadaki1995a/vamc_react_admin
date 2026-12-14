@@ -176,7 +176,7 @@ export default function NotificationHistoryManagement() {
         title="Notification Send History"
         breadcrumb={['System Operation Management', 'Notification Management', 'Notification Send History']}
       />
-      <SysFilterPanel>
+      <SysFilterPanel flat className={styles.filter}>
         <SysFilterItem label="Send Period">
           <AppRangePicker
             className={styles.rangePicker}
