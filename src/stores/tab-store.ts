@@ -26,6 +26,8 @@ interface TabStore {
 // tabs (localStorage 'vamc-tabs') created while the menu still pointed to another component.
 const COMPONENT_KEY_OVERRIDES: Record<string, string> = {
   'faq-management': 'FaqManagement',
+  // CIC Data Management: tabs opened while the menu still showed the "not available yet" screen.
+  A04010000: 'CicDataManagement',
 };
 
 function fixTabComponentKey(tab: Tab): Tab {

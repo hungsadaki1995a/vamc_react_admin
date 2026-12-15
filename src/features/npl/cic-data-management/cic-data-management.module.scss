@@ -1,0 +1,178 @@
+/* CIC Data Management (VPA04010001 / VPA04010002 / VPA040100P01–P04): screen-specific bits on top of sys-ui. */
+
+$border: var(--color-border-secondary, #eaeaf1);
+$border-strong: var(--color-border-primary, #d1d1e0);
+$label-bg: var(--color-bg-secondary, #f6f6f9);
+$text: var(--color-text-primary, #3a404a);
+$text-strong: #222222;
+$text-sub: var(--color-text-tertiary, #6f7b95);
+$text-faint: var(--color-text-disabled, #a8b2c8);
+$danger: var(--color-text-negative, #e62e44);
+$brand: var(--color-text-brand, #1764ff);
+$fs-b2: var(--font-size-b2, 12px);
+$fs-b1: var(--font-size-b1, 13px);
+
+/* Group header rows of the sheet lists (Customer Information / Individual / …): 28px high. */
+$group-row: 28px;
+
+.rangePicker {
+  width: 100%;
+}
+
+/* Table frame runs to the bottom of the page, pager below it. */
+.listBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+  }
+}
+
+/* ── Debt / Collateral Asset lists ─────────────────────────────────────── */
+
+/* Search: select + text, one condition (the select fits "Credit Institution Branch Name"). */
+.searchBy {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.searchBySelect {
+  flex: 0 0 220px;
+}
+
+.searchByInput {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Beats DataTable's header cell (34px, !important padding / colour / weight). */
+.sheetTable :global(.ant-table-thead) > tr > th.groupHeader {
+  height: $group-row;
+  padding: 4px 12px !important;
+  text-align: left !important;
+  font-weight: 600 !important;
+  color: $text-strong !important;
+}
+
+/* The frame keeps the header in view while it scrolls; each header row sticks under the one above it. */
+.sheetTable :global(.ant-table-thead > tr:nth-child(2) > th) {
+  top: $group-row;
+}
+
+.sheetTable :global(.ant-table-thead > tr:nth-child(3) > th) {
+  top: calc(#{$group-row} * 2);
+}
+
+.sheetTable :global(.ant-table-tbody > tr > td) {
+  white-space: nowrap;
+}
+
+/* ── Bulk Registration list ────────────────────────────────────────────── */
+
+.zeroCount {
+  color: $text-faint;
+}
+
+/* Failure count of 1 or more: opens Failure Details. */
+.failureLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $danger;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ── Upload File popup ─────────────────────────────────────────────────── */
+
+.hiddenInput {
+  display: none;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 88px;
+  border: 1px dashed $border-strong;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &[data-dragging] {
+    border-color: $brand;
+    outline: none;
+  }
+}
+
+.dropTitle {
+  font-size: $fs-b1;
+  color: $text;
+}
+
+.dropHint {
+  font-size: $fs-b2;
+  color: $text-sub;
+}
+
+.selectedFile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 1px dashed $border;
+  border-radius: 4px;
+}
+
+.selectedFileName {
+  min-width: 0;
+  overflow: hidden;
+  font-size: $fs-b1;
+  font-weight: 500;
+  color: $text-strong;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectedFileType {
+  font-size: $fs-b2;
+  color: $text-sub;
+  white-space: nowrap;
+}
+
+.changeFile {
+  margin-left: auto;
+}
+
+/* ── Failure Details popup ─────────────────────────────────────────────── */
+
+.failureSummary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.failureCount {
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid $border-strong;
+  font-size: $fs-b1;
+  line-height: 14px;
+  color: $text;
+}
+
+.failureTable {
+  border: 1px solid $border-strong;
+  border-radius: 4px;
+}

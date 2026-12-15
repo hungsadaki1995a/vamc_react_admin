@@ -533,7 +533,10 @@
       "selectAtLeastOneDebtor": "Vui lòng chọn ít nhất một khách hàng nợ.",
       "confirmDeleteDebtors": "Xóa {{count}} khách hàng nợ đã chọn?",
       "confirmDeleteLot": "Xóa lô NPL này?",
-      "lotNameRequired": "Vui lòng nhập tên lô."
+      "lotNameRequired": "Vui lòng nhập tên lô.",
+      "cicRequired": "{{item}} là bắt buộc.",
+      "cicOverwrite": "Dữ liệu này đã được đăng ký. Ghi đè bằng các giá trị đã nhập?",
+      "cicOverwriteOk": "Ghi đè"
     },
     "trade": {
       "received": "Đã tiếp nhận.",

@@ -533,7 +533,10 @@
       "selectAtLeastOneDebtor": "Select at least one debtor.",
       "confirmDeleteDebtors": "Delete {{count}} selected debtor(s)?",
       "confirmDeleteLot": "Delete this NPL LOT?",
-      "lotNameRequired": "Enter LOT name."
+      "lotNameRequired": "Enter LOT name.",
+      "cicRequired": "{{item}} is required.",
+      "cicOverwrite": "This data is already registered. Overwrite it with the entered values?",
+      "cicOverwriteOk": "Overwrite"
     },
     "trade": {
       "received": "Received.",

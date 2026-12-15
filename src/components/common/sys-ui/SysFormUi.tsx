@@ -23,6 +23,12 @@ interface SysFormModalProps {
   onSubmit?: () => void;
   /** "Register" / "Edit" (design wording). */
   submitText?: string;
+  /** Label of the outlined button next to the submit (default "Cancel"; detail popups use "Close"). */
+  cancelText?: string;
+  /** false = only the small title in the top bar (Upload File, Failure Details), no H1 heading. */
+  heading?: boolean;
+  /** Read-only popup: [Close] filled (default) or outlined (Failure Details). */
+  closeLook?: 'filled' | 'outline';
   submitting?: boolean;
   submitDisabled?: boolean;
   /** Buttons placed before [Cancel], e.g. [Run Now], [Execution History]. */
@@ -41,6 +47,9 @@ export function SysFormModal({
   onCancel,
   onSubmit,
   submitText,
+  cancelText,
+  heading = true,
+  closeLook = 'filled',
   submitting = false,
   submitDisabled = false,
   extraActions,
@@ -57,7 +66,7 @@ export function SysFormModal({
         <>
           {/* Design: [Cancel] is the outlined blue button next to the filled submit. */}
           <ActionButton action="cancel" intent="primary" appearance="outlined" onClick={onCancel}>
-            {t('common.cancel')}
+            {cancelText ?? t('common.cancel')}
           </ActionButton>
           <ActionButton
             action="confirm"
@@ -71,7 +80,7 @@ export function SysFormModal({
           </ActionButton>
         </>
       ) : (
-        <ActionButton intent="primary" appearance="filled" onClick={onCancel}>
+        <ActionButton intent="primary" appearance={closeLook === 'outline' ? 'outlined' : 'filled'} onClick={onCancel}>
           {t('common.close')}
         </ActionButton>
       )}
@@ -88,7 +97,7 @@ export function SysFormModal({
       mask={{ closable: false }}
       className={styles.modal}
     >
-      <h2 className={styles.modalHeading}>{title}</h2>
+      {heading && <h2 className={styles.modalHeading}>{title}</h2>}
       {children}
       {notice && <div className={styles.modalNotice}>{notice}</div>}
     </Popup>

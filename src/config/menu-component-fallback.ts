@@ -23,7 +23,7 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A04030000: 'CollateralAssetManagement',
   A04040000: 'DebtorManagement',
   A04050000: 'NplLotManagement',
-  A04010000: 'ScreenPending', // CIC Data Management: no backend API yet
+  A04010000: 'CicDataManagement', // CIC Data Management: sample data until the backend API exists
   // Statistics: no screen design and no backend API yet
   A08010000: 'ScreenPending',
   A08020000: 'ScreenPending',
@@ -85,7 +85,15 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A06030000: 'LiveAuctionManagement',
 };
 
-/** Component key (screen ID) a server menu opens — DB path first, then the fallback. */
+const SCREEN_PENDING = 'ScreenPending';
+
+/**
+ * Component key (screen ID) a server menu opens — DB path first, then the fallback.
+ * A DB path still set to the 'ScreenPending' placeholder gives way to a fallback that names a real screen
+ * (e.g. CIC Data Management once its screen exists), so the menu opens it before MENU_MNG is updated.
+ */
 export function resolveMenuComponent(menuCd?: string, menuUrlAddr?: string | null): string | undefined {
-  return menuUrlAddr || (menuCd ? MENU_COMPONENT_FALLBACK[menuCd] : undefined) || undefined;
+  const fallback = menuCd ? MENU_COMPONENT_FALLBACK[menuCd] : undefined;
+  if (menuUrlAddr === SCREEN_PENDING && fallback && fallback !== SCREEN_PENDING) return fallback;
+  return menuUrlAddr || fallback || undefined;
 }

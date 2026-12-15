@@ -128,6 +128,8 @@ interface SysSectionHeaderProps {
   title?: ReactNode;
   /** Shown as "| Total n" when given. */
   total?: number;
+  /** Text right after the total, e.g. ", Last applied 12-11-2026 03:00". */
+  totalNote?: ReactNode;
   /** Right side buttons (SysExcelButton, SysButton…), separated from the left ones by a divider when `primaryActions` is set. */
   actions?: ReactNode;
   /** Rightmost group after a divider, typically [New] / [Save]. */
@@ -135,7 +137,7 @@ interface SysSectionHeaderProps {
 }
 
 /** "Search Results | Total n" with list actions on the right. */
-export function SysSectionHeader({ title, total, actions, primaryActions }: SysSectionHeaderProps) {
+export function SysSectionHeader({ title, total, totalNote, actions, primaryActions }: SysSectionHeaderProps) {
   const { t } = useTranslation();
   const heading = title ?? t('common.searchResults');
   return (
@@ -147,6 +149,7 @@ export function SysSectionHeader({ title, total, actions, primaryActions }: SysS
         {total !== undefined && (
           <span className={styles.sectionTotal}>
             {t('common.total')} <strong>{total.toLocaleString('en-US')}</strong>
+            {totalNote}
           </span>
         )}
       </div>
