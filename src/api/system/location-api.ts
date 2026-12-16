@@ -61,6 +61,11 @@ export interface BatchSaveDistrictsRequest {
 
 const LOC_BASE = '/api/v1/locations';
 
+/** Active provinces / districts for selects (any logged-in employee). */
+export const getActiveProvinceList = () => apiGet<ProvinceItem[]>('/api/common/locations/provinces', undefined, []);
+export const getActiveDistrictList = (mctpvCd: string) =>
+  apiGet<DistrictItem[]>(`/api/common/locations/provinces/${encodeURIComponent(mctpvCd)}/districts`, undefined, []);
+
 /** Sorted by administrative code on the server. */
 export const getProvinces = (search: ProvinceSearch, page: PageQuery) =>
   apiGet<PageResponse<ProvinceItem>>(`${LOC_BASE}/provinces`, { ...search, ...page });

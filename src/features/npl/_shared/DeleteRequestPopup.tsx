@@ -27,7 +27,7 @@ interface DeleteRequestPopupProps {
   /** C03 (NPL) / C02 (collateral asset) wording. */
   confirmMessage: string;
   /** Runs after the confirmation. */
-  onSubmit: (request: DeleteRequest) => void;
+  onSubmit: (request: DeleteRequest) => void | Promise<void>;
   onClose: () => void;
 }
 

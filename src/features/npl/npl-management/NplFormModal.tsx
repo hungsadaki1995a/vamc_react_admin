@@ -1,10 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import { aiEditSpark } from '@/assets/images';
-import { fileExtension } from '@/components/common/file/file-extension';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -15,6 +13,7 @@ import { useNotify } from '@/hooks/use-notify';
 import type { NplDetail } from '@/api/npl/npl-api';
 import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
 import NplFileSection from '../_shared/NplFileSection';
+import OcrAutoFill from '../_shared/OcrAutoFill';
 import { toLocalFile, toSavedFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import AmountInput from './AmountInput';
@@ -36,9 +35,6 @@ const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
 const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter((key) => NPL_FIELDS[key].type === 'amount');
 const TEXT_MAX = 200;
-
-const OCR_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf'];
-const OCR_MAX_BYTES = 10 * 1024 * 1024;
 
 const creditorColumns: TableColumnsType<CreditorValue> = [
   { title: 'Credit Institution Branch Name', dataIndex: 'branchNm', width: '36%' },
@@ -78,7 +74,6 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   const { t } = useTranslation();
   const { dialog } = useNotify();
   const editing = Boolean(npl);
-  const ocrInput = useRef<HTMLInputElement>(null);
 
   const [values, setValues] = useState<NplValues>(() => initialValues(npl));
   const [creditor, setCreditor] = useState<CreditorValue | null>(() => (npl ? toCreditor(npl) : null));
@@ -94,7 +89,6 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   );
   const [selectingCreditor, setSelectingCreditor] = useState(false);
   const [checked, setChecked] = useState(false);
-  const [ocrMessage, setOcrMessage] = useState<{ error: boolean; text: string } | null>(null);
 
   const currency = values.currency ?? 'VND';
   const debtor = npl?.debtors?.[0];
@@ -137,32 +131,6 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       return;
     }
     notSaved();
-  };
-
-  // ── AI OCR Auto-fill ───────────────────────────────────────────────────────
-  const handleAttachClick = () => {
-    if (!editing) {
-      ocrInput.current?.click();
-      return;
-    }
-    // C04: recognized values replace the entered ones.
-    dialog.confirm({
-      content: t('messages.npl.nplOcrReplace'),
-      okText: 'Attach',
-      cancelText: t('common.cancel'),
-      onOk: () => ocrInput.current?.click(),
-    });
-  };
-
-  const handleAttach = (files: File[]) => {
-    if (files.length === 0) return;
-    // E06: nothing is attached when one file has another format or is too large.
-    if (files.some((file) => !OCR_EXTENSIONS.includes(fileExtension(file.name)) || file.size > OCR_MAX_BYTES)) {
-      setOcrMessage({ error: true, text: t('messages.npl.nplOcrInvalidFile') });
-      return;
-    }
-    setRelatedFiles((current) => [...current, ...files.map(toLocalFile)]);
-    setOcrMessage({ error: false, text: t('messages.npl.nplOcrUnavailable') });
   };
 
   // ── Fields ─────────────────────────────────────────────────────────────────
@@ -250,30 +218,11 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       onCancel={onClose}
     >
       <div className={styles.sections}>
-        <div className={styles.ocr}>
-          <div className={styles.ocrBox}>
-            <span className={styles.ocrIcon}>
-              <img src={aiEditSpark} alt="" width={16} height={16} />
-            </span>
-            <div className={styles.ocrText}>
-              <strong>AI OCR Auto-fill</strong>
-              <span>Attach a document to review the recognized values and apply them to the form.</span>
-            </div>
-            <input
-              ref={ocrInput}
-              type="file"
-              multiple
-              accept={OCR_EXTENSIONS.map((extension) => `.${extension}`).join(',')}
-              className={styles.hiddenInput}
-              onChange={(event) => {
-                handleAttach(Array.from(event.target.files ?? []));
-                event.target.value = '';
-              }}
-            />
-            <SysButton onClick={handleAttachClick}>Attach Document</SysButton>
-          </div>
-          {ocrMessage && <div className={ocrMessage.error ? styles.error : styles.ocrInfo}>{ocrMessage.text}</div>}
-        </div>
+        <OcrAutoFill
+          confirmReplace={editing}
+          unavailableMessage={t('messages.npl.nplOcrUnavailable')}
+          onAttach={(files) => setRelatedFiles((current) => [...current, ...files.map(toLocalFile)])}
+        />
 
         <SysFormSection title="Basic Information">
           {renderGrid(['nplCd', 'category', 'nplNm', 'nplEngNm'], new Set<NplFieldKey>(['nplNm', 'nplEngNm']))}

@@ -10,6 +10,8 @@ export interface CommonCode {
   cd: string;
   /** Raw DB name (not translated by this endpoint). */
   cdNm: string;
+  /** Meaning of the code. */
+  cdExpln?: string;
   sortSeq?: number;
   lblCd?: string;
 }

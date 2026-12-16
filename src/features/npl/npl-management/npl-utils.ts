@@ -11,6 +11,7 @@ export const NPL_BREADCRUMB = ['NPL Information Management', NPL_TITLE];
 export const NPL_POPUP_WIDTH = 1200;
 export const NPL_LABEL_WIDTH = 210;
 
+export const NPL_MENU = 'A04020000';
 export const DEBTOR_MENU = 'A04040000';
 export const COLLATERAL_MENU = 'A04030000';
 
@@ -20,7 +21,8 @@ export const COLLATERAL_MENU = 'A04030000';
 export const UNDER_CONTRACT = 'UC';
 export const SOLD = 'SD';
 
-const NPL_STATUS: Record<string, string> = { SA: 'On Sale', [UNDER_CONTRACT]: 'Under Contract', [SOLD]: 'Sale Completed' };
+/** Also the Collateral Asset Status (CLTR_AST_STTS_CD). */
+export const NPL_STATUS: Record<string, string> = { SA: 'On Sale', [UNDER_CONTRACT]: 'Under Contract', [SOLD]: 'Sale Completed' };
 
 /** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
 export const VAMC_ASSET = 'V';
@@ -35,6 +37,14 @@ export const DISCLOSURE_STATUS: Record<DisclosureStatus, { label: string; tone: 
   open: { label: 'In Disclosure', tone: 'blue' },
   suspended: { label: 'Disclosure Suspended', tone: 'red' },
   sold: { label: 'Sale Completed', tone: 'orange' },
+};
+
+/** EXPSR_STTS_CD. */
+export const DISCLOSURE_BY_CODE: Record<string, DisclosureStatus> = {
+  BF: 'before',
+  ON: 'open',
+  SP: 'suspended',
+  SC: 'sold',
 };
 
 /** Disclosure status from the server flags: sold > shown on the platform > published before but hidden now. */

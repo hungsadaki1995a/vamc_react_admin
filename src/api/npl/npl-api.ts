@@ -104,24 +104,231 @@ export interface CollateralAssetItem {
   bndCnt?: number;
   cltrAstTypeCd?: string;
   cltrAstTypeNm?: string;
+  cltrAstLclsfCd?: string;
+  cltrAstLclsfNm?: string;
+  /** Disclosure Status of the linked NPLs (BF / ON / SP / SC), null without a linked NPL. */
+  expsrSttsCd?: string | null;
+  mctpvNm?: string;
+  /** Total Collateral Value, always VND. */
+  totCltAmt?: number;
+  /** Collateral Value for Customer Loan, in `crncCd`. */
+  cltrScpAmt?: number;
+  crncCd?: string;
+  /** ddMMyyyy. */
+  aprDmy?: string;
+  cltrAstLglSttsCd?: string;
+  cltrAstLglSttsNm?: string;
+  itrstCnt?: number;
+  mdfcnDt?: string;
+  /** Masked by the server; empty when mdfcnSrcCd = APLY. */
+  mdfcnByNm?: string;
+  mdfcnSrcCd?: string;
 }
 
 export interface CollateralSearch {
   expsrYn?: 'Y' | 'N';
   notarYn?: 'Y' | 'N';
+  cltrAstLclsfCd?: string;
   cltrAstTypeCd?: string;
+  cltrAstLglSttsCd?: string;
+  linkedYn?: 'Y' | 'N';
   cltrAstCd?: string;
   cltrAstNm?: string;
+  /** Linked NPL code. */
+  bndCd?: string;
+}
+
+/** Category > Type > Sub-type > Detail Type. */
+export interface CollateralTypeNode {
+  groupCd?: string;
+  cd: string;
+  nm: string;
+  children?: CollateralTypeNode[] | null;
+}
+
+/** Location, vehicle and machinery items; a collateral asset has one in practice. */
+export interface CollateralCharacteristic {
+  landUsePrpsCd?: string;
+  mctpvCd?: string;
+  mctpvNm?: string;
+  distCd?: string;
+  distNm?: string;
+  daddr?: string;
+  lat?: string;
+  lng?: string;
+  ladr?: string;
+  trnsMnsClsfCd?: string;
+  loadWght?: string;
+  wgtUntCd?: string;
+  mnftrYr?: string;
+  mnftrNtnNm?: string;
+  mkrNm?: string;
+  vhcUseDsc?: string;
+  mchnEqpmClsfCd?: string;
+  eqpmMdlNm?: string;
+  mchUseDsc?: string;
+}
+
+export interface CollateralLinkedNpl {
+  bndCd: string;
+  bndNm?: string;
+  bndSttsCd?: string;
+  expsrSttsCd?: string;
+  crncCd?: string;
+  prnBlnc?: number;
+}
+
+/** GET /collateral-assets/{cltrAstCd}; `*Dmy` dates are ddMMyyyy. */
+export interface CollateralAssetDetail {
+  cltrAstCd: string;
+  cltrAstNm?: string;
+  cltrAstEngNm?: string;
+  fnstCd?: number;
+  fnstNm?: string;
+  fnstBrnchCd?: number;
+  fnstBrnchNm?: string;
+  crdCltCd?: string;
+  lonCtrNum?: string;
+  cltrAstSttsCd?: string;
+  cltTypCd?: string;
+  cltrAstLclsfCd?: string;
+  cltrAstLclsfNm?: string;
+  cltrAstTypeCd?: string;
+  cltrAstTypeNm?: string;
+  cltrAstClsfCd?: string;
+  cltrAstDtlClsfCd?: string;
+  usePrpDsc?: string;
+  curStsDsc?: string;
+  crncCd?: string;
+  totCltAmt?: number;
+  cltrScpAmt?: number;
+  rcntCltrWrthAmt?: number;
+  loanTtmEvlAmt?: number;
+  expcDspslAmt?: number;
+  aprAgcNam?: string;
+  aprDmy?: string;
+  acinspYn?: string;
+  acinspDmy?: string;
+  ownNam?: string;
+  ownTypCd?: string;
+  cltrAstLglSttsCd?: string;
+  cltrAstLglSttsNm?: string;
+  cltrAstLglSttsEtcCn?: string;
+  notarYn?: string;
+  cltrRghtStngRegYn?: string;
+  jntBrnCd?: number;
+  jntBrnNm?: string;
+  jntCusNum?: string;
+  jntCusNam?: string;
+  /** Y: owner and joint customer are masked for this viewer. */
+  ownerPiiMaskedYn?: string;
+  cltrAstBscCn?: string;
+  cltrAstBscEngCn?: string;
+  cltrAstDtlCn?: string;
+  cltrAstDtlEngCn?: string;
+  evlFileUnqId?: string;
+  rprsImgFileUnqId?: string;
+  cltrAstImgMltFile?: string;
+  lglDcmntFileUnqId?: string;
+  evlFiles?: TradeFile[];
+  legalFiles?: TradeFile[];
+  /** Main photo first, then the photo / video group. */
+  imageFiles?: TradeFile[];
+  characteristics?: CollateralCharacteristic[];
+  linkedNpls?: CollateralLinkedNpl[];
+  delYn?: string;
+  /** Set while a deletion request waits for approval. */
+  deletionRequest?: { atrzHstryId?: string; approverNm?: string; requestedAt?: string } | null;
+  crtDt?: string;
+  crtByNm?: string;
+  crtSrcCd?: string;
+  mdfcnDt?: string;
+  mdfcnByNm?: string;
+  mdfcnSrcCd?: string;
+}
+
+/** Register / edit body; dates are yyyy-MM-dd. The whole record is overwritten. */
+export interface SaveCollateralAssetRequest
+  extends Omit<CollateralCharacteristic, 'mctpvNm' | 'distNm'>,
+    Pick<
+      CollateralAssetDetail,
+      | 'lonCtrNum'
+      | 'cltrAstNm'
+      | 'cltrAstEngNm'
+      | 'cltTypCd'
+      | 'cltrAstLclsfCd'
+      | 'cltrAstTypeCd'
+      | 'cltrAstClsfCd'
+      | 'cltrAstDtlClsfCd'
+      | 'usePrpDsc'
+      | 'curStsDsc'
+      | 'cltrAstLglSttsCd'
+      | 'cltrAstLglSttsEtcCn'
+      | 'ownNam'
+      | 'ownTypCd'
+      | 'jntBrnCd'
+      | 'jntCusNum'
+      | 'jntCusNam'
+      | 'notarYn'
+      | 'cltrRghtStngRegYn'
+      | 'acinspYn'
+      | 'crncCd'
+      | 'totCltAmt'
+      | 'aprAgcNam'
+      | 'loanTtmEvlAmt'
+      | 'rcntCltrWrthAmt'
+      | 'expcDspslAmt'
+      | 'cltrScpAmt'
+      | 'cltrAstBscCn'
+      | 'cltrAstBscEngCn'
+      | 'cltrAstDtlCn'
+      | 'cltrAstDtlEngCn'
+      | 'evlFileUnqId'
+      | 'rprsImgFileUnqId'
+      | 'cltrAstImgMltFile'
+      | 'lglDcmntFileUnqId'
+    > {
+  crdCltCd: string;
+  fnstCd: number;
+  fnstBrnchCd: number;
+  aprDt?: string;
+  acinspDt?: string;
+}
+
+export interface CollateralSaveResult {
+  cltrAstCd: string;
+  cltrAstNm?: string;
+  /** N = an existing collateral asset with the same key was overwritten. */
+  createdYn?: string;
+  linkedBndCds?: string[];
+}
+
+/** CLT009 = request waiting, NPL002 = linked NPL in a LOT (E04), NPL003 = linked NPL under brokerage (E05). */
+export interface CollateralDeletionCheck {
+  deletableYn?: string;
+  blockingCodes?: string[];
 }
 
 export const getCollateralAssets = (search: CollateralSearch, page: number, size: number) =>
   apiGet<PageResponse<CollateralAssetItem>>('/api/v1/collateral-assets', { ...search, page, size });
-/** Same list with sorting (Collateral Asset Search popup). */
+/** Same list with sorting (Collateral Asset Management, Collateral Asset Search popup). */
 export const searchCollateralAssets = (search: CollateralSearch, query: PageQuery) =>
   apiGet<PageResponse<CollateralAssetItem>>('/api/v1/collateral-assets', { ...search, ...query });
 export const getCollateralAsset = (cltrAstCd: string) =>
-  apiGet<Record<string, unknown>>(`/api/v1/collateral-assets/${cltrAstCd}`);
-export const downloadCollateralAssetsExcel = (search: Record<string, unknown>) =>
+  apiGet<CollateralAssetDetail>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}`);
+export const getCollateralTypeTree = () =>
+  apiGet<CollateralTypeNode[]>('/api/v1/collateral-assets/type-tree', undefined, []);
+/** The key (branch + Credit Collateral Code) of an existing collateral asset overwrites it. */
+export const createCollateralAsset = (req: SaveCollateralAssetRequest) =>
+  apiPost<CollateralSaveResult>('/api/v1/collateral-assets', req);
+export const updateCollateralAsset = (cltrAstCd: string, req: SaveCollateralAssetRequest) =>
+  apiPut<CollateralSaveResult>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}`, req);
+export const checkCollateralDeletion = (cltrAstCd: string) =>
+  apiGet<CollateralDeletionCheck>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-check`);
+/** Opens the approval with the chosen approver. */
+export const requestCollateralDeletion = (cltrAstCd: string, req: { reason: string; approverEmpNo: string }) =>
+  apiPost<unknown>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-requests`, req);
+export const downloadCollateralAssetsExcel = (search: CollateralSearch) =>
   apiDownload('/api/v1/collateral-assets/excel', 'collateral-assets.xlsx', search);
 
 // ── Debtor Management (A04040000) ────────────────────────────────────────────

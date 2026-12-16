@@ -13,12 +13,14 @@ import styles from './npl-popups.module.scss';
 interface NplFileSectionProps {
   title: string;
   files: NplFile[];
+  /** Line under the title. */
+  hint?: string;
   /** Given = editable: [Upload File] and the delete icon are shown. */
   onChange?: (files: NplFile[]) => void;
 }
 
 /** "Evaluation Files | Total n" / "Related Files | Total n" with preview and download per row. */
-export default function NplFileSection({ title, files, onChange }: NplFileSectionProps) {
+export default function NplFileSection({ title, files, hint, onChange }: NplFileSectionProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const input = useRef<HTMLInputElement>(null);
@@ -58,6 +60,7 @@ export default function NplFileSection({ title, files, onChange }: NplFileSectio
           )
         }
       />
+      {hint && <div className={styles.fileHint}>{hint}</div>}
       <ul className={styles.fileBox}>
         {files.length === 0 && <li className={styles.noFiles}>{t('messages.npl.nplNoFiles')}</li>}
         {files.map((file) => (

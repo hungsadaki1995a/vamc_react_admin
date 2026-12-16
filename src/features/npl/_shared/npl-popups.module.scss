@@ -4,6 +4,8 @@ $border-strong: var(--color-border-primary, #d1d1e0);
 $row-alt: var(--color-bg-secondary, #f6f6f9);
 $text: var(--color-text-primary, #3a404a);
 $danger: var(--color-text-negative, #e62e44);
+$text-sub: var(--color-gray-800, #545c6d);
+$fs-h4: var(--font-size-h4, 14px);
 $fs-b1: var(--font-size-b1, 13px);
 $fs-b2: var(--font-size-b2, 12px);
 
@@ -67,6 +69,11 @@ $fs-b2: var(--font-size-b2, 12px);
 
 .hiddenInput {
   display: none;
+}
+
+.fileHint {
+  font-size: $fs-b2;
+  color: $text-sub;
 }
 
 .fileBox {
@@ -194,4 +201,60 @@ $fs-b2: var(--font-size-b2, 12px);
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* ── AI OCR Auto-fill ──────────────────────────────────────────────────── */
+.ocr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ocrBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 16px;
+  border: 1px dashed var(--color-blue-500, #1876ff);
+  border-radius: 6px;
+  background: var(--color-blue-50, #eaf8ff);
+}
+
+.ocrIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.ocrText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  font-size: $fs-b1;
+  color: $text-sub;
+
+  strong {
+    font-size: $fs-h4;
+    font-weight: 700;
+    color: $text;
+  }
+}
+
+.ocrError {
+  font-size: $fs-b2;
+  color: $danger;
+}
+
+.ocrInfo {
+  font-size: $fs-b2;
+  color: $text-sub;
 }

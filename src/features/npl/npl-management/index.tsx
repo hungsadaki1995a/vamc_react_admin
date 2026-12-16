@@ -19,7 +19,7 @@ import {
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
-import { useOpenDetail } from '@/hooks/use-detail-handoff';
+import { useDetailHandoff, useOpenDetail } from '@/hooks/use-detail-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { formatSysDateTime } from '@/utils/system-utils';
@@ -83,6 +83,7 @@ export default function NplManagement() {
   const openDebtor = useOpenDetail(DEBTOR_MENU);
   const [detailCd, setDetailCd] = useState<string | null>(null);
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
+  useDetailHandoff(setDetailCd);
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;

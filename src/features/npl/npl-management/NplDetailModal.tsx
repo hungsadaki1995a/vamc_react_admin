@@ -289,7 +289,9 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
           title="Request NPL Deletion"
           confirmMessage={t('messages.npl.nplDeleteConfirm')}
           // TODO(schema): no deletion request API yet; say so instead of pretending it was sent.
-          onSubmit={() => dialog.info({ content: t('messages.npl.nplDeleteUnavailable') })}
+          onSubmit={() => {
+            dialog.info({ content: t('messages.npl.nplDeleteUnavailable') });
+          }}
           onClose={() => setDeleting(false)}
         />
       )}
