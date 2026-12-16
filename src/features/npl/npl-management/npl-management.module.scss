@@ -1,0 +1,199 @@
+/* NPL Management (VPA04020001 / VPA040200P01 / P02): screen-specific bits on top of sys-ui. */
+
+$text: var(--color-text-primary, #3a404a);
+$text-sub: var(--color-gray-800, #545c6d);
+$danger: var(--color-text-negative, #e62e44);
+$link: var(--color-blue-600, #005be2);
+$fs-h4: var(--font-size-h4, 14px);
+$fs-b1: var(--font-size-b1, 13px);
+$fs-b2: var(--font-size-b2, 12px);
+
+/* ── List ──────────────────────────────────────────────────────────────── */
+
+/* Table frame runs to the bottom of the page, pager below it. */
+.listBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+  }
+}
+
+.searchBy {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.searchBySelect {
+  flex: 0 0 120px;
+}
+
+.searchByInput {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: $link;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Links of the detail popup are underlined (design). */
+.linkUnderlined {
+  composes: link;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Popups ────────────────────────────────────────────────────────────── */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  > section {
+    margin: 0;
+  }
+}
+
+.loading {
+  min-height: 320px;
+}
+
+.labelWithInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 190px;
+
+  img {
+    display: block;
+  }
+}
+
+.required {
+  margin-left: 2px;
+  color: $danger;
+}
+
+.error {
+  font-size: $fs-b2;
+  color: $danger;
+}
+
+/* "Evaluation Information" grid + files, "Link Information" > Debtor / Linked Collateral Assets. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.subSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.amountUnit {
+  flex: none;
+  font-size: $fs-b2;
+  color: var(--color-text-disabled, #a8b2c8);
+}
+
+/* ── Detail ────────────────────────────────────────────────────────────── */
+.lot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lotTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: $fs-b1;
+  color: $text-sub;
+
+  strong {
+    font-size: $fs-h4;
+    font-weight: 700;
+    color: $text;
+  }
+}
+
+.audit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  font-size: $fs-b2;
+  color: $text-sub;
+}
+
+/* ── AI OCR Auto-fill ──────────────────────────────────────────────────── */
+.ocr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ocrBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 16px;
+  border: 1px dashed var(--color-blue-500, #1876ff);
+  border-radius: 6px;
+  background: var(--color-blue-50, #eaf8ff);
+}
+
+.ocrIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.ocrText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  font-size: $fs-b1;
+  color: $text-sub;
+
+  strong {
+    font-size: $fs-h4;
+    font-weight: 700;
+    color: $text;
+  }
+}
+
+.ocrInfo {
+  font-size: $fs-b2;
+  color: $text-sub;
+}
+
+.hiddenInput {
+  display: none;
+}

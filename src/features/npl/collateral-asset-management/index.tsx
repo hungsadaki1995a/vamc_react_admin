@@ -11,6 +11,7 @@ import { SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemU
 import { rowNumber } from '@/utils/system-utils';
 import styles from '@/components/common/sys-ui/system-page.module.scss';
 import { isSameQuery } from '@/utils/query-utils';
+import { useDetailHandoff } from '@/hooks/use-detail-handoff';
 import { useCollateralAsset, useCollateralAssets, useDownloadCollateralAssetsExcel } from './use-collateral-assets';
 
 const PAGE_SIZE = 15;
@@ -25,6 +26,7 @@ export default function CollateralAssetManagement() {
   const [page, setPage] = useState(1);
   const [filterCollapsed, setFilterCollapsed] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  useDetailHandoff(setDetailId);
 
   const { data, isFetching, refetch } = useCollateralAssets(applied, page, PAGE_SIZE);
   const { data: detail } = useCollateralAsset(detailId);

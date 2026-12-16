@@ -536,7 +536,21 @@
       "lotNameRequired": "Vui lòng nhập tên lô.",
       "cicRequired": "{{item}} là bắt buộc.",
       "cicOverwrite": "Dữ liệu này đã được đăng ký. Ghi đè bằng các giá trị đã nhập?",
-      "cicOverwriteOk": "Ghi đè"
+      "cicOverwriteOk": "Ghi đè",
+      "nplSalePair": "Vui lòng nhập cả Ngày hoàn tất bán và Giá bán cuối cùng.",
+      "nplOcrInvalidFile": "Chỉ có thể tải lên tệp JPG, PNG, PDF từ 10MB trở xuống.",
+      "nplOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu đã được thêm vào Tệp liên quan. Vui lòng nhập thủ công.",
+      "nplOcrReplace": "Đính kèm thêm tài liệu sẽ thay các giá trị đã nhập bằng giá trị nhận dạng được. Bạn có muốn đính kèm?",
+      "nplSuspendConfirm": "Tạm dừng công bố? Mục này sẽ không còn hiển thị trên nền tảng.",
+      "nplSoldConfirm": "Chuyển sang Hoàn tất bán? Nếu đang công bố, mục này sẽ bị gỡ khỏi nền tảng.",
+      "nplDeleteConfirm": "Yêu cầu xóa? Nếu được phê duyệt, NPL sẽ bị xóa; khách hàng nợ và tài sản bảo đảm liên quan chỉ bị hủy liên kết.",
+      "nplDeleteInLot": "Không thể xóa NPL thuộc lô. Vui lòng gỡ khỏi lô rồi xóa.",
+      "nplDeleteInBrokerage": "Không thể xóa NPL đang trong quá trình môi giới.",
+      "nplDeleteGuide": "Khi việc xóa được phê duyệt, mục này sẽ bị ẩn khỏi màn hình người dùng và danh sách quản trị.\nNPL, tài sản bảo đảm và khách hàng nợ liên quan chỉ bị hủy liên kết; có thể xem lịch sử xóa trong quản lý lịch sử.",
+      "nplSaveUnavailable": "Chưa hỗ trợ lưu NPL. Chưa có dữ liệu nào được lưu.",
+      "nplDeleteUnavailable": "Chưa hỗ trợ yêu cầu xóa. Chưa có yêu cầu nào được gửi.",
+      "nplNoFiles": "Không có tệp đính kèm.",
+      "creditorTooMany": "Có quá nhiều tổ chức tài chính khớp với tên này. Vui lòng nhập tên cụ thể hơn."
     },
     "trade": {
       "received": "Đã tiếp nhận.",

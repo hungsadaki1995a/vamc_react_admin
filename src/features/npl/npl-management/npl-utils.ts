@@ -1,0 +1,159 @@
+import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
+import type { NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
+import { ALL } from '@/config/sys-constants';
+import { NPL_FIELDS } from './npl-fields';
+import type { NplField, NplFieldKey, NplValues } from './npl-fields';
+
+export const NPL_TITLE = 'NPL Management';
+export const NPL_BREADCRUMB = ['NPL Information Management', NPL_TITLE];
+
+/** Register/edit and detail popups: 1200px wide, 210px label cells (design). */
+export const NPL_POPUP_WIDTH = 1200;
+export const NPL_LABEL_WIDTH = 210;
+
+export const DEBTOR_MENU = 'A04040000';
+export const COLLATERAL_MENU = 'A04030000';
+
+// ── Codes ────────────────────────────────────────────────────────────────────
+
+/** BND_STTS_CD. */
+export const UNDER_CONTRACT = 'UC';
+export const SOLD = 'SD';
+
+const NPL_STATUS: Record<string, string> = { SA: 'On Sale', [UNDER_CONTRACT]: 'Under Contract', [SOLD]: 'Sale Completed' };
+
+/** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
+export const VAMC_ASSET = 'V';
+const ASSET_CATEGORY: Record<string, string> = { [VAMC_ASSET]: 'VAMC Asset', P: 'Brokerage', D: 'DATC' };
+
+export const assetCategory = (code?: string) => (code ? (ASSET_CATEGORY[code] ?? code) : '-');
+
+export type DisclosureStatus = 'before' | 'open' | 'suspended' | 'sold';
+
+export const DISCLOSURE_STATUS: Record<DisclosureStatus, { label: string; tone: BadgeTone }> = {
+  before: { label: 'Before Disclosure', tone: 'gray' },
+  open: { label: 'In Disclosure', tone: 'blue' },
+  suspended: { label: 'Disclosure Suspended', tone: 'red' },
+  sold: { label: 'Sale Completed', tone: 'orange' },
+};
+
+/** Disclosure status from the server flags: sold > shown on the platform > published before but hidden now. */
+export function disclosureStatus(npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'pblntYn'>): DisclosureStatus {
+  if (npl.bndSttsCd === SOLD) return 'sold';
+  if (npl.expsrYn === 'Y') return 'open';
+  return npl.pblntYn === 'Y' ? 'suspended' : 'before';
+}
+
+// ── Search ───────────────────────────────────────────────────────────────────
+
+export interface NplFilter {
+  disclosure: '' | 'open' | 'sold';
+  lotYn: '' | 'Y' | 'N';
+  category: string;
+  searchBy: 'bndCd' | 'bndNm' | 'dbtrCd';
+  keyword: string;
+}
+
+export const INITIAL_FILTER: NplFilter = { disclosure: ALL, lotYn: ALL, category: ALL, searchBy: 'bndCd', keyword: '' };
+
+export function toNplSearch(filter: NplFilter): NplSearch {
+  const keyword = filter.keyword.trim();
+  return {
+    ...(filter.disclosure === 'sold' ? { bndSttsCds: [SOLD] } : {}),
+    ...(filter.disclosure === 'open' ? { expsrYn: 'Y', bndSttsCds: ['SA', UNDER_CONTRACT] } : {}),
+    ...(filter.lotYn ? { lotYn: filter.lotYn } : {}),
+    ...(filter.category ? { nplAstSeCds: [filter.category] } : {}),
+    ...(keyword ? { [filter.searchBy]: keyword } : {}),
+  };
+}
+
+// ── Display ──────────────────────────────────────────────────────────────────
+
+/** Amount by currency: VND 7.867.610.000, USD 120,000.5. */
+export function formatMoney(value: number | string | null | undefined, currency = 'VND'): string {
+  if (value === undefined || value === null || value === '') return '-';
+  const number = Number(value);
+  if (Number.isNaN(number)) return '-';
+  return currency === 'VND'
+    ? number.toLocaleString('vi-VN', { maximumFractionDigits: 0 })
+    : number.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+/** Typed amount as a plain number: VND has no decimals, other currencies up to two. */
+export function parseMoney(text: string, currency: string): string {
+  if (currency === 'VND') return text.replace(/\D/g, '');
+  const [whole, ...decimals] = text.replace(/[^\d.]/g, '').split('.');
+  return decimals.length ? `${whole}.${decimals.join('').slice(0, 2)}` : whole;
+}
+
+/** On- + off-balance principal; undefined when the server has neither. */
+export function totalPrincipal(npl: NplItem): number | undefined {
+  if (npl.prnBlncOn == null && npl.prnBlncOff == null) return undefined;
+  return (npl.prnBlncOn ?? 0) + (npl.prnBlncOff ?? 0);
+}
+
+/** ddMMyyyy → DD-MM-YYYY. */
+export const formatDmyDash = (value?: string | null): string | undefined =>
+  value ? value.replace(/^(\d{2})(\d{2})(\d{4})$/, '$1-$2-$3') : undefined;
+
+/** Employee name of the list: Nguyen Van A → N** Van A. */
+export function maskName(name?: string | null): string {
+  if (!name) return '-';
+  if (name === 'User Application') return name;
+  const [first, ...rest] = name.trim().split(/\s+/);
+  return [`${first.charAt(0)}**`, ...rest].join(' ');
+}
+
+/** Detail popup text of an item, `-` when empty. */
+export function displayValue(key: NplFieldKey, values: NplValues): string {
+  const value = values[key];
+  if (!value) return '-';
+  const field: NplField = NPL_FIELDS[key];
+  if (field.type !== 'amount') return value;
+  return `${formatMoney(value, values.currency)} ${values.currency ?? ''}`.trim();
+}
+
+// ── Server detail → popup values ─────────────────────────────────────────────
+
+const text = (value?: number | null) => (value === undefined || value === null ? undefined : String(value));
+
+/** Items the server does not return yet stay empty (shown as `-`). */
+export function toNplValues(npl: NplDetail): NplValues {
+  const grade = npl.evaluation?.bndClsfGrdCd;
+  return {
+    nplCd: npl.bndCd,
+    category: npl.nplAstSeCd ? assetCategory(npl.nplAstSeCd) : undefined,
+    nplNm: npl.bndNm,
+    nplEngNm: npl.bndEngNm,
+    nplStatus: npl.bndSttsCd ? (NPL_STATUS[npl.bndSttsCd] ?? npl.bndSttsCd) : undefined,
+    loanCtrtNo: npl.loanCtrtNo,
+    loanDisbDt: formatDmyDash(npl.loanExcnDmy),
+    currency: npl.crncCd,
+    outstanding: text(totalPrincipal(npl)),
+    prinOverdueDt: formatDmyDash(npl.argBgngDmy),
+    provision: text(npl.unsdBddbtApamt),
+    internalClass: grade && /^[1-5]$/.test(grade) ? `Grade ${grade}` : (grade ?? undefined),
+    disclosureStatus: DISCLOSURE_STATUS[disclosureStatus(npl)].label,
+    disclosureEndDt: formatDmyDash(npl.pblntEndDmy),
+    lotNo: npl.lot?.bndLotNo ?? npl.lot?.bndLotId,
+  };
+}
+
+export interface CreditorValue {
+  branchNm: string;
+  branchCd: string;
+  /** Registering member: a system value, empty until the server returns it. */
+  memberNm?: string;
+  memberCd?: string;
+}
+
+export function toCreditor(npl: NplDetail): CreditorValue | null {
+  const creditor = npl.creditors?.[0];
+  if (!creditor) return null;
+  return {
+    branchNm: [creditor.fnstNm, creditor.fnstBrnchNm].filter(Boolean).join(' - ') || '-',
+    branchCd: creditor.crdtrBrnchCd || creditor.crdtrCd || '-',
+  };
+}
+
+export const debtorType = (code?: string) => (code ? (code === 'P' ? 'Individual' : 'Corporate') : '-');

@@ -17,12 +17,16 @@ interface SysFormModalProps {
   open: boolean;
   /** Heading, e.g. "Register Form" / "Edit Form"; also shown small in the top bar. */
   title: string;
+  /** Top bar text when it differs from the heading (e.g. "Request Deletion" / "Request NPL Deletion"). */
+  barTitle?: string;
   children: ReactNode;
   onCancel: () => void;
   /** Omit for a read-only popup — the footer then shows only [Close]. */
   onSubmit?: () => void;
   /** "Register" / "Edit" (design wording). */
   submitText?: string;
+  /** Filled red submit, e.g. [Request Deletion]. */
+  submitDanger?: boolean;
   /** Label of the outlined button next to the submit (default "Cancel"; detail popups use "Close"). */
   cancelText?: string;
   /** false = only the small title in the top bar (Upload File, Failure Details), no H1 heading. */
@@ -43,10 +47,12 @@ interface SysFormModalProps {
 export function SysFormModal({
   open,
   title,
+  barTitle,
   children,
   onCancel,
   onSubmit,
   submitText,
+  submitDanger = false,
   cancelText,
   heading = true,
   closeLook = 'filled',
@@ -70,7 +76,7 @@ export function SysFormModal({
           </ActionButton>
           <ActionButton
             action="confirm"
-            intent="primary"
+            intent={submitDanger ? 'danger' : 'primary'}
             appearance="filled"
             loading={submitting}
             disabled={submitDisabled}
@@ -90,7 +96,7 @@ export function SysFormModal({
   return (
     <Popup
       open={open}
-      title={<span className={styles.modalBarTitle}>{title}</span>}
+      title={<span className={styles.modalBarTitle}>{barTitle ?? title}</span>}
       onCancel={onCancel}
       footer={footer}
       width={width}

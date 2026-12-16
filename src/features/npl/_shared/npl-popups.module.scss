@@ -1,0 +1,197 @@
+/* Popups and blocks shared by the NPL Information Management screens. */
+
+$border-strong: var(--color-border-primary, #d1d1e0);
+$row-alt: var(--color-bg-secondary, #f6f6f9);
+$text: var(--color-text-primary, #3a404a);
+$danger: var(--color-text-negative, #e62e44);
+$fs-b1: var(--font-size-b1, 13px);
+$fs-b2: var(--font-size-b2, 12px);
+
+/* ── Search popups (Creditor, Collateral Asset) ────────────────────────── */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.search > :global(*),
+.results > :global(*) {
+  margin-top: 0;
+}
+
+/* No panel box: 166px right-aligned label cells, 40px rows. */
+.search .searchFilter {
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  > :global(*) {
+    gap: 0;
+    min-height: 40px;
+  }
+
+  > * > span:first-child {
+    box-sizing: border-box;
+    flex: 0 0 166px;
+    padding: 0 8px;
+  }
+
+  > * > div {
+    padding: 4px;
+  }
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 322px frame whatever the row count, scrolled inside. */
+.resultTable :global(.ant-table-body) {
+  min-height: 286px;
+}
+
+.searchError {
+  font-size: $fs-b2;
+  color: $danger;
+}
+
+/* ── Files ─────────────────────────────────────────────────────────────── */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.fileBox {
+  box-sizing: border-box;
+  min-height: 142px;
+  margin: 0;
+  padding: 7px 3px;
+  border: 1px dashed $border-strong;
+  border-radius: 4px;
+  list-style: none;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 28px;
+  padding: 4px 12px;
+
+  &:nth-child(even) {
+    background: $row-alt;
+  }
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fileName {
+  overflow: hidden;
+  font-size: $fs-b1;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $text;
+}
+
+.fileActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+  }
+}
+
+.fileDivider {
+  width: 1px;
+  height: 10px;
+  background: var(--color-border-secondary, #eaeaf1);
+}
+
+.noFiles {
+  padding: 4px 12px;
+  font-size: $fs-b1;
+  line-height: 18px;
+  color: var(--color-text-tertiary, #6f7b95);
+}
+
+/* ── Request Deletion ──────────────────────────────────────────────────── */
+.stepper {
+  width: 378px;
+  max-width: 100%;
+  margin: 0 auto 20px;
+}
+
+.guide {
+  margin: 0 0 20px;
+  font-size: $fs-b1;
+  line-height: 18px;
+  white-space: pre-line;
+  color: var(--color-gray-800, #545c6d);
+}
+
+.reason {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.reasonCount {
+  margin-top: 6px;
+  font-size: $fs-b2;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: right;
+  color: var(--color-blue-600, #005be2);
+}
+
+/* Filled only through the Staff Search popup, but looks like an editable field (design). */
+.approver {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .approverInput:global(.ant-input-affix-wrapper) {
+    background: #ffffff !important;
+    cursor: pointer;
+  }
+
+  .approverInput :global(.ant-input) {
+    background: transparent !important;
+    cursor: pointer;
+  }
+}
+
+.approverSearch {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

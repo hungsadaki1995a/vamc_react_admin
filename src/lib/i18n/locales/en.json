@@ -536,7 +536,21 @@
       "lotNameRequired": "Enter LOT name.",
       "cicRequired": "{{item}} is required.",
       "cicOverwrite": "This data is already registered. Overwrite it with the entered values?",
-      "cicOverwriteOk": "Overwrite"
+      "cicOverwriteOk": "Overwrite",
+      "nplSalePair": "Please enter the Sale Completion Date and Final Sale Price together.",
+      "nplOcrInvalidFile": "Only JPG, PNG, PDF files of 10MB or less can be uploaded.",
+      "nplOcrUnavailable": "Automatic recognition is not available yet. The document was added to Related Files. Please enter the values manually.",
+      "nplOcrReplace": "Attaching more documents will change the entered values to the recognized values. Do you want to attach?",
+      "nplSuspendConfirm": "Suspend disclosure? This item will no longer be shown on the platform.",
+      "nplSoldConfirm": "Change to Sale Completed? If the item is in disclosure, it will be removed from the platform.",
+      "nplDeleteConfirm": "Request deletion? If approved, the NPL is deleted and linked debtors and collateral assets are only unlinked.",
+      "nplDeleteInLot": "NPLs in a LOT cannot be deleted. Please release it from the LOT and then delete.",
+      "nplDeleteInBrokerage": "NPLs with brokerage in progress cannot be deleted.",
+      "nplDeleteGuide": "When deletion is approved, it is hidden from user screens and admin lists.\nLinked NPLs, collateral assets and debtors are only unlinked, and the deletion history can be checked in history management.",
+      "nplSaveUnavailable": "Saving an NPL is not available yet. Nothing was saved.",
+      "nplDeleteUnavailable": "Deletion requests are not available yet. No request was sent.",
+      "nplNoFiles": "No files attached.",
+      "creditorTooMany": "Too many financial institutions match this name. Please enter a more specific name."
     },
     "trade": {
       "received": "Received.",

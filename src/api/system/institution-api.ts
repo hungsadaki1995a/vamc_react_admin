@@ -29,6 +29,18 @@ export interface BranchItem {
   useYn: YesNo;
 }
 
+/** Row of the branch list across institutions. */
+export interface BranchListItem extends BranchItem {
+  fnstNm?: string;
+}
+
+export interface BranchSearch {
+  fnstCd?: number;
+  /** Branch code or name. */
+  keyword?: string;
+  useYn?: YesNo;
+}
+
 export interface InstitutionSearch {
   fnstCd?: string;
   fnstNm?: string;
@@ -77,6 +89,8 @@ export const updateInstitution = (fnstCd: number, req: UpdateInstitutionRequest)
   apiPut<InstitutionItem>(`${INST_BASE}/${fnstCd}`, req);
 export const getBranchesByInstitution = (fnstCd: number) =>
   apiGet<BranchItem[]>(`${INST_BASE}/${fnstCd}/branches`, undefined, []);
+export const getBranches = (search: BranchSearch, page: PageQuery) =>
+  apiGet<PageResponse<BranchListItem>>(`${INST_BASE}/branches`, { ...search, ...page });
 /** Errors: COD007 duplicate (409), 400 repeated code / invalid classification / invalid admdstCd. */
 export const batchSaveBranches = (fnstCd: number, req: BatchSaveBranchesRequest) =>
   apiPost<BranchItem[]>(`${INST_BASE}/${fnstCd}/branches/batch`, req);

@@ -1,174 +1,278 @@
 import { useState } from 'react';
-import { Descriptions } from 'antd';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
-import type { Dayjs } from 'dayjs';
-import ActionButton from '@/components/common/actions/ActionButton';
-import Popup from '@/components/common/popup/Popup';
-import DataTable from '@/components/common/table/DataTable';
-import { AppRangePicker } from '@/components/inputs/AppDatePicker';
+import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import type { NplItem, NplSearch } from '@/api/npl/npl-api';
-import { SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemUi';
-import { rowNumber } from '@/utils/system-utils';
-import styles from '@/components/common/sys-ui/system-page.module.scss';
-import { isSameQuery } from '@/utils/query-utils';
-import { useNpl, useNpls } from './use-npls';
+import {
+  StatusBadge,
+  SysButton,
+  SysExcelButton,
+  SysFilterItem,
+  SysFilterPanel,
+  SysPage,
+  SysPager,
+  SysSearchActions,
+  SysSectionHeader,
+  SysTable,
+  SysTitleBar,
+} from '@/components/common/sys-ui/SysListUi';
+import { ALL, SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
+import { useOpenDetail } from '@/hooks/use-detail-handoff';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { formatSysDateTime } from '@/utils/system-utils';
+import type { NplDetail, NplItem } from '@/api/npl/npl-api';
+import NplDetailModal from './NplDetailModal';
+import NplFormModal from './NplFormModal';
+import {
+  DEBTOR_MENU,
+  DISCLOSURE_STATUS,
+  INITIAL_FILTER,
+  NPL_BREADCRUMB,
+  NPL_TITLE,
+  VAMC_ASSET,
+  assetCategory,
+  disclosureStatus,
+  formatMoney,
+  maskName,
+  toNplSearch,
+  totalPrincipal,
+} from './npl-utils';
+import type { NplFilter } from './npl-utils';
+import { useDownloadNplsExcel, useNpls } from './use-npls';
+import styles from './npl-management.module.scss';
 
-const PAGE_SIZE = 15;
-type DateRange = [Dayjs | null, Dayjs | null] | null;
+// NPL Management - List (VPA04020001, menu A04020000).
+// TODO(schema): the list API has no Creditor Name, NPL Term, Internal Debt Classification, Deleted NPL and Loan
+// Contract No. conditions, does not tell Before Disclosure from Disclosure Suspended (filter) or sale from purchase
+// brokerage, and does not return the creditor, term, currency, balance reference date, classification and watchlist
+// count. Those conditions are disabled and those columns show "-" until it does.
 
-/** NPL Management (menu A04020000). */
+const DISCLOSURE_OPTIONS = [
+  { value: ALL, label: 'All' },
+  { value: 'before', label: 'Before Disclosure', disabled: true },
+  { value: 'open', label: 'In Disclosure' },
+  { value: 'suspended', label: 'Disclosure Suspended', disabled: true },
+  { value: 'sold', label: 'Sale Completed' },
+];
+
+const SEARCH_BY_OPTIONS = [
+  { value: 'bndCd', label: 'NPL Code' },
+  { value: 'bndNm', label: 'NPL Name' },
+  { value: 'dbtrCd', label: 'Debtor' },
+  { value: 'loanCtrtNo', label: 'Loan Contract No.', disabled: true },
+];
+
+/** Latest Modified Date first. */
+const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
+
+const none = () => '-';
+
+/** Register/edit popup target: `null` = closed, `'new'` = register mode, an NPL = edit mode. */
+type FormTarget = NplDetail | 'new' | null;
+
 export default function NplManagement() {
-  const [period, setPeriod] = useState<DateRange>(null);
-  const [expsrYn, setExpsrYn] = useState<'' | 'Y' | 'N'>('');
-  const [lotYn, setLotYn] = useState<'' | 'Y' | 'N'>('');
-  const [bndSttsCd, setBndSttsCd] = useState('');
-  const [bndCd, setBndCd] = useState('');
-  const [bndNm, setBndNm] = useState('');
-  const [dbtrCd, setDbtrCd] = useState('');
-  const [applied, setApplied] = useState<NplSearch>({});
-  const [page, setPage] = useState(1);
-  const [filterCollapsed, setFilterCollapsed] = useState(false);
-  const [detailId, setDetailId] = useState<string | null>(null);
-
-  const { data, isFetching, refetch } = useNpls(applied, page, PAGE_SIZE);
-  const { data: detail } = useNpl(detailId);
+  const { t } = useTranslation();
+  const { canWrite } = useMenuPermission();
+  const list = usePagedList<NplFilter>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE, defaultSort: DEFAULT_SORT });
+  const search = toNplSearch(list.applied);
+  const { data, isFetching, refetch } = useNpls(search, list.pageQuery);
+  const downloadExcel = useDownloadNplsExcel();
+  const openDebtor = useOpenDetail(DEBTOR_MENU);
+  const [detailCd, setDetailCd] = useState<string | null>(null);
+  const [formTarget, setFormTarget] = useState<FormTarget>(null);
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
+  const notAvailable = t('messages.sys.notAvailableYet');
 
-  /** Same query on page 1 keeps the key, so reload it explicitly (the button always searches). */
-  const applySearch = (next: NplSearch) => {
-    if (page === 1 && isSameQuery(next, applied)) void refetch();
-    setApplied(next);
-    setPage(1);
-  };
   const handleSearch = () => {
-    applySearch({
-      loanFromDt: period?.[0]?.format('YYYYMMDD'),
-      loanToDt: period?.[1]?.format('YYYYMMDD'),
-      expsrYn: expsrYn || undefined,
-      lotYn: lotYn || undefined,
-      bndSttsCds: bndSttsCd ? [bndSttsCd] : undefined,
-      bndCd: bndCd.trim() || undefined,
-      bndNm: bndNm.trim() || undefined,
-      dbtrCd: dbtrCd.trim() || undefined,
-    });
+    if (!list.search()) void refetch();
   };
-
   const handleReset = () => {
-    setPeriod(null);
-    setExpsrYn('');
-    setLotYn('');
-    setBndSttsCd('');
-    setBndCd('');
-    setBndNm('');
-    setDbtrCd('');
-    applySearch({});
+    if (!list.reset()) void refetch();
   };
 
   const columns: TableColumnsType<NplItem> = [
-    { title: 'No', key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
     {
       title: 'NPL Code',
       dataIndex: 'bndCd',
-      width: 150,
-      render: (v: string) => <a className={styles.cellLink} onClick={() => setDetailId(v)}>{v}</a>,
-    },
-    { title: 'NPL Name', dataIndex: 'bndNm', width: 260 },
-    { title: 'LOT No', dataIndex: 'bndLotNo', width: 120, render: (v?: string) => v || '-' },
-    { title: 'Status', dataIndex: 'bndSttsCd', width: 100, align: 'center', render: (v?: string) => v || '-' },
-    {
-      title: 'Displayed',
-      dataIndex: 'expsrYn',
-      width: 90,
+      sorter: true,
+      width: 110,
       align: 'center',
-      render: (v?: string) => <span className={v === 'Y' ? styles.useY : styles.useN}>{v ?? 'N'}</span>,
+      render: (v: string) => (
+        <button type="button" className={styles.link} onClick={() => setDetailCd(v)}>
+          {v}
+        </button>
+      ),
     },
-    { title: 'Loan Exec', dataIndex: 'loanExcnDmy', width: 110, align: 'center', render: (v?: string) => v || '-' },
-    { title: 'Loan Maturity', dataIndex: 'loanMtryDmy', width: 110, align: 'center', render: (v?: string) => v || '-' },
+    { title: 'Asset Category', dataIndex: 'nplAstSeCd', sorter: true, width: 133, align: 'center', render: assetCategory },
+    { title: 'NPL Name', dataIndex: 'bndNm', sorter: true, width: 160, ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: 'Disclosure Status',
+      dataIndex: 'expsrYn',
+      sorter: true,
+      width: 144,
+      align: 'center',
+      render: (_, row) => {
+        const { label, tone } = DISCLOSURE_STATUS[disclosureStatus(row)];
+        return <StatusBadge tone={tone}>{label}</StatusBadge>;
+      },
+    },
+    { title: 'Creditor Name', key: 'creditor', width: 210, render: none },
+    {
+      title: 'Debtor',
+      dataIndex: 'rprsDbtrCd',
+      sorter: true,
+      width: 110,
+      align: 'center',
+      render: (v?: string) =>
+        v && openDebtor ? (
+          <button type="button" className={styles.link} onClick={() => openDebtor(v)}>
+            {v}
+          </button>
+        ) : (
+          v || '-'
+        ),
+    },
+    { title: 'NPL Term', key: 'term', width: 96, align: 'center', render: none },
+    { title: 'Currency', dataIndex: 'crncCd', width: 96, align: 'center', render: (v?: string) => v || '-' },
+    {
+      title: 'Total Outstanding Principal',
+      dataIndex: 'prnBlncOn',
+      sorter: true,
+      width: 197,
+      align: 'right',
+      render: (_, row) => formatMoney(totalPrincipal(row), row.crncCd),
+    },
+    { title: 'Balance Reference Date', key: 'balanceDt', width: 179, align: 'center', render: none },
+    { title: 'Internal Debt Classification', key: 'internalClass', width: 196, align: 'center', render: none },
+    { title: 'Collaterals', dataIndex: 'cltrAstCnt', sorter: true, width: 106, align: 'right', render: (v?: number) => v ?? 0 },
+    { title: 'Watchlisted', key: 'watchlisted', width: 112, align: 'right', render: none },
+    { title: 'LOT', dataIndex: 'bndLotNo', sorter: true, width: 174, align: 'center', render: (v?: string) => v || '-' },
+    { title: 'Modified By', dataIndex: 'mdfcnByNm', sorter: true, width: 140, render: maskName },
+    {
+      title: 'Modified Date',
+      dataIndex: 'mdfcnDt',
+      sorter: true,
+      width: 125,
+      align: 'center',
+      render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
+    },
   ];
 
   return (
-    <div className={styles.container}>
-      <SysPageHeader
-        breadcrumb={['NPL Info Management', 'NPL Registration', 'NPL Management']}
-        title="NPL Management"
-        onReset={handleReset}
-        onSearch={handleSearch}
-        filterCollapsed={filterCollapsed}
-        onToggleFilter={() => setFilterCollapsed((v) => !v)}
-      />
-      {!filterCollapsed && (
-        <div className={styles.filterCard}>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Loan Period</span>
-            <AppRangePicker format="DD/MM/YYYY" value={period} onChange={(d) => setPeriod(d as DateRange)} className={styles.w240} />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Status</span>
-            <AppSelect
-              className={styles.w140}
-              value={bndSttsCd}
-              onChange={(v) => setBndSttsCd(String(v ?? ''))}
-              options={[
-                { value: '', label: 'All' },
-                { value: '01', label: 'Registered' },
-                { value: '02', label: 'On Sale' },
-                { value: '03', label: 'Sold' },
-              ]}
+    <SysPage fill>
+      <SysTitleBar title={NPL_TITLE} breadcrumb={NPL_BREADCRUMB} />
+      <SysFilterPanel>
+        <SysFilterItem label="Disclosure Status">
+          <AppSelect<string>
+            value={list.draft.disclosure}
+            options={DISCLOSURE_OPTIONS}
+            onChange={(disclosure) => list.setDraft({ disclosure: disclosure as NplFilter['disclosure'] })}
+          />
+        </SysFilterItem>
+        <SysFilterItem label="In LOT">
+          <AppRadio.Group value={list.draft.lotYn} onChange={(e) => list.setDraft({ lotYn: e.target.value })}>
+            <AppRadio value={ALL}>All</AppRadio>
+            <AppRadio value="Y">Yes</AppRadio>
+            <AppRadio value="N">No</AppRadio>
+          </AppRadio.Group>
+        </SysFilterItem>
+        <SysFilterItem label="Asset Category" span={2}>
+          <AppRadio.Group value={list.draft.category} onChange={(e) => list.setDraft({ category: e.target.value })}>
+            <AppRadio value={ALL}>All</AppRadio>
+            <AppRadio value={VAMC_ASSET}>VAMC Asset</AppRadio>
+            <AppRadio value="sale" disabled>
+              Sale Brokerage
+            </AppRadio>
+            <AppRadio value="purchase" disabled>
+              Purchase Brokerage
+            </AppRadio>
+          </AppRadio.Group>
+        </SysFilterItem>
+        <SysFilterItem label="Search">
+          <div className={styles.searchBy}>
+            <AppSelect<string>
+              className={styles.searchBySelect}
+              value={list.draft.searchBy}
+              options={SEARCH_BY_OPTIONS}
+              popupMatchSelectWidth={false}
+              onChange={(searchBy) => list.setDraft({ searchBy: searchBy as NplFilter['searchBy'] })}
+            />
+            <TextInput
+              className={styles.searchByInput}
+              value={list.draft.keyword}
+              allowClear
+              maxLength={100}
+              onChange={(e) => list.setDraft({ keyword: e.target.value })}
+              onPressEnter={handleSearch}
             />
           </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Displayed</span>
-            <AppRadio.Group value={expsrYn} onChange={(e) => setExpsrYn(e.target.value)}>
-              <AppRadio value="">All</AppRadio>
-              <AppRadio value="Y">Y</AppRadio>
-              <AppRadio value="N">N</AppRadio>
-            </AppRadio.Group>
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>LOT</span>
-            <AppRadio.Group value={lotYn} onChange={(e) => setLotYn(e.target.value)}>
-              <AppRadio value="">All</AppRadio>
-              <AppRadio value="Y">Y</AppRadio>
-              <AppRadio value="N">N</AppRadio>
-            </AppRadio.Group>
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>NPL Code</span>
-            <TextInput className={styles.filterInput} placeholder="NPL Code" value={bndCd} onChange={(e) => setBndCd(e.target.value)} onPressEnter={handleSearch} allowClear />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>NPL Name</span>
-            <TextInput className={styles.filterInput} placeholder="NPL Name" value={bndNm} onChange={(e) => setBndNm(e.target.value)} onPressEnter={handleSearch} allowClear />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>Debtor Code</span>
-            <TextInput className={styles.filterInput} placeholder="Debtor Code" value={dbtrCd} onChange={(e) => setDbtrCd(e.target.value)} onPressEnter={handleSearch} allowClear />
-          </div>
-        </div>
-      )}
-      <div className={styles.summaryRow}><span className={styles.totalCount}>Total ({total})</span></div>
-      <div className={styles.tableWrapper}>
-        <DataTable<NplItem> rowKey="bndCd" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />
+        </SysFilterItem>
+        <SysFilterItem label="Creditor Name">
+          <TextInput disabled placeholder={notAvailable} />
+        </SysFilterItem>
+        <SysFilterItem label="NPL Term">
+          <AppSelect disabled placeholder={notAvailable} />
+        </SysFilterItem>
+        <SysFilterItem label="Internal Debt Classification">
+          <AppSelect disabled placeholder={notAvailable} />
+        </SysFilterItem>
+        <SysFilterItem label="Deleted NPL" hint={notAvailable}>
+          <AppCheckbox disabled>Show deleted NPLs only</AppCheckbox>
+        </SysFilterItem>
+      </SysFilterPanel>
+      <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />
+      <SysSectionHeader
+        total={total}
+        actions={
+          <SysExcelButton
+            loading={downloadExcel.isPending}
+            disabled={total === 0}
+            onClick={() => downloadExcel.mutate(search)}
+          />
+        }
+        primaryActions={
+          canWrite && (
+            <SysButton look="navy" onClick={() => setFormTarget('new')}>
+              New
+            </SysButton>
+          )
+        }
+      />
+      <div className={styles.listBody}>
+        <SysTable<NplItem>
+          fill
+          rowKey="bndCd"
+          columns={columns}
+          dataSource={rows}
+          loading={isFetching}
+          sort={list.sort}
+          onSortChange={list.setSort}
+        />
+        <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
       </div>
-      <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
 
-      <Popup open={!!detailId} width={760} title={`NPL Detail: ${detailId ?? ''}`} onCancel={() => setDetailId(null)} footer={<ActionButton action="close" onClick={() => setDetailId(null)}>Close</ActionButton>}>
-        {detail && (
-          <Descriptions bordered size="small" column={2}>
-            <Descriptions.Item label="NPL Code">{detail.bndCd}</Descriptions.Item>
-            <Descriptions.Item label="Status">{detail.bndSttsCd || '-'}</Descriptions.Item>
-            <Descriptions.Item label="NPL Name" span={2}>{detail.bndNm}</Descriptions.Item>
-            <Descriptions.Item label="NPL Name (EN)" span={2}>{detail.bndEngNm || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Currency">{detail.crncCd || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Evaluated Amt">{detail.bndEvlAmt?.toLocaleString() ?? '-'}</Descriptions.Item>
-          </Descriptions>
-        )}
-      </Popup>
-    </div>
+      {detailCd && (
+        <NplDetailModal
+          key={`detail-${detailCd}`}
+          bndCd={detailCd}
+          canWrite={canWrite}
+          findRow={(code) => rows.find((row) => row.bndCd === code)}
+          onEdit={setFormTarget}
+          onClose={() => setDetailCd(null)}
+        />
+      )}
+      {formTarget && (
+        <NplFormModal
+          key={formTarget === 'new' ? 'form-new' : `form-${formTarget.bndCd}`}
+          npl={formTarget === 'new' ? undefined : formTarget}
+          onClose={() => setFormTarget(null)}
+        />
+      )}
+    </SysPage>
   );
 }

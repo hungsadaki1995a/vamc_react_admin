@@ -47,6 +47,7 @@ import fileTypePpt from './files-folders/file-type-ppt.svg';
 import fileTypeHwp from './files-folders/file-type-hwp.svg';
 import fileTypePng from './files-folders/file-type-png.svg';
 import fileTypeJpg from './files-folders/file-type-jpg.svg';
+import aiEditSpark from './actions/ai-edit-spark.svg';
 import deleteDanger from './actions/delete-danger.svg';
 import fileX from './files-folders/file-x.svg';
 import file from './files-folders/file.svg';
@@ -140,6 +141,7 @@ import user from './domain-ui/user.svg';
 
 export {
   addFile,
+  aiEditSpark,
   addMinusSquare,
   addPlusSquare,
   arrowElbowDownLeft,

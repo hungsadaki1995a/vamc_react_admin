@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { search as searchIcon } from '@/assets/images';
+import ProgressStepper from '@/components/common/progress-stepper/ProgressStepper';
+import TextArea from '@/components/inputs/TextArea';
+import TextInput from '@/components/inputs/TextInput';
+import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
+import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
+import type { PickedEmployee } from '@/features/approval/_shared/EmployeeSearchPopup';
+import { useNotify } from '@/hooks/use-notify';
+import styles from './npl-popups.module.scss';
+
+// Delete Request (VPA040200P03, Figma 4268:33262), shared by NPL Management and Collateral Asset Management.
+// The caller checks first whether the item can be deleted (E04 / E05).
+
+const REASON_MAX = 500;
+const STEPS = [{ label: 'Request Deletion' }, { label: 'Approve / Reject' }, { label: 'Delete' }];
+
+export interface DeleteRequest {
+  reason: string;
+  approverEmpNo: string;
+}
+
+interface DeleteRequestPopupProps {
+  /** "Request NPL Deletion" / "Request Collateral Asset Deletion". */
+  title: string;
+  /** C03 (NPL) / C02 (collateral asset) wording. */
+  confirmMessage: string;
+  /** Runs after the confirmation. */
+  onSubmit: (request: DeleteRequest) => void;
+  onClose: () => void;
+}
+
+export default function DeleteRequestPopup({ title, confirmMessage, onSubmit, onClose }: DeleteRequestPopupProps) {
+  const { t } = useTranslation();
+  const { dialog } = useNotify();
+  const [reason, setReason] = useState('');
+  const [approver, setApprover] = useState<PickedEmployee | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [checked, setChecked] = useState(false);
+
+  const required = (item: string) => t('messages.npl.cicRequired', { item });
+  const reasonError = checked && !reason.trim() ? required('Deletion Reason') : undefined;
+  const approverError = checked && !approver ? required('Approver') : undefined;
+
+  const handleSubmit = () => {
+    setChecked(true);
+    if (!reason.trim() || !approver) return;
+    dialog.confirm({
+      content: confirmMessage,
+      okText: 'Request Deletion',
+      cancelText: t('common.cancel'),
+      onOk: () => onSubmit({ reason: reason.trim(), approverEmpNo: approver.empNo }),
+    });
+  };
+
+  return (
+    <SysFormModal
+      open
+      width={700}
+      title={title}
+      barTitle="Request Deletion"
+      submitText="Request Deletion"
+      submitDanger
+      onSubmit={handleSubmit}
+      onCancel={onClose}
+    >
+      <ProgressStepper steps={STEPS} current={0} className={styles.stepper} />
+      <p className={styles.guide}>{t('messages.npl.nplDeleteGuide')}</p>
+      <SysFieldGrid columns={1}>
+        <SysField label="Deletion Reason" required error={reasonError}>
+          <div className={styles.reason}>
+            <TextArea
+              value={reason}
+              maxLength={REASON_MAX}
+              placeholder="Enter the deletion reason."
+              style={{ height: 138, resize: 'none' }}
+              onChange={(e) => setReason(e.target.value)}
+            />
+            <div className={styles.reasonCount}>
+              {reason.length} / {REASON_MAX}
+            </div>
+          </div>
+        </SysField>
+        <SysField label="Approver" required error={approverError}>
+          <div className={styles.approver}>
+            <TextInput
+              readOnly
+              className={styles.approverInput}
+              value={approver ? `${approver.empNm} (${approver.empNo})` : ''}
+              placeholder="Select an approver."
+              onClick={() => setSearching(true)}
+              suffix={
+                <button
+                  type="button"
+                  className={styles.approverSearch}
+                  aria-label="Staff Search"
+                  onClick={() => setSearching(true)}
+                >
+                  <img src={searchIcon} alt="" width={16} height={16} />
+                </button>
+              }
+            />
+          </div>
+        </SysField>
+      </SysFieldGrid>
+      {searching && (
+        <EmployeeSearchPopup
+          source={{ type: 'employees' }}
+          title="Staff Search"
+          onClose={() => setSearching(false)}
+          onSelect={(employee) => {
+            setApprover(employee);
+            setSearching(false);
+          }}
+        />
+      )}
+    </SysFormModal>
+  );
+}
