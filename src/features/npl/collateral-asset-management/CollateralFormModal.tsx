@@ -21,14 +21,15 @@ import NplFileSection from '../_shared/NplFileSection';
 import OcrAutoFill from '../_shared/OcrAutoFill';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
+import { documentError } from '../_shared/stored-files';
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
 import CollateralFieldLabel from './CollateralFieldLabel';
 import LinkedNplTable from './LinkedNplTable';
 import MediaSection from './MediaSection';
-import { documentError, toCollateralFiles, toStoredFiles } from './collateral-files';
-import type { CollateralFiles, StoredFiles } from './collateral-files';
+import { toCollateralFiles, toStoredFiles } from './collateral-files';
+import type { CollateralFiles, CollateralStoredFiles } from './collateral-files';
 import {
   CLASSIFICATION_FIELDS,
   COLLATERAL_FIELDS,
@@ -109,7 +110,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     name: asset?.jntCusNam ?? '',
   }));
   const [files, setFiles] = useState<CollateralFiles>(() => toCollateralFiles(asset));
-  const stored = useRef<StoredFiles | null>(null);
+  const stored = useRef<CollateralStoredFiles | null>(null);
   const [picking, setPicking] = useState<BranchPicker | null>(null);
   const [checked, setChecked] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});

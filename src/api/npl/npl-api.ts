@@ -332,33 +332,110 @@ export const downloadCollateralAssetsExcel = (search: CollateralSearch) =>
   apiDownload('/api/v1/collateral-assets/excel', 'collateral-assets.xlsx', search);
 
 // ── Debtor Management (A04040000) ────────────────────────────────────────────
+export interface CurrencyAmount {
+  crncCd?: string;
+  amount?: number;
+}
+
+/** List row: name, ID number and address are masked by the server. */
 export interface DebtorItem {
   dbtrCd: string;
+  /** P individual, O corporate. */
   dbtrTypeCd?: string;
-  dbtrNm: string;
-  dbtrEngNm?: string;
+  dbtrNm?: string;
   cicCd?: string;
-  brno?: string;
+  linkedNplCnt?: number;
+  /** Linked NPLs, one entry per currency. */
+  totPrnBlncs?: CurrencyAmount[];
+  cltrCnt?: number;
+  mdfcnByNm?: string;
+  mdfcnSrcCd?: string;
+  mdfcnDt?: string;
+}
+
+export interface DebtorDetail extends DebtorItem {
+  dbtrEngNm?: string;
+  /** S active, D deleted. */
+  dbtrSttsCd?: string;
+  crdtrDbtrCd?: string;
+  fnstCd?: string;
+  fnstNm?: string;
+  fnstBrnchCd?: number;
+  fnstBrnchNm?: string;
+  uiiSeCd?: string;
   uiiNo?: string;
-  crncCd?: string;
+  uiiIssuDmy?: string;
+  uiiIssuInstNm?: string;
+  mctpvCd?: string;
+  mctpvNm?: string;
+  distCd?: string;
+  distNm?: string;
+  daddr?: string;
+  dbtrCrdntAttGrdNo?: string;
+  entSalsSttsYn?: string;
+  actTknCd?: string;
+  entShpCd?: string;
+  brno?: string;
   cptl?: number;
+  crncCd?: string;
+  atchFileUnqId?: string;
+  files?: TradeFile[];
+  linkedNpls?: CollateralLinkedNpl[];
+  crtDt?: string;
+  crtByNm?: string;
+  /** Y: personal data is masked. */
+  piiMaskedYn?: string;
 }
 
 export interface DebtorSearch {
-  crtFromDt?: string;
-  crtToDt?: string;
   dbtrTypeCd?: 'P' | 'O';
-  entSalsSttsYn?: 'Y' | 'N';
   dbtrCd?: string;
   dbtrNm?: string;
   cicCd?: string;
+  linkYn?: 'Y' | 'N';
+  fnstNm?: string;
 }
 
-export const getDebtors = (search: DebtorSearch, page: number, size: number) =>
-  apiGet<PageResponse<DebtorItem>>('/api/v1/debtors', { ...search, page, size });
-export const getDebtor = (dbtrCd: string) => apiGet<Record<string, unknown>>(`/api/v1/debtors/${dbtrCd}`);
-export const deleteDebtors = (dbtrCds: string[]) => apiDelete<void>('/api/v1/debtors', { dbtrCds });
-export const downloadDebtorsExcel = (search: Record<string, unknown>) =>
+/** The server overwrites the whole record. */
+export interface SaveDebtorRequest {
+  dbtrTypeCd: string;
+  dbtrNm: string;
+  dbtrEngNm?: string;
+  fnstCd?: number;
+  fnstBrnchCd?: number;
+  crdtrDbtrCd?: string;
+  cicCd?: string;
+  uiiSeCd?: string;
+  uiiNo?: string;
+  uiiIssuDt?: string;
+  uiiIssuInstNm?: string;
+  mctpvCd?: string;
+  distCd?: string;
+  daddr?: string;
+  dbtrCrdntAttGrdNo?: string;
+  entSalsSttsYn?: string;
+  actTknCd?: string;
+  entShpCd?: string;
+  brno?: string;
+  cptl?: number;
+  crncCd?: string;
+  /** Related Files group. */
+  atchFile?: string;
+}
+
+export interface DebtorSaveResult {
+  dbtrCd: string;
+  /** NPLs linked by this save (same customer number or CIC code). */
+  linkedBndCds?: string[];
+}
+
+export const searchDebtors = (search: DebtorSearch, query: PageQuery) =>
+  apiGet<PageResponse<DebtorItem>>('/api/v1/debtors', { ...search, ...query });
+export const getDebtor = (dbtrCd: string) => apiGet<DebtorDetail>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`);
+export const createDebtor = (req: SaveDebtorRequest) => apiPost<DebtorSaveResult>('/api/v1/debtors', req);
+export const updateDebtor = (dbtrCd: string, req: SaveDebtorRequest) =>
+  apiPut<DebtorSaveResult>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`, req);
+export const downloadDebtorsExcel = (search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
   apiDownload('/api/v1/debtors/excel', 'debtors.xlsx', search);
 
 // ── NPL LOT Change Management (A04050000) ────────────────────────────────────

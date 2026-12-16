@@ -1,0 +1,6 @@
+/* Debtor Management (VPA04040001 / VPA040400P01 / P02): bits that NPL Management does not have. */
+
+/* One outstanding principal per currency, one line each. */
+.lines {
+  white-space: pre-line;
+}

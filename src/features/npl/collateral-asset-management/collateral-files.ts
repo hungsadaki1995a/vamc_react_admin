@@ -1,9 +1,10 @@
-import { deleteNplFile, uploadNplFiles } from '@/api/npl/npl-file-api';
 import { fileExtension } from '@/components/common/file/file-extension';
 import type { CollateralAssetDetail } from '@/api/npl/npl-api';
 import type { TradeFile } from '@/api/trade/trade-api';
 import { toSavedFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
+import { deleteRemoved, storedFileMap, uploadPending } from '../_shared/stored-files';
+import type { StoredFiles } from '../_shared/stored-files';
 
 // Files of a collateral asset: Evaluation Files, Legal Documents and Photos / Videos. The server keeps the main photo in
 // a group of its own, so the photos and videos use two groups.
@@ -15,8 +16,6 @@ const PHOTO_MAX_BYTES = 10 * MB;
 const VIDEO_MAX_BYTES = 200 * MB;
 const PHOTO_MAX_COUNT = 20;
 const VIDEO_MAX_COUNT = 3;
-const DOCUMENT_MAX_BYTES = 50 * MB;
-const DOCUMENT_MAX_COUNT = 10;
 
 export const MEDIA_ACCEPT = [...PHOTO_EXTENSIONS, ...VIDEO_EXTENSIONS].map((extension) => `.${extension}`).join(',');
 
@@ -37,11 +36,6 @@ export function mediaError(current: NplFile[], added: File[]) {
   return tooMany ? ('messages.npl.cltrMediaCount' as const) : undefined;
 }
 
-export function documentError(files: NplFile[]) {
-  const tooLarge = files.some((file) => (file.local?.size ?? 0) > DOCUMENT_MAX_BYTES);
-  return tooLarge || files.length > DOCUMENT_MAX_COUNT ? ('messages.npl.cltrFileLimit' as const) : undefined;
-}
-
 // ── Saving ───────────────────────────────────────────────────────────────────
 
 /** Request fields holding the file groups. */
@@ -54,11 +48,7 @@ export interface CollateralFiles {
   media: NplFile[];
 }
 
-/** What the server has, updated after each call so a retry does not upload or delete twice. */
-export interface StoredFiles {
-  groups: Partial<Record<FileGroup, string>>;
-  files: Map<string, TradeFile>;
-}
+export type CollateralStoredFiles = StoredFiles<FileGroup>;
 
 const toFiles = (files?: TradeFile[]) => (files ?? []).map(toSavedFile);
 
@@ -68,13 +58,11 @@ export const toCollateralFiles = (asset?: CollateralAssetDetail): CollateralFile
   media: toFiles(asset?.imageFiles),
 });
 
-export function toStoredFiles(asset?: CollateralAssetDetail): StoredFiles {
+export function toStoredFiles(asset?: CollateralAssetDetail): CollateralStoredFiles {
   const { evaluation, legal, media } = toCollateralFiles(asset);
-  const files = new Map<string, TradeFile>();
-  for (const { key, saved } of [...evaluation, ...legal, ...media]) if (saved) files.set(key, saved);
   return {
     groups: Object.fromEntries(GROUPS.map((group) => [group, asset?.[group] || undefined])),
-    files,
+    files: storedFileMap([...evaluation, ...legal, ...media]),
   };
 }
 
@@ -85,35 +73,19 @@ function filesOf(group: FileGroup, { evaluation, legal, media }: CollateralFiles
   return media.filter((file) => (file === main) === (group === 'rprsImgFileUnqId'));
 }
 
-async function upload(stored: StoredFiles, files: CollateralFiles, groups: FileGroup[]): Promise<void> {
+async function upload(stored: CollateralStoredFiles, files: CollateralFiles, groups: FileGroup[]): Promise<void> {
   for (const group of groups) {
-    const pending = filesOf(group, files).filter((file) => file.local && !stored.files.has(file.key));
-    if (pending.length === 0) continue;
-    const known = new Set([...stored.files.values()].map((file) => toSavedFile(file).key));
     const kind = group === 'evlFileUnqId' || group === 'lglDcmntFileUnqId' ? 'files' : 'media';
-    const result = await uploadNplFiles(
-      'collateral',
-      kind,
-      pending.map((file) => file.local as File),
-      stored.groups[group],
-    );
-    stored.groups[group] = result.fileUnqId;
-    const added = result.files.filter((file) => !known.has(toSavedFile(file).key));
-    pending.forEach((file, index) => stored.files.set(file.key, added[index] ?? { fileUnqId: result.fileUnqId }));
+    await uploadPending('collateral', kind, stored, group, filesOf(group, files));
   }
 }
 
 /** Before saving: files of groups the record does not have yet. They belong to nothing until the save succeeds. */
-export const uploadNewGroups = (stored: StoredFiles, files: CollateralFiles) =>
+export const uploadNewGroups = (stored: CollateralStoredFiles, files: CollateralFiles) =>
   upload(stored, files, GROUPS.filter((group) => !stored.groups[group]));
 
 /** After saving: the groups of the record change only once the save went through. */
-export async function syncStoredGroups(stored: StoredFiles, files: CollateralFiles): Promise<void> {
-  const kept = new Set([...files.evaluation, ...files.legal, ...files.media].map((file) => file.key));
-  for (const [key, file] of [...stored.files]) {
-    if (kept.has(key)) continue;
-    await deleteNplFile('collateral', file);
-    stored.files.delete(key);
-  }
+export async function syncStoredGroups(stored: CollateralStoredFiles, files: CollateralFiles): Promise<void> {
+  await deleteRemoved('collateral', stored, [...files.evaluation, ...files.legal, ...files.media]);
   await upload(stored, files, GROUPS);
 }

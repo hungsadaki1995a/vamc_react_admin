@@ -530,8 +530,6 @@
       "confirmCloseLive": "Close live auction {{auctnNo}}?"
     },
     "npl": {
-      "selectAtLeastOneDebtor": "Select at least one debtor.",
-      "confirmDeleteDebtors": "Delete {{count}} selected debtor(s)?",
       "confirmDeleteLot": "Delete this NPL LOT?",
       "lotNameRequired": "Enter LOT name.",
       "cicRequired": "{{item}} is required.",
@@ -559,6 +557,7 @@
       "cltrYear": "Enter a 4-digit year.",
       "cltrOverwritten": "Collateral asset {{code}} with the same branch and Credit Collateral Code was already registered. It was updated with the entered values.",
       "cltrFilesNotSaved": "The collateral asset was saved, but some files were not updated. Please try again. ({{error}})",
+      "dbtrFilesNotSaved": "The debtor was saved, but some files were not updated. Please try again. ({{error}})",
       "cltrFileLimit": "Up to 10 files of 50MB or less can be attached.",
       "cltrMediaInvalid": "Only JPG, PNG photos (10MB or less) and MP4 videos (200MB or less) can be uploaded.",
       "cltrMediaCount": "Up to 20 photos and 3 videos can be attached.",

@@ -530,8 +530,6 @@
       "confirmCloseLive": "Đóng phiên đấu giá trực tuyến {{auctnNo}}?"
     },
     "npl": {
-      "selectAtLeastOneDebtor": "Vui lòng chọn ít nhất một khách hàng nợ.",
-      "confirmDeleteDebtors": "Xóa {{count}} khách hàng nợ đã chọn?",
       "confirmDeleteLot": "Xóa lô NPL này?",
       "lotNameRequired": "Vui lòng nhập tên lô.",
       "cicRequired": "{{item}} là bắt buộc.",
@@ -559,6 +557,7 @@
       "cltrYear": "Nhập năm gồm 4 chữ số.",
       "cltrOverwritten": "Tài sản bảo đảm {{code}} có cùng chi nhánh và Mã tài sản bảo đảm tín dụng đã được đăng ký. Dữ liệu đã được cập nhật theo giá trị vừa nhập.",
       "cltrFilesNotSaved": "Đã lưu tài sản bảo đảm nhưng một số tệp chưa được cập nhật. Vui lòng thử lại. ({{error}})",
+      "dbtrFilesNotSaved": "Đã lưu bên nợ nhưng một số tệp chưa được cập nhật. Vui lòng thử lại. ({{error}})",
       "cltrFileLimit": "Có thể đính kèm tối đa 10 tệp, mỗi tệp từ 50MB trở xuống.",
       "cltrMediaInvalid": "Chỉ có thể tải lên ảnh JPG, PNG (từ 10MB trở xuống) và video MP4 (từ 200MB trở xuống).",
       "cltrMediaCount": "Có thể đính kèm tối đa 20 ảnh và 3 video.",

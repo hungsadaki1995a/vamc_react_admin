@@ -28,7 +28,7 @@ import { getActiveDistrictList, getActiveProvinceList } from '@/api/system/locat
 import type { DistrictItem, ProvinceItem } from '@/api/system/location-api';
 import { errorMessage } from '@/utils/system-utils';
 import { syncStoredGroups, uploadNewGroups } from './collateral-files';
-import type { CollateralFiles, StoredFiles } from './collateral-files';
+import type { CollateralFiles, CollateralStoredFiles } from './collateral-files';
 
 // Data hooks of Collateral Asset Management — the screen never calls the API itself.
 
@@ -133,7 +133,7 @@ interface SaveVariables {
   cltrAstCd?: string;
   request: SaveCollateralAssetRequest;
   files: CollateralFiles;
-  stored: StoredFiles;
+  stored: CollateralStoredFiles;
 }
 
 interface SaveOutcome extends Partial<CollateralSaveResult> {
