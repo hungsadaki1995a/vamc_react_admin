@@ -23,6 +23,7 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A04030000: 'CollateralAssetManagement',
   A04040000: 'DebtorManagement',
   A04050000: 'NplLotManagement',
+  A04060000: 'NplCollateralMapping',
   A04010000: 'CicDataManagement', // CIC Data Management: sample data until the backend API exists
   // Statistics: no screen design and no backend API yet
   A08010000: 'ScreenPending',

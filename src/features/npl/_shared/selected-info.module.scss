@@ -1,0 +1,57 @@
+/* Right panel of the LOT and Mapping screens: information of the record selected on the left. */
+
+$border-strong: var(--color-border-primary, #d1d1e0);
+$gray-bg: var(--color-bg-secondary, #f6f6f9);
+$text-strong: #222222;
+$text-sub: var(--color-text-tertiary, #6f7b95);
+$fs-b1: var(--font-size-b1, 13px);
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 16px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: $gray-bg;
+  font-size: $fs-b1;
+  line-height: 18px;
+  white-space: nowrap;
+
+  > div {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  dt {
+    flex: none;
+    color: $text-sub;
+  }
+
+  dd {
+    margin: 0;
+    overflow: hidden;
+    font-weight: 500;
+    color: $text-strong;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Takes the free width, its value at the right end (design). */
+.info .grow {
+  flex: 1 1 180px;
+  justify-content: space-between;
+  padding-left: 16px;
+  border-left: 1px solid $border-strong;
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}

@@ -167,3 +167,7 @@ export function toCreditor(npl: NplDetail): CreditorValue | null {
 }
 
 export const debtorType = (code?: string) => (code ? (code === 'P' ? 'Individual' : 'Corporate') : '-');
+
+/** Order of rows sorted on the screen; empty values come first. */
+export const compareText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');
+export const compareNumber = (a?: number, b?: number) => (a ?? -1) - (b ?? -1);

@@ -1,0 +1,63 @@
+/* NPL-Collateral Mapping (VPA04060001): screen-specific bits on top of sys-ui. */
+
+$fs-b1: var(--font-size-b1, 13px);
+
+/* ── Search ────────────────────────────────────────────────────────────── */
+.searchBySelect {
+  flex: 0 0 130px;
+}
+
+.linkedSelect.linkedSelect.linkedSelect {
+  flex: none;
+  width: 130px;
+}
+
+/* ── Linked Collateral Assets ──────────────────────────────────────────── */
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+
+  > :last-child {
+    flex: 1 1 auto;
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: var(--color-bg-secondary, #f6f6f9);
+  font-size: $fs-b1;
+  line-height: 18px;
+  color: var(--color-text-primary, #3a404a);
+
+  &[data-error] {
+    min-height: 34px;
+    padding: 8px 12px;
+    background: #fff0f1;
+    font-weight: 500;
+    color: var(--color-text-negative, #e62e44);
+  }
+}
+
+/* The frame keeps the panel height without rows too (design). */
+.linkedTable.linkedTable.linkedTable {
+  flex: 1 1 0 !important;
+}
+
+/* Nothing selected or still loading: header only, without the "no results" icon (design). */
+.blank.blank :global(.ant-table-placeholder) {
+  visibility: hidden;
+}
+
+/* Added, not saved yet. */
+.linkedTable .added > :global(td.ant-table-cell) {
+  background: #edf8f1 !important;
+}

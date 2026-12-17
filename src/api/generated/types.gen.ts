@@ -979,7 +979,7 @@ export type TradeNplDto = {
      */
     expsrYn?: string;
     /**
-     * NPL status (SA, UC, SD)
+     * NPL Status: SA On Sale, UC Under Contract (derived: a purchase brokerage or consulting request is running), SD Sale Completed / Trạng thái NPL
      */
     bndSttsCd?: string;
     /**
@@ -2329,15 +2329,210 @@ export type FeeScheduleResponse = {
     files?: Array<ContentFileResponse>;
 };
 
+export type SaveNplRequest = {
+    /**
+     * NPL Asset Category, COM_CD NPL_AST_SE_CD (V VAMC asset by default) / Phân loại tài sản NPL (mặc định V)
+     */
+    nplAstSeCd: string;
+    /**
+     * NPL Name; empty = '<creditor short name> - <Loan Contract No.>' / Tên NPL; để trống thì sinh theo quy tắc
+     */
+    bndNm?: string;
+    /**
+     * NPL Name (EN); empty = the NPL Name / Tên NPL tiếng Anh; để trống thì bằng tên NPL
+     */
+    bndEngNm?: string;
+    /**
+     * Creditor credit institution FNST_CD (E01); ignored on Edit / Mã tổ chức tín dụng chủ nợ; bỏ qua khi sửa
+     */
+    crdtrCd: string;
+    /**
+     * Creditor branch FNST_BRNCH_CD, part of the key; ignored on Edit / Mã chi nhánh, thuộc khoá; bỏ qua khi sửa
+     */
+    crdtrBrnchCd: number;
+    /**
+     * Registering member MBR_NO; empty for an NPL registered by the admin alone / Hội viên đăng ký; để trống nếu admin tự đăng ký
+     */
+    mbrNo?: string;
+    /**
+     * Loan Contract No., part of the key; ignored on Edit / Số hợp đồng tín dụng, thuộc khoá; bỏ qua khi sửa
+     */
+    loanCtrtNo: string;
+    /**
+     * Debt Assumption Agreement No., part of the key; ignored on Edit / Số khế ước nhận nợ, thuộc khoá; bỏ qua khi sửa
+     */
+    daaNum?: string;
+    /**
+     * Credit Extension Type, COM_CD LOAN_CTRT_TYPE_CD / Hình thức cấp tín dụng
+     */
+    loanCtrtTypeCd?: string;
+    /**
+     * Lending Method, COM_CD CIC_LEND_MTHD_CD (CIC code table 10) / Phương thức cho vay
+     */
+    lndMthCd?: string;
+    /**
+     * Interest Rate (% per year) / Lãi suất (%/năm)
+     */
+    lonInrRat?: number;
+    /**
+     * Credit Term, COM_CD BND_MTRY_SE_CD / Thời hạn cấp tín dụng
+     */
+    bndMtrySeCd: string;
+    /**
+     * Loan Contract Date / Ngày ký hợp đồng tín dụng
+     */
+    lonCtrDt?: string;
+    /**
+     * Loan Disbursement Date / Ngày giải ngân
+     */
+    loanExcnDt?: string;
+    /**
+     * Debt Assumption Agreement End Date / Ngày hết hạn khế ước nhận nợ
+     */
+    loanMtryDt?: string;
+    /**
+     * Loan Purpose by Industry, COM_CD CIC_ECNM_INDST_CD (CIC code table 06, level 3) / Mục đích vay theo ngành
+     */
+    prpIndCd?: string;
+    /**
+     * Loan Purpose by Sector, COM_CD CIC_LOAN_PRPS_FLD_CD (CIC code table 07) / Mục đích vay theo lĩnh vực
+     */
+    prpSctCd?: string;
+    /**
+     * Loan Purpose Description / Mô tả mục đích vay
+     */
+    prpDsc?: string;
+    /**
+     * Balance Reference Date / Ngày chốt dư nợ
+     */
+    blncCrtrDt?: string;
+    /**
+     * Currency, VND by default / Loại tiền, mặc định VND
+     */
+    crncCd?: string;
+    /**
+     * Outstanding Debt (original currency) / Dư nợ (nguyên tệ)
+     */
+    prnBlnc?: number;
+    /**
+     * Actual Overdue Principal / Dư nợ gốc quá hạn thực tế
+     */
+    ovdPrnAmt?: number;
+    /**
+     * Principal Overdue Date / Ngày quá hạn gốc
+     */
+    argBgngDt?: string;
+    /**
+     * Actual Overdue Interest / Dư nợ lãi quá hạn thực tế
+     */
+    ovdIntAmt?: number;
+    /**
+     * Interest Overdue Date / Ngày quá hạn lãi
+     */
+    intOvdDt?: string;
+    /**
+     * Restructuring Count / Số lần cơ cấu
+     */
+    rstCnt?: number;
+    /**
+     * Restructured Principal / Gốc đã cơ cấu
+     */
+    rstPrnAmt?: number;
+    /**
+     * Restructured Interest / Lãi đã cơ cấu
+     */
+    rstIntAmt?: number;
+    /**
+     * Unused Loan Loss Provision / Dự phòng rủi ro chưa sử dụng
+     */
+    unsdBddbtApamt?: number;
+    /**
+     * CIC-referenced Debt Classification, COM_CD CIC_CLSF_GRD_CD 1-5 / Nhóm nợ theo CIC
+     */
+    cicClsCd?: string;
+    /**
+     * Internal Debt Classification, COM_CD BND_CLSF_GRD_CD (BCG1-BCG5). A new value adds an evaluation record (copy of the latest one with this grade); empty keeps the current grade / Nhóm nợ nội bộ; giá trị mới tạo bản đánh giá mới
+     */
+    bndClsfGrdCd?: string;
+    /**
+     * Resolution Plan, COM_CD BND_PRCS_MSRS_CD / Phương án xử lý
+     */
+    bndPrcsMsrsCd?: string;
+    /**
+     * Resolution Plan Details / Chi tiết phương án xử lý
+     */
+    bndPrcsMsrsCn?: string;
+    /**
+     * Proposed Sale Price / Giá bán đề xuất
+     */
+    prpDspslPrc?: number;
+    /**
+     * Debtor customer number at the creditor; links the debtor with this number at the same institution / Số khách hàng tại TCTD, dùng để tự liên kết debtor
+     */
+    cusNum?: string;
+    /**
+     * Debtor CIC code; used when the customer number finds no debtor / Mã CIC của debtor, dùng khi số khách hàng không khớp
+     */
+    dbtCicCd?: string;
+    /**
+     * Related Files group (ATCH_FILE FILE_UNQ_ID from the file upload) / Nhóm tệp liên quan
+     */
+    fileUnqId?: string;
+    /**
+     * Evaluation Files group (upload with POST /npl-files?target=npl). A group other than the latest evaluation's adds an evaluation record; empty keeps the latest / Nhóm tệp đánh giá; khác nhóm của lần đánh giá gần nhất thì thêm bản ghi đánh giá, để trống thì giữ nguyên
+     */
+    evlFileUnqId?: string;
+    /**
+     * Sale Completion Date; give it with lastDspslPrc (E03). Both set: the NPL becomes sold (SD / SC) and leaves the platform / Ngày hoàn tất bán; nhập cùng giá bán cuối
+     */
+    dspslCmptnDt?: string;
+    /**
+     * Final Sale Price; give it with dspslCmptnDt (E03) / Giá bán cuối cùng
+     */
+    lastDspslPrc?: number;
+};
+
+export type ApiResponseNplSaveResponse = {
+    status?: number;
+    message?: string;
+    data?: NplSaveResponse;
+};
+
+/**
+ * NPL register / edit result / Kết quả đăng ký / sửa NPL
+ */
+export type NplSaveResponse = {
+    /**
+     * NPL code / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * NPL Name as stored (generated when left empty) / Tên NPL đã lưu
+     */
+    bndNm?: string;
+    /**
+     * NPL Status: SA On Sale, SD Sale Completed / Trạng thái NPL
+     */
+    bndSttsCd?: string;
+    /**
+     * Debtor linked by customer number or CIC code, null when none matched / Debtor được tự liên kết, null nếu không khớp
+     */
+    dbtrCd?: string;
+};
+
 export type NplLotSaveRequest = {
     /**
-     * LOT ID shown to users (unique, case-insensitive)
-     */
-    bndLotNo: string;
-    /**
-     * LOT name
+     * LOT name, unique (case and accents ignored) / Tên LOT, không trùng
      */
     bndLotNm: string;
+    /**
+     * LOT description; empty clears it, not sent keeps it (edit) / Mô tả LOT; để trống là xoá, không gửi là giữ nguyên (khi sửa)
+     */
+    bndLotExpln?: string;
+    /**
+     * Proposed sale price of the LOT, in the LOT currency; null clears it, not sent keeps it (edit) / Giá đề xuất bán của LOT; null là xoá, không gửi là giữ nguyên (khi sửa)
+     */
+    prpDspslPrc?: number;
 };
 
 export type ApiResponseNplLotDetailResponse = {
@@ -2363,6 +2558,26 @@ export type NplLotDetailResponse = {
      * Number of NPLs in the LOT
      */
     nplCnt?: number;
+    /**
+     * Total outstanding principal of the NPLs (PRN_BLNC) / Tổng dư nợ gốc
+     */
+    prnBlncSum?: number;
+    /**
+     * LOT currency (currency of its NPLs; null when empty) / Tiền tệ LOT
+     */
+    crncCd?: string;
+    /**
+     * Number of currencies among the NPLs (above 1 = legacy mixed LOT) / Số loại tiền tệ
+     */
+    crncCnt?: number;
+    /**
+     * Proposed sale price of the LOT / Giá đề xuất bán của LOT
+     */
+    prpDspslPrc?: number;
+    /**
+     * Y when the composition is frozen (E01: an NPL in disclosure, under contract or sold under the v0.8 rule); the FE disables Add NPL / Exclude / Save / Y khi LOT bị khoá thành phần
+     */
+    compositionLockedYn?: string;
     /**
      * Created at
      */
@@ -2416,9 +2631,13 @@ export type NplLotNplResponse = {
      */
     nplAstSeCd?: string;
     /**
-     * NPL status code
+     * NPL Status (SA On Sale, UC Under Contract, SD Sale Completed) / Trạng thái NPL
      */
     bndSttsCd?: string;
+    /**
+     * Disclosure Status (BF, ON, SP, SC) / Trạng thái công bố
+     */
+    expsrSttsCd?: string;
     /**
      * Exposed on the platform (Y/N)
      */
@@ -2431,6 +2650,121 @@ export type NplLotNplResponse = {
      * Valuation amount
      */
     bndEvlAmt?: number;
+    /**
+     * Representative debtor code / Mã bên nợ đại diện
+     */
+    rprsDbtrCd?: string;
+    /**
+     * Total outstanding principal (PRN_BLNC) / Tổng dư nợ gốc
+     */
+    prnBlnc?: number;
+    /**
+     * Number of linked collaterals / Số tài sản bảo đảm
+     */
+    cltrAstCnt?: number;
+    /**
+     * Proposed sale price / Giá đề xuất bán
+     */
+    prpDspslPrc?: number;
+};
+
+export type UpdateNplMappingRequest = {
+    /**
+     * Collateral asset codes linked after saving; empty unlinks all / Mã TS bảo đảm liên kết sau khi lưu; rỗng = gỡ hết
+     */
+    cltrAstCds: Array<string>;
+};
+
+export type ApiResponseNplMappingDetailResponse = {
+    status?: number;
+    message?: string;
+    data?: NplMappingDetailResponse;
+};
+
+export type Collateral = {
+    /**
+     * Collateral asset code, opens VPA040300P02 / Mã TS bảo đảm
+     */
+    cltrAstCd?: string;
+    /**
+     * Credit Collateral Code at the creditor / Mã TS tại tổ chức tín dụng
+     */
+    crdCltCd?: string;
+    /**
+     * Credit Contract No. / Số hợp đồng tín dụng của TS
+     */
+    lonCtrNum?: string;
+    /**
+     * Collateral asset name / Tên TS bảo đảm
+     */
+    cltrAstNm?: string;
+    /**
+     * CIC Collateral Type Code / Mã loại TS theo CIC
+     */
+    cltTypCd?: string;
+    /**
+     * CIC Collateral Type name in the request language / Tên loại TS theo CIC
+     */
+    cltTypNm?: string;
+    /**
+     * Collateral Category code / Nhóm TS
+     */
+    cltrAstLclsfCd?: string;
+    /**
+     * Collateral Category name / Tên nhóm TS
+     */
+    cltrAstLclsfNm?: string;
+    /**
+     * Collateral Type code / Loại TS
+     */
+    cltrAstTypeCd?: string;
+    /**
+     * Collateral Type name / Tên loại TS
+     */
+    cltrAstTypeNm?: string;
+    /**
+     * Latest Appraised Value; the screen shows VND million / Giá trị thẩm định gần nhất
+     */
+    rcntCltrWrthAmt?: number;
+    /**
+     * Currency of the values / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * Linked (not deleted) NPLs of the collateral / Số NPL liên kết
+     */
+    linkedBndCnt?: number;
+};
+
+export type NplMappingDetailResponse = {
+    /**
+     * NPL code / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * Loan Contract No. / Số hợp đồng tín dụng
+     */
+    loanCtrtNo?: string;
+    /**
+     * Debtor code / Mã khách hàng vay
+     */
+    dbtrCd?: string;
+    /**
+     * LOT UUID / UUID của LOT
+     */
+    bndLotId?: string;
+    /**
+     * LOT Code, shown in E02 / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * Link Change: ALLOWED, LOT (E02) or BROKERAGE (E03) / Có được đổi liên kết
+     */
+    chgPsblCd?: string;
+    /**
+     * Linked collateral assets (not deleted), no paging / TS bảo đảm liên kết
+     */
+    collaterals?: Array<Collateral>;
 };
 
 /**
@@ -2785,6 +3119,10 @@ export type RegistrationDocumentRequest = {
  * Member update request DTO for screen popups VPA030100P02 and VPA030100P01
  */
 export type UpdateMemberRequest = {
+    /**
+     * SGDN member code issued by the SGDN internal system; absent keeps it, empty clears it
+     */
+    sgdnMbrCd?: string;
     /**
      * Member full name
      */
@@ -3222,7 +3560,7 @@ export type MemberBasicDto = {
      */
     mbrTypeNm?: string;
     /**
-     * Member Classification / Status Code (P, T, S, R, L, D)
+     * Member Classification / Status Code (P, U, R, S, L, B: Suspended, D)
      */
     mbrSttsCd?: string;
     /**
@@ -3242,7 +3580,7 @@ export type MemberBasicDto = {
      */
     aprvDt?: string;
     /**
-     * Account Status (ACTIVE, LOCKED)
+     * Account Status (ACTIVE, LOCKED, SUSPENDED)
      */
     acntSttsCd?: string;
     /**
@@ -3281,6 +3619,18 @@ export type MemberBasicDto = {
      * Document Supplement Request Datetime
      */
     splmntRqstDt?: string;
+    /**
+     * Suspended date and time, only while suspended (status B)
+     */
+    sspnDt?: string;
+    /**
+     * Suspension reason, only while suspended
+     */
+    sspnRsn?: string;
+    /**
+     * Employee who suspended the member (Processed By), only while suspended
+     */
+    sspnEmpNm?: string;
     /**
      * Membership Period Start Date (DD/MM/YYYY)
      */
@@ -3513,7 +3863,7 @@ export type MemberDetailResponse = {
      */
     rprsvNm?: string;
     /**
-     * Account status (ACTIVE, LOCKED)
+     * Account status (ACTIVE, LOCKED, SUSPENDED)
      */
     acntSttsCd?: string;
     /**
@@ -3537,11 +3887,11 @@ export type MemberDetailResponse = {
      */
     canDecideDeletion?: boolean;
     /**
-     * Deletion may be requested now: Pending Approval past the payment deadline, or a Full Member without an application, contract or bid in progress, and no request open
+     * Deletion may be requested now: any member without an application, contract or bid in progress and without an open request
      */
     deletable?: boolean;
     /**
-     * Why the deletion cannot be requested (error code, e.g. MBR017, MBR018, or E09 transactionInProgress), null when deletable
+     * Why the deletion cannot be requested (E09 transaction in progress, REQUEST_PENDING, or an error code), null when deletable
      */
     deletionBlockCd?: string;
     /**
@@ -3700,7 +4050,7 @@ export type MembershipStatusResponse = {
      */
     mbrNo?: string;
     /**
-     * Member status (P: Pending, U: Supplement requested, S: Active, C: Cancelled)
+     * Member status (P: Pending, U: Supplement requested, S: Active, B: Suspended, C: Cancelled)
      */
     mbrSttsCd?: string;
     /**
@@ -3723,6 +4073,13 @@ export type MembershipStatusResponse = {
      * Membership payment due date (DD/MM/YYYY)
      */
     mbrshpPayDueDt?: string;
+};
+
+export type SuspendMemberRequest = {
+    /**
+     * Suspension reason (E11 when empty) / Lý do tạm ngưng
+     */
+    reason: string;
 };
 
 export type AssignMemberOfficerRequest = {
@@ -4287,6 +4644,117 @@ export type UpdateEmpStatusRequest = {
     empSttsCd: string;
 };
 
+export type SaveDebtorRequest = {
+    /**
+     * Customer Type: O organization, P individual / Loại khách hàng
+     */
+    dbtrTypeCd: string;
+    /**
+     * Customer Name / Tên khách hàng
+     */
+    dbtrNm: string;
+    /**
+     * Customer Name (EN) / Tên khách hàng tiếng Anh
+     */
+    dbtrEngNm?: string;
+    /**
+     * Financial institution FNST_CD; give it with fnstBrnchCd / Mã tổ chức tín dụng
+     */
+    fnstCd?: number;
+    /**
+     * Branch FNST_BRNCH_CD; give it with fnstCd / Mã chi nhánh
+     */
+    fnstBrnchCd?: number;
+    /**
+     * FI Customer No.; NPLs of the same institution with this customer number and no debtor are linked / Số khách hàng tại TCTD
+     */
+    crdtrDbtrCd?: string;
+    /**
+     * CIC Customer No.; NPLs with this CIC code and no debtor are linked / Mã khách hàng CIC
+     */
+    cicCd?: string;
+    /**
+     * ID type, COM_CD UII_SE_CD (CCCD / CMND / PSPT for individuals, BRNO / TXNO for organizations); default CCCD or BRNO by Customer Type / Loại giấy tờ
+     */
+    uiiSeCd?: string;
+    /**
+     * Citizen ID / old ID / passport number (individuals) / Số giấy tờ
+     */
+    uiiNo?: string;
+    /**
+     * ID Issue Date / Ngày cấp
+     */
+    uiiIssuDt?: string;
+    /**
+     * ID Issuing Authority / Nơi cấp
+     */
+    uiiIssuInstNm?: string;
+    /**
+     * Province code MCTPV_CD / Mã tỉnh
+     */
+    mctpvCd?: string;
+    /**
+     * District code DIST_CD of the province / Mã quận huyện
+     */
+    distCd?: string;
+    /**
+     * Detailed Address / Địa chỉ chi tiết
+     */
+    daddr?: string;
+    /**
+     * Cooperation Attitude, COM_CD DBTR_CRDNT_ATT_GRD_NO codes 1-5 / Thái độ hợp tác
+     */
+    dbtrCrdntAttGrdNo?: string;
+    /**
+     * Business Status: operating Y / N / Tình trạng hoạt động
+     */
+    entSalsSttsYn?: string;
+    /**
+     * Actions Taken by Credit Institution, COM_CD CIC_NPL_PRCS_CD (CIC code table 14) / Biện pháp TCTD đã thực hiện
+     */
+    actTknCd?: string;
+    /**
+     * Enterprise Type, COM_CD ENT_SHP_CD (organizations) / Loại hình doanh nghiệp
+     */
+    entShpCd?: string;
+    /**
+     * Tax Code / business registration no. (organizations) / Mã số thuế
+     */
+    brno?: string;
+    /**
+     * Charter Capital / Vốn điều lệ
+     */
+    cptl?: number;
+    /**
+     * Currency of the capital, VND by default / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * Related Files group (ATCH_FILE FILE_UNQ_ID) / Nhóm tệp liên quan
+     */
+    atchFile?: string;
+};
+
+export type ApiResponseDebtorSaveResponse = {
+    status?: number;
+    message?: string;
+    data?: DebtorSaveResponse;
+};
+
+/**
+ * Debtor register / edit result / Kết quả đăng ký / sửa debtor
+ */
+export type DebtorSaveResponse = {
+    /**
+     * Debtor code / Mã debtor
+     */
+    dbtrCd?: string;
+    /**
+     * NPLs linked by this save (customer number or CIC code) / NPL được tự liên kết
+     */
+    linkedBndCds?: Array<string>;
+};
+
 export type UpdateTermsPolicyRequest = {
     /**
      * Ignored; regenerated from the effective date
@@ -4748,7 +5216,7 @@ export type UpdateNplAnnouncementRequest = {
     /**
      * Document number (PST_TAG)
      */
-    docNumber?: string;
+    docNumber: string;
     /**
      * Summary (PST_SMRY_CN)
      */
@@ -4921,15 +5389,15 @@ export type LegalDocumentRequest = {
     /**
      * Group (LAW_GROUP_CD)
      */
-    group?: string;
+    group: string;
     /**
      * Field (LAW_FIELD_CD)
      */
-    field?: string;
+    field: string;
     /**
      * Issuing authority (LAW_AGENCY_CD)
      */
-    issuingAuthority?: string;
+    issuingAuthority: string;
     /**
      * Number / sign
      */
@@ -4963,7 +5431,7 @@ export type LegalDocumentRequest = {
      */
     description?: string;
     /**
-     * Published (Y/N; default Y on create, absent keeps the current flag on edit)
+     * Published (Y/N; default N on create, absent keeps the current flag on edit)
      */
     published?: string;
     /**
@@ -5117,7 +5585,7 @@ export type CareerRequest = {
      */
     contentEn?: string;
     /**
-     * Published (Y/N; default Y on create, absent keeps the current flag on edit)
+     * Published (Y/N; default N on create, absent keeps the current flag on edit)
      */
     published?: string;
     /**
@@ -5136,11 +5604,15 @@ export type CareerRequest = {
 
 export type BannerRequest = {
     /**
+     * Banner location: a positionId of GET /api/v1/contents/banners/positions; empty = MAIN_TOP (Home Banner). Ignored on edit
+     */
+    positionId?: string;
+    /**
      * Banner title, also the image alt text
      */
     title: string;
     /**
-     * Display order, 1 ~ number of banners; empty = last. Other banners move to keep 1..n
+     * Display order of a Home Banner, 1 ~ number of banners; empty = last. Other banners move to keep 1..n. Other locations: always 1, ignored
      */
     order?: number;
     /**
@@ -5172,6 +5644,10 @@ export type BannerResponse = {
      * Position ID
      */
     positionId?: string;
+    /**
+     * Location name in the request language
+     */
+    positionName?: string;
     /**
      * Banner title
      */
@@ -5696,6 +6172,265 @@ export type CodeGroupResponse = {
      * Modifier user ID
      */
     mdfcnBy?: string;
+};
+
+export type SaveCollateralAssetRequest = {
+    /**
+     * Credit Collateral Code (CIC Integrated Form), part of the key; fixed on Edit / Mã tài sản bảo đảm tín dụng
+     */
+    crdCltCd: string;
+    /**
+     * Creditor institution FNST_CD; fixed on Edit / Mã tổ chức tín dụng
+     */
+    fnstCd: number;
+    /**
+     * Creditor branch FNST_BRNCH_CD, part of the key; fixed on Edit / Mã chi nhánh
+     */
+    fnstBrnchCd: number;
+    /**
+     * Credit Contract No.: on save the collateral is linked to the live NPLs (not in a LOT) with this Loan Contract No. at the same branch; existing links stay / Số hợp đồng tín dụng
+     */
+    lonCtrNum?: string;
+    /**
+     * Collateral Name; empty = '<type or category name> - <Credit Collateral Code>' / Tên tài sản; để trống thì sinh theo quy tắc
+     */
+    cltrAstNm?: string;
+    /**
+     * Collateral Name (EN); empty = the name / Tên tiếng Anh
+     */
+    cltrAstEngNm?: string;
+    /**
+     * Collateral Type Code of the Integrated Form (CIC code table 12, COM_CD CIC_CLTR_TYPE_CD). When the Category is left empty, Category and Type are converted from this code / Mã loại tài sản bảo đảm theo bảng mã 12 CIC
+     */
+    cltTypCd?: string;
+    /**
+     * Collateral Category, COM_CD CLTR_AST_LCLSF_CD; required unless cltTypCd is given / Nhóm tài sản
+     */
+    cltrAstLclsfCd?: string;
+    /**
+     * Collateral Type of the Category (UP_CD), required unless the Category is TSBDK Other / Loại tài sản
+     */
+    cltrAstTypeCd?: string;
+    /**
+     * Collateral Sub-type / Phân loại chi tiết
+     */
+    cltrAstClsfCd?: string;
+    /**
+     * Detail Type / Loại chi tiết
+     */
+    cltrAstDtlClsfCd?: string;
+    /**
+     * Purpose of Use / Mục đích sử dụng
+     */
+    usePrpDsc?: string;
+    /**
+     * Current Status / Hiện trạng
+     */
+    curStsDsc?: string;
+    /**
+     * Legal Status, COM_CD CLTR_AST_LGL_STTS_CD (E = etc.) / Tình trạng pháp lý
+     */
+    cltrAstLglSttsCd?: string;
+    /**
+     * Legal Status Other Details: required with Legal Status E, ignored otherwise / Chi tiết khác, bắt buộc khi tình trạng pháp lý là E
+     */
+    cltrAstLglSttsEtcCn?: string;
+    /**
+     * Asset Owner Name (personal data, stored encrypted) / Tên chủ sở hữu
+     */
+    ownNam?: string;
+    /**
+     * Owned by: B borrower, T third party / Chủ sở hữu là bên vay (B) hay bên thứ ba (T)
+     */
+    ownTypCd?: string;
+    /**
+     * Joint Collateral Institution: branch code FNST_BRNCH_CD / Chi nhánh đồng nhận bảo đảm
+     */
+    jntBrnCd?: number;
+    /**
+     * Joint Collateral Customer number (stored encrypted) / Số khách hàng đồng bảo đảm
+     */
+    jntCusNum?: string;
+    /**
+     * Joint Collateral Customer name (stored encrypted) / Tên khách hàng đồng bảo đảm
+     */
+    jntCusNam?: string;
+    /**
+     * Notarization Status, N by default / Công chứng
+     */
+    notarYn?: string;
+    /**
+     * Secured Transaction Registration, N by default / Đăng ký giao dịch bảo đảm
+     */
+    cltrRghtStngRegYn?: string;
+    /**
+     * Due Diligence, N by default / Thẩm định thực tế
+     */
+    acinspYn?: string;
+    /**
+     * Due Diligence Date / Ngày thẩm định
+     */
+    acinspDt?: string;
+    /**
+     * Currency of the values, VND by default / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * Total Collateral Value (VND) / Tổng giá trị tài sản bảo đảm (VND)
+     */
+    totCltAmt?: number;
+    /**
+     * Appraisal Agency / Đơn vị thẩm định
+     */
+    aprAgcNam?: string;
+    /**
+     * Appraisal Date / Ngày thẩm định giá
+     */
+    aprDt?: string;
+    /**
+     * Collateral Value at Loan Time / Giá trị tại thời điểm cho vay
+     */
+    loanTtmEvlAmt?: number;
+    /**
+     * Latest Appraised Value / Giá trị thẩm định gần nhất
+     */
+    rcntCltrWrthAmt?: number;
+    /**
+     * Proposed Sale Price (VND) / Giá bán đề xuất
+     */
+    expcDspslAmt?: number;
+    /**
+     * Collateral Value for Customer Loan / Giá trị bảo đảm cho khoản vay
+     */
+    cltrScpAmt?: number;
+    /**
+     * Summary Features / Đặc điểm tóm tắt
+     */
+    cltrAstBscCn?: string;
+    /**
+     * Summary Features (EN)
+     */
+    cltrAstBscEngCn?: string;
+    /**
+     * Collateral Description / Mô tả tài sản
+     */
+    cltrAstDtlCn?: string;
+    /**
+     * Collateral Description (EN)
+     */
+    cltrAstDtlEngCn?: string;
+    /**
+     * Evaluation Files group (ATCH_FILE FILE_UNQ_ID) / Nhóm tệp đánh giá
+     */
+    evlFileUnqId?: string;
+    /**
+     * Main photo group / Nhóm ảnh đại diện
+     */
+    rprsImgFileUnqId?: string;
+    /**
+     * Photos / videos group / Nhóm ảnh, video
+     */
+    cltrAstImgMltFile?: string;
+    /**
+     * Legal Documents group / Nhóm tài liệu pháp lý
+     */
+    lglDcmntFileUnqId?: string;
+    /**
+     * Province MCTPV_CD / Mã tỉnh
+     */
+    mctpvCd?: string;
+    /**
+     * District DIST_CD of the province / Mã quận huyện
+     */
+    distCd?: string;
+    /**
+     * Detailed Address / Địa chỉ chi tiết
+     */
+    daddr?: string;
+    /**
+     * Latitude / Vĩ độ
+     */
+    lat?: string;
+    /**
+     * Longitude / Kinh độ
+     */
+    lng?: string;
+    /**
+     * Area (m²) / Diện tích
+     */
+    ladr?: string;
+    /**
+     * Land use purpose, COM_CD LAND_USE_PRPS_CD / Mục đích sử dụng đất
+     */
+    landUsePrpsCd?: string;
+    /**
+     * Vehicle class, COM_CD TRNS_MNS_CLSF_CD / Loại phương tiện
+     */
+    trnsMnsClsfCd?: string;
+    /**
+     * Vehicle Purpose of Use / Mục đích sử dụng phương tiện
+     */
+    vhcUseDsc?: string;
+    /**
+     * Vehicle Brand / Nhãn hiệu
+     */
+    mkrNm?: string;
+    /**
+     * Weight Unit, COM_CD WGT_UNT_CD / Đơn vị tải trọng
+     */
+    wgtUntCd?: string;
+    /**
+     * Load Capacity / Tải trọng
+     */
+    loadWght?: string;
+    /**
+     * Year of Manufacture / Năm sản xuất
+     */
+    mnftrYr?: string;
+    /**
+     * Place of Manufacture / Nơi sản xuất
+     */
+    mnftrNtnNm?: string;
+    /**
+     * Machinery class, COM_CD MCHN_EQPM_CLSF_CD / Loại máy móc
+     */
+    mchnEqpmClsfCd?: string;
+    /**
+     * Equipment model / Model thiết bị
+     */
+    eqpmMdlNm?: string;
+    /**
+     * Machinery / Equipment Purpose of Use / Mục đích sử dụng máy móc
+     */
+    mchUseDsc?: string;
+};
+
+export type ApiResponseCollateralSaveResponse = {
+    status?: number;
+    message?: string;
+    data?: CollateralSaveResponse;
+};
+
+/**
+ * Collateral register / edit result / Kết quả đăng ký / sửa tài sản bảo đảm
+ */
+export type CollateralSaveResponse = {
+    /**
+     * Collateral code / Mã tài sản bảo đảm
+     */
+    cltrAstCd?: string;
+    /**
+     * Collateral Name as stored / Tên đã lưu
+     */
+    cltrAstNm?: string;
+    /**
+     * Y new collateral, N an existing key was overwritten / Y tạo mới, N ghi đè bản đã có
+     */
+    createdYn?: string;
+    /**
+     * NPLs linked by this save (Credit Contract No.) / NPL được tự liên kết
+     */
+    linkedBndCds?: Array<string>;
 };
 
 /**
@@ -7101,6 +7836,110 @@ export type Schedule = {
 };
 
 /**
+ * NPL deletion request / Yêu cầu xoá NPL
+ */
+export type NplDeletionRequest = {
+    /**
+     * Deletion reason, up to 500 characters / Lý do xoá
+     */
+    reason: string;
+    /**
+     * Approver employee number (Staff Search VPA020500P01) / Mã nhân viên người duyệt
+     */
+    approverEmpNo: string;
+};
+
+export type ApiResponseNplDeletionRequestResponse = {
+    status?: number;
+    message?: string;
+    data?: NplDeletionRequestResponse;
+};
+
+/**
+ * NPL deletion request result / Kết quả yêu cầu xoá NPL
+ */
+export type NplDeletionRequestResponse = {
+    /**
+     * NPL code / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * Approval session ID / Mã phiên phê duyệt
+     */
+    atrzHstryId?: string;
+    /**
+     * Approver employee number / Mã nhân viên người duyệt
+     */
+    approverEmpNo?: string;
+};
+
+export type ApiResponseNplLotUploadResponse = {
+    status?: number;
+    message?: string;
+    data?: NplLotUploadResponse;
+};
+
+export type ExcelRowError = {
+    row?: number;
+    col?: string;
+    header?: string;
+    value?: string;
+    message?: string;
+};
+
+/**
+ * LOT of the upload / LOT trong tệp
+ */
+export type Lot = {
+    /**
+     * LOT UUID (after register)
+     */
+    bndLotId?: string;
+    /**
+     * Generated LOT Code (after register) / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * LOT name / Tên LOT
+     */
+    bndLotNm?: string;
+    /**
+     * NPL codes of the LOT / Mã NPL
+     */
+    bndCds?: Array<string>;
+};
+
+/**
+ * NPL LOT upload result / Kết quả upload LOT
+ */
+export type NplLotUploadResponse = {
+    /**
+     * Data rows read / Số dòng dữ liệu
+     */
+    totalRows?: number;
+    /**
+     * LOTs in the file (one per LOT Name) / Số LOT trong tệp
+     */
+    lotCnt?: number;
+    /**
+     * NPLs in the file / Số NPL trong tệp
+     */
+    nplCnt?: number;
+    /**
+     * Number of errors; Register is allowed only at 0 / Số lỗi
+     */
+    errorCnt?: number;
+    /**
+     * Row errors: row, header (item name), value, message / Lỗi theo dòng
+     */
+    errors?: Array<ExcelRowError>;
+    /**
+     * LOTs of the file; bndLotId and bndLotNo are set after register / Các LOT của tệp
+     */
+    lots?: Array<Lot>;
+};
+
+/**
  * Login account credentials
  */
 export type AccountRequest = {
@@ -7128,6 +7967,18 @@ export type CreateMemberRequest = {
      * Member type: P - Individual, F - Foreigner, O - Organization
      */
     mbrTypeCd: string;
+    /**
+     * Member grade: G General Member (default), active at once with a temporary password by e-mail; T Temporary Member, goes through the document review. A Full Member is a General Member with a registered payment
+     */
+    mbrGrdCd?: 'G' | 'T';
+    /**
+     * Staff in charge of a General Member (candidates of PROC_MBR_JOIN step 2); default: the registering employee
+     */
+    officerEmpNo?: string;
+    /**
+     * SGDN member code issued by the SGDN internal system
+     */
+    sgdnMbrCd?: string;
     /**
      * Document upload session (POST /api/v1/member-document-sessions), required: the documents of the request must be uploaded in it
      */
@@ -7257,7 +8108,11 @@ export type CreatedMemberDto = {
      */
     mbrTypeNm?: string;
     /**
-     * Status code
+     * Member grade: G General (registered directly), T Temporary (document review)
+     */
+    mbrGrdCd?: string;
+    /**
+     * Status code: S active, P pending approval
      */
     mbrSttsCd?: string;
     /**
@@ -7894,14 +8749,6 @@ export type ExcelParseResult = {
     rowNums?: Array<number>;
 };
 
-export type ExcelRowError = {
-    row?: number;
-    col?: string;
-    header?: string;
-    value?: string;
-    message?: string;
-};
-
 export type ApiResponseLabelCacheReloadResponse = {
     status?: number;
     message?: string;
@@ -8269,7 +9116,7 @@ export type CreateNplAnnouncementRequest = {
     /**
      * Document number shown on the platform (PST_TAG)
      */
-    docNumber?: string;
+    docNumber: string;
     /**
      * Summary shown in the list (PST_SMRY_CN)
      */
@@ -8337,9 +9184,9 @@ export type CreateNoticeRequest = {
 
 export type CreateFaqRequest = {
     /**
-     * FAQ category (FAQ_CTGRY_CD)
+     * FAQ category (FAQ_CTGRY_CD; default FAQS General, not in the v0.8 popup)
      */
-    category: string;
+    category?: string;
     /**
      * Question
      */
@@ -8525,6 +9372,30 @@ export type CopyCodeGroupRequest = {
      * Target Code Group Name
      */
     targetGroupNm: string;
+};
+
+export type ApiResponseCollateralDeletionRequestResponse = {
+    status?: number;
+    message?: string;
+    data?: CollateralDeletionRequestResponse;
+};
+
+/**
+ * Collateral deletion request result / Kết quả yêu cầu xoá tài sản bảo đảm
+ */
+export type CollateralDeletionRequestResponse = {
+    /**
+     * Collateral code / Mã tài sản bảo đảm
+     */
+    cltrAstCd?: string;
+    /**
+     * Approval session ID / Mã phiên phê duyệt
+     */
+    atrzHstryId?: string;
+    /**
+     * Approver employee number / Mã nhân viên người duyệt
+     */
+    approverEmpNo?: string;
 };
 
 /**
@@ -9201,17 +10072,17 @@ export type HomePostingResponse = {
 
 export type NplDisclosureRequest = {
     /**
-     * Shown on the platform
+     * Target Disclosure Status: SP Suspend (from ON), ON Resume (from SP), SC Sale Completed (from ON or SP, NPL Status becomes SD) / Trạng thái công bố đích: SP Tạm dừng (từ ON), ON Công bố lại (từ SP), SC Hoàn tất bán (từ ON hoặc SP, trạng thái NPL thành SD)
      */
-    expsrYn: string;
+    expsrSttsCd: string;
     /**
-     * NPL status (SA on sale, UC under contract, SD sold); unchanged when empty
+     * Sale Completion Date, only with SC; give it together with lastDspslPrc (E03) / Ngày hoàn tất bán, chỉ dùng với SC
      */
-    bndSttsCd?: string;
+    dspslCmptnDt?: string;
     /**
-     * Reason of the manual change
+     * Final Sale Price (of the whole LOT for an NPL in a LOT), only with SC; give it together with dspslCmptnDt (E03) / Giá bán cuối cùng, chỉ dùng với SC
      */
-    reason: string;
+    lastDspslPrc?: number;
 };
 
 export type MoveMenuRequest = {
@@ -10628,22 +11499,6 @@ export type AuctionResultResponse = {
 };
 
 /**
- * Collateral
- */
-export type Collateral = {
-    cltrAstCd?: string;
-    cltrAstNm?: string;
-    cltrAstTypeCd?: string;
-    cltrAstClsfCd?: string;
-    cltrAstDtlClsfCd?: string;
-    crncCd?: string;
-    loanTtmEvlAmt?: number;
-    rcntCltrWrthAmt?: number;
-    notarYn?: string;
-    cltrRghtStngRegYn?: string;
-};
-
-/**
  * Creditor
  */
 export type Creditor = {
@@ -10731,6 +11586,10 @@ export type Debtor = {
     uiiIssuDmy?: string;
     uiiIssuInstNm?: string;
     dbtrSttsCd?: string;
+    /**
+     * Number of NPLs linked to this debtor / Số NPL liên kết
+     */
+    lnkdBndCnt?: number;
 };
 
 /**
@@ -10750,21 +11609,42 @@ export type Evaluation = {
      */
     lastEvlDmy?: string;
     evlFileUnqId?: string;
+    /**
+     * Evaluation files with download / preview URLs / Tệp đánh giá
+     */
+    files?: Array<TradeFileDto>;
     prnBlncOn?: number;
     prnBlncOff?: number;
 };
 
 /**
- * Lot
+ * Pending NPL deletion request / Yêu cầu xoá NPL đang chờ duyệt
  */
-export type Lot = {
-    bndLotId?: string;
-    bndLotNo?: string;
-    bndLotNm?: string;
+export type NplDeletionPending = {
     /**
-     * NPL codes of the lot
+     * Approval session ID, used with /approvals/{id}/approve or reject / Mã phiên phê duyệt
      */
-    bndCds?: Array<string>;
+    atrzHstryId?: string;
+    /**
+     * Requested at / Thời điểm yêu cầu
+     */
+    requestedAt?: string;
+    /**
+     * Requester (masked name) / Người yêu cầu
+     */
+    requesterNm?: string;
+    /**
+     * Approver employee number / Mã nhân viên người duyệt
+     */
+    approverEmpNo?: string;
+    /**
+     * Approver (masked name) / Người duyệt
+     */
+    approverNm?: string;
+    /**
+     * Deletion reason / Lý do xoá
+     */
+    reason?: string;
 };
 
 /**
@@ -10864,6 +11744,106 @@ export type NplDetailResponse = {
      */
     unsdBddbtApamt?: number;
     /**
+     * Outstanding debt in the original currency / Dư nợ gốc theo nguyên tệ
+     */
+    prnBlnc?: number;
+    /**
+     * Resolution plan (BND_PRCS_MSRS_CD) / Phương án xử lý
+     */
+    bndPrcsMsrsCd?: string;
+    /**
+     * Resolution plan details / Chi tiết phương án xử lý
+     */
+    bndPrcsMsrsCn?: string;
+    /**
+     * Proposed sale price / Giá đề xuất bán
+     */
+    prpDspslPrc?: number;
+    /**
+     * Balance Reference Date (ddMMyyyy) / Ngày tham chiếu dư nợ
+     */
+    blncCrtrDmy?: string;
+    /**
+     * Sale Completion Date (ddMMyyyy); for an NPL in a LOT the LOT price is in lot.lastDspslPrc / Ngày hoàn tất bán
+     */
+    dspslCmptnDmy?: string;
+    /**
+     * Final Sale Price of a single NPL / Giá bán cuối cùng
+     */
+    lastDspslPrc?: number;
+    /**
+     * Registering member MBR_NO / Mã hội viên đăng ký
+     */
+    mbrNo?: string;
+    /**
+     * Registering member name (masked) / Tên hội viên đăng ký (đã che)
+     */
+    mbrNm?: string;
+    /**
+     * Debt Assumption Agreement No. / Số khế ước nhận nợ
+     */
+    daaNum?: string;
+    /**
+     * Loan Contract Date (ddMMyyyy) / Ngày ký hợp đồng tín dụng
+     */
+    lonCtrDmy?: string;
+    /**
+     * Lending Method / Phương thức cho vay
+     */
+    lndMthCd?: string;
+    /**
+     * Interest Rate (% per year) / Lãi suất
+     */
+    lonInrRat?: number;
+    /**
+     * Loan Purpose by Industry / Mục đích vay theo ngành
+     */
+    prpIndCd?: string;
+    /**
+     * Loan Purpose by Sector / Mục đích vay theo lĩnh vực
+     */
+    prpSctCd?: string;
+    /**
+     * Loan Purpose Description / Mô tả mục đích vay
+     */
+    prpDsc?: string;
+    /**
+     * Actual Overdue Principal / Dư nợ gốc quá hạn thực tế
+     */
+    ovdPrnAmt?: number;
+    /**
+     * Actual Overdue Interest / Dư nợ lãi quá hạn thực tế
+     */
+    ovdIntAmt?: number;
+    /**
+     * Interest Overdue Date (ddMMyyyy) / Ngày quá hạn lãi
+     */
+    intOvdDmy?: string;
+    /**
+     * Restructuring Count / Số lần cơ cấu
+     */
+    rstCnt?: number;
+    /**
+     * Restructured Principal / Gốc đã cơ cấu
+     */
+    rstPrnAmt?: number;
+    /**
+     * Restructured Interest / Lãi đã cơ cấu
+     */
+    rstIntAmt?: number;
+    /**
+     * CIC-referenced Debt Classification / Nhóm nợ theo CIC
+     */
+    cicClsCd?: string;
+    /**
+     * Debtor customer number at the creditor / Số khách hàng tại TCTD
+     */
+    cusNum?: string;
+    /**
+     * Debtor CIC code / Mã CIC của debtor
+     */
+    dbtCicCd?: string;
+    /**
      * Document file group ID
      */
     fileUnqId?: string;
@@ -10892,17 +11872,69 @@ export type NplDetailResponse = {
      */
     rcmdtnYn?: string;
     /**
-     * NPL status
+     * NPL Status: SA On Sale, UC Under Contract (derived: a purchase brokerage or consulting request is running), SD Sale Completed / Trạng thái NPL
      */
     bndSttsCd?: string;
+    /**
+     * Disclosure Status (EXPSR_STTS_CD): BF Before Disclosure, ON In Disclosure, SP Disclosure Suspended, SC Sale Completed / Trạng thái công bố
+     */
+    expsrSttsCd?: string;
+    /**
+     * In Transaction badge: Y while a purchase brokerage or consulting application on the NPL (or its LOT) runs; the NPL is then hidden from other members / Đang giao dịch
+     */
+    inTrnsYn?: string;
+    /**
+     * Disclosure Start Date (ddMMyyyy), first time In Disclosure / Ngày bắt đầu công bố
+     */
+    expsrBgngDmy?: string;
     /**
      * Created at
      */
     crtDt?: string;
     /**
+     * Created by (masked name); null when crtSrcCd = APLY / Người tạo (che tên)
+     */
+    crtByNm?: string;
+    /**
+     * Registered source: ADM admin, APLY user application (show "User Application") / Nguồn đăng ký
+     */
+    crtSrcCd?: string;
+    /**
      * Modified at
      */
     mdfcnDt?: string;
+    /**
+     * Modified by (masked name); null when mdfcnSrcCd = APLY / Người sửa (che tên)
+     */
+    mdfcnByNm?: string;
+    /**
+     * Modified source: ADM admin, APLY user application / Nguồn sửa
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Deleted (Y/N) / Đã xoá
+     */
+    delYn?: string;
+    /**
+     * Deleted at, null unless deleted / Thời điểm xoá
+     */
+    delDt?: string;
+    /**
+     * Deleted by: the approver (masked name) / Người xoá (che tên)
+     */
+    delByNm?: string;
+    /**
+     * Deletion reason / Lý do xoá
+     */
+    delRsn?: string;
+    /**
+     * Deletion request waiting for approval, null when none; [Edit] and [Request Deletion] are locked while it is set / Yêu cầu xoá đang chờ duyệt
+     */
+    deletionRequest?: NplDeletionPending;
+    /**
+     * Y when the viewer is the approver of the pending deletion request / Người xem là người duyệt
+     */
+    canDecideDeletionYn?: string;
     /**
      * Evaluation completed (Y/N)
      */
@@ -10935,6 +11967,48 @@ export type NplDetailResponse = {
      * Debtors
      */
     debtors?: Array<Debtor>;
+    /**
+     * Contracts of the service applications on this NPL or its LOT / Hợp đồng liên quan
+     */
+    relatedContracts?: Array<RelatedContract>;
+};
+
+/**
+ * Related contract / Hợp đồng liên quan
+ */
+export type RelatedContract = {
+    /**
+     * Contract code / Mã hợp đồng
+     */
+    srvcCtrtCd?: string;
+    /**
+     * Contract number / Số hợp đồng
+     */
+    srvcCtrtNo?: string;
+    /**
+     * Contract type (CTRT_SE_CD) / Loại hợp đồng
+     */
+    ctrtSeCd?: string;
+    /**
+     * Contract status (CTRT_STTS_CD) / Trạng thái hợp đồng
+     */
+    ctrtSttsCd?: string;
+    /**
+     * Contract conclusion date (DDMMYYYY) / Ngày ký
+     */
+    ctrtCnclsDmy?: string;
+    /**
+     * Service application ID / Mã đơn dịch vụ
+     */
+    srvcAplyId?: string;
+    /**
+     * Service application number / Số đơn dịch vụ
+     */
+    srvcAplyNo?: string;
+    /**
+     * Service type (SRVC_APLY_SE_CD) / Loại dịch vụ
+     */
+    srvcAplySeCd?: string;
 };
 
 /**
@@ -11136,9 +12210,13 @@ export type PageResponseFeeResponse = {
 
 export type NplSearchRequest = {
     /**
-     * NPL statuses (BND_STTS_CD)
+     * NPL Statuses (SA On Sale, UC Under Contract, SD Sale Completed) / Trạng thái NPL
      */
     bndSttsCds?: Array<string>;
+    /**
+     * Disclosure Statuses (EXPSR_STTS_CD: BF Before, ON In Disclosure, SP Suspended, SC Sale Completed) / Trạng thái công bố
+     */
+    expsrSttsCds?: Array<string>;
     /**
      * Exposed on the platform (Y/N)
      */
@@ -11152,13 +12230,17 @@ export type NplSearchRequest = {
      */
     rcmdtnYn?: string;
     /**
-     * Asset types: V = VAMC, P = brokerage, D = DATC
+     * Asset categories: V = VAMC Asset, D = Sale Brokerage, P = Purchase Brokerage / Loại tài sản
      */
     nplAstSeCds?: Array<string>;
     /**
      * In a lot (Y) or single NPL (N)
      */
     lotYn?: string;
+    /**
+     * Show deleted NPLs only (Y); otherwise deleted NPLs are hidden / Chỉ hiện NPL đã xoá (Y); mặc định ẩn NPL đã xoá
+     */
+    delYn?: string;
     /**
      * NPL code keyword
      */
@@ -11171,6 +12253,22 @@ export type NplSearchRequest = {
      * Debtor code keyword
      */
     dbtrCd?: string;
+    /**
+     * Loan contract number keyword / Từ khoá số hợp đồng tín dụng
+     */
+    loanCtrtNo?: string;
+    /**
+     * Creditor (institution or branch) name keyword / Từ khoá tên tổ chức tín dụng hoặc chi nhánh
+     */
+    crdtrNm?: string;
+    /**
+     * NPL terms (BND_MTRY_SE_CD: SHTM, LTRM) / Kỳ hạn khoản nợ
+     */
+    bndMtrySeCds?: Array<string>;
+    /**
+     * Internal debt classifications of the latest evaluation (BND_CLSF_GRD_CD: BCG1–BCG5) / Nhóm nợ nội bộ
+     */
+    bndClsfGrdCds?: Array<string>;
     /**
      * Loan period ends on or after this date
      */
@@ -11216,9 +12314,17 @@ export type NplListItemResponse = {
      */
     rcmdtnYn?: string;
     /**
-     * NPL status
+     * NPL Status: SA On Sale, UC Under Contract (derived: a purchase brokerage or consulting request is running), SD Sale Completed / Trạng thái NPL
      */
     bndSttsCd?: string;
+    /**
+     * Disclosure Status (EXPSR_STTS_CD): BF Before Disclosure, ON In Disclosure, SP Disclosure Suspended, SC Sale Completed / Trạng thái công bố
+     */
+    expsrSttsCd?: string;
+    /**
+     * In Transaction badge: Y while a purchase brokerage or consulting application on the NPL (or its LOT) runs; the NPL is then hidden from other members / Đang giao dịch
+     */
+    inTrnsYn?: string;
     /**
      * Asset type (V/P/D)
      */
@@ -11247,6 +12353,42 @@ export type NplListItemResponse = {
      * Collateral count
      */
     cltrAstCnt?: number;
+    /**
+     * First creditor institution name / Tên tổ chức tín dụng (chủ nợ đầu tiên)
+     */
+    crdtrNm?: string;
+    /**
+     * First creditor branch name / Tên chi nhánh của chủ nợ đầu tiên
+     */
+    crdtrBrnchNm?: string;
+    /**
+     * Creditor count / Số chủ nợ
+     */
+    crdtrCnt?: number;
+    /**
+     * NPL term (BND_MTRY_SE_CD) / Kỳ hạn
+     */
+    bndMtrySeCd?: string;
+    /**
+     * Currency / Tiền tệ
+     */
+    crncCd?: string;
+    /**
+     * Total outstanding principal in the NPL currency / Tổng dư nợ gốc
+     */
+    prnBlnc?: number;
+    /**
+     * Balance Reference Date (ddMMyyyy) / Ngày tham chiếu dư nợ
+     */
+    blncCrtrDmy?: string;
+    /**
+     * Internal debt classification of the latest evaluation / Nhóm nợ nội bộ
+     */
+    bndClsfGrdCd?: string;
+    /**
+     * Number of users who watchlisted the NPL / Số người quan tâm
+     */
+    itrstCnt?: number;
     /**
      * Loan execution date (DDMMYYYY)
      */
@@ -11296,7 +12438,7 @@ export type NplListItemResponse = {
      */
     crtDt?: string;
     /**
-     * Created by (name)
+     * Created by (masked name) / Người tạo (che tên)
      */
     crtByNm?: string;
     /**
@@ -11304,9 +12446,21 @@ export type NplListItemResponse = {
      */
     mdfcnDt?: string;
     /**
-     * Modified by (name)
+     * Source of the last change: ADM admin (mdfcnByNm = masked name), APLY user application (show "User Application", mdfcnByNm empty) / Nguồn sửa cuối: ADM quản trị, APLY đơn của người dùng
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Modified by (masked admin name) / Người sửa (che tên)
      */
     mdfcnByNm?: string;
+    /**
+     * Deleted at, only for deleted NPLs / Ngày xoá
+     */
+    delDt?: string;
+    /**
+     * Deleted by (masked name), only for deleted NPLs / Người xoá (che tên)
+     */
+    delByNm?: string;
 };
 
 /**
@@ -11339,6 +12493,38 @@ export type ApiResponseNplDetailResponse = {
     status?: number;
     message?: string;
     data?: NplDetailResponse;
+};
+
+export type ApiResponseNplDeletionCheckResponse = {
+    status?: number;
+    message?: string;
+    data?: NplDeletionCheckResponse;
+};
+
+/**
+ * NPL deletion check / Kiểm tra NPL có được yêu cầu xoá không
+ */
+export type NplDeletionCheckResponse = {
+    /**
+     * NPL code / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * Y when no rule blocks the deletion request / Y khi được yêu cầu xoá
+     */
+    deletableYn?: string;
+    /**
+     * Included in a LOT (E04) / Đang thuộc LOT
+     */
+    inLotYn?: string;
+    /**
+     * In Transaction: a purchase brokerage or consulting application runs (E05) / Đang giao dịch
+     */
+    brokerageInProgressYn?: string;
+    /**
+     * Blocking error codes in display order: NPL005 (request waiting for approval), NPL002 (E04), NPL003 (E05) / Mã lỗi chặn
+     */
+    blockingCodes?: Array<string>;
 };
 
 export type NplLotSearchRequest = {
@@ -11376,6 +12562,22 @@ export type NplLotListItemResponse = {
      */
     nplCnt?: number;
     /**
+     * Total outstanding principal of the NPLs (PRN_BLNC) / Tổng dư nợ gốc
+     */
+    prnBlncSum?: number;
+    /**
+     * LOT currency (currency of its NPLs; null when empty) / Tiền tệ LOT
+     */
+    crncCd?: string;
+    /**
+     * Number of currencies among the NPLs (above 1 = legacy mixed LOT) / Số loại tiền tệ
+     */
+    crncCnt?: number;
+    /**
+     * Proposed sale price of the LOT / Giá đề xuất bán của LOT
+     */
+    prpDspslPrc?: number;
+    /**
      * Created at
      */
     crtDt?: string;
@@ -11401,6 +12603,179 @@ export type PageResponseNplLotListItemResponse = {
      * Data list
      */
     content?: Array<NplLotListItemResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponsePageResponseNplLotNplResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseNplLotNplResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseNplLotNplResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<NplLotNplResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponsePageResponseCreditorLookupResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseCreditorLookupResponse;
+};
+
+export type CreditorLookupResponse = {
+    /**
+     * Branch ID (FNST_BRNCH_ID) / ID chi nhánh
+     */
+    fnstBrnchId?: number;
+    /**
+     * Financial institution code (CRDTR_CD) / Mã tổ chức tín dụng
+     */
+    fnstCd?: number;
+    /**
+     * Financial institution name / Tên tổ chức tín dụng
+     */
+    fnstNm?: string;
+    /**
+     * Financial institution abbreviation / Tên viết tắt
+     */
+    fnstAbbrNm?: string;
+    /**
+     * Branch code (CRDTR_BRNCH_CD) / Mã chi nhánh
+     */
+    fnstBrnchCd?: number;
+    /**
+     * Branch name / Tên chi nhánh
+     */
+    fnstBrnchNm?: string;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseCreditorLookupResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<CreditorLookupResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type NplMappingSearchRequest = {
+    /**
+     * Search field: LOAN_CTRT_NO Loan Contract No. (default), BND_CD NPL Code, DBTR_NM Customer (debtor) Name, CUS_NUM Customer No. at the creditor / Trường tìm kiếm
+     */
+    searchType?: string;
+    /**
+     * Keyword, partial match / Từ khoá (tìm gần đúng)
+     */
+    keyword?: string;
+    /**
+     * Linked to at least one collateral (Y) or to none (N); empty = all / Đã liên kết TS bảo đảm
+     */
+    linkedYn?: string;
+};
+
+export type ApiResponsePageResponseNplMappingListItemResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseNplMappingListItemResponse;
+};
+
+export type NplMappingListItemResponse = {
+    /**
+     * NPL code / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * Loan Contract No. / Số hợp đồng tín dụng
+     */
+    loanCtrtNo?: string;
+    /**
+     * Debtor code (the NPL's debtor) / Mã khách hàng vay
+     */
+    dbtrCd?: string;
+    /**
+     * LOT UUID, null for a single NPL / UUID của LOT
+     */
+    bndLotId?: string;
+    /**
+     * LOT Code / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * Linked (not deleted) collateral assets / Số TS bảo đảm liên kết
+     */
+    cltrAstCnt?: number;
+    /**
+     * Link Change: ALLOWED, LOT (Not Allowed (LOT), E02), BROKERAGE (Not Allowed (Brokerage), E03) / Có được đổi liên kết
+     */
+    chgPsblCd?: string;
+    /**
+     * NPL modified date / Ngày sửa NPL
+     */
+    mdfcnDt?: string;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseNplMappingListItemResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<NplMappingListItemResponse>;
     /**
      * Current page number (1-based)
      */
@@ -11838,7 +13213,7 @@ export type MemberResponse = {
      */
     emlAddr?: string;
     /**
-     * Account status (ACTIVE, LOCKED)
+     * Account status (ACTIVE, LOCKED, SUSPENDED)
      */
     acntSttsCd?: string;
     /**
@@ -11850,7 +13225,7 @@ export type MemberResponse = {
      */
     mbrshpPayCd?: string;
     /**
-     * Status label (PENDING_APPROVAL, SUPPLEMENT_REQUESTED, REJECTED, ACTIVE, LOCKED, DELETED, CANCELLED)
+     * Status label (PENDING_APPROVAL, SUPPLEMENT_REQUESTED, REJECTED, ACTIVE, LOCKED, SUSPENDED, DELETED, CANCELLED)
      */
     sttsCd?: string;
     /**
@@ -11920,11 +13295,11 @@ export type ApiResponseListMemberFeePaymentResponse = {
  */
 export type MemberFeePaymentResponse = {
     /**
-     * Payment type: JOIN (at sign-up completion), FRST (first fee or new period), RNWL (renewal), EXMP (exempt period), MIGR (last payment before the history existed)
+     * Payment type: JOIN (at sign-up completion), FRST (first fee or new period), RNWL (renewal), EXMP (exempt period), TERM (terminated), MIGR (last payment before the history existed)
      */
     paySeCd?: string;
     /**
-     * Payment confirmation date
+     * Payment confirmation date; null for an exempt period
      */
     payDt?: string;
     /**
@@ -11935,6 +13310,10 @@ export type MemberFeePaymentResponse = {
      * Membership period end covered
      */
     periodEndDt?: string;
+    /**
+     * Y on the currently valid period (Current badge, [Terminate] button)
+     */
+    currentYn?: string;
     /**
      * Confirming employee number
      */
@@ -12857,12 +14236,34 @@ export type DebtorSearchRequest = {
      * CIC code keyword
      */
     cicCd?: string;
+    /**
+     * Linked: Y has a live linked NPL, N has none, empty all / Liên kết: Y có NPL liên kết (chưa xoá), N không có, để trống là tất cả
+     */
+    linkYn?: string;
+    /**
+     * Financial institution name keyword, full or abbreviated (FNST_NM / FNST_ABBR_NM) / Tên tổ chức tín dụng (đầy đủ hoặc viết tắt), tìm gần đúng
+     */
+    fnstNm?: string;
 };
 
 export type ApiResponsePageResponseDebtorListItemResponse = {
     status?: number;
     message?: string;
     data?: PageResponseDebtorListItemResponse;
+};
+
+/**
+ * Amount in one currency / Số tiền theo một loại tiền
+ */
+export type CurrencyAmount = {
+    /**
+     * Currency code / Mã tiền tệ
+     */
+    crncCd?: string;
+    /**
+     * Amount / Số tiền
+     */
+    amount?: number;
 };
 
 /**
@@ -12893,6 +14294,10 @@ export type DebtorListItemResponse = {
      * CIC code
      */
     cicCd?: string;
+    /**
+     * FI Customer No. (customer number at the credit institution) / Số khách hàng tại TCTD
+     */
+    crdtrDbtrCd?: string;
     /**
      * Enterprise type code
      */
@@ -12954,9 +14359,17 @@ export type DebtorListItemResponse = {
      */
     dbtrSttsCd?: string;
     /**
-     * Number of linked NPLs
+     * Number of linked NPLs (not deleted) / Số NPL liên kết (chưa xoá)
      */
     linkedNplCnt?: number;
+    /**
+     * Total outstanding principal of the linked NPLs, one entry per currency / Tổng dư nợ gốc của các NPL liên kết, mỗi loại tiền một dòng
+     */
+    totPrnBlncs?: Array<CurrencyAmount>;
+    /**
+     * Number of collaterals of the linked NPLs, a shared collateral counted once / Số TS bảo đảm của các NPL liên kết, TS dùng chung chỉ đếm một lần
+     */
+    cltrCnt?: number;
     /**
      * Registration date
      */
@@ -12970,7 +14383,11 @@ export type DebtorListItemResponse = {
      */
     mdfcnDt?: string;
     /**
-     * Modified by (name)
+     * Source of the last change: ADM admin (mdfcnByNm = masked name), APLY user application (show "User Application", mdfcnByNm empty) / Nguồn sửa cuối: ADM quản trị, APLY đơn của người dùng
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Modified by (masked admin name) / Người sửa (che tên)
      */
     mdfcnByNm?: string;
 };
@@ -13036,6 +14453,10 @@ export type DebtorDetailResponse = {
      */
     cicCd?: string;
     /**
+     * FI Customer No. (customer number at the credit institution) / Số khách hàng tại TCTD
+     */
+    crdtrDbtrCd?: string;
+    /**
      * Enterprise type code
      */
     entShpCd?: string;
@@ -13096,9 +14517,17 @@ export type DebtorDetailResponse = {
      */
     dbtrSttsCd?: string;
     /**
-     * Number of linked NPLs
+     * Number of linked NPLs (not deleted) / Số NPL liên kết (chưa xoá)
      */
     linkedNplCnt?: number;
+    /**
+     * Total outstanding principal of the linked NPLs, one entry per currency / Tổng dư nợ gốc của các NPL liên kết, mỗi loại tiền một dòng
+     */
+    totPrnBlncs?: Array<CurrencyAmount>;
+    /**
+     * Number of collaterals of the linked NPLs, a shared collateral counted once / Số TS bảo đảm của các NPL liên kết, TS dùng chung chỉ đếm một lần
+     */
+    cltrCnt?: number;
     /**
      * Registration date
      */
@@ -13112,7 +14541,11 @@ export type DebtorDetailResponse = {
      */
     mdfcnDt?: string;
     /**
-     * Modified by (name)
+     * Source of the last change: ADM admin (mdfcnByNm = masked name), APLY user application (show "User Application", mdfcnByNm empty) / Nguồn sửa cuối: ADM quản trị, APLY đơn của người dùng
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Modified by (masked admin name) / Người sửa (che tên)
      */
     mdfcnByNm?: string;
     /**
@@ -13135,6 +14568,10 @@ export type DebtorDetailResponse = {
      * Attached file group id
      */
     atchFileUnqId?: string;
+    /**
+     * Actions Taken by Credit Institution, COM_CD CIC_NPL_PRCS_CD / Biện pháp TCTD đã thực hiện
+     */
+    actTknCd?: string;
     /**
      * Attached files
      */
@@ -13165,6 +14602,18 @@ export type LinkedNpl = {
      * NPL status
      */
     bndSttsCd?: string;
+    /**
+     * Disclosure status BF / ON / SP / SC / Trạng thái công bố
+     */
+    expsrSttsCd?: string;
+    /**
+     * Currency code / Mã tiền tệ
+     */
+    crncCd?: string;
+    /**
+     * Outstanding principal / Dư nợ gốc
+     */
+    prnBlnc?: number;
 };
 
 export type ApiResponseDashboardSummaryResponse = {
@@ -13755,6 +15204,35 @@ export type PageResponseBannerResponse = {
     totalPages?: number;
 };
 
+export type ApiResponseListBannerPositionResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<BannerPositionResponse>;
+};
+
+export type BannerPositionResponse = {
+    /**
+     * Position ID / Mã vị trí
+     */
+    positionId?: string;
+    /**
+     * Location name in the request language / Tên vị trí
+     */
+    positionName?: string;
+    /**
+     * Most banners the location holds / Số banner tối đa
+     */
+    maxCount?: number;
+    /**
+     * Registered banners / Số banner đã đăng ký
+     */
+    count?: number;
+    /**
+     * Full: disabled in the register popup; [New] is disabled when every location is full / Đã đủ
+     */
+    full?: boolean;
+};
+
 export type ApiResponsePageResponseAboutHistoryResponse = {
     status?: number;
     message?: string;
@@ -13885,6 +15363,30 @@ export type CollateralAssetSearchRequest = {
      * Collateral asset name (Vietnamese or English) keyword
      */
     cltrAstNm?: string;
+    /**
+     * Collateral category code (REST, PERS, FNRT, TSBDK) / Nhóm tài sản bảo đảm
+     */
+    cltrAstLclsfCd?: string;
+    /**
+     * Legal status code (C, P, O, D, S) / Tình trạng pháp lý
+     */
+    cltrAstLglSttsCd?: string;
+    /**
+     * Linked to at least one NPL (Y) or to none (N) / Đã liên kết NPL hay chưa
+     */
+    linkedYn?: string;
+    /**
+     * Linked NPL code keyword / Mã NPL liên kết (tìm gần đúng)
+     */
+    bndCd?: string;
+    /**
+     * NPL selected in the search popup: rows linked to it get linkedToSelectedYn = Y; not a filter / NPL đang chọn ở popup tìm TS (chỉ đánh dấu, không lọc)
+     */
+    selectedBndCd?: string;
+    /**
+     * Show deleted collaterals only (Y); otherwise deleted ones are hidden / Chỉ hiện tài sản đã xoá (Y); mặc định ẩn
+     */
+    delYn?: string;
 };
 
 export type ApiResponsePageResponseCollateralAssetListItemResponse = {
@@ -14025,6 +15527,70 @@ export type CollateralAssetListItemResponse = {
      * Modified by
      */
     mdfcnByNm?: string;
+    /**
+     * Collateral category code / Mã nhóm tài sản
+     */
+    cltrAstLclsfCd?: string;
+    /**
+     * Collateral category name (code when not in COM_CD) / Tên nhóm tài sản
+     */
+    cltrAstLclsfNm?: string;
+    /**
+     * Province name of the first characteristic / Tên tỉnh, thành phố
+     */
+    mctpvNm?: string;
+    /**
+     * Collateral value for customer loan (CLTR_SCP_AMT) / Giá trị bảo đảm cho khoản vay
+     */
+    cltrScpAmt?: number;
+    /**
+     * Legal status code / Mã tình trạng pháp lý
+     */
+    cltrAstLglSttsCd?: string;
+    /**
+     * Legal status name / Tên tình trạng pháp lý
+     */
+    cltrAstLglSttsNm?: string;
+    /**
+     * Linked NPLs shown on the platform (EXPSR_YN = Y); interim Disclosure Status input until N1 / Số NPL liên kết đang công bố
+     */
+    expsrBndCnt?: number;
+    /**
+     * Linked NPLs with Sale Completed (BND_STTS_CD = SD) / Số NPL liên kết đã bán
+     */
+    sldBndCnt?: number;
+    /**
+     * Number of member watchlists holding the asset (ITRST_THING) / Số lượt quan tâm
+     */
+    itrstCnt?: number;
+    /**
+     * Y when linked to the NPL given in selectedBndCd, else N; null without selectedBndCd / Đã liên kết với NPL đang chọn
+     */
+    linkedToSelectedYn?: string;
+    /**
+     * Disclosure Status from the linked NPLs: ON > SP > BF, SC only when all are sold, null without a linked NPL / Trạng thái công bố theo các NPL liên kết
+     */
+    expsrSttsCd?: string;
+    /**
+     * Total Collateral Value (VND) / Tổng giá trị tài sản bảo đảm (VND)
+     */
+    totCltAmt?: number;
+    /**
+     * Appraisal Date (ddMMyyyy) / Ngày thẩm định giá
+     */
+    aprDmy?: string;
+    /**
+     * Registered by: ADM admin, APLY user application / Nguồn đăng ký
+     */
+    crtSrcCd?: string;
+    /**
+     * Modified by: ADM admin, APLY user application (no name then) / Nguồn sửa
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Deleted date, for delYn = Y / Ngày xoá
+     */
+    delDt?: string;
 };
 
 /**
@@ -14080,9 +15646,17 @@ export type Characteristic = {
      */
     mctpvCd?: string;
     /**
+     * Province / city name / Tên tỉnh, thành phố
+     */
+    mctpvNm?: string;
+    /**
      * Dist cd (DIST_CD)
      */
     distCd?: string;
+    /**
+     * District name / Tên quận, huyện
+     */
+    distNm?: string;
     /**
      * Detailed address
      */
@@ -14163,6 +15737,22 @@ export type Characteristic = {
      * Bnd clm rght clsf cd (BND_CLM_RGHT_CLSF_CD)
      */
     bndClmRghtClsfCd?: string;
+    /**
+     * Vehicle Purpose of Use / Mục đích sử dụng phương tiện
+     */
+    vhcUseDsc?: string;
+    /**
+     * Weight Unit (COM_CD WGT_UNT_CD) / Đơn vị tải trọng
+     */
+    wgtUntCd?: string;
+    /**
+     * Machinery / Equipment Purpose of Use / Mục đích sử dụng máy móc
+     */
+    mchUseDsc?: string;
+    /**
+     * Equipment model / Model thiết bị
+     */
+    eqpmMdlNm?: string;
 };
 
 /**
@@ -14181,6 +15771,122 @@ export type CollateralAssetDetailResponse = {
      * Cltr ast eng nm (CLTR_AST_ENG_NM)
      */
     cltrAstEngNm?: string;
+    /**
+     * Creditor institution FNST_CD / Mã tổ chức tín dụng
+     */
+    fnstCd?: number;
+    /**
+     * Creditor branch FNST_BRNCH_CD, part of the key / Mã chi nhánh
+     */
+    fnstBrnchCd?: number;
+    /**
+     * Credit Collateral Code, part of the key / Mã tài sản bảo đảm tín dụng
+     */
+    crdCltCd?: string;
+    /**
+     * Credit Contract No. / Số hợp đồng tín dụng
+     */
+    lonCtrNum?: string;
+    /**
+     * Creditor institution name / Tên tổ chức tín dụng
+     */
+    fnstNm?: string;
+    /**
+     * Creditor branch name / Tên chi nhánh
+     */
+    fnstBrnchNm?: string;
+    /**
+     * Collateral Type Code (CIC code table 12) / Mã loại tài sản bảo đảm
+     */
+    cltTypCd?: string;
+    /**
+     * Collateral Type Code name / Tên mã loại tài sản bảo đảm
+     */
+    cltTypNm?: string;
+    /**
+     * Purpose of Use / Mục đích sử dụng
+     */
+    usePrpDsc?: string;
+    /**
+     * Current Status / Hiện trạng
+     */
+    curStsDsc?: string;
+    /**
+     * Total Collateral Value (VND) / Tổng giá trị tài sản bảo đảm (VND)
+     */
+    totCltAmt?: number;
+    /**
+     * Appraisal Agency / Đơn vị thẩm định
+     */
+    aprAgcNam?: string;
+    /**
+     * Appraisal Date (ddMMyyyy) / Ngày thẩm định giá
+     */
+    aprDmy?: string;
+    /**
+     * Asset Owner Name; masked when ownerPiiMaskedYn is Y / Tên chủ sở hữu
+     */
+    ownNam?: string;
+    /**
+     * Owned by: B borrower, T third party / Chủ sở hữu: B bên vay, T bên thứ ba
+     */
+    ownTypCd?: string;
+    /**
+     * Joint Collateral Institution branch code / Mã chi nhánh đồng nhận bảo đảm
+     */
+    jntBrnCd?: number;
+    /**
+     * Joint Collateral Institution branch name / Tên chi nhánh đồng nhận bảo đảm
+     */
+    jntBrnNm?: string;
+    /**
+     * Joint Collateral Customer number; masked when ownerPiiMaskedYn is Y / Số khách hàng đồng bảo đảm
+     */
+    jntCusNum?: string;
+    /**
+     * Joint Collateral Customer name; masked when ownerPiiMaskedYn is Y / Tên khách hàng đồng bảo đảm
+     */
+    jntCusNam?: string;
+    /**
+     * Y: owner and joint customer are masked (viewer has no READ on A04030000) / Y: dữ liệu cá nhân đã che
+     */
+    ownerPiiMaskedYn?: string;
+    /**
+     * Disclosure Status from the linked NPLs: ON > SP > BF, SC only when all are sold, null without a linked NPL / Trạng thái công bố theo các NPL liên kết
+     */
+    expsrSttsCd?: string;
+    /**
+     * Registered by: ADM admin, APLY user application / Nguồn đăng ký
+     */
+    crtSrcCd?: string;
+    /**
+     * Modified by: ADM admin, APLY user application / Nguồn sửa
+     */
+    mdfcnSrcCd?: string;
+    /**
+     * Deleted Y / N / Đã xoá
+     */
+    delYn?: string;
+    /**
+     * Deleted date / Ngày xoá
+     */
+    delDt?: string;
+    /**
+     * Deleted by (masked) / Người xoá (đã che)
+     */
+    delByNm?: string;
+    /**
+     * Deletion reason / Lý do xoá
+     */
+    delRsn?: string;
+    /**
+     * Deletion request waiting for approval, null when none; [Edit] and [Request Deletion] are locked while it is set / Yêu cầu xoá đang chờ duyệt
+     */
+    deletionRequest?: NplDeletionPending;
+    /**
+     * Y when the viewer is the approver of the waiting request / Y khi người xem là người duyệt
+     */
+    canDecideDeletionYn?: string;
     /**
      * Cltr ast type cd (CLTR_AST_TYPE_CD)
      */
@@ -14318,6 +16024,14 @@ export type CollateralAssetDetailResponse = {
      */
     cltrAstTypeNm?: string;
     /**
+     * Collateral category name / Tên nhóm tài sản
+     */
+    cltrAstLclsfNm?: string;
+    /**
+     * Legal status name / Tên tình trạng pháp lý
+     */
+    cltrAstLglSttsNm?: string;
+    /**
      * Registered by
      */
     crtByNm?: string;
@@ -14345,6 +16059,63 @@ export type CollateralAssetDetailResponse = {
      * Image files: representative image first, then the multi-image group
      */
     imageFiles?: Array<TradeFileDto>;
+};
+
+export type ApiResponseCollateralDeletionCheckResponse = {
+    status?: number;
+    message?: string;
+    data?: CollateralDeletionCheckResponse;
+};
+
+/**
+ * Collateral asset deletion check / Kiểm tra TS đảm bảo có được yêu cầu xoá không
+ */
+export type CollateralDeletionCheckResponse = {
+    /**
+     * Collateral asset code / Mã TS đảm bảo
+     */
+    cltrAstCd?: string;
+    /**
+     * Y when no rule blocks the deletion request / Y khi được yêu cầu xoá
+     */
+    deletableYn?: string;
+    /**
+     * Blocking error codes in display order: CLT009 (deletion request waiting), NPL002 (E04, linked NPL in a LOT), NPL003 (E05, linked NPL under brokerage) / Mã lỗi chặn
+     */
+    blockingCodes?: Array<string>;
+    /**
+     * Linked NPLs that are in a LOT / NPL liên kết đang thuộc LOT
+     */
+    inLotBndCds?: Array<string>;
+    /**
+     * Linked NPLs under sale or purchase brokerage / NPL liên kết đang môi giới
+     */
+    brokerageBndCds?: Array<string>;
+};
+
+export type ApiResponseListCollateralTypeNode = {
+    status?: number;
+    message?: string;
+    data?: Array<CollateralTypeNode>;
+};
+
+export type CollateralTypeNode = {
+    /**
+     * Code group of the level: CLTR_AST_LCLSF_CD (Category), CLTR_AST_TYPE_CD (Type), a sub-type group (LAND_AST_CLSF_CD, TRNS_MNS_CLSF_CD, MCHN_EQPM_CLSF_CD, MSCRT_CLSF_CD, BND_CLM_RGHT_CLSF_CD) or VHCL_DTL_CLSF_CD (Detail Type) / Nhóm mã của cấp
+     */
+    groupCd?: string;
+    /**
+     * Code sent in cltrAstLclsfCd / cltrAstTypeCd / cltrAstClsfCd / cltrAstDtlClsfCd / Mã
+     */
+    cd?: string;
+    /**
+     * Name in the request language / Tên theo ngôn ngữ
+     */
+    nm?: string;
+    /**
+     * Next level, empty when there is none / Cấp con
+     */
+    children?: unknown;
 };
 
 export type ApiResponseMapStringListCodeLookupResponse = {
@@ -15148,13 +16919,6 @@ export type DeleteProgramsRequest = {
      * Program codes to delete
      */
     prgrmCds: Array<string>;
-};
-
-export type DebtorDeleteRequest = {
-    /**
-     * Debtor codes selected in the grid
-     */
-    dbtrCds: Array<string>;
 };
 
 export type DeletePostsRequest = {
@@ -16368,7 +18132,7 @@ export type UpdateScheduleResponses = {
 
 export type UpdateScheduleResponse = UpdateScheduleResponses[keyof UpdateScheduleResponses];
 
-export type DeleteNplLotData = {
+export type GetNplData = {
     body?: never;
     headers?: {
         /**
@@ -16378,22 +18142,49 @@ export type DeleteNplLotData = {
     };
     path: {
         /**
-         * LOT UUID (BND_LOT_ID)
+         * NPL code
          */
-        bndLotId: string;
+        bndCd: string;
     };
     query?: never;
-    url: '/api/v1/npl-lots/{bndLotId}';
+    url: '/api/v1/npls/{bndCd}';
 };
 
-export type DeleteNplLotResponses = {
+export type GetNplResponses = {
     /**
      * OK
      */
-    200: ApiResponseVoid;
+    200: ApiResponseNplDetailResponse;
 };
 
-export type DeleteNplLotResponse = DeleteNplLotResponses[keyof DeleteNplLotResponses];
+export type GetNplResponse = GetNplResponses[keyof GetNplResponses];
+
+export type UpdateNplData = {
+    body: SaveNplRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * NPL code
+         */
+        bndCd: string;
+    };
+    query?: never;
+    url: '/api/v1/npls/{bndCd}';
+};
+
+export type UpdateNplResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplSaveResponse;
+};
+
+export type UpdateNplResponse = UpdateNplResponses[keyof UpdateNplResponses];
 
 export type GetNplLotData = {
     body?: never;
@@ -16502,6 +18293,60 @@ export type ReplaceLotNplsResponses = {
 };
 
 export type ReplaceLotNplsResponse = ReplaceLotNplsResponses[keyof ReplaceLotNplsResponses];
+
+export type GetMappingData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * NPL code (BND_CD)
+         */
+        bndCd: string;
+    };
+    query?: never;
+    url: '/api/v1/npl-collateral-mappings/{bndCd}';
+};
+
+export type GetMappingResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplMappingDetailResponse;
+};
+
+export type GetMappingResponse = GetMappingResponses[keyof GetMappingResponses];
+
+export type SaveMappingData = {
+    body: UpdateNplMappingRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * NPL code (BND_CD)
+         */
+        bndCd: string;
+    };
+    query?: never;
+    url: '/api/v1/npl-collateral-mappings/{bndCd}';
+};
+
+export type SaveMappingResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplMappingDetailResponse;
+};
+
+export type SaveMappingResponse = SaveMappingResponses[keyof SaveMappingResponses];
 
 export type GetMessageData = {
     body?: never;
@@ -16746,6 +18591,33 @@ export type UpdateMemberResponses = {
 
 export type UpdateMemberResponse = UpdateMemberResponses[keyof UpdateMemberResponses];
 
+export type UnsuspendData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Member number
+         */
+        mbrNo: string;
+    };
+    query?: never;
+    url: '/api/v1/members/{mbrNo}/unsuspend';
+};
+
+export type UnsuspendResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMembershipStatusResponse;
+};
+
+export type UnsuspendResponse = UnsuspendResponses[keyof UnsuspendResponses];
+
 export type UnlockData = {
     body?: never;
     headers?: {
@@ -16772,6 +18644,33 @@ export type UnlockResponses = {
 };
 
 export type UnlockResponse = UnlockResponses[keyof UnlockResponses];
+
+export type SuspendData = {
+    body: SuspendMemberRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Member number
+         */
+        mbrNo: string;
+    };
+    query?: never;
+    url: '/api/v1/members/{mbrNo}/suspend';
+};
+
+export type SuspendResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMembershipStatusResponse;
+};
+
+export type SuspendResponse = SuspendResponses[keyof SuspendResponses];
 
 export type ReassignData = {
     body: AssignMemberOfficerRequest;
@@ -17362,6 +19261,60 @@ export type UpdateStatusResponses = {
 };
 
 export type UpdateStatusResponse = UpdateStatusResponses[keyof UpdateStatusResponses];
+
+export type GetDebtorData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Debtor code
+         */
+        dbtrCd: string;
+    };
+    query?: never;
+    url: '/api/v1/debtors/{dbtrCd}';
+};
+
+export type GetDebtorResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseDebtorDetailResponse;
+};
+
+export type GetDebtorResponse = GetDebtorResponses[keyof GetDebtorResponses];
+
+export type UpdateDebtorData = {
+    body: SaveDebtorRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Debtor code
+         */
+        dbtrCd: string;
+    };
+    query?: never;
+    url: '/api/v1/debtors/{dbtrCd}';
+};
+
+export type UpdateDebtorResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseDebtorSaveResponse;
+};
+
+export type UpdateDebtorResponse = UpdateDebtorResponses[keyof UpdateDebtorResponses];
 
 export type Detail2Data = {
     body?: never;
@@ -18534,6 +20487,60 @@ export type UpdateGroupResponses = {
 };
 
 export type UpdateGroupResponse = UpdateGroupResponses[keyof UpdateGroupResponses];
+
+export type GetCollateralAssetData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Collateral asset code
+         */
+        cltrAstCd: string;
+    };
+    query?: never;
+    url: '/api/v1/collateral-assets/{cltrAstCd}';
+};
+
+export type GetCollateralAssetResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCollateralAssetDetailResponse;
+};
+
+export type GetCollateralAssetResponse = GetCollateralAssetResponses[keyof GetCollateralAssetResponses];
+
+export type UpdateCollateralData = {
+    body: SaveCollateralAssetRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Collateral code
+         */
+        cltrAstCd: string;
+    };
+    query?: never;
+    url: '/api/v1/collateral-assets/{cltrAstCd}';
+};
+
+export type UpdateCollateralResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCollateralSaveResponse;
+};
+
+export type UpdateCollateralResponse = UpdateCollateralResponses[keyof UpdateCollateralResponses];
 
 export type DeleteAuctionData = {
     body?: never;
@@ -21195,6 +23202,80 @@ export type SyncResponses = {
 
 export type SyncResponse = SyncResponses[keyof SyncResponses];
 
+export type GetNplsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        searchRequest: NplSearchRequest;
+    };
+    url: '/api/v1/npls';
+};
+
+export type GetNplsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseNplListItemResponse;
+};
+
+export type GetNplsResponse = GetNplsResponses[keyof GetNplsResponses];
+
+export type CreateNplData = {
+    body: SaveNplRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/npls';
+};
+
+export type CreateNplResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplSaveResponse;
+};
+
+export type CreateNplResponse = CreateNplResponses[keyof CreateNplResponses];
+
+export type RequestDeletionData = {
+    body: NplDeletionRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * NPL code
+         */
+        bndCd: string;
+    };
+    query?: never;
+    url: '/api/v1/npls/{bndCd}/deletion-requests';
+};
+
+export type RequestDeletionResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplDeletionRequestResponse;
+};
+
+export type RequestDeletionResponse = RequestDeletionResponses[keyof RequestDeletionResponses];
+
 export type GetNplLotsData = {
     body?: never;
     headers?: {
@@ -21241,6 +23322,94 @@ export type CreateNplLotResponses = {
 };
 
 export type CreateNplLotResponse = CreateNplLotResponses[keyof CreateNplLotResponses];
+
+export type Upload1Data = {
+    body?: {
+        file: Blob | File;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/npl-lots/upload';
+};
+
+export type Upload1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplLotUploadResponse;
+};
+
+export type Upload1Response = Upload1Responses[keyof Upload1Responses];
+
+export type ValidateUploadData = {
+    body?: {
+        file: Blob | File;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/npl-lots/upload/validate';
+};
+
+export type ValidateUploadResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseNplLotUploadResponse;
+};
+
+export type ValidateUploadResponse = ValidateUploadResponses[keyof ValidateUploadResponses];
+
+export type Upload2Data = {
+    body?: {
+        /**
+         * Files / Tệp
+         */
+        files?: Array<Blob | File>;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        /**
+         * Record type: npl, collateral, debtor / Loại bản ghi
+         */
+        target: string;
+        /**
+         * files (documents, default) or media (collateral photos and videos) / Loại tệp
+         */
+        kind?: string;
+        /**
+         * Existing group to append to / Nhóm tệp đã có
+         */
+        fileUnqId?: string;
+    };
+    url: '/api/v1/npl-files';
+};
+
+export type Upload2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseContentFileGroupResponse;
+};
+
+export type Upload2Response = Upload2Responses[keyof Upload2Responses];
 
 export type GetMessagesData = {
     body?: never;
@@ -21416,11 +23585,11 @@ export type GetMembersData = {
          */
         aprvToDt?: string;
         /**
-         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only
+         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code
          */
         searchField?: 'ALL' | 'MBR_NO' | 'SGDN_MBR_NO' | 'LGN_ID' | 'MBR_NM' | 'TELNO' | 'EML_ADDR' | 'ORGNZ_NM' | 'MST_NO';
         /**
-         * Search text, partial match on searchField
+         * Search text, partial match on the original value of searchField (case and accents ignored)
          */
         searchText?: string;
         /**
@@ -21432,9 +23601,9 @@ export type GetMembersData = {
          */
         mbrTypeCds?: Array<'P' | 'F' | 'O'>;
         /**
-         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords)
+         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords), SUSPENDED suspended
          */
-        sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'>;
+        sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'>;
         /**
          * Membership: PAID paid, EXEMPT exempt (both with a currently valid membership period), NONE no currently valid membership period
          */
@@ -21458,7 +23627,7 @@ export type GetMembersData = {
         /**
          * Raw member status (MBR_STTS_CD)
          */
-        mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'D'>;
+        mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'B' | 'D'>;
         /**
          * Legacy: member or assignee name keyword - use searchField=MBR_NM
          */
@@ -21630,6 +23799,33 @@ export type ResendPasswordSetupLinkResponses = {
 
 export type ResendPasswordSetupLinkResponse = ResendPasswordSetupLinkResponses[keyof ResendPasswordSetupLinkResponses];
 
+export type TerminateMembershipData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Member number
+         */
+        mbrNo: string;
+    };
+    query?: never;
+    url: '/api/v1/members/{mbrNo}/membership-fee/terminate';
+};
+
+export type TerminateMembershipResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMembershipStatusResponse;
+};
+
+export type TerminateMembershipResponse = TerminateMembershipResponses[keyof TerminateMembershipResponses];
+
 export type RegisterMembershipPaymentData = {
     body: RegisterMembershipPaymentRequest;
     headers?: {
@@ -21745,7 +23941,7 @@ export type UploadDocumentScansResponses = {
 
 export type UploadDocumentScansResponse = UploadDocumentScansResponses[keyof UploadDocumentScansResponses];
 
-export type RequestDeletionData = {
+export type RequestDeletion1Data = {
     body: MemberDeletionRequest;
     headers?: {
         /**
@@ -21763,16 +23959,16 @@ export type RequestDeletionData = {
     url: '/api/v1/members/{mbrNo}/deletion-request';
 };
 
-export type RequestDeletionResponses = {
+export type RequestDeletion1Responses = {
     /**
      * OK
      */
     200: ApiResponseMemberDeletionRequestResponse;
 };
 
-export type RequestDeletionResponse = RequestDeletionResponses[keyof RequestDeletionResponses];
+export type RequestDeletion1Response = RequestDeletion1Responses[keyof RequestDeletion1Responses];
 
-export type RequestDeletion1Data = {
+export type RequestDeletion2Data = {
     body: MemberDeletionRequest;
     headers?: {
         /**
@@ -21790,14 +23986,14 @@ export type RequestDeletion1Data = {
     url: '/api/v1/members/{mbrNo}/deletion';
 };
 
-export type RequestDeletion1Responses = {
+export type RequestDeletion2Responses = {
     /**
      * OK
      */
     200: ApiResponseMemberDeletionRequestResponse;
 };
 
-export type RequestDeletion1Response = RequestDeletion1Responses[keyof RequestDeletion1Responses];
+export type RequestDeletion2Response = RequestDeletion2Responses[keyof RequestDeletion2Responses];
 
 export type Receive3Data = {
     body?: ReceiveMemberApprovalRequest;
@@ -21924,7 +24120,7 @@ export type OpenSessionResponses = {
 
 export type OpenSessionResponse = OpenSessionResponses[keyof OpenSessionResponses];
 
-export type Upload1Data = {
+export type Upload3Data = {
     body?: {
         file: Blob | File;
     };
@@ -21949,14 +24145,14 @@ export type Upload1Data = {
     url: '/api/v1/member-document-sessions/{sessionId}/files';
 };
 
-export type Upload1Responses = {
+export type Upload3Responses = {
     /**
      * OK
      */
     200: ApiResponseMemberDocumentUploadResponse;
 };
 
-export type Upload1Response = Upload1Responses[keyof Upload1Responses];
+export type Upload3Response = Upload3Responses[keyof Upload3Responses];
 
 export type GetProvincesData = {
     body?: never;
@@ -22437,6 +24633,53 @@ export type ResetEmployeePasswordResponses = {
 
 export type ResetEmployeePasswordResponse = ResetEmployeePasswordResponses[keyof ResetEmployeePasswordResponses];
 
+export type GetDebtorsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        searchRequest: DebtorSearchRequest;
+    };
+    url: '/api/v1/debtors';
+};
+
+export type GetDebtorsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseDebtorListItemResponse;
+};
+
+export type GetDebtorsResponse = GetDebtorsResponses[keyof GetDebtorsResponses];
+
+export type CreateDebtorData = {
+    body: SaveDebtorRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/debtors';
+};
+
+export type CreateDebtorResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseDebtorSaveResponse;
+};
+
+export type CreateDebtorResponse = CreateDebtorResponses[keyof CreateDebtorResponses];
+
 export type Delete3Data = {
     body: TermsPolicyIdsRequest;
     headers?: {
@@ -22897,7 +25140,7 @@ export type Create8Responses = {
 
 export type Create8Response = Create8Responses[keyof Create8Responses];
 
-export type Upload2Data = {
+export type Upload4Data = {
     body?: {
         files?: Array<Blob | File>;
     };
@@ -22917,18 +25160,22 @@ export type Upload2Data = {
          * Existing group to append to
          */
         fileUnqId?: string;
+        /**
+         * Thumbnail of a news / media / resource post
+         */
+        thumbnail?: boolean;
     };
     url: '/api/v1/contents/files';
 };
 
-export type Upload2Responses = {
+export type Upload4Responses = {
     /**
      * OK
      */
     200: ApiResponseContentFileGroupResponse;
 };
 
-export type Upload2Response = Upload2Responses[keyof Upload2Responses];
+export type Upload4Response = Upload4Responses[keyof Upload4Responses];
 
 export type DeleteFaqsData = {
     body: DeletePostsRequest;
@@ -23847,6 +26094,80 @@ export type CopyGroupResponses = {
 
 export type CopyGroupResponse = CopyGroupResponses[keyof CopyGroupResponses];
 
+export type GetCollateralAssetsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        searchRequest: CollateralAssetSearchRequest;
+    };
+    url: '/api/v1/collateral-assets';
+};
+
+export type GetCollateralAssetsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseCollateralAssetListItemResponse;
+};
+
+export type GetCollateralAssetsResponse = GetCollateralAssetsResponses[keyof GetCollateralAssetsResponses];
+
+export type CreateCollateralData = {
+    body: SaveCollateralAssetRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/collateral-assets';
+};
+
+export type CreateCollateralResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCollateralSaveResponse;
+};
+
+export type CreateCollateralResponse = CreateCollateralResponses[keyof CreateCollateralResponses];
+
+export type RequestDeletion3Data = {
+    body: NplDeletionRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Collateral asset code
+         */
+        cltrAstCd: string;
+    };
+    query?: never;
+    url: '/api/v1/collateral-assets/{cltrAstCd}/deletion-requests';
+};
+
+export type RequestDeletion3Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCollateralDeletionRequestResponse;
+};
+
+export type RequestDeletion3Response = RequestDeletion3Responses[keyof RequestDeletion3Responses];
+
 export type RejectData = {
     body: BidderActionRequest;
     headers?: {
@@ -24680,7 +27001,7 @@ export type UpdateUse1Responses = {
 
 export type UpdateUse1Response = UpdateUse1Responses[keyof UpdateUse1Responses];
 
-export type UpdateNplData = {
+export type UpdateNpl1Data = {
     body: HomePostingRequest;
     headers?: {
         /**
@@ -24698,14 +27019,14 @@ export type UpdateNplData = {
     url: '/api/v1/npls/{bndCd}/home-posting';
 };
 
-export type UpdateNplResponses = {
+export type UpdateNpl1Responses = {
     /**
      * OK
      */
     200: ApiResponseHomePostingResponse;
 };
 
-export type UpdateNplResponse = UpdateNplResponses[keyof UpdateNplResponses];
+export type UpdateNpl1Response = UpdateNpl1Responses[keyof UpdateNpl1Responses];
 
 export type UpdateDisclosureData = {
     body: NplDisclosureRequest;
@@ -25030,7 +27351,7 @@ export type Publish4Responses = {
 
 export type Publish4Response = Publish4Responses[keyof Publish4Responses];
 
-export type UpdateCollateralData = {
+export type UpdateCollateral1Data = {
     body: HomePostingRequest;
     headers?: {
         /**
@@ -25048,14 +27369,14 @@ export type UpdateCollateralData = {
     url: '/api/v1/collateral-assets/{cltrAstCd}/home-posting';
 };
 
-export type UpdateCollateralResponses = {
+export type UpdateCollateral1Responses = {
     /**
      * OK
      */
     200: ApiResponseHomePostingResponse;
 };
 
-export type UpdateCollateralResponse = UpdateCollateralResponses[keyof UpdateCollateralResponses];
+export type UpdateCollateral1Response = UpdateCollateral1Responses[keyof UpdateCollateral1Responses];
 
 export type UpdateStatus1Data = {
     body: UpdateApprovalProcessStatusRequest;
@@ -26679,32 +29000,7 @@ export type GetStatus1Responses = {
 
 export type GetStatus1Response = GetStatus1Responses[keyof GetStatus1Responses];
 
-export type GetNplsData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        pageRequest: PageRequest;
-        searchRequest: NplSearchRequest;
-    };
-    url: '/api/v1/npls';
-};
-
-export type GetNplsResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePageResponseNplListItemResponse;
-};
-
-export type GetNplsResponse = GetNplsResponses[keyof GetNplsResponses];
-
-export type GetNplData = {
+export type CheckDeletionData = {
     body?: never;
     headers?: {
         /**
@@ -26719,17 +29015,17 @@ export type GetNplData = {
         bndCd: string;
     };
     query?: never;
-    url: '/api/v1/npls/{bndCd}';
+    url: '/api/v1/npls/{bndCd}/deletion-check';
 };
 
-export type GetNplResponses = {
+export type CheckDeletionResponses = {
     /**
      * OK
      */
-    200: ApiResponseNplDetailResponse;
+    200: ApiResponseNplDeletionCheckResponse;
 };
 
-export type GetNplResponse = GetNplResponses[keyof GetNplResponses];
+export type CheckDeletionResponse = CheckDeletionResponses[keyof CheckDeletionResponses];
 
 export type ExportNplsData = {
     body?: never;
@@ -26742,11 +29038,99 @@ export type ExportNplsData = {
     path?: never;
     query: {
         searchRequest: NplSearchRequest;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/npls/excel';
 };
 
 export type ExportNplsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetLotCandidatesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * LOT UUID (BND_LOT_ID)
+         */
+        bndLotId: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * NPL code keyword / Từ khoá mã NPL
+         */
+        bndCd?: string;
+        /**
+         * NPL name keyword (VI or EN) / Từ khoá tên NPL
+         */
+        bndNm?: string;
+    };
+    url: '/api/v1/npl-lots/{bndLotId}/candidates';
+};
+
+export type GetLotCandidatesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseNplLotNplResponse;
+};
+
+export type GetLotCandidatesResponse = GetLotCandidatesResponses[keyof GetLotCandidatesResponses];
+
+export type DownloadTemplateData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/npl-lots/template';
+};
+
+export type DownloadTemplateResponses = {
     /**
      * OK
      */
@@ -26764,6 +29148,22 @@ export type ExportNplLotsData = {
     path?: never;
     query: {
         searchRequest: NplLotSearchRequest;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/npl-lots/excel';
 };
@@ -26774,6 +29174,110 @@ export type ExportNplLotsResponses = {
      */
     200: unknown;
 };
+
+export type GetGroup1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * File group ID / Mã nhóm tệp
+         */
+        fileUnqId: string;
+    };
+    query: {
+        /**
+         * Record type: npl, collateral, debtor
+         */
+        target: string;
+    };
+    url: '/api/v1/npl-files/{fileUnqId}';
+};
+
+export type GetGroup1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseContentFileGroupResponse;
+};
+
+export type GetGroup1Response = GetGroup1Responses[keyof GetGroup1Responses];
+
+export type SearchCreditorsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Financial institution name keyword / Từ khoá tên tổ chức tín dụng
+         */
+        fnstNm?: string;
+        /**
+         * Branch name keyword / Từ khoá tên chi nhánh
+         */
+        fnstBrnchNm?: string;
+    };
+    url: '/api/v1/npl-creditors';
+};
+
+export type SearchCreditorsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseCreditorLookupResponse;
+};
+
+export type SearchCreditorsResponse = SearchCreditorsResponses[keyof SearchCreditorsResponses];
+
+export type GetNpls1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        searchRequest: NplMappingSearchRequest;
+    };
+    url: '/api/v1/npl-collateral-mappings';
+};
+
+export type GetNpls1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseNplMappingListItemResponse;
+};
+
+export type GetNpls1Response = GetNpls1Responses[keyof GetNpls1Responses];
 
 export type GetVariablesData = {
     body?: never;
@@ -27114,11 +29618,11 @@ export type ExcelData = {
          */
         aprvToDt?: string;
         /**
-         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code. Login ID, phone, e-mail and tax number match the whole value only
+         * Field searched by searchText (omitted: MBR_NO): ALL or empty = all fields (All option), MBR_NO member code, SGDN_MBR_NO SGDN member code, LGN_ID login ID, MBR_NM member name, TELNO phone, EML_ADDR email, ORGNZ_NM company name, MST_NO enterprise code
          */
         searchField?: 'ALL' | 'MBR_NO' | 'SGDN_MBR_NO' | 'LGN_ID' | 'MBR_NM' | 'TELNO' | 'EML_ADDR' | 'ORGNZ_NM' | 'MST_NO';
         /**
-         * Search text, partial match on searchField
+         * Search text, partial match on the original value of searchField (case and accents ignored)
          */
         searchText?: string;
         /**
@@ -27130,9 +29634,9 @@ export type ExcelData = {
          */
         mbrTypeCds?: Array<'P' | 'F' | 'O'>;
         /**
-         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords)
+         * Status: PENDING_APPROVAL pending approval, SUPPLEMENT_REQUESTED supplement requested, REJECTED rejected, ACTIVE active, LOCKED locked (status L or 5 wrong passwords), SUSPENDED suspended
          */
-        sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'>;
+        sttsCds?: Array<'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'>;
         /**
          * Membership: PAID paid, EXEMPT exempt (both with a currently valid membership period), NONE no currently valid membership period
          */
@@ -27156,7 +29660,7 @@ export type ExcelData = {
         /**
          * Raw member status (MBR_STTS_CD)
          */
-        mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'D'>;
+        mbrSttsCds?: Array<'P' | 'U' | 'S' | 'R' | 'C' | 'L' | 'B' | 'D'>;
         /**
          * Legacy: member or assignee name keyword - use searchField=MBR_NM
          */
@@ -27688,80 +30192,6 @@ export type ExportEmployeesResponses = {
     200: unknown;
 };
 
-export type DeleteDebtorsData = {
-    body: DebtorDeleteRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/debtors';
-};
-
-export type DeleteDebtorsResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseInteger;
-};
-
-export type DeleteDebtorsResponse = DeleteDebtorsResponses[keyof DeleteDebtorsResponses];
-
-export type GetDebtorsData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        pageRequest: PageRequest;
-        searchRequest: DebtorSearchRequest;
-    };
-    url: '/api/v1/debtors';
-};
-
-export type GetDebtorsResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePageResponseDebtorListItemResponse;
-};
-
-export type GetDebtorsResponse = GetDebtorsResponses[keyof GetDebtorsResponses];
-
-export type GetDebtorData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Debtor code
-         */
-        dbtrCd: string;
-    };
-    query?: never;
-    url: '/api/v1/debtors/{dbtrCd}';
-};
-
-export type GetDebtorResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseDebtorDetailResponse;
-};
-
-export type GetDebtorResponse = GetDebtorResponses[keyof GetDebtorResponses];
-
 export type ExportDebtorsData = {
     body?: never;
     headers?: {
@@ -27773,6 +30203,22 @@ export type ExportDebtorsData = {
     path?: never;
     query: {
         searchRequest: DebtorSearchRequest;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/debtors/excel';
 };
@@ -28022,7 +30468,7 @@ export type Excel6Responses = {
     200: unknown;
 };
 
-export type GetGroup1Data = {
+export type GetGroup2Data = {
     body?: never;
     headers?: {
         /**
@@ -28045,14 +30491,14 @@ export type GetGroup1Data = {
     url: '/api/v1/contents/files/{fileUnqId}';
 };
 
-export type GetGroup1Responses = {
+export type GetGroup2Responses = {
     /**
      * OK
      */
     200: ApiResponseContentFileGroupResponse;
 };
 
-export type GetGroup1Response = GetGroup1Responses[keyof GetGroup1Responses];
+export type GetGroup2Response = GetGroup2Responses[keyof GetGroup2Responses];
 
 export type Excel7Data = {
     body?: never;
@@ -28099,6 +30545,28 @@ export type Excel8Responses = {
      */
     200: unknown;
 };
+
+export type PositionsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/contents/banners/positions';
+};
+
+export type PositionsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListBannerPositionResponse;
+};
+
+export type PositionsResponse = PositionsResponses[keyof PositionsResponses];
 
 export type Excel9Data = {
     body?: never;
@@ -28359,32 +30827,7 @@ export type GetAllCodeGroupsResponses = {
 
 export type GetAllCodeGroupsResponse = GetAllCodeGroupsResponses[keyof GetAllCodeGroupsResponses];
 
-export type GetCollateralAssetsData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        pageRequest: PageRequest;
-        searchRequest: CollateralAssetSearchRequest;
-    };
-    url: '/api/v1/collateral-assets';
-};
-
-export type GetCollateralAssetsResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponsePageResponseCollateralAssetListItemResponse;
-};
-
-export type GetCollateralAssetsResponse = GetCollateralAssetsResponses[keyof GetCollateralAssetsResponses];
-
-export type GetCollateralAssetData = {
+export type CheckDeletion1Data = {
     body?: never;
     headers?: {
         /**
@@ -28399,17 +30842,39 @@ export type GetCollateralAssetData = {
         cltrAstCd: string;
     };
     query?: never;
-    url: '/api/v1/collateral-assets/{cltrAstCd}';
+    url: '/api/v1/collateral-assets/{cltrAstCd}/deletion-check';
 };
 
-export type GetCollateralAssetResponses = {
+export type CheckDeletion1Responses = {
     /**
      * OK
      */
-    200: ApiResponseCollateralAssetDetailResponse;
+    200: ApiResponseCollateralDeletionCheckResponse;
 };
 
-export type GetCollateralAssetResponse = GetCollateralAssetResponses[keyof GetCollateralAssetResponses];
+export type CheckDeletion1Response = CheckDeletion1Responses[keyof CheckDeletion1Responses];
+
+export type GetTypeTreeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/collateral-assets/type-tree';
+};
+
+export type GetTypeTreeResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListCollateralTypeNode;
+};
+
+export type GetTypeTreeResponse = GetTypeTreeResponses[keyof GetTypeTreeResponses];
 
 export type ExportCollateralAssetsData = {
     body?: never;
@@ -28422,6 +30887,22 @@ export type ExportCollateralAssetsData = {
     path?: never;
     query: {
         searchRequest: CollateralAssetSearchRequest;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
     };
     url: '/api/v1/collateral-assets/excel';
 };
@@ -28988,7 +31469,7 @@ export type GetLanguages1Responses = {
 
 export type GetLanguages1Response = GetLanguages1Responses[keyof GetLanguages1Responses];
 
-export type DownloadTemplateData = {
+export type DownloadTemplate1Data = {
     body?: never;
     headers?: {
         /**
@@ -29001,7 +31482,7 @@ export type DownloadTemplateData = {
     url: '/api/lbl/excel/template';
 };
 
-export type DownloadTemplateResponses = {
+export type DownloadTemplate1Responses = {
     /**
      * OK
      */
@@ -29761,6 +32242,42 @@ export type DeleteExceptionResponses = {
 
 export type DeleteExceptionResponse = DeleteExceptionResponses[keyof DeleteExceptionResponses];
 
+export type Delete10Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * File group ID / Mã nhóm tệp
+         */
+        fileUnqId: string;
+        /**
+         * File sequence / Số thứ tự tệp
+         */
+        fileSeq: number;
+    };
+    query: {
+        /**
+         * Record type: npl, collateral, debtor
+         */
+        target: string;
+    };
+    url: '/api/v1/npl-files/{fileUnqId}/{fileSeq}';
+};
+
+export type Delete10Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseVoid;
+};
+
+export type Delete10Response = Delete10Responses[keyof Delete10Responses];
+
 export type CancelSessionData = {
     body?: never;
     headers?: {
@@ -29819,7 +32336,7 @@ export type RemoveFileResponses = {
 
 export type RemoveFileResponse = RemoveFileResponses[keyof RemoveFileResponses];
 
-export type Delete10Data = {
+export type Delete11Data = {
     body?: never;
     headers?: {
         /**
@@ -29846,14 +32363,14 @@ export type Delete10Data = {
     url: '/api/v1/contents/files/{fileUnqId}/{fileSeq}';
 };
 
-export type Delete10Responses = {
+export type Delete11Responses = {
     /**
      * OK
      */
     200: ApiResponseVoid;
 };
 
-export type Delete10Response = Delete10Responses[keyof Delete10Responses];
+export type Delete11Response = Delete11Responses[keyof Delete11Responses];
 
 export type DeleteFileData = {
     body?: never;

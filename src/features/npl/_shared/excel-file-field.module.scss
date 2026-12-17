@@ -1,0 +1,73 @@
+/* Excel file of an Upload File popup: drop zone, then the selected file. */
+
+$border: var(--color-border-secondary, #eaeaf1);
+$border-strong: var(--color-border-primary, #d1d1e0);
+$text: var(--color-text-primary, #3a404a);
+$text-strong: #222222;
+$text-sub: var(--color-text-tertiary, #6f7b95);
+$brand: var(--color-text-brand, #1764ff);
+$fs-b2: var(--font-size-b2, 12px);
+$fs-b1: var(--font-size-b1, 13px);
+
+.hiddenInput {
+  display: none;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 88px;
+  border: 1px dashed $border-strong;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &[data-dragging] {
+    border-color: $brand;
+    outline: none;
+  }
+}
+
+.dropTitle {
+  font-size: $fs-b1;
+  color: $text;
+}
+
+.dropHint {
+  font-size: $fs-b2;
+  color: $text-sub;
+}
+
+.selectedFile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 1px dashed $border;
+  border-radius: 4px;
+}
+
+.selectedFileName {
+  min-width: 0;
+  overflow: hidden;
+  font-size: $fs-b1;
+  font-weight: 500;
+  color: $text-strong;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectedFileType {
+  font-size: $fs-b2;
+  color: $text-sub;
+  white-space: nowrap;
+}
+
+.changeFile {
+  margin-left: auto;
+}

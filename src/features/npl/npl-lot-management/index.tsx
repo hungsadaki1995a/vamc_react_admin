@@ -1,183 +1,228 @@
-import { useState, type CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useRef, useState } from 'react';
 import type { TableColumnsType } from 'antd';
+import { arrowUp, clipboardText } from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
-import Popup from '@/components/common/popup/Popup';
-import DataTable from '@/components/common/table/DataTable';
-import TextArea from '@/components/inputs/TextArea';
+import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import { useNotify } from '@/hooks/use-notify';
+import {
+  SysButton,
+  SysExcelButton,
+  SysFilterItem,
+  SysFilterPanel,
+  SysPage,
+  SysPager,
+  SysSearchActions,
+  SysSectionHeader,
+  SysSplit,
+  SysTable,
+  SysTitleBar,
+} from '@/components/common/sys-ui/SysListUi';
+import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
-import type { NplLotItem, NplLotSearch } from '@/api/npl/npl-api';
-import { DateTimeCell, FormField, SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemUi';
-import { SYS_MESSAGES } from '@/config/sys-messages';
-import { errorMessage, rowNumber } from '@/utils/system-utils';
-import styles from '@/components/common/sys-ui/system-page.module.scss';
-import { isSameQuery } from '@/utils/query-utils';
-import { useDeleteNplLot, useDownloadNplLotsExcel, useNplLots, useSaveNplLot } from './use-npl-lots';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { useSysDialogs } from '@/hooks/use-sys-dialogs';
+import { formatSysDateTime } from '@/utils/system-utils';
+import type { NplLotDetail, NplLotItem } from '@/api/npl/npl-api';
+import { formatMoney } from '../npl-management/npl-utils';
+import shared from '../npl-management/npl-management.module.scss';
+import ComponentNplPanel from './ComponentNplPanel';
+import LotFormModal from './LotFormModal';
+import LotUploadModal from './LotUploadModal';
+import { INITIAL_FILTER, LOT_KEYWORD_MAX, LOT_TITLE, toLotSearch } from './lot-utils';
+import type { LotFilter } from './lot-utils';
+import { useDownloadNplLotTemplate, useDownloadNplLotsExcel, useNplLot, useNplLots } from './use-npl-lots';
+import styles from './npl-lot-management.module.scss';
 
-const PAGE_SIZE = 15;
+// NPL LOT Change Management (VPA04050001, menu A04050000): LOTs (left) + NPLs of the selected LOT (right).
 
-/** NPL LOT Change Management (menu A04050000). */
+const BREADCRUMB = ['NPL Information Management', LOT_TITLE];
+
+const SEARCH_BY_OPTIONS = [
+  { value: 'bndLotNo', label: 'LOT Code' },
+  { value: 'bndLotNm', label: 'LOT Name' },
+];
+
+/** Latest Modified Date first. */
+const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
+
+/** Register/edit popup target: `null` = closed, `'new'` = register mode, a LOT = edit mode. */
+type FormTarget = NplLotDetail | 'new' | null;
+
+const COLUMNS: TableColumnsType<NplLotItem> = [
+  {
+    title: 'LOT Code',
+    dataIndex: 'bndLotNo',
+    sorter: true,
+    width: 174,
+    align: 'center',
+    // The whole row selects the LOT; the button makes it reachable by keyboard.
+    render: (v?: string) => (
+      <button type="button" className={shared.link}>
+        {v || '-'}
+      </button>
+    ),
+  },
+  { title: 'LOT Name', dataIndex: 'bndLotNm', sorter: true, ellipsis: true, render: (v?: string) => v || '-' },
+  { title: 'NPLs', dataIndex: 'nplCnt', sorter: true, width: 74, align: 'right', render: (v?: number) => v ?? 0 },
+  {
+    title: 'Total Outstanding Principal Sum',
+    dataIndex: 'prnBlncSum',
+    sorter: true,
+    width: 226,
+    align: 'right',
+    render: (v: number | undefined, row) => formatMoney(v, row.crncCd || undefined),
+  },
+  {
+    title: 'Modified Date',
+    dataIndex: 'mdfcnDt',
+    sorter: true,
+    width: 122,
+    align: 'center',
+    render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
+  },
+];
+
 export default function NplLotManagement() {
-  const { t } = useTranslation();
-  const { toast, dialog } = useNotify();
   const { canWrite } = useMenuPermission();
-
-  const [bndLotNo, setBndLotNo] = useState('');
-  const [bndLotNm, setBndLotNm] = useState('');
-  const [applied, setApplied] = useState<NplLotSearch>({});
-  const [page, setPage] = useState(1);
-  const [filterCollapsed, setFilterCollapsed] = useState(false);
-  const [modalItem, setModalItem] = useState<NplLotItem | null | undefined>(undefined);
-
-  const { data, isFetching, refetch } = useNplLots(applied, page, PAGE_SIZE);
-  const deleteNplLot = useDeleteNplLot();
+  const { guardDiscard } = useSysDialogs();
+  const list = usePagedList<LotFilter>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE, defaultSort: DEFAULT_SORT });
+  const search = toLotSearch(list.applied);
+  const { data, isFetching, refetch } = useNplLots(search, list.pageQuery);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const lot = useNplLot(selectedId);
+  const downloadTemplate = useDownloadNplLotTemplate();
   const downloadExcel = useDownloadNplLotsExcel();
-  const rows = data?.content ?? [];
+  const [formTarget, setFormTarget] = useState<FormTarget>(null);
+  const [uploading, setUploading] = useState(false);
+  /** Added or excluded NPLs that are not saved yet. */
+  const dirty = useRef(false);
+
   const total = data?.totalElements ?? 0;
 
-  /** Same query on page 1 keeps the key, so reload it explicitly (the button always searches). */
-  const applySearch = (next: NplLotSearch) => {
-    if (page === 1 && isSameQuery(next, applied)) void refetch();
-    setApplied(next);
-    setPage(1);
-  };
   const handleSearch = () => {
-    applySearch({
-      bndLotNo: bndLotNo.trim() || undefined,
-      bndLotNm: bndLotNm.trim() || undefined,
-    });
+    if (!list.search()) void refetch();
   };
-
   const handleReset = () => {
-    setBndLotNo('');
-    setBndLotNm('');
-    applySearch({});
+    if (!list.reset()) void refetch();
   };
-
-  const handleDelete = (bndLotId: string) => {
-    dialog.warning({
-      okCancel: true,
-      content: t('messages.npl.confirmDeleteLot'),
-      onOk: async () => {
-        try {
-          await deleteNplLot.mutateAsync(bndLotId);
-          toast.success(SYS_MESSAGES.deleted);
-        } catch (e) {
-          toast.error(errorMessage(e));
-        }
-      },
+  const handleSearchBy = (value: string) => {
+    const searchBy = value as LotFilter['searchBy'];
+    list.setDraft({ searchBy, keyword: list.draft.keyword.slice(0, LOT_KEYWORD_MAX[searchBy]) });
+  };
+  const selectLot = ({ bndLotId }: NplLotItem) => {
+    if (bndLotId === selectedId) return;
+    guardDiscard(dirty.current, () => {
+      dirty.current = false;
+      setSelectedId(bndLotId);
     });
   };
 
-  const columns: TableColumnsType<NplLotItem> = [
-    { title: 'No', key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
-    { title: 'LOT No', dataIndex: 'bndLotNo', width: 150 },
-    {
-      title: 'LOT Name',
-      dataIndex: 'bndLotNm',
-      width: 280,
-      render: (v: string, row) => <a className={styles.cellLink} onClick={() => setModalItem(row)}>{v}</a>,
-    },
-    { title: 'NPL Count', dataIndex: 'nplCnt', width: 100, align: 'center' },
-    { title: 'Created At', dataIndex: 'crtDt', width: 140, align: 'center', render: (v?: string) => <DateTimeCell value={v} /> },
-    { title: 'Creator', dataIndex: 'crtByNm', width: 130, align: 'center', render: (v?: string) => v || '-' },
-    {
-      title: 'Action',
-      key: 'act',
-      width: 90,
-      align: 'center',
-      render: (_v, row) => (
-        <ActionButton size="small" intent="danger" disabled={!canWrite} onClick={() => handleDelete(row.bndLotId)}>
-          Delete
-        </ActionButton>
-      ),
-    },
-  ];
-
-  return (
-    <div className={styles.container}>
-      <SysPageHeader
-        breadcrumb={['NPL Info Management', 'NPL Registration', 'NPL LOT Change Management']}
-        title="NPL LOT Change Management"
-        onReset={handleReset}
-        onSearch={handleSearch}
-        filterCollapsed={filterCollapsed}
-        onToggleFilter={() => setFilterCollapsed((v) => !v)}
+  const listActions = (
+    <>
+      {canWrite && (
+        <>
+          <SysButton
+            icon={<img src={clipboardText} alt="" width={16} height={16} />}
+            loading={downloadTemplate.isPending}
+            onClick={() => downloadTemplate.mutate()}
+          >
+            Template Download
+          </SysButton>
+          <ActionButton
+            action="excelUpload"
+            icon={<img src={arrowUp} alt="" width={16} height={16} />}
+            onClick={() => setUploading(true)}
+          >
+            Excel Upload
+          </ActionButton>
+        </>
+      )}
+      <SysExcelButton
+        loading={downloadExcel.isPending}
+        disabled={total === 0}
+        onClick={() => downloadExcel.mutate({ ...search, ...list.sort })}
       />
-      {!filterCollapsed && (
-        <div className={styles.filterCard}>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>LOT ID</span>
-            <TextInput className={styles.filterInput} placeholder="LOT No" value={bndLotNo} onChange={(e) => setBndLotNo(e.target.value)} onPressEnter={handleSearch} allowClear />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>LOT Name</span>
-            <TextInput className={styles.filterInput} placeholder="LOT Name" value={bndLotNm} onChange={(e) => setBndLotNm(e.target.value)} onPressEnter={handleSearch} allowClear />
-          </div>
-        </div>
-      )}
-      <div className={styles.summaryRow}>
-        <span className={styles.totalCount}>Total ({total})</span>
-        <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate(applied)}>Excel Download</ActionButton>
-      </div>
-      <div className={styles.tableWrapper}>
-        <DataTable<NplLotItem> rowKey="bndLotId" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />
-      </div>
-      <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
-      <div className={styles.bottomActions}>
-        <ActionButton intent="secondary" appearance="filled" disabled={!canWrite} onClick={() => setModalItem(null)}>Add New</ActionButton>
-      </div>
-
-      {modalItem !== undefined && (
-        <LotModal item={modalItem} canWrite={canWrite} onClose={() => setModalItem(undefined)} />
-      )}
-    </div>
+    </>
   );
-}
-
-function LotModal({ item, canWrite, onClose }: { item: NplLotItem | null; canWrite: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  const isCreate = item === null;
-  const { toast } = useNotify();
-  const saveNplLot = useSaveNplLot();
-  const [bndLotNo, setBndLotNo] = useState(item?.bndLotNo ?? '');
-  const [bndLotNm, setBndLotNm] = useState(item?.bndLotNm ?? '');
-  const [bndLotExpln, setBndLotExpln] = useState(item?.bndLotExpln ?? '');
-
-  const handleSave = async () => {
-    if (!bndLotNm.trim()) {
-      toast.warning(t('messages.npl.lotNameRequired'));
-      return;
-    }
-    try {
-      // The list is refetched by the hook.
-      await saveNplLot.mutateAsync({
-        bndLotId: isCreate ? null : item.bndLotId,
-        bndLotNo: isCreate ? bndLotNo.trim() || undefined : undefined,
-        bndLotNm: bndLotNm.trim(),
-        bndLotExpln: bndLotExpln.trim() || undefined,
-      });
-      toast.success(SYS_MESSAGES.updated);
-      onClose();
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
-  };
 
   return (
-    <Popup open title={isCreate ? 'Register NPL LOT' : 'Edit NPL LOT'} onCancel={onClose} footer={
-      <div className={styles.modalFooter}>
-        <ActionButton action="cancel" onClick={onClose}>Cancel</ActionButton>
-        <ActionButton intent="secondary" appearance="filled" disabled={!canWrite} onClick={handleSave}>Confirm</ActionButton>
-      </div>
-    }>
-      <div className={styles.formGrid} style={{ '--form-cols': 2 } as CSSProperties}>
-        <FormField label="LOT No" span="full"><TextInput value={bndLotNo} disabled={!isCreate} onChange={(e) => setBndLotNo(e.target.value)} /></FormField>
-        <FormField label="LOT Name" required span="full"><TextInput value={bndLotNm} onChange={(e) => setBndLotNm(e.target.value)} /></FormField>
-        <FormField label="Description" span="full"><TextArea rows={3} value={bndLotExpln} onChange={(e) => setBndLotExpln(e.target.value)} /></FormField>
-      </div>
-    </Popup>
+    <SysPage fill>
+      <SysTitleBar title={LOT_TITLE} breadcrumb={BREADCRUMB} />
+      <SysFilterPanel>
+        <SysFilterItem label="Search">
+          <div className={shared.searchBy}>
+            <AppSelect<string>
+              className={shared.searchBySelect}
+              value={list.draft.searchBy}
+              options={SEARCH_BY_OPTIONS}
+              onChange={handleSearchBy}
+            />
+            <TextInput
+              className={shared.searchByInput}
+              value={list.draft.keyword}
+              maxLength={LOT_KEYWORD_MAX[list.draft.searchBy]}
+              onChange={(e) => list.setDraft({ keyword: e.target.value })}
+              onPressEnter={handleSearch}
+            />
+          </div>
+        </SysFilterItem>
+      </SysFilterPanel>
+      <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />
+      <SysSplit
+        left={
+          <>
+            <div className={styles.listHeader}>
+              <SysSectionHeader
+                total={total}
+                actions={listActions}
+                primaryActions={
+                  canWrite && (
+                    <>
+                      <SysButton disabled={!lot.data} onClick={() => lot.data && setFormTarget(lot.data)}>
+                        Edit
+                      </SysButton>
+                      <SysButton look="navy" onClick={() => setFormTarget('new')}>
+                        New
+                      </SysButton>
+                    </>
+                  )
+                }
+              />
+            </div>
+            <div className={shared.listBody}>
+              <SysTable<NplLotItem>
+                fill
+                tableLayout="fixed"
+                scroll={{ x: 740 }}
+                rowKey="bndLotId"
+                columns={COLUMNS}
+                dataSource={data?.content ?? []}
+                loading={isFetching}
+                sort={list.sort}
+                onSortChange={list.setSort}
+                onRowClick={selectLot}
+                selectedRowKey={selectedId}
+              />
+              <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+            </div>
+          </>
+        }
+        right={
+          <ComponentNplPanel
+            key={selectedId ?? 'none'}
+            lotId={selectedId}
+            canWrite={canWrite}
+            onDirtyChange={(next) => {
+              dirty.current = next;
+            }}
+          />
+        }
+      />
+
+      {formTarget && (
+        <LotFormModal lot={formTarget === 'new' ? undefined : formTarget} onClose={() => setFormTarget(null)} />
+      )}
+      {uploading && <LotUploadModal onClose={() => setUploading(false)} />}
+    </SysPage>
   );
 }

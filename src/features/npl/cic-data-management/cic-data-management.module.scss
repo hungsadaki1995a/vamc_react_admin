@@ -1,15 +1,10 @@
 /* CIC Data Management (VPA04010001 / VPA04010002 / VPA040100P01–P04): screen-specific bits on top of sys-ui. */
 
-$border: var(--color-border-secondary, #eaeaf1);
 $border-strong: var(--color-border-primary, #d1d1e0);
-$label-bg: var(--color-bg-secondary, #f6f6f9);
 $text: var(--color-text-primary, #3a404a);
 $text-strong: #222222;
-$text-sub: var(--color-text-tertiary, #6f7b95);
 $text-faint: var(--color-text-disabled, #a8b2c8);
 $danger: var(--color-text-negative, #e62e44);
-$brand: var(--color-text-brand, #1764ff);
-$fs-b2: var(--font-size-b2, 12px);
 $fs-b1: var(--font-size-b1, 13px);
 
 /* Group header rows of the sheet lists (Customer Information / Individual / …): 28px high. */
@@ -87,71 +82,6 @@ $group-row: 28px;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-}
-
-/* ── Upload File popup ─────────────────────────────────────────────────── */
-
-.hiddenInput {
-  display: none;
-}
-
-.dropZone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 88px;
-  border: 1px dashed $border-strong;
-  border-radius: 4px;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible,
-  &[data-dragging] {
-    border-color: $brand;
-    outline: none;
-  }
-}
-
-.dropTitle {
-  font-size: $fs-b1;
-  color: $text;
-}
-
-.dropHint {
-  font-size: $fs-b2;
-  color: $text-sub;
-}
-
-.selectedFile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 50px;
-  padding: 0 12px;
-  border: 1px dashed $border;
-  border-radius: 4px;
-}
-
-.selectedFileName {
-  min-width: 0;
-  overflow: hidden;
-  font-size: $fs-b1;
-  font-weight: 500;
-  color: $text-strong;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selectedFileType {
-  font-size: $fs-b2;
-  color: $text-sub;
-  white-space: nowrap;
-}
-
-.changeFile {
-  margin-left: auto;
 }
 
 /* ── Failure Details popup ─────────────────────────────────────────────── */

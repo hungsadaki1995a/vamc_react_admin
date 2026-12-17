@@ -15,6 +15,7 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/npl-info/collateral-asset': ['A04030000'],
   '/npl-info/debtor': ['A04040000'],
   '/npl-info/lot-change': ['A04050000'],
+  '/npl-info/npl-collateral-mapping': ['A04060000'],
   '/transaction/application': ['A05010000'],
   '/transaction/purchase-brokerage-application': ['A05010100'],
   '/transaction/sale-brokerage-application': ['A05010200'],

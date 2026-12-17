@@ -10,16 +10,23 @@ interface AmountInputProps {
   onChange: (value: string) => void;
   /** Right-aligned (Proposed Sale Price). */
   alignRight?: boolean;
+  placeholder?: string;
 }
 
 /** Amount shown in the currency's format, plain digits while it is being typed (so the caret does not jump). */
-export default function AmountInput({ value, currency, onChange, alignRight = false }: AmountInputProps) {
+export default function AmountInput({
+  value,
+  currency,
+  onChange,
+  alignRight = false,
+  placeholder = 'Enter',
+}: AmountInputProps) {
   const [editing, setEditing] = useState(false);
   return (
     <TextInput
       variant={alignRight ? 'sum' : 'default'}
       inputMode="decimal"
-      placeholder="Enter"
+      placeholder={placeholder}
       maxLength={24}
       value={editing || !value ? value : formatMoney(value, currency)}
       onFocus={(event) => {

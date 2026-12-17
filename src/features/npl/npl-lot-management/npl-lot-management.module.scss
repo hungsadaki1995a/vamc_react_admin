@@ -1,0 +1,150 @@
+/* NPL LOT Change Management (VPA04050001, VPA040500P01–P03): screen-specific bits on top of sys-ui. */
+
+$gray-bg: var(--color-bg-secondary, #f6f6f9);
+$text: var(--color-text-primary, #3a404a);
+$text-sub: var(--color-text-tertiary, #6f7b95);
+$danger: var(--color-text-negative, #e62e44);
+$link: var(--color-blue-600, #005be2);
+$fs-b1: var(--font-size-b1, 13px);
+$fs-b2: var(--font-size-b2, 12px);
+
+/* ── List ──────────────────────────────────────────────────────────────── */
+
+/* Five buttons in half a page: on a narrow screen they move below the title instead of running over it. */
+.listHeader > :first-child {
+  flex-wrap: wrap;
+  row-gap: 8px;
+
+  > :last-child {
+    margin-left: auto;
+  }
+}
+
+/* ── Component NPLs ────────────────────────────────────────────────────── */
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+
+  > :last-child {
+    flex: 1 1 auto;
+  }
+}
+
+.locked {
+  margin: 0;
+  font-size: $fs-b2;
+  line-height: 16px;
+  color: $danger;
+}
+
+/* Opens the NPL details; plain text color as in the design. */
+.nplLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: $link;
+    text-decoration: underline;
+  }
+}
+
+/* ── Register / Edit popup ─────────────────────────────────────────────── */
+
+/* One line is as high as the inputs above, then it grows with the text. */
+.description.description:global(.ant-input) {
+  min-height: 32px;
+  padding-block: 7px;
+}
+
+/* ── Add NPL popup ─────────────────────────────────────────────────────── */
+.addSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-left: 4px;
+}
+
+.addSearchBy {
+  flex: 0 0 128px;
+}
+
+.addSearch .addSearchInput {
+  flex: 0 0 280px;
+  width: 280px;
+}
+
+.addError {
+  margin: 0 0 8px;
+  font-size: $fs-b2;
+  color: $danger;
+}
+
+/* ── Upload File popup ─────────────────────────────────────────────────── */
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.banner {
+  display: flex;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #edf8f1;
+
+  &[data-error] {
+    background: #fff0f1;
+  }
+
+  img {
+    flex: none;
+    align-self: flex-start;
+  }
+
+  strong {
+    display: block;
+    font-size: $fs-b1;
+    font-weight: 500;
+    line-height: 18px;
+    color: $text;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: $fs-b2;
+    line-height: 16px;
+    color: $text-sub;
+  }
+}
+
+.applyGuide {
+  padding: 12px;
+  border-radius: 8px;
+  background: $gray-bg;
+  font-size: $fs-b2;
+  line-height: 16px;
+
+  strong {
+    font-weight: 500;
+    color: $text;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: $text-sub;
+  }
+}
+
+.errorTable {
+  margin-top: 8px;
+}

@@ -1,48 +1,118 @@
-import { keepPreviousData } from '@tanstack/react-query';
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
-import { createNplLot, deleteNplLot, downloadNplLotsExcel, getNplLots, updateNplLot } from '@/api/npl/npl-api';
-import type { NplLotItem, NplLotSearch } from '@/api/npl/npl-api';
-import type { PageResponse } from '@/api/common/api-utils';
+import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import {
+  createNplLot,
+  downloadNplLotTemplate,
+  downloadNplLotsExcel,
+  getNplLot,
+  getNplLotCandidates,
+  getNplLotNpls,
+  getNplLots,
+  saveNplLotNpls,
+  updateNplLot,
+  uploadNplLots,
+  validateNplLotUpload,
+} from '@/api/npl/npl-api';
+import type {
+  NplLotCandidateSearch,
+  NplLotDetail,
+  NplLotItem,
+  NplLotNpl,
+  NplLotSearch,
+  SaveNplLotRequest,
+} from '@/api/npl/npl-api';
 
 // Data hooks of NPL LOT Change Management — the screen never calls the API itself.
 
-const NPL_LOT_KEYS = {
+const LOT_KEYS = {
   all: ['npl', 'lots'] as const,
-  list: (search: NplLotSearch, page: number, size: number) => ['npl', 'lots', 'list', search, page, size] as const,
+  list: (search: NplLotSearch, query: PageQuery) => ['npl', 'lots', 'list', search, query] as const,
+  detail: (bndLotId: string | null) => ['npl', 'lots', 'detail', bndLotId] as const,
+  npls: (bndLotId: string | null) => ['npl', 'lots', 'npls', bndLotId] as const,
+  candidates: (bndLotId: string, search: NplLotCandidateSearch, query: PageQuery) =>
+    ['npl', 'lots', 'candidates', bndLotId, search, query] as const,
 };
+/** NPL Management shows the LOT of an NPL. */
+const NPL_KEY = ['npl', 'npls'] as const;
 
-/** Paged NPL LOT list. */
-export function useNplLots(search: NplLotSearch, page: number, size: number) {
-  return useApiQuery<PageResponse<NplLotItem>>(NPL_LOT_KEYS.list(search, page, size), () => getNplLots(search, page, size), {
-    placeholderData: keepPreviousData,
+/** Paged LOT list. */
+export function useNplLots(search: NplLotSearch, query: PageQuery) {
+  const { page, size, sortBy, sortDirection } = query;
+  return useApiQuery<PageResponse<NplLotItem>>(
+    LOT_KEYS.list(search, query),
+    () => getNplLots(search, page, size, { sortBy, sortDirection }),
+    { placeholderData: keepPreviousData },
+  );
+}
+
+/** Selected LOT; always read again, its lock follows the disclosure of its NPLs. */
+export function useNplLot(bndLotId: string | null) {
+  return useApiQuery<NplLotDetail>(LOT_KEYS.detail(bndLotId), () => getNplLot(bndLotId ?? ''), {
+    enabled: bndLotId !== null,
+    staleTime: 0,
   });
 }
 
-export function useDeleteNplLot() {
-  return useApiAction(deleteNplLot, { invalidate: [NPL_LOT_KEYS.all] });
+/** Saved NPLs of the selected LOT. */
+export function useNplLotNpls(bndLotId: string | null) {
+  return useApiQuery<NplLotNpl[]>(LOT_KEYS.npls(bndLotId), () => getNplLotNpls(bndLotId ?? ''), {
+    enabled: bndLotId !== null,
+    staleTime: 0,
+  });
 }
 
-export function useDownloadNplLotsExcel() {
-  return useApiDownload((search: NplLotSearch) => downloadNplLotsExcel(search as Record<string, unknown>));
+/** NPLs that can be added: in no LOT, not locked, in the currency of the LOT. */
+export function useNplLotCandidates(bndLotId: string, search: NplLotCandidateSearch, query: PageQuery) {
+  return useApiQuery<PageResponse<NplLotNpl>>(
+    LOT_KEYS.candidates(bndLotId, search, query),
+    () => getNplLotCandidates(bndLotId, search, query),
+    { placeholderData: keepPreviousData, staleTime: 0 },
+  );
 }
 
-export interface SaveNplLotVariables {
-  /** null = register. */
-  bndLotId: string | null;
-  /** Only sent on register. */
-  bndLotNo?: string;
-  bndLotNm: string;
-  bndLotExpln?: string;
+interface SaveLotVariables {
+  /** Edit mode. */
+  bndLotId?: string;
+  request: SaveNplLotRequest;
 }
 
-/** Registers / edits an NPL LOT. */
 export function useSaveNplLot() {
   return useApiAction(
-    ({ bndLotId, bndLotNo, bndLotNm, bndLotExpln }: SaveNplLotVariables) =>
-      bndLotId === null
-        ? createNplLot({ bndLotNo, bndLotNm, bndLotExpln })
-        : updateNplLot(bndLotId, { bndLotNm, bndLotExpln }),
-    { invalidate: [NPL_LOT_KEYS.all] },
+    ({ bndLotId, request }: SaveLotVariables) => (bndLotId ? updateNplLot(bndLotId, request) : createNplLot(request)),
+    { invalidate: [LOT_KEYS.all, NPL_KEY] },
   );
+}
+
+/** Saves the whole NPL list of a LOT. */
+export function useSaveNplLotNpls() {
+  return useApiAction(
+    ({ bndLotId, bndCds }: { bndLotId: string; bndCds: string[] }) => saveNplLotNpls(bndLotId, bndCds),
+    { invalidate: [LOT_KEYS.all, NPL_KEY] },
+  );
+}
+
+/** Reads the LOT again, e.g. after a refused save because it got locked meanwhile. */
+export function useRefreshNplLot() {
+  const queryClient = useQueryClient();
+  return (bndLotId: string) => queryClient.invalidateQueries({ queryKey: LOT_KEYS.detail(bndLotId) });
+}
+
+/** Checks the rows of an upload file; nothing is saved. */
+export function useValidateNplLotUpload() {
+  return useApiAction(validateNplLotUpload);
+}
+
+export function useUploadNplLots() {
+  return useApiAction(uploadNplLots, { invalidate: [LOT_KEYS.all, NPL_KEY] });
+}
+
+export function useDownloadNplLotTemplate() {
+  return useApiDownload(downloadNplLotTemplate);
+}
+
+/** All pages of the current search, in the order of the list. */
+export function useDownloadNplLotsExcel() {
+  return useApiDownload(downloadNplLotsExcel);
 }
