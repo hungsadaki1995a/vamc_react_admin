@@ -1,5 +1,33 @@
 /* Debtor Management (VPA04040001 / VPA040400P01 / P02): bits that NPL Management does not have. */
 
+/* ── Search (Figma 4268:27311) ─────────────────────────────────────────── */
+/* Columns keep the design width (166 label + 228 control) and wrap on a narrow screen. */
+.filter.filter {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 394px), 394px));
+  gap: 8px 0;
+  /* 12px in the design, including the 1px border. */
+  padding: 11px 0;
+
+  > * {
+    gap: 12px;
+    padding-right: 4px;
+
+    > :first-child {
+      flex: 0 0 158px;
+    }
+  }
+
+  /* Financial Institution starts the second row. */
+  > :last-child {
+    grid-column-start: 1;
+  }
+}
+
+.searchBySelect {
+  flex: 0 0 130px;
+}
+
+/* ── List / popups ─────────────────────────────────────────────────────── */
 /* One outstanding principal per currency, one line each. */
 .lines {
   white-space: pre-line;

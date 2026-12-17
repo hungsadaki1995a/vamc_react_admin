@@ -34,7 +34,7 @@ import {
   toDebtorSearch,
 } from './debtor-utils';
 import type { DebtorFilter } from './debtor-utils';
-import { useDebtors, useDownloadDebtorsExcel } from './use-debtors';
+import { useDebtors, useDebtorTypes, useDownloadDebtorsExcel } from './use-debtors';
 import styles from './debtor-management.module.scss';
 
 // Debtor Management - List (VPA04040001, menu A04040000).
@@ -42,7 +42,6 @@ import styles from './debtor-management.module.scss';
 const BREADCRUMB = ['NPL Information Management', DEBTOR_TITLE];
 const ALL_OPTION = { value: ALL, label: 'All' };
 
-const TYPE_OPTIONS = [ALL_OPTION, ...CUSTOMER_TYPES];
 const LINKED_OPTIONS = [ALL_OPTION, { value: 'Y', label: 'Linked' }, { value: 'N', label: 'Not Linked' }];
 const SEARCH_BY_OPTIONS = [
   { value: 'dbtrCd', label: 'Debtor Code' },
@@ -66,6 +65,7 @@ export default function DebtorManagement() {
   });
   const search = toDebtorSearch(list.applied);
   const { data, isFetching, refetch } = useDebtors(search, list.pageQuery);
+  const debtorTypes = useDebtorTypes();
   const downloadExcel = useDownloadDebtorsExcel();
   const [detailCd, setDetailCd] = useState<string | null>(null);
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
@@ -141,18 +141,18 @@ export default function DebtorManagement() {
   return (
     <SysPage fill>
       <SysTitleBar title={DEBTOR_TITLE} breadcrumb={BREADCRUMB} />
-      <SysFilterPanel>
+      <SysFilterPanel className={styles.filter}>
         <SysFilterItem label="Type">
           <AppSelect<string>
             value={list.draft.type}
-            options={TYPE_OPTIONS}
-            onChange={(type) => list.setDraft({ type: type as DebtorFilter['type'] })}
+            options={[ALL_OPTION, ...debtorTypes]}
+            onChange={(type) => list.setDraft({ type })}
           />
         </SysFilterItem>
         <SysFilterItem label="Search">
           <div className={shared.searchBy}>
             <AppSelect<string>
-              className={shared.searchBySelect}
+              className={styles.searchBySelect}
               value={list.draft.searchBy}
               options={SEARCH_BY_OPTIONS}
               popupMatchSelectWidth={false}
@@ -174,8 +174,6 @@ export default function DebtorManagement() {
             onChange={(linkedYn) => list.setDraft({ linkedYn: linkedYn as DebtorFilter['linkedYn'] })}
           />
         </SysFilterItem>
-        {/* Design: Financial Institution starts the second row. */}
-        <span />
         <SysFilterItem label="Financial Institution">
           <TextInput
             value={list.draft.institution}

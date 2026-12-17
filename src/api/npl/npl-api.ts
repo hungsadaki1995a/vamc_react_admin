@@ -390,7 +390,8 @@ export interface DebtorDetail extends DebtorItem {
 }
 
 export interface DebtorSearch {
-  dbtrTypeCd?: 'P' | 'O';
+  /** DBTR_TYPE_CD. */
+  dbtrTypeCd?: string;
   dbtrCd?: string;
   dbtrNm?: string;
   cicCd?: string;

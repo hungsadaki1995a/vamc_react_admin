@@ -1,7 +1,11 @@
+import { useMemo } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiDownload, useApiTask } from '@/hooks/use-api-action';
+import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { getCodeGroups } from '@/api/common/common-code-api';
+import type { CodeLookup } from '@/api/common/common-code-api';
 import { createDebtor, downloadDebtorsExcel, getDebtor, searchDebtors, updateDebtor } from '@/api/npl/npl-api';
 import type { DebtorDetail, DebtorItem, DebtorSearch, SaveDebtorRequest } from '@/api/npl/npl-api';
 import { errorMessage } from '@/utils/system-utils';
@@ -21,6 +25,18 @@ const LINKED_KEYS = [
   ['npl', 'npls'],
   ['npl', 'collateral-assets'],
 ] as const;
+
+const TYPE_GROUP = 'DBTR_TYPE_CD';
+
+/** Type options of the filter: codes in use, in server order. */
+export function useDebtorTypes(): CodeSelectOption[] {
+  const { data } = useApiQuery<Record<string, CodeLookup[]>>(
+    ['codes', TYPE_GROUP],
+    () => getCodeGroups([TYPE_GROUP]),
+    { staleTime: 5 * 60 * 1000 },
+  );
+  return useMemo(() => (data?.[TYPE_GROUP] ?? []).map(({ cd, cdNm }) => ({ value: cd, label: cdNm })), [data]);
+}
 
 /** Paged debtor list. */
 export function useDebtors(search: DebtorSearch, query: PageQuery) {

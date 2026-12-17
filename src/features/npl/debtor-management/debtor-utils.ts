@@ -33,7 +33,8 @@ export const DEBTOR_STATUSES: CodeSelectOption[] = [
 // ── Search ───────────────────────────────────────────────────────────────────
 
 export interface DebtorFilter {
-  type: '' | 'P' | 'O';
+  /** DBTR_TYPE_CD, '' = all. */
+  type: string;
   searchBy: 'dbtrCd' | 'dbtrNm' | 'cicCd';
   keyword: string;
   linkedYn: '' | 'Y' | 'N';
