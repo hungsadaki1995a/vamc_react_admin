@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { CloseCircleFilled } from '@ant-design/icons';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { search as searchIcon } from '@/assets/images';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
@@ -9,7 +10,6 @@ import TextInput from '@/components/inputs/TextInput';
 import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
-import { useCommonCodes } from '@/hooks/use-common-codes';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { apiValidationErrors, errorMessage } from '@/utils/system-utils';
@@ -24,26 +24,25 @@ import { useDistricts, useProvinces } from '../collateral-asset-management/use-c
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
+import styles from './debtor-management.module.scss';
 import DebtorFieldLabel from './DebtorFieldLabel';
 import { CORPORATE_FIELDS, DEBTOR_FIELDS, identityFields } from './debtor-fields';
 import type { DebtorField, DebtorFieldKey } from './debtor-fields';
 import {
-  BUSINESS_STATUSES,
   CORPORATE,
-  CUSTOMER_TYPES,
   codeWithName,
   toDebtorBranch,
   toDebtorFormValues,
   toSaveDebtorRequest,
 } from './debtor-utils';
 import type { DebtorBranch, DebtorValues } from './debtor-utils';
-import { useSaveDebtor } from './use-debtors';
+import { useDebtorFormCodes, useSaveDebtor } from './use-debtors';
 import type { DebtorStoredFiles } from './use-debtors';
 
 dayjs.extend(customParseFormat);
 
 // Debtor Register/Edit (VPA040400P01).
-// TODO(schema): no OCR service yet, and the server does not store the items marked `unavailable`.
+// TODO(schema): no OCR service yet.
 
 const REQUIRED: DebtorFieldKey[] = ['dbtrTypeCd', 'dbtrNm'];
 
@@ -68,9 +67,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
   const [checked, setChecked] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
-  const attitudes = useCommonCodes('DBTR_CRDNT_ATT_GRD_NO');
-  const actions = useCommonCodes('CIC_NPL_PRCS_CD');
-  const enterpriseTypes = useCommonCodes('ENT_SHP_CD');
+  const codes = useDebtorFormCodes();
   const provinces = useProvinces();
   const districts = useDistricts(values.mctpvCd);
   const save = useSaveDebtor();
@@ -133,19 +130,19 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
   const selectOptions = (key: DebtorFieldKey): CodeSelectOption[] => {
     switch (key) {
       case 'dbtrTypeCd':
-        return CUSTOMER_TYPES;
+        return codes.types;
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
         return values.mctpvCd ? (districts.data ?? []).map((row) => ({ value: row.distCd, label: row.distNm })) : [];
       case 'dbtrCrdntAttGrdNo':
-        return attitudes;
+        return codes.attitudes;
       case 'entSalsSttsYn':
-        return BUSINESS_STATUSES;
+        return codes.businessStatuses;
       case 'actTknCd':
-        return actions;
+        return codes.actions;
       case 'entShpCd':
-        return enterpriseTypes;
+        return codes.enterpriseTypes;
       default:
         return [];
     }
@@ -156,7 +153,6 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     const value = values[key] ?? '';
 
     if (key === 'dbtrCd') return <TextInput value={value || 'Auto-numbered'} disabled />;
-    if (field.unavailable) return <TextInput placeholder="Not available yet" disabled />;
     if (field.type === 'select') {
       const options = selectOptions(key);
       return (
@@ -179,6 +175,18 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
           onChange={(next) => change(key, next ? next.format(SYS_DATE_FORMAT) : undefined)}
+        />
+      );
+    }
+    if (field.type === 'count') {
+      return (
+        <TextInput
+          inputMode="numeric"
+          value={value}
+          placeholder="Enter"
+          // int32 on the server.
+          maxLength={9}
+          onChange={(event) => change(key, event.target.value.replace(/\D/g, ''))}
         />
       );
     }
@@ -232,14 +240,33 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(['dbtrCd', 'dbtrTypeCd', 'crdtrDbtrCd', 'dbtrNm', 'dbtrEngNm', 'cicCd'])}
             <SysField label="Financial Institution Code" error={serverErrors.fnstCd}>
+              {/* Not typed: set only from Creditor Search, opened by the magnifier. */}
               <TextInput
+                readOnly
                 value={codeWithName(branch?.fnstCd, branch?.fnstNm)}
                 placeholder="Search Financial Institution"
-                allowClear
-                // Not typed: only the clear icon changes it.
-                onChange={(event) => !event.target.value && changeBranch(null)}
-                onClick={() => setPicking(true)}
-                suffix={<img src={searchIcon} alt="" width={16} height={16} />}
+                suffix={
+                  <span className={styles.pickerIcons}>
+                    {branch && (
+                      <button
+                        type="button"
+                        className={styles.clearIcon}
+                        aria-label="Clear Financial Institution"
+                        onClick={() => changeBranch(null)}
+                      >
+                        <CloseCircleFilled />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={styles.searchIcon}
+                      aria-label="Search Financial Institution"
+                      onClick={() => setPicking(true)}
+                    >
+                      <img src={searchIcon} alt="" width={16} height={16} />
+                    </button>
+                  </span>
+                }
               />
             </SysField>
             <SysField label="Branch Code" error={serverErrors.fnstBrnchCd}>
@@ -254,7 +281,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
 
         <SysFormSection title="Identity, Contact">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            {renderFields(identityFields(corporate), corporate ? ['phone'] : [])}
+            {renderFields(identityFields(corporate), corporate ? ['telNum'] : [])}
           </SysFieldGrid>
         </SysFormSection>
 

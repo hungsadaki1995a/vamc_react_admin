@@ -576,8 +576,7 @@
       "cltrNoLinkedNpl": "Không có NPL liên kết.",
       "cltrLinkGuide": "Có thể thay đổi liên kết NPL tại màn hình Liên kết NPL - Tài sản bảo đảm.",
       "cltrMediaGuide": "Ảnh JPG, PNG (tối đa 20, mỗi ảnh 10MB) / Video MP4 (tối đa 3, mỗi video 200MB). Tất cả ảnh và video đã đăng ký sẽ được công khai khi NPL được công bố.",
-      "cltrLegalGuide": "Chỉ hội viên mới xem được tài liệu pháp lý.",
-      "creditorTooMany": "Có quá nhiều tổ chức tài chính khớp với tên này. Vui lòng nhập tên cụ thể hơn."
+      "cltrLegalGuide": "Chỉ hội viên mới xem được tài liệu pháp lý."
     },
     "trade": {
       "received": "Đã tiếp nhận.",

@@ -71,6 +71,8 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
         return codeLabel(actions, value);
       case 'entShpCd':
         return codeLabel(enterpriseTypes, value);
+      case 'empCnt':
+        return Number(value).toLocaleString('vi-VN');
       case 'cptl':
         return `${formatMoney(value, detail.crncCd ?? 'VND')} ${detail.crncCd ?? 'VND'}`;
       default:
@@ -154,7 +156,7 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
 
         <SysFormSection title="Identity, Contact">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            {fields(identityFields(corporate), corporate ? ['phone'] : [])}
+            {fields(identityFields(corporate), corporate ? ['telNum'] : [])}
           </SysFieldGrid>
         </SysFormSection>
 

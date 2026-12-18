@@ -55,11 +55,6 @@ $fs-b2: var(--font-size-b2, 12px);
   min-height: 286px;
 }
 
-.searchError {
-  font-size: $fs-b2;
-  color: $danger;
-}
-
 /* ── Files ─────────────────────────────────────────────────────────────── */
 .files {
   display: flex;

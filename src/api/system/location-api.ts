@@ -63,8 +63,11 @@ const LOC_BASE = '/api/v1/locations';
 
 /** Active provinces / districts for selects (any logged-in employee). */
 export const getActiveProvinceList = () => apiGet<ProvinceItem[]>('/api/common/locations/provinces', undefined, []);
+/** Loaded when a Province / City is picked: the full-screen spinner shows until District can be chosen. */
 export const getActiveDistrictList = (mctpvCd: string) =>
-  apiGet<DistrictItem[]>(`/api/common/locations/provinces/${encodeURIComponent(mctpvCd)}/districts`, undefined, []);
+  apiGet<DistrictItem[]>(`/api/common/locations/provinces/${encodeURIComponent(mctpvCd)}/districts`, undefined, [], {
+    blockUi: true,
+  });
 
 /** Sorted by administrative code on the server. */
 export const getProvinces = (search: ProvinceSearch, page: PageQuery) =>

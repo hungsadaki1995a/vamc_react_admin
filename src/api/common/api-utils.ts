@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios';
 import { apiClient } from '@/lib/api/client';
 import type { ApiResponse } from '@/lib/api/types';
 
@@ -56,8 +57,15 @@ export function cleanParams<T extends object>(params: T): Partial<T> {
   ) as Partial<T>;
 }
 
-export async function apiGet<T>(url: string, params?: object, fallback?: T): Promise<ApiResponse<T>> {
+/** `config.blockUi`: show the full-screen spinner while this read loads (reads do not block by default). */
+export async function apiGet<T>(
+  url: string,
+  params?: object,
+  fallback?: T,
+  config?: Pick<AxiosRequestConfig, 'blockUi'>,
+): Promise<ApiResponse<T>> {
   const { data } = await apiClient.get<RawBody<T>>(url, {
+    ...config,
     params: params ? cleanParams(params) : undefined,
   });
   return normalize(data, fallback);

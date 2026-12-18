@@ -1,7 +1,8 @@
 // Debtor Management (VPA04040001 / VPA040400P01 / VPA040400P02): the items of the register/edit and detail popups. One
 // definition drives both, so labels stay the same. Keys are the request field names.
 
-export type DebtorFieldType = 'text' | 'amount' | 'date' | 'select';
+/** `count`: a whole number typed as digits. */
+export type DebtorFieldType = 'text' | 'amount' | 'date' | 'select' | 'count';
 
 export interface DebtorField {
   label: string;
@@ -13,8 +14,6 @@ export interface DebtorField {
   full?: boolean;
   /** Text of the ⓘ tooltip. */
   info?: string;
-  /** TODO(schema): the server does not store this item yet: `-` in the detail, disabled in the form. */
-  unavailable?: boolean;
 }
 
 export const DEBTOR_FIELDS = {
@@ -36,7 +35,7 @@ export const DEBTOR_FIELDS = {
   uiiNo: { label: 'Citizen ID No.', max: 50 },
   uiiIssuDt: { label: 'Issue Date', type: 'date' },
   uiiIssuInstNm: { label: 'Issuing Authority', max: 200 },
-  phone: { label: 'Phone Number', unavailable: true },
+  telNum: { label: 'Phone Number', max: 20 },
   mctpvCd: { label: 'Province / City', type: 'select' },
   distCd: { label: 'District', type: 'select' },
   daddr: { label: 'Detailed Address', max: 300, full: true },
@@ -46,20 +45,20 @@ export const DEBTOR_FIELDS = {
 
   entShpCd: { label: 'Enterprise Type', type: 'select' },
   brno: { label: 'Tax Code', max: 50 },
-  establishedDt: { label: 'Establishment Date', unavailable: true },
-  employees: { label: 'Number of Employees', unavailable: true },
+  fndDmy: { label: 'Establishment Date', type: 'date' },
+  empCnt: { label: 'Number of Employees', type: 'count' },
   cptl: { label: 'Charter Capital', type: 'amount' },
-  repNm: { label: 'Representative Name', unavailable: true },
-  repIdNo: { label: 'Representative Citizen ID No.', unavailable: true },
-  repIdIssuDt: { label: 'Representative ID Issue Date', unavailable: true },
-  repIdIssuInstNm: { label: 'Representative ID Issuing Authority', unavailable: true, full: true },
+  rprNam: { label: 'Representative Name', max: 200 },
+  rprIdn: { label: 'Representative Citizen ID No.', max: 50 },
+  rprIssDmy: { label: 'Representative ID Issue Date', type: 'date' },
+  rprIssNam: { label: 'Representative ID Issuing Authority', max: 200, full: true },
 } as const satisfies Record<string, DebtorField>;
 
 export type DebtorFieldKey = keyof typeof DEBTOR_FIELDS;
 
 const ID_FIELDS: DebtorFieldKey[] = ['uiiNo', 'uiiIssuDt', 'uiiIssuInstNm'];
 const CONTACT_FIELDS: DebtorFieldKey[] = [
-  'phone',
+  'telNum',
   'mctpvCd',
   'distCd',
   'daddr',
@@ -75,11 +74,11 @@ export const identityFields = (corporate: boolean): DebtorFieldKey[] =>
 export const CORPORATE_FIELDS: DebtorFieldKey[] = [
   'entShpCd',
   'brno',
-  'establishedDt',
-  'employees',
+  'fndDmy',
+  'empCnt',
   'cptl',
-  'repNm',
-  'repIdNo',
-  'repIdIssuDt',
-  'repIdIssuInstNm',
+  'rprNam',
+  'rprIdn',
+  'rprIssDmy',
+  'rprIssNam',
 ];

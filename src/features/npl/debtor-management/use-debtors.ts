@@ -26,16 +26,59 @@ const LINKED_KEYS = [
   ['npl', 'collateral-assets'],
 ] as const;
 
-const TYPE_GROUP = 'DBTR_TYPE_CD';
+// ── Codes ────────────────────────────────────────────────────────────────────
 
-/** Type options of the filter: codes in use, in server order. */
-export function useDebtorTypes(): CodeSelectOption[] {
-  const { data } = useApiQuery<Record<string, CodeLookup[]>>(
-    ['codes', TYPE_GROUP],
-    () => getCodeGroups([TYPE_GROUP]),
+const NO_CODES: Record<string, CodeLookup[]> = {};
+
+/** Active codes of the groups in one call (`/api/v1/codes/{groups}`), in server order, kept for 5 minutes. */
+function useCodeGroups(groups: readonly string[]): Record<string, CodeLookup[]> {
+  const { data = NO_CODES } = useApiQuery<Record<string, CodeLookup[]>>(
+    ['codes', ...groups],
+    () => getCodeGroups([...groups]),
     { staleTime: 5 * 60 * 1000 },
   );
-  return useMemo(() => (data?.[TYPE_GROUP] ?? []).map(({ cd, cdNm }) => ({ value: cd, label: cdNm })), [data]);
+  return data;
+}
+
+const toOptions = (codes: CodeLookup[] = []): CodeSelectOption[] =>
+  codes.map(({ cd, cdNm }) => ({ value: cd, label: cdNm }));
+
+const TYPE_GROUPS = ['DBTR_TYPE_CD'] as const;
+
+/** Type options of the filter. */
+export function useDebtorTypes(): CodeSelectOption[] {
+  const codes = useCodeGroups(TYPE_GROUPS);
+  return useMemo(() => toOptions(codes.DBTR_TYPE_CD), [codes]);
+}
+
+const FORM_GROUPS = ['DBTR_TYPE_CD', 'DBTR_CRDNT_ATT_GRD_NO', 'ENT_SALS_STTS_YN', 'CIC_NPL_PRCS_CD', 'ENT_SHP_CD'] as const;
+
+export interface DebtorFormCodes {
+  /** Customer Type. */
+  types: CodeSelectOption[];
+  /** Cooperation Attitude. */
+  attitudes: CodeSelectOption[];
+  /** Business Status. */
+  businessStatuses: CodeSelectOption[];
+  /** Actions Taken by Credit Institution. */
+  actions: CodeSelectOption[];
+  /** Enterprise Type. */
+  enterpriseTypes: CodeSelectOption[];
+}
+
+/** Options of the Register/Edit popup's select boxes. */
+export function useDebtorFormCodes(): DebtorFormCodes {
+  const codes = useCodeGroups(FORM_GROUPS);
+  return useMemo(
+    () => ({
+      types: toOptions(codes.DBTR_TYPE_CD),
+      attitudes: toOptions(codes.DBTR_CRDNT_ATT_GRD_NO),
+      businessStatuses: toOptions(codes.ENT_SALS_STTS_YN),
+      actions: toOptions(codes.CIC_NPL_PRCS_CD),
+      enterpriseTypes: toOptions(codes.ENT_SHP_CD),
+    }),
+    [codes],
+  );
 }
 
 /** Paged debtor list. */

@@ -137,6 +137,13 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
     entShpCd: debtor.entShpCd,
     brno: debtor.brno,
     cptl: debtor.cptl == null ? undefined : String(debtor.cptl),
+    telNum: debtor.telNum,
+    fndDmy: formatStoredDate(debtor.fndDmy),
+    empCnt: debtor.empCnt == null ? undefined : String(debtor.empCnt),
+    rprNam: debtor.rprNam,
+    rprIdn: debtor.rprIdn,
+    rprIssDmy: formatStoredDate(debtor.rprIssDmy),
+    rprIssNam: debtor.rprIssNam,
   };
 }
 
@@ -148,10 +155,11 @@ export function toDebtorFormValues(debtor?: DebtorDetail): DebtorValues {
     : values;
 }
 
-const toIsoDate = (value?: string) => {
+const toStoredDate = (value: string | undefined, format: string) => {
   const date = dayjs(value, SYS_DATE_FORMAT, true);
-  return date.isValid() ? date.format('YYYY-MM-DD') : undefined;
+  return date.isValid() ? date.format(format) : undefined;
 };
+const toIsoDate = (value?: string) => toStoredDate(value, 'YYYY-MM-DD');
 
 /** Register / edit body without the file group. The server overwrites the whole record. */
 export function toSaveDebtorRequest(
@@ -183,12 +191,20 @@ export function toSaveDebtorRequest(
     mctpvCd: values.mctpvCd,
     distCd: values.distCd,
     daddr: str('daddr'),
+    telNum: str('telNum'),
     dbtrCrdntAttGrdNo: values.dbtrCrdntAttGrdNo,
     entSalsSttsYn: values.entSalsSttsYn,
     actTknCd: values.actTknCd,
     entShpCd: company.entShpCd,
     brno: trimmed(company.brno),
     cptl: company.cptl ? Number(company.cptl) : undefined,
+    // Sent as the detail returns them (dates ddMMyyyy).
+    fndDmy: toStoredDate(company.fndDmy, 'DDMMYYYY'),
+    empCnt: company.empCnt ? Number(company.empCnt) : undefined,
+    rprNam: trimmed(company.rprNam),
+    rprIdn: trimmed(company.rprIdn),
+    rprIssDmy: toStoredDate(company.rprIssDmy, 'DDMMYYYY'),
+    rprIssNam: trimmed(company.rprIssNam),
     crncCd: debtor?.crncCd ?? 'VND',
   };
 }

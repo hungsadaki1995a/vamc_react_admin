@@ -93,6 +93,28 @@ export const downloadNplsExcel = (search: NplSearch) => apiDownload('/api/v1/npl
 export const updateNplDisclosure = (bndCd: string, req: { expsrYn: 'Y' | 'N'; reason: string }) =>
   apiPatch<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/disclosure`, req);
 
+// ── Creditor Search (common popup) ───────────────────────────────────────────
+/** One active branch of an active financial institution. */
+export interface NplCreditor {
+  fnstBrnchId: number;
+  fnstCd: number;
+  fnstNm?: string;
+  fnstAbbrNm?: string;
+  fnstBrnchCd: number;
+  fnstBrnchNm?: string;
+}
+
+export interface NplCreditorSearch {
+  /** Full or abbreviated institution name (partial). */
+  fnstNm?: string;
+  /** Branch name (partial). */
+  fnstBrnchNm?: string;
+}
+
+/** Ordered by institution and branch code unless `sortBy` is set. */
+export const searchNplCreditors = (search: NplCreditorSearch, query: PageQuery) =>
+  apiGet<PageResponse<NplCreditor>>('/api/v1/npl-creditors', { ...search, ...query });
+
 // ── Collateral Asset Management (A04030000) ──────────────────────────────────
 export interface CollateralAssetItem {
   cltrAstCd: string;
@@ -380,6 +402,16 @@ export interface DebtorDetail extends DebtorItem {
   brno?: string;
   cptl?: number;
   crncCd?: string;
+  /** Masked (null) when piiMaskedYn is Y. */
+  telNum?: string;
+  /** Establishment Date, ddMMyyyy. */
+  fndDmy?: string;
+  empCnt?: number;
+  rprNam?: string;
+  rprIdn?: string;
+  /** ddMMyyyy. */
+  rprIssDmy?: string;
+  rprIssNam?: string;
   atchFileUnqId?: string;
   files?: TradeFile[];
   linkedNpls?: CollateralLinkedNpl[];
@@ -422,6 +454,17 @@ export interface SaveDebtorRequest {
   brno?: string;
   cptl?: number;
   crncCd?: string;
+  /**
+   * TODO(api): SaveDebtorRequest does not list the items below yet (only the detail returns them). Named as the detail
+   * names them, dates ddMMyyyy.
+   */
+  telNum?: string;
+  fndDmy?: string;
+  empCnt?: number;
+  rprNam?: string;
+  rprIdn?: string;
+  rprIssDmy?: string;
+  rprIssNam?: string;
   /** Related Files group. */
   atchFile?: string;
 }

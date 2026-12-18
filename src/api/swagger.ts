@@ -1823,6 +1823,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/consulting-contracts/{ctrtCd}/additional-consultations/{adtnId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Schedule an additional consultation
+         * @description **Screens:** VPA05020301
+         *
+         *     Sets or changes the consultation method and date while the consultation is received (RCPT); a field left out is kept. The member is mailed when the schedule has a date and changed. Consultant or officer. Requires WRITE permission.
+         */
+        put: operations["scheduleAdditionalConsultation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/consulting-contracts/settings/additional-consulting": {
         parameters: {
             query?: never;
@@ -5490,7 +5512,7 @@ export interface paths {
          * Receive an additional consultation
          * @description **Screens:** VPA05020301
          *
-         *     Additional step 15: RQST -> RCPT. Consultant or officer. Requires WRITE permission.
+         *     Additional step 15: RQST -> RCPT. The body is optional: consultation method and date; the member is mailed when a date is given. Consultant or officer. Requires WRITE permission.
          */
         post: operations["receiveAdditionalConsultation"];
         delete?: never;
@@ -11125,6 +11147,8 @@ export interface components {
              * @example Original loan contract of NPL #2 is missing.
              */
             msngDcmntCn?: string;
+            /** @description Document checklist: every document type of the service */
+            documents?: components["schemas"]["TradeDocumentDto"][];
             /**
              * Format: date-time
              * @description Document check datetime
@@ -11299,6 +11323,39 @@ export interface components {
              * @example SA
              */
             cltrAstSttsCd?: string;
+        };
+        /** @description Document of the checklist */
+        TradeDocumentDto: {
+            /**
+             * @description Document type
+             * @example APLY_FORM
+             */
+            docTypCd?: string;
+            /**
+             * @description Document type name
+             * @example Application Form (Form 15)
+             */
+            docTypNm?: string;
+            /**
+             * @description Required for this application (Y/N); N is never missing
+             * @example Y
+             */
+            reqYn?: string;
+            /**
+             * @description Received (Y/N)
+             * @example Y
+             */
+            rcvYn?: string;
+            /**
+             * Format: date-time
+             * @description Received at
+             */
+            rcvDt?: string;
+            /**
+             * @description Checked by
+             * @example EMP0000002
+             */
+            rcvEmpNo?: string;
         };
         /** @description Attached scanned document */
         TradeFileDto: {
@@ -11626,6 +11683,26 @@ export interface components {
              * @example 30
              */
             prAmtRt?: number;
+            /**
+             * @description Contract document number of the VAMC form (not the system contract number). Left out: unchanged, empty: cleared
+             * @example 130/HĐTV/SGDN-NPT
+             */
+            ctrDocNum?: string;
+            /**
+             * @description Bank of the account the fee is paid to. Left out: unchanged, empty: cleared
+             * @example Vietcombank
+             */
+            feeBnkNam?: string;
+            /**
+             * @description Fee account number. Left out: unchanged, empty: cleared
+             * @example 0011001234567
+             */
+            feeAccNum?: string;
+            /**
+             * @description Fee account holder. Left out: unchanged, empty: cleared
+             * @example VAMC
+             */
+            feeAccNam?: string;
         };
         ApiResponseTradeContractDetailResponse: {
             /** Format: int32 */
@@ -11650,6 +11727,21 @@ export interface components {
              * @example RCPT
              */
             adtnSttsCd?: string;
+            /**
+             * @description Contact method chosen by the member (MAIL, ZALO)
+             * @example ZALO
+             */
+            ctcMthCd?: string;
+            /**
+             * @description Consultation method (FACE in person, ONLN online); null until scheduled
+             * @example ONLN
+             */
+            cnsMthCd?: string;
+            /**
+             * @description Consultation date (DDMMYYYY); null until scheduled
+             * @example 21122026
+             */
+            cnsDmy?: string;
             /**
              * @description Consultation result
              * @example Explained by phone on 12/04.
@@ -11877,6 +11969,26 @@ export interface components {
              * @example 30
              */
             prAmtRt?: number;
+            /**
+             * @description Contract document number of the VAMC form
+             * @example 130/HĐTV/SGDN-NPT
+             */
+            ctrDocNum?: string;
+            /**
+             * @description Bank of the fee account
+             * @example Vietcombank
+             */
+            feeBnkNam?: string;
+            /**
+             * @description Fee account number
+             * @example 0011001234567
+             */
+            feeAccNum?: string;
+            /**
+             * @description Fee account holder
+             * @example VAMC
+             */
+            feeAccNam?: string;
             /**
              * @description All fees received (Y/N)
              * @example N
@@ -12972,6 +13084,11 @@ export interface components {
              */
             loanCtrtTypeCd?: string;
             /**
+             * @description Credit Extension Type of the Integrated Form, COM_CD CIC_CRDT_EXTSN_SE_CD (CIC code table 09). On Edit: not sent = kept, empty = cleared / Hình thức cấp tín dụng theo Biểu mẫu tích hợp. Khi sửa: không gửi = giữ nguyên, rỗng = xoá
+             * @example 01
+             */
+            crdExtCd?: string;
+            /**
              * @description Lending Method, COM_CD CIC_LEND_MTHD_CD (CIC code table 10) / Phương thức cho vay
              * @example 11
              */
@@ -12986,6 +13103,11 @@ export interface components {
              * @example LTRM
              */
             bndMtrySeCd: string;
+            /**
+             * @description Credit Term Code of the Integrated Form, COM_CD CIC_CRDT_TRM_CD. 01 saves bndMtrySeCd as SHTM, 02 and 03 as LTRM. On Edit: not sent = kept, empty = cleared / Mã thời hạn cấp tín dụng theo Biểu mẫu tích hợp. 01 lưu bndMtrySeCd là SHTM, 02 và 03 là LTRM. Khi sửa: không gửi = giữ nguyên, rỗng = xoá
+             * @example 02
+             */
+            crdTrmCd?: string;
             /**
              * Format: date
              * @description Loan Contract Date / Ngày ký hợp đồng tín dụng
@@ -13761,6 +13883,11 @@ export interface components {
         /** @description Organization registration document details */
         RegistrationDocumentRequest: {
             documentType?: string;
+            /**
+             * @description Project code of the investment registration certificate; ignored for other document types
+             * @example 4321056789
+             */
+            projectCode?: string;
             taxNumber?: string;
             registrationNumber?: string;
             registrationPlace?: string;
@@ -14000,6 +14127,11 @@ export interface components {
              * @example B
              */
             lglDcmntSeCd?: string;
+            /**
+             * @description Project code of the investment registration certificate. Left out: unchanged, empty: cleared; always cleared when the legal document type is not I
+             * @example 4321056789
+             */
+            invPrjCd?: string;
             /**
              * @description Legal document issuing authority
              * @example So Ke hoach va Dau tu Ha Noi
@@ -14411,6 +14543,11 @@ export interface components {
              * @example Business Registration Certificate
              */
             lglDcmntSeNm?: string;
+            /**
+             * @description Project code of the investment registration certificate; only for legal document type I
+             * @example 4321056789
+             */
+            invPrjCd?: string;
             /**
              * @description Masked Tax Identification Number
              * @example 0106******
@@ -17098,6 +17235,25 @@ export interface components {
              */
             cnsltEmpNo: string;
         };
+        ScheduleAdditionalConsultationRequest: {
+            /**
+             * @description Consultation method (COM_CD CNS_MTH_CD): FACE in person, ONLN online
+             * @example ONLN
+             */
+            cnsMthCd?: string;
+            /**
+             * Format: date
+             * @description Consultation date, today or later
+             * @example 2026-12-21
+             */
+            cnsDt?: string;
+        };
+        ApiResponseListTradeAdditionalConsultationDto: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["TradeAdditionalConsultationDto"][];
+        };
         AdditionalConsultingSettingRequest: {
             /**
              * @description Y or true: members can request additional consultations; N or false hides the button. A JSON boolean is accepted like GET returns it.
@@ -18435,6 +18591,25 @@ export interface components {
              * @example Original loan contract of NPL #2 is missing.
              */
             missingNote?: string;
+            /** @description Checklist by document type (optional); types left out are unchanged. With a checklist, 'Y' needs every required document received and 'N' at least one missing */
+            documents?: components["schemas"]["TradeDocumentCheckItem"][];
+        };
+        TradeDocumentCheckItem: {
+            /**
+             * @description Document type of the service (COM_CD PUR_ / DSPSL_ / CNSLT_RQRD_DCMNT_CD)
+             * @example APLY_FORM
+             */
+            docTypCd: string;
+            /**
+             * @description Required for this application; left out: unchanged
+             * @example Y
+             */
+            reqYn?: string;
+            /**
+             * @description Received
+             * @example Y
+             */
+            rcvYn: string;
         };
         CancelTradeApplicationRequest: {
             /**
@@ -20369,12 +20544,6 @@ export interface components {
              */
             displayOrder?: number;
         };
-        ApiResponseListTradeAdditionalConsultationDto: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["TradeAdditionalConsultationDto"][];
-        };
         CompleteAdditionalConsultationRequest: {
             /**
              * @description Consultation result shown to the member
@@ -21837,8 +22006,8 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            safeSortDirection?: string;
             safeSortBy?: string;
+            safeSortDirection?: string;
             /** Format: int32 */
             offset?: number;
         };
@@ -22827,6 +22996,35 @@ export interface components {
             uiiIssuInstNm?: string;
             dbtrSttsCd?: string;
             /**
+             * @description Establishment Date (ddMMyyyy) / Ngày thành lập
+             * @example 15032010
+             */
+            fndDmy?: string;
+            /**
+             * Format: int32
+             * @description Number of Employees / Số nhân viên
+             * @example 120
+             */
+            empCnt?: number;
+            /** @description Representative Name, masked without debtor permission / Tên người đại diện */
+            rprNam?: string;
+            /** @description Representative Citizen ID No., null when masked / CCCD người đại diện */
+            rprIdn?: string;
+            /**
+             * @description Representative ID Issue Date (ddMMyyyy) / Ngày cấp
+             * @example 01072021
+             */
+            rprIssDmy?: string;
+            /** @description Representative ID Issuing Authority / Nơi cấp */
+            rprIssNam?: string;
+            /** @description Phone Number, null when masked / Điện thoại liên hệ */
+            telNum?: string;
+            /**
+             * @description Actions Taken by Credit Institution, COM_CD CIC_NPL_PRCS_CD / Biện pháp TCTD đang thực hiện
+             * @example 03
+             */
+            actTknCd?: string;
+            /**
              * Format: int32
              * @description Number of NPLs linked to this debtor / Số NPL liên kết
              * @example 3
@@ -22890,6 +23088,21 @@ export interface components {
             loanCtrtNo?: string;
             /** @description Loan contract type */
             loanCtrtTypeCd?: string;
+            /**
+             * @description Credit Extension Type of the Integrated Form, COM_CD CIC_CRDT_EXTSN_SE_CD / Hình thức cấp tín dụng theo Biểu mẫu tích hợp
+             * @example 01
+             */
+            crdExtCd?: string;
+            /**
+             * @description Credit Term Code of the Integrated Form, COM_CD CIC_CRDT_TRM_CD / Mã thời hạn cấp tín dụng theo Biểu mẫu tích hợp
+             * @example 02
+             */
+            crdTrmCd?: string;
+            /**
+             * @description Secured (Y/N): the stored value, else Y when a collateral is linked / Có tài sản bảo đảm
+             * @example Y
+             */
+            secYn?: string;
             /** @description Loan execution date (DDMMYYYY) */
             loanExcnDmy?: string;
             /** @description Loan maturity date (DDMMYYYY) */
@@ -25795,6 +26008,30 @@ export interface components {
              * @example 03
              */
             actTknCd?: string;
+            /**
+             * @description Establishment Date (ddMMyyyy) / Ngày thành lập
+             * @example 15032010
+             */
+            fndDmy?: string;
+            /**
+             * Format: int32
+             * @description Number of Employees / Số nhân viên
+             * @example 120
+             */
+            empCnt?: number;
+            /** @description Representative Name; masked when piiMaskedYn is Y / Tên người đại diện */
+            rprNam?: string;
+            /** @description Representative Citizen ID No.; masked when piiMaskedYn is Y / CCCD người đại diện */
+            rprIdn?: string;
+            /**
+             * @description Representative ID Issue Date (ddMMyyyy) / Ngày cấp
+             * @example 01072021
+             */
+            rprIssDmy?: string;
+            /** @description Representative ID Issuing Authority / Nơi cấp */
+            rprIssNam?: string;
+            /** @description Phone Number; masked when piiMaskedYn is Y / Điện thoại liên hệ */
+            telNum?: string;
             /** @description Attached files */
             files?: components["schemas"]["TradeFileDto"][];
             /** @description Linked NPLs */
@@ -27082,6 +27319,16 @@ export interface components {
              * @example 20092026
              */
             aprDmy?: string;
+            /**
+             * @description Report Date of the Integrated Form (ddMMyyyy) / Ngày báo cáo
+             * @example 31102026
+             */
+            rptDmy?: string;
+            /**
+             * @description Collateral Asset Image Path of the Integrated Form / Đường dẫn hình ảnh tài sản
+             * @example https://example.com/images/ts-001.jpg
+             */
+            imgLnkUrl?: string;
             /** @description Asset Owner Name; masked when ownerPiiMaskedYn is Y / Tên chủ sở hữu */
             ownNam?: string;
             /**
@@ -31970,6 +32217,38 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    scheduleAdditionalConsultation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+                /** @description Additional consultation ID */
+                adtnId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAdditionalConsultationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTradeAdditionalConsultationDto"];
                 };
             };
         };
@@ -38278,7 +38557,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAdditionalConsultationRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

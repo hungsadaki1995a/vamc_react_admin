@@ -751,6 +751,10 @@ export type TradeApplicationDetailResponse = {
      */
     msngDcmntCn?: string;
     /**
+     * Document checklist: every document type of the service
+     */
+    documents?: Array<TradeDocumentDto>;
+    /**
      * Document check datetime
      */
     dcmntChckDt?: string;
@@ -910,6 +914,36 @@ export type TradeCollateralDto = {
      * Collateral status (SA, UC, SD); null for a consulting target
      */
     cltrAstSttsCd?: string;
+};
+
+/**
+ * Document of the checklist
+ */
+export type TradeDocumentDto = {
+    /**
+     * Document type
+     */
+    docTypCd?: string;
+    /**
+     * Document type name
+     */
+    docTypNm?: string;
+    /**
+     * Required for this application (Y/N); N is never missing
+     */
+    reqYn?: string;
+    /**
+     * Received (Y/N)
+     */
+    rcvYn?: string;
+    /**
+     * Received at
+     */
+    rcvDt?: string;
+    /**
+     * Checked by
+     */
+    rcvEmpNo?: string;
 };
 
 /**
@@ -1202,6 +1236,22 @@ export type UpdateTradeContractRequest = {
      * Advance payment rate (%) for STAG
      */
     prAmtRt?: number;
+    /**
+     * Contract document number of the VAMC form (not the system contract number). Left out: unchanged, empty: cleared
+     */
+    ctrDocNum?: string;
+    /**
+     * Bank of the account the fee is paid to. Left out: unchanged, empty: cleared
+     */
+    feeBnkNam?: string;
+    /**
+     * Fee account number. Left out: unchanged, empty: cleared
+     */
+    feeAccNum?: string;
+    /**
+     * Fee account holder. Left out: unchanged, empty: cleared
+     */
+    feeAccNam?: string;
 };
 
 export type ApiResponseTradeContractDetailResponse = {
@@ -1226,6 +1276,18 @@ export type TradeAdditionalConsultationDto = {
      * Status (RQST requested, RCPT received, CMPTN completed)
      */
     adtnSttsCd?: string;
+    /**
+     * Contact method chosen by the member (MAIL, ZALO)
+     */
+    ctcMthCd?: string;
+    /**
+     * Consultation method (FACE in person, ONLN online); null until scheduled
+     */
+    cnsMthCd?: string;
+    /**
+     * Consultation date (DDMMYYYY); null until scheduled
+     */
+    cnsDmy?: string;
     /**
      * Consultation result
      */
@@ -1414,6 +1476,22 @@ export type TradeContractDetailResponse = {
      * Advance payment rate (%)
      */
     prAmtRt?: number;
+    /**
+     * Contract document number of the VAMC form
+     */
+    ctrDocNum?: string;
+    /**
+     * Bank of the fee account
+     */
+    feeBnkNam?: string;
+    /**
+     * Fee account number
+     */
+    feeAccNum?: string;
+    /**
+     * Fee account holder
+     */
+    feeAccNam?: string;
     /**
      * All fees received (Y/N)
      */
@@ -2367,6 +2445,10 @@ export type SaveNplRequest = {
      */
     loanCtrtTypeCd?: string;
     /**
+     * Credit Extension Type of the Integrated Form, COM_CD CIC_CRDT_EXTSN_SE_CD (CIC code table 09). On Edit: not sent = kept, empty = cleared / Hình thức cấp tín dụng theo Biểu mẫu tích hợp. Khi sửa: không gửi = giữ nguyên, rỗng = xoá
+     */
+    crdExtCd?: string;
+    /**
      * Lending Method, COM_CD CIC_LEND_MTHD_CD (CIC code table 10) / Phương thức cho vay
      */
     lndMthCd?: string;
@@ -2378,6 +2460,10 @@ export type SaveNplRequest = {
      * Credit Term, COM_CD BND_MTRY_SE_CD / Thời hạn cấp tín dụng
      */
     bndMtrySeCd: string;
+    /**
+     * Credit Term Code of the Integrated Form, COM_CD CIC_CRDT_TRM_CD. 01 saves bndMtrySeCd as SHTM, 02 and 03 as LTRM. On Edit: not sent = kept, empty = cleared / Mã thời hạn cấp tín dụng theo Biểu mẫu tích hợp. 01 lưu bndMtrySeCd là SHTM, 02 và 03 là LTRM. Khi sửa: không gửi = giữ nguyên, rỗng = xoá
+     */
+    crdTrmCd?: string;
     /**
      * Loan Contract Date / Ngày ký hợp đồng tín dụng
      */
@@ -3108,6 +3194,10 @@ export type OrganizationRequest = {
  */
 export type RegistrationDocumentRequest = {
     documentType?: string;
+    /**
+     * Project code of the investment registration certificate; ignored for other document types
+     */
+    projectCode?: string;
     taxNumber?: string;
     registrationNumber?: string;
     registrationPlace?: string;
@@ -3307,6 +3397,10 @@ export type UpdateMemberRequest = {
      * Legal document type (B: BRC, I: Investment, E: Enterprise)
      */
     lglDcmntSeCd?: string;
+    /**
+     * Project code of the investment registration certificate. Left out: unchanged, empty: cleared; always cleared when the legal document type is not I
+     */
+    invPrjCd?: string;
     /**
      * Legal document issuing authority
      */
@@ -3673,6 +3767,10 @@ export type MemberCorporateDto = {
      * Legal Document Type Name
      */
     lglDcmntSeNm?: string;
+    /**
+     * Project code of the investment registration certificate; only for legal document type I
+     */
+    invPrjCd?: string;
     /**
      * Masked Tax Identification Number
      */
@@ -6091,6 +6189,23 @@ export type AssignConsultantRequest = {
     cnsltEmpNo: string;
 };
 
+export type ScheduleAdditionalConsultationRequest = {
+    /**
+     * Consultation method (COM_CD CNS_MTH_CD): FACE in person, ONLN online
+     */
+    cnsMthCd?: string;
+    /**
+     * Consultation date, today or later
+     */
+    cnsDt?: string;
+};
+
+export type ApiResponseListTradeAdditionalConsultationDto = {
+    status?: number;
+    message?: string;
+    data?: Array<TradeAdditionalConsultationDto>;
+};
+
 export type AdditionalConsultingSettingRequest = {
     /**
      * Y or true: members can request additional consultations; N or false hides the button. A JSON boolean is accepted like GET returns it.
@@ -7376,6 +7491,25 @@ export type CheckTradeDocumentsRequest = {
      * Missing documents (required when documentsComplete = 'N'). The officer contacts the applicant; no mail is sent
      */
     missingNote?: string;
+    /**
+     * Checklist by document type (optional); types left out are unchanged. With a checklist, 'Y' needs every required document received and 'N' at least one missing
+     */
+    documents?: Array<TradeDocumentCheckItem>;
+};
+
+export type TradeDocumentCheckItem = {
+    /**
+     * Document type of the service (COM_CD PUR_ / DSPSL_ / CNSLT_RQRD_DCMNT_CD)
+     */
+    docTypCd: string;
+    /**
+     * Required for this application; left out: unchanged
+     */
+    reqYn?: string;
+    /**
+     * Received
+     */
+    rcvYn: string;
 };
 
 export type CancelTradeApplicationRequest = {
@@ -9213,12 +9347,6 @@ export type CreateFaqRequest = {
     displayOrder?: number;
 };
 
-export type ApiResponseListTradeAdditionalConsultationDto = {
-    status?: number;
-    message?: string;
-    data?: Array<TradeAdditionalConsultationDto>;
-};
-
 export type CompleteAdditionalConsultationRequest = {
     /**
      * Consultation result shown to the member
@@ -10594,8 +10722,8 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    safeSortDirection?: string;
     safeSortBy?: string;
+    safeSortDirection?: string;
     offset?: number;
 };
 
@@ -11587,6 +11715,38 @@ export type Debtor = {
     uiiIssuInstNm?: string;
     dbtrSttsCd?: string;
     /**
+     * Establishment Date (ddMMyyyy) / Ngày thành lập
+     */
+    fndDmy?: string;
+    /**
+     * Number of Employees / Số nhân viên
+     */
+    empCnt?: number;
+    /**
+     * Representative Name, masked without debtor permission / Tên người đại diện
+     */
+    rprNam?: string;
+    /**
+     * Representative Citizen ID No., null when masked / CCCD người đại diện
+     */
+    rprIdn?: string;
+    /**
+     * Representative ID Issue Date (ddMMyyyy) / Ngày cấp
+     */
+    rprIssDmy?: string;
+    /**
+     * Representative ID Issuing Authority / Nơi cấp
+     */
+    rprIssNam?: string;
+    /**
+     * Phone Number, null when masked / Điện thoại liên hệ
+     */
+    telNum?: string;
+    /**
+     * Actions Taken by Credit Institution, COM_CD CIC_NPL_PRCS_CD / Biện pháp TCTD đang thực hiện
+     */
+    actTknCd?: string;
+    /**
      * Number of NPLs linked to this debtor / Số NPL liên kết
      */
     lnkdBndCnt?: number;
@@ -11683,6 +11843,18 @@ export type NplDetailResponse = {
      * Loan contract type
      */
     loanCtrtTypeCd?: string;
+    /**
+     * Credit Extension Type of the Integrated Form, COM_CD CIC_CRDT_EXTSN_SE_CD / Hình thức cấp tín dụng theo Biểu mẫu tích hợp
+     */
+    crdExtCd?: string;
+    /**
+     * Credit Term Code of the Integrated Form, COM_CD CIC_CRDT_TRM_CD / Mã thời hạn cấp tín dụng theo Biểu mẫu tích hợp
+     */
+    crdTrmCd?: string;
+    /**
+     * Secured (Y/N): the stored value, else Y when a collateral is linked / Có tài sản bảo đảm
+     */
+    secYn?: string;
     /**
      * Loan execution date (DDMMYYYY)
      */
@@ -14573,6 +14745,34 @@ export type DebtorDetailResponse = {
      */
     actTknCd?: string;
     /**
+     * Establishment Date (ddMMyyyy) / Ngày thành lập
+     */
+    fndDmy?: string;
+    /**
+     * Number of Employees / Số nhân viên
+     */
+    empCnt?: number;
+    /**
+     * Representative Name; masked when piiMaskedYn is Y / Tên người đại diện
+     */
+    rprNam?: string;
+    /**
+     * Representative Citizen ID No.; masked when piiMaskedYn is Y / CCCD người đại diện
+     */
+    rprIdn?: string;
+    /**
+     * Representative ID Issue Date (ddMMyyyy) / Ngày cấp
+     */
+    rprIssDmy?: string;
+    /**
+     * Representative ID Issuing Authority / Nơi cấp
+     */
+    rprIssNam?: string;
+    /**
+     * Phone Number; masked when piiMaskedYn is Y / Điện thoại liên hệ
+     */
+    telNum?: string;
+    /**
      * Attached files
      */
     files?: Array<TradeFileDto>;
@@ -15823,6 +16023,14 @@ export type CollateralAssetDetailResponse = {
      * Appraisal Date (ddMMyyyy) / Ngày thẩm định giá
      */
     aprDmy?: string;
+    /**
+     * Report Date of the Integrated Form (ddMMyyyy) / Ngày báo cáo
+     */
+    rptDmy?: string;
+    /**
+     * Collateral Asset Image Path of the Integrated Form / Đường dẫn hình ảnh tài sản
+     */
+    imgLnkUrl?: string;
     /**
      * Asset Owner Name; masked when ownerPiiMaskedYn is Y / Tên chủ sở hữu
      */
@@ -20362,6 +20570,37 @@ export type AssignConsultantResponses = {
 };
 
 export type AssignConsultantResponse = AssignConsultantResponses[keyof AssignConsultantResponses];
+
+export type ScheduleAdditionalConsultationData = {
+    body: ScheduleAdditionalConsultationRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+        /**
+         * Additional consultation ID
+         */
+        adtnId: string;
+    };
+    query?: never;
+    url: '/api/v1/consulting-contracts/{ctrtCd}/additional-consultations/{adtnId}/schedule';
+};
+
+export type ScheduleAdditionalConsultationResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListTradeAdditionalConsultationDto;
+};
+
+export type ScheduleAdditionalConsultationResponse = ScheduleAdditionalConsultationResponses[keyof ScheduleAdditionalConsultationResponses];
 
 export type GetAdditionalConsultingSettingData = {
     body?: never;
@@ -25937,7 +26176,7 @@ export type RequestDraftApproval2Responses = {
 export type RequestDraftApproval2Response = RequestDraftApproval2Responses[keyof RequestDraftApproval2Responses];
 
 export type ReceiveAdditionalConsultationData = {
-    body?: never;
+    body?: ScheduleAdditionalConsultationRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)

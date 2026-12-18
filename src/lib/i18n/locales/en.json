@@ -576,8 +576,7 @@
       "cltrNoLinkedNpl": "No linked NPLs.",
       "cltrLinkGuide": "NPL links can be changed in NPL-Collateral Mapping.",
       "cltrMediaGuide": "Photos JPG, PNG (up to 20, 10MB each) / Videos MP4 (up to 3, 200MB each). Registered photos and videos are all made public when the NPL is disclosed.",
-      "cltrLegalGuide": "Legal documents can be viewed by members only.",
-      "creditorTooMany": "Too many financial institutions match this name. Please enter a more specific name."
+      "cltrLegalGuide": "Legal documents can be viewed by members only."
     },
     "trade": {
       "received": "Received.",
