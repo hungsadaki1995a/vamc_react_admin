@@ -28,6 +28,7 @@ import type {
 
 const LOT_KEYS = {
   all: ['npl', 'lots'] as const,
+  lists: ['npl', 'lots', 'list'] as const,
   list: (search: NplLotSearch, query: PageQuery) => ['npl', 'lots', 'list', search, query] as const,
   detail: (bndLotId: string | null) => ['npl', 'lots', 'detail', bndLotId] as const,
   npls: (bndLotId: string | null) => ['npl', 'lots', 'npls', bndLotId] as const,
@@ -78,10 +79,31 @@ interface SaveLotVariables {
   request: SaveNplLotRequest;
 }
 
+/** The LOT with the values just saved. */
+const withSaved = (lot: NplLotDetail, { bndLotNm, bndLotExpln, prpDspslPrc }: SaveNplLotRequest): NplLotDetail => ({
+  ...lot,
+  bndLotNm,
+  bndLotExpln: bndLotExpln ?? undefined,
+  prpDspslPrc: prpDspslPrc ?? undefined,
+});
+
+/**
+ * Register / Edit. Only the list reloads: after an edit the LOT and its NPLs are not read again
+ * (the cached LOT takes the saved values for the panel and the next [Edit]); they are read when
+ * the LOT is selected again.
+ */
 export function useSaveNplLot() {
+  const queryClient = useQueryClient();
   return useApiAction(
-    ({ bndLotId, request }: SaveLotVariables) => (bndLotId ? updateNplLot(bndLotId, request) : createNplLot(request)),
-    { invalidate: [LOT_KEYS.all, NPL_KEY] },
+    async ({ bndLotId, request }: SaveLotVariables) => {
+      if (!bndLotId) return createNplLot(request);
+      const response = await updateNplLot(bndLotId, request);
+      if (response.success) {
+        queryClient.setQueryData<NplLotDetail>(LOT_KEYS.detail(bndLotId), (lot) => lot && withSaved(lot, request));
+      }
+      return response;
+    },
+    { invalidate: [LOT_KEYS.lists, NPL_KEY] },
   );
 }
 

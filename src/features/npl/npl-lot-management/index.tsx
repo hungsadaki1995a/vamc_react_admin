@@ -57,7 +57,7 @@ const COLUMNS: TableColumnsType<NplLotItem> = [
     align: 'center',
     // The whole row selects the LOT; the button makes it reachable by keyboard.
     render: (v?: string) => (
-      <button type="button" className={shared.link}>
+      <button type="button" className={styles.lotCode}>
         {v || '-'}
       </button>
     ),

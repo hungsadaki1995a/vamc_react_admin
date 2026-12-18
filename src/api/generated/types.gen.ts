@@ -4828,6 +4828,34 @@ export type SaveDebtorRequest = {
      */
     crncCd?: string;
     /**
+     * Establishment Date (organizations) / Ngày thành lập
+     */
+    fndDt?: string;
+    /**
+     * Number of Employees (organizations) / Số nhân viên
+     */
+    empCnt?: number;
+    /**
+     * Representative Name (organizations) / Tên người đại diện
+     */
+    rprNam?: string;
+    /**
+     * Representative Citizen ID No. / CCCD người đại diện
+     */
+    rprIdn?: string;
+    /**
+     * Representative ID Issue Date / Ngày cấp giấy tờ người đại diện
+     */
+    rprIssDt?: string;
+    /**
+     * Representative ID Issuing Authority / Nơi cấp giấy tờ người đại diện
+     */
+    rprIssNam?: string;
+    /**
+     * Phone Number / Điện thoại liên hệ
+     */
+    telNum?: string;
+    /**
      * Related Files group (ATCH_FILE FILE_UNQ_ID) / Nhóm tệp liên quan
      */
     atchFile?: string;
@@ -10722,8 +10750,8 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    safeSortBy?: string;
     safeSortDirection?: string;
+    safeSortBy?: string;
     offset?: number;
 };
 
@@ -11820,7 +11848,7 @@ export type NplDetailResponse = {
      */
     bndLotId?: string;
     /**
-     * Asset type (V/P/D)
+     * Asset type (V/P/D/M)
      */
     nplAstSeCd?: string;
     /**
@@ -12402,7 +12430,7 @@ export type NplSearchRequest = {
      */
     rcmdtnYn?: string;
     /**
-     * Asset categories: V = VAMC Asset, D = Sale Brokerage, P = Purchase Brokerage / Loại tài sản
+     * Asset categories: V = VAMC Asset, D = Sale Brokerage, P = Purchase Brokerage, M = Member Registered / Loại tài sản
      */
     nplAstSeCds?: Array<string>;
     /**
@@ -12498,7 +12526,7 @@ export type NplListItemResponse = {
      */
     inTrnsYn?: string;
     /**
-     * Asset type (V/P/D)
+     * Asset type (V/P/D/M)
      */
     nplAstSeCd?: string;
     /**
@@ -15628,7 +15656,7 @@ export type CollateralAssetListItemResponse = {
      */
     rprsBndCd?: string;
     /**
-     * Asset type of the representative NPL (V/P/D)
+     * Asset type of the representative NPL (V/P/D/M)
      */
     nplAstSeCd?: string;
     /**

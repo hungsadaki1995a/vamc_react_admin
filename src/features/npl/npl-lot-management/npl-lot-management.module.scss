@@ -20,6 +20,17 @@ $fs-b2: var(--font-size-b2, 12px);
   }
 }
 
+/* LOT Code: link color, no underline on hover (the whole row selects the LOT). */
+.lotCode {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: $link;
+  cursor: pointer;
+}
+
 /* ── Component NPLs ────────────────────────────────────────────────────── */
 .panelBody {
   display: flex;

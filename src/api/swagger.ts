@@ -15723,6 +15723,44 @@ export interface components {
              * @example VND
              */
             crncCd?: string;
+            /**
+             * Format: date
+             * @description Establishment Date (organizations) / Ngày thành lập
+             * @example 2010-03-15
+             */
+            fndDt?: string;
+            /**
+             * Format: int32
+             * @description Number of Employees (organizations) / Số nhân viên
+             * @example 120
+             */
+            empCnt?: number;
+            /**
+             * @description Representative Name (organizations) / Tên người đại diện
+             * @example Nguyễn Văn A
+             */
+            rprNam?: string;
+            /**
+             * @description Representative Citizen ID No. / CCCD người đại diện
+             * @example 001090012345
+             */
+            rprIdn?: string;
+            /**
+             * Format: date
+             * @description Representative ID Issue Date / Ngày cấp giấy tờ người đại diện
+             * @example 2021-07-01
+             */
+            rprIssDt?: string;
+            /**
+             * @description Representative ID Issuing Authority / Nơi cấp giấy tờ người đại diện
+             * @example Cục Cảnh sát QLHC về TTXH
+             */
+            rprIssNam?: string;
+            /**
+             * @description Phone Number / Điện thoại liên hệ
+             * @example 0901234567
+             */
+            telNum?: string;
             /** @description Related Files group (ATCH_FILE FILE_UNQ_ID) / Nhóm tệp liên quan */
             atchFile?: string;
         };
@@ -22006,8 +22044,8 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            safeSortBy?: string;
             safeSortDirection?: string;
+            safeSortBy?: string;
             /** Format: int32 */
             offset?: number;
         };
@@ -23076,7 +23114,7 @@ export interface components {
             bndCd?: string;
             /** @description Lot ID, null for a single NPL */
             bndLotId?: string;
-            /** @description Asset type (V/P/D) */
+            /** @description Asset type (V/P/D/M) */
             nplAstSeCd?: string;
             /** @description NPL maturity type */
             bndMtrySeCd?: string;
@@ -23593,7 +23631,7 @@ export interface components {
              */
             rcmdtnYn?: string;
             /**
-             * @description Asset categories: V = VAMC Asset, D = Sale Brokerage, P = Purchase Brokerage / Loại tài sản
+             * @description Asset categories: V = VAMC Asset, D = Sale Brokerage, P = Purchase Brokerage, M = Member Registered / Loại tài sản
              * @example [
              *       "V"
              *     ]
@@ -23712,7 +23750,7 @@ export interface components {
              */
             inTrnsYn?: string;
             /**
-             * @description Asset type (V/P/D)
+             * @description Asset type (V/P/D/M)
              * @example D
              */
             nplAstSeCd?: string;
@@ -26997,7 +27035,7 @@ export interface components {
              */
             rprsBndCd?: string;
             /**
-             * @description Asset type of the representative NPL (V/P/D)
+             * @description Asset type of the representative NPL (V/P/D/M)
              * @example V
              */
             nplAstSeCd?: string;
