@@ -11,7 +11,6 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
-import { useCommonCodes } from '@/hooks/use-common-codes';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { apiValidationErrors, errorMessage } from '@/utils/system-utils';
@@ -43,12 +42,8 @@ import type { CollateralField, CollateralFieldKey } from './collateral-fields';
 import {
   LEGAL_ETC,
   MACHINERY,
-  NOTARIZED,
   OTHER_CATEGORY,
-  OWNED_BY,
-  REGISTERED,
   VEHICLES,
-  YES_NO,
   childrenOf,
   toOptions,
   toSaveRequest,
@@ -56,9 +51,9 @@ import {
 } from './collateral-utils';
 import type { BranchValue, CollateralValues, JointCustomer } from './collateral-utils';
 import {
+  useCollateralFormCodes,
   useCollateralTypeTree,
   useDistricts,
-  useLegalStatuses,
   useProvinces,
   useSaveCollateralAsset,
 } from './use-collateral-assets';
@@ -81,6 +76,9 @@ const LOWER_LEVELS: Partial<Record<CollateralFieldKey, CollateralFieldKey[]>> = 
   cltrAstClsfCd: ['cltrAstDtlClsfCd'],
   mctpvCd: ['distCd'],
 };
+
+/** Long lists: typing filters the options. */
+const SEARCHABLE = new Set<CollateralFieldKey>(['cltTypCd', 'mctpvCd', 'distCd']);
 
 type BranchPicker = 'creditor' | 'joint';
 
@@ -116,8 +114,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
   const tree = useCollateralTypeTree();
-  const legalStatuses = useLegalStatuses();
-  const weightUnits = useCommonCodes('WGT_UNT_CD');
+  const codes = useCollateralFormCodes();
   const provinces = useProvinces();
   const districts = useDistricts(values.mctpvCd);
   const save = useSaveCollateralAsset();
@@ -214,18 +211,14 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         return toOptions(childrenOf(tree, category, type));
       case 'cltrAstDtlClsfCd':
         return toOptions(childrenOf(tree, category, type, subType));
+      case 'cltTypCd':
       case 'acinspYn':
-        return YES_NO;
       case 'ownTypCd':
-        return OWNED_BY;
       case 'cltrAstLglSttsCd':
-        return legalStatuses.map(({ cd, cdNm }) => ({ value: cd, label: cdNm }));
       case 'notarYn':
-        return NOTARIZED;
       case 'cltrRghtStngRegYn':
-        return REGISTERED;
       case 'wgtUntCd':
-        return weightUnits;
+        return codes[key];
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
@@ -250,7 +243,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           value={value || undefined}
           placeholder="Select"
           allowClear
-          showSearch={key === 'mctpvCd' || key === 'distCd' ? { optionFilterProp: 'label' } : false}
+          showSearch={SEARCHABLE.has(key) ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
           options={options}
           onChange={(next) => change(key, next)}
@@ -358,7 +351,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   return (
     <SysFormModal
       open
-      title="Collateral Asset Register/Edit"
+      title={editing ? 'Collateral Asset Edit' : 'Collateral Asset Register'}
       width={NPL_POPUP_WIDTH}
       submitText={editing ? 'Edit' : 'Register'}
       submitting={save.isPending}

@@ -4,12 +4,11 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiDownload, useApiTask } from '@/hooks/use-api-action';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
-import { getCodeGroups } from '@/api/common/common-code-api';
-import type { CodeLookup } from '@/api/common/common-code-api';
 import { createDebtor, downloadDebtorsExcel, getDebtor, searchDebtors, updateDebtor } from '@/api/npl/npl-api';
 import type { DebtorDetail, DebtorItem, DebtorSearch, SaveDebtorRequest } from '@/api/npl/npl-api';
 import { errorMessage } from '@/utils/system-utils';
 import type { NplFile } from '../_shared/npl-file';
+import { toCodeOptions, useCodeGroups } from '../_shared/use-code-groups';
 import { deleteRemoved, uploadPending } from '../_shared/stored-files';
 import type { StoredFiles } from '../_shared/stored-files';
 
@@ -28,27 +27,12 @@ const LINKED_KEYS = [
 
 // ── Codes ────────────────────────────────────────────────────────────────────
 
-const NO_CODES: Record<string, CodeLookup[]> = {};
-
-/** Active codes of the groups in one call (`/api/v1/codes/{groups}`), in server order, kept for 5 minutes. */
-function useCodeGroups(groups: readonly string[]): Record<string, CodeLookup[]> {
-  const { data = NO_CODES } = useApiQuery<Record<string, CodeLookup[]>>(
-    ['codes', ...groups],
-    () => getCodeGroups([...groups]),
-    { staleTime: 5 * 60 * 1000 },
-  );
-  return data;
-}
-
-const toOptions = (codes: CodeLookup[] = []): CodeSelectOption[] =>
-  codes.map(({ cd, cdNm }) => ({ value: cd, label: cdNm }));
-
 const TYPE_GROUPS = ['DBTR_TYPE_CD'] as const;
 
 /** Type options of the filter. */
 export function useDebtorTypes(): CodeSelectOption[] {
   const codes = useCodeGroups(TYPE_GROUPS);
-  return useMemo(() => toOptions(codes.DBTR_TYPE_CD), [codes]);
+  return useMemo(() => toCodeOptions(codes.DBTR_TYPE_CD), [codes]);
 }
 
 const FORM_GROUPS = ['DBTR_TYPE_CD', 'DBTR_CRDNT_ATT_GRD_NO', 'ENT_SALS_STTS_YN', 'CIC_NPL_PRCS_CD', 'ENT_SHP_CD'] as const;
@@ -71,11 +55,11 @@ export function useDebtorFormCodes(): DebtorFormCodes {
   const codes = useCodeGroups(FORM_GROUPS);
   return useMemo(
     () => ({
-      types: toOptions(codes.DBTR_TYPE_CD),
-      attitudes: toOptions(codes.DBTR_CRDNT_ATT_GRD_NO),
-      businessStatuses: toOptions(codes.ENT_SALS_STTS_YN),
-      actions: toOptions(codes.CIC_NPL_PRCS_CD),
-      enterpriseTypes: toOptions(codes.ENT_SHP_CD),
+      types: toCodeOptions(codes.DBTR_TYPE_CD),
+      attitudes: toCodeOptions(codes.DBTR_CRDNT_ATT_GRD_NO),
+      businessStatuses: toCodeOptions(codes.ENT_SALS_STTS_YN),
+      actions: toCodeOptions(codes.CIC_NPL_PRCS_CD),
+      enterpriseTypes: toCodeOptions(codes.ENT_SHP_CD),
     }),
     [codes],
   );

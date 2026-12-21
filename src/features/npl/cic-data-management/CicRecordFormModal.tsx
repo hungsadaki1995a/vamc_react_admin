@@ -147,7 +147,7 @@ export default function CicRecordFormModal({ config, record, records, onSaved, o
   return (
     <SysFormModal
       open
-      title="CIC Data Register/Edit"
+      title={editing ? 'CIC Data Edit' : 'CIC Data Register'}
       width={CIC_POPUP_WIDTH}
       submitText={editing ? 'Edit' : 'Register'}
       onSubmit={handleSubmit}

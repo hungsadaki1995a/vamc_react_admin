@@ -25,7 +25,7 @@ export const COLLATERAL_FIELDS = {
   cltrAstEngNm: { label: 'Collateral Name (EN)', max: 500 },
   cltrAstSttsCd: { label: 'Collateral Asset Status' },
 
-  cltTypCd: { label: 'Collateral Type Code', max: 4 },
+  cltTypCd: { label: 'Collateral Type Code', type: 'select' },
   cltrAstLclsfCd: { label: 'Collateral Category', type: 'select' },
   cltrAstTypeCd: { label: 'Collateral Type', type: 'select' },
   cltrAstClsfCd: { label: 'Collateral Sub-type', type: 'select' },

@@ -349,7 +349,9 @@ export const updateCollateralAsset = (cltrAstCd: string, req: SaveCollateralAsse
   apiPut<CollateralSaveResult>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}`, req);
 export const checkCollateralDeletion = (cltrAstCd: string) =>
   apiGet<CollateralDeletionCheck>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-check`);
-/** Opens the approval with the chosen approver. */
+/** Approval process of a collateral asset deletion; its approvers are the candidates of this process. */
+export const COLLATERAL_DELETION_PROCESS = 'PROC_CLTR_DEL';
+/** Opens the approval (COLLATERAL_DELETION_PROCESS) with the chosen approver. */
 export const requestCollateralDeletion = (cltrAstCd: string, req: { reason: string; approverEmpNo: string }) =>
   apiPost<unknown>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-requests`, req);
 export const downloadCollateralAssetsExcel = (search: CollateralSearch) =>

@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload, useApiTask } from '@/hooks/use-api-action';
+import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { getCommonCodes } from '@/api/common/common-code-api';
 import type { CommonCode } from '@/api/common/common-code-api';
@@ -27,6 +29,7 @@ import type {
 import { getActiveDistrictList, getActiveProvinceList } from '@/api/system/location-api';
 import type { DistrictItem, ProvinceItem } from '@/api/system/location-api';
 import { errorMessage } from '@/utils/system-utils';
+import { toCodeOptions, useCodeGroups } from '../_shared/use-code-groups';
 import { syncStoredGroups, uploadNewGroups } from './collateral-files';
 import type { CollateralFiles, CollateralStoredFiles } from './collateral-files';
 
@@ -71,7 +74,51 @@ export function useCollateralTypeTree(): CollateralTypeNode[] {
   return data ?? NO_NODES;
 }
 
-/** Legal Status codes with their meaning (ⓘ tooltip). */
+/** Code groups of the Register/Edit popup's select boxes, loaded in one `/api/v1/codes` call. */
+const FORM_GROUPS = [
+  'CIC_CLTR_TYPE_CD',
+  'ACINSP_YN',
+  'OWN_TYP_CD',
+  'CLTR_AST_LGL_STTS_CD',
+  'NOTAR_YN',
+  'CLTR_RGHT_STNG_REG_YN',
+  'WGT_UNT_CD',
+] as const;
+
+export interface CollateralFormCodes {
+  /** Collateral Type Code (CIC code table 12), shown as "code - name". */
+  cltTypCd: CodeSelectOption[];
+  /** Due Diligence. */
+  acinspYn: CodeSelectOption[];
+  /** Owned by Borrower / Third Party. */
+  ownTypCd: CodeSelectOption[];
+  cltrAstLglSttsCd: CodeSelectOption[];
+  /** Notarization Status. */
+  notarYn: CodeSelectOption[];
+  /** Secured Transaction Registration. */
+  cltrRghtStngRegYn: CodeSelectOption[];
+  /** Weight Unit. */
+  wgtUntCd: CodeSelectOption[];
+}
+
+/** Options of the Register/Edit popup's select boxes, by item. */
+export function useCollateralFormCodes(): CollateralFormCodes {
+  const codes = useCodeGroups(FORM_GROUPS);
+  return useMemo(
+    () => ({
+      cltTypCd: (codes.CIC_CLTR_TYPE_CD ?? []).map(({ cd, cdNm }) => ({ value: cd, label: `${cd} - ${cdNm}` })),
+      acinspYn: toCodeOptions(codes.ACINSP_YN),
+      ownTypCd: toCodeOptions(codes.OWN_TYP_CD),
+      cltrAstLglSttsCd: toCodeOptions(codes.CLTR_AST_LGL_STTS_CD),
+      notarYn: toCodeOptions(codes.NOTAR_YN),
+      cltrRghtStngRegYn: toCodeOptions(codes.CLTR_RGHT_STNG_REG_YN),
+      wgtUntCd: toCodeOptions(codes.WGT_UNT_CD),
+    }),
+    [codes],
+  );
+}
+
+/** Legal Status codes of the list filter, the list and the detail popup. */
 export function useLegalStatuses(): CommonCode[] {
   const { data } = useApiQuery<CommonCode[]>(
     ['common-codes', 'CLTR_AST_LGL_STTS_CD'],

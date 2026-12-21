@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { search as searchIcon } from '@/assets/images';
+import { approverStepOf } from '@/api/common/approval-api';
 import ProgressStepper from '@/components/common/progress-stepper/ProgressStepper';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
@@ -26,12 +27,23 @@ interface DeleteRequestPopupProps {
   title: string;
   /** C03 (NPL) / C02 (collateral asset) wording. */
   confirmMessage: string;
+  /**
+   * Approval process of the deletion, e.g. PROC_CLTR_DEL: Staff Search then lists its approver candidates
+   * (GET /api/v1/approvals/candidates). Omitted: every employed staff (GET /api/v1/employees/lookup).
+   */
+  approvalProcess?: string;
   /** Runs after the confirmation. */
   onSubmit: (request: DeleteRequest) => void | Promise<void>;
   onClose: () => void;
 }
 
-export default function DeleteRequestPopup({ title, confirmMessage, onSubmit, onClose }: DeleteRequestPopupProps) {
+export default function DeleteRequestPopup({
+  title,
+  confirmMessage,
+  approvalProcess,
+  onSubmit,
+  onClose,
+}: DeleteRequestPopupProps) {
   const { t } = useTranslation();
   const { dialog } = useNotify();
   const [reason, setReason] = useState('');
@@ -106,7 +118,11 @@ export default function DeleteRequestPopup({ title, confirmMessage, onSubmit, on
       </SysFieldGrid>
       {searching && (
         <EmployeeSearchPopup
-          source={{ type: 'employees' }}
+          source={
+            approvalProcess
+              ? { type: 'candidates', atrzProcCd: approvalProcess, stpNo: approverStepOf(approvalProcess) }
+              : { type: 'employees' }
+          }
           title="Staff Search"
           onClose={() => setSearching(false)}
           onSelect={(employee) => {

@@ -6,6 +6,7 @@ import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/componen
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
+import { COLLATERAL_DELETION_PROCESS } from '@/api/npl/npl-api';
 import type { CollateralAssetDetail } from '@/api/npl/npl-api';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
@@ -293,6 +294,7 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
         <DeleteRequestPopup
           title="Request Collateral Asset Deletion"
           confirmMessage={t('messages.npl.cltrDeleteConfirm')}
+          approvalProcess={COLLATERAL_DELETION_PROCESS}
           onSubmit={handleDelete}
           onClose={() => setDeleting(false)}
         />

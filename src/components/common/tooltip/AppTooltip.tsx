@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Tooltip, type TooltipProps } from 'antd';
+import { popupClose } from '@/assets/images';
 import styles from './app-tooltip.module.scss';
 
 export type AppTooltipVariant = 'coachmark' | 'information' | 'default';
@@ -38,7 +39,7 @@ export default function AppTooltip({
           aria-label="Close tooltip"
           onClick={onClose}
         >
-          ×
+          <img src={popupClose} alt="" width={16} height={16} />
         </button>
       )}
     </div>

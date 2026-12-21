@@ -222,7 +222,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
   return (
     <SysFormModal
       open
-      title="Debtor Register/Edit"
+      title={editing ? 'Debtor Edit' : 'Debtor Register'}
       width={NPL_POPUP_WIDTH}
       submitText={editing ? 'Edit' : 'Register'}
       submitting={save.isPending}

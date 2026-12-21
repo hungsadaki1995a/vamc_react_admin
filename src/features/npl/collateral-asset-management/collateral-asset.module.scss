@@ -63,11 +63,19 @@ $fs-b2: var(--font-size-b2, 12px);
   color: $text-sub;
 }
 
-/* Legal Status tooltip. */
+/* Legal Status tooltip: 272px wide as in the design. */
+.legalTip.legalTip:global(.ant-tooltip) {
+  max-width: 272px;
+}
+
 .meanings {
   margin: 0;
   padding: 0;
   list-style: none;
+
+  strong {
+    font-weight: 600;
+  }
 }
 
 /* ── Photos, Videos ────────────────────────────────────────────────────── */

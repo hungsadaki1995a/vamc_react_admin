@@ -65,10 +65,12 @@
 .infoBox {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 4px;
 }
 
 .infoContent {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -91,6 +93,7 @@
 }
 
 .closeBtn {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -99,12 +102,9 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--color-gray-700, #6f7b95);
-  font-size: 14px;
-  line-height: 1;
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-gray-900, #3a404a);
+  img {
+    display: block;
   }
 }

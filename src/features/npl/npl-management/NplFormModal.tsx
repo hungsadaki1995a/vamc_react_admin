@@ -211,7 +211,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   return (
     <SysFormModal
       open
-      title="NPL Register/Edit"
+      title={editing ? 'NPL Edit' : 'NPL Register'}
       width={NPL_POPUP_WIDTH}
       submitText={editing ? 'Edit' : 'Register'}
       onSubmit={handleSubmit}
