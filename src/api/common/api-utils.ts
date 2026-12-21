@@ -57,6 +57,9 @@ export function cleanParams<T extends object>(params: T): Partial<T> {
   ) as Partial<T>;
 }
 
+/** Lists as repeated keys (`expsrSttsCds=ON&expsrSttsCds=SP`), as in the API spec, not axios' `expsrSttsCds[]=ON`. */
+const PARAMS_SERIALIZER: AxiosRequestConfig['paramsSerializer'] = { indexes: null };
+
 /** `config.blockUi`: show the full-screen spinner while this read loads (reads do not block by default). */
 export async function apiGet<T>(
   url: string,
@@ -67,6 +70,7 @@ export async function apiGet<T>(
   const { data } = await apiClient.get<RawBody<T>>(url, {
     ...config,
     params: params ? cleanParams(params) : undefined,
+    paramsSerializer: PARAMS_SERIALIZER,
   });
   return normalize(data, fallback);
 }
@@ -96,6 +100,7 @@ export async function apiDelete<T>(url: string, body?: unknown): Promise<ApiResp
 export async function apiDownload(url: string, fileName: string, params?: object): Promise<void> {
   const response = await apiClient.get(url, {
     params: params ? cleanParams(params) : undefined,
+    paramsSerializer: PARAMS_SERIALIZER,
     responseType: 'blob',
   });
   const objectUrl = window.URL.createObjectURL(new Blob([response.data as BlobPart]));

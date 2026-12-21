@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppRadio from '@/components/inputs/AppRadio';
@@ -30,9 +29,9 @@ import {
   DEBTOR_MENU,
   DISCLOSURE_STATUS,
   INITIAL_FILTER,
+  MEMBER_REGISTERED,
   NPL_BREADCRUMB,
   NPL_TITLE,
-  VAMC_ASSET,
   assetCategory,
   disclosureStatus,
   formatMoney,
@@ -41,28 +40,21 @@ import {
   totalPrincipal,
 } from './npl-utils';
 import type { NplFilter } from './npl-utils';
-import { useDownloadNplsExcel, useNpls } from './use-npls';
+import { useDownloadNplsExcel, useNplFilterCodes, useNpls } from './use-npls';
 import styles from './npl-management.module.scss';
 
 // NPL Management - List (VPA04020001, menu A04020000).
-// TODO(schema): the list API has no Creditor Name, NPL Term, Internal Debt Classification, Deleted NPL and Loan
-// Contract No. conditions, does not tell Before Disclosure from Disclosure Suspended (filter) or sale from purchase
-// brokerage, and does not return the creditor, term, currency, balance reference date, classification and watchlist
-// count. Those conditions are disabled and those columns show "-" until it does.
+// Disclosure Status, Asset Category, NPL Term and Internal Debt Classification list their codes (/api/v1/codes).
+// TODO(schema): the list does not return the creditor, term, balance reference date, classification and watchlist
+// count: those columns show "-".
 
-const DISCLOSURE_OPTIONS = [
-  { value: ALL, label: 'All' },
-  { value: 'before', label: 'Before Disclosure', disabled: true },
-  { value: 'open', label: 'In Disclosure' },
-  { value: 'suspended', label: 'Disclosure Suspended', disabled: true },
-  { value: 'sold', label: 'Sale Completed' },
-];
+const ALL_OPTION = { value: ALL, label: 'All' };
 
 const SEARCH_BY_OPTIONS = [
   { value: 'bndCd', label: 'NPL Code' },
   { value: 'bndNm', label: 'NPL Name' },
   { value: 'dbtrCd', label: 'Debtor' },
-  { value: 'loanCtrtNo', label: 'Loan Contract No.', disabled: true },
+  { value: 'loanCtrtNo', label: 'Loan Contract No.' },
 ];
 
 /** Latest Modified Date first. */
@@ -74,11 +66,11 @@ const none = () => '-';
 type FormTarget = NplDetail | 'new' | null;
 
 export default function NplManagement() {
-  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<NplFilter>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE, defaultSort: DEFAULT_SORT });
   const search = toNplSearch(list.applied);
   const { data, isFetching, refetch } = useNpls(search, list.pageQuery);
+  const codes = useNplFilterCodes();
   const downloadExcel = useDownloadNplsExcel();
   const openDebtor = useOpenDetail(DEBTOR_MENU);
   const [detailCd, setDetailCd] = useState<string | null>(null);
@@ -87,7 +79,6 @@ export default function NplManagement() {
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
-  const notAvailable = t('messages.sys.notAvailableYet');
 
   const handleSearch = () => {
     if (!list.search()) void refetch();
@@ -171,8 +162,8 @@ export default function NplManagement() {
         <SysFilterItem label="Disclosure Status">
           <AppSelect<string>
             value={list.draft.disclosure}
-            options={DISCLOSURE_OPTIONS}
-            onChange={(disclosure) => list.setDraft({ disclosure: disclosure as NplFilter['disclosure'] })}
+            options={[ALL_OPTION, ...codes.disclosures]}
+            onChange={(disclosure) => list.setDraft({ disclosure })}
           />
         </SysFilterItem>
         <SysFilterItem label="In LOT">
@@ -185,13 +176,13 @@ export default function NplManagement() {
         <SysFilterItem label="Asset Category" span={2}>
           <AppRadio.Group value={list.draft.category} onChange={(e) => list.setDraft({ category: e.target.value })}>
             <AppRadio value={ALL}>All</AppRadio>
-            <AppRadio value={VAMC_ASSET}>VAMC Asset</AppRadio>
-            <AppRadio value="sale" disabled>
-              Sale Brokerage
-            </AppRadio>
-            <AppRadio value="purchase" disabled>
-              Purchase Brokerage
-            </AppRadio>
+            {codes.categories
+              .filter(({ value }) => value !== MEMBER_REGISTERED)
+              .map(({ value, label }) => (
+                <AppRadio key={value} value={value}>
+                  {label}
+                </AppRadio>
+              ))}
           </AppRadio.Group>
         </SysFilterItem>
         <SysFilterItem label="Search">
@@ -214,16 +205,32 @@ export default function NplManagement() {
           </div>
         </SysFilterItem>
         <SysFilterItem label="Creditor Name">
-          <TextInput disabled placeholder={notAvailable} />
+          <TextInput
+            value={list.draft.creditor}
+            allowClear
+            maxLength={200}
+            onChange={(e) => list.setDraft({ creditor: e.target.value })}
+            onPressEnter={handleSearch}
+          />
         </SysFilterItem>
         <SysFilterItem label="NPL Term">
-          <AppSelect disabled placeholder={notAvailable} />
+          <AppSelect<string>
+            value={list.draft.term}
+            options={[ALL_OPTION, ...codes.terms]}
+            onChange={(term) => list.setDraft({ term })}
+          />
         </SysFilterItem>
         <SysFilterItem label="Internal Debt Classification">
-          <AppSelect disabled placeholder={notAvailable} />
+          <AppSelect<string>
+            value={list.draft.classification}
+            options={[ALL_OPTION, ...codes.classifications]}
+            onChange={(classification) => list.setDraft({ classification })}
+          />
         </SysFilterItem>
-        <SysFilterItem label="Deleted NPL" hint={notAvailable}>
-          <AppCheckbox disabled>Show deleted NPLs only</AppCheckbox>
+        <SysFilterItem label="Deleted NPL">
+          <AppCheckbox checked={list.draft.deleted} onChange={(e) => list.setDraft({ deleted: e.target.checked })}>
+            Show deleted NPLs only
+          </AppCheckbox>
         </SysFilterItem>
       </SysFilterPanel>
       <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />

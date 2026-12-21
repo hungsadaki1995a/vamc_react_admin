@@ -70,8 +70,20 @@ export interface NplDetail extends NplItem {
 }
 
 export interface NplSearch {
-  /** V = VAMC asset, P = brokerage, D = DATC. */
+  /** Asset categories (NPL_AST_SE_CD). */
   nplAstSeCds?: string[];
+  /** Disclosure statuses (EXPSR_STTS_CD: BF, ON, SP, SC). */
+  expsrSttsCds?: string[];
+  /** NPL terms (BND_MTRY_SE_CD). */
+  bndMtrySeCds?: string[];
+  /** Internal debt classifications of the latest evaluation (BND_CLSF_GRD_CD). */
+  bndClsfGrdCds?: string[];
+  /** Creditor (institution or branch) name keyword. */
+  crdtrNm?: string;
+  /** Y = deleted NPLs only; otherwise deleted NPLs are hidden. */
+  delYn?: 'Y';
+  /** Loan contract number keyword. */
+  loanCtrtNo?: string;
   loanFromDt?: string;
   loanToDt?: string;
   expsrYn?: 'Y' | 'N';

@@ -26,6 +26,8 @@ export const NPL_STATUS: Record<string, string> = { SA: 'On Sale', [UNDER_CONTRA
 
 /** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
 export const VAMC_ASSET = 'V';
+/** Not offered in the Asset Category filter. */
+export const MEMBER_REGISTERED = 'M';
 const ASSET_CATEGORY: Record<string, string> = { [VAMC_ASSET]: 'VAMC Asset', P: 'Brokerage', D: 'DATC' };
 
 export const assetCategory = (code?: string) => (code ? (ASSET_CATEGORY[code] ?? code) : '-');
@@ -56,24 +58,49 @@ export function disclosureStatus(npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'p
 
 // ── Search ───────────────────────────────────────────────────────────────────
 
+/** Code filters hold one code of their group (`/api/v1/codes`); ALL = no condition. */
 export interface NplFilter {
-  disclosure: '' | 'open' | 'sold';
+  /** EXPSR_STTS_CD. */
+  disclosure: string;
   lotYn: '' | 'Y' | 'N';
+  /** NPL_AST_SE_CD. */
   category: string;
-  searchBy: 'bndCd' | 'bndNm' | 'dbtrCd';
+  /** BND_MTRY_SE_CD. */
+  term: string;
+  /** BND_CLSF_GRD_CD. */
+  classification: string;
+  searchBy: 'bndCd' | 'bndNm' | 'dbtrCd' | 'loanCtrtNo';
   keyword: string;
+  /** Creditor (institution or branch) name keyword. */
+  creditor: string;
+  /** Deleted NPLs only. */
+  deleted: boolean;
 }
 
-export const INITIAL_FILTER: NplFilter = { disclosure: ALL, lotYn: ALL, category: ALL, searchBy: 'bndCd', keyword: '' };
+export const INITIAL_FILTER: NplFilter = {
+  disclosure: ALL,
+  lotYn: ALL,
+  category: ALL,
+  term: ALL,
+  classification: ALL,
+  searchBy: 'bndCd',
+  keyword: '',
+  creditor: '',
+  deleted: false,
+};
 
 export function toNplSearch(filter: NplFilter): NplSearch {
   const keyword = filter.keyword.trim();
+  const creditor = filter.creditor.trim();
   return {
-    ...(filter.disclosure === 'sold' ? { bndSttsCds: [SOLD] } : {}),
-    ...(filter.disclosure === 'open' ? { expsrYn: 'Y', bndSttsCds: ['SA', UNDER_CONTRACT] } : {}),
+    ...(filter.disclosure ? { expsrSttsCds: [filter.disclosure] } : {}),
     ...(filter.lotYn ? { lotYn: filter.lotYn } : {}),
     ...(filter.category ? { nplAstSeCds: [filter.category] } : {}),
+    ...(filter.term ? { bndMtrySeCds: [filter.term] } : {}),
+    ...(filter.classification ? { bndClsfGrdCds: [filter.classification] } : {}),
     ...(keyword ? { [filter.searchBy]: keyword } : {}),
+    ...(creditor ? { crdtrNm: creditor } : {}),
+    ...(filter.deleted ? { delYn: 'Y' as const } : {}),
   };
 }
 
