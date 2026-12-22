@@ -546,6 +546,8 @@
       "cicRequired": "{{item}} is required.",
       "cicOverwrite": "This data is already registered. Overwrite it with the entered values?",
       "cicOverwriteOk": "Overwrite",
+      "cicDummyTitle": "Dummy data",
+      "cicDummyNotice": "The content on this page is dummy data. It is waiting for confirmation before the real data is shown.",
       "nplSalePair": "Please enter the Sale Completion Date and Final Sale Price together.",
       "nplOcrInvalidFile": "Only JPG, PNG, PDF files of 10MB or less can be uploaded.",
       "nplOcrUnavailable": "Automatic recognition is not available yet. The document was added to Related Files. Please enter the values manually.",

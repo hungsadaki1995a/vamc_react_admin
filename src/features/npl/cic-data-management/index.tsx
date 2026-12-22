@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ContentTabs } from '@/components/common';
-import { SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
+import { SysNotAvailable, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import BulkRegistrationTab from './BulkRegistrationTab';
 import CicRecordTab from './CicRecordTab';
@@ -11,8 +12,8 @@ import type { BulkUpload } from './cic-mock-data';
 import { CIC_BREADCRUMB, CIC_TITLE } from './cic-utils';
 
 // CIC Data Management (menu A04010000): Bulk Registration (VPA04010002), Debt / Collateral Asset (VPA04010001).
-// No backend API yet: the lists run on sample data kept in this page, so registrations and edits stay while
-// switching tabs (until the page is closed).
+// TODO(schema): no backend API yet: the lists run on sample data kept in this page, so registrations and edits stay
+// while switching tabs (until the page is closed). The notice under the title says so; remove it with the sample data.
 
 type TabKey = 'bulk' | 'debt' | 'collateral';
 
@@ -23,6 +24,7 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 export default function CicDataManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const [tab, setTab] = useState<TabKey>('bulk');
   const [uploads, setUploads] = useState<BulkUpload[]>(MOCK_UPLOADS);
@@ -41,6 +43,7 @@ export default function CicDataManagement() {
   return (
     <SysPage fill>
       <SysTitleBar title={CIC_TITLE} breadcrumb={CIC_BREADCRUMB} />
+      <SysNotAvailable title={t('messages.npl.cicDummyTitle')}>{t('messages.npl.cicDummyNotice')}</SysNotAvailable>
       <ContentTabs<TabKey> items={TABS} activeKey={tab} onChange={setTab} ariaLabel={CIC_TITLE} />
       {tab === 'bulk' && (
         <BulkRegistrationTab

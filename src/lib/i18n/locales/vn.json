@@ -546,6 +546,8 @@
       "cicRequired": "{{item}} là bắt buộc.",
       "cicOverwrite": "Dữ liệu này đã được đăng ký. Ghi đè bằng các giá trị đã nhập?",
       "cicOverwriteOk": "Ghi đè",
+      "cicDummyTitle": "Dữ liệu mẫu",
+      "cicDummyNotice": "Nội dung trên trang này là dữ liệu mẫu, đang chờ xác nhận trước khi hiển thị dữ liệu thực.",
       "nplSalePair": "Vui lòng nhập cả Ngày hoàn tất bán và Giá bán cuối cùng.",
       "nplOcrInvalidFile": "Chỉ có thể tải lên tệp JPG, PNG, PDF từ 10MB trở xuống.",
       "nplOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu đã được thêm vào Tệp liên quan. Vui lòng nhập thủ công.",
