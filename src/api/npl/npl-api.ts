@@ -57,8 +57,44 @@ export interface NplCollateral {
 /** GET /npls/{bndCd}; `*Dmy` dates are ddMMyyyy. */
 export interface NplDetail extends NplItem {
   loanCtrtNo?: string;
+  /** Debt Assumption Agreement No. */
+  daaNum?: string;
+  loanCtrtTypeCd?: string;
+  lndMthCd?: string;
+  /** Interest Rate (% per year). */
+  lonInrRat?: number;
+  bndMtrySeCd?: string;
+  lonCtrDmy?: string;
+  prpIndCd?: string;
+  prpSctCd?: string;
+  prpDsc?: string;
+  blncCrtrDmy?: string;
+  /** Outstanding debt in the original currency. */
+  prnBlnc?: number;
+  ovdPrnAmt?: number;
   argBgngDmy?: string;
+  ovdIntAmt?: number;
+  intOvdDmy?: string;
+  rstCnt?: number;
+  rstPrnAmt?: number;
+  rstIntAmt?: number;
   unsdBddbtApamt?: number;
+  cicClsCd?: string;
+  bndPrcsMsrsCd?: string;
+  bndPrcsMsrsCn?: string;
+  prpDspslPrc?: number;
+  dspslCmptnDmy?: string;
+  lastDspslPrc?: number;
+  /** Registering member. */
+  mbrNo?: string;
+  /** Debtor customer number at the creditor / debtor CIC code: link the debtor. */
+  cusNum?: string;
+  dbtCicCd?: string;
+  /** Related Files group. */
+  fileUnqId?: string;
+  /** Deletion request waiting for approval: [Edit] and [Request Deletion] are locked while it is set. */
+  deletionRequest?: { atrzHstryId?: string; requestedAt?: string; approverNm?: string; reason?: string } | null;
+  delYn?: 'Y' | 'N';
   pblntEndDmy?: string;
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
   /** Null for a single NPL. */
@@ -101,6 +137,85 @@ export const searchNpls = (search: NplSearch, query: PageQuery) =>
   apiGet<PageResponse<NplItem>>('/api/v1/npls', { ...search, ...query });
 export const getNpl = (bndCd: string) => apiGet<NplDetail>(`/api/v1/npls/${encodeURIComponent(bndCd)}`);
 export const downloadNplsExcel = (search: NplSearch) => apiDownload('/api/v1/npls/excel', 'npls.xlsx', search);
+/**
+ * Register / edit body; dates are yyyy-MM-dd. Edit overwrites the NPL, except the creditor, branch, Loan Contract No.
+ * and Debt Assumption Agreement No. (kept as registered) and the Sale Information (kept when left empty).
+ */
+export interface SaveNplRequest {
+  nplAstSeCd: string;
+  bndNm?: string;
+  bndEngNm?: string;
+  crdtrCd: string;
+  crdtrBrnchCd: number;
+  mbrNo?: string;
+  loanCtrtNo: string;
+  daaNum?: string;
+  loanCtrtTypeCd?: string;
+  lndMthCd?: string;
+  lonInrRat?: number;
+  /** The API spec marks it required; the screen leaves it optional. */
+  bndMtrySeCd?: string;
+  lonCtrDt?: string;
+  loanExcnDt?: string;
+  loanMtryDt?: string;
+  prpIndCd?: string;
+  prpSctCd?: string;
+  prpDsc?: string;
+  blncCrtrDt?: string;
+  crncCd?: string;
+  prnBlnc?: number;
+  ovdPrnAmt?: number;
+  argBgngDt?: string;
+  ovdIntAmt?: number;
+  intOvdDt?: string;
+  rstCnt?: number;
+  rstPrnAmt?: number;
+  rstIntAmt?: number;
+  unsdBddbtApamt?: number;
+  cicClsCd?: string;
+  /** A new grade adds an evaluation record; empty keeps the current one. */
+  bndClsfGrdCd?: string;
+  bndPrcsMsrsCd?: string;
+  bndPrcsMsrsCn?: string;
+  prpDspslPrc?: number;
+  cusNum?: string;
+  dbtCicCd?: string;
+  fileUnqId?: string;
+  /** A group other than the latest evaluation's adds an evaluation record. */
+  evlFileUnqId?: string;
+  /** Sale Completion Date and Final Sale Price go together; both set = the NPL is sold. */
+  dspslCmptnDt?: string;
+  lastDspslPrc?: number;
+}
+
+export interface NplSaveResult {
+  bndCd?: string;
+  bndNm?: string;
+  bndSttsCd?: string;
+  /** Debtor linked by customer number or CIC code; null when none matched. */
+  dbtrCd?: string | null;
+}
+
+export const createNpl = (req: SaveNplRequest) => apiPost<NplSaveResult>('/api/v1/npls', req);
+export const updateNpl = (bndCd: string, req: SaveNplRequest) =>
+  apiPut<NplSaveResult>(`/api/v1/npls/${encodeURIComponent(bndCd)}`, req);
+/** Blocking codes in display order: NPL005 = request waiting, NPL002 = in a LOT (E04), NPL003 = in transaction (E05). */
+export interface NplDeletionCheck {
+  bndCd?: string;
+  deletableYn?: 'Y' | 'N';
+  inLotYn?: 'Y' | 'N';
+  brokerageInProgressYn?: 'Y' | 'N';
+  blockingCodes?: string[];
+}
+
+/** Asked before the Request Deletion popup opens. 404 NPL001 when the NPL does not exist. */
+export const checkNplDeletion = (bndCd: string) =>
+  apiGet<NplDeletionCheck>(`/api/v1/npls/${encodeURIComponent(bndCd)}/deletion-check`);
+/** Approval process of an NPL deletion request: its approver candidates come from /approvals/candidates. */
+export const NPL_DELETION_PROCESS = 'PROC_NPL_DEL';
+/** Opens the approval (NPL_DELETION_PROCESS) with the chosen approver. 409 NPL005 when a request is already waiting. */
+export const requestNplDeletion = (bndCd: string, req: { reason: string; approverEmpNo: string }) =>
+  apiPost<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/deletion-requests`, req);
 /** Shows / hides the NPL and its collaterals on the platform. */
 export const updateNplDisclosure = (bndCd: string, req: { expsrYn: 'Y' | 'N'; reason: string }) =>
   apiPatch<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/disclosure`, req);

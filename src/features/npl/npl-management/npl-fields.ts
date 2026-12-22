@@ -6,48 +6,30 @@ export type NplFieldType = 'text' | 'number' | 'amount' | 'date' | 'select';
 export interface NplField {
   label: string;
   type: NplFieldType;
-  options?: string[];
+  /** Select items: common code group of the options (`/api/v1/codes`). */
+  group?: string;
   /** Placeholder / text of the ⓘ next to the label. */
   info?: string;
 }
 
-const GRADES = ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5'];
-
-// TODO(schema): the select lists come from the Integrated Form code lists once the API exposes them.
 export const NPL_FIELDS = {
   nplCd: { label: 'NPL Code', type: 'text' },
-  category: { label: 'Asset Category', type: 'select', options: ['VAMC Asset', 'Sale Brokerage', 'Purchase Brokerage'] },
+  category: { label: 'Asset Category', type: 'select', group: 'NPL_AST_SE_CD' },
   nplNm: { label: 'NPL Name', type: 'text' },
   nplEngNm: { label: 'NPL Name (EN)', type: 'text' },
   nplStatus: { label: 'NPL Status', type: 'text' },
 
   loanCtrtNo: { label: 'Loan Contract No.', type: 'text' },
   assumAgrNo: { label: 'Debt Assumption Agreement No.', type: 'text' },
-  creditExtTp: {
-    label: 'Credit Extension Type',
-    type: 'select',
-    options: ['Credit Extension', 'Discount', 'Guarantee', 'Finance Lease'],
-  },
-  lendingMethod: {
-    label: 'Lending Method',
-    type: 'select',
-    options: ['Per-loan Lending', 'Credit Line Lending', 'Installment Lending'],
-  },
+  creditExtTp: { label: 'Credit Extension Type', type: 'select', group: 'LOAN_CTRT_TYPE_CD' },
+  lendingMethod: { label: 'Lending Method', type: 'select', group: 'CIC_LEND_MTHD_CD' },
   interestRate: { label: 'Interest Rate (%)', type: 'number' },
-  creditTerm: { label: 'Credit Term', type: 'select', options: ['Short-term', 'Medium/Long-term'] },
+  creditTerm: { label: 'Credit Term', type: 'select', group: 'BND_MTRY_SE_CD' },
   loanCtrtDt: { label: 'Loan Contract Date', type: 'date' },
   loanDisbDt: { label: 'Loan Disbursement Date', type: 'date' },
   assumEndDt: { label: 'Debt Assumption Agreement End Date', type: 'date' },
-  purposeIndustry: {
-    label: 'Loan Purpose (by Industry)',
-    type: 'select',
-    options: ['Real Estate Business', 'Manufacturing', 'Trade and Services', 'Agriculture', 'Consumption'],
-  },
-  purposeSector: {
-    label: 'Loan Purpose (by Sector)',
-    type: 'select',
-    options: ['Real estate investment/business', 'Living/consumption', 'Securities investment'],
-  },
+  purposeIndustry: { label: 'Loan Purpose (by Industry)', type: 'select', group: 'CIC_ECNM_INDST_CD' },
+  purposeSector: { label: 'Loan Purpose (by Sector)', type: 'select', group: 'CIC_LOAN_PRPS_FLD_CD' },
   purposeDesc: { label: 'Loan Purpose Description', type: 'text' },
 
   balanceDt: {
@@ -55,7 +37,7 @@ export const NPL_FIELDS = {
     type: 'date',
     info: 'Reference date used to calculate the NPL balance',
   },
-  currency: { label: 'Currency', type: 'select', options: ['VND', 'USD'] },
+  currency: { label: 'Currency', type: 'select', group: 'CRNC_CD' },
   outstanding: { label: 'Outstanding Debt (Original Currency)', type: 'amount' },
   overduePrin: { label: 'Actual Overdue Principal', type: 'amount' },
   prinOverdueDt: { label: 'Principal Overdue Date', type: 'date' },
@@ -66,10 +48,9 @@ export const NPL_FIELDS = {
   provision: { label: 'Unused Loan Loss Provision', type: 'amount' },
   restructInt: { label: 'Restructured Interest', type: 'amount' },
 
-  internalClass: { label: 'Internal Debt Classification', type: 'select', options: GRADES },
-  cicClass: { label: 'CIC-referenced Debt Classification', type: 'select', options: GRADES },
-  // The design names 8 form values but shows only "Auction".
-  resolutionPlan: { label: 'Resolution Plan', type: 'select', options: ['Auction'] },
+  internalClass: { label: 'Internal Debt Classification', type: 'select', group: 'BND_CLSF_GRD_CD' },
+  cicClass: { label: 'CIC-referenced Debt Classification', type: 'select', group: 'CIC_CLSF_GRD_CD' },
+  resolutionPlan: { label: 'Resolution Plan', type: 'select', group: 'BND_PRCS_MSRS_CD' },
   resolutionDesc: { label: 'Resolution Plan Details', type: 'text' },
 
   disclosureStatus: { label: 'Disclosure Status', type: 'text' },
@@ -83,6 +64,11 @@ export const NPL_FIELDS = {
 } satisfies Record<string, NplField>;
 
 export type NplFieldKey = keyof typeof NPL_FIELDS;
+
+/** Code groups of the select items, in item order: the Register/Edit popup loads them in one call. */
+export const NPL_CODE_GROUPS: readonly string[] = (Object.values(NPL_FIELDS) as NplField[]).flatMap((field) =>
+  field.group ? [field.group] : [],
+);
 
 /** Dates are DD-MM-YYYY; amounts are plain numbers ("1234.5"), formatted by currency when shown. */
 export type NplValues = Partial<Record<NplFieldKey, string>>;

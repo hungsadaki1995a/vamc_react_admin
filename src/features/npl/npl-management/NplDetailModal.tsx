@@ -10,8 +10,10 @@ import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { useNotify } from '@/hooks/use-notify';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
+import { NPL_DELETION_PROCESS } from '@/api/npl/npl-api';
 import type { NplCollateral, NplDetail, NplItem } from '@/api/npl/npl-api';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
+import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import { toSavedFile } from '../_shared/npl-file';
 import NplFieldLabel from './NplFieldLabel';
@@ -22,7 +24,6 @@ import {
   DEBTOR_MENU,
   NPL_LABEL_WIDTH,
   NPL_POPUP_WIDTH,
-  UNDER_CONTRACT,
   debtorType,
   disclosureStatus,
   displayValue,
@@ -30,11 +31,19 @@ import {
   toCreditor,
   toNplValues,
 } from './npl-utils';
-import { useNpl, useSuspendDisclosure } from './use-npls';
+import { useCheckNplDeletion, useNpl, useRequestNplDeletion, useSuspendDisclosure } from './use-npls';
 import styles from './npl-management.module.scss';
 
 // NPL Details (VPA040200P02). An NPL in a LOT shows one tab per NPL of the LOT, the first one at first; a single NPL
 // has no LOT area. Items the server does not return yet are shown as "-".
+
+/** Blocking codes of the deletion check (the first one is shown). */
+const BLOCKING_MESSAGES = {
+  NPL005: 'messages.npl.nplDeleteWaiting',
+  NPL002: 'messages.npl.nplDeleteInLot',
+  NPL003: 'messages.npl.nplDeleteInBrokerage',
+} as const;
+const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES => !!code && code in BLOCKING_MESSAGES;
 
 interface NplDetailModalProps {
   bndCd: string;
@@ -66,6 +75,8 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
   const collateralTypes = useCommonCodes('CLTR_AST_TYPE_CD');
   const suspend = useSuspendDisclosure();
+  const checkDeletion = useCheckNplDeletion();
+  const requestDeletion = useRequestNplDeletion();
 
   // The clicked NPL tells the LOT; its first NPL is the default tab.
   const clicked = useNpl(bndCd);
@@ -75,6 +86,8 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
   const npl = active.data;
   const lot = clicked.data?.lot;
   const failed = clicked.error ?? active.error;
+  // [Edit] and [Request Deletion]: locked while a deletion request waits for approval, and once deleted.
+  const locked = !npl || Boolean(npl.deletionRequest) || npl.delYn === 'Y';
 
   /** Closes the popup first: it would stay on top of the opened screen. */
   const follow = (open: (key: string) => void, key: string) => {
@@ -99,18 +112,36 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
     });
   };
 
-  const handleRequestDeletion = () => {
+  /** The server decides whether the shown NPL can be deleted; the Delete Request popup opens only then. */
+  const handleRequestDeletion = async () => {
     if (!npl) return;
-    // E04 / E05: cannot be deleted.
-    if (npl.lot) {
-      dialog.error({ content: t('messages.npl.nplDeleteInLot') });
-      return;
+    try {
+      const { data } = await checkDeletion.mutateAsync(npl.bndCd);
+      const blocking = data?.blockingCodes?.[0];
+      if (blocking || data?.deletableYn !== 'Y') {
+        dialog.error({
+          content: isKnownBlocking(blocking)
+            ? t(BLOCKING_MESSAGES[blocking])
+            : `${t('messages.api.requestFailed')} ${blocking ?? ''}`.trim(),
+        });
+        return;
+      }
+      setDeleting(true);
+    } catch (failure) {
+      dialog.error({ content: errorMessage(failure) });
     }
-    if (npl.bndSttsCd === UNDER_CONTRACT) {
-      dialog.error({ content: t('messages.npl.nplDeleteInBrokerage') });
-      return;
+  };
+
+  /** After the confirmation. The detail is fetched again before the popup closes, so the buttons are locked by then. */
+  const handleDelete = async (request: DeleteRequest) => {
+    if (!npl) return;
+    try {
+      await requestDeletion.mutateAsync({ bndCd: npl.bndCd, ...request });
+      setDeleting(false);
+      toast.success(t('messages.npl.nplDeleteRequested'));
+    } catch (failure) {
+      dialog.error({ content: errorMessage(failure) });
     }
-    setDeleting(true);
   };
 
   const collateralColumns: TableColumnsType<NplCollateral> = [
@@ -252,12 +283,17 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
         width={NPL_POPUP_WIDTH}
         submitText="Edit"
         cancelText="Close"
-        submitDisabled={!npl}
+        submitDisabled={locked}
         onSubmit={canWrite ? () => npl && onEdit(npl) : undefined}
         onCancel={onClose}
         leftActions={
           canWrite && (
-            <SysButton look="danger" disabled={!npl} onClick={handleRequestDeletion}>
+            <SysButton
+              look="danger"
+              disabled={locked}
+              loading={checkDeletion.isPending}
+              onClick={() => void handleRequestDeletion()}
+            >
               Request Deletion
             </SysButton>
           )
@@ -288,10 +324,8 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
         <DeleteRequestPopup
           title="Request NPL Deletion"
           confirmMessage={t('messages.npl.nplDeleteConfirm')}
-          // TODO(schema): no deletion request API yet; say so instead of pretending it was sent.
-          onSubmit={() => {
-            dialog.info({ content: t('messages.npl.nplDeleteUnavailable') });
-          }}
+          approvalProcess={NPL_DELETION_PROCESS}
+          onSubmit={handleDelete}
           onClose={() => setDeleting(false)}
         />
       )}

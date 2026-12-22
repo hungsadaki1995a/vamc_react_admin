@@ -1,0 +1,157 @@
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+import { API_DATE_ISO, SYS_DATE_FORMAT } from '@/config/sys-constants';
+import type { NplDetail, SaveNplRequest } from '@/api/npl/npl-api';
+import { toSavedFile } from '../_shared/npl-file';
+import type { NplFile } from '../_shared/npl-file';
+import { storedFileMap } from '../_shared/stored-files';
+import type { StoredFiles } from '../_shared/stored-files';
+import { NPL_FIELDS } from './npl-fields';
+import type { NplFieldKey, NplValues } from './npl-fields';
+import { VAMC_ASSET, formatDmyDash } from './npl-utils';
+import type { CreditorValue } from './npl-utils';
+
+dayjs.extend(customParseFormat);
+
+// NPL Register/Edit (VPA040200P01): popup values ↔ POST /npls and PUT /npls/{bndCd}. Select items hold codes, dates
+// are DD-MM-YYYY and amounts plain numbers in the popup.
+
+export const DEFAULT_CURRENCY = 'VND';
+
+/** Request field of each item the popup saves. The detail has the dates as `…Dmy` (ddMMyyyy) instead of `…Dt`. */
+const REQUEST_FIELDS = {
+  category: 'nplAstSeCd',
+  nplNm: 'bndNm',
+  nplEngNm: 'bndEngNm',
+  loanCtrtNo: 'loanCtrtNo',
+  assumAgrNo: 'daaNum',
+  creditExtTp: 'loanCtrtTypeCd',
+  lendingMethod: 'lndMthCd',
+  interestRate: 'lonInrRat',
+  creditTerm: 'bndMtrySeCd',
+  loanCtrtDt: 'lonCtrDt',
+  loanDisbDt: 'loanExcnDt',
+  assumEndDt: 'loanMtryDt',
+  purposeIndustry: 'prpIndCd',
+  purposeSector: 'prpSctCd',
+  purposeDesc: 'prpDsc',
+  balanceDt: 'blncCrtrDt',
+  currency: 'crncCd',
+  outstanding: 'prnBlnc',
+  overduePrin: 'ovdPrnAmt',
+  prinOverdueDt: 'argBgngDt',
+  restructCnt: 'rstCnt',
+  overdueInt: 'ovdIntAmt',
+  intOverdueDt: 'intOvdDt',
+  restructPrin: 'rstPrnAmt',
+  provision: 'unsdBddbtApamt',
+  restructInt: 'rstIntAmt',
+  internalClass: 'bndClsfGrdCd',
+  cicClass: 'cicClsCd',
+  resolutionPlan: 'bndPrcsMsrsCd',
+  resolutionDesc: 'bndPrcsMsrsCn',
+  proposedPrice: 'prpDspslPrc',
+  saleDt: 'dspslCmptnDt',
+  finalPrice: 'lastDspslPrc',
+} as const satisfies Partial<Record<NplFieldKey, keyof SaveNplRequest>>;
+
+type SavedKey = keyof typeof REQUEST_FIELDS;
+const SAVED_KEYS = Object.keys(REQUEST_FIELDS) as SavedKey[];
+
+/** Popup values of the stored NPL; register mode starts with VAMC Asset in VND. */
+export function toFormValues(npl?: NplDetail): NplValues {
+  if (!npl) return { category: VAMC_ASSET, currency: DEFAULT_CURRENCY };
+  const stored = npl as unknown as Record<string, string | number | null | undefined>;
+  const values: NplValues = { nplCd: npl.bndCd, lotNo: npl.lot?.bndLotNo ?? npl.lot?.bndLotId };
+  for (const key of SAVED_KEYS) {
+    const field = REQUEST_FIELDS[key];
+    const isDate = NPL_FIELDS[key].type === 'date';
+    const value =
+      key === 'internalClass' ? npl.evaluation?.bndClsfGrdCd : stored[isDate ? field.replace(/Dt$/, 'Dmy') : field];
+    if (value === undefined || value === null || value === '') continue;
+    values[key] = isDate ? formatDmyDash(String(value)) : String(value);
+  }
+  values.currency ??= DEFAULT_CURRENCY;
+  return values;
+}
+
+const toIsoDate = (value: string) => {
+  const date = dayjs(value, SYS_DATE_FORMAT, true);
+  return date.isValid() ? date.format(API_DATE_ISO) : undefined;
+};
+
+const toNumber = (value: string) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+};
+
+/**
+ * Register / edit body without the file groups. Empty items are left out: on Edit that clears them, except the Sale
+ * Information. Debtor link and registering member are not on the popup and are sent back as stored.
+ */
+export function toSaveNplRequest(values: NplValues, creditor: CreditorValue, npl?: NplDetail): SaveNplRequest {
+  const body: Record<string, string | number | undefined> = {};
+  for (const key of SAVED_KEYS) {
+    const value = values[key]?.trim();
+    if (!value) continue;
+    const { type } = NPL_FIELDS[key];
+    body[REQUEST_FIELDS[key]] =
+      type === 'date' ? toIsoDate(value) : type === 'amount' || type === 'number' ? toNumber(value) : value;
+  }
+  return {
+    ...(body as Partial<SaveNplRequest>),
+    nplAstSeCd: values.category?.trim() || VAMC_ASSET,
+    loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
+    crdtrCd: creditor.crdtrCd ?? '',
+    crdtrBrnchCd: Number(creditor.branchCd),
+    mbrNo: npl?.mbrNo,
+    cusNum: npl?.cusNum,
+    dbtCicCd: npl?.dbtCicCd,
+  };
+}
+
+/** Server validation messages by popup item; the creditor fields go to the Creditor Information section. */
+export type NplFieldErrors = Partial<Record<NplFieldKey | 'creditor', string>>;
+
+const ITEM_OF_FIELD: Record<string, NplFieldKey> = Object.fromEntries(
+  SAVED_KEYS.map((key) => [REQUEST_FIELDS[key], key]),
+);
+
+export function toFieldErrors(validation?: Record<string, string>): NplFieldErrors {
+  const errors: NplFieldErrors = {};
+  for (const [field, message] of Object.entries(validation ?? {})) {
+    const item = field === 'crdtrCd' || field === 'crdtrBrnchCd' ? 'creditor' : ITEM_OF_FIELD[field];
+    if (item) errors[item] ??= message;
+  }
+  return errors;
+}
+
+// ── Files ────────────────────────────────────────────────────────────────────
+
+/** Request fields holding the file groups. */
+export type NplFileGroup = 'fileUnqId' | 'evlFileUnqId';
+export type NplStoredFiles = StoredFiles<NplFileGroup>;
+
+export interface NplFormFiles {
+  /** Latest evaluation's group. */
+  evaluation: NplFile[];
+  /** The other files of the NPL. */
+  related: NplFile[];
+}
+
+export function toFormFiles(npl?: NplDetail): NplFormFiles {
+  const evaluationGroup = npl?.evaluation?.evlFileUnqId;
+  const files = npl?.files ?? [];
+  return {
+    evaluation: files.filter((file) => evaluationGroup && file.fileUnqId === evaluationGroup).map(toSavedFile),
+    related: files.filter((file) => !evaluationGroup || file.fileUnqId !== evaluationGroup).map(toSavedFile),
+  };
+}
+
+export function toStoredFiles(npl?: NplDetail): NplStoredFiles {
+  const { evaluation, related } = toFormFiles(npl);
+  return {
+    groups: { fileUnqId: npl?.fileUnqId || undefined, evlFileUnqId: npl?.evaluation?.evlFileUnqId || undefined },
+    files: storedFileMap([...evaluation, ...related]),
+  };
+}

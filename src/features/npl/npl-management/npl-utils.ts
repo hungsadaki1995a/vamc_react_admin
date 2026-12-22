@@ -179,6 +179,8 @@ export function toNplValues(npl: NplDetail): NplValues {
 export interface CreditorValue {
   branchNm: string;
   branchCd: string;
+  /** Financial institution code (FNST_CD). */
+  crdtrCd?: string;
   /** Registering member: a system value, empty until the server returns it. */
   memberNm?: string;
   memberCd?: string;
@@ -190,6 +192,7 @@ export function toCreditor(npl: NplDetail): CreditorValue | null {
   return {
     branchNm: [creditor.fnstNm, creditor.fnstBrnchNm].filter(Boolean).join(' - ') || '-',
     branchCd: creditor.crdtrBrnchCd || creditor.crdtrCd || '-',
+    crdtrCd: creditor.crdtrCd,
   };
 }
 
