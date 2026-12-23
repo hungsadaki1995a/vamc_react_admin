@@ -326,6 +326,11 @@
         "restorationRejected": "The restoration request was rejected.",
         "memberDeleted": "The member was deleted.",
         "deletionRejected": "The deletion request was rejected.",
+        "suspendReasonRequired": "Please enter a suspension reason.",
+        "memberSuspended": "The member account has been suspended.",
+        "memberUnsuspended": "The member account has been unsuspended and changed to Active.",
+        "suspendNotice": "The member is suspended immediately without approval, signed out on the next request, and cannot sign in. Applications, contracts, and bids in progress are kept.",
+        "unsuspendConfirm": "Unsuspend this member? The account will return to Active and the member will be able to sign in again.",
         "deleteNotice": "Once the approver approves, the member is deleted and can no longer log in. Within one year it can be restored through an approver; after that it cannot be restored. The data is kept for reporting.",
         "restoreNotice": "Once approved, the member account returns to the previous status and the member can log in again. Restorable until {{date}}.",
         "deletionBlock": {

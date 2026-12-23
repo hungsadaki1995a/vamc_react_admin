@@ -8,6 +8,7 @@ import Popup from '@/components/common/popup/Popup';
 import TextArea from '@/components/inputs/TextArea';
 import dayjs from 'dayjs';
 import { useNotify } from '@/hooks/use-notify';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { errorMessage } from '@/utils/system-utils';
 import { buildFeeHistoryRows } from './member-fee-history';
 import { useMemberFeePayments } from './use-member-fee';
@@ -30,6 +31,7 @@ import {
   useRequestMemberRestoration,
   useRestorationApprovers,
 } from './use-member-deletion';
+import { useSuspendMember, useUnsuspendMember } from './use-member-suspension';
 import styles from './member-detail-modal.module.scss';
 
 interface MemberDetailModalProps {
@@ -47,6 +49,14 @@ function formatDateHyphen(val?: string, fallback = '-'): string {
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(val)) return val.replace(/\//g, '-');
   const d = dayjs(val);
   return d.isValid() ? d.format('DD-MM-YYYY') : val;
+}
+
+function formatDateTimeHyphen(val?: string, fallback = '-'): string {
+  if (!val || val === '-') return fallback;
+  if (/^\d{2}-\d{2}-\d{4}\s+\d{2}:\d{2}$/.test(val)) return val;
+  if (/^\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2}$/.test(val)) return val.replace(/\//g, '-');
+  const d = dayjs(val);
+  return d.isValid() ? d.format('DD-MM-YYYY HH:mm') : val;
 }
 
 function formatDeadline(val?: string): { text: string; isDanger: boolean } {
@@ -121,7 +131,7 @@ function PendingRequestPanel({
 function getStatusClass(status: MemberStatus): string {
   if (status === 'Active') return styles.statusActive;
   if (status === 'Pending Approval' || status === 'Supplement Requested') return styles.statusPending;
-  if (status === 'Rejected') return styles.statusRejected;
+  if (status === 'Rejected' || status === 'Suspended') return styles.statusRejected;
   if (status === 'Deleted') return styles.statusDeleted;
   return styles.statusLocked;
 }
@@ -226,17 +236,22 @@ export default function MemberDetailModal({
   onEdit,
 }: MemberDetailModalProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
+  const { toast, dialog } = useNotify();
+  const { canWrite } = useMenuPermission();
 
   // Sub-modals state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleteApprover, setDeleteApprover] = useState<string | undefined>();
+  const [suspendModalOpen, setSuspendModalOpen] = useState(false);
+  const [suspendReason, setSuspendReason] = useState('');
 
   const { data: apiDetail, isLoading } = useMemberDetail(member?.memberCode, visible);
   const { mutate: unlockMember, isPending: isUnlocking } = useUnlockMember();
   const { mutate: openAttachment } = useOpenAttachment();
   const { mutate: resendPassword, isPending: isResending } = useResendTempPassword();
+  const suspend = useSuspendMember();
+  const unsuspend = useUnsuspendMember();
   // Decided 2026-11-23: the Staff in Charge requests the deletion, the chosen approver decides
   const deletion = useRequestMemberDeletion();
   const { data: deleteApprovers = [], isFetching: isLoadingDeleteApprovers } = useDeletionApprovers(deleteModalOpen);
@@ -274,13 +289,19 @@ export default function MemberDetailModal({
         : 'Temporary Member';
   const isTemporary = memberGradeLabel === 'Temporary Member';
 
+  const acntSttsUpper = (apiDetail?.basic?.acntSttsCd || apiDetail?.acntSttsCd || '').toUpperCase();
+  const mbrSttsUpper = (apiDetail?.basic?.mbrSttsCd || '').toUpperCase();
   const statusValue: MemberStatus =
     apiDetail?.deletion || member.memberGrade === 'Deleted' || member.status === 'Deleted'
       ? 'Deleted'
-      : apiDetail?.basic?.acntSttsCd === 'LOCKED' || apiDetail?.acntSttsCd === 'LOCKED'
-        ? 'Locked'
-        : member.status || 'Active';
+      : mbrSttsUpper === 'B' || acntSttsUpper === 'SUSPENDED' || member.status === 'Suspended'
+        ? 'Suspended'
+        : acntSttsUpper === 'LOCKED'
+          ? 'Locked'
+          : member.status || 'Active';
   const isDeleted = statusValue === 'Deleted';
+  const isSuspended = statusValue === 'Suspended';
+  const isActive = statusValue === 'Active';
   // Restore: until the retention end (deleted + 1 year), unless a request already waits for approval
   const retentionEnd = apiDetail?.deletion?.rtnEndDt || member.retentionEndDate;
   const withinRetention = !!retentionEnd && !dayjs(retentionEnd).isBefore(dayjs().startOf('day'), 'day');
@@ -362,6 +383,40 @@ export default function MemberDetailModal({
       },
       onError: () => {
         toast.error(t('messages.member.detail.tempPasswordFailed'));
+      },
+    });
+  };
+
+  const handleOpenSuspend = () => {
+    setSuspendReason('');
+    setSuspendModalOpen(true);
+  };
+
+  const handleSubmitSuspend = async () => {
+    if (!suspendReason.trim()) {
+      toast.error(t('messages.member.detail.suspendReasonRequired'));
+      return;
+    }
+    try {
+      await suspend.mutateAsync({ mbrNo, reason: suspendReason.trim() });
+      toast.success(t('messages.member.detail.memberSuspended'));
+      setSuspendModalOpen(false);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  const handleUnsuspend = () => {
+    dialog.confirm({
+      content: t('messages.member.detail.unsuspendConfirm'),
+      onOk: async () => {
+        try {
+          await unsuspend.mutateAsync(mbrNo);
+          toast.success(t('messages.member.detail.memberUnsuspended'));
+          onStatusChange?.(member.id, 'Active');
+        } catch (error) {
+          toast.error(errorMessage(error));
+        }
       },
     });
   };
@@ -465,11 +520,6 @@ export default function MemberDetailModal({
           {/* Header */}
           <div className={styles.modalHeaderRow}>
             <h1 className={styles.modalTitle}>Member Details</h1>
-            {isDeleted && restoreState === 'restorable' && (
-              <ActionButton intent="secondary" appearance="filled" onClick={handleOpenRestore}>
-                Restore
-              </ActionButton>
-            )}
             {isDeleted && restoreState !== 'restorable' && (
               <span className={styles.restoreHint}>
                 {restoreState === 'pending'
@@ -539,7 +589,16 @@ export default function MemberDetailModal({
                             <span className={`${styles.statusLabel} ${getStatusClass(statusValue)}`}>
                               {statusValue}
                             </span>
-                            {isLocked && (
+                            {isActive && canWrite && (
+                              <button
+                                type="button"
+                                className={styles.inlineActionBtn}
+                                onClick={handleOpenSuspend}
+                              >
+                                Suspend
+                              </button>
+                            )}
+                            {isLocked && canWrite && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -547,6 +606,16 @@ export default function MemberDetailModal({
                                 onClick={handleUnlock}
                               >
                                 Unlock
+                              </button>
+                            )}
+                            {isSuspended && canWrite && (
+                              <button
+                                type="button"
+                                className={styles.inlineActionBtn}
+                                disabled={unsuspend.isPending}
+                                onClick={handleUnsuspend}
+                              >
+                                Unsuspend
                               </button>
                             )}
                           </div>
@@ -572,7 +641,7 @@ export default function MemberDetailModal({
                       )}
                       {hasPaymentDeadline && (
                         <tr>
-                          <td className={styles.labelCell}>Payment Deadline</td>
+                          <td className={styles.labelCell}>Membership Payment Deadline</td>
                           <td className={styles.valueCell} colSpan={5}>
                             <span className={paymentDeadline.isDanger ? styles.deadlineDanger : undefined}>
                               {paymentDeadline.text}
@@ -583,24 +652,44 @@ export default function MemberDetailModal({
                       {isDeleted && (
                         <>
                           <tr>
-                            <td className={styles.labelCell}>Deleted Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)}
-                            </td>
-                            <td className={styles.labelCell}>Retention End Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(apiDetail?.deletion?.rtnEndDt || member.retentionEndDate)}
-                            </td>
-                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
-                            <td className={styles.labelCell}>Requester / Approver</td>
-                            <td className={styles.valueCell}>
-                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
+                            <td className={styles.labelCell}>Deleted Date / Retention End Date</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)} / ${formatDateHyphen(apiDetail?.deletion?.rtnEndDt || member.retentionEndDate)}`}
                             </td>
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>Deletion Reason</td>
                             <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.deletion?.delRsn || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
+                            <td className={styles.labelCell}>Requester / Approver</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
+                            </td>
+                          </tr>
+                        </>
+                      )}
+                      {isSuspended && (
+                        <>
+                          <tr>
+                            <td className={styles.labelCell}>Suspended Date/Time</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {formatDateTimeHyphen(apiDetail?.basic?.sspnDt)}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className={styles.labelCell}>Suspension Reason</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {apiDetail?.basic?.sspnRsn || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className={styles.labelCell}>Processed By</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {apiDetail?.basic?.sspnEmpNm || '-'}
                             </td>
                           </tr>
                         </>
@@ -618,64 +707,70 @@ export default function MemberDetailModal({
                 </div>
                 <div className={styles.subSectionTitle}>Payment History</div>
                 <div className={styles.tableContainer}>
-                  {paymentHistoryRows.length > 0 ? (
-                    <table className={styles.historyTable}>
-                      <thead>
-                        <tr>
-                          <th className="w-[60px]">No</th>
-                          <th className="w-[140px]">Type</th>
-                          <th>Membership Period</th>
-                          <th className="w-[160px]">Payment Date</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {paymentHistoryRows.map((row) => (
+                  <table className={styles.historyTable}>
+                    <thead>
+                      <tr>
+                        <th className="w-[80px]">No</th>
+                        <th className="w-[135px]">Type</th>
+                        <th>Membership Period</th>
+                        <th className="w-[257px]">Payment Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paymentHistoryRows.length > 0 ? (
+                        paymentHistoryRows.map((row) => (
                           <tr key={row.no}>
                             <td className="text-center">{row.no}</td>
-                            <td className="text-center">{row.type}</td>
-                            <td className="text-center">
-                              <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                              {row.isCurrent && <span className={styles.currentBadge}>Current</span>}
+                            <td>{row.type}</td>
+                            <td>
+                              <div className={styles.periodCell}>
+                                <span className={row.isCurrent ? styles.currentPeriodText : undefined}>
+                                  {`${row.startDate} ~ ${row.endDate}`}
+                                </span>
+                                {row.isCurrent && <span className={styles.currentBadge}>Current</span>}
+                              </div>
                             </td>
                             <td className="text-center">{row.paymentDate}</td>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <div className={styles.emptyHistory}>No membership history.</div>
-                  )}
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={4} className={styles.emptyHistory}>
+                            No membership history.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
               {/* ── 3. Account Information ──────────────────────────────────── */}
               <div className={styles.section}>
                 <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>{sectionAccountNum}</span>
-                  <span className={styles.sectionTitle}>
-                    {isOrganization ? 'Account Information (Contact Person)' : 'Account Information'}
-                  </span>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.sectionBadge}>{sectionAccountNum}</span>
+                    <span className={styles.sectionTitle}>
+                      {isOrganization ? 'Account Information (Contact Person)' : 'Account Information'}
+                    </span>
+                  </div>
+                  {isOffline && !isDeleted && canWrite && (
+                    <button
+                      type="button"
+                      className={styles.inlineActionBtn}
+                      disabled={isResending}
+                      onClick={handleResendTempPassword}
+                    >
+                      Resend Temporary Password
+                    </button>
+                  )}
                 </div>
                 <div className={styles.tableContainer}>
                   <table className={styles.detailTable}>
                     <tbody>
                       <tr>
                         <td className={styles.labelCell}>Login ID</td>
-                        <td className={styles.valueCell}>
-                          <div className={styles.inlineGroup}>
-                            <span>{loginId}</span>
-                            {isOffline && !isDeleted && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={isResending}
-                                onClick={handleResendTempPassword}
-                              >
-                                Resend Temporary Password
-                              </button>
-                            )}
-                          </div>
-                        </td>
+                        <td className={styles.valueCell}>{loginId}</td>
                         <td className={styles.labelCell}>Phone Number</td>
                         <td className={styles.valueCell}>{phoneNumber}</td>
                         <td className={styles.labelCell}>Email Address</td>
@@ -804,10 +899,10 @@ export default function MemberDetailModal({
                             <td className={styles.valueCell}>
                               {corp?.orgnzNm || member.companyName || '-'}
                             </td>
-                            <td className={styles.labelCell}>Charter Capital (VND)</td>
+                            <td className={styles.labelCell}>Charter Capital</td>
                             <td className={styles.valueCell}>
                               {corp?.chrtrCptlAmt !== undefined
-                                ? corp.chrtrCptlAmt.toLocaleString()
+                                ? `${corp.chrtrCptlAmt.toLocaleString('vi-VN')} VND`
                                 : '-'}
                             </td>
                             <td className={styles.labelCell}>Legal Document Type</td>
@@ -973,7 +1068,7 @@ export default function MemberDetailModal({
 
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
-            {!isDeleted && (
+            {!isDeleted && canWrite && (
               <AppTooltip variant="default" description={deleteBlockedReason}>
                 {/* A disabled button fires no mouse events: the wrapper keeps the tooltip working */}
                 <span className={styles.deleteTrigger}>
@@ -992,7 +1087,7 @@ export default function MemberDetailModal({
               <ActionButton action="cancel" className={styles.btnCancel} onClick={onClose}>
                 Cancel
               </ActionButton>
-              {!isDeleted && (
+              {!isDeleted && canWrite && (
                 <ActionButton
                   intent="primary"
                   appearance="filled"
@@ -1002,7 +1097,46 @@ export default function MemberDetailModal({
                   Edit
                 </ActionButton>
               )}
+              {isDeleted && restoreState === 'restorable' && canWrite && (
+                <ActionButton
+                  intent="danger"
+                  appearance="filled"
+                  className={styles.btnDelete}
+                  onClick={handleOpenRestore}
+                >
+                  Restore
+                </ActionButton>
+              )}
             </div>
+          </div>
+        </div>
+      </Popup>
+
+      {/* Suspension Popup (VPA030100P04): immediate without approval */}
+      <Popup
+        open={suspendModalOpen}
+        title="Suspend Member"
+        onCancel={() => setSuspendModalOpen(false)}
+        onConfirm={handleSubmitSuspend}
+        confirmText="Suspend"
+        confirmLoading={suspend.isPending}
+        confirmDanger
+        footerAlign="right"
+      >
+        <div className="flex flex-col gap-3">
+          <div>
+            <div className="mb-1 font-medium">Suspension Reason *</div>
+            <TextArea
+              rows={3}
+              maxLength={500}
+              showCount
+              placeholder="Enter suspension reason (up to 500 characters)"
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+            />
+          </div>
+          <div className={styles.deleteNotice}>
+            {t('messages.member.detail.suspendNotice')}
           </div>
         </div>
       </Popup>

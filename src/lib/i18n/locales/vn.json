@@ -326,6 +326,11 @@
         "restorationRejected": "Đã từ chối yêu cầu khôi phục.",
         "memberDeleted": "Đã xóa thành viên.",
         "deletionRejected": "Đã từ chối yêu cầu xóa.",
+        "suspendReasonRequired": "Vui lòng nhập lý do tạm ngưng.",
+        "memberSuspended": "Tài khoản thành viên đã bị tạm ngưng.",
+        "memberUnsuspended": "Tài khoản thành viên đã được mở lại và chuyển sang Đang hoạt động.",
+        "suspendNotice": "Thành viên sẽ bị tạm ngưng ngay lập tức không cần phê duyệt, bị đăng xuất ở yêu cầu tiếp theo và không thể đăng nhập. Các hồ sơ, hợp đồng và lượt đấu giá đang xử lý vẫn được giữ nguyên.",
+        "unsuspendConfirm": "Mở lại tài khoản thành viên này? Tài khoản sẽ chuyển về Đang hoạt động và thành viên có thể đăng nhập lại.",
         "deleteNotice": "Sau khi người phê duyệt đồng ý, thành viên sẽ bị xóa và không thể đăng nhập nữa. Trong vòng một năm có thể khôi phục thông qua người phê duyệt; sau thời hạn đó sẽ không thể khôi phục. Dữ liệu vẫn được giữ lại để báo cáo.",
         "restoreNotice": "Sau khi được phê duyệt, tài khoản thành viên sẽ trở về trạng thái trước đó và có thể đăng nhập lại. Có thể khôi phục đến {{date}}.",
         "deletionBlock": {

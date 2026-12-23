@@ -218,6 +218,8 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
     status = 'Rejected';
   } else if (sttsUpper === 'LOCKED') {
     status = 'Locked';
+  } else if (sttsUpper === 'SUSPENDED' || sttsUpper === 'B' || acntUpper === 'SUSPENDED') {
+    status = 'Suspended';
   } else if (sttsUpper === 'DELETED') {
     status = 'Deleted';
   } else if (sttsUpper === 'CANCELLED') {
