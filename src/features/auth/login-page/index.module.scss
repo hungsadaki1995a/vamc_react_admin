@@ -151,7 +151,7 @@
 .captchaCanvasWrap {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 32px;
   border-radius: 4px;
   background: #dfe4ec;
   overflow: hidden;
@@ -168,8 +168,8 @@
 }
 
 .captchaRefreshBtn {
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -178,7 +178,7 @@
   border-radius: 4px;
   background: #ffffff;
   color: var(--color-brand-primary, #005be2);
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
   padding: 0;
 
@@ -198,20 +198,17 @@
 .captchaInput {
   &:global(.ant-input),
   &:global(.ant-input-affix-wrapper) {
-    height: 42px;
-    padding: 0 14px;
+    height: 32px;
+    padding: 0 12px;
     border-radius: 4px;
     border-color: #d1d1e0;
     background: #ffffff;
     color: #3a404a;
-    font-size: 13px;
-    line-height: 18px;
-    letter-spacing: -0.02em;
+    @include login-input-text;
 
     &::placeholder {
       color: #a8b2c8;
-      font-size: 13px;
-      line-height: 18px;
+      @include login-input-text;
     }
   }
 }
