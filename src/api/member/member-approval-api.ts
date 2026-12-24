@@ -1,4 +1,5 @@
 import { apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { getApprovalCandidates } from '@/api/common/approval-api';
 
 // Member sign-up API — MemberApprovalController (`/api/v1/members/{mbrNo}/…`) and ApprovalController
 // (`/api/v1/approvals/…`), process PROC_MBR_JOIN, guard menu A03010000. Screens ADF1234 P08–P12.
@@ -90,7 +91,7 @@ export const getMemberApprovalContext = (mbrNo: string) =>
  * save, so editing the process mid-session does not shift the list.
  */
 export const getMemberApprovalCandidates = (stpNo: number, atrzHstryId?: string | null) =>
-  apiGet<ApprovalCandidate[]>(`${APPROVALS}/candidates`, {
+  getApprovalCandidates({
     atrzProcCd: MEMBER_JOIN_PROCESS,
     stpNo,
     ...(atrzHstryId ? { atrzHstryId } : {}),
