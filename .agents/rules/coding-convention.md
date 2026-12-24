@@ -79,7 +79,7 @@ src/api/<domain>/<resource>-api.ts           HTTP calls + request/response types
 - Import order: external packages → `@/…` → relative → stylesheet last.
 - No `console.*` in committed code.
 - Comments and JSDoc in English, short, explaining *why* or the spec reference (screen ID, message code). Do not narrate the code.
-- Before finishing: `npx tsc -b` (not `--noEmit`, `tsconfig.json` is a solution file) and `pnpm lint` must pass with no errors.
+- Before finishing: `pnpm typecheck` (`tsrs -b`, `tsconfig.json` is a solution file) and `pnpm lint` (`oxlint --type-aware`) must pass with no errors.
 
 ## Known deviations (do not copy)
 
