@@ -49,7 +49,12 @@ const COLUMNS: TableColumnsType<NplLotUploadError> = [
 function ResultBanner({ error, title, text }: { error?: boolean; title: string; text: string }) {
   return (
     <div className={styles.banner} data-error={error || undefined} role="status">
-      <img src={error ? statusWarningFilled : statusCheckCircleFilled} alt="" width={16} height={16} />
+      <img
+        src={error ? statusWarningFilled : statusCheckCircleFilled}
+        alt=""
+        width={16}
+        height={16}
+      />
       <div>
         <strong>{title}</strong>
         <p>{text}</p>
@@ -122,7 +127,10 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
         <ResultBanner title="No Errors" text={`LOT ${result.lotCnt}\u2003NPL ${result.nplCnt}`} />
         <div className={styles.applyGuide}>
           <strong>Applied immediately when you click [Register].</strong>
-          <p>Rows with the same LOT Name are grouped into one LOT, and the LOT Code is assigned automatically.</p>
+          <p>
+            Rows with the same LOT Name are grouped into one LOT, and the LOT Code is assigned
+            automatically.
+          </p>
         </div>
       </>
     );

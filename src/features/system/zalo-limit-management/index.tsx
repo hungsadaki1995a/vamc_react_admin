@@ -22,7 +22,12 @@ import styles from './zalo-limit-management.module.scss';
 type PageKey = 'rules' | 'prices' | 'cost';
 
 /** "212 / 2,000 (11%)" with the percentage coloured by the rule's warn threshold; only the figure without a rule. */
-function usageValue(used: number, limit: number | null | undefined, warnRt: number, suffix = ''): ReactNode {
+function usageValue(
+  used: number,
+  limit: number | null | undefined,
+  warnRt: number,
+  suffix = '',
+): ReactNode {
   if (limit === null || limit === undefined) {
     return (
       <span>
@@ -52,7 +57,8 @@ export default function ZaloLimitManagement() {
   const { data: overview } = useZaloLimitOverview();
   // Warn thresholds of the header rules (cached with the unfiltered list).
   const { data: allRules } = useZaloLimitRules({});
-  const warnOf = (lmtCd?: string | null) => allRules?.find((rule) => rule.lmtCd === lmtCd)?.warnRt ?? DEFAULT_WARN_RT;
+  const warnOf = (lmtCd?: string | null) =>
+    allRules?.find((rule) => rule.lmtCd === lmtCd)?.warnRt ?? DEFAULT_WARN_RT;
   const channel = overview?.channel;
   const stopped = channel?.stopYn === 'Y';
 
@@ -60,17 +66,28 @@ export default function ZaloLimitManagement() {
     {
       key: 'sentToday',
       label: t('zalo.limits.summary.sentToday'),
-      value: overview ? usageValue(overview.sentToday, overview.dayCountLimit, warnOf(overview.dayCountLmtCd)) : '-',
+      value: overview
+        ? usageValue(overview.sentToday, overview.dayCountLimit, warnOf(overview.dayCountLmtCd))
+        : '-',
     },
     {
       key: 'costToday',
       label: t('zalo.limits.summary.costToday'),
-      value: overview ? usageValue(overview.costToday, overview.costDayLimit, warnOf(overview.costDayLmtCd), ' ₫') : '-',
+      value: overview
+        ? usageValue(overview.costToday, overview.costDayLimit, warnOf(overview.costDayLmtCd), ' ₫')
+        : '-',
     },
     {
       key: 'costMonth',
       label: t('zalo.limits.summary.costMonth'),
-      value: overview ? usageValue(overview.costMonth, overview.costMonthLimit, warnOf(overview.costMonthLmtCd), ' ₫') : '-',
+      value: overview
+        ? usageValue(
+            overview.costMonth,
+            overview.costMonthLimit,
+            warnOf(overview.costMonthLmtCd),
+            ' ₫',
+          )
+        : '-',
     },
     {
       key: 'channel',
@@ -79,7 +96,11 @@ export default function ZaloLimitManagement() {
         <span className={styles.channelCell} data-stopped={stopped || undefined}>
           <ZaloChannelBadge channel={channel} />
           {canWrite && channel && (
-            <SysButton size="small" look={stopped ? 'primary' : 'danger'} onClick={() => setChannelModal(stopped ? 'status' : 'stop')}>
+            <SysButton
+              size="small"
+              look={stopped ? 'primary' : 'danger'}
+              onClick={() => setChannelModal(stopped ? 'status' : 'stop')}
+            >
               {t(stopped ? 'zalo.limits.buttons.resume' : 'zalo.limits.buttons.stop')}
             </SysButton>
           )}
@@ -98,16 +119,29 @@ export default function ZaloLimitManagement() {
     <SysPage>
       <SysTitleBar
         title={t('zalo.limits.title')}
-        breadcrumb={[t('zalo.breadcrumb.root'), t('zalo.breadcrumb.notification'), t('zalo.limits.title')]}
+        breadcrumb={[
+          t('zalo.breadcrumb.root'),
+          t('zalo.breadcrumb.notification'),
+          t('zalo.limits.title'),
+        ]}
       />
       <ZaloStatCells items={stats} />
-      <ContentTabs<PageKey> items={pages} activeKey={page} onChange={setPage} ariaLabel={t('zalo.limits.title')} />
+      <ContentTabs<PageKey>
+        items={pages}
+        activeKey={page}
+        onChange={setPage}
+        ariaLabel={t('zalo.limits.title')}
+      />
       {page === 'rules' && <ZaloLimitRules canWrite={canWrite} />}
       {page === 'prices' && <ZaloUnitPrices canWrite={canWrite} />}
       {page === 'cost' && <ZaloCostSummary />}
       {channelModal === 'stop' && <ZaloStopModal onClose={() => setChannelModal(null)} />}
       {channelModal === 'status' && channel && (
-        <ZaloChannelStatusModal channel={channel} canWrite={canWrite} onClose={() => setChannelModal(null)} />
+        <ZaloChannelStatusModal
+          channel={channel}
+          canWrite={canWrite}
+          onClose={() => setChannelModal(null)}
+        />
       )}
     </SysPage>
   );

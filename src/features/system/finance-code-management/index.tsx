@@ -25,7 +25,11 @@ import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode } from '@/utils/system-utils';
 import { ApiError } from '@/lib/api/error';
 import { CodeDetailGrid } from '@/features/system/common-code-management/CodeDetailGrid';
-import type { GridChanges, GridColumn, GridRecord } from '@/features/system/common-code-management/CodeDetailGrid';
+import type {
+  GridChanges,
+  GridColumn,
+  GridRecord,
+} from '@/features/system/common-code-management/CodeDetailGrid';
 import styles from '@/features/system/common-code-management/common-code-management.module.scss';
 import { InstitutionModal } from './InstitutionModal';
 import {
@@ -44,7 +48,8 @@ const INITIAL_FILTER: InstitutionSearch = { fnstCd: '', fnstNm: '' };
 const isDuplicateBranch = (e: unknown) =>
   apiErrorCode(e) === 'COD007' || (e instanceof ApiError && e.statusCode === 409);
 
-const text = (value: GridRecord[string]) => (typeof value === 'string' && value !== '' ? value : undefined);
+const text = (value: GridRecord[string]) =>
+  typeof value === 'string' && value !== '' ? value : undefined;
 
 export default function FinanceCodeManagement() {
   const { t } = useTranslation();
@@ -77,10 +82,42 @@ export default function FinanceCodeManagement() {
         width: 150,
         sortable: true,
       },
-      { field: 'fnstBrnchCd', title: 'Branch Code', kind: 'number', required: true, isKey: true, min: 1, max: 99999999, width: 130, sortable: true },
-      { field: 'fnstBrnchNm', title: 'Branch Name', kind: 'text', required: true, maxLength: 200, width: 200, sortable: true },
-      { field: 'fnstSlsbrNm', title: 'Office Name', kind: 'text', maxLength: 200, width: 200, sortable: true },
-      { field: 'fnstBrnchAddr', title: 'Branch Address', kind: 'text', maxLength: 320, width: 200, sortable: true },
+      {
+        field: 'fnstBrnchCd',
+        title: 'Branch Code',
+        kind: 'number',
+        required: true,
+        isKey: true,
+        min: 1,
+        max: 99999999,
+        width: 130,
+        sortable: true,
+      },
+      {
+        field: 'fnstBrnchNm',
+        title: 'Branch Name',
+        kind: 'text',
+        required: true,
+        maxLength: 200,
+        width: 200,
+        sortable: true,
+      },
+      {
+        field: 'fnstSlsbrNm',
+        title: 'Office Name',
+        kind: 'text',
+        maxLength: 200,
+        width: 200,
+        sortable: true,
+      },
+      {
+        field: 'fnstBrnchAddr',
+        title: 'Branch Address',
+        kind: 'text',
+        maxLength: 320,
+        width: 200,
+        sortable: true,
+      },
       {
         field: 'admdstCd',
         title: 'Administrative Code',
@@ -138,7 +175,14 @@ export default function FinanceCodeManagement() {
 
   // Fixed layout fits the half-width panel (frame VPA09030301); long names are cut with an ellipsis.
   const columns: TableColumnsType<InstitutionItem> = [
-    { title: 'Use', dataIndex: 'useYn', sorter: true, align: 'center', width: 76, render: (v: string) => <UseBadge value={v} /> },
+    {
+      title: 'Use',
+      dataIndex: 'useYn',
+      sorter: true,
+      align: 'center',
+      width: 76,
+      render: (v: string) => <UseBadge value={v} />,
+    },
     {
       title: 'Code',
       dataIndex: 'fnstCd',
@@ -158,7 +202,14 @@ export default function FinanceCodeManagement() {
       ),
     },
     { title: 'Institution Name', dataIndex: 'fnstNm', sorter: true, ellipsis: { showTitle: true } },
-    { title: 'Short Name', dataIndex: 'fnstAbbrNm', sorter: true, width: '30%', ellipsis: { showTitle: true }, render: (v?: string) => v || '-' },
+    {
+      title: 'Short Name',
+      dataIndex: 'fnstAbbrNm',
+      sorter: true,
+      width: '30%',
+      ellipsis: { showTitle: true },
+      render: (v?: string) => v || '-',
+    },
   ];
 
   return (
@@ -173,7 +224,9 @@ export default function FinanceCodeManagement() {
             value={list.draft.fnstCd}
             allowClear
             onChange={(e) => list.setDraft({ fnstCd: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Institution Name">
@@ -181,11 +234,21 @@ export default function FinanceCodeManagement() {
             value={list.draft.fnstNm}
             allowClear
             onChange={(e) => list.setDraft({ fnstNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSplit
         ratio="1fr 1fr"
@@ -194,7 +257,13 @@ export default function FinanceCodeManagement() {
             <SysSectionHeader
               title="Financial Institutions"
               total={data?.totalElements ?? 0}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} disabled={!data?.totalElements} />}
+              actions={
+                <SysExcelButton
+                  loading={excel.isPending}
+                  onClick={() => excel.mutate(list.applied)}
+                  disabled={!data?.totalElements}
+                />
+              }
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>
@@ -216,7 +285,12 @@ export default function FinanceCodeManagement() {
               sort={list.sort}
               onSortChange={list.setSort}
             />
-            <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+            <SysPager
+              page={list.page}
+              pageSize={SYS_CODE_PAGE_SIZE}
+              total={data?.totalElements ?? 0}
+              onChange={list.setPage}
+            />
           </div>
         }
         right={

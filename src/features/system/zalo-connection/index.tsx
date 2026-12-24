@@ -7,12 +7,25 @@ import AppSwitch from '@/components/inputs/AppSwitch';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import type { ZaloConnection, ZaloConnectionLog } from '@/api/system/zalo-connection-api';
-import { DateTimeText, StatusBadge, SysButton, SysPage, SysSectionHeader, SysTable, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
+import {
+  DateTimeText,
+  StatusBadge,
+  SysButton,
+  SysPage,
+  SysSectionHeader,
+  SysTable,
+  SysTitleBar,
+} from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import ZaloStatCells from '../_shared/ZaloStatCells';
 import { actorText } from '../_shared/zalo-messages';
-import { useChangeZaloAutoRefresh, useRefreshZaloToken, useTestZaloConnection, useZaloConnection } from './use-zalo-connection';
+import {
+  useChangeZaloAutoRefresh,
+  useRefreshZaloToken,
+  useTestZaloConnection,
+  useZaloConnection,
+} from './use-zalo-connection';
 import styles from './zalo-connection.module.scss';
 
 // Zalo OA Connection (menu A09050600): mode (demo / live), the Official Account and app configured on the server,
@@ -38,7 +51,13 @@ function buildLogColumns(t: TFunction): TableColumnsType<ZaloConnectionLog> {
       width: 150,
       render: (v: string) => <DateTimeText value={v} seconds />,
     },
-    { title: t('zalo.connection.log.columns.event'), dataIndex: 'event', key: 'event', width: 130, ellipsis: true },
+    {
+      title: t('zalo.connection.log.columns.event'),
+      dataIndex: 'event',
+      key: 'event',
+      width: 130,
+      ellipsis: true,
+    },
     {
       title: t('zalo.connection.log.columns.result'),
       dataIndex: 'result',
@@ -46,25 +65,38 @@ function buildLogColumns(t: TFunction): TableColumnsType<ZaloConnectionLog> {
       align: 'center',
       width: 90,
       render: (v?: string) =>
-        v ? <StatusBadge tone={v === 'OK' ? 'green' : 'red'}>{v === 'OK' ? 'OK' : t('zalo.common.failed')}</StatusBadge> : '-',
+        v ? (
+          <StatusBadge tone={v === 'OK' ? 'green' : 'red'}>
+            {v === 'OK' ? 'OK' : t('zalo.common.failed')}
+          </StatusBadge>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('zalo.connection.log.columns.detail'),
       key: 'detail',
       ellipsis: true,
-      render: (_: unknown, row) => [row.detail, row.by ? actorText(row.by) : null].filter(Boolean).join(' · ') || '-',
+      render: (_: unknown, row) =>
+        [row.detail, row.by ? actorText(row.by) : null].filter(Boolean).join(' · ') || '-',
     },
   ];
 }
 
 /** "16 hours left" / "Expired" / "Not used in demo mode". */
-function tokenLeft(t: TFunction, connection: ZaloConnection | undefined): { text: string; low: boolean } {
+function tokenLeft(
+  t: TFunction,
+  connection: ZaloConnection | undefined,
+): { text: string; low: boolean } {
   if (!connection) return { text: '-', low: false };
   if (connection.mode === 'DEMO') return { text: t('zalo.connection.token.notUsed'), low: false };
   if (!connection.accessTokenExprDt) return { text: t('zalo.connection.token.none'), low: true };
   const hours = dayjs(connection.accessTokenExprDt).diff(dayjs(), 'hour');
   if (hours < 0) return { text: t('zalo.connection.token.expired'), low: true };
-  return { text: t('zalo.connection.token.hoursLeft', { count: hours }), low: hours <= TOKEN_LOW_HOURS };
+  return {
+    text: t('zalo.connection.token.hoursLeft', { count: hours }),
+    low: hours <= TOKEN_LOW_HOURS,
+  };
 }
 
 export default function ZaloConnectionScreen() {
@@ -114,7 +146,15 @@ export default function ZaloConnectionScreen() {
       const response = await refreshToken.mutateAsync();
       const result = response.data;
       if (result?.performed && result.ok) toast.success(t('messages.zalo.connection.refreshed'));
-      else toast.warning(result?.message ?? t(demo ? 'messages.zalo.connection.refreshDemo' : 'messages.zalo.connection.refreshLater'));
+      else
+        toast.warning(
+          result?.message ??
+            t(
+              demo
+                ? 'messages.zalo.connection.refreshDemo'
+                : 'messages.zalo.connection.refreshLater',
+            ),
+        );
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -144,7 +184,9 @@ export default function ZaloConnectionScreen() {
       key: 'mode',
       label: t('zalo.connection.summary.mode'),
       value: connection ? (
-        <StatusBadge tone={demo ? 'orange' : 'green'}>{t(demo ? 'zalo.connection.mode.demo' : 'zalo.connection.mode.live')}</StatusBadge>
+        <StatusBadge tone={demo ? 'orange' : 'green'}>
+          {t(demo ? 'zalo.connection.mode.demo' : 'zalo.connection.mode.live')}
+        </StatusBadge>
       ) : (
         '-'
       ),
@@ -154,7 +196,11 @@ export default function ZaloConnectionScreen() {
       label: t('zalo.connection.summary.connection'),
       value: connection ? (
         <StatusBadge tone={connection.connected ? 'green' : 'gray'}>
-          {t(connection.connected ? 'zalo.connection.state.connected' : 'zalo.connection.state.notConnected')}
+          {t(
+            connection.connected
+              ? 'zalo.connection.state.connected'
+              : 'zalo.connection.state.notConnected',
+          )}
         </StatusBadge>
       ) : (
         '-'
@@ -164,7 +210,11 @@ export default function ZaloConnectionScreen() {
       key: 'token',
       label: t('zalo.connection.summary.token'),
       value: (
-        <span className={styles.tokenLeft} data-low={left.low || undefined} data-muted={demo || undefined}>
+        <span
+          className={styles.tokenLeft}
+          data-low={left.low || undefined}
+          data-muted={demo || undefined}
+        >
           {left.text}
         </span>
       ),
@@ -178,7 +228,11 @@ export default function ZaloConnectionScreen() {
     <SysPage>
       <SysTitleBar
         title={t('zalo.connection.title')}
-        breadcrumb={[t('zalo.breadcrumb.root'), t('zalo.breadcrumb.notification'), t('zalo.connection.title')]}
+        breadcrumb={[
+          t('zalo.breadcrumb.root'),
+          t('zalo.breadcrumb.notification'),
+          t('zalo.connection.title'),
+        ]}
       />
       <ZaloStatCells items={stats} />
       <div className={styles.columns}>
@@ -195,17 +249,30 @@ export default function ZaloConnectionScreen() {
           >
             <SysFieldGrid columns={1} labelWidth={150}>
               <SysField label={t('zalo.connection.oa.oaId')}>{connection?.oaId || notSet}</SysField>
-              <SysField label={t('zalo.connection.oa.oaName')}>{connection?.oaName || notSet}</SysField>
-              <SysField label={t('zalo.connection.oa.appId')}>{connection?.appId || notSet}</SysField>
+              <SysField label={t('zalo.connection.oa.oaName')}>
+                {connection?.oaName || notSet}
+              </SysField>
+              <SysField label={t('zalo.connection.oa.appId')}>
+                {connection?.appId || notSet}
+              </SysField>
               <SysField label={t('zalo.connection.oa.secret')}>
                 <span className={styles.mutedText}>
-                  {t(connection?.secretConfigured ? 'zalo.connection.oa.secretSet' : 'zalo.connection.oa.secretNotSet')}
+                  {t(
+                    connection?.secretConfigured
+                      ? 'zalo.connection.oa.secretSet'
+                      : 'zalo.connection.oa.secretNotSet',
+                  )}
                 </span>
               </SysField>
               <SysField label={t('zalo.connection.oa.followLink')}>
                 {/* Without an OA ID the server link is only the zalo.me prefix. */}
                 {connection?.oaId && connection.followLink ? (
-                  <a href={connection.followLink} target="_blank" rel="noreferrer" className={styles.link}>
+                  <a
+                    href={connection.followLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.link}
+                  >
                     {connection.followLink}
                   </a>
                 ) : (
@@ -213,7 +280,10 @@ export default function ZaloConnectionScreen() {
                 )}
               </SysField>
               <SysField label={t('zalo.connection.oa.lastCheck')}>
-                <span className={styles.checkText} data-state={lastCheck ? (lastCheck.ok ? 'ok' : 'failed') : undefined}>
+                <span
+                  className={styles.checkText}
+                  data-state={lastCheck ? (lastCheck.ok ? 'ok' : 'failed') : undefined}
+                >
                   {lastCheck ? lastCheck.text : t('zalo.connection.oa.notChecked')}
                 </span>
               </SysField>
@@ -236,7 +306,10 @@ export default function ZaloConnectionScreen() {
                   '-'
                 ) : (
                   <span>
-                    {t('zalo.connection.token.expires', { at: formatSysDateTime(connection?.accessTokenExprDt) })} ·{' '}
+                    {t('zalo.connection.token.expires', {
+                      at: formatSysDateTime(connection?.accessTokenExprDt),
+                    })}{' '}
+                    ·{' '}
                     <span className={styles.tokenLeft} data-low={left.low || undefined}>
                       {left.text}
                     </span>
@@ -246,7 +319,9 @@ export default function ZaloConnectionScreen() {
               <SysField label={t('zalo.connection.token.refresh')}>
                 {demo || !connection?.refreshTokenExprDt
                   ? '-'
-                  : t('zalo.connection.token.expires', { at: formatSysDateTime(connection.refreshTokenExprDt) })}
+                  : t('zalo.connection.token.expires', {
+                      at: formatSysDateTime(connection.refreshTokenExprDt),
+                    })}
               </SysField>
               <SysField label={t('zalo.connection.token.auto')}>
                 <span className={styles.switchRow}>
@@ -257,7 +332,9 @@ export default function ZaloConnectionScreen() {
                     aria-label={t('zalo.connection.token.auto')}
                     onChange={(on) => void handleAutoRefresh(on)}
                   />
-                  <span>{t(autoOn ? 'zalo.connection.token.autoOn' : 'zalo.connection.token.autoOff')}</span>
+                  <span>
+                    {t(autoOn ? 'zalo.connection.token.autoOn' : 'zalo.connection.token.autoOff')}
+                  </span>
                 </span>
               </SysField>
               <SysField label={t('zalo.connection.token.lastRefreshed')}>
@@ -284,11 +361,17 @@ export default function ZaloConnectionScreen() {
                 {connection?.webhookUrl ? (
                   <span className={styles.code}>{connection.webhookUrl}</span>
                 ) : (
-                  <span className={styles.mutedText}>{t('zalo.connection.webhook.urlPlaceholder')}</span>
+                  <span className={styles.mutedText}>
+                    {t('zalo.connection.webhook.urlPlaceholder')}
+                  </span>
                 )}
               </SysField>
               <SysField label={t('zalo.connection.webhook.signature')}>
-                {t(connection?.signatureCheck === false ? 'zalo.connection.webhook.signatureOff' : 'zalo.connection.webhook.signatureOn')}
+                {t(
+                  connection?.signatureCheck === false
+                    ? 'zalo.connection.webhook.signatureOff'
+                    : 'zalo.connection.webhook.signatureOn',
+                )}
               </SysField>
               <SysField label={t('zalo.connection.webhook.events')}>
                 {connection?.eventsHandled.length ? connection.eventsHandled.join(' · ') : '-'}
@@ -305,12 +388,16 @@ export default function ZaloConnectionScreen() {
               columns={buildLogColumns(t)}
               dataSource={logs}
               loading={isFetching}
-              locale={{ emptyText: t(demo ? 'zalo.connection.log.emptyDemo' : 'zalo.connection.log.empty') }}
+              locale={{
+                emptyText: t(demo ? 'zalo.connection.log.emptyDemo' : 'zalo.connection.log.empty'),
+              }}
             />
           </section>
         </div>
       </div>
-      <p className={styles.footnote}>{t(demo ? 'zalo.connection.footnote.demo' : 'zalo.connection.footnote.live')}</p>
+      <p className={styles.footnote}>
+        {t(demo ? 'zalo.connection.footnote.demo' : 'zalo.connection.footnote.live')}
+      </p>
     </SysPage>
   );
 }

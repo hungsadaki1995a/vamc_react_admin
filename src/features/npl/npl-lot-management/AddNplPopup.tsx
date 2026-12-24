@@ -24,8 +24,14 @@ interface Filter {
 }
 
 const INITIAL: Filter = { searchBy: 'bndCd', keyword: '' };
-const SEARCH_BY_LABELS: Record<Filter['searchBy'], string> = { bndCd: 'NPL Code', bndNm: 'NPL Name' };
-const SEARCH_BY_OPTIONS = Object.entries(SEARCH_BY_LABELS).map(([value, label]) => ({ value, label }));
+const SEARCH_BY_LABELS: Record<Filter['searchBy'], string> = {
+  bndCd: 'NPL Code',
+  bndNm: 'NPL Name',
+};
+const SEARCH_BY_OPTIONS = Object.entries(SEARCH_BY_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}));
 /** Longest keyword the server takes. */
 const KEYWORD_MAX: Record<Filter['searchBy'], number> = { bndCd: 10, bndNm: 200 };
 
@@ -36,7 +42,13 @@ const disclosureText = (code?: string) => {
 
 const COLUMNS: TableColumnsType<NplLotNpl> = [
   { title: 'NPL Code', dataIndex: 'bndCd', sorter: true, width: 140, align: 'center' },
-  { title: 'NPL Name', dataIndex: 'bndNm', sorter: true, ellipsis: true, render: (v?: string) => v || '-' },
+  {
+    title: 'NPL Name',
+    dataIndex: 'bndNm',
+    sorter: true,
+    ellipsis: true,
+    render: (v?: string) => v || '-',
+  },
   {
     title: 'Debtor',
     dataIndex: 'rprsDbtrCd',
@@ -63,7 +75,8 @@ const COLUMNS: TableColumnsType<NplLotNpl> = [
   },
 ];
 
-const sameCurrency = (npl: NplLotNpl, currency?: string) => !currency || !npl.crncCd || npl.crncCd === currency;
+const sameCurrency = (npl: NplLotNpl, currency?: string) =>
+  !currency || !npl.crncCd || npl.crncCd === currency;
 
 interface AddNplPopupProps {
   lotId: string;
@@ -75,7 +88,13 @@ interface AddNplPopupProps {
   onClose: () => void;
 }
 
-export default function AddNplPopup({ lotId, current, excluded, onAdd, onClose }: AddNplPopupProps) {
+export default function AddNplPopup({
+  lotId,
+  current,
+  excluded,
+  onAdd,
+  onClose,
+}: AddNplPopupProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const list = usePagedList<Filter>(INITIAL);
@@ -142,7 +161,10 @@ export default function AddNplPopup({ lotId, current, excluded, onAdd, onClose }
           options={SEARCH_BY_OPTIONS}
           onChange={(value) => {
             const searchBy = value as Filter['searchBy'];
-            list.setDraft({ searchBy, keyword: list.draft.keyword.slice(0, KEYWORD_MAX[searchBy]) });
+            list.setDraft({
+              searchBy,
+              keyword: list.draft.keyword.slice(0, KEYWORD_MAX[searchBy]),
+            });
           }}
         />
         <TextInput
@@ -178,7 +200,12 @@ export default function AddNplPopup({ lotId, current, excluded, onAdd, onClose }
           onChange: (keys) => pick(keys.map(String)),
         }}
       />
-      <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+      <SysPager
+        page={list.page}
+        pageSize={SYS_PAGE_SIZE}
+        total={data?.totalElements ?? 0}
+        onChange={list.setPage}
+      />
     </SysFormModal>
   );
 }

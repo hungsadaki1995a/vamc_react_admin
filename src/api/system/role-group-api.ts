@@ -49,10 +49,13 @@ export const getRoleGroups = (params?: { useYn?: 'Y' | 'N'; keyword?: string }) 
   apiGet<RoleGroup[]>('/api/v1/role-groups/all', params, []);
 
 /** `roleGroupId` must match `^RG\d{5}$` and is supplied by the client. */
-export const createRoleGroup = (request: Pick<RoleGroup, 'roleGroupId' | 'roleGroupNm' | 'useYn'>) =>
-  apiPost<RoleGroup>('/api/v1/role-groups', request);
+export const createRoleGroup = (
+  request: Pick<RoleGroup, 'roleGroupId' | 'roleGroupNm' | 'useYn'>,
+) => apiPost<RoleGroup>('/api/v1/role-groups', request);
 
-export const updateRoleGroup = (request: Pick<RoleGroup, 'roleGroupId' | 'roleGroupNm' | 'useYn'>) =>
+export const updateRoleGroup = (
+  request: Pick<RoleGroup, 'roleGroupId' | 'roleGroupNm' | 'useYn'>,
+) =>
   apiPut<RoleGroup>(`/api/v1/role-groups/${request.roleGroupId}`, {
     roleGroupNm: request.roleGroupNm,
     useYn: request.useYn,

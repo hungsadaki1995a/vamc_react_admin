@@ -28,12 +28,15 @@ export default function InitChangePwModal({ open, usrId, onSuccess }: Props) {
 
   const handleOk = () => {
     form.validateFields().then(({ chgPasswd }) => {
-      mutation.mutate({ usrId, newPswd: chgPasswd }, {
-        onSuccess: () => {
-          form.resetFields();
-          onSuccess();
+      mutation.mutate(
+        { usrId, newPswd: chgPasswd },
+        {
+          onSuccess: () => {
+            form.resetFields();
+            onSuccess();
+          },
         },
-      });
+      );
     });
   };
 

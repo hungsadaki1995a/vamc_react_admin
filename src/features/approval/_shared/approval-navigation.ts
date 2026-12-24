@@ -12,7 +12,8 @@ export const APPROVAL_TARGET_PARAM = 'approvalTarget';
 
 export function readApprovalTarget(params?: Record<string, unknown>): ApprovalInboxItem | null {
   const value = params?.[APPROVAL_TARGET_PARAM];
-  if (value && typeof value === 'object' && 'atrzHstryId' in value) return value as ApprovalInboxItem;
+  if (value && typeof value === 'object' && 'atrzHstryId' in value)
+    return value as ApprovalInboxItem;
   return null;
 }
 

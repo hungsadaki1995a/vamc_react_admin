@@ -7,7 +7,14 @@ import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { FEE_ERRORS } from '@/api/system/fee-api';
-import type { Fee, FeeCategory, FeeCurrency, FeeMethod, FeeRequest, YesNo } from '@/api/system/fee-api';
+import type {
+  Fee,
+  FeeCategory,
+  FeeCurrency,
+  FeeMethod,
+  FeeRequest,
+  YesNo,
+} from '@/api/system/fee-api';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
@@ -30,7 +37,17 @@ import styles from './fee-management.module.scss';
 // Saved in one call (Use included); items stay editable while in use.
 // A legacy `MDT` item cannot be saved by PUT (FEE004): only Use can be switched, or it can be deleted.
 
-type FieldKey = 'useYn' | 'category' | 'order' | 'name' | 'method' | 'currency' | 'fee' | 'rate' | 'minAmount' | 'description';
+type FieldKey =
+  | 'useYn'
+  | 'category'
+  | 'order'
+  | 'name'
+  | 'method'
+  | 'currency'
+  | 'fee'
+  | 'rate'
+  | 'minAmount'
+  | 'description';
 
 interface FeeFormState {
   useYn: YesNo;
@@ -91,7 +108,9 @@ export default function FeeModal({ feeId, canWrite, onClose }: FeeModalProps) {
     return (
       <SysFormModal width={1200} open title="Edit Fee Information" onCancel={onClose}>
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.system.fee.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.system.fee.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       </SysFormModal>
     );
@@ -100,7 +119,15 @@ export default function FeeModal({ feeId, canWrite, onClose }: FeeModalProps) {
   return <FeeForm fee={detail ?? null} canWrite={canWrite} onClose={onClose} />;
 }
 
-function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolean; onClose: () => void }) {
+function FeeForm({
+  fee,
+  canWrite,
+  onClose,
+}: {
+  fee: Fee | null;
+  canWrite: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const isCreate = fee === null;
   const legacy = !isCreate && isLegacyFee(fee.category);
@@ -123,12 +150,24 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
 
   const changeMethod = (method: FeeMethod) => {
     // Fields of the other method are cleared, as the server drops them anyway.
-    setValues((prev) => ({ ...prev, method, ...(method === 'TRF' ? { fee: null } : { rate: null, minAmount: null }) }));
+    setValues((prev) => ({
+      ...prev,
+      method,
+      ...(method === 'TRF' ? { fee: null } : { rate: null, minAmount: null }),
+    }));
     ['method', 'fee', 'rate', 'minAmount'].forEach((key) => clearError(key as FieldKey));
   };
 
   const validate = (): boolean => {
-    const required: FieldKey[] = ['useYn', 'category', 'order', 'name', 'method', 'currency', isRate ? 'rate' : 'fee'];
+    const required: FieldKey[] = [
+      'useYn',
+      'category',
+      'order',
+      'name',
+      'method',
+      'currency',
+      isRate ? 'rate' : 'fee',
+    ];
     if (!checkRequired(values, required)) return false;
     let valid = true;
     if (isRate && !(values.rate !== null && values.rate > 0 && values.rate <= 100)) {
@@ -265,7 +304,13 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
           />
         </SysField>
         <SysField label="Method" required error={errors.method ?? errors.rate}>
-          <AppSelect<FeeMethod> className={styles.methodSelect} value={values.method} options={FEE_METHOD_OPTIONS} disabled={locked} onChange={changeMethod} />
+          <AppSelect<FeeMethod>
+            className={styles.methodSelect}
+            value={values.method}
+            options={FEE_METHOD_OPTIONS}
+            disabled={locked}
+            onChange={changeMethod}
+          />
           {/* Rate % input, enabled for the Rate method (spec: "Rate : % input"). */}
           <Spinbox
             className={styles.rateInput}
@@ -311,7 +356,12 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
           />
         </SysField>
         <SysField label="Item Name" required error={errors.name}>
-          <TextInput value={values.name} maxLength={300} disabled={locked} onChange={(e) => patch('name', { name: e.target.value })} />
+          <TextInput
+            value={values.name}
+            maxLength={300}
+            disabled={locked}
+            onChange={(e) => patch('name', { name: e.target.value })}
+          />
         </SysField>
         <SysField label="Item Content" span="full" error={errors.description}>
           <TextInput

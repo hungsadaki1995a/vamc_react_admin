@@ -40,9 +40,12 @@ export function useCheckApplicationDocuments() {
 }
 
 export function useCancelApplication() {
-  return useApiAction(({ kind, id, reason }: Target & { reason: string }) => cancelTradeApplication(kind, id, reason), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, id, reason }: Target & { reason: string }) => cancelTradeApplication(kind, id, reason),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 /** Opens a scan (`previewUrl` / `downloadUrl` need the bearer token, so no plain link). */

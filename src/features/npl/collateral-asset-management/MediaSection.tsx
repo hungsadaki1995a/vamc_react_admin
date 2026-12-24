@@ -12,8 +12,13 @@ import styles from './collateral-asset.module.scss';
 // "Photos, Videos | Total n": thumbnails in one grid, click to enlarge / play. The first photo is the main one.
 
 /** Content of a picked or stored file; stored files are loaded with the login token. */
-function useMediaContent({ local, saved }: NplFile, enabled = true): { content?: Blob; failed: boolean } {
-  const stored = useMediaBlob(!local && enabled ? (saved?.downloadUrl ?? saved?.previewUrl) : undefined);
+function useMediaContent(
+  { local, saved }: NplFile,
+  enabled = true,
+): { content?: Blob; failed: boolean } {
+  const stored = useMediaBlob(
+    !local && enabled ? (saved?.downloadUrl ?? saved?.previewUrl) : undefined,
+  );
   return { content: enabled ? (local ?? stored.data) : undefined, failed: stored.isError };
 }
 
@@ -25,7 +30,11 @@ function BlobMedia({ content, name }: { content: Blob; name: string }) {
     if (element.current) element.current.src = url;
     return () => URL.revokeObjectURL(url);
   }, [content]);
-  return isVideo(name) ? <video ref={element} controls autoPlay /> : <img ref={element} alt={name} />;
+  return isVideo(name) ? (
+    <video ref={element} controls autoPlay />
+  ) : (
+    <img ref={element} alt={name} />
+  );
 }
 
 function Thumbnail({ file, main, onOpen }: { file: NplFile; main: boolean; onOpen: () => void }) {

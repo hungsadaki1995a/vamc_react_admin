@@ -27,7 +27,10 @@ function fail(message, code = 2) {
 }
 
 function playwright(args) {
-  return spawnSync(process.execPath, [CLI, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env }).status ?? 1;
+  return (
+    spawnSync(process.execPath, [CLI, ...args], { cwd: ROOT, stdio: 'inherit', env: process.env })
+      .status ?? 1
+  );
 }
 
 function reportDirs() {
@@ -62,7 +65,9 @@ const args = argv.filter((a) => a !== '--open');
 const envFile = process.env.E2E_ENV_FILE ?? path.join(ROOT, 'e2e', '.env.e2e');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 if (!process.env.E2E_USER || !process.env.E2E_PASS) {
-  fail('Set E2E_USER / E2E_PASS — copy e2e/.env.e2e.example to e2e/.env.e2e and fill in a test account.');
+  fail(
+    'Set E2E_USER / E2E_PASS — copy e2e/.env.e2e.example to e2e/.env.e2e and fill in a test account.',
+  );
 }
 
 const target = (process.env.E2E_API_TARGET ?? 'http://127.0.0.1:7200').replace(/\/+$/, '');
@@ -92,7 +97,8 @@ const status = playwright(['test', ...args]);
 
 if (existsSync(path.join(reportDir, 'index.html'))) {
   const keep = Number(process.env.E2E_KEEP_REPORTS ?? 10);
-  for (const old of reportDirs().slice(keep)) rmSync(path.join(REPORT_ROOT, old), { recursive: true, force: true });
+  for (const old of reportDirs().slice(keep))
+    rmSync(path.join(REPORT_ROOT, old), { recursive: true, force: true });
   console.log(`\n📄 Report: ${path.join(reportDir, 'index.html')}`);
   console.log('   View:   pnpm e2e:report');
 }

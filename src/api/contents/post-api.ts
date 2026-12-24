@@ -126,11 +126,11 @@ export const getPosts = (board: BoardPath, search: PostSearch, page: number, siz
 export const getPost = (board: BoardPath, pstNo: string) =>
   apiGet<PostDetail>(`${base(board)}/${encodeURIComponent(pstNo)}`);
 
-export const createPost = (board: BoardPath, body: object) => apiPost<PostDetail>(base(board), body);
+export const createPost = (board: BoardPath, body: object) =>
+  apiPost<PostDetail>(base(board), body);
 
 export const updatePost = (board: BoardPath, pstNo: string, body: object) =>
   apiPut<PostDetail>(`${base(board)}/${encodeURIComponent(pstNo)}`, body);
-
 
 /** Bulk post / stop posting. */
 export const publishPosts = (board: BoardPath, pstNos: string[], published: YesNo) =>
@@ -172,9 +172,13 @@ export async function uploadContentFiles(
 ): Promise<ContentFileGroup> {
   const body = new FormData();
   files.forEach((file) => body.append('files', file));
-  const { data } = await apiClient.post<{ data?: ContentFileGroup }>('/api/v1/contents/files', body, {
-    params: { board, ...(fileUnqId ? { fileUnqId } : {}) },
-  });
+  const { data } = await apiClient.post<{ data?: ContentFileGroup }>(
+    '/api/v1/contents/files',
+    body,
+    {
+      params: { board, ...(fileUnqId ? { fileUnqId } : {}) },
+    },
+  );
   if (!data.data) throw new Error(i18n.t('messages.api.uploadNoFileGroup'));
   return data.data;
 }

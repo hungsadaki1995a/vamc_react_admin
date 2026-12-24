@@ -13,11 +13,15 @@ import type { ComcdSelectProps } from '@/types/inputs';
  * @example
  * <ComcdSelect cdDmnId="JBC_CD" style={{ width: '100%' }} />
  */
-export default function ComcdSelect({ cdDmnId, value, prefixOption, filterFn, ...rest }: ComcdSelectProps) {
+export default function ComcdSelect({
+  cdDmnId,
+  value,
+  prefixOption,
+  filterFn,
+  ...rest
+}: ComcdSelectProps) {
   // Initialize from current store state (no hook, no useSyncExternalStore)
-  const [codeList, setCodeList] = useState(
-    () => useComcdStore.getState().codes[cdDmnId],
-  );
+  const [codeList, setCodeList] = useState(() => useComcdStore.getState().codes[cdDmnId]);
 
   useEffect(() => {
     // Sync in case store changed between render and effect mount

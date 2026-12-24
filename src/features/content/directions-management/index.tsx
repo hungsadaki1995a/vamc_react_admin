@@ -35,7 +35,10 @@ const FIELDS: { key: FieldKey; label: string; required?: boolean }[] = [
   { key: 'closedDaysVn', label: 'Closed Days (VN)' },
   { key: 'closedDaysEn', label: 'Closed Days (EN)' },
 ];
-const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key, f])) as Record<FieldKey, (typeof FIELDS)[number]>;
+const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key, f])) as Record<
+  FieldKey,
+  (typeof FIELDS)[number]
+>;
 const MAX_LENGTH: Record<FieldKey, number> = {
   addressVn: 500,
   addressEn: 500,
@@ -94,7 +97,9 @@ export default function DirectionsManagement() {
         <DirectionsForm key={data.pstNo ?? 'new'} directions={data} />
       ) : (
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.content.directions.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.content.directions.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       )}
     </SysPage>

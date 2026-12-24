@@ -14,7 +14,11 @@ import { fetchPublicKey } from '@/api/common/auth-api';
  */
 
 // Server response is { status, message, data } — convert to ApiResponse checked by success
-interface RawResp<T> { status: number; message: string; data: T | null }
+interface RawResp<T> {
+  status: number;
+  message: string;
+  data: T | null;
+}
 
 /**
  * POST /api/usr/change-password — change password (sent encrypted with RSA-OAEP).
@@ -25,14 +29,21 @@ export async function changePwd(usrId: string, newPswd: string): Promise<ApiResp
   // Unlike login, password change has no plaintext fallback (always encrypted).
   const publicKey = await fetchPublicKey();
   if (!publicKey) {
-    return { success: false, message: 'Unable to change password because the public key could not be retrieved.', data: null };
+    return {
+      success: false,
+      message: 'Unable to change password because the public key could not be retrieved.',
+      data: null,
+    };
   }
   const [encUsrId, encChgPasswd] = await Promise.all([
     encryptPassword(publicKey, usrId),
     encryptPassword(publicKey, newPswd),
   ]);
-  const { data } = await apiClient.post<RawResp<void>>('/api/usr/change-password', { usrId: encUsrId, encChgPasswd });
+  const { data } = await apiClient.post<RawResp<void>>('/api/usr/change-password', {
+    usrId: encUsrId,
+    encChgPasswd,
+  });
   return data.status === 200
-    ? { success: true,  message: data.message, data: null }
+    ? { success: true, message: data.message, data: null }
     : { success: false, message: data.message, data: null };
 }

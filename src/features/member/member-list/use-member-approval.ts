@@ -10,7 +10,11 @@ import {
   receiveMemberApplication,
   requestMemberSupplement,
 } from '@/api/member/member-approval-api';
-import type { ApprovalCandidate, MemberApprovalContext, MemberSignupCompletion } from '@/api/member/member-approval-api';
+import type {
+  ApprovalCandidate,
+  MemberApprovalContext,
+  MemberSignupCompletion,
+} from '@/api/member/member-approval-api';
 
 // Data hooks of the member sign-up popup (ADF1234 P08–P12) — the popup never calls the API itself.
 
@@ -34,7 +38,10 @@ export function useMemberApprovalContext(mbrNo: string | null) {
 }
 
 /** Employees selectable for a step of the member's session; skipped while `stpNo` is null. */
-export function useMemberApprovalCandidates(stpNo: number | null, atrzHstryId: string | null = null) {
+export function useMemberApprovalCandidates(
+  stpNo: number | null,
+  atrzHstryId: string | null = null,
+) {
   return useApiQuery<ApprovalCandidate[]>(
     MEMBER_APPROVAL_KEYS.candidates(stpNo, atrzHstryId),
     () => getMemberApprovalCandidates(stpNo as number, atrzHstryId),
@@ -43,7 +50,9 @@ export function useMemberApprovalCandidates(stpNo: number | null, atrzHstryId: s
 }
 
 export function useReceiveMemberApplication() {
-  return useApiAction((mbrNo: string) => receiveMemberApplication(mbrNo), { invalidate: AFTER_WRITE });
+  return useApiAction((mbrNo: string) => receiveMemberApplication(mbrNo), {
+    invalidate: AFTER_WRITE,
+  });
 }
 
 /** Step 1 document check: complete, or incomplete with the supplement note mailed to the applicant. */
@@ -57,7 +66,8 @@ export function useCheckMemberDocuments() {
 
 export function useAssignMemberOfficer() {
   return useApiAction(
-    ({ mbrNo, assigneeEmpNo }: { mbrNo: string; assigneeEmpNo: string }) => assignMemberOfficer(mbrNo, assigneeEmpNo),
+    ({ mbrNo, assigneeEmpNo }: { mbrNo: string; assigneeEmpNo: string }) =>
+      assignMemberOfficer(mbrNo, assigneeEmpNo),
     { invalidate: AFTER_WRITE },
   );
 }
@@ -68,7 +78,8 @@ export function useAssignMemberOfficer() {
  */
 export function useCompleteMemberSignup() {
   return useApiAction(
-    ({ mbrNo, request }: { mbrNo: string; request: MemberSignupCompletion }) => completeMemberSignup(mbrNo, request),
+    ({ mbrNo, request }: { mbrNo: string; request: MemberSignupCompletion }) =>
+      completeMemberSignup(mbrNo, request),
     { invalidate: AFTER_WRITE },
   );
 }

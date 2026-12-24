@@ -30,7 +30,8 @@ export interface AuctionSearch {
 export const getAuctions = (search: AuctionSearch, page: number, size: number) =>
   apiGet<PageResponse<AuctionItem>>('/api/v1/auctions', { ...search, page, size });
 export const getAuction = (auctnNo: string) => apiGet<AuctionItem>(`/api/v1/auctions/${auctnNo}`);
-export const deleteAuctions = (auctnNos: string[]) => apiDelete<void>('/api/v1/auctions', { auctnNos });
+export const deleteAuctions = (auctnNos: string[]) =>
+  apiDelete<void>('/api/v1/auctions', { auctnNos });
 export const downloadAuctionsExcel = (search: Record<string, unknown>) =>
   apiDownload('/api/v1/auctions/excel', 'auctions.xlsx', search);
 
@@ -52,7 +53,8 @@ export const getBidderAuctions = (search: { keyword?: string }, page: number, si
   apiGet<PageResponse<AuctionItem>>('/api/v1/bidders/auctions', { ...search, page, size });
 export const getBiddersByAuction = (auctnNo: string, page: number, size: number) =>
   apiGet<PageResponse<BidderItem>>(`/api/v1/bidders/auctions/${auctnNo}/bidders`, { page, size });
-export const approveBidder = (bdrNo: string) => apiPost<void>(`/api/v1/bidders/${bdrNo}/approve`, {});
+export const approveBidder = (bdrNo: string) =>
+  apiPost<void>(`/api/v1/bidders/${bdrNo}/approve`, {});
 export const rejectBidder = (bdrNo: string, reason?: string) =>
   apiPost<void>(`/api/v1/bidders/${bdrNo}/reject`, { reason });
 
@@ -75,6 +77,9 @@ export interface LiveAuctionItem {
 
 export const getLiveAuctions = (search: { keyword?: string }, page: number, size: number) =>
   apiGet<PageResponse<LiveAuctionItem>>('/api/v1/live-auctions', { ...search, page, size });
-export const getLiveAuction = (auctnNo: string) => apiGet<LiveAuctionItem>(`/api/v1/live-auctions/${auctnNo}`);
-export const startLiveAuction = (auctnNo: string) => apiPost<void>(`/api/v1/live-auctions/${auctnNo}/start`, {});
-export const closeLiveAuction = (auctnNo: string) => apiPost<void>(`/api/v1/live-auctions/${auctnNo}/close`, {});
+export const getLiveAuction = (auctnNo: string) =>
+  apiGet<LiveAuctionItem>(`/api/v1/live-auctions/${auctnNo}`);
+export const startLiveAuction = (auctnNo: string) =>
+  apiPost<void>(`/api/v1/live-auctions/${auctnNo}/start`, {});
+export const closeLiveAuction = (auctnNo: string) =>
+  apiPost<void>(`/api/v1/live-auctions/${auctnNo}/close`, {});

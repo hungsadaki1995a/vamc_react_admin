@@ -31,7 +31,8 @@ const PREVIEW_DELAY_MS = 500;
 
 const ZALO_TEMPLATE_KEYS = {
   all: ['system', 'zalo-templates'] as const,
-  list: (search: ZaloTemplateSearch, query: PageQuery) => ['system', 'zalo-templates', 'list', search, query] as const,
+  list: (search: ZaloTemplateSearch, query: PageQuery) =>
+    ['system', 'zalo-templates', 'list', search, query] as const,
   history: (tplCd: string | null) => ['system', 'zalo-templates', 'history', tplCd] as const,
 };
 
@@ -45,9 +46,13 @@ export function useZaloTemplates(search: ZaloTemplateSearch, query: PageQuery) {
 
 /** Always loaded for the selected template: the tab label shows the count. */
 export function useZaloTemplateHistory(tplCd: string | null) {
-  return useApiQuery<ZaloChangeHistory[]>(ZALO_TEMPLATE_KEYS.history(tplCd), () => getZaloTemplateHistory(tplCd as string), {
-    enabled: tplCd !== null,
-  });
+  return useApiQuery<ZaloChangeHistory[]>(
+    ZALO_TEMPLATE_KEYS.history(tplCd),
+    () => getZaloTemplateHistory(tplCd as string),
+    {
+      enabled: tplCd !== null,
+    },
+  );
 }
 
 export function useDownloadZaloTemplatesExcel() {
@@ -62,16 +67,21 @@ export type SaveZaloTemplateVariables =
 export function useSaveZaloTemplate() {
   return useApiAction(
     (variables: SaveZaloTemplateVariables) =>
-      variables.tplCd === null ? createZaloTemplate(variables.request) : updateZaloTemplate(variables.tplCd, variables.request),
+      variables.tplCd === null
+        ? createZaloTemplate(variables.request)
+        : updateZaloTemplate(variables.tplCd, variables.request),
     { invalidate: [ZALO_TEMPLATE_KEYS.all] },
   );
 }
 
 /** [Activate] / [Deactivate] of the detail panel. */
 export function useChangeZaloTemplateUse() {
-  return useApiAction(({ tplCd, useYn }: { tplCd: string; useYn: YesNo }) => changeZaloTemplateUse(tplCd, useYn), {
-    invalidate: [ZALO_TEMPLATE_KEYS.all],
-  });
+  return useApiAction(
+    ({ tplCd, useYn }: { tplCd: string; useYn: YesNo }) => changeZaloTemplateUse(tplCd, useYn),
+    {
+      invalidate: [ZALO_TEMPLATE_KEYS.all],
+    },
+  );
 }
 
 /** Fills the variables with the server sample data; nothing is saved. */
@@ -101,5 +111,7 @@ export function useLiveZaloPreview(tplCn: string) {
 
 /** Sends the saved template to one phone (simulated in demo mode). */
 export function useTestSendZaloTemplate() {
-  return useApiAction(({ tplCd, phone }: { tplCd: string; phone: string }) => testSendZaloTemplate(tplCd, phone));
+  return useApiAction(({ tplCd, phone }: { tplCd: string; phone: string }) =>
+    testSendZaloTemplate(tplCd, phone),
+  );
 }

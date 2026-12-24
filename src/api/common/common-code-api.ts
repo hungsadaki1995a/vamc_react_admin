@@ -26,7 +26,11 @@ export interface CodeLookup {
 
 /** Codes of several groups in one call: a map of group to its active codes (an unknown group maps to []). */
 export const getCodeGroups = (groupCds: string[]) =>
-  apiGet<Record<string, CodeLookup[]>>(`/api/v1/codes/${groupCds.map(encodeURIComponent).join(',')}`, undefined, {});
+  apiGet<Record<string, CodeLookup[]>>(
+    `/api/v1/codes/${groupCds.map(encodeURIComponent).join(',')}`,
+    undefined,
+    {},
+  );
 
 export async function getCommonCodes(groupCd: string): Promise<ApiResponse<CommonCode[]>> {
   const { data } = await apiClient.get<{ status?: number; message?: string; data?: CommonCode[] }>(

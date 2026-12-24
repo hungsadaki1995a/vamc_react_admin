@@ -46,14 +46,26 @@ export interface ContractDraftFormProps {
 
 /** Option label of a fee schedule item: name, rate or amount, id. */
 function feeItemLabel(item: Fee): string {
-  const value = item.rate !== undefined && item.rate !== null ? `${item.rate}%` : item.fee !== undefined ? `${formatAmount(item.fee)} ${item.currency}` : '';
+  const value =
+    item.rate !== undefined && item.rate !== null
+      ? `${item.rate}%`
+      : item.fee !== undefined
+        ? `${formatAmount(item.fee)} ${item.currency}`
+        : '';
   return [item.name, value].filter(Boolean).join(' · ') + ` (${item.feeId})`;
 }
 
-const amountFormatter = (v?: number | string) => (v === undefined || v === null || v === '' ? '' : formatAmount(Number(v)));
+const amountFormatter = (v?: number | string) =>
+  v === undefined || v === null || v === '' ? '' : formatAmount(Number(v));
 const amountParser = (v?: string) => Number((v ?? '').replace(/,/g, ''));
 
-export default function ContractDraftForm({ kind, contractKind, detail, isAnnex, editable }: ContractDraftFormProps) {
+export default function ContractDraftForm({
+  kind,
+  contractKind,
+  detail,
+  isAnnex,
+  editable,
+}: ContractDraftFormProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const save = useUpdateContractDraft();
@@ -62,10 +74,16 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
 
   const [start, setStart] = useState<Dayjs | null>(dmyToDayjs(detail.ctrtBgngDmy));
   const [end, setEnd] = useState<Dayjs | null>(dmyToDayjs(detail.ctrtEndDmy));
-  const [openEnded, setOpenEnded] = useState(saleMain && !!detail.ctrtBgngDmy && !detail.ctrtEndDmy);
-  const [crncCd, setCrncCd] = useState<'VND' | 'USD'>((detail.crncCd as 'VND' | 'USD' | undefined) ?? 'VND');
+  const [openEnded, setOpenEnded] = useState(
+    saleMain && !!detail.ctrtBgngDmy && !detail.ctrtEndDmy,
+  );
+  const [crncCd, setCrncCd] = useState<'VND' | 'USD'>(
+    (detail.crncCd as 'VND' | 'USD' | undefined) ?? 'VND',
+  );
   const [price, setPrice] = useState<number | null>(detail.prpPrc ?? null);
-  const [method, setMethod] = useState<FeeMethod | ''>((detail.feeClclnMthCd as FeeMethod | undefined) ?? '');
+  const [method, setMethod] = useState<FeeMethod | ''>(
+    (detail.feeClclnMthCd as FeeMethod | undefined) ?? '',
+  );
   const [feeAmt, setFeeAmt] = useState<number | null>(detail.feeAmt ?? null);
   const [rate, setRate] = useState<number | null>(detail.prAmtRt ?? null);
   const [feeMngId, setFeeMngId] = useState(detail.feeMngId ?? '');
@@ -74,7 +92,10 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
   const [error, setError] = useState('');
 
   const storedFeeItem = feeItems.find((f) => f.feeId === detail.feeMngId);
-  const advance = method === 'STAG' && feeAmt !== null && rate !== null ? Math.round((feeAmt * rate) / 100) : null;
+  const advance =
+    method === 'STAG' && feeAmt !== null && rate !== null
+      ? Math.round((feeAmt * rate) / 100)
+      : null;
 
   if (!editable) {
     return (
@@ -82,24 +103,42 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
         <div className={styles.cellLabel}>{t('trade.contract.draft.start')}</div>
         <div className={styles.cellValue}>{formatDmy(detail.ctrtBgngDmy)}</div>
         <div className={styles.cellLabel}>{t('trade.contract.draft.end')}</div>
-        <div className={styles.cellValue}>{detail.ctrtEndDmy ? formatDmy(detail.ctrtEndDmy) : detail.ctrtBgngDmy && saleMain ? t('trade.common.noTermEnd') : '-'}</div>
+        <div className={styles.cellValue}>
+          {detail.ctrtEndDmy
+            ? formatDmy(detail.ctrtEndDmy)
+            : detail.ctrtBgngDmy && saleMain
+              ? t('trade.common.noTermEnd')
+              : '-'}
+        </div>
         <div className={styles.cellLabel}>{t(PRICE_LABELS[kind])}</div>
-        <div className={styles.cellValue}>{detail.prpPrc !== undefined ? `${formatAmount(detail.prpPrc)} ${detail.crncCd ?? ''}` : '-'}</div>
+        <div className={styles.cellValue}>
+          {detail.prpPrc !== undefined
+            ? `${formatAmount(detail.prpPrc)} ${detail.crncCd ?? ''}`
+            : '-'}
+        </div>
         <div className={styles.cellLabel}>{t('trade.common.actualPrice')}</div>
-        <div className={styles.cellValue}>{detail.rltrPrc !== undefined ? formatAmount(detail.rltrPrc) : '-'}</div>
+        <div className={styles.cellValue}>
+          {detail.rltrPrc !== undefined ? formatAmount(detail.rltrPrc) : '-'}
+        </div>
         <div className={styles.cellLabel}>{t('trade.common.feePayment')}</div>
-        <div className={styles.cellValue}>{codeLabel('trade.feeMethods', detail.feeClclnMthCd)}</div>
+        <div className={styles.cellValue}>
+          {codeLabel('trade.feeMethods', detail.feeClclnMthCd)}
+        </div>
         <div className={styles.cellLabel}>{t('trade.contract.draft.feeAmount')}</div>
         <div className={styles.cellValue}>
           {formatAmount(detail.feeAmt)}
-          {detail.prAmtRt !== undefined ? t('trade.contract.draft.advanceSuffix', { rate: detail.prAmtRt }) : ''}
+          {detail.prAmtRt !== undefined
+            ? t('trade.contract.draft.advanceSuffix', { rate: detail.prAmtRt })
+            : ''}
         </div>
         <div className={styles.cellLabel}>{t('trade.contract.draft.feeItem')}</div>
         <div className={styles.cellValue}>
           {storedFeeItem ? feeItemLabel(storedFeeItem) : detail.feeMngId || '-'}
         </div>
         <div className={styles.cellLabel}>{t('trade.contract.draft.autoTermination')}</div>
-        <div className={styles.cellValue}>{detail.autoTrmnYn === 'Y' ? t('trade.common.yes') : t('trade.common.no')}</div>
+        <div className={styles.cellValue}>
+          {detail.autoTrmnYn === 'Y' ? t('trade.common.yes') : t('trade.common.no')}
+        </div>
         <div className={styles.cellLabel}>{t('trade.contract.draft.signedConcluded')}</div>
         <div className={styles.cellValue}>{formatDmy(detail.ctrtCnclsDmy)}</div>
         {isAnnex && (
@@ -143,7 +182,11 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
         : {}),
     };
     try {
-      const response = await save.mutateAsync({ kind: contractKind, ctrtCd: detail.srvcCtrtCd, body });
+      const response = await save.mutateAsync({
+        kind: contractKind,
+        ctrtCd: detail.srvcCtrtCd,
+        body,
+      });
       toast.success(response.message || t('messages.trade.saved'));
     } catch (e) {
       toast.error(errorMessage(e));
@@ -154,7 +197,9 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
     <div className={styles.checkForm}>
       <div className={styles.formRow}>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.draft.start')}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.draft.start')}
+          </span>
           <AppDatePicker
             format="DD/MM/YYYY"
             value={start}
@@ -167,7 +212,12 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
         </div>
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{t('trade.contract.draft.end')}</span>
-          <AppDatePicker format="DD/MM/YYYY" value={openEnded ? null : end} disabled={openEnded} onChange={(d) => setEnd(d)} />
+          <AppDatePicker
+            format="DD/MM/YYYY"
+            value={openEnded ? null : end}
+            disabled={openEnded}
+            onChange={(d) => setEnd(d)}
+          />
           {saleMain && (
             <AppCheckbox checked={openEnded} onChange={(e) => setOpenEnded(e.target.checked)}>
               {t('trade.contract.draft.openEnded')}
@@ -187,15 +237,27 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
             ]}
             onChange={(v) => setCrncCd((v as 'VND' | 'USD') ?? 'VND')}
           />
-          <Spinbox className={styles.control} min={0} value={price} formatter={amountFormatter} parser={amountParser} onChange={(v) => setPrice(v ?? null)} />
+          <Spinbox
+            className={styles.control}
+            min={0}
+            value={price}
+            formatter={amountFormatter}
+            parser={amountParser}
+            onChange={(v) => setPrice(v ?? null)}
+          />
         </div>
       </div>
       <div className={styles.field}>
-        <span className={`${styles.fieldLabel} ${isAnnex ? '' : styles.required}`}>{t('trade.common.feePayment')}</span>
+        <span className={`${styles.fieldLabel} ${isAnnex ? '' : styles.required}`}>
+          {t('trade.common.feePayment')}
+        </span>
         <AppRadio.Group
           value={method}
           onChange={(e) => setMethod(e.target.value as FeeMethod)}
-          options={FEE_METHODS[kind].map((value) => ({ value, label: codeLabel('trade.feeMethods', value) }))}
+          options={FEE_METHODS[kind].map((value) => ({
+            value,
+            label: codeLabel('trade.feeMethods', value),
+          }))}
         />
       </div>
       <div className={styles.field}>
@@ -208,7 +270,9 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
           options={[
             ...feeItems.map((item) => ({ value: item.feeId, label: feeItemLabel(item) })),
             // Keep a stored item that is no longer active selectable.
-            ...(detail.feeMngId && !storedFeeItem ? [{ value: detail.feeMngId, label: detail.feeMngId }] : []),
+            ...(detail.feeMngId && !storedFeeItem
+              ? [{ value: detail.feeMngId, label: detail.feeMngId }]
+              : []),
           ]}
           onChange={(v) => setFeeMngId(v ? String(v) : '')}
         />
@@ -217,13 +281,32 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
       <div className={styles.formRow}>
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{t('trade.contract.draft.feeAmount')}</span>
-          <Spinbox className={styles.control} min={0} value={feeAmt} formatter={amountFormatter} parser={amountParser} onChange={(v) => setFeeAmt(v ?? null)} />
+          <Spinbox
+            className={styles.control}
+            min={0}
+            value={feeAmt}
+            formatter={amountFormatter}
+            parser={amountParser}
+            onChange={(v) => setFeeAmt(v ?? null)}
+          />
         </div>
         {method === 'STAG' && (
           <div className={styles.field}>
-            <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.draft.advanceRate')}</span>
-            <Spinbox className={styles.control} min={0} max={100} value={rate} onChange={(v) => setRate(v ?? null)} />
-            <span className={styles.fileSize}>{t('trade.contract.draft.advanceAmount', { amount: advance === null ? '-' : formatAmount(advance) })}</span>
+            <span className={`${styles.fieldLabel} ${styles.required}`}>
+              {t('trade.contract.draft.advanceRate')}
+            </span>
+            <Spinbox
+              className={styles.control}
+              min={0}
+              max={100}
+              value={rate}
+              onChange={(v) => setRate(v ?? null)}
+            />
+            <span className={styles.fileSize}>
+              {t('trade.contract.draft.advanceAmount', {
+                amount: advance === null ? '-' : formatAmount(advance),
+              })}
+            </span>
           </div>
         )}
       </div>
@@ -233,12 +316,23 @@ export default function ContractDraftForm({ kind, contractKind, detail, isAnnex,
       {isAnnex && (
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{t('trade.contract.draft.annexContent')}</span>
-          <TextArea rows={3} maxLength={1000} showCount value={anxCn} onChange={(e) => setAnxCn(e.target.value)} />
+          <TextArea
+            rows={3}
+            maxLength={1000}
+            showCount
+            value={anxCn}
+            onChange={(e) => setAnxCn(e.target.value)}
+          />
         </div>
       )}
       {error && <div className={styles.error}>{error}</div>}
       <div className={styles.checkActions}>
-        <ActionButton intent="primary" appearance="filled" loading={save.isPending} onClick={() => void handleSave()}>
+        <ActionButton
+          intent="primary"
+          appearance="filled"
+          loading={save.isPending}
+          onClick={() => void handleSave()}
+        >
           {t('trade.contract.draft.saveDraft')}
         </ActionButton>
       </div>

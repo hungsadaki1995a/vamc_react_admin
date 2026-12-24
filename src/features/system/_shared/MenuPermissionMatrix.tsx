@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
-import { CaretDownOutlined, CaretUpOutlined, MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons';
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  MinusSquareOutlined,
+  PlusSquareOutlined,
+} from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
@@ -41,7 +46,11 @@ type FlagKind = keyof Flag;
 const SCREEN = {
   W: {
     title: 'Web Menu Permission Management',
-    breadcrumb: ['System Operation Management', 'NPL Platform Management', 'Web Menu Permission Management'],
+    breadcrumb: [
+      'System Operation Management',
+      'NPL Platform Management',
+      'Web Menu Permission Management',
+    ],
   },
   A: {
     title: 'Menu Permission Management',
@@ -53,7 +62,7 @@ const NO_FLAG: Flag = { read: false, write: false };
 
 /** Role names are stored as "English / Vietnamese"; the system screens show the English part. */
 const roleLabel = (column: MatrixColumn) =>
-  column.superAdmin ? 'Super Admin' : (column.roleNm?.split(' / ')[0]?.trim() || column.roleId);
+  column.superAdmin ? 'Super Admin' : column.roleNm?.split(' / ')[0]?.trim() || column.roleId;
 
 /** Display columns of the admin matrix (Figma VPA09020401); other admin roles are not shown and keep their mappings. */
 const ADMIN_GROUPS: Array<{ label: string; roleIds: string[] }> = [
@@ -78,7 +87,8 @@ interface SortState {
   asc: boolean;
 }
 
-const roleKey = (column: Pick<MatrixColumn, 'roleGroupId' | 'roleId'>) => `${column.roleGroupId}|${column.roleId}`;
+const roleKey = (column: Pick<MatrixColumn, 'roleGroupId' | 'roleId'>) =>
+  `${column.roleGroupId}|${column.roleId}`;
 const cellKey = (column: MatrixColumn, menuCd: string) => `${roleKey(column)}|${menuCd}`;
 
 /** Checked / indeterminate state of a parent row from its leaf submenus. */
@@ -107,13 +117,28 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   const groups = useMemo<Group[]>(() => {
     const indexed = columns.map((column, index) => ({ column, index }));
     const superAdmins = indexed.filter(({ column }) => column.superAdmin);
-    const own = (column: MatrixColumn) => ({ key: roleKey(column), label: roleLabel(column), title: column.roleNm ?? column.roleId });
-    const head = superAdmins.map(({ column, index }) => ({ ...own(column), superAdmin: true, cols: [index] }));
+    const own = (column: MatrixColumn) => ({
+      key: roleKey(column),
+      label: roleLabel(column),
+      title: column.roleNm ?? column.roleId,
+    });
+    const head = superAdmins.map(({ column, index }) => ({
+      ...own(column),
+      superAdmin: true,
+      cols: [index],
+    }));
     if (menuSeCd !== 'A') {
-      return [...head, ...indexed.filter(({ column }) => !column.superAdmin).map(({ column, index }) => ({ ...own(column), superAdmin: false, cols: [index] }))];
+      return [
+        ...head,
+        ...indexed
+          .filter(({ column }) => !column.superAdmin)
+          .map(({ column, index }) => ({ ...own(column), superAdmin: false, cols: [index] })),
+      ];
     }
     const rest = ADMIN_GROUPS.map((group) => {
-      const members = indexed.filter(({ column }) => !column.superAdmin && group.roleIds.includes(column.roleId));
+      const members = indexed.filter(
+        ({ column }) => !column.superAdmin && group.roleIds.includes(column.roleId),
+      );
       return {
         key: group.label,
         label: group.label,
@@ -130,8 +155,11 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
     const out: Node[] = [];
     const order = (nodes: Node[]) => {
       if (!sort) return nodes;
-      const value = (node: Node) => (sort.key === 'menuCd' ? node.menu.menuCd : menuName(node.menu));
-      const sorted = [...nodes].sort((a, b) => value(a).localeCompare(value(b), 'en', { numeric: true }));
+      const value = (node: Node) =>
+        sort.key === 'menuCd' ? node.menu.menuCd : menuName(node.menu);
+      const sorted = [...nodes].sort((a, b) =>
+        value(a).localeCompare(value(b), 'en', { numeric: true }),
+      );
       return sort.asc ? sorted : sorted.reverse();
     };
     const walk = (nodes: Node[]) =>
@@ -146,7 +174,11 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   const leavesOf = useMemo(() => {
     const map = new Map<string, Node[]>();
     tree.ordered.forEach((node) => {
-      if (node.children.length) map.set(node.menu.menuCd, descendants(node).filter((d) => !d.children.length));
+      if (node.children.length)
+        map.set(
+          node.menu.menuCd,
+          descendants(node).filter((d) => !d.children.length),
+        );
     });
     return map;
   }, [tree]);
@@ -165,7 +197,10 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   const derive = (node: Node, cols: number[], kind: FlagKind): Derived => {
     const leaves = node.children.length ? (leavesOf.get(node.menu.menuCd) ?? []) : [node];
     const total = leaves.length * cols.length;
-    const count = leaves.reduce((sum, leaf) => sum + cols.filter((c) => leafFlag(leaf.menu, c)[kind]).length, 0);
+    const count = leaves.reduce(
+      (sum, leaf) => sum + cols.filter((c) => leafFlag(leaf.menu, c)[kind]).length,
+      0,
+    );
     return { checked: total > 0 && count === total, indeterminate: count > 0 && count < total };
   };
 
@@ -218,7 +253,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
    * leaves as edited, parents derived from their leaves, Inactive menus as they are. Super Admin is never sent.
    */
   const buildRequest = (): SaveMatrixRequest => {
-    const changedRoles = new Set([...edits.keys()].map((key) => key.split('|').slice(0, 2).join('|')));
+    const changedRoles = new Set(
+      [...edits.keys()].map((key) => key.split('|').slice(0, 2).join('|')),
+    );
     return {
       menuSeCd,
       roles: columns
@@ -229,7 +266,8 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
           roleId: column.roleId,
           menus: tree.ordered
             .map((node) => {
-              if (!node.children.length) return { menuCd: node.menu.menuCd, ...leafFlag(node.menu, colIndex) };
+              if (!node.children.length)
+                return { menuCd: node.menu.menuCd, ...leafFlag(node.menu, colIndex) };
               const leaves = leavesOf.get(node.menu.menuCd) ?? [];
               return {
                 menuCd: node.menu.menuCd,
@@ -267,7 +305,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
       );
     }
     const state = derive(node, group.cols, kind);
-    const edited = !node.children.length && group.cols.some((c) => edits.has(cellKey(columns[c], node.menu.menuCd)));
+    const edited =
+      !node.children.length &&
+      group.cols.some((c) => edits.has(cellKey(columns[c], node.menu.menuCd)));
     return (
       <td key={key} className={styles.checkCell} data-edited={edited || undefined}>
         <AppCheckbox
@@ -287,7 +327,11 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
     const open = isParent && !collapsed.has(menu.menuCd);
     const inactive = menu.useYn !== 'Y';
     return (
-      <tr key={menu.menuCd} data-parent={isParent || undefined} data-inactive={inactive || undefined}>
+      <tr
+        key={menu.menuCd}
+        data-parent={isParent || undefined}
+        data-inactive={inactive || undefined}
+      >
         <td className={styles.codeCell}>{menu.menuCd}</td>
         <td className={styles.nameCell}>
           <span className={styles.nameInner} style={{ '--level': node.level - 1 } as CSSProperties}>
@@ -306,7 +350,10 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
             <span className={styles.menuName}>{menuName(menu)}</span>
           </span>
         </td>
-        {groups.flatMap((group) => [renderCell(node, group, 'read'), renderCell(node, group, 'write')])}
+        {groups.flatMap((group) => [
+          renderCell(node, group, 'read'),
+          renderCell(node, group, 'write'),
+        ])}
       </tr>
     );
   };
@@ -314,9 +361,15 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   /** Header with a sort toggle: ascending → descending → menu order. */
   const sortHeader = (key: SortKey, label: string) => {
     const active = sort?.key === key;
-    const next = () => setSort(!active ? { key, asc: true } : sort?.asc ? { key, asc: false } : null);
+    const next = () =>
+      setSort(!active ? { key, asc: true } : sort?.asc ? { key, asc: false } : null);
     return (
-      <button type="button" className={styles.sortHead} onClick={next} aria-label={`Sort by ${label}`}>
+      <button
+        type="button"
+        className={styles.sortHead}
+        onClick={next}
+        aria-label={`Sort by ${label}`}
+      >
         {label}
         <span className={styles.sortIcons}>
           <CaretUpOutlined data-on={(active && sort?.asc) || undefined} />
@@ -330,18 +383,31 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
     <SysPage fill>
       <SysTitleBar title={screen.title} breadcrumb={[...screen.breadcrumb]} />
       <div className={styles.toolbar}>
-        {dirty && <span className={styles.dirtyNote}>{t('messages.system.menu.unsavedChanges', { count: edits.size })}</span>}
+        {dirty && (
+          <span className={styles.dirtyNote}>
+            {t('messages.system.menu.unsavedChanges', { count: edits.size })}
+          </span>
+        )}
         <ActionButton action="refresh" onClick={handleRefresh}>
           Refresh
         </ActionButton>
         {canWrite && (
-          <SysButton look="primary" loading={saveMatrix.isPending} onClick={() => void handleSave()}>
+          <SysButton
+            look="primary"
+            loading={saveMatrix.isPending}
+            onClick={() => void handleSave()}
+          >
             Save
           </SysButton>
         )}
       </div>
       {error && (
-        <Alert type="error" showIcon title={t('messages.system.menu.loadMatrixFailed')} description={error.message} />
+        <Alert
+          type="error"
+          showIcon
+          title={t('messages.system.menu.loadMatrixFailed')}
+          description={error.message}
+        />
       )}
       <LoadingSpinner spinning={isFetching} classNames={{ root: styles.spin }}>
         <div className={styles.tableWrap}>

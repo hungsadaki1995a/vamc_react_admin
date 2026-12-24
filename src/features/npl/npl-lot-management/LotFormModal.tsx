@@ -41,7 +41,11 @@ export default function LotFormModal({ lot, onClose }: LotFormModalProps) {
     try {
       await save.mutateAsync({
         bndLotId: lot?.bndLotId,
-        request: { bndLotNm, bndLotExpln: description.trim() || null, prpDspslPrc: price ? Number(price) : null },
+        request: {
+          bndLotNm,
+          bndLotExpln: description.trim() || null,
+          prpDspslPrc: price ? Number(price) : null,
+        },
       });
       onClose();
       toast.success(lot ? SYS_MESSAGES.updated : SYS_MESSAGES.registered);

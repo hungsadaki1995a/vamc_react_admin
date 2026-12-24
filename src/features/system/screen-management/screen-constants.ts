@@ -19,6 +19,8 @@ export const POPUP_OPTIONS = [
 ];
 
 /** Business (1Depth menu) name shown in the list. */
-export function businessName(row: Pick<ScreenItem, 'menuCd' | 'menuNmEn' | 'menuNmVn'>): string | undefined {
+export function businessName(
+  row: Pick<ScreenItem, 'menuCd' | 'menuNmEn' | 'menuNmVn'>,
+): string | undefined {
   return row.menuNmEn || row.menuNmVn || row.menuCd;
 }

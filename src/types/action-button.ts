@@ -46,11 +46,7 @@ export type ActionButtonGroupPreset =
   | 'modal'
   | 'excelRegister';
 
-export type ActionButtonGroupJustify =
-  | 'start'
-  | 'center'
-  | 'end'
-  | 'between';
+export type ActionButtonGroupJustify = 'start' | 'center' | 'end' | 'between';
 
 export type ActionButtonGroupItem = ActionButtonProps & {
   key: string;

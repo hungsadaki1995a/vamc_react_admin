@@ -40,7 +40,10 @@ If the screen needs a fixed URL, add it to `ROUTE_MENU_CODES` in `src/app/route-
 ## List screen pattern (System Operation)
 
 ```tsx
-interface FeeFilter { useYn: YesNo | ''; keyword: string; }
+interface FeeFilter {
+  useYn: YesNo | '';
+  keyword: string;
+}
 const INITIAL_FILTER: FeeFilter = { useYn: ALL, keyword: '' };
 
 function toSearch(filter: FeeFilter): FeeSearch {
@@ -49,11 +52,17 @@ function toSearch(filter: FeeFilter): FeeSearch {
 
 const columns: TableColumnsType<Fee> = [
   { title: 'Fee Code', dataIndex: 'feeId', align: 'center', width: 130 },
-  { title: 'Use', dataIndex: 'useYn', align: 'center', width: 100, render: (v: YesNo) => <UseBadge value={v} /> },
+  {
+    title: 'Use',
+    dataIndex: 'useYn',
+    align: 'center',
+    width: 100,
+    render: (v: YesNo) => <UseBadge value={v} />,
+  },
   // …
 ];
 
-type ModalState = { feeId: string | null } | null;   // closed / register / edit
+type ModalState = { feeId: string | null } | null; // closed / register / edit
 
 export default function FeeManagement() {
   const { canWrite } = useMenuPermission();
@@ -66,28 +75,65 @@ export default function FeeManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title="Fee Management" breadcrumb={['System Operation Management', 'NPL Platform Management', 'Fee Management']} />
+      <SysTitleBar
+        title="Fee Management"
+        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Fee Management']}
+      />
       <SysFilterPanel columns={4}>
         <SysFilterItem label="Use">
-          <AppSelect value={list.draft.useYn} options={USE_YN_FILTER_OPTIONS}
-            onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })} />
+          <AppSelect
+            value={list.draft.useYn}
+            options={USE_YN_FILTER_OPTIONS}
+            onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })}
+          />
         </SysFilterItem>
         <SysFilterItem label="Item/Content">
-          <TextInput value={list.draft.keyword} allowClear
+          <TextInput
+            value={list.draft.keyword}
+            allowClear
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }} />
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
+          />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
         actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} />}
-        primaryActions={canWrite && <SysButton look="navy" onClick={() => setModal({ feeId: null })}>New</SysButton>}
+        primaryActions={
+          canWrite && (
+            <SysButton look="navy" onClick={() => setModal({ feeId: null })}>
+              New
+            </SysButton>
+          )
+        }
       />
-      <SysTable<Fee> rowKey="feeId" columns={columns} dataSource={data?.content ?? []} loading={isFetching}
-        onRowClick={(fee) => setModal({ feeId: fee.feeId })} />
+      <SysTable<Fee>
+        rowKey="feeId"
+        columns={columns}
+        dataSource={data?.content ?? []}
+        loading={isFetching}
+        onRowClick={(fee) => setModal({ feeId: fee.feeId })}
+      />
       <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
-      {modal && <FeeModal key={modal.feeId ?? 'new'} feeId={modal.feeId} canWrite={canWrite} onClose={() => setModal(null)} />}
+      {modal && (
+        <FeeModal
+          key={modal.feeId ?? 'new'}
+          feeId={modal.feeId}
+          canWrite={canWrite}
+          onClose={() => setModal(null)}
+        />
+      )}
     </SysPage>
   );
 }
@@ -109,12 +155,24 @@ Other domains (member, content, npl, trade, auction) build list pages from `SysP
 export default function FeeModal({ feeId, canWrite, onClose }: FeeModalProps) {
   const { data: detail, isFetching } = useFee(feeId);
   if (feeId !== null && !detail) {
-    return <SysFormModal open title="Edit Fee Information" onCancel={onClose}><LoadingSpinner spinning={isFetching} /></SysFormModal>;
+    return (
+      <SysFormModal open title="Edit Fee Information" onCancel={onClose}>
+        <LoadingSpinner spinning={isFetching} />
+      </SysFormModal>
+    );
   }
-  return <FeeForm fee={detail ?? null} canWrite={canWrite} onClose={onClose} />;   // form mounts with loaded data
+  return <FeeForm fee={detail ?? null} canWrite={canWrite} onClose={onClose} />; // form mounts with loaded data
 }
 
-function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolean; onClose: () => void }) {
+function FeeForm({
+  fee,
+  canWrite,
+  onClose,
+}: {
+  fee: Fee | null;
+  canWrite: boolean;
+  onClose: () => void;
+}) {
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
   const { errors, clearError, checkRequired, applyApiError } = useFieldErrors<FieldKey>();
@@ -122,24 +180,37 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
   const [values, setValues] = useState<FeeFormState>(() => (fee ? toState(fee) : EMPTY_STATE));
 
   async function handleSubmit() {
-    if (!checkRequired(values, ['category', 'name'])) return;          // E01 required
+    if (!checkRequired(values, ['category', 'name'])) return; // E01 required
     try {
       await saveFee.mutateAsync({ feeId: fee?.feeId ?? null, request: toRequest(values) });
       toast.success(fee ? SYS_MESSAGES.updated : SYS_MESSAGES.registered);
       onClose();
     } catch (error) {
-      if (!applyApiError(error, { [FEE_ERRORS.invalid]: ['category', '…'] })) toast.error(errorMessage(error));
+      if (!applyApiError(error, { [FEE_ERRORS.invalid]: ['category', '…'] }))
+        toast.error(errorMessage(error));
     }
   }
 
   return (
-    <SysFormModal open title={fee ? 'Edit Fee Information' : 'Register Fee'} width={1200}
-      onCancel={onClose} onSubmit={canWrite ? handleSubmit : undefined}
-      submitText={fee ? 'Edit' : 'Register'} submitting={saveFee.isPending}>
+    <SysFormModal
+      open
+      title={fee ? 'Edit Fee Information' : 'Register Fee'}
+      width={1200}
+      onCancel={onClose}
+      onSubmit={canWrite ? handleSubmit : undefined}
+      submitText={fee ? 'Edit' : 'Register'}
+      submitting={saveFee.isPending}
+    >
       <SysFieldGrid columns={3}>
         <SysField label="Type" required error={errors.category}>
-          <AppSelect value={values.category} options={categoryOptions}
-            onChange={(category) => { clearError('category'); setValues((v) => ({ ...v, category })); }} />
+          <AppSelect
+            value={values.category}
+            options={categoryOptions}
+            onChange={(category) => {
+              clearError('category');
+              setValues((v) => ({ ...v, category }));
+            }}
+          />
         </SysField>
       </SysFieldGrid>
     </SysFormModal>
@@ -155,14 +226,14 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
 
 ## Feedback
 
-| Need | Use |
-|------|-----|
-| Toast | `const { toast } = useNotify(); toast.success(msg)` / `toast.error(msg)` (antd `message`) |
-| Notification with title | `useNotify().notify.success / error / warning / info(textOrOptions)` |
+| Need                             | Use                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| Toast                            | `const { toast } = useNotify(); toast.success(msg)` / `toast.error(msg)` (antd `message`)    |
+| Notification with title          | `useNotify().notify.success / error / warning / info(textOrOptions)`                         |
 | Confirm / alert (system screens) | `useSysDialogs()` → `confirm`, `ask` (Promise<boolean>), `alert`; texts in `sys-messages.ts` |
-| Confirm / alert (elsewhere) | `useNotify().dialog.confirm / info / warning / error` |
-| Inline field errors | `useFieldErrors<K>()` |
-| Error text | `errorMessage(error)` (`utils/system-utils.ts`) or `ApiError.from(error).userMessage` |
+| Confirm / alert (elsewhere)      | `useNotify().dialog.confirm / info / warning / error`                                        |
+| Inline field errors              | `useFieldErrors<K>()`                                                                        |
+| Error text                       | `errorMessage(error)` (`utils/system-utils.ts`) or `ApiError.from(error).userMessage`        |
 
 ---
 
@@ -171,9 +242,9 @@ function FeeForm({ fee, canWrite, onClose }: { fee: Fee | null; canWrite: boolea
 See `docs/i18n-and-permissions.md`. In short:
 
 ```tsx
-const { canWrite } = useMenuPermission();                // hide/disable write actions
-const { tvt, tvb } = useScreenLabel();                   // DB labels with English fallback
-const options = useCommonCodes('FEE_ARTCL_SE_CD');       // COM_CD options
+const { canWrite } = useMenuPermission(); // hide/disable write actions
+const { tvt, tvb } = useScreenLabel(); // DB labels with English fallback
+const options = useCommonCodes('FEE_ARTCL_SE_CD'); // COM_CD options
 ```
 
 ---
@@ -191,8 +262,13 @@ import styles from './fee-management.module.scss';     // last import
 
 ```scss
 /* fee-management.module.scss */
-.numberCell { font-variant-numeric: tabular-nums; color: var(--color-text-primary, #1f2329); }
-.amountInput :global(.ant-input-number-input) { text-align: right; }
+.numberCell {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary, #1f2329);
+}
+.amountInput :global(.ant-input-number-input) {
+  text-align: right;
+}
 ```
 
 - No static `style={{ … }}`, no `<style>`, no `const styles = {}` objects in components.
@@ -212,7 +288,7 @@ const openTab = useTabStore((s) => s.openTab);
 const serverMenus = useMenuStore((s) => s.serverMenus);
 
 const menu = findMenuByKey(serverMenus, 'A06010300');
-if (menu) openTab(menu, { feeId });          // params arrive as tab.params
+if (menu) openTab(menu, { feeId }); // params arrive as tab.params
 ```
 
 ---

@@ -147,7 +147,11 @@ export default function LabelManagement() {
                 ))}
               </ul>
               {(result.errors?.length ?? 0) > 20 && (
-                <p>{t('messages.system.label.uploadMoreErrors', { count: (result.errors?.length ?? 0) - 20 })}</p>
+                <p>
+                  {t('messages.system.label.uploadMoreErrors', {
+                    count: (result.errors?.length ?? 0) - 20,
+                  })}
+                </p>
               )}
             </div>
           ),
@@ -155,7 +159,9 @@ export default function LabelManagement() {
         return;
       }
       toast.success(
-        t('messages.system.label.uploadDone', { rows: (result?.totalRows ?? 0).toLocaleString('en-US') }),
+        t('messages.system.label.uploadDone', {
+          rows: (result?.totalRows ?? 0).toLocaleString('en-US'),
+        }),
       );
     } catch (error) {
       toast.error(errorMessage(error));
@@ -209,7 +215,8 @@ export default function LabelManagement() {
       dataIndex: 'missingCnt',
       sorter: true,
       width: 110,
-      render: (value: number) => (value > 0 ? <span className={styles.missing}>Missing {value}</span> : 'Complete'),
+      render: (value: number) =>
+        value > 0 ? <span className={styles.missing}>Missing {value}</span> : 'Complete',
     },
     {
       title: 'Modified Date',
@@ -250,7 +257,11 @@ export default function LabelManagement() {
             maxLength={100}
             allowClear
             onChange={(e) => list.setDraft({ lblKey: e.target.value })}
-            onPressEnter={() => guarded(() => { if (!list.search()) void refetch(); })}
+            onPressEnter={() =>
+              guarded(() => {
+                if (!list.search()) void refetch();
+              })
+            }
           />
         </SysFilterItem>
         <SysFilterItem label="Text">
@@ -259,7 +270,11 @@ export default function LabelManagement() {
             maxLength={100}
             allowClear
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={() => guarded(() => { if (!list.search()) void refetch(); })}
+            onPressEnter={() =>
+              guarded(() => {
+                if (!list.search()) void refetch();
+              })
+            }
           />
         </SysFilterItem>
         <SysFilterItem label="Translation Status">
@@ -273,8 +288,16 @@ export default function LabelManagement() {
         </SysFilterItem>
       </SysFilterPanel>
       <SysSearchActions
-        onReset={() => guarded(() => { if (!list.reset()) void refetch(); })}
-        onSearch={() => guarded(() => { if (!list.search()) void refetch(); })}
+        onReset={() =>
+          guarded(() => {
+            if (!list.reset()) void refetch();
+          })
+        }
+        onSearch={() =>
+          guarded(() => {
+            if (!list.search()) void refetch();
+          })
+        }
         loading={isFetching}
       />
 
@@ -284,7 +307,9 @@ export default function LabelManagement() {
           <>
             <SysSectionHeader
               // The design titles the list with the Type filter value ("All | Total n").
-              title={TYPE_FILTER_OPTIONS.find((o) => o.value === list.applied.sysSeCd)?.label ?? 'All'}
+              title={
+                TYPE_FILTER_OPTIONS.find((o) => o.value === list.applied.sysSeCd)?.label ?? 'All'
+              }
               total={total}
               actions={
                 <>
@@ -304,7 +329,11 @@ export default function LabelManagement() {
                       </Upload>
                     </>
                   )}
-                  <SysExcelButton loading={download.isPending} onClick={() => download.mutate(search)} disabled={total === 0} />
+                  <SysExcelButton
+                    loading={download.isPending}
+                    onClick={() => download.mutate(search)}
+                    disabled={total === 0}
+                  />
                 </>
               }
               primaryActions={

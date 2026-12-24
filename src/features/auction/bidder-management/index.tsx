@@ -27,7 +27,11 @@ export default function BidderManagement() {
   const [selectedAuction, setSelectedAuction] = useState<string | null>(null);
   const [bidderPage, setBidderPage] = useState(1);
 
-  const { data: auctData, isFetching: auctLoading, refetch } = useBidderAuctions(applied, page, PAGE_SIZE);
+  const {
+    data: auctData,
+    isFetching: auctLoading,
+    refetch,
+  } = useBidderAuctions(applied, page, PAGE_SIZE);
 
   /** Same query on page 1 keeps the key, so reload it explicitly (the button always searches). */
   const applySearch = (next: BidderAuctionSearch) => {
@@ -35,7 +39,11 @@ export default function BidderManagement() {
     setApplied(next);
     setPage(1);
   };
-  const { data: bidderData, isFetching: bidderLoading } = useBidders(selectedAuction, bidderPage, PAGE_SIZE);
+  const { data: bidderData, isFetching: bidderLoading } = useBidders(
+    selectedAuction,
+    bidderPage,
+    PAGE_SIZE,
+  );
   const approveBidder = useApproveBidder();
   const rejectBidder = useRejectBidder();
 
@@ -63,8 +71,20 @@ export default function BidderManagement() {
   const bidderColumns: TableColumnsType<BidderItem> = [
     { title: 'Bidder No', dataIndex: 'bdrNo', width: 130 },
     { title: 'Applicant', dataIndex: 'aplcntNm', width: 160 },
-    { title: 'Status', dataIndex: 'qlfcSttsCd', width: 100, align: 'center', render: (v?: string) => v || '-' },
-    { title: 'Deposit', dataIndex: 'grnteAmt', width: 110, align: 'right', render: (v?: number) => v?.toLocaleString() ?? '-' },
+    {
+      title: 'Status',
+      dataIndex: 'qlfcSttsCd',
+      width: 100,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: 'Deposit',
+      dataIndex: 'grnteAmt',
+      width: 110,
+      align: 'right',
+      render: (v?: number) => v?.toLocaleString() ?? '-',
+    },
     {
       title: 'Actions',
       key: 'act',
@@ -72,8 +92,23 @@ export default function BidderManagement() {
       align: 'center',
       render: (_v, r) => (
         <div className={`${styles.actions} ${styles.centered}`}>
-          <ActionButton size="small" intent="secondary" appearance="filled" disabled={!canWrite} onClick={() => void handleAction(r.bdrNo, 'approve')}>Approve</ActionButton>
-          <ActionButton size="small" intent="danger" disabled={!canWrite} onClick={() => void handleAction(r.bdrNo, 'reject')}>Reject</ActionButton>
+          <ActionButton
+            size="small"
+            intent="secondary"
+            appearance="filled"
+            disabled={!canWrite}
+            onClick={() => void handleAction(r.bdrNo, 'approve')}
+          >
+            Approve
+          </ActionButton>
+          <ActionButton
+            size="small"
+            intent="danger"
+            disabled={!canWrite}
+            onClick={() => void handleAction(r.bdrNo, 'reject')}
+          >
+            Reject
+          </ActionButton>
         </div>
       ),
     },
@@ -84,13 +119,23 @@ export default function BidderManagement() {
       <SysPageHeader
         breadcrumb={['Auction Management', 'Bidder Management']}
         title="Bidder Management"
-        onReset={() => { setKeyword(''); applySearch({}); }}
+        onReset={() => {
+          setKeyword('');
+          applySearch({});
+        }}
         onSearch={() => applySearch({ keyword: keyword.trim() || undefined })}
       />
       <div className={styles.filterCard}>
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Auction</span>
-          <TextInput className={styles.filterInput} placeholder="Auction no or name" value={keyword} onChange={(e) => setKeyword(e.target.value)} onPressEnter={() => applySearch({ keyword: keyword.trim() || undefined })} allowClear />
+          <TextInput
+            className={styles.filterInput}
+            placeholder="Auction no or name"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onPressEnter={() => applySearch({ keyword: keyword.trim() || undefined })}
+            allowClear
+          />
         </div>
       </div>
 
@@ -104,18 +149,41 @@ export default function BidderManagement() {
               dataSource={auctions}
               loading={auctLoading}
               rowClassName={(r) => (r.auctnNo === selectedAuction ? styles.rowSelected : '')}
-              onRow={(r) => ({ onClick: () => { setSelectedAuction(r.auctnNo); setBidderPage(1); } })}
+              onRow={(r) => ({
+                onClick: () => {
+                  setSelectedAuction(r.auctnNo);
+                  setBidderPage(1);
+                },
+              })}
             />
           </div>
-          <SysPagination page={page} pageSize={PAGE_SIZE} total={totalAuctions} onChange={setPage} />
+          <SysPagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={totalAuctions}
+            onChange={setPage}
+          />
         </div>
 
         <div className={styles.card}>
-          <span className={styles.cardTitle}>Bidders {selectedAuction ? `(${selectedAuction})` : ''}</span>
+          <span className={styles.cardTitle}>
+            Bidders {selectedAuction ? `(${selectedAuction})` : ''}
+          </span>
           <div className={styles.tableWrapper}>
-            <DataTable<BidderItem> rowKey="bdrNo" columns={bidderColumns} dataSource={bidders} loading={bidderLoading} scroll={{ x: 'max-content' }} />
+            <DataTable<BidderItem>
+              rowKey="bdrNo"
+              columns={bidderColumns}
+              dataSource={bidders}
+              loading={bidderLoading}
+              scroll={{ x: 'max-content' }}
+            />
           </div>
-          <SysPagination page={bidderPage} pageSize={PAGE_SIZE} total={totalBidders} onChange={setBidderPage} />
+          <SysPagination
+            page={bidderPage}
+            pageSize={PAGE_SIZE}
+            total={totalBidders}
+            onChange={setBidderPage}
+          />
         </div>
       </div>
     </div>

@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { SCREENS } from '../support/screens';
 import { blockWrites } from '../support/guard';
-import { activePanel, activeTab, closeTopModal, openMenu, topModal, watchProblems } from '../support/shell';
+import {
+  activePanel,
+  activeTab,
+  closeTopModal,
+  openMenu,
+  topModal,
+  watchProblems,
+} from '../support/shell';
 import { forceEnglish } from '../support/session';
 
 // Smoke scenario run on every leaf menu (see e2e/SCENARIOS.md, S-01 … S-08).
@@ -44,10 +51,15 @@ for (const group of groups) {
           if (screen.kind === 'pending') {
             await expect(panel).toContainText('This screen is not available yet');
           } else {
-            await expect(panel.locator('.ant-table, form, .ant-form, .ant-tree, table, [role="tree"]').first()).toBeVisible();
+            await expect(
+              panel.locator('.ant-table, form, .ant-form, .ant-tree, table, [role="tree"]').first(),
+            ).toBeVisible();
           }
         });
-        await testInfo.attach('screen', { body: await page.screenshot(), contentType: 'image/png' });
+        await testInfo.attach('screen', {
+          body: await page.screenshot(),
+          contentType: 'image/png',
+        });
 
         if (screen.kind === 'screen') {
           // S-04 search + reset answer without errors
@@ -72,7 +84,10 @@ for (const group of groups) {
               const modal = topModal(page);
               await expect(modal, 'register popup').toBeVisible();
               await page.waitForLoadState('networkidle');
-              await testInfo.attach('register-popup', { body: await page.screenshot(), contentType: 'image/png' });
+              await testInfo.attach('register-popup', {
+                body: await page.screenshot(),
+                contentType: 'image/png',
+              });
               await closeTopModal(page);
               await expect(modal).toBeHidden();
             });
@@ -87,7 +102,10 @@ for (const group of groups) {
               const modal = topModal(page);
               if (await modal.isVisible().catch(() => false)) {
                 await page.waitForLoadState('networkidle');
-                await testInfo.attach('detail-popup', { body: await page.screenshot(), contentType: 'image/png' });
+                await testInfo.attach('detail-popup', {
+                  body: await page.screenshot(),
+                  contentType: 'image/png',
+                });
                 await closeTopModal(page);
                 await expect(modal).toBeHidden();
               }
@@ -100,7 +118,10 @@ for (const group of groups) {
         expect.soft(problems.failedApi, 'failed /api calls').toEqual([]);
         expect.soft(blocked, 'opening / closing screens must not write').toEqual([]);
         if (problems.consoleErrors.length) {
-          testInfo.annotations.push({ type: 'console-errors', description: problems.consoleErrors.join('\n') });
+          testInfo.annotations.push({
+            type: 'console-errors',
+            description: problems.consoleErrors.join('\n'),
+          });
         }
       });
     }

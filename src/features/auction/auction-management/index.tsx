@@ -17,7 +17,12 @@ import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, rowNumber } from '@/utils/system-utils';
 import styles from '@/components/common/sys-ui/system-page.module.scss';
 import { isSameQuery } from '@/utils/query-utils';
-import { useAuction, useAuctions, useDeleteAuctions, useDownloadAuctionsExcel } from './use-auctions';
+import {
+  useAuction,
+  useAuctions,
+  useDeleteAuctions,
+  useDownloadAuctionsExcel,
+} from './use-auctions';
 
 const PAGE_SIZE = 15;
 type DateRange = [Dayjs | null, Dayjs | null] | null;
@@ -94,17 +99,38 @@ export default function AuctionManagement() {
   };
 
   const columns: TableColumnsType<AuctionItem> = [
-    { title: 'No', key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
+    {
+      title: 'No',
+      key: 'no',
+      width: 60,
+      align: 'center',
+      render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i),
+    },
     {
       title: 'Auction No',
       dataIndex: 'auctnNo',
       width: 150,
-      render: (v: string) => <a className={styles.cellLink} onClick={() => setDetailId(v)}>{v}</a>,
+      render: (v: string) => (
+        <a className={styles.cellLink} onClick={() => setDetailId(v)}>
+          {v}
+        </a>
+      ),
     },
     { title: 'Auction Name', dataIndex: 'auctnNm', width: 280 },
     { title: 'Cycle', dataIndex: 'auctnCycl', width: 70, align: 'center' },
-    { title: 'Status', dataIndex: 'auctnSttsCd', width: 110, align: 'center', render: (v?: string) => v || '-' },
-    { title: 'NPL / Asset', key: 'target', width: 180, render: (_v, r) => r.bndNm || r.cltrAstNm || '-' },
+    {
+      title: 'Status',
+      dataIndex: 'auctnSttsCd',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: 'NPL / Asset',
+      key: 'target',
+      width: 180,
+      render: (_v, r) => r.bndNm || r.cltrAstNm || '-',
+    },
     { title: 'PIC', dataIndex: 'picNm', width: 120, render: (v?: string) => v || '-' },
   ];
 
@@ -122,7 +148,12 @@ export default function AuctionManagement() {
         <div className={styles.filterCard}>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Auction Period</span>
-            <AppRangePicker format="DD/MM/YYYY" value={period} onChange={(d) => setPeriod(d as DateRange)} className={styles.w240} />
+            <AppRangePicker
+              format="DD/MM/YYYY"
+              value={period}
+              onChange={(d) => setPeriod(d as DateRange)}
+              className={styles.w240}
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Status</span>
@@ -172,30 +203,70 @@ export default function AuctionManagement() {
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>Search Term</span>
-            <TextInput className={styles.filterInput} placeholder="Auction no or name" value={keyword} onChange={(e) => setKeyword(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder="Auction no or name"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
         </div>
       )}
       <div className={styles.summaryRow}>
         <span className={styles.totalCount}>Total ({total})</span>
-        <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate(applied)}>Excel Download</ActionButton>
+        <ActionButton
+          action="excelDownload"
+          disabled={total === 0}
+          size="small"
+          onClick={() => downloadExcel.mutate(applied)}
+        >
+          Excel Download
+        </ActionButton>
       </div>
       <div className={styles.tableWrapper}>
-        <DataTable<AuctionItem> rowKey="auctnNo" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} rowSelection={{ selectedRowKeys: selectedKeys, onChange: (k) => setSelectedKeys(k.map(String)) }} />
+        <DataTable<AuctionItem>
+          rowKey="auctnNo"
+          columns={columns}
+          dataSource={rows}
+          loading={isFetching}
+          scroll={{ x: 'max-content' }}
+          rowSelection={{
+            selectedRowKeys: selectedKeys,
+            onChange: (k) => setSelectedKeys(k.map(String)),
+          }}
+        />
       </div>
       <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
       <div className={styles.bottomActions}>
-        <ActionButton action="deleteRow" disabled={!canWrite} onClick={handleDelete}>Delete</ActionButton>
+        <ActionButton action="deleteRow" disabled={!canWrite} onClick={handleDelete}>
+          Delete
+        </ActionButton>
       </div>
 
-      <Popup open={!!detailId} width={720} title={`Auction: ${detailId ?? ''}`} onCancel={() => setDetailId(null)} footer={<ActionButton action="close" onClick={() => setDetailId(null)}>Close</ActionButton>}>
+      <Popup
+        open={!!detailId}
+        width={720}
+        title={`Auction: ${detailId ?? ''}`}
+        onCancel={() => setDetailId(null)}
+        footer={
+          <ActionButton action="close" onClick={() => setDetailId(null)}>
+            Close
+          </ActionButton>
+        }
+      >
         {detail && (
           <Descriptions bordered size="small" column={2}>
             <Descriptions.Item label="Auction No">{detail.auctnNo}</Descriptions.Item>
             <Descriptions.Item label="Status">{detail.auctnSttsCd || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Auction Name" span={2}>{detail.auctnNm}</Descriptions.Item>
+            <Descriptions.Item label="Auction Name" span={2}>
+              {detail.auctnNm}
+            </Descriptions.Item>
             <Descriptions.Item label="NPL">{detail.bndNm || detail.bndCd || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Collateral">{detail.cltrAstNm || detail.cltrAstCd || '-'}</Descriptions.Item>
+            <Descriptions.Item label="Collateral">
+              {detail.cltrAstNm || detail.cltrAstCd || '-'}
+            </Descriptions.Item>
           </Descriptions>
         )}
       </Popup>

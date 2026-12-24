@@ -18,7 +18,11 @@ export function useInquiryDetail(pstNo?: string, options?: UseInquiryDetailOptio
     queryKey: INQUIRY_KEYS.detail(pstNo),
     queryFn: async () => {
       try {
-        const res = await getInquiry({ path: { pstNo: pstNo as string }, throwOnError: true, skipErrorToast: true });
+        const res = await getInquiry({
+          path: { pstNo: pstNo as string },
+          throwOnError: true,
+          skipErrorToast: true,
+        });
         const detail = res.data?.data;
         if (!detail) throw new Error(res.data?.message || i18n.t('messages.api.loadFailed'));
         return detail;

@@ -32,14 +32,21 @@ export default function ZaloStopModal({ onClose }: { onClose: () => void }) {
     t('zalo.limits.stop.effectHeld'),
     resume === 'MANUAL'
       ? t('zalo.limits.stop.effectManual')
-      : t('zalo.limits.stop.effectAuto', { when: codeLabel('zalo.resumeMethods', resume).toLowerCase() }),
+      : t('zalo.limits.stop.effectAuto', {
+          when: codeLabel('zalo.resumeMethods', resume).toLowerCase(),
+        }),
   ].join(' ');
 
   const handleSubmit = async () => {
     setTried(true);
     if (!reason) return;
     try {
-      await stop.mutateAsync({ stopScopeCd: scope, otpKeepYn, rsmptMthdCd: resume, stopRsn: reason });
+      await stop.mutateAsync({
+        stopScopeCd: scope,
+        otpKeepYn,
+        rsmptMthdCd: resume,
+        stopRsn: reason,
+      });
       toast.success(t('messages.zalo.limits.stopped'));
       onClose();
     } catch (error) {
@@ -63,7 +70,10 @@ export default function ZaloStopModal({ onClose }: { onClose: () => void }) {
           <AppRadio.Group
             value={scope}
             aria-label={t('zalo.limits.stop.scope')}
-            options={(['ALL', 'ZNS'] as ZaloStopScope[]).map((code) => ({ value: code, label: codeLabel('zalo.stopScopes', code) }))}
+            options={(['ALL', 'ZNS'] as ZaloStopScope[]).map((code) => ({
+              value: code,
+              label: codeLabel('zalo.stopScopes', code),
+            }))}
             onChange={(e) => setScope(e.target.value as ZaloStopScope)}
           />
         </SysField>

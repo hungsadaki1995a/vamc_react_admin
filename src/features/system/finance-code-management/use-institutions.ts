@@ -25,7 +25,8 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 const FINANCE_KEYS = {
   institutions: ['system', 'institutions'] as const,
-  institutionList: (search: InstitutionSearch, page: PageQuery) => ['system', 'institutions', 'list', search, page] as const,
+  institutionList: (search: InstitutionSearch, page: PageQuery) =>
+    ['system', 'institutions', 'list', search, page] as const,
   branches: ['system', 'institutions', 'branches'] as const,
   branchList: (fnstCd: number | null) => ['system', 'institutions', 'branches', fnstCd] as const,
   // Outside the 'institutions' prefix: saving an institution or its branches invalidates that prefix, and the
@@ -43,10 +44,14 @@ export function useInstitutions(search: InstitutionSearch, page: PageQuery) {
 
 /** Branches of one institution; no focus refetch so unsaved grid edits survive. */
 export function useBranches(fnstCd: number | null) {
-  return useApiQuery<BranchItem[]>(FINANCE_KEYS.branchList(fnstCd), () => getBranchesByInstitution(fnstCd as number), {
-    enabled: fnstCd !== null,
-    refetchOnWindowFocus: false,
-  });
+  return useApiQuery<BranchItem[]>(
+    FINANCE_KEYS.branchList(fnstCd),
+    () => getBranchesByInstitution(fnstCd as number),
+    {
+      enabled: fnstCd !== null,
+      refetchOnWindowFocus: false,
+    },
+  );
 }
 
 /** Administrative unit options (active provinces, value = GSO code). */
@@ -73,14 +78,16 @@ export function useCreateInstitution() {
 
 export function useUpdateInstitution() {
   return useApiAction(
-    ({ fnstCd, request }: { fnstCd: number; request: UpdateInstitutionRequest }) => updateInstitution(fnstCd, request),
+    ({ fnstCd, request }: { fnstCd: number; request: UpdateInstitutionRequest }) =>
+      updateInstitution(fnstCd, request),
     { invalidate: [FINANCE_KEYS.institutions] },
   );
 }
 
 export function useBatchSaveBranches() {
   return useApiAction(
-    ({ fnstCd, request }: { fnstCd: number; request: BatchSaveBranchesRequest }) => batchSaveBranches(fnstCd, request),
+    ({ fnstCd, request }: { fnstCd: number; request: BatchSaveBranchesRequest }) =>
+      batchSaveBranches(fnstCd, request),
     { invalidate: [FINANCE_KEYS.institutions] },
   );
 }

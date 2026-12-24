@@ -36,7 +36,15 @@ export const searchMembers = (search: MemberLookupSearch, query: PageQuery) =>
 
 /** Parts of GET /api/v1/members/{mbrNo} (MemberDetailResponse) read by the lookup. */
 interface MemberDetailParts {
-  basic?: { mbrNo?: string; mbrTypeCd?: string; mbrTypeNm?: string; mbrSttsCd?: string; mbrSttsNm?: string; sgdnMbrCd?: string; mbrGrdCd?: string };
+  basic?: {
+    mbrNo?: string;
+    mbrTypeCd?: string;
+    mbrTypeNm?: string;
+    mbrSttsCd?: string;
+    mbrSttsNm?: string;
+    sgdnMbrCd?: string;
+    mbrGrdCd?: string;
+  };
   account?: { intlTelnoNtnNo?: string; telno?: string; emlAddr?: string };
   identity?: { fullNm?: string };
   corporate?: { orgnzNm?: string };
@@ -58,7 +66,9 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
       mbrSttsCd: basic?.mbrSttsCd,
       mbrSttsNm: basic?.mbrSttsNm,
       orgnzNm: corporate?.orgnzNm,
-      telno: account?.telno ? [account.intlTelnoNtnNo, account.telno].filter(Boolean).join(' ') : undefined,
+      telno: account?.telno
+        ? [account.intlTelnoNtnNo, account.telno].filter(Boolean).join(' ')
+        : undefined,
       emlAddr: account?.emlAddr,
       sgdnMbrNo: basic?.sgdnMbrCd,
       mbrGrdCd: basic?.mbrGrdCd,

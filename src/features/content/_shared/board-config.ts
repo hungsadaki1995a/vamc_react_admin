@@ -94,10 +94,20 @@ const NPL = {
   fileBoard: 'NPL_ANNOUNCEMENT',
   parents: ['NPL Announcement Management'],
 } as const;
-const ABOUT = { board: 'about', fileBoard: 'ABOUT', parents: ['VAMC Introduction Management'] } as const;
+const ABOUT = {
+  board: 'about',
+  fileBoard: 'ABOUT',
+  parents: ['VAMC Introduction Management'],
+} as const;
 
 // News boards: no pin and no summary in the design (VPA070201P01 – VPA070204P01); Disclosure has no thumbnail.
-const newsBoard = (id: string, title: string, itemName: string, category: string, thumbnail = true): BoardConfig => ({
+const newsBoard = (
+  id: string,
+  title: string,
+  itemName: string,
+  category: string,
+  thumbnail = true,
+): BoardConfig => ({
   ...NEWS,
   id,
   title,
@@ -165,10 +175,20 @@ export const BOARDS = {
   resources: newsBoard('resources', 'Resources Management', 'Resource', 'RSC'),
   disclosure: newsBoard('disclosure', 'Disclosure Management', 'Disclosure', 'DSC', false),
   /** A07030100 / 0200 / 0300 — VPA07030101–2901 */
-  appraisalNotice: nplBoard('appraisal-notice', 'Appraisal Notice Management', 'Appraisal Notice', 'APPR'),
+  appraisalNotice: nplBoard(
+    'appraisal-notice',
+    'Appraisal Notice Management',
+    'Appraisal Notice',
+    'APPR',
+  ),
   /** VPA07030201 / VPA070302P01 v0.8: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   saleBrokerageNotice: {
-    ...nplBoard('sale-brokerage-notice', 'Sale Brokerage Notice Management', 'Sale Brokerage Notice', 'SALE'),
+    ...nplBoard(
+      'sale-brokerage-notice',
+      'Sale Brokerage Notice Management',
+      'Sale Brokerage Notice',
+      'SALE',
+    ),
     pinnedFilter: false,
     hidePin: true,
     // Newest first by Created Date.
@@ -176,7 +196,12 @@ export const BOARDS = {
   },
   /** VPA07030301 / VPA070303P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   auctionNotice: {
-    ...nplBoard('auction-notice', 'Online Auction Notice Management', 'Online Auction Notice', 'AUCT'),
+    ...nplBoard(
+      'auction-notice',
+      'Online Auction Notice Management',
+      'Online Auction Notice',
+      'AUCT',
+    ),
     pinnedFilter: false,
     hidePin: true,
     // Newest first by Created Date.

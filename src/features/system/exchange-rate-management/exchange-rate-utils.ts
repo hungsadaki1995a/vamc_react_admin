@@ -3,7 +3,10 @@ import type { ExchangeRateSchedule } from '@/api/system/exchange-rate-api';
 
 // Display helpers of Exchange Rate Management (VPA09010401).
 
-const RATE_FORMAT = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const RATE_FORMAT = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 /** `25.540,00` as in the design; `-` when there is no value. */
 export function formatRate(value?: number | null): string {
@@ -30,12 +33,16 @@ export function describeCron(cron: string): string {
   if (!everyDay || !NUMBER.test(sec)) return cron;
 
   const minStep = /^(?:\*|0)\/(\d+)$/.exec(min);
-  if (minStep && hour === '*') return i18n.t('messages.system.exchangeRate.everyMinutes', { count: Number(minStep[1]) });
+  if (minStep && hour === '*')
+    return i18n.t('messages.system.exchangeRate.everyMinutes', { count: Number(minStep[1]) });
   if (!NUMBER.test(min)) return cron;
   if (hour === '*') return i18n.t('messages.system.exchangeRate.hourlyAt', { minute: pad(min) });
   const hourStep = /^(?:\*|0)\/(\d+)$/.exec(hour);
   if (hourStep) {
-    return i18n.t('messages.system.exchangeRate.everyHoursAt', { count: Number(hourStep[1]), minute: pad(min) });
+    return i18n.t('messages.system.exchangeRate.everyHoursAt', {
+      count: Number(hourStep[1]),
+      minute: pad(min),
+    });
   }
   if (/^\d+(,\d+)*$/.test(hour)) {
     const times = hour
@@ -49,7 +56,10 @@ export function describeCron(cron: string): string {
 
 /** Run Schedule text: described cron + zone, or why there is none. */
 export function formatSchedule(schedule?: ExchangeRateSchedule | null): string {
-  if (!schedule?.cron) return schedule && !schedule.enabled ? i18n.t('messages.system.exchangeRate.notScheduled') : '-';
+  if (!schedule?.cron)
+    return schedule && !schedule.enabled
+      ? i18n.t('messages.system.exchangeRate.notScheduled')
+      : '-';
   // The zone is the server's (Asia/Ho_Chi_Minh); the design shows the schedule only.
   const text = describeCron(schedule.cron);
   return schedule.enabled ? text : `${text} · ${i18n.t('messages.system.exchangeRate.off')}`;

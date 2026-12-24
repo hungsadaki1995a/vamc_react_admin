@@ -17,8 +17,10 @@ type FieldKey = 'zaloNm' | 'phone';
 
 /** Outcome of the automatic link: one match links, none or several leave the user pending. */
 function resultMessage(result: ZaloSimulateResult | null | undefined): string {
-  if (result?.autoLinked) return i18n.t('messages.zalo.simulatedLinked', { account: accountText(result.user) });
-  if (result && result.matchCount > 1) return i18n.t('messages.zalo.simulatedMany', { count: result.matchCount });
+  if (result?.autoLinked)
+    return i18n.t('messages.zalo.simulatedLinked', { account: accountText(result.user) });
+  if (result && result.matchCount > 1)
+    return i18n.t('messages.zalo.simulatedMany', { count: result.matchCount });
   return i18n.t('messages.zalo.simulatedNoMatch');
 }
 
@@ -37,11 +39,16 @@ export default function ZaloSimulateModal({ onClose }: { onClose: () => void }) 
   const handleSubmit = async () => {
     if (!checkRequired(values, ['zaloNm', 'phone'])) return;
     try {
-      const response = await simulate.mutateAsync({ zaloNm: values.zaloNm.trim(), phone: values.phone.trim() });
+      const response = await simulate.mutateAsync({
+        zaloNm: values.zaloNm.trim(),
+        phone: values.phone.trim(),
+      });
       toast.success(resultMessage(response.data));
       onClose();
     } catch (error) {
-      const handled = applyApiError(error, { [ZALO_ERRORS.invalidPhone]: ['phone', t('messages.zalo.invalidPhone')] });
+      const handled = applyApiError(error, {
+        [ZALO_ERRORS.invalidPhone]: ['phone', t('messages.zalo.invalidPhone')],
+      });
       if (!handled) toast.error(errorMessage(error));
     }
   };
@@ -59,7 +66,11 @@ export default function ZaloSimulateModal({ onClose }: { onClose: () => void }) 
     >
       <SysFieldGrid columns={1} labelWidth={140}>
         <SysField label={t('zalo.users.simulate.zaloNm')} required error={errors.zaloNm}>
-          <TextInput value={values.zaloNm} maxLength={255} onChange={(e) => patch('zaloNm', e.target.value)} />
+          <TextInput
+            value={values.zaloNm}
+            maxLength={255}
+            onChange={(e) => patch('zaloNm', e.target.value)}
+          />
         </SysField>
         <SysField label={t('zalo.common.phone')} required error={errors.phone}>
           <TextInput

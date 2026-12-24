@@ -22,7 +22,9 @@ function accountNo(value?: string | null): string {
 export function historyEventText(row: ZaloChangeHistory): string {
   switch (row.chgItemNm) {
     case 'FOLLOW':
-      return i18n.t(row.aftrVal === 'N' ? 'zalo.users.history.unfollow' : 'zalo.users.history.follow');
+      return i18n.t(
+        row.aftrVal === 'N' ? 'zalo.users.history.unfollow' : 'zalo.users.history.follow',
+      );
     case 'SHARE_PHONE':
       return i18n.t('zalo.users.history.sharePhone');
     case 'LINK_AUTO':

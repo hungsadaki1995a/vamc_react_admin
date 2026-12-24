@@ -12,10 +12,7 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
 import type { FormInstance } from 'antd';
-import {
-  UploadOutlined,
-  DeleteOutlined,
-} from '@ant-design/icons';
+import { UploadOutlined, DeleteOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { MEMBER_FEE_ERRORS } from '@/api/member/member-fee-api';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
@@ -71,14 +68,20 @@ const MAX_FILES_PER_MULTI_SLOT = 5;
  * Slot of the next upload of a section, or null when the section is full.
  * An ID document is either a passport (one file) or a card with a front and a back.
  */
-function nextDocumentSlot(section: DocumentSection, files: UploadedFileItem[], passport: boolean): MemberDocumentSlot | null {
+function nextDocumentSlot(
+  section: DocumentSection,
+  files: UploadedFileItem[],
+  passport: boolean,
+): MemberDocumentSlot | null {
   const used = files.map((f) => f.slot);
   if (section === 'corp' || section === 'poa') {
     const slot: MemberDocumentSlot = section === 'corp' ? 'BIZ_LICENSE' : 'POA';
     return used.filter((u) => u === slot).length < MAX_FILES_PER_MULTI_SLOT ? slot : null;
   }
   const [front, back, pass]: MemberDocumentSlot[] =
-    section === 'id' ? ['ID_FRONT', 'ID_BACK', 'PASSPORT'] : ['AUTH_REP_ID_FRONT', 'AUTH_REP_ID_BACK', 'AUTH_REP_PASSPORT'];
+    section === 'id'
+      ? ['ID_FRONT', 'ID_BACK', 'PASSPORT']
+      : ['AUTH_REP_ID_FRONT', 'AUTH_REP_ID_BACK', 'AUTH_REP_PASSPORT'];
   if (passport) return pass;
   if (!used.includes(front)) return front;
   if (!used.includes(back)) return back;
@@ -91,7 +94,11 @@ function toDocumentAttachments(files: UploadedFileItem[]): { fileId: string; sid
     .filter((f) => f.slot)
     .map((f) => ({
       fileId: f.fileUnqId,
-      ...(f.slot?.endsWith('_FRONT') ? { side: 'FRONT' } : f.slot?.endsWith('_BACK') ? { side: 'BACK' } : {}),
+      ...(f.slot?.endsWith('_FRONT')
+        ? { side: 'FRONT' }
+        : f.slot?.endsWith('_BACK')
+          ? { side: 'BACK' }
+          : {}),
     }));
 }
 
@@ -140,7 +147,12 @@ interface AddressFieldsProps {
   optional?: boolean;
 }
 
-function CascadedAddressRows({ form, prefix, disabled = false, optional = false }: AddressFieldsProps) {
+function CascadedAddressRows({
+  form,
+  prefix,
+  disabled = false,
+  optional = false,
+}: AddressFieldsProps) {
   const { t } = useTranslation();
   const provinceCode = Form.useWatch([prefix, 'mctpvCd'], form) as string | undefined;
   const districtCode = Form.useWatch([prefix, 'distCd'], form) as string | undefined;
@@ -162,7 +174,11 @@ function CascadedAddressRows({ form, prefix, disabled = false, optional = false 
           <Form.Item
             name={[prefix, 'mctpvCd']}
             className={styles.formItemCompact}
-            rules={isRequired ? [{ required: true, message: t('messages.member.form.provinceRequired') }] : []}
+            rules={
+              isRequired
+                ? [{ required: true, message: t('messages.member.form.provinceRequired') }]
+                : []
+            }
           >
             <AppSelect
               showSearch
@@ -186,7 +202,11 @@ function CascadedAddressRows({ form, prefix, disabled = false, optional = false 
           <Form.Item
             name={[prefix, 'distCd']}
             className={styles.formItemCompact}
-            rules={isRequired ? [{ required: true, message: t('messages.member.form.districtRequired') }] : []}
+            rules={
+              isRequired
+                ? [{ required: true, message: t('messages.member.form.districtRequired') }]
+                : []
+            }
           >
             <AppSelect
               showSearch
@@ -211,12 +231,13 @@ function CascadedAddressRows({ form, prefix, disabled = false, optional = false 
           <Form.Item
             name={[prefix, 'daddr']}
             className={styles.formItemCompact}
-            rules={isRequired ? [{ required: true, message: t('messages.member.form.detailAddressRequired') }] : []}
+            rules={
+              isRequired
+                ? [{ required: true, message: t('messages.member.form.detailAddressRequired') }]
+                : []
+            }
           >
-            <TextInput
-              disabled={disabled}
-              placeholder="Ward, street name, house number"
-            />
+            <TextInput disabled={disabled} placeholder="Ward, street name, house number" />
           </Form.Item>
         </td>
       </tr>
@@ -342,8 +363,7 @@ function buildInitialFormState(
   const mappedType: MemberType =
     typeCd === 'O' ? 'Organization' : typeCd === 'F' ? 'Foreigner' : 'General';
   const grdCd = (apiDetail.basic?.mbrGrdCd || '').toUpperCase();
-  const mappedGrade: MemberGrade =
-    grdCd === 'F' ? 'Full' : grdCd === 'G' ? 'General' : 'Temporary';
+  const mappedGrade: MemberGrade = grdCd === 'F' ? 'Full' : grdCd === 'G' ? 'General' : 'Temporary';
   const mappedStatus: MemberStatus =
     apiDetail.basic?.acntSttsCd === 'LOCKED' || apiDetail.acntSttsCd === 'LOCKED'
       ? 'Locked'
@@ -355,14 +375,14 @@ function buildInitialFormState(
     !apiDetail.currentAddress?.mctpvCd &&
     Boolean(apiDetail.permanentAddress?.daddr);
 
-
   return {
     initialValues: {
       sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || member.sgdnMemberCode || '',
       memberType: mappedType,
       memberGrade: mappedGrade,
       status: mappedStatus,
-      termsAgreementDate: parseDateValue(apiDetail.basic?.aplyDt || member.applicationDate) || dayjs(),
+      termsAgreementDate:
+        parseDateValue(apiDetail.basic?.aplyDt || member.applicationDate) || dayjs(),
       staffInCharge: apiDetail.basic?.officerEmpNo || undefined,
       rejectionReason: apiDetail.basic?.splmntRqstCn || '',
       phoneCountry: apiDetail.account?.intlTelnoNtnNo || '+84',
@@ -485,8 +505,10 @@ function MemberFormModalContent({
 
   // Form watches
   const memberType = (Form.useWatch('memberType', form) as MemberType | undefined) || 'General';
-  const memberGrade = (Form.useWatch('memberGrade', form) as MemberGrade | undefined) || 'Temporary';
-  const statusVal = (Form.useWatch('status', form) as MemberStatus | undefined) || 'Pending Approval';
+  const memberGrade =
+    (Form.useWatch('memberGrade', form) as MemberGrade | undefined) || 'Temporary';
+  const statusVal =
+    (Form.useWatch('status', form) as MemberStatus | undefined) || 'Pending Approval';
   const idCardType = (Form.useWatch('idCardType', form) as string | undefined) || 'CCCD';
   const legalDocType = (Form.useWatch('legalDocType', form) as string | undefined) || 'B';
   const legalRepIdType = (Form.useWatch('legalRepIdType', form) as string | undefined) || 'CCCD';
@@ -507,10 +529,11 @@ function MemberFormModalContent({
   // Staff in Charge (2026-11-23): chosen here among the sign-up officer candidates, changeable later. With the
   // member's session the server lists the roles snapshotted for it, the same roles it checks on save.
   const currentOfficerEmpNo = apiDetail?.basic?.officerEmpNo || undefined;
-  const { data: officerCandidates = NO_OFFICERS, isFetching: isLoadingOfficers } = useMemberApprovalCandidates(
-    visible ? MEMBER_JOIN_OFFICER_STEP : null,
-    apiDetail?.basic?.atrzHstryId ?? null,
-  );
+  const { data: officerCandidates = NO_OFFICERS, isFetching: isLoadingOfficers } =
+    useMemberApprovalCandidates(
+      visible ? MEMBER_JOIN_OFFICER_STEP : null,
+      apiDetail?.basic?.atrzHstryId ?? null,
+    );
   const officerOptions = officerCandidates.map((c) => ({
     value: c.empNo,
     label: formatOfficer(c.jbpsNm ? `${c.empNm} · ${c.jbpsNm}` : c.empNm, c.empNo),
@@ -539,8 +562,10 @@ function MemberFormModalContent({
   // Register Payment: active members, and Temporary members in Pending Approval / Supplement Requested (2026-11-23)
   const serverGrdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
   const serverSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
-  const isTemporaryApplicant = serverGrdCd === 'T' && (serverSttsCd === 'P' || serverSttsCd === 'U');
-  const canRegisterPayment = isEdit && !isLockedReadOnly && (serverSttsCd === 'S' || isTemporaryApplicant);
+  const isTemporaryApplicant =
+    serverGrdCd === 'T' && (serverSttsCd === 'P' || serverSttsCd === 'U');
+  const canRegisterPayment =
+    isEdit && !isLockedReadOnly && (serverSttsCd === 'S' || isTemporaryApplicant);
   // Effective / reissue date: editable only once the backend stores it (schema/44); otherwise it would be dropped
   const canEditEffectiveDate = isEdit && apiDetail?.corporate?.efctDtEnabled === true;
   const isOrganization = memberType === 'Organization';
@@ -554,7 +579,10 @@ function MemberFormModalContent({
     }
   }, [sameAsResidence, resAddrWatch, form]);
 
-  const sectionFiles: Record<DocumentSection, [UploadedFileItem[], React.Dispatch<React.SetStateAction<UploadedFileItem[]>>]> = {
+  const sectionFiles: Record<
+    DocumentSection,
+    [UploadedFileItem[], React.Dispatch<React.SetStateAction<UploadedFileItem[]>>]
+  > = {
     id: [idFiles, setIdFiles],
     corp: [corpFiles, setCorpFiles],
     agent: [agentFiles, setAgentFiles],
@@ -577,14 +605,17 @@ function MemberFormModalContent({
   };
 
   const handleOpenAttachment = (url: string) => {
-    openAttachmentMutate(url, { onError: () => toast.error(t('messages.member.form.openFileFailed')) });
+    openAttachmentMutate(url, {
+      onError: () => toast.error(t('messages.member.form.openFileFailed')),
+    });
   };
 
   const handleRemoveFile = (section: DocumentSection, idx: number) => {
     const [files, setter] = sectionFiles[section];
     const target = files[idx];
     const session = documentSession.current;
-    if (target?.slot && session) removeDocumentMutate({ sessionId: session.id, fileId: target.fileUnqId });
+    if (target?.slot && session)
+      removeDocumentMutate({ sessionId: session.id, fileId: target.fileUnqId });
     setter((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -596,9 +627,14 @@ function MemberFormModalContent({
     }
 
     const [files, setter] = sectionFiles[section];
-    const passport = section === 'id' ? isForeigner || idCardType === 'PSPT' : agentIdType === 'PSPT';
+    const passport =
+      section === 'id' ? isForeigner || idCardType === 'PSPT' : agentIdType === 'PSPT';
     // Stored files of an edited member are replaced by the first new upload, so only new files count
-    const slot = nextDocumentSlot(section, files.filter((f) => f.slot), passport);
+    const slot = nextDocumentSlot(
+      section,
+      files.filter((f) => f.slot),
+      passport,
+    );
     if (!slot) {
       toast.error(t('messages.member.form.sectionFilesFull'));
       return;
@@ -607,7 +643,8 @@ function MemberFormModalContent({
     const doUpload = async () => {
       try {
         const typeCd = currentTypeCd();
-        if (documentSession.current && documentSession.current.type !== typeCd) cancelDocumentSession();
+        if (documentSession.current && documentSession.current.type !== typeCd)
+          cancelDocumentSession();
         const { regSessionId, uploaded } = await uploadDocumentMutate({
           sessionId: documentSession.current?.id,
           mbrTypeCd: typeCd,
@@ -852,14 +889,22 @@ function MemberFormModalContent({
         };
         const created = await createMemberMutate(payload);
         documentSession.current = null;
-        toast.success(t('messages.member.form.memberRegistered', { name: values.fullName || values.companyName }));
+        toast.success(
+          t('messages.member.form.memberRegistered', {
+            name: values.fullName || values.companyName,
+          }),
+        );
         // Not received yet: the server receives the application and hands it to the officer at once
-        if (created?.mbrNo && values.staffInCharge) await saveOfficer(created.mbrNo, values.staffInCharge);
+        if (created?.mbrNo && values.staffInCharge)
+          await saveOfficer(created.mbrNo, values.staffInCharge);
       } else if (member) {
         // Files uploaded in this popup replace the stored document; they are sent with the session.
         // `regSessionId` is not in the generated types yet (regenerate with `pnpm api:generate`).
-        const hasNewFiles = [idFiles, corpFiles, agentFiles, poaFiles].some((list) => list.some((f) => f.slot));
-        const storedId = (list: UploadedFileItem[], idx = 0) => (list[idx]?.slot ? undefined : list[idx]?.fileUnqId);
+        const hasNewFiles = [idFiles, corpFiles, agentFiles, poaFiles].some((list) =>
+          list.some((f) => f.slot),
+        );
+        const storedId = (list: UploadedFileItem[], idx = 0) =>
+          list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
         const payload: UpdateMemberRequest & { regSessionId?: string } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
           mbrNm: isOrganization ? values.companyName : values.fullName,
@@ -988,8 +1033,11 @@ function MemberFormModalContent({
 
   const deadlineInfo = formatDeadline(member?.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt);
   // Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days, applications in Pending Approval only
-  const hasPaymentDeadline = serverGrdCd === 'T' && serverSttsCd === 'P' && deadlineInfo.text !== '-';
-  const computedPayEndDate = payStartDate ? payStartDate.add(1, 'year').subtract(1, 'day').format('DD-MM-YYYY') : '-';
+  const hasPaymentDeadline =
+    serverGrdCd === 'T' && serverSttsCd === 'P' && deadlineInfo.text !== '-';
+  const computedPayEndDate = payStartDate
+    ? payStartDate.add(1, 'year').subtract(1, 'day').format('DD-MM-YYYY')
+    : '-';
 
   return (
     <>
@@ -997,7 +1045,7 @@ function MemberFormModalContent({
         open={visible}
         onCancel={handleClose}
         width={1200}
-        title={isEdit ? "Edit Member" : "Register Member"}
+        title={isEdit ? 'Edit Member' : 'Register Member'}
         footer={null}
       >
         <div className={styles.modalContent}>
@@ -1020,7 +1068,8 @@ function MemberFormModalContent({
                     <div className={styles.ocrTextGroup}>
                       <span className={styles.ocrTitle}>AI OCR Auto-fill</span>
                       <span className={styles.ocrGuide}>
-                        Attach a document to review the recognized values and apply them to the form. (JPG, PNG, PDF up to 10MB)
+                        Attach a document to review the recognized values and apply them to the
+                        form. (JPG, PNG, PDF up to 10MB)
                       </span>
                     </div>
                     <Upload
@@ -1075,7 +1124,12 @@ function MemberFormModalContent({
                               <Form.Item
                                 name="memberType"
                                 className={styles.formItemCompact}
-                                rules={[{ required: true, message: t('messages.member.form.memberTypeRequired') }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t('messages.member.form.memberTypeRequired'),
+                                  },
+                                ]}
                               >
                                 <AppSelect
                                   onChange={(val) => handleMemberTypeChange(val as MemberType)}
@@ -1097,7 +1151,12 @@ function MemberFormModalContent({
                             <Form.Item
                               name="memberGrade"
                               className={styles.formItemCompact}
-                              rules={[{ required: true, message: t('messages.member.form.memberGradeRequired') }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t('messages.member.form.memberGradeRequired'),
+                                },
+                              ]}
                             >
                               <AppSelect
                                 options={[
@@ -1113,17 +1172,25 @@ function MemberFormModalContent({
                           </td>
                           <td className={styles.valueCell}>
                             {isLockedReadOnly ? (
-                              <span className={`${styles.statusLabel} ${styles.statusLocked}`}>Locked</span>
+                              <span className={`${styles.statusLabel} ${styles.statusLocked}`}>
+                                Locked
+                              </span>
                             ) : (
                               <Form.Item
                                 name="status"
                                 className={styles.formItemCompact}
-                                rules={[{ required: true, message: t('messages.member.form.statusRequired') }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t('messages.member.form.statusRequired'),
+                                  },
+                                ]}
                                 onReset={() => undefined}
                               >
                                 <AppSelect
                                   onChange={(val) => {
-                                    if (val !== 'Rejected') form.setFieldValue('rejectionReason', '');
+                                    if (val !== 'Rejected')
+                                      form.setFieldValue('rejectionReason', '');
                                   }}
                                   options={[
                                     { label: 'Pending Approval', value: 'Pending Approval' },
@@ -1155,20 +1222,35 @@ function MemberFormModalContent({
                             <Form.Item
                               name="termsAgreementDate"
                               className={styles.formItemCompact}
-                              rules={[{ required: true, message: t('messages.member.form.termsDateRequired') }]}
+                              rules={[
+                                {
+                                  required: true,
+                                  message: t('messages.member.form.termsDateRequired'),
+                                },
+                              ]}
                             >
                               <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
-                            Staff in Charge{!isEdit && <span className={styles.requiredMark}>*</span>}
+                            Staff in Charge
+                            {!isEdit && <span className={styles.requiredMark}>*</span>}
                           </td>
                           <td className={styles.valueCell}>
                             {/* Saved through the assignee API after the member itself (officer gets an e-mail) */}
                             <Form.Item
                               name="staffInCharge"
                               className={styles.formItemCompact}
-                              rules={isEdit ? [] : [{ required: true, message: t('messages.member.form.officerRequired') }]}
+                              rules={
+                                isEdit
+                                  ? []
+                                  : [
+                                      {
+                                        required: true,
+                                        message: t('messages.member.form.officerRequired'),
+                                      },
+                                    ]
+                              }
                             >
                               <AppSelect<string>
                                 showSearch
@@ -1189,7 +1271,12 @@ function MemberFormModalContent({
                               <Form.Item
                                 name="rejectionReason"
                                 className={styles.formItemCompact}
-                                rules={[{ required: true, message: t('messages.member.form.rejectionReasonRequired') }]}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t('messages.member.form.rejectionReasonRequired'),
+                                  },
+                                ]}
                               >
                                 <TextArea
                                   rows={2}
@@ -1223,7 +1310,9 @@ function MemberFormModalContent({
                   )}
 
                   {!isEdit && (
-                    <div className={styles.emptyHistory}>{t('messages.member.form.noRegisterHistoryHint')}</div>
+                    <div className={styles.emptyHistory}>
+                      {t('messages.member.form.noRegisterHistoryHint')}
+                    </div>
                   )}
                   {isEdit && !isLockedReadOnly && !canRegisterPayment && (
                     <div className={styles.emptyHistory}>
@@ -1246,9 +1335,7 @@ function MemberFormModalContent({
                           />
                         </div>
                         <div>
-                          <div className="text-[12px] text-gray-700 mb-1">
-                            Membership Period
-                          </div>
+                          <div className="text-[12px] text-gray-700 mb-1">Membership Period</div>
                           <div className={styles.inlineGroup}>
                             <AppDatePicker
                               format="DD-MM-YYYY"
@@ -1260,9 +1347,7 @@ function MemberFormModalContent({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[12px] text-gray-700 mb-1">
-                            Payment Date
-                          </div>
+                          <div className="text-[12px] text-gray-700 mb-1">Payment Date</div>
                           <AppDatePicker
                             format="DD-MM-YYYY"
                             value={payType === 'Exempt' ? null : payDate}
@@ -1301,7 +1386,9 @@ function MemberFormModalContent({
                               <td className="text-center">{row.type}</td>
                               <td className="text-center">
                                 <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                                {row.isCurrent && <span className={styles.currentBadge}>Current</span>}
+                                {row.isCurrent && (
+                                  <span className={styles.currentBadge}>Current</span>
+                                )}
                               </td>
                               <td className="text-center">{row.paymentDate}</td>
                             </tr>
@@ -1309,7 +1396,9 @@ function MemberFormModalContent({
                         </tbody>
                       </table>
                     ) : (
-                      <div className={styles.emptyHistory}>{t('messages.member.form.noMembershipHistory')}</div>
+                      <div className={styles.emptyHistory}>
+                        {t('messages.member.form.noMembershipHistory')}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1319,7 +1408,9 @@ function MemberFormModalContent({
                   <div className={styles.sectionHeader}>
                     <span className={styles.sectionBadge}>3</span>
                     <span className={styles.sectionTitle}>
-                      {isOrganization ? 'Account Information (Contact Person)' : 'Account Information'}
+                      {isOrganization
+                        ? 'Account Information (Contact Person)'
+                        : 'Account Information'}
                     </span>
                   </div>
                   <div className={styles.tableContainer}>
@@ -1353,8 +1444,14 @@ function MemberFormModalContent({
                                 name="phone"
                                 className={`${styles.formItemCompact} flex-1`}
                                 rules={[
-                                  { required: true, message: t('messages.member.form.phoneRequired') },
-                                  { pattern: /^\d{8,15}$/, message: t('messages.member.form.phoneInvalid') },
+                                  {
+                                    required: true,
+                                    message: t('messages.member.form.phoneRequired'),
+                                  },
+                                  {
+                                    pattern: /^\d{8,15}$/,
+                                    message: t('messages.member.form.phoneInvalid'),
+                                  },
                                 ]}
                               >
                                 <TextInput
@@ -1374,7 +1471,10 @@ function MemberFormModalContent({
                               name="email"
                               className={styles.formItemCompact}
                               rules={[
-                                { required: true, message: t('messages.member.form.emailRequired') },
+                                {
+                                  required: true,
+                                  message: t('messages.member.form.emailRequired'),
+                                },
                                 { type: 'email', message: t('messages.member.form.emailInvalid') },
                               ]}
                             >
@@ -1427,7 +1527,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="fullName"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.fullNameRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.fullNameRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Full Name" />
                                 </Form.Item>
@@ -1439,7 +1544,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="dateOfBirth"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.dobRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.dobRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                 </Form.Item>
@@ -1451,7 +1561,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="gender"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.genderRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.genderRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppRadio.Group
                                     options={[
@@ -1471,7 +1586,12 @@ function MemberFormModalContent({
                                   <Form.Item
                                     name="nationality"
                                     className={styles.formItemCompact}
-                                    rules={[{ required: true, message: t('messages.member.form.nationalityRequired') }]}
+                                    rules={[
+                                      {
+                                        required: true,
+                                        message: t('messages.member.form.nationalityRequired'),
+                                      },
+                                    ]}
                                   >
                                     <AppSelect
                                       showSearch
@@ -1497,18 +1617,30 @@ function MemberFormModalContent({
                                   name="idNumber"
                                   className={styles.formItemCompact}
                                   rules={[
-                                    { required: true, message: t('messages.member.form.idNumberRequired') },
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.idNumberRequired'),
+                                    },
                                     {
                                       validator: (_, val) => {
                                         if (!val) return Promise.resolve();
                                         if (idCardType === 'CCCD' && !/^\d{12}$/.test(val)) {
-                                          return Promise.reject(t('messages.member.form.cccdInvalid'));
+                                          return Promise.reject(
+                                            t('messages.member.form.cccdInvalid'),
+                                          );
                                         }
-                                        if (idCardType === 'CMND' && !/^(\d{9}|\d{12})$/.test(val)) {
-                                          return Promise.reject(t('messages.member.form.cmndInvalid'));
+                                        if (
+                                          idCardType === 'CMND' &&
+                                          !/^(\d{9}|\d{12})$/.test(val)
+                                        ) {
+                                          return Promise.reject(
+                                            t('messages.member.form.cmndInvalid'),
+                                          );
                                         }
                                         if (idCardType === 'PSPT' && !/^[A-Za-z0-9]+$/.test(val)) {
-                                          return Promise.reject(t('messages.member.form.passportInvalid'));
+                                          return Promise.reject(
+                                            t('messages.member.form.passportInvalid'),
+                                          );
                                         }
                                         return Promise.resolve();
                                       },
@@ -1525,7 +1657,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="issuingAuthority"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issuingAuthorityRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issuingAuthorityRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Issuing Authority" />
                                 </Form.Item>
@@ -1535,11 +1672,19 @@ function MemberFormModalContent({
                               <td className={styles.labelCell}>
                                 Issue Date<span className={styles.requiredMark}>*</span>
                               </td>
-                              <td className={styles.valueCell} colSpan={idCardType === 'CMND' ? 5 : 1}>
+                              <td
+                                className={styles.valueCell}
+                                colSpan={idCardType === 'CMND' ? 5 : 1}
+                              >
                                 <Form.Item
                                   name="issueDate"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issueDateRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issueDateRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                 </Form.Item>
@@ -1553,7 +1698,12 @@ function MemberFormModalContent({
                                     <Form.Item
                                       name="expiryDate"
                                       className={styles.formItemCompact}
-                                      rules={[{ required: true, message: t('messages.member.form.expiryDateRequired') }]}
+                                      rules={[
+                                        {
+                                          required: true,
+                                          message: t('messages.member.form.expiryDateRequired'),
+                                        },
+                                      ]}
                                     >
                                       <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                     </Form.Item>
@@ -1588,7 +1738,10 @@ function MemberFormModalContent({
                       {isForeigner ? (
                         <>
                           <div className="mb-2">
-                            <Form.Item name="foreignerAddressType" className={styles.formItemCompact}>
+                            <Form.Item
+                              name="foreignerAddressType"
+                              className={styles.formItemCompact}
+                            >
                               <AppRadio.Group
                                 onChange={() => {
                                   form.setFieldsValue({ resAddr: {}, overseasAddress: '' });
@@ -1629,7 +1782,12 @@ function MemberFormModalContent({
                                         <Form.Item
                                           name="overseasAddress"
                                           className={styles.formItemCompact}
-                                          rules={[{ required: true, message: t('messages.member.form.addressRequired') }]}
+                                          rules={[
+                                            {
+                                              required: true,
+                                              message: t('messages.member.form.addressRequired'),
+                                            },
+                                          ]}
                                         >
                                           <TextInput placeholder="Full address (street, city, state, country)" />
                                         </Form.Item>
@@ -1673,9 +1831,7 @@ function MemberFormModalContent({
                           </div>
 
                           <div className={styles.subHeaderRow}>
-                            <div className={`${styles.subSectionTitle} m-0!`}>
-                              Place of Origin
-                            </div>
+                            <div className={`${styles.subSectionTitle} m-0!`}>Place of Origin</div>
                             <Form.Item
                               name="sameAsResidence"
                               valuePropName="checked"
@@ -1718,7 +1874,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="companyName"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.companyNameRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.companyNameRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Company Name" />
                                 </Form.Item>
@@ -1730,13 +1891,21 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="charterCapital"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.charterCapitalRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.charterCapitalRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput
                                     placeholder="e.g. 10.000.000.000"
                                     suffix="VND"
                                     onChange={(e) => {
-                                      form.setFieldValue('charterCapital', formatCapitalVnd(e.target.value));
+                                      form.setFieldValue(
+                                        'charterCapital',
+                                        formatCapitalVnd(e.target.value),
+                                      );
                                     }}
                                   />
                                 </Form.Item>
@@ -1764,7 +1933,10 @@ function MemberFormModalContent({
                                   name="mstNo"
                                   className={styles.formItemCompact}
                                   rules={[
-                                    { required: true, message: t('messages.member.form.mstRequired') },
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.mstRequired'),
+                                    },
                                     {
                                       pattern: /^(\d{10}|\d{10}-\d{3}|\d{13})$/,
                                       message: t('messages.member.form.mstInvalid'),
@@ -1781,7 +1953,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="corpIssuingAuthority"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issuingAuthorityRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issuingAuthorityRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Issuing Authority" />
                                 </Form.Item>
@@ -1793,7 +1970,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="corpIssueDate"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issueDateRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issueDateRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                 </Form.Item>
@@ -1803,7 +1985,10 @@ function MemberFormModalContent({
                               <tr>
                                 <td className={styles.labelCell}>Effective / Reissue Date</td>
                                 <td className={styles.valueCell} colSpan={5}>
-                                  <Form.Item name="corpEffectiveDate" className={styles.formItemCompact}>
+                                  <Form.Item
+                                    name="corpEffectiveDate"
+                                    className={styles.formItemCompact}
+                                  >
                                     <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                   </Form.Item>
                                 </td>
@@ -1818,7 +2003,12 @@ function MemberFormModalContent({
                                   <Form.Item
                                     name="projectCode"
                                     className={styles.formItemCompact}
-                                    rules={[{ required: true, message: t('messages.member.form.projectCodeRequired') }]}
+                                    rules={[
+                                      {
+                                        required: true,
+                                        message: t('messages.member.form.projectCodeRequired'),
+                                      },
+                                    ]}
                                   >
                                     <TextInput placeholder="Enter Project Code" />
                                   </Form.Item>
@@ -1854,7 +2044,9 @@ function MemberFormModalContent({
                     <div className={styles.section}>
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>5</span>
-                        <span className={styles.sectionTitle}>Legal Representative Information</span>
+                        <span className={styles.sectionTitle}>
+                          Legal Representative Information
+                        </span>
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
@@ -1867,7 +2059,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="legalRepName"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.fullNameRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.fullNameRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Full Name" />
                                 </Form.Item>
@@ -1879,7 +2076,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="legalRepPosition"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.positionRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.positionRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Position" />
                                 </Form.Item>
@@ -1907,7 +2109,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="legalRepIdNumber"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.idNumberRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.idNumberRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="ID Card Number" />
                                 </Form.Item>
@@ -1919,7 +2126,12 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="legalRepIssuingAuthority"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issuingAuthorityRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issuingAuthorityRequired'),
+                                    },
+                                  ]}
                                 >
                                   <TextInput placeholder="Issuing Authority" />
                                 </Form.Item>
@@ -1929,11 +2141,19 @@ function MemberFormModalContent({
                               <td className={styles.labelCell}>
                                 Issue Date<span className={styles.requiredMark}>*</span>
                               </td>
-                              <td className={styles.valueCell} colSpan={legalRepIdType === 'CMND' ? 5 : 1}>
+                              <td
+                                className={styles.valueCell}
+                                colSpan={legalRepIdType === 'CMND' ? 5 : 1}
+                              >
                                 <Form.Item
                                   name="legalRepIssueDate"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issueDateRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issueDateRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                 </Form.Item>
@@ -1947,7 +2167,12 @@ function MemberFormModalContent({
                                     <Form.Item
                                       name="legalRepExpiryDate"
                                       className={styles.formItemCompact}
-                                      rules={[{ required: true, message: t('messages.member.form.expiryDateRequired') }]}
+                                      rules={[
+                                        {
+                                          required: true,
+                                          message: t('messages.member.form.expiryDateRequired'),
+                                        },
+                                      ]}
                                     >
                                       <AppDatePicker format="DD-MM-YYYY" className="w-full" />
                                     </Form.Item>
@@ -2003,9 +2228,17 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="agentName"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.fullNameRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.fullNameRequired'),
+                                    },
+                                  ]}
                                 >
-                                  <TextInput disabled={selfApplyYn === 'Y'} placeholder="Full Name" />
+                                  <TextInput
+                                    disabled={selfApplyYn === 'Y'}
+                                    placeholder="Full Name"
+                                  />
                                 </Form.Item>
                               </td>
                             </tr>
@@ -2032,9 +2265,17 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="agentIdNumber"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.idNumberRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.idNumberRequired'),
+                                    },
+                                  ]}
                                 >
-                                  <TextInput disabled={selfApplyYn === 'Y'} placeholder="ID Card Number" />
+                                  <TextInput
+                                    disabled={selfApplyYn === 'Y'}
+                                    placeholder="ID Card Number"
+                                  />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -2044,9 +2285,17 @@ function MemberFormModalContent({
                                 <Form.Item
                                   name="agentIssuingAuthority"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issuingAuthorityRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issuingAuthorityRequired'),
+                                    },
+                                  ]}
                                 >
-                                  <TextInput disabled={selfApplyYn === 'Y'} placeholder="Issuing Authority" />
+                                  <TextInput
+                                    disabled={selfApplyYn === 'Y'}
+                                    placeholder="Issuing Authority"
+                                  />
                                 </Form.Item>
                               </td>
                             </tr>
@@ -2054,11 +2303,19 @@ function MemberFormModalContent({
                               <td className={styles.labelCell}>
                                 Issue Date<span className={styles.requiredMark}>*</span>
                               </td>
-                              <td className={styles.valueCell} colSpan={agentIdType === 'CMND' ? 5 : 1}>
+                              <td
+                                className={styles.valueCell}
+                                colSpan={agentIdType === 'CMND' ? 5 : 1}
+                              >
                                 <Form.Item
                                   name="agentIssueDate"
                                   className={styles.formItemCompact}
-                                  rules={[{ required: true, message: t('messages.member.form.issueDateRequired') }]}
+                                  rules={[
+                                    {
+                                      required: true,
+                                      message: t('messages.member.form.issueDateRequired'),
+                                    },
+                                  ]}
                                 >
                                   <AppDatePicker
                                     disabled={selfApplyYn === 'Y'}
@@ -2076,7 +2333,12 @@ function MemberFormModalContent({
                                     <Form.Item
                                       name="agentExpiryDate"
                                       className={styles.formItemCompact}
-                                      rules={[{ required: true, message: t('messages.member.form.expiryDateRequired') }]}
+                                      rules={[
+                                        {
+                                          required: true,
+                                          message: t('messages.member.form.expiryDateRequired'),
+                                        },
+                                      ]}
                                     >
                                       <AppDatePicker
                                         disabled={selfApplyYn === 'Y'}
@@ -2144,9 +2406,18 @@ function MemberFormModalContent({
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
             <div className={styles.footerRight}>
-              <ActionButton action="cancel" onClick={handleClose}>Cancel</ActionButton>
+              <ActionButton action="cancel" onClick={handleClose}>
+                Cancel
+              </ActionButton>
               {!isLockedReadOnly && (
-                <ActionButton intent="primary" appearance="filled" disabled={isCreating || isUpdating || assignOfficer.isPending} onClick={handleSubmit}>{isEdit ? 'Save' : 'Register'}</ActionButton>
+                <ActionButton
+                  intent="primary"
+                  appearance="filled"
+                  disabled={isCreating || isUpdating || assignOfficer.isPending}
+                  onClick={handleSubmit}
+                >
+                  {isEdit ? 'Save' : 'Register'}
+                </ActionButton>
               )}
             </div>
           </div>

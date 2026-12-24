@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { listApplications, getApplication, pickReceivable, shot } from '../support/trade-setup';
 import type { TradeKind } from '../support/trade-setup';
-import { MENU, openApplication, openScreen, pickOption, staffPage, topModal, uploadSamplePdf } from '../support/workflow-ui';
+import {
+  MENU,
+  openApplication,
+  openScreen,
+  pickOption,
+  staffPage,
+  topModal,
+  uploadSamplePdf,
+} from '../support/workflow-ui';
 import type { Locator, Page } from '@playwright/test';
 
 // WP2 acceptance per kind, on applications picked in RCPT at run time:
@@ -20,7 +28,9 @@ async function popupOf(page: Page, menu: string[], id: string): Promise<Locator>
 }
 
 async function toast(page: Page, text: string | RegExp): Promise<void> {
-  await expect(page.locator('.ant-message, .ant-notification').getByText(text).first()).toBeVisible();
+  await expect(
+    page.locator('.ant-message, .ant-notification').getByText(text).first(),
+  ).toBeVisible();
 }
 
 for (const { kind, menu } of KINDS) {
@@ -28,7 +38,9 @@ for (const { kind, menu } of KINDS) {
     test.describe.configure({ mode: 'serial' });
     let id = '';
 
-    test(`W2-1 ${kind}: receipt, documents, approval request and approval in the popup`, async ({ browser }) => {
+    test(`W2-1 ${kind}: receipt, documents, approval request and approval in the popup`, async ({
+      browser,
+    }) => {
       id = await pickReceivable(kind);
       test.info().annotations.push({ type: 'record', description: `${kind} processed ${id}` });
 
@@ -59,19 +71,25 @@ for (const { kind, menu } of KINDS) {
       await shot(prcs, `wp2-${kind}-incomplete`);
       await popup.getByRole('button', { name: 'Mark Documents Incomplete' }).click();
       await toast(prcs, 'Documents marked incomplete.');
-      await expect.poll(async () => (await getApplication(kind, id, 'prcs01')).srvcPrcsSttsCd).toBe('DCIN');
+      await expect
+        .poll(async () => (await getApplication(kind, id, 'prcs01')).srvcPrcsSttsCd)
+        .toBe('DCIN');
 
       await popup.getByText('Documents complete', { exact: true }).click();
       await popup.getByRole('button', { name: 'Mark Documents Complete' }).click();
       await toast(prcs, 'Documents marked complete.');
-      await expect.poll(async () => (await getApplication(kind, id, 'prcs01')).srvcPrcsSttsCd).toBe('DCOK');
+      await expect
+        .poll(async () => (await getApplication(kind, id, 'prcs01')).srvcPrcsSttsCd)
+        .toBe('DCOK');
 
       await popup.getByRole('button', { name: 'Request Approval' }).click();
       const request = topModal(prcs);
       await pickOption(prcs, request.locator('.ant-select').first(), 'appr01');
       await request.getByRole('checkbox').check();
       await request.getByRole('button', { name: 'Submit' }).click();
-      await expect(prcs.locator('.ant-modal-title', { hasText: 'Request Application Approval' })).toHaveCount(0);
+      await expect(
+        prcs.locator('.ant-modal-title', { hasText: 'Request Application Approval' }),
+      ).toHaveCount(0);
       await expect(popup).toContainText('In Approval');
       await shot(prcs, `wp2-${kind}-in-approval`);
       await prcs.context().close();
@@ -84,10 +102,14 @@ for (const { kind, menu } of KINDS) {
       await approve.getByRole('checkbox').check();
       await approve.getByRole('button', { name: 'Confirm' }).click();
       await expect(appr.locator('.ant-modal-title', { hasText: /^Approve$/ })).toHaveCount(0);
-      await expect.poll(async () => (await getApplication(kind, id, 'appr01')).srvcPrcsSttsCd).toBe('CMPL');
+      await expect
+        .poll(async () => (await getApplication(kind, id, 'appr01')).srvcPrcsSttsCd)
+        .toBe('CMPL');
       const after = await getApplication(kind, id, 'appr01');
       expect(after.srvcCtrtCd).toBeTruthy();
-      test.info().annotations.push({ type: 'record', description: `${kind} contract ${after.srvcCtrtCd}` });
+      test
+        .info()
+        .annotations.push({ type: 'record', description: `${kind} contract ${after.srvcCtrtCd}` });
       await expect(popup).toContainText(after.srvcCtrtCd as string);
       await shot(appr, `wp2-${kind}-approved`);
       await appr.context().close();
@@ -95,7 +117,9 @@ for (const { kind, menu } of KINDS) {
 
     test(`W2-2 ${kind}: cancel a submitted application with a reason`, async ({ browser }) => {
       const cancelId = await pickReceivable(kind);
-      test.info().annotations.push({ type: 'record', description: `${kind} cancelled ${cancelId}` });
+      test
+        .info()
+        .annotations.push({ type: 'record', description: `${kind} cancelled ${cancelId}` });
       const page = await staffPage(browser, 'rcpt01');
       const popup = await popupOf(page, menu, cancelId);
       await popup.getByRole('button', { name: 'Cancel Application' }).click();
@@ -115,7 +139,9 @@ for (const { kind, menu } of KINDS) {
   });
 }
 
-test('W2-3 officer name opens the officer change; the second officer prcs02 takes over', async ({ browser }) => {
+test('W2-3 officer name opens the officer change; the second officer prcs02 takes over', async ({
+  browser,
+}) => {
   const id = await pickReceivable('purchase');
   const page = await staffPage(browser, 'rcpt01');
   const panel = await openScreen(page, MENU.purchaseApplications);
@@ -139,19 +165,37 @@ test('W2-3 officer name opens the officer change; the second officer prcs02 take
   await shot(page, 'wp2-officer-change');
   await change.getByRole('button', { name: 'Change' }).click();
   // topModal() re-resolves to the popup underneath once the change popup closes: check by title.
-  await expect(page.locator('.ant-modal-title', { hasText: 'Change Officer in Charge' }).filter({ visible: true })).toHaveCount(0);
-  await expect.poll(async () => (await getApplication('purchase', id, 'rcpt01')).tkcgEmpNo).toBe('prcs02');
-  await expect(topModal(page).getByRole('button', { name: 'Second Processing Officer' })).toBeVisible();
-  test.info().annotations.push({ type: 'record', description: `purchase received ${id}, officer prcs02` });
+  await expect(
+    page
+      .locator('.ant-modal-title', { hasText: 'Change Officer in Charge' })
+      .filter({ visible: true }),
+  ).toHaveCount(0);
+  await expect
+    .poll(async () => (await getApplication('purchase', id, 'rcpt01')).tkcgEmpNo)
+    .toBe('prcs02');
+  await expect(
+    topModal(page).getByRole('button', { name: 'Second Processing Officer' }),
+  ).toBeVisible();
+  test
+    .info()
+    .annotations.push({ type: 'record', description: `purchase received ${id}, officer prcs02` });
   await page.context().close();
 });
 
-test('W2-4 board officer filter lists the processing officers by role (employees/lookup?roleId=PRCS)', async ({ browser }) => {
+test('W2-4 board officer filter lists the processing officers by role (employees/lookup?roleId=PRCS)', async ({
+  browser,
+}) => {
   const page = await staffPage(browser, 'prcs01');
   const panel = await openScreen(page, MENU.purchaseApplications);
-  const lookup = page.waitForResponse((r) => r.url().includes('/api/v1/employees/lookup') && r.url().includes('roleId=PRCS'));
+  const lookup = page.waitForResponse(
+    (r) => r.url().includes('/api/v1/employees/lookup') && r.url().includes('roleId=PRCS'),
+  );
   // The [Search] of the Officer filter (the page header has its own search button).
-  await panel.getByText('Officer', { exact: true }).locator('..').getByRole('button', { name: 'Search' }).click();
+  await panel
+    .getByText('Officer', { exact: true })
+    .locator('..')
+    .getByRole('button', { name: 'Search' })
+    .click();
   const search = topModal(page);
   await expect(search).toContainText('Officer Search');
   expect((await lookup).status()).toBe(200); // trade staff may read the lookup now (was 403)
@@ -159,15 +203,28 @@ test('W2-4 board officer filter lists the processing officers by role (employees
   await expect(search.locator('.ant-table-row', { hasText: 'rcpt01' })).toHaveCount(0);
   await search.locator('.ant-table-row', { hasText: 'prcs02' }).click();
   await search.getByRole('button', { name: 'Select' }).click();
-  const list = page.waitForResponse((r) => r.url().includes('/api/v1/service-applications/purchase?') && r.url().includes('tkcgEmpNo=prcs02'));
-  await panel.getByRole('button', { name: /Search$/ }).first().click();
+  const list = page.waitForResponse(
+    (r) =>
+      r.url().includes('/api/v1/service-applications/purchase?') &&
+      r.url().includes('tkcgEmpNo=prcs02'),
+  );
+  await panel
+    .getByRole('button', { name: /Search$/ })
+    .first()
+    .click();
   expect((await list).status()).toBe(200);
   await shot(page, 'wp2-officer-filter');
   await page.context().close();
 });
 
-test('W2-5 purchase list warns about a running purchase contract on the same subject', async ({ browser }) => {
-  const rows = await listApplications('purchase', 'prcs01', 'sttsCds=RCPT&sttsCds=PRCS&sttsCds=DCIN&sttsCds=DCOK');
+test('W2-5 purchase list warns about a running purchase contract on the same subject', async ({
+  browser,
+}) => {
+  const rows = await listApplications(
+    'purchase',
+    'prcs01',
+    'sttsCds=RCPT&sttsCds=PRCS&sttsCds=DCIN&sttsCds=DCOK',
+  );
   const blocked = rows.find((r) => (r as { activePurchaseCtrtCd?: string }).activePurchaseCtrtCd);
   test.skip(!blocked, 'No purchase application with a running purchase contract on its subject');
   const page = await staffPage(browser, 'prcs01');
@@ -177,7 +234,9 @@ test('W2-5 purchase list warns about a running purchase contract on the same sub
   const row = panel.locator(`tr[data-row-key="${blocked?.srvcAplyId}"]`);
   await expect(row).toContainText('Contract running');
   await row.locator('a').first().click();
-  await expect(topModal(page)).toContainText('purchase contract for the same subject is still running');
+  await expect(topModal(page)).toContainText(
+    'purchase contract for the same subject is still running',
+  );
   await shot(page, 'wp2-purchase-running');
   await page.context().close();
 });

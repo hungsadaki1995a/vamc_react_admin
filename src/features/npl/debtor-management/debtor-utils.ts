@@ -2,7 +2,12 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ALL, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
-import type { CurrencyAmount, DebtorDetail, DebtorSearch, SaveDebtorRequest } from '@/api/npl/npl-api';
+import type {
+  CurrencyAmount,
+  DebtorDetail,
+  DebtorSearch,
+  SaveDebtorRequest,
+} from '@/api/npl/npl-api';
 import { formatMoney } from '../npl-management/npl-utils';
 import type { DebtorFieldKey } from './debtor-fields';
 
@@ -50,7 +55,11 @@ export const INITIAL_FILTER: DebtorFilter = {
 };
 
 /** Server limit per search type. */
-export const KEYWORD_MAX: Record<DebtorFilter['searchBy'], number> = { dbtrCd: 10, dbtrNm: 200, cicCd: 12 };
+export const KEYWORD_MAX: Record<DebtorFilter['searchBy'], number> = {
+  dbtrCd: 10,
+  dbtrNm: 200,
+  cicCd: 12,
+};
 
 export function toDebtorSearch(filter: DebtorFilter): DebtorSearch {
   const keyword = filter.keyword.trim();
@@ -82,7 +91,8 @@ export const principalTexts = (amounts?: CurrencyAmount[], plainVnd = false): st
     });
 
 /** `1201 Ngân hàng Mẫu`. */
-export const codeWithName = (code?: string | number, name?: string) => [code, name].filter(Boolean).join(' ');
+export const codeWithName = (code?: string | number, name?: string) =>
+  [code, name].filter(Boolean).join(' ');
 
 // ── Form values ──────────────────────────────────────────────────────────────
 
@@ -112,7 +122,9 @@ export const toDebtorBranch = (debtor?: DebtorDetail): DebtorBranch | null =>
  */
 function formatStoredDate(value?: string): string | undefined {
   if (!value) return undefined;
-  const date = ['YYYYMMDD', 'DDMMYYYY'].map((format) => dayjs(value, format, true)).find((parsed) => parsed.isValid());
+  const date = ['YYYYMMDD', 'DDMMYYYY']
+    .map((format) => dayjs(value, format, true))
+    .find((parsed) => parsed.isValid());
   return date ? date.format(SYS_DATE_FORMAT) : value;
 }
 

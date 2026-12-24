@@ -65,7 +65,11 @@ export function useNplLotNpls(bndLotId: string | null) {
 }
 
 /** NPLs that can be added: in no LOT, not locked, in the currency of the LOT. */
-export function useNplLotCandidates(bndLotId: string, search: NplLotCandidateSearch, query: PageQuery) {
+export function useNplLotCandidates(
+  bndLotId: string,
+  search: NplLotCandidateSearch,
+  query: PageQuery,
+) {
   return useApiQuery<PageResponse<NplLotNpl>>(
     LOT_KEYS.candidates(bndLotId, search, query),
     () => getNplLotCandidates(bndLotId, search, query),
@@ -80,7 +84,10 @@ interface SaveLotVariables {
 }
 
 /** The LOT with the values just saved. */
-const withSaved = (lot: NplLotDetail, { bndLotNm, bndLotExpln, prpDspslPrc }: SaveNplLotRequest): NplLotDetail => ({
+const withSaved = (
+  lot: NplLotDetail,
+  { bndLotNm, bndLotExpln, prpDspslPrc }: SaveNplLotRequest,
+): NplLotDetail => ({
   ...lot,
   bndLotNm,
   bndLotExpln: bndLotExpln ?? undefined,
@@ -99,7 +106,10 @@ export function useSaveNplLot() {
       if (!bndLotId) return createNplLot(request);
       const response = await updateNplLot(bndLotId, request);
       if (response.success) {
-        queryClient.setQueryData<NplLotDetail>(LOT_KEYS.detail(bndLotId), (lot) => lot && withSaved(lot, request));
+        queryClient.setQueryData<NplLotDetail>(
+          LOT_KEYS.detail(bndLotId),
+          (lot) => lot && withSaved(lot, request),
+        );
       }
       return response;
     },
@@ -110,7 +120,8 @@ export function useSaveNplLot() {
 /** Saves the whole NPL list of a LOT. */
 export function useSaveNplLotNpls() {
   return useApiAction(
-    ({ bndLotId, bndCds }: { bndLotId: string; bndCds: string[] }) => saveNplLotNpls(bndLotId, bndCds),
+    ({ bndLotId, bndCds }: { bndLotId: string; bndCds: string[] }) =>
+      saveNplLotNpls(bndLotId, bndCds),
     { invalidate: [LOT_KEYS.all, NPL_KEY] },
   );
 }
@@ -118,7 +129,8 @@ export function useSaveNplLotNpls() {
 /** Reads the LOT again, e.g. after a refused save because it got locked meanwhile. */
 export function useRefreshNplLot() {
   const queryClient = useQueryClient();
-  return (bndLotId: string) => queryClient.invalidateQueries({ queryKey: LOT_KEYS.detail(bndLotId) });
+  return (bndLotId: string) =>
+    queryClient.invalidateQueries({ queryKey: LOT_KEYS.detail(bndLotId) });
 }
 
 /** Checks the rows of an upload file; nothing is saved. */

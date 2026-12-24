@@ -71,11 +71,16 @@ export const getCodeGroups = (search: CodeGroupSearch, page: PageQuery) =>
 export const downloadCodeGroupsExcel = (search: CodeGroupSearch) =>
   apiDownload(`${CODE_BASE}/groups/excel`, 'code-groups.xlsx', search);
 /** Errors: 409 CODE_GROUP_DUPLICATED duplicate group code. */
-export const createCodeGroup = (req: CreateCodeGroupRequest) => apiPost<CodeGroupItem>(`${CODE_BASE}/groups`, req);
+export const createCodeGroup = (req: CreateCodeGroupRequest) =>
+  apiPost<CodeGroupItem>(`${CODE_BASE}/groups`, req);
 export const updateCodeGroup = (groupCd: string, req: UpdateCodeGroupRequest) =>
   apiPut<CodeGroupItem>(`${CODE_BASE}/groups/${encodeURIComponent(groupCd)}`, req);
 export const getCodesByGroup = (groupCd: string) =>
-  apiGet<CommonCodeItem[]>(`${CODE_BASE}/groups/${encodeURIComponent(groupCd)}/codes`, undefined, []);
+  apiGet<CommonCodeItem[]>(
+    `${CODE_BASE}/groups/${encodeURIComponent(groupCd)}/codes`,
+    undefined,
+    [],
+  );
 /** Saves added / edited rows and deletes in one call. Errors: COD004 duplicate code (409). */
 export const batchSaveCodes = (groupCd: string, req: BatchSaveCodesRequest) =>
   apiPost<CommonCodeItem[]>(`${CODE_BASE}/groups/${encodeURIComponent(groupCd)}/codes/batch`, req);

@@ -33,17 +33,20 @@ export default function CicDataManagement() {
 
   /** "Last applied" of the Debt / Collateral Asset tabs: the latest applied batch. */
   const lastAppliedAt = useMemo(
-    () => uploads.reduce<string | undefined>((latest, upload) => {
-      if (!upload.appliedAt) return latest;
-      return !latest || upload.appliedAt > latest ? upload.appliedAt : latest;
-    }, undefined),
+    () =>
+      uploads.reduce<string | undefined>((latest, upload) => {
+        if (!upload.appliedAt) return latest;
+        return !latest || upload.appliedAt > latest ? upload.appliedAt : latest;
+      }, undefined),
     [uploads],
   );
 
   return (
     <SysPage fill>
       <SysTitleBar title={CIC_TITLE} breadcrumb={CIC_BREADCRUMB} />
-      <SysNotAvailable title={t('messages.npl.cicDummyTitle')}>{t('messages.npl.cicDummyNotice')}</SysNotAvailable>
+      <SysNotAvailable title={t('messages.npl.cicDummyTitle')}>
+        {t('messages.npl.cicDummyNotice')}
+      </SysNotAvailable>
       <ContentTabs<TabKey> items={TABS} activeKey={tab} onChange={setTab} ariaLabel={CIC_TITLE} />
       {tab === 'bulk' && (
         <BulkRegistrationTab

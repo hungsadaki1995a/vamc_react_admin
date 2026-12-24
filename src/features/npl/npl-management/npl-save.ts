@@ -67,7 +67,9 @@ export function toFormValues(npl?: NplDetail): NplValues {
     const field = REQUEST_FIELDS[key];
     const isDate = NPL_FIELDS[key].type === 'date';
     const value =
-      key === 'internalClass' ? npl.evaluation?.bndClsfGrdCd : stored[isDate ? field.replace(/Dt$/, 'Dmy') : field];
+      key === 'internalClass'
+        ? npl.evaluation?.bndClsfGrdCd
+        : stored[isDate ? field.replace(/Dt$/, 'Dmy') : field];
     if (value === undefined || value === null || value === '') continue;
     values[key] = isDate ? formatDmyDash(String(value)) : String(value);
   }
@@ -89,14 +91,22 @@ const toNumber = (value: string) => {
  * Register / edit body without the file groups. Empty items are left out: on Edit that clears them, except the Sale
  * Information. Debtor link and registering member are not on the popup and are sent back as stored.
  */
-export function toSaveNplRequest(values: NplValues, creditor: CreditorValue, npl?: NplDetail): SaveNplRequest {
+export function toSaveNplRequest(
+  values: NplValues,
+  creditor: CreditorValue,
+  npl?: NplDetail,
+): SaveNplRequest {
   const body: Record<string, string | number | undefined> = {};
   for (const key of SAVED_KEYS) {
     const value = values[key]?.trim();
     if (!value) continue;
     const { type } = NPL_FIELDS[key];
     body[REQUEST_FIELDS[key]] =
-      type === 'date' ? toIsoDate(value) : type === 'amount' || type === 'number' ? toNumber(value) : value;
+      type === 'date'
+        ? toIsoDate(value)
+        : type === 'amount' || type === 'number'
+          ? toNumber(value)
+          : value;
   }
   return {
     ...(body as Partial<SaveNplRequest>),
@@ -120,7 +130,8 @@ const ITEM_OF_FIELD: Record<string, NplFieldKey> = Object.fromEntries(
 export function toFieldErrors(validation?: Record<string, string>): NplFieldErrors {
   const errors: NplFieldErrors = {};
   for (const [field, message] of Object.entries(validation ?? {})) {
-    const item = field === 'crdtrCd' || field === 'crdtrBrnchCd' ? 'creditor' : ITEM_OF_FIELD[field];
+    const item =
+      field === 'crdtrCd' || field === 'crdtrBrnchCd' ? 'creditor' : ITEM_OF_FIELD[field];
     if (item) errors[item] ??= message;
   }
   return errors;
@@ -143,15 +154,22 @@ export function toFormFiles(npl?: NplDetail): NplFormFiles {
   const evaluationGroup = npl?.evaluation?.evlFileUnqId;
   const files = npl?.files ?? [];
   return {
-    evaluation: files.filter((file) => evaluationGroup && file.fileUnqId === evaluationGroup).map(toSavedFile),
-    related: files.filter((file) => !evaluationGroup || file.fileUnqId !== evaluationGroup).map(toSavedFile),
+    evaluation: files
+      .filter((file) => evaluationGroup && file.fileUnqId === evaluationGroup)
+      .map(toSavedFile),
+    related: files
+      .filter((file) => !evaluationGroup || file.fileUnqId !== evaluationGroup)
+      .map(toSavedFile),
   };
 }
 
 export function toStoredFiles(npl?: NplDetail): NplStoredFiles {
   const { evaluation, related } = toFormFiles(npl);
   return {
-    groups: { fileUnqId: npl?.fileUnqId || undefined, evlFileUnqId: npl?.evaluation?.evlFileUnqId || undefined },
+    groups: {
+      fileUnqId: npl?.fileUnqId || undefined,
+      evlFileUnqId: npl?.evaluation?.evlFileUnqId || undefined,
+    },
     files: storedFileMap([...evaluation, ...related]),
   };
 }

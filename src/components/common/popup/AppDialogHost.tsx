@@ -45,7 +45,9 @@ function DialogPopup({ item }: { item: DialogEntry }) {
       hideCancel={!showCancel}
       confirmLoading={loading}
       confirmDisabled={item.okDisabled}
-      mask={item.maskClosable !== undefined ? { blur: false, closable: item.maskClosable } : undefined}
+      mask={
+        item.maskClosable !== undefined ? { blur: false, closable: item.maskClosable } : undefined
+      }
       keyboard={!loading}
       onCancel={handleCancel}
       onConfirm={() => void handleConfirm()}

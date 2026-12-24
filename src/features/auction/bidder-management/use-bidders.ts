@@ -1,7 +1,12 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
-import { approveBidder, getBidderAuctions, getBiddersByAuction, rejectBidder } from '@/api/auction/auction-api';
+import {
+  approveBidder,
+  getBidderAuctions,
+  getBiddersByAuction,
+  rejectBidder,
+} from '@/api/auction/auction-api';
 import type { AuctionItem, BidderItem } from '@/api/auction/auction-api';
 import type { PageResponse } from '@/api/common/api-utils';
 
@@ -15,7 +20,8 @@ const BIDDER_KEYS = {
   all: ['auction', 'bidders'] as const,
   auctions: (search: BidderAuctionSearch, page: number, size: number) =>
     ['auction', 'bidder-auctions', 'list', search, page, size] as const,
-  list: (auctnNo: string | null, page: number, size: number) => ['auction', 'bidders', 'list', auctnNo, page, size] as const,
+  list: (auctnNo: string | null, page: number, size: number) =>
+    ['auction', 'bidders', 'list', auctnNo, page, size] as const,
 };
 
 /** Paged auctions shown in the left pane. */

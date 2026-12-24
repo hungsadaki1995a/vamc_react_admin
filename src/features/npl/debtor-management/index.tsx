@@ -42,7 +42,11 @@ import styles from './debtor-management.module.scss';
 const BREADCRUMB = ['NPL Information Management', DEBTOR_TITLE];
 const ALL_OPTION = { value: ALL, label: 'All' };
 
-const LINKED_OPTIONS = [ALL_OPTION, { value: 'Y', label: 'Linked' }, { value: 'N', label: 'Not Linked' }];
+const LINKED_OPTIONS = [
+  ALL_OPTION,
+  { value: 'Y', label: 'Linked' },
+  { value: 'N', label: 'Not Linked' },
+];
 const SEARCH_BY_OPTIONS = [
   { value: 'dbtrCd', label: 'Debtor Code' },
   { value: 'dbtrNm', label: 'Name' },
@@ -97,7 +101,13 @@ export default function DebtorManagement() {
         </button>
       ),
     },
-    { title: 'Name', dataIndex: 'dbtrNm', sorter: true, ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: 'Name',
+      dataIndex: 'dbtrNm',
+      sorter: true,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Type',
       dataIndex: 'dbtrTypeCd',
@@ -106,8 +116,22 @@ export default function DebtorManagement() {
       align: 'center',
       render: (v?: string) => codeLabel(CUSTOMER_TYPES, v) ?? '-',
     },
-    { title: 'CIC Customer No.', dataIndex: 'cicCd', sorter: true, width: 150, align: 'center', render: maskCic },
-    { title: 'NPLs', dataIndex: 'linkedNplCnt', sorter: true, width: 90, align: 'right', render: count },
+    {
+      title: 'CIC Customer No.',
+      dataIndex: 'cicCd',
+      sorter: true,
+      width: 150,
+      align: 'center',
+      render: maskCic,
+    },
+    {
+      title: 'NPLs',
+      dataIndex: 'linkedNplCnt',
+      sorter: true,
+      width: 90,
+      align: 'right',
+      render: count,
+    },
     {
       title: 'Total Outstanding Principal',
       // Sort field of the server for this column.
@@ -116,10 +140,19 @@ export default function DebtorManagement() {
       width: 210,
       align: 'right',
       render: (_, row) => (
-        <span className={styles.lines}>{principalTexts(row.totPrnBlncs, true).join('\n') || '-'}</span>
+        <span className={styles.lines}>
+          {principalTexts(row.totPrnBlncs, true).join('\n') || '-'}
+        </span>
       ),
     },
-    { title: 'Collaterals', dataIndex: 'cltrCnt', sorter: true, width: 112, align: 'right', render: count },
+    {
+      title: 'Collaterals',
+      dataIndex: 'cltrCnt',
+      sorter: true,
+      width: 112,
+      align: 'right',
+      render: count,
+    },
     {
       title: 'Modified By',
       dataIndex: 'mdfcnByNm',
@@ -171,7 +204,9 @@ export default function DebtorManagement() {
           <AppSelect<string>
             value={list.draft.linkedYn}
             options={LINKED_OPTIONS}
-            onChange={(linkedYn) => list.setDraft({ linkedYn: linkedYn as DebtorFilter['linkedYn'] })}
+            onChange={(linkedYn) =>
+              list.setDraft({ linkedYn: linkedYn as DebtorFilter['linkedYn'] })
+            }
           />
         </SysFilterItem>
         <SysFilterItem label="Financial Institution">
@@ -211,7 +246,12 @@ export default function DebtorManagement() {
           sort={list.sort}
           onSortChange={list.setSort}
         />
-        <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_CODE_PAGE_SIZE}
+          total={total}
+          onChange={list.setPage}
+        />
       </div>
 
       {detailCd && (

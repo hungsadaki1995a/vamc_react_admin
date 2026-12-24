@@ -37,7 +37,10 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { SortState } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import NotificationHistoryDetailModal from './NotificationHistoryDetailModal';
-import { useDownloadNotificationHistoriesExcel, useNotificationHistories } from './use-notification-histories';
+import {
+  useDownloadNotificationHistoriesExcel,
+  useNotificationHistories,
+} from './use-notification-histories';
 import styles from './notification-history-management.module.scss';
 
 // Notification Send History - List (VPA09050201): view only, searched automatically on entry
@@ -73,14 +76,24 @@ function toSearch(filter: HistoryFilter): NotificationHistorySearch {
  * Frame column order and alignment. No counts from 1 on the newest row; sorting No descending lists the oldest
  * first and counts down from the total.
  */
-function buildColumns(page: number, total: number, sort?: SortState): TableColumnsType<NotificationHistoryItem> {
+function buildColumns(
+  page: number,
+  total: number,
+  sort?: SortState,
+): TableColumnsType<NotificationHistoryItem> {
   const descendingNo = sort?.sortBy === 'no' && sort.sortDirection === 'DESC';
   const rowNo = (index: number) => {
     const position = (page - 1) * SYS_PAGE_SIZE + index;
     return descendingNo ? total - position : position + 1;
   };
   return [
-    { title: 'No', key: 'no', width: 60, sorter: true, render: (_: unknown, __, index) => rowNo(index) },
+    {
+      title: 'No',
+      key: 'no',
+      width: 60,
+      sorter: true,
+      render: (_: unknown, __, index) => rowNo(index),
+    },
     {
       title: 'Code',
       dataIndex: 'notiTmplCd',
@@ -174,7 +187,11 @@ export default function NotificationHistoryManagement() {
     <SysPage>
       <SysTitleBar
         title="Notification Send History"
-        breadcrumb={['System Operation Management', 'Notification Management', 'Notification Send History']}
+        breadcrumb={[
+          'System Operation Management',
+          'Notification Management',
+          'Notification Send History',
+        ]}
       />
       <SysFilterPanel flat className={styles.filter}>
         <SysFilterItem label="Send Period">
@@ -199,7 +216,11 @@ export default function NotificationHistoryManagement() {
             value={list.draft.keyword}
             allowClear
             maxLength={100}
-            placeholder={list.draft.searchType === 'RECIPIENT' ? 'Full e-mail address or phone number' : undefined}
+            placeholder={
+              list.draft.searchType === 'RECIPIENT'
+                ? 'Full e-mail address or phone number'
+                : undefined
+            }
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
             onPressEnter={handleSearch}
           />
@@ -207,12 +228,30 @@ export default function NotificationHistoryManagement() {
       </SysFilterPanel>
       <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />
       {periodError && (
-        <Alert type="error" showIcon title={t('messages.system.notificationHistory.periodRange', { days: NOTI_HISTORY_MAX_DAYS })} />
+        <Alert
+          type="error"
+          showIcon
+          title={t('messages.system.notificationHistory.periodRange', {
+            days: NOTI_HISTORY_MAX_DAYS,
+          })}
+        />
       )}
-      {recipientError && <Alert type="error" showIcon title={t('messages.system.notificationHistory.recipientUnavailable')} />}
+      {recipientError && (
+        <Alert
+          type="error"
+          showIcon
+          title={t('messages.system.notificationHistory.recipientUnavailable')}
+        />
+      )}
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton onClick={() => excel.mutate(search)} loading={excel.isPending} disabled={total === 0} />}
+        actions={
+          <SysExcelButton
+            onClick={() => excel.mutate(search)}
+            loading={excel.isPending}
+            disabled={total === 0}
+          />
+        }
       />
       <SysTable<NotificationHistoryItem>
         rowKey="logId"
@@ -226,7 +265,13 @@ export default function NotificationHistoryManagement() {
         onSortChange={list.setSort}
       />
       <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
-      {detailId && <NotificationHistoryDetailModal key={detailId} logId={detailId} onClose={() => setDetailId(null)} />}
+      {detailId && (
+        <NotificationHistoryDetailModal
+          key={detailId}
+          logId={detailId}
+          onClose={() => setDetailId(null)}
+        />
+      )}
     </SysPage>
   );
 }

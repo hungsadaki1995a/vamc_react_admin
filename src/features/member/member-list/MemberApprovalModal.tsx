@@ -49,7 +49,11 @@ const STAGE_BADGE: Record<ApprovalStage, { label: string; color: StatusBadgeColo
   REJECTED: { label: 'Closed', color: 'red' },
 };
 
-const STEP_NAMES: Record<string, string> = { RCPT: 'Receipt', PRCS: 'Officer in Charge', '1ST_ATRZ': 'Approval' };
+const STEP_NAMES: Record<string, string> = {
+  RCPT: 'Receipt',
+  PRCS: 'Officer in Charge',
+  '1ST_ATRZ': 'Approval',
+};
 
 const YES_NO_OPTIONS: { label: string; value: YesNo }[] = [
   { label: 'Yes', value: 'Y' },
@@ -86,7 +90,12 @@ interface MemberApprovalModalProps {
 }
 
 /** Loads the approval context, then mounts the form of the open action. */
-export default function MemberApprovalModal({ mbrNo, memberName, canWrite, onClose }: MemberApprovalModalProps) {
+export default function MemberApprovalModal({
+  mbrNo,
+  memberName,
+  canWrite,
+  onClose,
+}: MemberApprovalModalProps) {
   const { t } = useTranslation();
   const { data: context, isFetching, isError } = useMemberApprovalContext(mbrNo);
 
@@ -94,9 +103,17 @@ export default function MemberApprovalModal({ mbrNo, memberName, canWrite, onClo
 
   if (!context) {
     return (
-      <Popup open title={t('messages.member.approval.title')} width={560} onCancel={onClose} cancelText={t('messages.dialog.close')}>
+      <Popup
+        open
+        title={t('messages.member.approval.title')}
+        width={560}
+        onCancel={onClose}
+        cancelText={t('messages.dialog.close')}
+      >
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.member.approval.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.member.approval.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       </Popup>
     );
@@ -138,8 +155,16 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
   const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<FieldKey>();
   const [values, setValues] = useState<ApprovalFormState>(initialState);
 
-  const pending = receive.isPending || checkDocuments.isPending || assign.isPending || complete.isPending || approve.isPending;
-  const stage = STAGE_BADGE[context.stage] ?? { label: context.stage, color: 'gray' as StatusBadgeColor };
+  const pending =
+    receive.isPending ||
+    checkDocuments.isPending ||
+    assign.isPending ||
+    complete.isPending ||
+    approve.isPending;
+  const stage = STAGE_BADGE[context.stage] ?? {
+    label: context.stage,
+    color: 'gray' as StatusBadgeColor,
+  };
   const candidateOptions = candidates.map((candidate) => ({
     label: candidate.jbpsNm ? `${candidate.empNm} (${candidate.jbpsNm})` : candidate.empNm,
     value: candidate.empNo,
@@ -152,7 +177,8 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
   };
 
   const validate = (): boolean => {
-    if (action === 'CHECK_DOCUMENTS' && values.documents === 'N') return checkRequired(values, ['supplementNote']);
+    if (action === 'CHECK_DOCUMENTS' && values.documents === 'N')
+      return checkRequired(values, ['supplementNote']);
     if (action === 'ASSIGN') return checkRequired(values, ['assigneeEmpNo']);
     if (action === 'REQUEST') {
       if (!checkRequired(values, ['sgdnMbrCd'])) return false;
@@ -172,8 +198,14 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
     }
     if (action === 'CHECK_DOCUMENTS') {
       const isComplete = values.documents === 'Y';
-      await checkDocuments.mutateAsync({ mbrNo, complete: isComplete, note: values.supplementNote.trim() });
-      return isComplete ? t('messages.member.approval.documentsComplete') : t('messages.member.approval.supplementRequested');
+      await checkDocuments.mutateAsync({
+        mbrNo,
+        complete: isComplete,
+        note: values.supplementNote.trim(),
+      });
+      return isComplete
+        ? t('messages.member.approval.documentsComplete')
+        : t('messages.member.approval.supplementRequested');
     }
     if (action === 'ASSIGN') {
       await assign.mutateAsync({ mbrNo, assigneeEmpNo: values.assigneeEmpNo });
@@ -191,7 +223,10 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
       });
       return t('messages.member.approval.completed');
     }
-    await approve.mutateAsync({ atrzHstryId: context.atrzHstryId as string, comment: values.comment.trim() });
+    await approve.mutateAsync({
+      atrzHstryId: context.atrzHstryId as string,
+      comment: values.comment.trim(),
+    });
     return t('messages.member.approval.approved');
   };
 
@@ -201,14 +236,20 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
       toast.success(await run());
       onClose();
     } catch (error) {
-      const fieldMap = { supplementNote: 'supplementNote', assigneeEmpNo: 'assigneeEmpNo', sgdnMbrCd: 'sgdnMbrCd' } as const;
+      const fieldMap = {
+        supplementNote: 'supplementNote',
+        assigneeEmpNo: 'assigneeEmpNo',
+        sgdnMbrCd: 'sgdnMbrCd',
+      } as const;
       if (!applyApiError(error, {}, fieldMap)) toast.error(errorMessage(error));
     }
   };
 
   const confirmText =
     action === 'CHECK_DOCUMENTS'
-      ? values.documents === 'N' ? 'Request Supplement' : 'Documents Complete'
+      ? values.documents === 'N'
+        ? 'Request Supplement'
+        : 'Documents Complete'
       : CONFIRM_TEXT[action];
 
   return (
@@ -235,7 +276,9 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
             {holderLabel}: {context.assignee.empNm}
           </div>
         )}
-        {context.approver?.empNm && <div className={styles.summaryRow}>Approver: {context.approver.empNm}</div>}
+        {context.approver?.empNm && (
+          <div className={styles.summaryRow}>Approver: {context.approver.empNm}</div>
+        )}
       </div>
 
       {context.steps && context.steps.length > 0 && (
@@ -261,7 +304,9 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
         </div>
       )}
 
-      {action === 'RECEIVE' && <div className={styles.notice}>{t('messages.member.approval.receiveHint')}</div>}
+      {action === 'RECEIVE' && (
+        <div className={styles.notice}>{t('messages.member.approval.receiveHint')}</div>
+      )}
 
       {action === 'CHECK_DOCUMENTS' && (
         <>
@@ -284,7 +329,9 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
                 maxLength={1000}
                 placeholder="Describe what the applicant must supplement"
                 value={values.supplementNote}
-                onChange={(event) => patch({ supplementNote: event.target.value }, 'supplementNote')}
+                onChange={(event) =>
+                  patch({ supplementNote: event.target.value }, 'supplementNote')
+                }
               />
               {errors.supplementNote && <div className={styles.error}>{errors.supplementNote}</div>}
             </div>

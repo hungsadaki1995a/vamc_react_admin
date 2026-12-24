@@ -98,7 +98,9 @@ export default function ProgramManagement() {
             value={list.draft.prgrmCd}
             allowClear
             onChange={(e) => list.setDraft({ prgrmCd: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Program Name">
@@ -106,15 +108,31 @@ export default function ProgramManagement() {
             value={list.draft.prgrmNm}
             allowClear
             onChange={(e) => list.setDraft({ prgrmNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSectionHeader
         total={data?.totalElements ?? 0}
-        actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} disabled={!data?.totalElements} />}
+        actions={
+          <SysExcelButton
+            loading={excel.isPending}
+            onClick={() => excel.mutate(list.applied)}
+            disabled={!data?.totalElements}
+          />
+        }
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModalItem(null)}>
@@ -134,7 +152,12 @@ export default function ProgramManagement() {
           sort={list.sort}
           onSortChange={list.setSort}
         />
-        <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_PAGE_SIZE}
+          total={data?.totalElements ?? 0}
+          onChange={list.setPage}
+        />
       </div>
 
       {modalItem !== undefined && (

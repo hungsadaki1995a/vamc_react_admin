@@ -36,7 +36,11 @@ interface CollateralAssetSearchPopupProps {
   onClose: () => void;
 }
 
-export default function CollateralAssetSearchPopup({ linkedCodes = [], onAdd, onClose }: CollateralAssetSearchPopupProps) {
+export default function CollateralAssetSearchPopup({
+  linkedCodes = [],
+  onAdd,
+  onClose,
+}: CollateralAssetSearchPopupProps) {
   const categories = useCommonCodes('CLTR_AST_TYPE_CD');
   const list = usePagedList<Filter>(INITIAL);
   const { data, isFetching, refetch } = useCollateralAssetSearch(
@@ -74,7 +78,14 @@ export default function CollateralAssetSearchPopup({ linkedCodes = [], onAdd, on
       ellipsis: true,
       render: (v: string) => (isLinked(v) ? `${v} (Linked)` : v),
     },
-    { title: 'Collateral Name', dataIndex: 'cltrAstNm', sorter: true, width: 130, ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: 'Collateral Name',
+      dataIndex: 'cltrAstNm',
+      sorter: true,
+      width: 130,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Collateral Category / Type',
       dataIndex: 'cltrAstTypeNm',
@@ -84,7 +95,14 @@ export default function CollateralAssetSearchPopup({ linkedCodes = [], onAdd, on
       ellipsis: true,
       render: (v: string | undefined, row) => v || row.cltrAstTypeCd || '-',
     },
-    { title: 'Linked NPLs', dataIndex: 'bndCnt', sorter: true, width: 108, align: 'right', render: (v?: number) => v ?? 0 },
+    {
+      title: 'Linked NPLs',
+      dataIndex: 'bndCnt',
+      sorter: true,
+      width: 108,
+      align: 'right',
+      render: (v?: number) => v ?? 0,
+    },
   ];
 
   return (
@@ -153,7 +171,12 @@ export default function CollateralAssetSearchPopup({ linkedCodes = [], onAdd, on
               onSelect: toggle,
             }}
           />
-          <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
+          <SysPager
+            page={list.page}
+            pageSize={SYS_PAGE_SIZE}
+            total={total}
+            onChange={list.setPage}
+          />
         </div>
       </div>
     </SysFormModal>

@@ -191,7 +191,11 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
   // Approval Status (kept for modal compatibility)
   const stageUpper = (res.atrzStage || '').toUpperCase();
   let approvalStatus: ApprovalStatus = 'Not Received';
-  if (stageUpper.includes('REQUEST') || stageUpper === 'REQUESTED' || stageUpper === 'SUPPLEMENT_REQUESTED') {
+  if (
+    stageUpper.includes('REQUEST') ||
+    stageUpper === 'REQUESTED' ||
+    stageUpper === 'SUPPLEMENT_REQUESTED'
+  ) {
     approvalStatus = 'Requested';
   } else if (stageUpper.includes('PROGRESS') || stageUpper === 'IN_PROGRESS') {
     approvalStatus = 'In Progress';
@@ -236,19 +240,16 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
 
   // Sign-up Channel
   const chnlUpper = (res.mbrJoinChnlCd || '').toUpperCase();
-  const signUpChannel = chnlUpper === 'ON' || chnlUpper === 'ONLINE'
-    ? 'Online'
-    : chnlUpper === 'OFF' || chnlUpper === 'OFFLINE'
-      ? 'Offline'
-      : '-';
+  const signUpChannel =
+    chnlUpper === 'ON' || chnlUpper === 'ONLINE'
+      ? 'Online'
+      : chnlUpper === 'OFF' || chnlUpper === 'OFFLINE'
+        ? 'Offline'
+        : '-';
 
   // Membership (type of currently valid period: Paid / Exempt, '-' if none)
   const payUpper = (res.mbrshpPayCd || '').toUpperCase();
-  const membership = payUpper === 'PAID'
-    ? 'Paid'
-    : payUpper === 'EXEMPT'
-      ? 'Exempt'
-      : '-';
+  const membership = payUpper === 'PAID' ? 'Paid' : payUpper === 'EXEMPT' ? 'Exempt' : '-';
 
   return {
     id: res.mbrNo || res.lgnId || (res.no ? String(res.no) : `mem-${index + 1}`),
@@ -267,7 +268,7 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
     applicationDate: formatDate(res.aplyDt),
     receivedDate: formatDate(res.rcptDt),
     attachments: res.atchFileCnt ?? 0,
-    companyName: memberType === 'Organization' ? (res.orgnzNm || '-') : '-',
+    companyName: memberType === 'Organization' ? res.orgnzNm || '-' : '-',
     signUpChannel,
     membership,
     membershipExpiryDate: formatDate(res.mbrshpExprDt),
@@ -299,7 +300,11 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
   }
 
   // Member Type filter
-  if (!params.memberTypeAll && params.selectedMemberTypes && params.selectedMemberTypes.length > 0) {
+  if (
+    !params.memberTypeAll &&
+    params.selectedMemberTypes &&
+    params.selectedMemberTypes.length > 0
+  ) {
     const typeMap: Record<MemberType, 'P' | 'F' | 'O'> = {
       General: 'P',
       Foreigner: 'F',
@@ -310,13 +315,16 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
 
   // Status filter
   if (!params.statusAll && params.selectedStatuses && params.selectedStatuses.length > 0) {
-    const statusMap: Record<string, 'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'> = {
+    const statusMap: Record<
+      string,
+      'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
+    > = {
       'Pending Approval': 'PENDING_APPROVAL',
       'Supplement Requested': 'SUPPLEMENT_REQUESTED',
-      'Rejected': 'REJECTED',
-      'Active': 'ACTIVE',
-      'Locked': 'LOCKED',
-      'Suspended': 'SUSPENDED',
+      Rejected: 'REJECTED',
+      Active: 'ACTIVE',
+      Locked: 'LOCKED',
+      Suspended: 'SUSPENDED',
     };
     const mapped = params.selectedStatuses
       .map((s) => statusMap[s])
@@ -327,7 +335,11 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
   }
 
   // Membership filter
-  if (!params.membershipAll && params.selectedMemberships && params.selectedMemberships.length > 0) {
+  if (
+    !params.membershipAll &&
+    params.selectedMemberships &&
+    params.selectedMemberships.length > 0
+  ) {
     const payMap: Record<MembershipType, 'PAID' | 'EXEMPT' | 'NONE'> = {
       Paid: 'PAID',
       Exempt: 'EXEMPT',
@@ -399,8 +411,8 @@ export function useMembers(
       }
 
       const pageData: PageResponseMemberResponse | undefined = response.data?.data;
-      const rawContent: MemberResponse[] = pageData?.content
-        ?? (Array.isArray(pageData) ? pageData : []);
+      const rawContent: MemberResponse[] =
+        pageData?.content ?? (Array.isArray(pageData) ? pageData : []);
 
       const items: MemberItem[] = rawContent.map((m, idx) => mapMemberResponseToItem(m, idx));
       const total = pageData?.totalElements ?? items.length;
@@ -425,8 +437,8 @@ export function useMembers(
     ...queryResult,
     items: queryResult.data?.items ?? [],
     total: queryResult.data?.total ?? 0,
-    page: queryResult.data?.page ?? (params.page ?? 1),
-    pageSize: queryResult.data?.pageSize ?? (params.pageSize ?? 20),
+    page: queryResult.data?.page ?? params.page ?? 1,
+    pageSize: queryResult.data?.pageSize ?? params.pageSize ?? 20,
     totalPages: queryResult.data?.totalPages ?? 0,
   };
 }
@@ -603,7 +615,9 @@ export interface UploadMemberDocumentVariables {
 export function useRemoveMemberDocument() {
   return useMutation({
     mutationFn: async ({ sessionId, fileId }: { sessionId: string; fileId?: string }) => {
-      await (fileId ? removeMemberDocument(sessionId, fileId) : cancelMemberDocumentSession(sessionId));
+      await (fileId
+        ? removeMemberDocument(sessionId, fileId)
+        : cancelMemberDocumentSession(sessionId));
     },
   });
 }

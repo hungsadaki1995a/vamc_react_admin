@@ -72,7 +72,10 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
     setAdding(false);
     const added = await readPicked.mutateAsync(assets);
     // An asset unlinked before and picked again is its saved row.
-    setDraft([...rows, ...added.map((row) => saved.find((s) => s.cltrAstCd === row.cltrAstCd) ?? row)]);
+    setDraft([
+      ...rows,
+      ...added.map((row) => saved.find((s) => s.cltrAstCd === row.cltrAstCd) ?? row),
+    ]);
   };
 
   const handleSave = async () => {
@@ -164,7 +167,9 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
         {npl?.chgPsblCd === 'LOT' && (
           <Banner error>{t('messages.npl.mapInLot', { code: npl.bndLotNo || '-' })}</Banner>
         )}
-        {npl?.chgPsblCd === 'BROKERAGE' && <Banner error>{t('messages.npl.mapInBrokerage')}</Banner>}
+        {npl?.chgPsblCd === 'BROKERAGE' && (
+          <Banner error>{t('messages.npl.mapInBrokerage')}</Banner>
+        )}
         <SysTable<NplMappingCollateral>
           fill
           className={`${styles.linkedTable} ${npl ? '' : styles.blank}`}

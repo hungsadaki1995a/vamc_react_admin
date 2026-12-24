@@ -20,8 +20,7 @@ export default function ProgressBar({
   className,
 }: ProgressBarProps) {
   const clamped = Math.min(100, Math.max(0, percent));
-  const resolvedStatus: ProgressStatus =
-    status === 'active' && clamped >= 100 ? 'success' : status;
+  const resolvedStatus: ProgressStatus = status === 'active' && clamped >= 100 ? 'success' : status;
 
   const statusFillClass =
     resolvedStatus === 'error'
@@ -42,7 +41,9 @@ export default function ProgressBar({
       {(label !== undefined || showPercent) && (
         <div className={styles.header}>
           <span className={styles.label}>{label}</span>
-          {showPercent && <span className={[styles.percent, statusTextClass].join(' ')}>{clamped}%</span>}
+          {showPercent && (
+            <span className={[styles.percent, statusTextClass].join(' ')}>{clamped}%</span>
+          )}
         </div>
       )}
       <div

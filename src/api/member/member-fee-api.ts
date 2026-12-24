@@ -35,8 +35,11 @@ export const MEMBER_FEE_ERRORS = { periodOverlap: 'MBR016' } as const;
 
 const fee = (mbrNo: string) => `/api/v1/members/${encodeURIComponent(mbrNo)}/membership-fee`;
 
-export const getMemberFeePayments = (mbrNo: string) => apiGet<MemberFeePayment[]>(`${fee(mbrNo)}/history`, undefined, []);
+export const getMemberFeePayments = (mbrNo: string) =>
+  apiGet<MemberFeePayment[]>(`${fee(mbrNo)}/history`, undefined, []);
 
 /** The member becomes a full member for the period; Paid also sends the fee-confirmed mail. */
-export const registerMembershipPayment = (mbrNo: string, request: RegisterMembershipPaymentRequest) =>
-  apiPost<unknown>(`${fee(mbrNo)}/payments`, request);
+export const registerMembershipPayment = (
+  mbrNo: string,
+  request: RegisterMembershipPaymentRequest,
+) => apiPost<unknown>(`${fee(mbrNo)}/payments`, request);

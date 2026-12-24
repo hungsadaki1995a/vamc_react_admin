@@ -37,7 +37,9 @@ export interface MemberDocumentUpload {
 
 const BASE = '/api/v1/member-document-sessions';
 
-export async function openMemberDocumentSession(mbrTypeCd: MemberDocumentType): Promise<MemberDocumentSession> {
+export async function openMemberDocumentSession(
+  mbrTypeCd: MemberDocumentType,
+): Promise<MemberDocumentSession> {
   const { data } = await apiClient.post<{ data?: MemberDocumentSession }>(BASE, { mbrTypeCd });
   if (!data.data) throw new Error(i18n.t('messages.api.uploadSessionNotOpened'));
   return data.data;
@@ -51,9 +53,13 @@ export async function uploadMemberDocument(
 ): Promise<MemberDocumentUpload> {
   const body = new FormData();
   body.append('file', file);
-  const { data } = await apiClient.post<{ data?: MemberDocumentUpload }>(`${BASE}/${sessionId}/files`, body, {
-    params: { slot },
-  });
+  const { data } = await apiClient.post<{ data?: MemberDocumentUpload }>(
+    `${BASE}/${sessionId}/files`,
+    body,
+    {
+      params: { slot },
+    },
+  );
   if (!data.data) throw new Error(i18n.t('messages.api.uploadNoFile'));
   return data.data;
 }
@@ -61,4 +67,5 @@ export async function uploadMemberDocument(
 export const removeMemberDocument = (sessionId: string, fileId: string) =>
   apiClient.delete(`${BASE}/${sessionId}/files/${fileId}`);
 
-export const cancelMemberDocumentSession = (sessionId: string) => apiClient.delete(`${BASE}/${sessionId}`);
+export const cancelMemberDocumentSession = (sessionId: string) =>
+  apiClient.delete(`${BASE}/${sessionId}`);

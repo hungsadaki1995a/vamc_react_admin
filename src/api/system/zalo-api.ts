@@ -118,7 +118,15 @@ export interface ZaloSendResult {
 }
 
 /** Sample variables filled by the server on preview / test send. */
-export const ZALO_SAMPLE_VARIABLES = ['mbrNm', 'mbrNo', 'empNm', 'otp', 'validMinutes', 'link', 'reason'] as const;
+export const ZALO_SAMPLE_VARIABLES = [
+  'mbrNm',
+  'mbrNo',
+  'empNm',
+  'otp',
+  'validMinutes',
+  'link',
+  'reason',
+] as const;
 
 // ── Users (A09050300) ────────────────────────────────────────────────────────
 
@@ -241,9 +249,11 @@ export const getZaloStatus = () => apiGet<ZaloStatus>(`${BASE}/status`);
 export const getZaloTemplates = (search: ZaloTemplateSearch, query: PageQuery) =>
   apiGet<PageResponse<ZaloTemplate>>(TEMPLATES, { ...search, ...query });
 
-export const getZaloTemplate = (tplCd: string) => apiGet<ZaloTemplate>(`${TEMPLATES}/${encodeURIComponent(tplCd)}`);
+export const getZaloTemplate = (tplCd: string) =>
+  apiGet<ZaloTemplate>(`${TEMPLATES}/${encodeURIComponent(tplCd)}`);
 
-export const createZaloTemplate = (request: CreateZaloTemplateRequest) => apiPost<ZaloTemplate>(TEMPLATES, request);
+export const createZaloTemplate = (request: CreateZaloTemplateRequest) =>
+  apiPost<ZaloTemplate>(TEMPLATES, request);
 
 export const updateZaloTemplate = (tplCd: string, request: ZaloTemplateRequest) =>
   apiPut<ZaloTemplate>(`${TEMPLATES}/${encodeURIComponent(tplCd)}`, request);
@@ -257,10 +267,15 @@ export const downloadZaloTemplatesExcel = (search: ZaloTemplateSearch) =>
 export const changeZaloTemplateUse = (tplCd: string, useYn: YesNo) =>
   apiPatch<ZaloTemplate>(`${TEMPLATES}/${encodeURIComponent(tplCd)}/use`, { useYn });
 
-export const previewZaloTemplate = (request: ZaloPreviewRequest) => apiPost<ZaloPreview>(`${TEMPLATES}/preview`, request);
+export const previewZaloTemplate = (request: ZaloPreviewRequest) =>
+  apiPost<ZaloPreview>(`${TEMPLATES}/preview`, request);
 
 /** Demo mode: simulated; the sending shows in Notification Send History. */
-export const testSendZaloTemplate = (tplCd: string, phone: string, params?: Record<string, string>) =>
+export const testSendZaloTemplate = (
+  tplCd: string,
+  phone: string,
+  params?: Record<string, string>,
+) =>
   apiPost<ZaloSendResult>(`${TEMPLATES}/${encodeURIComponent(tplCd)}/test-send`, { phone, params });
 
 export const getZaloUsers = (search: ZaloUserSearch, query: PageQuery) =>
@@ -269,9 +284,11 @@ export const getZaloUsers = (search: ZaloUserSearch, query: PageQuery) =>
 export const getZaloUserSummary = () => apiGet<ZaloUserSummary>(`${USERS}/summary`);
 
 /** Masked like the list. */
-export const downloadZaloUsersExcel = (search: ZaloUserSearch) => apiDownload(`${USERS}/excel`, 'zalo-users.xlsx', search);
+export const downloadZaloUsersExcel = (search: ZaloUserSearch) =>
+  apiDownload(`${USERS}/excel`, 'zalo-users.xlsx', search);
 
-export const getZaloUser = (zaloUserId: string) => apiGet<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}`);
+export const getZaloUser = (zaloUserId: string) =>
+  apiGet<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}`);
 
 /** Follow, phone share, link and unlink events (50 newest). */
 export const getZaloUserHistory = (zaloUserId: string) =>
@@ -287,10 +304,12 @@ export const sendZaloUserTestMessage = (zaloUserId: string, tplCd: string) =>
 export const linkZaloUser = (zaloUserId: string, request: LinkZaloUserRequest) =>
   apiPut<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}/link`, request);
 
-export const unlinkZaloUser = (zaloUserId: string) => apiDelete<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}/link`);
+export const unlinkZaloUser = (zaloUserId: string) =>
+  apiDelete<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}/link`);
 
 /** ZNS template MBR_JOIN_WELCOME with the OA follow link. */
-export const sendZaloInvitation = (request: ZaloInvitationRequest) => apiPost<ZaloSendResult>(`${USERS}/invitations`, request);
+export const sendZaloInvitation = (request: ZaloInvitationRequest) =>
+  apiPost<ZaloSendResult>(`${USERS}/invitations`, request);
 
 /** Demo mode only (404 ZAL011 otherwise): follow + phone share, auto link on a single match. */
 export const simulateZaloFollow = (request: SimulateZaloFollowRequest) =>

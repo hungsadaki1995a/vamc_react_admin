@@ -66,8 +66,7 @@ export const useTabStore = create<TabStore>()(
           key: menuItem.key,
           menuKey: menuItem.key,
           title: menuItem.label,
-          componentKey:
-            COMPONENT_KEY_OVERRIDES[menuItem.key] ?? menuItem.componentPath ?? '',
+          componentKey: COMPONENT_KEY_OVERRIDES[menuItem.key] ?? menuItem.componentPath ?? '',
           sceId: menuItem.sceId,
           labelKey: menuItem.labelKey,
           params,
@@ -116,9 +115,7 @@ export const useTabStore = create<TabStore>()(
       closeOtherTabs: (key: string) => {
         const { tabs } = get();
         const newTabs = tabs.filter((t) => t.key === key || t.pinned);
-        tabs
-          .filter((t) => !(t.key === key || t.pinned))
-          .forEach((t) => abortTabRequests(t.key));
+        tabs.filter((t) => !(t.key === key || t.pinned)).forEach((t) => abortTabRequests(t.key));
         set({ tabs: newTabs, activeTabKey: key });
       },
 
@@ -127,12 +124,8 @@ export const useTabStore = create<TabStore>()(
         const idx = tabs.findIndex((t) => t.key === key);
         if (idx === -1) return;
 
-        const newTabs = tabs.filter(
-          (t, i) => i <= idx || t.pinned
-        );
-        tabs
-          .filter((t, i) => !(i <= idx || t.pinned))
-          .forEach((t) => abortTabRequests(t.key));
+        const newTabs = tabs.filter((t, i) => i <= idx || t.pinned);
+        tabs.filter((t, i) => !(i <= idx || t.pinned)).forEach((t) => abortTabRequests(t.key));
         const activeStillExists = newTabs.some((t) => t.key === activeTabKey);
         set({
           tabs: newTabs,
@@ -157,7 +150,7 @@ export const useTabStore = create<TabStore>()(
       pinTab: (key: string) => {
         set((state) => ({
           tabs: state.tabs.map((t) =>
-            t.key === key ? { ...t, pinned: true, closable: false } : t
+            t.key === key ? { ...t, pinned: true, closable: false } : t,
           ),
         }));
       },
@@ -165,7 +158,7 @@ export const useTabStore = create<TabStore>()(
       unpinTab: (key: string) => {
         set((state) => ({
           tabs: state.tabs.map((t) =>
-            t.key === key ? { ...t, pinned: false, closable: true } : t
+            t.key === key ? { ...t, pinned: false, closable: true } : t,
           ),
         }));
       },
@@ -198,6 +191,6 @@ export const useTabStore = create<TabStore>()(
         tabs: state.tabs,
         activeTabKey: state.activeTabKey,
       }),
-    }
-  )
+    },
+  ),
 );

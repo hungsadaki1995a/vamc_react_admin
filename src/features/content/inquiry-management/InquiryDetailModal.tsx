@@ -8,7 +8,10 @@ import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
 import RichTextEditor from '@/features/content/_shared/RichTextEditor';
-import { originalFileName, useDownloadContentFile } from '@/features/content/_shared/use-content-files';
+import {
+  originalFileName,
+  useDownloadContentFile,
+} from '@/features/content/_shared/use-content-files';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { formatSysDateTime } from '@/utils/system-utils';
 import type { InquiryItem } from './inquiry.types';
@@ -113,7 +116,9 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
           <SysField label="Customer">{detail.customerLoginId || '-'}</SysField>
           <SysField label="Inquirer">{detail.inquirerNm || '-'}</SysField>
           <SysField label="Email, Mobile">{contact}</SysField>
-          <SysField label="Answer Notification">{channelText(detail.notificationChannels)}</SysField>
+          <SysField label="Answer Notification">
+            {channelText(detail.notificationChannels)}
+          </SysField>
           <SysField label="Registered Date">{formatSysDateTime(detail.crtDt)}</SysField>
           <SysField label="Inquiry Title" span="full">
             {detail.title || '-'}

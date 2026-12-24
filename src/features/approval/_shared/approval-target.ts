@@ -15,20 +15,42 @@ const withCurrency = (amount: number | undefined, crncCd?: string) =>
  */
 export function targetSummaryRows(target: ApprovalTargetSummary): ApprovalDetailRow[] {
   const rows: (ApprovalDetailRow | null)[] = [
-    target.srvcCtrtNo && target.srvcAplyNo ? { label: i18n.t('approval.target.applicationNo'), value: target.srvcAplyNo } : null,
-    target.mstCtrtNo ? { label: i18n.t('approval.target.mainContract'), value: target.mstCtrtNo } : null,
-    target.mbrNo || target.mbrNm ? { label: i18n.t('approval.target.member'), value: target.mbrNm ? `${target.mbrNm} (${target.mbrNo ?? '-'})` : target.mbrNo } : null,
+    target.srvcCtrtNo && target.srvcAplyNo
+      ? { label: i18n.t('approval.target.applicationNo'), value: target.srvcAplyNo }
+      : null,
+    target.mstCtrtNo
+      ? { label: i18n.t('approval.target.mainContract'), value: target.mstCtrtNo }
+      : null,
+    target.mbrNo || target.mbrNm
+      ? {
+          label: i18n.t('approval.target.member'),
+          value: target.mbrNm ? `${target.mbrNm} (${target.mbrNo ?? '-'})` : target.mbrNo,
+        }
+      : null,
     target.bndLotYn === 'Y' || target.bndLotId
       ? { label: i18n.t('approval.target.lot'), value: target.bndLotNm || target.bndLotId || '-' }
       : target.bndCd
         ? { label: i18n.t('approval.target.npl'), value: target.bndCd }
         : null,
-    target.totEvlAmt !== undefined ? { label: i18n.t('approval.target.totalEvaluation'), value: withCurrency(target.totEvlAmt, target.crncCd) } : null,
-    target.prpPrc !== undefined ? { label: i18n.t('approval.target.price'), value: withCurrency(target.prpPrc, target.crncCd) } : null,
+    target.totEvlAmt !== undefined
+      ? {
+          label: i18n.t('approval.target.totalEvaluation'),
+          value: withCurrency(target.totEvlAmt, target.crncCd),
+        }
+      : null,
+    target.prpPrc !== undefined
+      ? {
+          label: i18n.t('approval.target.price'),
+          value: withCurrency(target.prpPrc, target.crncCd),
+        }
+      : null,
     target.feeAmt !== undefined || target.feeClclnMthCd
       ? {
           label: i18n.t('approval.target.fee'),
-          value: [withCurrency(target.feeAmt, target.crncCd), target.feeClclnMthCd && codeLabel('trade.feeMethods', target.feeClclnMthCd)]
+          value: [
+            withCurrency(target.feeAmt, target.crncCd),
+            target.feeClclnMthCd && codeLabel('trade.feeMethods', target.feeClclnMthCd),
+          ]
             .filter(Boolean)
             .join(' · '),
         }

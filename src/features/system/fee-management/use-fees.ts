@@ -14,7 +14,14 @@ import {
   updateFee,
   updateFeeSchedule,
 } from '@/api/system/fee-api';
-import type { Fee, FeeRequest, FeeSchedule, FeeScheduleRequest, FeeSearch, YesNo } from '@/api/system/fee-api';
+import type {
+  Fee,
+  FeeRequest,
+  FeeSchedule,
+  FeeScheduleRequest,
+  FeeSearch,
+  YesNo,
+} from '@/api/system/fee-api';
 
 // Data hooks of Fee Management (VPA09010301 / VPA090103P01) — the screen never calls the API itself.
 
@@ -40,9 +47,13 @@ const AFTER_SAVE = { invalidate: [FEE_KEYS.lists], markStale: [FEE_KEYS.details]
 
 /** Paged fee list (20 rows; default server order is batch / type / order unless `sortBy` is set). */
 export function useFees(search: FeeSearch, query: PageQuery) {
-  return useApiQuery<PageResponse<Fee>>(FEE_KEYS.list(search, query), () => getFees(search, query), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<Fee>>(
+    FEE_KEYS.list(search, query),
+    () => getFees(search, query),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** One fee item for the edit popup; skipped while `feeId` is null (register). */
@@ -67,19 +78,25 @@ export interface SaveFeeVariables {
 /** Registers / edits a fee item in one call (Use included). */
 export function useSaveFee() {
   return useApiAction(
-    ({ feeId, request }: SaveFeeVariables) => (feeId === null ? createFee(request) : updateFee(feeId, request)),
+    ({ feeId, request }: SaveFeeVariables) =>
+      feeId === null ? createFee(request) : updateFee(feeId, request),
     AFTER_SAVE,
   );
 }
 
 /** Fee Schedule [Edit] (PUT /platform/fees/schedule). */
 export function useSaveFeeSchedule() {
-  return useApiAction((request: FeeScheduleRequest) => updateFeeSchedule(request), { invalidate: [FEE_KEYS.schedule] });
+  return useApiAction((request: FeeScheduleRequest) => updateFeeSchedule(request), {
+    invalidate: [FEE_KEYS.schedule],
+  });
 }
 
 /** Use switch of a legacy `MDT` item (PUT rejects that type). */
 export function useChangeFeeUse() {
-  return useApiAction(({ feeId, useYn }: { feeId: string; useYn: YesNo }) => changeFeeUse([feeId], useYn), AFTER_SAVE);
+  return useApiAction(
+    ({ feeId, useYn }: { feeId: string; useYn: YesNo }) => changeFeeUse([feeId], useYn),
+    AFTER_SAVE,
+  );
 }
 
 /** Deletes a legacy `MDT` item (not in use, not referenced). */

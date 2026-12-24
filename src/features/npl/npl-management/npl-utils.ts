@@ -22,13 +22,21 @@ export const UNDER_CONTRACT = 'UC';
 export const SOLD = 'SD';
 
 /** Also the Collateral Asset Status (CLTR_AST_STTS_CD). */
-export const NPL_STATUS: Record<string, string> = { SA: 'On Sale', [UNDER_CONTRACT]: 'Under Contract', [SOLD]: 'Sale Completed' };
+export const NPL_STATUS: Record<string, string> = {
+  SA: 'On Sale',
+  [UNDER_CONTRACT]: 'Under Contract',
+  [SOLD]: 'Sale Completed',
+};
 
 /** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
 export const VAMC_ASSET = 'V';
 /** Not offered in the Asset Category filter. */
 export const MEMBER_REGISTERED = 'M';
-const ASSET_CATEGORY: Record<string, string> = { [VAMC_ASSET]: 'VAMC Asset', P: 'Brokerage', D: 'DATC' };
+const ASSET_CATEGORY: Record<string, string> = {
+  [VAMC_ASSET]: 'VAMC Asset',
+  P: 'Brokerage',
+  D: 'DATC',
+};
 
 export const assetCategory = (code?: string) => (code ? (ASSET_CATEGORY[code] ?? code) : '-');
 
@@ -50,7 +58,9 @@ export const DISCLOSURE_BY_CODE: Record<string, DisclosureStatus> = {
 };
 
 /** Disclosure status from the server flags: sold > shown on the platform > published before but hidden now. */
-export function disclosureStatus(npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'pblntYn'>): DisclosureStatus {
+export function disclosureStatus(
+  npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'pblntYn'>,
+): DisclosureStatus {
   if (npl.bndSttsCd === SOLD) return 'sold';
   if (npl.expsrYn === 'Y') return 'open';
   return npl.pblntYn === 'Y' ? 'suspended' : 'before';
@@ -152,7 +162,8 @@ export function displayValue(key: NplFieldKey, values: NplValues): string {
 
 // ── Server detail → popup values ─────────────────────────────────────────────
 
-const text = (value?: number | null) => (value === undefined || value === null ? undefined : String(value));
+const text = (value?: number | null) =>
+  value === undefined || value === null ? undefined : String(value);
 
 /** Items the server does not return yet stay empty (shown as `-`). */
 export function toNplValues(npl: NplDetail): NplValues {
@@ -196,7 +207,8 @@ export function toCreditor(npl: NplDetail): CreditorValue | null {
   };
 }
 
-export const debtorType = (code?: string) => (code ? (code === 'P' ? 'Individual' : 'Corporate') : '-');
+export const debtorType = (code?: string) =>
+  code ? (code === 'P' ? 'Individual' : 'Corporate') : '-';
 
 /** Order of rows sorted on the screen; empty values come first. */
 export const compareText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');

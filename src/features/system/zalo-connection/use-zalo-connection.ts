@@ -1,6 +1,11 @@
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
-import { changeZaloAutoRefresh, getZaloConnection, refreshZaloToken, testZaloConnection } from '@/api/system/zalo-connection-api';
+import {
+  changeZaloAutoRefresh,
+  getZaloConnection,
+  refreshZaloToken,
+  testZaloConnection,
+} from '@/api/system/zalo-connection-api';
 import type { ZaloConnection } from '@/api/system/zalo-connection-api';
 import type { YesNo } from '@/config/sys-constants';
 
@@ -25,5 +30,7 @@ export function useRefreshZaloToken() {
 }
 
 export function useChangeZaloAutoRefresh() {
-  return useApiAction((autoRfrshYn: YesNo) => changeZaloAutoRefresh(autoRfrshYn), { invalidate: [ZALO_CONNECTION_KEYS.all] });
+  return useApiAction((autoRfrshYn: YesNo) => changeZaloAutoRefresh(autoRfrshYn), {
+    invalidate: [ZALO_CONNECTION_KEYS.all],
+  });
 }

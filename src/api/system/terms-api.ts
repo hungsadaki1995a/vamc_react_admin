@@ -55,8 +55,10 @@ export const getTermsPolicies = (search: TermsPolicySearch, page: PageQuery) =>
   apiGet<PageResponse<TermsPolicyItem>>(TERMS_BASE, { ...search, ...page });
 export const getTermsPolicy = (termsId: string) =>
   apiGet<TermsPolicyDetail>(`${TERMS_BASE}/${encodeURIComponent(termsId)}`);
-export const createTermsPolicy = (req: CreateTermsPolicyRequest) => apiPost<TermsPolicyDetail>(TERMS_BASE, req);
+export const createTermsPolicy = (req: CreateTermsPolicyRequest) =>
+  apiPost<TermsPolicyDetail>(TERMS_BASE, req);
 export const updateTermsPolicy = (termsId: string, req: UpdateTermsPolicyRequest) =>
   apiPut<TermsPolicyDetail>(`${TERMS_BASE}/${encodeURIComponent(termsId)}`, req);
 /** Scheduled versions only (TRM008). */
-export const deleteTermsPolicies = (termsIds: string[]) => apiDelete<number>(TERMS_BASE, { termsIds });
+export const deleteTermsPolicies = (termsIds: string[]) =>
+  apiDelete<number>(TERMS_BASE, { termsIds });

@@ -18,7 +18,15 @@ import { codeLabel } from '@/lib/i18n/code-label';
 // Shared helpers of Zalo Sending Limits (menu A09050500): code lists, number texts, the rule form and its explanation.
 
 export const LIMIT_SCOPES: ZaloLimitScope[] = ['SYSTEM', 'RECIPIENT', 'SENDER'];
-export const LIMIT_MSG_TYPES: ZaloLimitMsgType[] = ['ALL', 'ZNS', 'INVITE', 'OTP', 'STATUS', 'TEST', 'OA'];
+export const LIMIT_MSG_TYPES: ZaloLimitMsgType[] = [
+  'ALL',
+  'ZNS',
+  'INVITE',
+  'OTP',
+  'STATUS',
+  'TEST',
+  'OA',
+];
 /** Order of the Unit Prices / By Message Type rows. */
 export const PRICE_TYPES: ZaloMsgType[] = ['INVITE', 'OTP', 'STATUS', 'TEST', 'OA'];
 /** Highest unit price accepted by the server. */
@@ -80,7 +88,14 @@ export interface RuleFormState {
   lmtExpln: string;
 }
 
-export type RuleFieldKey = 'lmtScopeCd' | 'zaloMsgTypeCd' | 'lmtVal' | 'warnRt' | 'efctBgngDt' | 'efctEndDt' | 'lmtExpln';
+export type RuleFieldKey =
+  | 'lmtScopeCd'
+  | 'zaloMsgTypeCd'
+  | 'lmtVal'
+  | 'warnRt'
+  | 'efctBgngDt'
+  | 'efctEndDt'
+  | 'lmtExpln';
 
 function toDay(value?: string | null): Dayjs | null {
   if (!value) return null;
@@ -141,12 +156,14 @@ export function ruleFormErrors(values: RuleFormState): Partial<Record<RuleFieldK
   const required = i18n.t('messages.zalo.limits.required');
   if (values.lmtVal === null) errors.lmtVal = required;
   if (values.warnRt === null) errors.warnRt = required;
-  else if (values.warnRt < 1 || values.warnRt > 100) errors.warnRt = i18n.t('messages.zalo.limits.warnRange');
+  else if (values.warnRt < 1 || values.warnRt > 100)
+    errors.warnRt = i18n.t('messages.zalo.limits.warnRange');
   if (!values.efctBgngDt) errors.efctBgngDt = required;
   else if (values.efctEndDt && values.efctEndDt.isBefore(values.efctBgngDt, 'day')) {
     errors.efctEndDt = i18n.t('messages.zalo.limits.endBeforeStart');
   }
-  if (values.lmtMsrCd === 'COST' && values.zaloMsgTypeCd === 'OA') errors.lmtVal = i18n.t('messages.zalo.limits.oaNoCost');
+  if (values.lmtMsrCd === 'COST' && values.zaloMsgTypeCd === 'OA')
+    errors.lmtVal = i18n.t('messages.zalo.limits.oaNoCost');
   return errors;
 }
 
@@ -164,7 +181,11 @@ export function toUpdateRequest(values: RuleFormState): UpdateZaloLimitRuleReque
 }
 
 export function toCreateRequest(values: RuleFormState): CreateZaloLimitRuleRequest {
-  return { ...toUpdateRequest(values), lmtScopeCd: values.lmtScopeCd, zaloMsgTypeCd: values.zaloMsgTypeCd };
+  return {
+    ...toUpdateRequest(values),
+    lmtScopeCd: values.lmtScopeCd,
+    zaloMsgTypeCd: values.zaloMsgTypeCd,
+  };
 }
 
 /** Value at which a warning is raised: ceil(limit × warn %). */
@@ -187,7 +208,11 @@ export function ruleExplanation(values: RuleFormState, lmtCd: string): string {
     unit: unitText(values.lmtMsrCd),
     code: lmtCd,
   };
-  const head = i18n.t(cost ? 'zalo.limits.explain.headCost' : 'zalo.limits.explain.headCount', params);
-  if (values.excdActCd === 'WARN') return `${head} ${i18n.t('zalo.limits.explain.warnOnly', params)}`;
+  const head = i18n.t(
+    cost ? 'zalo.limits.explain.headCost' : 'zalo.limits.explain.headCount',
+    params,
+  );
+  if (values.excdActCd === 'WARN')
+    return `${head} ${i18n.t('zalo.limits.explain.warnOnly', params)}`;
   return `${head} ${i18n.t(cost ? 'zalo.limits.explain.blockCost' : 'zalo.limits.explain.block', params)}`;
 }

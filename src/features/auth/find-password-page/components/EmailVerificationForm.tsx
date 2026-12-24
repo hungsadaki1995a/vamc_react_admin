@@ -45,7 +45,9 @@ export default function EmailVerificationForm() {
       message.success(t('auth.findPassword.emailSentMsg'));
     } catch (err) {
       const apiErr = ApiError.from(err);
-      setErrorMsg(apiErr.statusCode === 404 ? t('auth.findPassword.noAccountEmail') : apiErr.userMessage);
+      setErrorMsg(
+        apiErr.statusCode === 404 ? t('auth.findPassword.noAccountEmail') : apiErr.userMessage,
+      );
     }
   };
 

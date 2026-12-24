@@ -20,7 +20,12 @@ import { ACTIVE_MEMBER_STATUS } from '@/api/member/member-lookup-api';
 import type { MemberLookup } from '@/api/member/member-lookup-api';
 import type { CollateralAssetItem, NplItem, NplLotItem } from '@/api/npl/npl-api';
 import { formatAmount } from '@/utils/system-utils';
-import { useCollateralSearch, useMemberSearch, useNplLotSearch, useNplSearch } from './use-trade-application-form';
+import {
+  useCollateralSearch,
+  useMemberSearch,
+  useNplLotSearch,
+  useNplSearch,
+} from './use-trade-application-form';
 
 // Pickers of the manual registration form: active member, registered NPL, NPL LOT, listed collateral (single pick).
 
@@ -33,31 +38,83 @@ const INITIAL_FILTER: CodeNameFilter = { code: '', name: '' };
 
 const memberColumns = (t: TFunction): TableColumnsType<MemberLookup> => [
   { title: t('trade.common.memberNo'), dataIndex: 'mbrNo', width: 130, align: 'center' },
-  { title: t('trade.common.name'), dataIndex: 'mbrNm', render: (v?: string, r?: MemberLookup) => v || r?.orgnzNm || '-' },
-  { title: t('trade.common.type'), dataIndex: 'mbrTypeNm', width: 120, render: (v?: string) => v || '-' },
-  { title: t('trade.lookup.sgdnNo'), dataIndex: 'sgdnMbrNo', width: 110, render: (v?: string) => v || '-' },
-  { title: t('trade.lookup.phone'), dataIndex: 'telno', width: 130, render: (v?: string) => v || '-' },
+  {
+    title: t('trade.common.name'),
+    dataIndex: 'mbrNm',
+    render: (v?: string, r?: MemberLookup) => v || r?.orgnzNm || '-',
+  },
+  {
+    title: t('trade.common.type'),
+    dataIndex: 'mbrTypeNm',
+    width: 120,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.lookup.sgdnNo'),
+    dataIndex: 'sgdnMbrNo',
+    width: 110,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.lookup.phone'),
+    dataIndex: 'telno',
+    width: 130,
+    render: (v?: string) => v || '-',
+  },
 ];
 
 const nplColumns = (t: TFunction): TableColumnsType<NplItem> => [
   { title: t('trade.common.nplCode'), dataIndex: 'bndCd', width: 130, align: 'center' },
   { title: t('trade.common.nplName'), dataIndex: 'bndNm', ellipsis: true },
-  { title: t('trade.common.status'), dataIndex: 'bndSttsCd', width: 80, align: 'center', render: (v?: string) => v || '-' },
-  { title: t('trade.common.lot'), dataIndex: 'bndLotNo', width: 110, render: (v?: string) => v || '-' },
-  { title: t('trade.common.appraisedValue'), dataIndex: 'bndEvlAmt', width: 140, align: 'right', render: (v?: number) => formatAmount(v) },
+  {
+    title: t('trade.common.status'),
+    dataIndex: 'bndSttsCd',
+    width: 80,
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.lot'),
+    dataIndex: 'bndLotNo',
+    width: 110,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.appraisedValue'),
+    dataIndex: 'bndEvlAmt',
+    width: 140,
+    align: 'right',
+    render: (v?: number) => formatAmount(v),
+  },
 ];
 
 const collateralColumns = (t: TFunction): TableColumnsType<CollateralAssetItem> => [
   { title: t('trade.lookup.collateralCode'), dataIndex: 'cltrAstCd', width: 140, align: 'center' },
   { title: t('trade.lookup.collateralName'), dataIndex: 'cltrAstNm', ellipsis: true },
-  { title: t('trade.common.type'), dataIndex: 'cltrAstTypeNm', width: 160, render: (v?: string) => v || '-' },
-  { title: t('trade.common.npl'), dataIndex: 'rprsBndCd', width: 120, render: (v?: string) => v || '-' },
+  {
+    title: t('trade.common.type'),
+    dataIndex: 'cltrAstTypeNm',
+    width: 160,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.npl'),
+    dataIndex: 'rprsBndCd',
+    width: 120,
+    render: (v?: string) => v || '-',
+  },
 ];
 
 const lotColumns = (t: TFunction): TableColumnsType<NplLotItem> => [
   { title: t('trade.lookup.lotNo'), dataIndex: 'bndLotNo', width: 140, align: 'center' },
   { title: t('trade.lookup.lotName'), dataIndex: 'bndLotNm', ellipsis: true },
-  { title: t('trade.lookup.nplCount'), dataIndex: 'nplCnt', width: 80, align: 'center', render: (v?: number) => v ?? '-' },
+  {
+    title: t('trade.lookup.nplCount'),
+    dataIndex: 'nplCnt',
+    width: 80,
+    align: 'center',
+    render: (v?: number) => v ?? '-',
+  },
 ];
 
 interface PickerShellProps {
@@ -75,22 +132,58 @@ interface PickerShellProps {
   children: ReactNode;
 }
 
-function PickerShell({ title, codeLabel, nameLabel, canSelect, onSelect, onClose, list, loading, refetch, total, children }: PickerShellProps) {
+function PickerShell({
+  title,
+  codeLabel,
+  nameLabel,
+  canSelect,
+  onSelect,
+  onClose,
+  list,
+  loading,
+  refetch,
+  total,
+  children,
+}: PickerShellProps) {
   const { t } = useTranslation();
   const search = () => {
     if (!list.search()) refetch();
   };
   return (
-    <SysFormModal open width={820} title={title} submitText={t('trade.common.select')} submitDisabled={!canSelect} onSubmit={onSelect} onCancel={onClose}>
+    <SysFormModal
+      open
+      width={820}
+      title={title}
+      submitText={t('trade.common.select')}
+      submitDisabled={!canSelect}
+      onSubmit={onSelect}
+      onCancel={onClose}
+    >
       <SysFilterPanel columns={2}>
         <SysFilterItem label={codeLabel}>
-          <TextInput value={list.draft.code} allowClear onChange={(e) => list.setDraft({ code: e.target.value })} onPressEnter={search} />
+          <TextInput
+            value={list.draft.code}
+            allowClear
+            onChange={(e) => list.setDraft({ code: e.target.value })}
+            onPressEnter={search}
+          />
         </SysFilterItem>
         <SysFilterItem label={nameLabel}>
-          <TextInput value={list.draft.name} allowClear onChange={(e) => list.setDraft({ name: e.target.value })} onPressEnter={search} />
+          <TextInput
+            value={list.draft.name}
+            allowClear
+            onChange={(e) => list.setDraft({ name: e.target.value })}
+            onPressEnter={search}
+          />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) refetch(); }} onSearch={search} loading={loading} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) refetch();
+        }}
+        onSearch={search}
+        loading={loading}
+      />
       <SysSectionHeader total={total} />
       {children}
       <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
@@ -98,11 +191,21 @@ function PickerShell({ title, codeLabel, nameLabel, canSelect, onSelect, onClose
   );
 }
 
-export function MemberSearchPopup({ onSelect, onClose }: { onSelect: (member: MemberLookup) => void; onClose: () => void }) {
+export function MemberSearchPopup({
+  onSelect,
+  onClose,
+}: {
+  onSelect: (member: MemberLookup) => void;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const list = usePagedList<CodeNameFilter>(INITIAL_FILTER);
   const { data, isFetching, refetch } = useMemberSearch(
-    { mbrNo: list.applied.code.trim() || undefined, mbrNm: list.applied.name.trim() || undefined, mbrSttsCds: [ACTIVE_MEMBER_STATUS] },
+    {
+      mbrNo: list.applied.code.trim() || undefined,
+      mbrNm: list.applied.name.trim() || undefined,
+      mbrSttsCds: [ACTIVE_MEMBER_STATUS],
+    },
     list.pageQuery,
   );
   const [picked, setPicked] = useState<MemberLookup | null>(null);
@@ -126,15 +229,29 @@ export function MemberSearchPopup({ onSelect, onClose }: { onSelect: (member: Me
         loading={isFetching}
         scroll={{ y: 320 }}
         onRowClick={setPicked}
-        rowSelection={{ type: 'radio', selectedRowKeys: picked ? [picked.mbrNo] : [], onChange: (_k, rows) => setPicked(rows[0] ?? null) }}
+        rowSelection={{
+          type: 'radio',
+          selectedRowKeys: picked ? [picked.mbrNo] : [],
+          onChange: (_k, rows) => setPicked(rows[0] ?? null),
+        }}
       />
     </PickerShell>
   );
 }
 
-export type NplTarget = { type: 'npl'; bndCd: string; label: string } | { type: 'lot'; bndLotId: string; label: string };
+export type NplTarget =
+  | { type: 'npl'; bndCd: string; label: string }
+  | { type: 'lot'; bndLotId: string; label: string };
 
-export function NplSearchPopup({ mode, onSelect, onClose }: { mode: 'npl' | 'lot'; onSelect: (target: NplTarget) => void; onClose: () => void }) {
+export function NplSearchPopup({
+  mode,
+  onSelect,
+  onClose,
+}: {
+  mode: 'npl' | 'lot';
+  onSelect: (target: NplTarget) => void;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const list = usePagedList<CodeNameFilter>(INITIAL_FILTER);
   const code = list.applied.code.trim() || undefined;
@@ -146,8 +263,18 @@ export function NplSearchPopup({ mode, onSelect, onClose }: { mode: 'npl' | 'lot
   const isNpl = mode === 'npl';
 
   const select = () => {
-    if (isNpl && pickedNpl) onSelect({ type: 'npl', bndCd: pickedNpl.bndCd, label: `${pickedNpl.bndCd} · ${pickedNpl.bndNm}` });
-    if (!isNpl && pickedLot) onSelect({ type: 'lot', bndLotId: pickedLot.bndLotId, label: `${pickedLot.bndLotNo} · ${pickedLot.bndLotNm}` });
+    if (isNpl && pickedNpl)
+      onSelect({
+        type: 'npl',
+        bndCd: pickedNpl.bndCd,
+        label: `${pickedNpl.bndCd} · ${pickedNpl.bndNm}`,
+      });
+    if (!isNpl && pickedLot)
+      onSelect({
+        type: 'lot',
+        bndLotId: pickedLot.bndLotId,
+        label: `${pickedLot.bndLotNo} · ${pickedLot.bndLotNm}`,
+      });
   };
 
   return (
@@ -171,7 +298,11 @@ export function NplSearchPopup({ mode, onSelect, onClose }: { mode: 'npl' | 'lot
           loading={npls.isFetching}
           scroll={{ y: 320 }}
           onRowClick={setPickedNpl}
-          rowSelection={{ type: 'radio', selectedRowKeys: pickedNpl ? [pickedNpl.bndCd] : [], onChange: (_k, rows) => setPickedNpl(rows[0] ?? null) }}
+          rowSelection={{
+            type: 'radio',
+            selectedRowKeys: pickedNpl ? [pickedNpl.bndCd] : [],
+            onChange: (_k, rows) => setPickedNpl(rows[0] ?? null),
+          }}
         />
       ) : (
         <SysTable<NplLotItem>
@@ -181,7 +312,11 @@ export function NplSearchPopup({ mode, onSelect, onClose }: { mode: 'npl' | 'lot
           loading={lots.isFetching}
           scroll={{ y: 320 }}
           onRowClick={setPickedLot}
-          rowSelection={{ type: 'radio', selectedRowKeys: pickedLot ? [pickedLot.bndLotId] : [], onChange: (_k, rows) => setPickedLot(rows[0] ?? null) }}
+          rowSelection={{
+            type: 'radio',
+            selectedRowKeys: pickedLot ? [pickedLot.bndLotId] : [],
+            onChange: (_k, rows) => setPickedLot(rows[0] ?? null),
+          }}
         />
       )}
     </PickerShell>
@@ -194,11 +329,21 @@ export interface PickedCollateral {
 }
 
 /** Listed collateral (CLTR_AST_INFO, exposed on the market) that a consulting application is about. */
-export function CollateralSearchPopup({ onSelect, onClose }: { onSelect: (collateral: PickedCollateral) => void; onClose: () => void }) {
+export function CollateralSearchPopup({
+  onSelect,
+  onClose,
+}: {
+  onSelect: (collateral: PickedCollateral) => void;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const list = usePagedList<CodeNameFilter>(INITIAL_FILTER);
   const { data, isFetching, refetch } = useCollateralSearch(
-    { cltrAstCd: list.applied.code.trim() || undefined, cltrAstNm: list.applied.name.trim() || undefined, expsrYn: 'Y' },
+    {
+      cltrAstCd: list.applied.code.trim() || undefined,
+      cltrAstNm: list.applied.name.trim() || undefined,
+      expsrYn: 'Y',
+    },
     list.pageQuery,
   );
   const [picked, setPicked] = useState<CollateralAssetItem | null>(null);
@@ -208,7 +353,9 @@ export function CollateralSearchPopup({ onSelect, onClose }: { onSelect: (collat
       codeLabel={t('trade.lookup.collateralCode')}
       nameLabel={t('trade.lookup.collateralName')}
       canSelect={!!picked}
-      onSelect={() => picked && onSelect({ cltrAstCd: picked.cltrAstCd, cltrAstNm: picked.cltrAstNm })}
+      onSelect={() =>
+        picked && onSelect({ cltrAstCd: picked.cltrAstCd, cltrAstNm: picked.cltrAstNm })
+      }
       onClose={onClose}
       list={list}
       loading={isFetching}
@@ -222,7 +369,11 @@ export function CollateralSearchPopup({ onSelect, onClose }: { onSelect: (collat
         loading={isFetching}
         scroll={{ y: 320 }}
         onRowClick={setPicked}
-        rowSelection={{ type: 'radio', selectedRowKeys: picked ? [picked.cltrAstCd] : [], onChange: (_k, rows) => setPicked(rows[0] ?? null) }}
+        rowSelection={{
+          type: 'radio',
+          selectedRowKeys: picked ? [picked.cltrAstCd] : [],
+          onChange: (_k, rows) => setPicked(rows[0] ?? null),
+        }}
       />
     </PickerShell>
   );

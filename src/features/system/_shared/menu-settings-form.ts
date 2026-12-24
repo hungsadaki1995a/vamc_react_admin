@@ -12,7 +12,13 @@ export interface MenuForm {
 
 export type MenuFormKey = keyof MenuForm;
 
-export const REQUIRED_MENU_FIELDS: MenuFormKey[] = ['menuCd', 'useYn', 'menuNmVn', 'menuNmEn', 'lblCd'];
+export const REQUIRED_MENU_FIELDS: MenuFormKey[] = [
+  'menuCd',
+  'useYn',
+  'menuNmVn',
+  'menuNmEn',
+  'lblCd',
+];
 
 export const menuCodePattern = (menuSeCd: MenuSeCd) => new RegExp(`^${menuSeCd}\\d{8}$`);
 
@@ -39,4 +45,3 @@ export function emptyMenuForm(): MenuForm {
 
 export const sameMenuForm = (a: MenuForm, b: MenuForm) =>
   (Object.keys(a) as MenuFormKey[]).every((key) => a[key] === b[key]);
-

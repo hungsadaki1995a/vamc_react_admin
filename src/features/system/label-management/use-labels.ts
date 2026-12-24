@@ -30,7 +30,8 @@ import type {
 const LABEL_KEYS = {
   all: ['system', 'labels'] as const,
   languages: ['system', 'labels', 'languages'] as const,
-  list: (search: LabelSearch, page: PageQuery) => ['system', 'labels', 'list', search, page] as const,
+  list: (search: LabelSearch, page: PageQuery) =>
+    ['system', 'labels', 'list', search, page] as const,
   detail: (key: LabelKey | null) => ['system', 'labels', 'detail', key] as const,
 };
 
@@ -54,9 +55,13 @@ export function useLabelLanguages() {
 }
 
 export function useLabels(search: LabelSearch, page: PageQuery) {
-  return useApiQuery<PageResponse<LabelListItem>>(LABEL_KEYS.list(search, page), () => getLabels(search, page), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<LabelListItem>>(
+    LABEL_KEYS.list(search, page),
+    () => getLabels(search, page),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** Text by Language of the selected label. */
@@ -78,7 +83,9 @@ function useAfterLabelWrite() {
   }, [queryClient]);
 }
 
-function useLabelAction<TData, TVariables = void>(action: (variables: TVariables) => Promise<ApiResponse<TData>>) {
+function useLabelAction<TData, TVariables = void>(
+  action: (variables: TVariables) => Promise<ApiResponse<TData>>,
+) {
   const afterWrite = useAfterLabelWrite();
   const mutation = useApiAction<TData, TVariables>(action);
   const { mutateAsync } = mutation;
@@ -101,7 +108,6 @@ export const useUpdateLabel = () => useLabelAction((body: LabelSaveRequest) => u
 export const useDeleteLabel = () => useLabelAction((key: LabelKey) => deleteLabel(key));
 
 export const useUploadLabelsExcel = () => useLabelAction((file: File) => uploadLabelsExcel(file));
-
 
 export function useDownloadLabels() {
   return useApiDownload((search: LabelSearch) => downloadLabelsExcel(search));

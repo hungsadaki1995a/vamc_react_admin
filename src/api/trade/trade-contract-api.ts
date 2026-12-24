@@ -73,10 +73,12 @@ export interface ContractStatusResult {
   [field: string]: unknown;
 }
 
-const contract = (kind: TradeContractKind, ctrtCd: string) => `/api/v1/${kind}/${encodeURIComponent(ctrtCd)}`;
+const contract = (kind: TradeContractKind, ctrtCd: string) =>
+  `/api/v1/${kind}/${encodeURIComponent(ctrtCd)}`;
 
 /** Active fee schedule items of the contract kind (DMDT / PMDT / CNSLT), for the draft's `feeMngId` select. */
-export const getContractFeeItems = (kind: TradeContractKind) => apiGet<Fee[]>(`/api/v1/${kind}/fee-items`, undefined, []);
+export const getContractFeeItems = (kind: TradeContractKind) =>
+  apiGet<Fee[]>(`/api/v1/${kind}/fee-items`, undefined, []);
 
 export const getContractApprovalHistories = (kind: TradeContractKind, ctrtCd: string) =>
   apiGet<ContractApprovalHistory[]>(`${contract(kind, ctrtCd)}/approval-histories`, undefined, []);
@@ -85,36 +87,56 @@ export const getContractApprovalHistories = (kind: TradeContractKind, ctrtCd: st
 export const changeContractOfficer = (kind: TradeContractKind, ctrtCd: string, tkcgEmpNo: string) =>
   apiPut<TradeContractDetail>(`${contract(kind, ctrtCd)}/officer`, { tkcgEmpNo });
 
-export const updateContractDraft = (kind: TradeContractKind, ctrtCd: string, body: UpdateContractDraftRequest) =>
-  apiPut<TradeContractDetail>(contract(kind, ctrtCd), body);
+export const updateContractDraft = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: UpdateContractDraftRequest,
+) => apiPut<TradeContractDetail>(contract(kind, ctrtCd), body);
 
 /** K3: draft approval (`_CTRT`, annex `_ANX`) → DRFAPR when approved. */
-export const requestContractDraftApproval = (kind: TradeContractKind, ctrtCd: string, body: ApprovalRequestBody) =>
-  apiPost<unknown>(`${contract(kind, ctrtCd)}/approval`, body);
+export const requestContractDraftApproval = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: ApprovalRequestBody,
+) => apiPost<unknown>(`${contract(kind, ctrtCd)}/approval`, body);
 
 /** K7: register the draft document (DRFAPR → SGNWT; mails the signature request). */
 export const registerContractDraft = (kind: TradeContractKind, ctrtCd: string, fileUnqId: string) =>
   apiPost<unknown>(`${contract(kind, ctrtCd)}/draft-registration`, { fileUnqId });
 
 /** K13: signature approval (`_SIGN`); the approver's decision is "Signing Complete" (SGNWT → SGNCP). */
-export const requestContractSignatureApproval = (kind: TradeContractKind, ctrtCd: string, body: ApprovalRequestBody) =>
-  apiPost<unknown>(`${contract(kind, ctrtCd)}/signature-approval`, body);
+export const requestContractSignatureApproval = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: ApprovalRequestBody,
+) => apiPost<unknown>(`${contract(kind, ctrtCd)}/signature-approval`, body);
 
 /** K15: signed contract scan (SGNCP). */
-export const attachContractSignedScan = (kind: TradeContractKind, ctrtCd: string, fileUnqId: string) =>
-  apiPost<unknown>(`${contract(kind, ctrtCd)}/signed-scan`, { fileUnqId });
+export const attachContractSignedScan = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  fileUnqId: string,
+) => apiPost<unknown>(`${contract(kind, ctrtCd)}/signed-scan`, { fileUnqId });
 
 /** K16: conclusion (SGNCP → PROGS; needs the signed scan; issues the first fee). */
 export const concludeContract = (kind: TradeContractKind, ctrtCd: string, cnclsDt?: string) =>
   apiPost<ContractStatusResult>(`${contract(kind, ctrtCd)}/conclusion`, cnclsDt ? { cnclsDt } : {});
 
 /** Fee installment received (PROGS). */
-export const confirmContractFee = (kind: TradeContractKind, ctrtCd: string, feeId: string, body: FeeReceiptRequest) =>
-  apiPost<unknown>(`${contract(kind, ctrtCd)}/fees/${encodeURIComponent(feeId)}/receipt`, body);
+export const confirmContractFee = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  feeId: string,
+  body: FeeReceiptRequest,
+) => apiPost<unknown>(`${contract(kind, ctrtCd)}/fees/${encodeURIComponent(feeId)}/receipt`, body);
 
 /** Refund of a planned refund (RFPL → RFCP). */
-export const refundContractFee = (kind: TradeContractKind, ctrtCd: string, feeId: string, body: FeeReceiptRequest) =>
-  apiPost<unknown>(`${contract(kind, ctrtCd)}/fees/${encodeURIComponent(feeId)}/refund`, body);
+export const refundContractFee = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  feeId: string,
+  body: FeeReceiptRequest,
+) => apiPost<unknown>(`${contract(kind, ctrtCd)}/fees/${encodeURIComponent(feeId)}/refund`, body);
 
 /** Sale K23: sale agreement signed — actual price, final fee; NPL → SD; issues the balance. */
 export const completeSale = (ctrtCd: string, body: TradeCompletionRequest) =>
@@ -125,12 +147,17 @@ export const concludePurchaseTrade = (ctrtCd: string, body: TradeCompletionReque
   apiPost<unknown>(`${contract('purchase-brokerage-contracts', ctrtCd)}/trade-conclusion`, body);
 
 /** Purchase K24: delivery (after the trade conclusion). */
-export const recordPurchaseDelivery = (ctrtCd: string, body: { dlvrCmptnDt: string; dlvrCn?: string }) =>
-  apiPost<unknown>(`${contract('purchase-brokerage-contracts', ctrtCd)}/delivery`, body);
+export const recordPurchaseDelivery = (
+  ctrtCd: string,
+  body: { dlvrCmptnDt: string; dlvrCn?: string },
+) => apiPost<unknown>(`${contract('purchase-brokerage-contracts', ctrtCd)}/delivery`, body);
 
 /** Annex of a contract in progress (sale EXTN / PRCE / POST / ETC, purchase EXTN); answers the annex code. */
-export const createContractAnnex = (kind: TradeContractKind, ctrtCd: string, body: CreateAnnexRequest) =>
-  apiPost<ContractStatusResult>(`${contract(kind, ctrtCd)}/annexes`, body);
+export const createContractAnnex = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: CreateAnnexRequest,
+) => apiPost<ContractStatusResult>(`${contract(kind, ctrtCd)}/annexes`, body);
 
 /**
  * X2: renewal decision, only within 30 days of the end date (or past it): earlier → 409 TRD053. NO_EXTEND opens an
@@ -157,23 +184,36 @@ export interface StartTerminationRequest {
   drctTrdYn?: YesNo;
 }
 
-const termination = (kind: TradeContractKind, ctrtCd: string) => `${contract(kind, ctrtCd)}/termination`;
+const termination = (kind: TradeContractKind, ctrtCd: string) =>
+  `${contract(kind, ctrtCd)}/termination`;
 
 /** E1: register the termination (PROGS → ENDING; with auto-termination it completes at once). */
-export const startContractTermination = (kind: TradeContractKind, ctrtCd: string, body: StartTerminationRequest) =>
-  apiPost<unknown>(termination(kind, ctrtCd), body);
+export const startContractTermination = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: StartTerminationRequest,
+) => apiPost<unknown>(termination(kind, ctrtCd), body);
 
 /** E2: termination approval (`_END`). */
-export const requestTerminationApproval = (kind: TradeContractKind, ctrtCd: string, body: ApprovalRequestBody) =>
-  apiPost<unknown>(`${termination(kind, ctrtCd)}/approval`, body);
+export const requestTerminationApproval = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: ApprovalRequestBody,
+) => apiPost<unknown>(`${termination(kind, ctrtCd)}/approval`, body);
 
 /** E6: register the liquidation minutes (Mẫu 12); mails the signature request. */
-export const registerTerminationDraft = (kind: TradeContractKind, ctrtCd: string, fileUnqId: string) =>
-  apiPost<unknown>(`${termination(kind, ctrtCd)}/draft-registration`, { fileUnqId });
+export const registerTerminationDraft = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  fileUnqId: string,
+) => apiPost<unknown>(`${termination(kind, ctrtCd)}/draft-registration`, { fileUnqId });
 
 /** E12: minutes signature approval (`_END_SIGN`). */
-export const requestTerminationSignature = (kind: TradeContractKind, ctrtCd: string, body: ApprovalRequestBody) =>
-  apiPost<unknown>(`${termination(kind, ctrtCd)}/signature-approval`, body);
+export const requestTerminationSignature = (
+  kind: TradeContractKind,
+  ctrtCd: string,
+  body: ApprovalRequestBody,
+) => apiPost<unknown>(`${termination(kind, ctrtCd)}/signature-approval`, body);
 
 /** E14: signed minutes scan. */
 export const attachTerminationScan = (kind: TradeContractKind, ctrtCd: string, fileUnqId: string) =>
@@ -191,7 +231,8 @@ export const CONSULTING_REPORT_PROCESS = 'PROC_CNSLT_RPTP';
 const consulting = (ctrtCd: string) => contract('consulting-contracts', ctrtCd);
 
 /** K7: consultant in charge (hired employee, not the officer: 409 TRD001). */
-export const assignConsultant = (ctrtCd: string, cnsltEmpNo: string) => apiPut<unknown>(`${consulting(ctrtCd)}/consultant`, { cnsltEmpNo });
+export const assignConsultant = (ctrtCd: string, cnsltEmpNo: string) =>
+  apiPut<unknown>(`${consulting(ctrtCd)}/consultant`, { cnsltEmpNo });
 
 /** P1: save the report draft (file group scope `contract` + summary ≤ 4000). */
 export const saveConsultingReport = (ctrtCd: string, fileUnqId: string, summary: string) =>
@@ -202,18 +243,30 @@ export const requestConsultingReportApproval = (ctrtCd: string, body: ApprovalRe
   apiPost<unknown>(`${consulting(ctrtCd)}/report/approval`, body);
 
 /** P6: complete the approved report; issues the remaining fee (published at once when nothing is left: OPEN). */
-export const completeConsultingReport = (ctrtCd: string) => apiPost<unknown>(`${consulting(ctrtCd)}/report/completion`);
+export const completeConsultingReport = (ctrtCd: string) =>
+  apiPost<unknown>(`${consulting(ctrtCd)}/report/completion`);
 
 /** A4: receive a follow-up consultation request of the member. */
 export const receiveAdditionalConsultation = (ctrtCd: string, adtnId: string) =>
-  apiPost<unknown>(`${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/receipt`);
+  apiPost<unknown>(
+    `${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/receipt`,
+  );
 
 /** A6: answer it (result ≤ 4000, optional file). */
-export const completeAdditionalConsultation = (ctrtCd: string, adtnId: string, resultCn: string, fileUnqId?: string) =>
-  apiPost<unknown>(`${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/completion`, { resultCn, fileUnqId });
+export const completeAdditionalConsultation = (
+  ctrtCd: string,
+  adtnId: string,
+  resultCn: string,
+  fileUnqId?: string,
+) =>
+  apiPost<unknown>(
+    `${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/completion`,
+    { resultCn, fileUnqId },
+  );
 
 /** Whether members may request follow-up consultations (system switch on the consulting contract board). */
-export const getAdditionalConsultingSetting = () => apiGet<boolean>('/api/v1/consulting-contracts/settings/additional-consulting');
+export const getAdditionalConsultingSetting = () =>
+  apiGet<boolean>('/api/v1/consulting-contracts/settings/additional-consulting');
 
 /** Body `enabled` is a boolean (Y / N also accepted); answers the new value. */
 export const setAdditionalConsultingSetting = (enabled: boolean) =>

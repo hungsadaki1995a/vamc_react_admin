@@ -114,5 +114,7 @@ export const updateScreen = (scrnId: string, req: ScreenRequest) =>
 /** Errors: SYS409 when labels still reference the screen. */
 export const deleteScreens = (scrnIds: string[]) => apiDelete<number>(SCRN_BASE, { scrnIds });
 /** Same filters and sort as the list. */
-export const downloadScreensExcel = (search: ScreenSearch, sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
-  apiDownload(`${SCRN_BASE}/excel`, 'screens.xlsx', { ...search, ...sort });
+export const downloadScreensExcel = (
+  search: ScreenSearch,
+  sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>,
+) => apiDownload(`${SCRN_BASE}/excel`, 'screens.xlsx', { ...search, ...sort });

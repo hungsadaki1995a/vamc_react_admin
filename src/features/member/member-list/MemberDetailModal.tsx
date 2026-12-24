@@ -11,7 +11,11 @@ import { useNotify } from '@/hooks/use-notify';
 import { errorMessage } from '@/utils/system-utils';
 import { buildFeeHistoryRows } from './member-fee-history';
 import { useMemberFeePayments } from './use-member-fee';
-import type { MemberAddressDto, MemberAttachmentDto, PendingRequest } from '@/api/generated/types.gen';
+import type {
+  MemberAddressDto,
+  MemberAttachmentDto,
+  PendingRequest,
+} from '@/api/generated/types.gen';
 import type { ApprovalCandidate } from '@/api/member/member-approval-api';
 import { DELETION_BLOCK_REASONS } from '@/api/member/member-deletion-api';
 
@@ -108,7 +112,12 @@ function PendingRequestPanel({
             <ActionButton action="cancel" disabled={deciding} onClick={() => void decide(false)}>
               Reject
             </ActionButton>
-            <ActionButton intent="primary" appearance="filled" disabled={deciding} onClick={() => void decide(true)}>
+            <ActionButton
+              intent="primary"
+              appearance="filled"
+              disabled={deciding}
+              onClick={() => void decide(true)}
+            >
               {approveText}
             </ActionButton>
           </div>
@@ -120,7 +129,8 @@ function PendingRequestPanel({
 
 function getStatusClass(status: MemberStatus): string {
   if (status === 'Active') return styles.statusActive;
-  if (status === 'Pending Approval' || status === 'Supplement Requested') return styles.statusPending;
+  if (status === 'Pending Approval' || status === 'Supplement Requested')
+    return styles.statusPending;
   if (status === 'Rejected') return styles.statusRejected;
   if (status === 'Deleted') return styles.statusDeleted;
   return styles.statusLocked;
@@ -239,12 +249,14 @@ export default function MemberDetailModal({
   const { mutate: resendPassword, isPending: isResending } = useResendTempPassword();
   // Decided 2026-11-23: the Staff in Charge requests the deletion, the chosen approver decides
   const deletion = useRequestMemberDeletion();
-  const { data: deleteApprovers = [], isFetching: isLoadingDeleteApprovers } = useDeletionApprovers(deleteModalOpen);
+  const { data: deleteApprovers = [], isFetching: isLoadingDeleteApprovers } =
+    useDeletionApprovers(deleteModalOpen);
   // Decided 2026-11-23: restore within one year of the deletion, through the chosen approver (C05)
   const [restoreModalOpen, setRestoreModalOpen] = useState(false);
   const [restoreApprover, setRestoreApprover] = useState<string | undefined>();
   const restoration = useRequestMemberRestoration();
-  const { data: restoreApprovers = [], isFetching: isLoadingApprovers } = useRestorationApprovers(restoreModalOpen);
+  const { data: restoreApprovers = [], isFetching: isLoadingApprovers } =
+    useRestorationApprovers(restoreModalOpen);
   // The approver decides a pending deletion / restoration here: there is no separate approval inbox screen
   const decideRequest = useDecideMemberRequest();
   // Every payment, newest first (Q-M7); one row from the current period while the server keeps no history
@@ -283,7 +295,8 @@ export default function MemberDetailModal({
   const isDeleted = statusValue === 'Deleted';
   // Restore: until the retention end (deleted + 1 year), unless a request already waits for approval
   const retentionEnd = apiDetail?.deletion?.rtnEndDt || member.retentionEndDate;
-  const withinRetention = !!retentionEnd && !dayjs(retentionEnd).isBefore(dayjs().startOf('day'), 'day');
+  const withinRetention =
+    !!retentionEnd && !dayjs(retentionEnd).isBefore(dayjs().startOf('day'), 'day');
   const restoreState: 'restorable' | 'pending' | 'expired' = apiDetail?.deletion?.restorable
     ? 'restorable'
     : withinRetention
@@ -301,15 +314,20 @@ export default function MemberDetailModal({
   const termsAgreementDate = formatDateHyphen(apiDetail?.basic?.aplyDt || member.applicationDate);
   const staffInCharge = apiDetail?.basic?.officerNm || member.assignee || '-';
   const rejectionReason = apiDetail?.basic?.splmntRqstCn || '-';
-  const paymentDeadline = formatDeadline(member.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt);
+  const paymentDeadline = formatDeadline(
+    member.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt,
+  );
   // Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days, applications in Pending Approval only
-  const hasPaymentDeadline = isTemporary && statusValue === 'Pending Approval' && paymentDeadline.text !== '-';
+  const hasPaymentDeadline =
+    isTemporary && statusValue === 'Pending Approval' && paymentDeadline.text !== '-';
 
   const paymentHistoryRows = buildFeeHistoryRows(feePayments, apiDetail?.basic);
 
   // Account Info
   const loginId = apiDetail?.account?.lgnId || member.loginId || '-';
-  const phonePrefix = apiDetail?.account?.intlTelnoNtnNo ? `${apiDetail.account.intlTelnoNtnNo} ` : '';
+  const phonePrefix = apiDetail?.account?.intlTelnoNtnNo
+    ? `${apiDetail.account.intlTelnoNtnNo} `
+    : '';
   const phoneNumber = apiDetail?.account?.telno
     ? `${phonePrefix}${apiDetail.account.telno}`
     : member.phone || '-';
@@ -319,9 +337,11 @@ export default function MemberDetailModal({
   const idType = apiDetail?.identity?.uiiSeNm || apiDetail?.identity?.uiiSeCd || '-';
   const isCmnd = (apiDetail?.identity?.uiiSeCd || '').toUpperCase() === 'CMND';
   const isPassport = (apiDetail?.identity?.uiiSeCd || '').toUpperCase() === 'PSPT';
-  const idFiles = apiDetail?.identity?.files || apiDetail?.files?.filter((f) =>
-    ['ID_CARD_FRONT', 'ID_CARD_BACK', 'PASSPORT'].includes((f.docType || '').toUpperCase()),
-  );
+  const idFiles =
+    apiDetail?.identity?.files ||
+    apiDetail?.files?.filter((f) =>
+      ['ID_CARD_FRONT', 'ID_CARD_BACK', 'PASSPORT'].includes((f.docType || '').toUpperCase()),
+    );
 
   // Organization Info
   const corp = apiDetail?.corporate;
@@ -331,13 +351,14 @@ export default function MemberDetailModal({
     (f) => (f.docType || '').toUpperCase() === 'POWER_OF_ATTORNEY',
   );
 
-
   const handlePreviewFile = (file: MemberAttachmentDto) => {
     const url = file.previewUrl || file.downloadUrl;
     const fileName = file.fileNm || t('messages.member.detail.defaultFileName');
     if (url) {
       // The attachment API needs the bearer token: a plain window.open(url) is answered 401
-      openAttachment(url, { onError: () => toast.error(t('messages.member.detail.openFileFailed', { fileName })) });
+      openAttachment(url, {
+        onError: () => toast.error(t('messages.member.detail.openFileFailed', { fileName })),
+      });
     } else {
       toast.info(t('messages.member.detail.previewUnavailable', { fileName }));
     }
@@ -382,7 +403,11 @@ export default function MemberDetailModal({
       return;
     }
     try {
-      await deletion.mutateAsync({ mbrNo, reason: deleteReason.trim(), approverEmpNo: deleteApprover });
+      await deletion.mutateAsync({
+        mbrNo,
+        reason: deleteReason.trim(),
+        approverEmpNo: deleteApprover,
+      });
       toast.success(t('messages.member.detail.deletionRequested'));
       setDeleteModalOpen(false);
     } catch (error) {
@@ -412,8 +437,9 @@ export default function MemberDetailModal({
   };
 
   const pendingRestoration = apiDetail?.deletion?.pendingRestoration ?? null;
-  const canDecideRestoration = !!pendingRestoration && apiDetail?.deletion?.canDecideRestoration === true;
-  const deletionRequest = isDeleted ? null : apiDetail?.deletionRequest ?? null;
+  const canDecideRestoration =
+    !!pendingRestoration && apiDetail?.deletion?.canDecideRestoration === true;
+  const deletionRequest = isDeleted ? null : (apiDetail?.deletionRequest ?? null);
   const canDecideDeletion = !!deletionRequest && apiDetail?.canDecideDeletion === true;
   // Until the detail loads the server has not said whether the member is deletable
   const deletable = apiDetail?.deletable === true;
@@ -454,13 +480,7 @@ export default function MemberDetailModal({
 
   return (
     <>
-      <Popup
-        open={visible}
-        onCancel={onClose}
-        width={1200}
-        title="Member Details"
-        footer={null}
-      >
+      <Popup open={visible} onCancel={onClose} width={1200} title="Member Details" footer={null}>
         <div className={styles.modalContent}>
           {/* Header */}
           <div className={styles.modalHeaderRow}>
@@ -536,7 +556,9 @@ export default function MemberDetailModal({
                         <td className={styles.labelCell}>Status</td>
                         <td className={styles.valueCell}>
                           <div className={styles.inlineGroup}>
-                            <span className={`${styles.statusLabel} ${getStatusClass(statusValue)}`}>
+                            <span
+                              className={`${styles.statusLabel} ${getStatusClass(statusValue)}`}
+                            >
                               {statusValue}
                             </span>
                             {isLocked && (
@@ -574,7 +596,11 @@ export default function MemberDetailModal({
                         <tr>
                           <td className={styles.labelCell}>Payment Deadline</td>
                           <td className={styles.valueCell} colSpan={5}>
-                            <span className={paymentDeadline.isDanger ? styles.deadlineDanger : undefined}>
+                            <span
+                              className={
+                                paymentDeadline.isDanger ? styles.deadlineDanger : undefined
+                              }
+                            >
                               {paymentDeadline.text}
                             </span>
                           </td>
@@ -589,7 +615,9 @@ export default function MemberDetailModal({
                             </td>
                             <td className={styles.labelCell}>Retention End Date</td>
                             <td className={styles.valueCell}>
-                              {formatDateHyphen(apiDetail?.deletion?.rtnEndDt || member.retentionEndDate)}
+                              {formatDateHyphen(
+                                apiDetail?.deletion?.rtnEndDt || member.retentionEndDate,
+                              )}
                             </td>
                             {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
                             <td className={styles.labelCell}>Requester / Approver</td>
@@ -635,7 +663,9 @@ export default function MemberDetailModal({
                             <td className="text-center">{row.type}</td>
                             <td className="text-center">
                               <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                              {row.isCurrent && <span className={styles.currentBadge}>Current</span>}
+                              {row.isCurrent && (
+                                <span className={styles.currentBadge}>Current</span>
+                              )}
                             </td>
                             <td className="text-center">{row.paymentDate}</td>
                           </tr>
@@ -653,7 +683,9 @@ export default function MemberDetailModal({
                 <div className={styles.sectionHeader}>
                   <span className={styles.sectionBadge}>{sectionAccountNum}</span>
                   <span className={styles.sectionTitle}>
-                    {isOrganization ? 'Account Information (Contact Person)' : 'Account Information'}
+                    {isOrganization
+                      ? 'Account Information (Contact Person)'
+                      : 'Account Information'}
                   </span>
                 </div>
                 <div className={styles.tableContainer}>
@@ -717,7 +749,9 @@ export default function MemberDetailModal({
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>Nationality</td>
-                            <td className={styles.valueCell}>{apiDetail?.identity?.ntnCd || '-'}</td>
+                            <td className={styles.valueCell}>
+                              {apiDetail?.identity?.ntnCd || '-'}
+                            </td>
                             <td className={styles.labelCell}>ID Card Type</td>
                             <td className={styles.valueCell}>{idType}</td>
                             <td className={styles.labelCell}>ID Card Number</td>
@@ -727,7 +761,9 @@ export default function MemberDetailModal({
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>Issuing Authority</td>
-                            <td className={styles.valueCell}>{apiDetail?.identity?.uiiIssuInstNm || '-'}</td>
+                            <td className={styles.valueCell}>
+                              {apiDetail?.identity?.uiiIssuInstNm || '-'}
+                            </td>
                             <td className={styles.labelCell}>Issue Date</td>
                             <td className={styles.valueCell}>
                               {formatDateHyphen(apiDetail?.identity?.uiiIssuDt)}
@@ -764,9 +800,7 @@ export default function MemberDetailModal({
                             <table className={styles.detailTable}>
                               <tbody>
                                 <tr>
-                                  <td className={`${styles.labelCell} w-[15%]!`}>
-                                    Address
-                                  </td>
+                                  <td className={`${styles.labelCell} w-[15%]!`}>Address</td>
                                   <td className={styles.valueCell}>
                                     {apiDetail?.permanentAddress?.daddr ||
                                       apiDetail?.currentAddress?.daddr ||
@@ -782,8 +816,14 @@ export default function MemberDetailModal({
                       <AddressTable title="Place of Origin" address={apiDetail?.permanentAddress} />
                     ) : (
                       <>
-                        <AddressTable title="Place of Residence" address={apiDetail?.currentAddress} />
-                        <AddressTable title="Place of Origin" address={apiDetail?.permanentAddress} />
+                        <AddressTable
+                          title="Place of Residence"
+                          address={apiDetail?.currentAddress}
+                        />
+                        <AddressTable
+                          title="Place of Origin"
+                          address={apiDetail?.permanentAddress}
+                        />
                       </>
                     )}
                   </div>
@@ -817,7 +857,9 @@ export default function MemberDetailModal({
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>Enterprise Code (MST)</td>
-                            <td className={styles.valueCell}>{corp?.mstNo || corp?.rawMstNo || '-'}</td>
+                            <td className={styles.valueCell}>
+                              {corp?.mstNo || corp?.rawMstNo || '-'}
+                            </td>
                             <td className={styles.labelCell}>Issuing Authority</td>
                             <td className={styles.valueCell}>{corp?.issuInstNm || '-'}</td>
                             <td className={styles.labelCell}>Issue Date</td>
@@ -889,7 +931,10 @@ export default function MemberDetailModal({
                         </tbody>
                       </table>
                     </div>
-                    <AddressTable title="Legal Representative Address" address={legalRep?.address} />
+                    <AddressTable
+                      title="Legal Representative Address"
+                      address={legalRep?.address}
+                    />
                   </div>
 
                   <div className={styles.section}>
@@ -930,7 +975,9 @@ export default function MemberDetailModal({
                               </tr>
                               <tr>
                                 <td className={styles.labelCell}>Issue Date</td>
-                                <td className={styles.valueCell}>{formatDateHyphen(agent.issuDt)}</td>
+                                <td className={styles.valueCell}>
+                                  {formatDateHyphen(agent.issuDt)}
+                                </td>
                                 <td className={styles.labelCell}>Expiry Date</td>
                                 <td className={styles.valueCell} colSpan={3}>
                                   {formatDateHyphen(agent.expryDt)}
@@ -1041,9 +1088,7 @@ export default function MemberDetailModal({
               options={approverOptions(deleteApprovers)}
             />
           </div>
-          <div className={styles.deleteNotice}>
-            {t('messages.member.detail.deleteNotice')}
-          </div>
+          <div className={styles.deleteNotice}>{t('messages.member.detail.deleteNotice')}</div>
         </div>
       </Popup>
 

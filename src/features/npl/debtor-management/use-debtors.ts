@@ -4,7 +4,13 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiDownload, useApiTask } from '@/hooks/use-api-action';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
-import { createDebtor, downloadDebtorsExcel, getDebtor, searchDebtors, updateDebtor } from '@/api/npl/npl-api';
+import {
+  createDebtor,
+  downloadDebtorsExcel,
+  getDebtor,
+  searchDebtors,
+  updateDebtor,
+} from '@/api/npl/npl-api';
 import type { DebtorDetail, DebtorItem, DebtorSearch, SaveDebtorRequest } from '@/api/npl/npl-api';
 import { errorMessage } from '@/utils/system-utils';
 import type { NplFile } from '../_shared/npl-file';
@@ -16,7 +22,8 @@ import type { StoredFiles } from '../_shared/stored-files';
 
 const DEBTOR_KEYS = {
   all: ['npl', 'debtors'] as const,
-  list: (search: DebtorSearch, query: PageQuery) => ['npl', 'debtors', 'list', search, query] as const,
+  list: (search: DebtorSearch, query: PageQuery) =>
+    ['npl', 'debtors', 'list', search, query] as const,
   detail: (dbtrCd: string) => ['npl', 'debtors', 'detail', dbtrCd] as const,
 };
 /** Screens showing the debtor of an NPL: a save can link NPLs. */
@@ -35,7 +42,13 @@ export function useDebtorTypes(): CodeSelectOption[] {
   return useMemo(() => toCodeOptions(codes.DBTR_TYPE_CD), [codes]);
 }
 
-const FORM_GROUPS = ['DBTR_TYPE_CD', 'DBTR_CRDNT_ATT_GRD_NO', 'ENT_SALS_STTS_YN', 'CIC_NPL_PRCS_CD', 'ENT_SHP_CD'] as const;
+const FORM_GROUPS = [
+  'DBTR_TYPE_CD',
+  'DBTR_CRDNT_ATT_GRD_NO',
+  'ENT_SALS_STTS_YN',
+  'CIC_NPL_PRCS_CD',
+  'ENT_SHP_CD',
+] as const;
 
 export interface DebtorFormCodes {
   /** Customer Type. */
@@ -67,9 +80,13 @@ export function useDebtorFormCodes(): DebtorFormCodes {
 
 /** Paged debtor list. */
 export function useDebtors(search: DebtorSearch, query: PageQuery) {
-  return useApiQuery<PageResponse<DebtorItem>>(DEBTOR_KEYS.list(search, query), () => searchDebtors(search, query), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<DebtorItem>>(
+    DEBTOR_KEYS.list(search, query),
+    () => searchDebtors(search, query),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** One debtor (audited by the server as a read of personal data). */
@@ -79,7 +96,9 @@ export function useDebtor(dbtrCd: string) {
 
 /** All pages of the current search, in the order of the list. */
 export function useDownloadDebtorsExcel() {
-  return useApiDownload((search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>) => downloadDebtorsExcel(search));
+  return useApiDownload((search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
+    downloadDebtorsExcel(search),
+  );
 }
 
 /** Related Files: one group, sent in `atchFile`. */

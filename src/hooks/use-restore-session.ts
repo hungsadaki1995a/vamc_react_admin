@@ -42,7 +42,11 @@ export function useRestoreSession() {
       setLoading(true);
       try {
         const refreshRes = await refreshToken();
-        if (refreshRes.success && refreshRes.data?.accessToken && !isTokenExpired(refreshRes.data.accessToken)) {
+        if (
+          refreshRes.success &&
+          refreshRes.data?.accessToken &&
+          !isTokenExpired(refreshRes.data.accessToken)
+        ) {
           const newToken = refreshRes.data.accessToken;
           setAuth(newToken, jwtToMeResponse(newToken));
           useMenuStore.getState().loadMenuForProject();

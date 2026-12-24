@@ -35,7 +35,11 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 }, storageState: 'e2e/.auth/admin.json' },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1600, height: 900 },
+        storageState: 'e2e/.auth/admin.json',
+      },
       dependencies: ['setup'],
       testIgnore: /auth\.setup\.ts|auth\/.*\.spec\.ts|workflow\.setup\.ts|workflow\/.*\.spec\.ts/,
     },

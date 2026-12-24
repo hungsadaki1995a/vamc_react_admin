@@ -54,7 +54,9 @@ export default function FeeScheduleModal({ canWrite, onClose }: FeeScheduleModal
     return (
       <SysFormModal open title="Fee Schedule" onCancel={onClose} width={700}>
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.system.fee.scheduleLoadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.system.fee.scheduleLoadFailed') : null}
+          </div>
         </LoadingSpinner>
       </SysFormModal>
     );
@@ -63,7 +65,11 @@ export default function FeeScheduleModal({ canWrite, onClose }: FeeScheduleModal
   return <FeeScheduleForm schedule={schedule} canWrite={canWrite} onClose={onClose} />;
 }
 
-function FeeScheduleForm({ schedule, canWrite, onClose }: FeeScheduleModalProps & { schedule: FeeSchedule }) {
+function FeeScheduleForm({
+  schedule,
+  canWrite,
+  onClose,
+}: FeeScheduleModalProps & { schedule: FeeSchedule }) {
   const { toast } = useNotify();
   const saveSchedule = useSaveFeeSchedule();
   const [values, setValues] = useState<FeeScheduleState>(() => toFormValues(schedule));
@@ -119,7 +125,12 @@ function FeeScheduleForm({ schedule, canWrite, onClose }: FeeScheduleModalProps 
           />
         </SysField>
         <SysField label="Notes">
-          <TextArea rows={8} value={values.notes} maxLength={1000} onChange={(e) => patch({ notes: e.target.value })} />
+          <TextArea
+            rows={8}
+            value={values.notes}
+            maxLength={1000}
+            onChange={(e) => patch({ notes: e.target.value })}
+          />
         </SysField>
       </SysFieldGrid>
     </SysFormModal>

@@ -83,7 +83,8 @@ const one = (atrzProcId: string) => `${BASE}/${encodeURIComponent(atrzProcId)}`;
 
 export const getApprovalProcesses = (search: ApprovalProcessSearch, page: PageQuery) =>
   apiGet<PageResponse<ApprovalProcessItem>>(BASE, { ...search, ...page });
-export const getApprovalProcess = (atrzProcId: string) => apiGet<ApprovalProcessDetail>(one(atrzProcId));
+export const getApprovalProcess = (atrzProcId: string) =>
+  apiGet<ApprovalProcessDetail>(one(atrzProcId));
 export const createApprovalProcess = (request: CreateApprovalProcessRequest) =>
   apiPost<ApprovalProcessDetail>(BASE, request);
 export const updateApprovalProcess = (atrzProcId: string, request: UpdateApprovalProcessRequest) =>

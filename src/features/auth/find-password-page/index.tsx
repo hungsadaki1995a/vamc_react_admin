@@ -35,7 +35,8 @@ export default function FindPasswordPage() {
     { key: 'zalo', label: t('auth.findPassword.zaloTab') },
   ];
 
-  const isUrlTokenVerified = Boolean(urlToken) && verifyQuery.isSuccess && Boolean(verifyQuery.data?.loginId);
+  const isUrlTokenVerified =
+    Boolean(urlToken) && verifyQuery.isSuccess && Boolean(verifyQuery.data?.loginId);
   const activeToken = isUrlTokenVerified ? urlToken : (zaloVerified?.token ?? null);
   const maskedLoginId = isUrlTokenVerified
     ? (verifyQuery.data?.loginId ?? '')
@@ -70,7 +71,9 @@ export default function FindPasswordPage() {
             <h1 className={styles.title}>
               {isResetView ? t('auth.findPassword.resetTitle') : t('auth.findPassword.title')}
             </h1>
-            {isResetView && <p className={styles.subtitle}>{t('auth.findPassword.resetSubtitle')}</p>}
+            {isResetView && (
+              <p className={styles.subtitle}>{t('auth.findPassword.resetSubtitle')}</p>
+            )}
           </div>
 
           {urlToken && verifyQuery.isLoading ? (
@@ -108,7 +111,11 @@ export default function FindPasswordPage() {
               )}
 
               <div className={styles.links}>
-                <button type="button" className={styles.linkBtn} onClick={() => navigate(PUBLIC_ROUTES.LOGIN)}>
+                <button
+                  type="button"
+                  className={styles.linkBtn}
+                  onClick={() => navigate(PUBLIC_ROUTES.LOGIN)}
+                >
                   {t('auth.findPassword.backToLogin')}
                 </button>
               </div>

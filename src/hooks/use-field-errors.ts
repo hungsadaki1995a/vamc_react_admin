@@ -27,7 +27,10 @@ function isEmpty(value: unknown): boolean {
 export function useFieldErrors<K extends string>() {
   const [errors, setErrors] = useState<FieldErrors<K>>({});
 
-  const setError = useCallback((key: K, message: string) => setErrors((prev) => ({ ...prev, [key]: message })), []);
+  const setError = useCallback(
+    (key: K, message: string) => setErrors((prev) => ({ ...prev, [key]: message })),
+    [],
+  );
 
   /** Clear on edit so the red border goes away as soon as the user types. */
   const clearError = useCallback(

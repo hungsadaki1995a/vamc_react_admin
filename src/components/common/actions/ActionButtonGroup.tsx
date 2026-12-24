@@ -19,7 +19,12 @@ const JUSTIFY_CLASSES = {
 
 /** Write actions disabled when canWrite=false */
 const WRITE_ACTIONS: ActionButtonAction[] = [
-  'addRow', 'deleteRow', 'saveChanges', 'register', 'excelUpload', 'upload',
+  'addRow',
+  'deleteRow',
+  'saveChanges',
+  'register',
+  'excelUpload',
+  'upload',
 ];
 
 function isWriteAction(action?: ActionButtonAction): boolean {
@@ -34,7 +39,10 @@ const PRESET_ORDER: Record<ActionButtonGroupPreset, ActionButtonAction[]> = {
   excelRegister: ['excelUpload', 'excelDownload', 'register'],
 };
 
-function getActionOrder(action: ActionButtonAction | undefined, preset?: ActionButtonGroupPreset): number {
+function getActionOrder(
+  action: ActionButtonAction | undefined,
+  preset?: ActionButtonGroupPreset,
+): number {
   if (!preset || !action) return Number.MAX_SAFE_INTEGER;
   const index = PRESET_ORDER[preset].indexOf(action);
   return index < 0 ? Number.MAX_SAFE_INTEGER : index;
@@ -69,9 +77,9 @@ function renderItems(
 function renderChildren(children: ReactNode, preset?: ActionButtonGroupPreset, canWrite?: boolean) {
   const childItems = Children.toArray(children).map((child) => {
     if (
-      canWrite === false
-      && isValidElement<ActionButtonProps>(child)
-      && isWriteAction(child.props.action)
+      canWrite === false &&
+      isValidElement<ActionButtonProps>(child) &&
+      isWriteAction(child.props.action)
     ) {
       return cloneElement(child, { disabled: child.props.disabled || true });
     }
@@ -84,7 +92,7 @@ function renderChildren(children: ReactNode, preset?: ActionButtonGroupPreset, c
       const action = isValidElement<ActionButtonProps>(child) ? child.props.action : undefined;
       return { child, index, order: getActionOrder(action, preset) };
     })
-    .sort((left, right) => (left.order - right.order) || (left.index - right.index))
+    .sort((left, right) => left.order - right.order || left.index - right.index)
     .map(({ child }) => child);
 }
 
@@ -99,11 +107,9 @@ export default function ActionButtonGroup({
   wrap = true,
   canWrite,
 }: ActionButtonGroupProps) {
-  const rootClassName = [
-    styles.root,
-    JUSTIFY_CLASSES[justify],
-    className,
-  ].filter(Boolean).join(' ');
+  const rootClassName = [styles.root, JUSTIFY_CLASSES[justify], className]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <Space className={rootClassName} size={size} align={align} wrap={wrap}>

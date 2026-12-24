@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { Banner } from '@/api/contents/banner-api';
-import { DateTimeText, SysButton, SysPage, SysTable, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
+import {
+  DateTimeText,
+  SysButton,
+  SysPage,
+  SysTable,
+  SysTitleBar,
+} from '@/components/common/sys-ui/SysListUi';
 import BannerModal from './BannerModal';
 import BannerThumb from './BannerThumb';
 import { BANNER_HOME_POSITION, BANNER_LIST_SIZE, BANNER_MAX } from './banner-constants';
@@ -74,7 +80,10 @@ export default function BannerManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title="Banner Management" breadcrumb={['Content Management', 'Site Display Management', 'Banner Management']} />
+      <SysTitleBar
+        title="Banner Management"
+        breadcrumb={['Content Management', 'Site Display Management', 'Banner Management']}
+      />
       <div className={styles.sectionHeader}>
         <div className={styles.sectionTitle}>
           <span>Search Results</span>
@@ -84,14 +93,20 @@ export default function BannerManagement() {
           {error && <span className={styles.errorText}>{error.message}</span>}
         </div>
         {canWrite && (
-          <SysButton look="navy" disabled={total >= BANNER_MAX} onClick={() => setModal({ banner: null })}>
+          <SysButton
+            look="navy"
+            disabled={total >= BANNER_MAX}
+            onClick={() => setModal({ banner: null })}
+          >
             New
           </SysButton>
         )}
       </div>
       <SysTable<Banner>
         rowKey="bannerId"
-        className={banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable}
+        className={
+          banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable
+        }
         tableLayout="fixed"
         columns={columns}
         dataSource={banners}

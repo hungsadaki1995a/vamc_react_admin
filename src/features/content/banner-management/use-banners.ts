@@ -1,7 +1,13 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiTask } from '@/hooks/use-api-action';
-import { createBanner, deleteBanners, getBanners, updateBanner, uploadBannerImage } from '@/api/contents/banner-api';
+import {
+  createBanner,
+  deleteBanners,
+  getBanners,
+  updateBanner,
+  uploadBannerImage,
+} from '@/api/contents/banner-api';
 import type { Banner, BannerRequest, BannerSearch } from '@/api/contents/banner-api';
 import type { PageResponse } from '@/api/common/api-utils';
 
@@ -15,9 +21,13 @@ const BANNER_KEYS = {
 
 /** Paged banner list. */
 export function useBanners(search: BannerSearch, page: number, size: number) {
-  return useApiQuery<PageResponse<Banner>>(BANNER_KEYS.list(search, page, size), () => getBanners(search, page, size), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<Banner>>(
+    BANNER_KEYS.list(search, page, size),
+    () => getBanners(search, page, size),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 export function useDeleteBanners() {

@@ -19,7 +19,10 @@ import type {
 } from '@/api/system/notification-api';
 import { getRoleGroups } from '@/api/system/role-group-api';
 import type { RoleGroup } from '@/api/system/role-group-api';
-import { FALLBACK_TEMPLATE_VARIABLES, HIDDEN_ROLE_GROUP_IDS } from './notification-message-constants';
+import {
+  FALLBACK_TEMPLATE_VARIABLES,
+  HIDDEN_ROLE_GROUP_IDS,
+} from './notification-message-constants';
 
 // Data hooks of Notification Message Management (VPA09050101 / VPA090501P01).
 
@@ -53,9 +56,13 @@ export function useNotificationMessage(id: string | null) {
 
 /** Active staff groups (Recipient select) and an id → name lookup for the list. */
 export function useRecipientGroups() {
-  const query = useApiQuery<RoleGroup[]>(NOTIFICATION_MESSAGE_KEYS.roleGroups, () => getRoleGroups({ useYn: 'Y' }), {
-    staleTime: 5 * 60 * 1000,
-  });
+  const query = useApiQuery<RoleGroup[]>(
+    NOTIFICATION_MESSAGE_KEYS.roleGroups,
+    () => getRoleGroups({ useYn: 'Y' }),
+    {
+      staleTime: 5 * 60 * 1000,
+    },
+  );
   const groups = query.data;
   return useMemo(() => {
     const list = groups ?? [];
@@ -71,16 +78,21 @@ export function useRecipientGroups() {
 
 /** Variables of the [Insert Variable] buttons (server list; the frame's three until it loads). */
 export function useTemplateVariables(): readonly NotificationVariable[] {
-  const { data } = useApiQuery<NotificationVariable[]>(NOTIFICATION_MESSAGE_KEYS.variables, getNotificationVariables, {
-    staleTime: 30 * 60 * 1000,
-  });
+  const { data } = useApiQuery<NotificationVariable[]>(
+    NOTIFICATION_MESSAGE_KEYS.variables,
+    getNotificationVariables,
+    {
+      staleTime: 30 * 60 * 1000,
+    },
+  );
   return data ?? FALLBACK_TEMPLATE_VARIABLES;
 }
 
 /** [Excel Download] of the searched list. */
 export function useDownloadNotificationMessagesExcel() {
-  return useApiDownload(({ search, query }: { search: NotificationMessageSearch; query: PageQuery }) =>
-    downloadNotificationMessagesExcel(search, query),
+  return useApiDownload(
+    ({ search, query }: { search: NotificationMessageSearch; query: PageQuery }) =>
+      downloadNotificationMessagesExcel(search, query),
   );
 }
 
@@ -95,7 +107,12 @@ export interface SaveNotificationMessageVariables {
 export function useSaveNotificationMessage() {
   return useApiTask(
     ({ current, request }: SaveNotificationMessageVariables) =>
-      current === null ? createNotificationMessage(request) : updateNotificationMessage(current.notiMsgId, request),
-    { invalidate: [NOTIFICATION_MESSAGE_KEYS.lists], markStale: [NOTIFICATION_MESSAGE_KEYS.details] },
+      current === null
+        ? createNotificationMessage(request)
+        : updateNotificationMessage(current.notiMsgId, request),
+    {
+      invalidate: [NOTIFICATION_MESSAGE_KEYS.lists],
+      markStale: [NOTIFICATION_MESSAGE_KEYS.details],
+    },
   );
 }

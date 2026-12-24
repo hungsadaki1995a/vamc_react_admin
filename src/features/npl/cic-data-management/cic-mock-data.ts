@@ -39,20 +39,97 @@ function at(daysAgo: number, time: string): string {
 const appliedAfter = (daysAgo: number) => at(daysAgo - 1, '03:00');
 
 export const MOCK_UPLOADS: BulkUpload[] = [
-  { id: 'u7', uploadedAt: at(0, '09:12'), fileName: 'CIC_20261111.xlsx', result: 'NOT_RUN', totalCount: 1250, uploadedBy: 'admin01' },
-  { id: 'u6', uploadedAt: at(1, '09:05'), fileName: 'CIC_20261110.xlsx', result: 'SUCCESS', totalCount: 1232, successCount: 1232, failureCount: 0, appliedAt: appliedAfter(1), uploadedBy: 'admin01' },
-  { id: 'u5', uploadedAt: at(2, '09:20'), fileName: 'CIC_20261109.xlsx', result: 'PARTIAL_FAILURE', totalCount: 1231, successCount: 1227, failureCount: 4, appliedAt: appliedAfter(2), uploadedBy: 'admin02' },
-  { id: 'u4', uploadedAt: at(3, '17:41'), fileName: 'CIC_20261108_edited.xlsx', result: 'FAILURE', totalCount: 1231, successCount: 0, failureCount: 1231, uploadedBy: 'admin01' },
-  { id: 'u3', uploadedAt: at(6, '09:02'), fileName: 'CIC_20261105.xlsx', result: 'FAILURE', uploadedBy: 'admin02' },
-  { id: 'u2', uploadedAt: at(7, '09:10'), fileName: 'CIC_20261104.xlsx', result: 'SUCCESS', totalCount: 1223, successCount: 1223, failureCount: 0, appliedAt: appliedAfter(7), uploadedBy: 'admin01' },
-  { id: 'u1', uploadedAt: at(8, '09:08'), fileName: 'CIC_20261103.xlsx', result: 'PARTIAL_FAILURE', totalCount: 1224, successCount: 1222, failureCount: 2, appliedAt: appliedAfter(8), uploadedBy: 'admin01' },
+  {
+    id: 'u7',
+    uploadedAt: at(0, '09:12'),
+    fileName: 'CIC_20261111.xlsx',
+    result: 'NOT_RUN',
+    totalCount: 1250,
+    uploadedBy: 'admin01',
+  },
+  {
+    id: 'u6',
+    uploadedAt: at(1, '09:05'),
+    fileName: 'CIC_20261110.xlsx',
+    result: 'SUCCESS',
+    totalCount: 1232,
+    successCount: 1232,
+    failureCount: 0,
+    appliedAt: appliedAfter(1),
+    uploadedBy: 'admin01',
+  },
+  {
+    id: 'u5',
+    uploadedAt: at(2, '09:20'),
+    fileName: 'CIC_20261109.xlsx',
+    result: 'PARTIAL_FAILURE',
+    totalCount: 1231,
+    successCount: 1227,
+    failureCount: 4,
+    appliedAt: appliedAfter(2),
+    uploadedBy: 'admin02',
+  },
+  {
+    id: 'u4',
+    uploadedAt: at(3, '17:41'),
+    fileName: 'CIC_20261108_edited.xlsx',
+    result: 'FAILURE',
+    totalCount: 1231,
+    successCount: 0,
+    failureCount: 1231,
+    uploadedBy: 'admin01',
+  },
+  {
+    id: 'u3',
+    uploadedAt: at(6, '09:02'),
+    fileName: 'CIC_20261105.xlsx',
+    result: 'FAILURE',
+    uploadedBy: 'admin02',
+  },
+  {
+    id: 'u2',
+    uploadedAt: at(7, '09:10'),
+    fileName: 'CIC_20261104.xlsx',
+    result: 'SUCCESS',
+    totalCount: 1223,
+    successCount: 1223,
+    failureCount: 0,
+    appliedAt: appliedAfter(7),
+    uploadedBy: 'admin01',
+  },
+  {
+    id: 'u1',
+    uploadedAt: at(8, '09:08'),
+    fileName: 'CIC_20261103.xlsx',
+    result: 'PARTIAL_FAILURE',
+    totalCount: 1224,
+    successCount: 1222,
+    failureCount: 2,
+    appliedAt: appliedAfter(8),
+    uploadedBy: 'admin01',
+  },
 ];
 
 const SAMPLE_FAILURES: UploadFailure[] = [
   { sheetRow: 'Debt 12', itemName: 'Loan Contract No.', errorDetails: 'Required field.' },
-  { sheetRow: 'Debt 47', itemName: 'Loan Disbursement Date', inputValue: '2026-13-05', errorDetails: 'Invalid date format.' },
-  { sheetRow: 'Collateral Asset 9', itemName: 'Collateral Type Code', inputValue: '999', errorDetails: 'This value cannot be selected.' },
-  { sheetRow: 'Debt 88', itemName: 'Interest Rate', inputValue: 'abc', errorDetails: 'Only numbers can be entered.' },
+  {
+    sheetRow: 'Debt 47',
+    itemName: 'Loan Disbursement Date',
+    inputValue: '2026-13-05',
+    errorDetails: 'Invalid date format.',
+  },
+  {
+    sheetRow: 'Collateral Asset 9',
+    itemName: 'Collateral Type Code',
+    inputValue: '999',
+    errorDetails: 'This value cannot be selected.',
+  },
+  {
+    sheetRow: 'Debt 88',
+    itemName: 'Interest Rate',
+    inputValue: 'abc',
+    errorDetails: 'Only numbers can be entered.',
+  },
 ];
 
 /** Sheet order of the Integrated Form file. */
@@ -74,7 +151,9 @@ export function mockFailures(upload: BulkUpload): UploadFailure[] {
   return rows.sort((a, b) => {
     const x = order(a);
     const y = order(b);
-    return x.sheet === y.sheet ? x.row - y.row : SHEET_ORDER.indexOf(x.sheet) - SHEET_ORDER.indexOf(y.sheet);
+    return x.sheet === y.sheet
+      ? x.row - y.row
+      : SHEET_ORDER.indexOf(x.sheet) - SHEET_ORDER.indexOf(y.sheet);
   });
 }
 
@@ -130,7 +209,11 @@ const CUSTOMERS: Record<string, string>[] = [
   },
 ];
 
-const BRANCH = { branchCd: '01201002', branchNm: 'Ngân hàng Mẫu - CN Ba Đình', reportDt: '31-01-2026' };
+const BRANCH = {
+  branchCd: '01201002',
+  branchNm: 'Ngân hàng Mẫu - CN Ba Đình',
+  reportDt: '31-01-2026',
+};
 
 /** Customer columns of a row (address columns differ per sheet). */
 function customerValues(customer: Record<string, string>): Record<string, string> {
@@ -210,7 +293,15 @@ const COLLATERAL_AMOUNTS = [
   { totalValue: '1.200', loanValue: '350' },
 ];
 
-const COLLATERAL_CODES = ['4981236', '4303490', '4512007', '4981237', '4303491', '4512008', '4981238'];
+const COLLATERAL_CODES = [
+  '4981236',
+  '4303490',
+  '4512007',
+  '4981237',
+  '4303491',
+  '4512008',
+  '4981238',
+];
 
 export const MOCK_COLLATERALS: CicRecord[] = Array.from({ length: 7 }, (_, index) => {
   const customer = CUSTOMERS[index % 3];
@@ -225,7 +316,9 @@ export const MOCK_COLLATERALS: CicRecord[] = Array.from({ length: 7 }, (_, index
       ...BRANCH,
       cltrCd: COLLATERAL_CODES[index],
       cltrTp: vehicle ? VEHICLES : REAL_ESTATE,
-      ...(vehicle ? VEHICLE_VALUES : { ...REAL_ESTATE_VALUES, imgPath: `/img/coll_${COLLATERAL_CODES[index]}.jpg` }),
+      ...(vehicle
+        ? VEHICLE_VALUES
+        : { ...REAL_ESTATE_VALUES, imgPath: `/img/coll_${COLLATERAL_CODES[index]}.jpg` }),
       ...amounts,
       appraisedValue: amounts.totalValue,
       appraisalAgency: 'Công ty Thẩm định Mẫu',

@@ -2,12 +2,7 @@ import { useState, useCallback, useRef, useEffect, useMemo, memo, startTransitio
 import { PushpinFilled, HomeOutlined } from '@ant-design/icons';
 import { Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
-import {
-  close,
-  hamburger,
-  historytabLeftFilled,
-  historytabRightFilled,
-} from '@/assets/images';
+import { close, hamburger, historytabLeftFilled, historytabRightFilled } from '@/assets/images';
 import { useTabStore } from '@/stores/tab-store';
 import { useSettingsStore } from '@/stores/settings-store';
 import { useAllMenus } from '@/hooks/use-all-menus';
@@ -65,7 +60,9 @@ const TabItem = memo(function TabItem({
     >
       {isHome && <HomeOutlined className="tab-home-icon" />}
       {!isHome && tab.pinned && <PushpinFilled className="tab-pin-icon" />}
-      <span className="tab-label typo-b2-medium" title={label}>{label}</span>
+      <span className="tab-label typo-b2-medium" title={label}>
+        {label}
+      </span>
       {tab.closable && (
         <span
           className="tab-close"
@@ -103,7 +100,7 @@ export default function TabBar() {
   const allMenus = useAllMenus();
   const getTabLabel = useCallback(
     (tab: Tab) => findMenuByKey(allMenus, tab.menuKey)?.label ?? tab.title,
-    [allMenus]
+    [allMenus],
   );
 
   const [contextMenu, setContextMenu] = useState<{
@@ -178,11 +175,14 @@ export default function TabBar() {
 
   // Wrap setActiveTab in startTransition — tab switch triggers expensive AG Grid re-render,
   // which causes 'click handler took Xms' violations if run synchronously.
-  const handleActivate = useCallback((key: string) => {
-    startTransition(() => {
-      setActiveTab(key);
-    });
-  }, [setActiveTab]);
+  const handleActivate = useCallback(
+    (key: string) => {
+      startTransition(() => {
+        setActiveTab(key);
+      });
+    },
+    [setActiveTab],
+  );
 
   // Mouse wheel → horizontal scroll
   const handleWheel = useCallback((e: React.WheelEvent) => {
@@ -198,37 +198,40 @@ export default function TabBar() {
 
   const stopScroll = useCallback(() => pressStopRef.current(), []);
 
-  const makeScrollPress = useCallback((dir: 1 | -1) => ({
-    onMouseDown: () => {
-      pressActiveRef.current = true;
-      let speed = 0;
-      let totalScrolled = 0;
+  const makeScrollPress = useCallback(
+    (dir: 1 | -1) => ({
+      onMouseDown: () => {
+        pressActiveRef.current = true;
+        let speed = 0;
+        let totalScrolled = 0;
 
-      pressStopRef.current = () => {
-        pressActiveRef.current = false;
-        cancelAnimationFrame(pressRafRef.current);
-        // Guarantee at least ~200px scrolled on release
-        const remaining = 200 - totalScrolled;
-        if (remaining > 0) {
-          scrollRef.current?.scrollBy({ left: dir * remaining, behavior: 'smooth' });
-        }
-      };
+        pressStopRef.current = () => {
+          pressActiveRef.current = false;
+          cancelAnimationFrame(pressRafRef.current);
+          // Guarantee at least ~200px scrolled on release
+          const remaining = 200 - totalScrolled;
+          if (remaining > 0) {
+            scrollRef.current?.scrollBy({ left: dir * remaining, behavior: 'smooth' });
+          }
+        };
 
-      const tick = () => {
-        if (!pressActiveRef.current) return;
-        const el = scrollRef.current;
-        if (el) {
-          speed = Math.min(speed + 0.6, 18); // 0 → 18px/frame in ~270ms
-          el.scrollLeft += dir * speed;
-          totalScrolled += speed;
-        }
+        const tick = () => {
+          if (!pressActiveRef.current) return;
+          const el = scrollRef.current;
+          if (el) {
+            speed = Math.min(speed + 0.6, 18); // 0 → 18px/frame in ~270ms
+            el.scrollLeft += dir * speed;
+            totalScrolled += speed;
+          }
+          pressRafRef.current = requestAnimationFrame(tick);
+        };
         pressRafRef.current = requestAnimationFrame(tick);
-      };
-      pressRafRef.current = requestAnimationFrame(tick);
-    },
-    onMouseUp: stopScroll,
-    onMouseLeave: stopScroll,
-  }), [stopScroll]);
+      },
+      onMouseUp: stopScroll,
+      onMouseLeave: stopScroll,
+    }),
+    [stopScroll],
+  );
 
   const scrollLeftProps = useMemo(() => makeScrollPress(-1), [makeScrollPress]);
   const scrollRightProps = useMemo(() => makeScrollPress(1), [makeScrollPress]);
@@ -236,13 +239,10 @@ export default function TabBar() {
   // Cleanup on unmount
   useEffect(() => stopScroll, [stopScroll]);
 
-  const handleContextMenu = useCallback(
-    (e: React.MouseEvent, tabKey: string) => {
-      e.preventDefault();
-      setContextMenu({ visible: true, x: e.clientX, y: e.clientY, tabKey });
-    },
-    []
-  );
+  const handleContextMenu = useCallback((e: React.MouseEvent, tabKey: string) => {
+    e.preventDefault();
+    setContextMenu({ visible: true, x: e.clientX, y: e.clientY, tabKey });
+  }, []);
 
   const handleCloseContextMenu = useCallback(() => {
     setContextMenu((prev) => ({ ...prev, visible: false }));
@@ -277,50 +277,69 @@ export default function TabBar() {
       setDropTargetIdx(null);
       dragIdxRef.current = null;
     },
-    [reorderTabs]
+    [reorderTabs],
   );
 
   // Memoize management dropdown items
-  const manageMenuItems: MenuProps['items'] = useMemo(() => [
-    {
-      key: 'close-current',
-      label: tvb('tabCloseCurrent', 'Close Current Tab'),
-      disabled: !activeTabKey,
-      onClick: () => activeTabKey && closeTab(activeTabKey),
-    },
-    {
-      key: 'close-others',
-      label: tvb('tabCloseOthers', 'Close Other Tabs'),
-      disabled: !activeTabKey,
-      onClick: () => activeTabKey && closeOtherTabs(activeTabKey),
-    },
-    {
-      key: 'close-right',
-      label: tvb('tabCloseRight', 'Close Tabs to the Right'),
-      disabled: !activeTabKey,
-      onClick: () => activeTabKey && closeRightTabs(activeTabKey),
-    },
-    {
-      key: 'close-all',
-      label: tvb('tabCloseAll', 'Close All Tabs'),
-      onClick: () => closeAllTabs(),
-    },
-    { type: 'divider' as const },
-    ...tabs.map((t) => ({
-      key: `goto-${t.key}`,
-      label: getTabLabel(t),
-      onClick: () => startTransition(() => setActiveTab(t.key)),
-      style: t.key === activeTabKey ? { fontWeight: 600, color: 'var(--color-text-brand, #005be2)' } : {},
-    })),
-  ], [tabs, activeTabKey, closeTab, closeOtherTabs, closeRightTabs, closeAllTabs, setActiveTab, getTabLabel, tvb]);
+  const manageMenuItems: MenuProps['items'] = useMemo(
+    () => [
+      {
+        key: 'close-current',
+        label: tvb('tabCloseCurrent', 'Close Current Tab'),
+        disabled: !activeTabKey,
+        onClick: () => activeTabKey && closeTab(activeTabKey),
+      },
+      {
+        key: 'close-others',
+        label: tvb('tabCloseOthers', 'Close Other Tabs'),
+        disabled: !activeTabKey,
+        onClick: () => activeTabKey && closeOtherTabs(activeTabKey),
+      },
+      {
+        key: 'close-right',
+        label: tvb('tabCloseRight', 'Close Tabs to the Right'),
+        disabled: !activeTabKey,
+        onClick: () => activeTabKey && closeRightTabs(activeTabKey),
+      },
+      {
+        key: 'close-all',
+        label: tvb('tabCloseAll', 'Close All Tabs'),
+        onClick: () => closeAllTabs(),
+      },
+      { type: 'divider' as const },
+      ...tabs.map((t) => ({
+        key: `goto-${t.key}`,
+        label: getTabLabel(t),
+        onClick: () => startTransition(() => setActiveTab(t.key)),
+        style:
+          t.key === activeTabKey
+            ? { fontWeight: 600, color: 'var(--color-text-brand, #005be2)' }
+            : {},
+      })),
+    ],
+    [
+      tabs,
+      activeTabKey,
+      closeTab,
+      closeOtherTabs,
+      closeRightTabs,
+      closeAllTabs,
+      setActiveTab,
+      getTabLabel,
+      tvb,
+    ],
+  );
 
   // Pinned first — memoized (must be before early return to respect Rules of Hooks)
-  const sortedTabs = useMemo(() =>
-    [...tabs].sort((a, b) => {
-      if (a.pinned && !b.pinned) return -1;
-      if (!a.pinned && b.pinned) return 1;
-      return 0;
-    }), [tabs]);
+  const sortedTabs = useMemo(
+    () =>
+      [...tabs].sort((a, b) => {
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        return 0;
+      }),
+    [tabs],
+  );
 
   const hasClosableTabs = tabs.some((t) => t.closable);
 
@@ -340,11 +359,7 @@ export default function TabBar() {
     <>
       <div className="tab-bar">
         {/* Tabs scroll container */}
-        <div
-          ref={scrollRef}
-          className="tab-scroll-container"
-          onWheel={handleWheel}
-        >
+        <div ref={scrollRef} className="tab-scroll-container" onWheel={handleWheel}>
           {sortedTabs.map((tab, idx) => (
             <TabItem
               key={tab.key}
@@ -368,7 +383,10 @@ export default function TabBar() {
         {/* Right action buttons */}
         <div className="tab-actions">
           <Dropdown
-            menu={{ items: manageMenuItems, style: { maxHeight: '60vh', overflowY: 'auto', overflowX: 'hidden' } }}
+            menu={{
+              items: manageMenuItems,
+              style: { maxHeight: '60vh', overflowY: 'auto', overflowX: 'hidden' },
+            }}
             trigger={['click']}
             placement="bottomRight"
           >
