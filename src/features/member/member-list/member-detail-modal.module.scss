@@ -96,14 +96,14 @@
   font-weight: 500;
   line-height: var(--line-height-b2, 16px);
   letter-spacing: var(--letter-spacing-tight, -0.02em);
-  padding: 10px;
+  padding: 6px 10px;
   border-right: 1px solid var(--color-border-secondary, #eaeaf1);
   vertical-align: middle;
 }
 
 .actionValueCell {
   background-color: var(--color-bg-primary, #ffffff);
-  padding: 8px 10px;
+  padding: 6px 8px;
   vertical-align: middle;
 }
 
@@ -114,18 +114,28 @@
 }
 
 .reasonTextarea {
-  min-height: 160px;
+  height: 138px !important;
+  min-height: 138px !important;
+  padding: 12px !important;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   resize: none;
+
+  &::placeholder {
+    color: var(--color-gray-600, #929fba);
+  }
 }
 
 .charCounter {
   text-align: right;
   font-size: var(--font-size-b2, 12px);
   line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   color: var(--color-text-brand, #005be2);
 
   strong {
-    font-weight: 700;
+    font-weight: 600;
   }
 }
 

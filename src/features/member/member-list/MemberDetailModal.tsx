@@ -1239,35 +1239,74 @@ export default function MemberDetailModal({
         </div>
       </Popup>
 
-      {/* Suspend Member Popup (VPA030100P04 / E11 / I03): immediate suspension without approval */}
+      {/* Suspend Member Popup (VPA030100P04 / Figma 1:7281): immediate suspension without approval */}
       <Popup
         open={suspendModalOpen}
+        width={700}
         title="Suspend Member"
+        footer={null}
         onCancel={() => setSuspendModalOpen(false)}
-        onConfirm={() => void handleSubmitSuspend()}
-        confirmText="Suspend"
-        confirmLoading={isSuspending}
-        confirmDanger
-        footerAlign="right"
+        className={styles.actionPopup}
       >
-        <div className={styles.dialogForm}>
-          <div>
-            <div className={styles.dialogFieldLabel}>
-              Suspension Reason<span className={styles.requiredMark}>*</span>
-            </div>
-            <TextArea
-              rows={3}
-              maxLength={500}
-              showCount
-              status={suspendReasonError ? 'error' : undefined}
-              placeholder="Enter suspension reason (up to 500 characters)"
-              value={suspendReason}
-              onChange={(e) => {
-                setSuspendReason(e.target.value);
-                if (suspendReasonError) setSuspendReasonError('');
-              }}
-            />
-            {suspendReasonError && <div className={styles.fieldError}>{suspendReasonError}</div>}
+        <div className={styles.actionModalContent}>
+          <h1 className={styles.actionModalTitle}>Suspend Member</h1>
+
+          <div className={styles.actionDescription}>
+            <p>Once suspended, the member is logged out immediately and cannot log in.</p>
+            <p>Ongoing applications and contracts are kept.</p>
+          </div>
+
+          <div className={styles.tableContainer}>
+            <table className={styles.detailTable}>
+              <colgroup>
+                <col className={styles.actionLabelCol} />
+                <col />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td className={styles.actionLabelCell}>Suspension Reason *</td>
+                  <td className={styles.actionValueCell}>
+                    <div className={styles.reasonFieldWrap}>
+                      <TextArea
+                        maxLength={500}
+                        status={suspendReasonError ? 'error' : undefined}
+                        placeholder="Enter the suspension reason."
+                        className={styles.reasonTextarea}
+                        value={suspendReason}
+                        onChange={(e) => {
+                          setSuspendReason(e.target.value);
+                          if (suspendReasonError) setSuspendReasonError('');
+                        }}
+                      />
+                      <div className={styles.charCounter}>
+                        <strong>{suspendReason.length}</strong> / 500
+                      </div>
+                      {suspendReasonError && (
+                        <div className={styles.fieldError}>{suspendReasonError}</div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className={styles.actionModalFooter}>
+            <ActionButton
+              intent="primary"
+              appearance="outlined"
+              onClick={() => setSuspendModalOpen(false)}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              intent="danger"
+              appearance="filled"
+              loading={isSuspending}
+              onClick={() => void handleSubmitSuspend()}
+            >
+              Suspend
+            </ActionButton>
           </div>
         </div>
       </Popup>

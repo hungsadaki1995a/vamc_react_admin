@@ -11,7 +11,7 @@
   font-family: inherit;
 }
 
-/* Page Top Header */
+/* ── Page Top Header (Figma 1:5111 — 60px total with 24px top + 12px bottom) ── */
 .pageHeader {
   display: flex;
   justify-content: space-between;
@@ -21,47 +21,53 @@
 }
 
 .pageTitle {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text-primary);
   margin: 0;
-  letter-spacing: -0.02em;
-  line-height: 24px;
+  font-size: var(--font-size-h3, 16px);
+  line-height: var(--line-height-h3, 24px);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary);
 }
 
 .breadcrumb {
   display: flex;
   align-items: center;
   gap: 2px;
-  font-size: 12px;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
   font-weight: 500;
-  line-height: 16px;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   color: var(--color-text-secondary);
+}
 
-  &Item {
-    color: var(--color-text-secondary);
-  }
-
-  &Active {
-    font-weight: 500;
-    color: var(--color-text-secondary);
-  }
+.breadcrumbItem,
+.breadcrumbActive {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .breadcrumbHomeIcon {
-  font-size: 14px;
-  color: var(--color-text-secondary);
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 .breadcrumbSeparator {
-  font-size: 10px;
-  color: var(--color-text-quaternary);
-  margin: 0 2px;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background-color: var(--color-btn-icon-secondary, #d1d1e0);
+  -webkit-mask: url('../../../assets/images/arrows-chevrons/chevron-right.svg') center / contain
+    no-repeat;
+  mask: url('../../../assets/images/arrows-chevrons/chevron-right.svg') center / contain no-repeat;
 }
 
-/* Filter Card */
+/* ── Filter Card (Figma 1:5112 — 96px box + 8px gap + 36px action row + 24px pb) ── */
 .filterCard {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -70,33 +76,27 @@
 }
 
 .filterTable {
-  border: 1px solid var(--color-gray-200);
+  border: 1px solid #e2e5eb;
   border-radius: 4px;
   padding: 8px 12px 8px 0;
   background: var(--color-bg-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  /* Exact Figma 1:5114 column proportions at 1552px: 457 : 626 : 457 */
+  grid-template-columns: minmax(360px, 457fr) minmax(560px, 626fr) minmax(320px, 457fr);
+  row-gap: 0;
+  column-gap: 0;
+  align-items: stretch;
 }
 
 .filterRow {
-  display: grid;
-  grid-template-columns: 1fr 1.37fr 1fr;
-  gap: 0;
-  align-items: center;
-  min-height: 40px;
-
-  /* Responsive adjustments */
-  @media (max-width: 1280px) {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
+  display: contents;
 }
 
 .filterField {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0;
+  min-height: 40px;
   min-width: 0;
 }
 
@@ -104,28 +104,33 @@
   width: 108px;
   min-width: 108px;
   padding: 0 8px 0 16px;
-  font-size: 12px;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
   font-weight: 500;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   color: var(--color-text-primary);
   text-align: right;
   flex-shrink: 0;
-  line-height: 16px;
-  letter-spacing: -0.02em;
-
-  @media (max-width: 1280px) {
-    text-align: left;
-    padding-left: 12px;
-  }
+  white-space: nowrap;
 }
 
 .filterControl {
   flex: 1;
   min-width: 0;
-  padding: 4px 8px 4px 4px;
+  padding: 4px;
 }
 
 .dateRangeGroup {
   width: 100%;
+  max-width: 100%;
+
+  :global(.ant-picker) {
+    padding: 0 8px 0 12px;
+  }
+
+  :global(.ant-picker-input > input) {
+    color: var(--color-text-primary);
+  }
 }
 
 .filterSearchGroup {
@@ -133,32 +138,124 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+  min-width: 0;
+
+  > :global(.ant-input),
+  > :global(.ant-input-affix-wrapper) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 
 .filterSearchSelect {
   width: 130px;
   flex-shrink: 0;
+
+  &:global(.ant-select) {
+    :global(.ant-select-selector) {
+      padding: 0 8px !important;
+    }
+
+    :global(.ant-select-arrow) {
+      inset-inline-end: 8px;
+      width: 16px;
+      height: 16px;
+      margin-top: -8px;
+    }
+  }
 }
 
+/* Figma Check Button: 16×16 box + 6px label gap + 0px trailing padding; Row 1 gap 10px, Row 2 gap 8px */
 .filterCheckboxGroup {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
+  gap: 6px 10px;
+  min-height: 32px;
+  padding: 0;
+
+  > :global(.ant-checkbox-group.ant-checkbox-group) {
+    display: contents;
+  }
 
   :global(.ant-checkbox-wrapper) {
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-b2, 12px);
+    line-height: var(--line-height-b2, 16px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
     color: var(--color-text-primary);
     margin-inline-start: 0;
     margin-inline-end: 0;
+    white-space: nowrap;
+  }
+
+  :global(.ant-checkbox + span) {
+    padding-inline: 6px 0;
   }
 }
 
 .filterCheckboxGroupCompact {
-  gap: 8px;
+  gap: 6px 8px;
 }
 
-/* Filter Action Row */
+/* Container-aware filter grid so collapsing/expanding the sidebar stays responsive */
+@container (max-width: 1259px) {
+  .filterTable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+    column-gap: 8px;
+  }
+}
+
+@container (max-width: 840px) {
+  .filterTable {
+    grid-template-columns: 1fr;
+    padding: 8px 12px;
+    row-gap: 4px;
+  }
+
+  .filterLabel {
+    text-align: left;
+    padding: 0 8px 0 0;
+  }
+
+  .filterControl {
+    padding: 4px 0;
+  }
+}
+
+@container (max-width: 520px) {
+  .filterField {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    gap: 2px;
+  }
+
+  .filterLabel {
+    width: auto;
+    min-width: 0;
+    padding: 4px 0 0;
+    text-align: left;
+  }
+
+  .filterCheckboxGroup {
+    min-height: 0;
+    padding: 4px 0;
+  }
+
+  .filterSearchGroup {
+    flex-wrap: wrap;
+  }
+
+  .filterSearchSelect {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+/* ── Filter Action Row (Figma 1:5178 — 36px) ── */
 .filterActionRow {
   display: flex;
   justify-content: flex-end;
@@ -173,7 +270,7 @@
   padding: 0 4px;
 }
 
-/* Results Toolbar */
+/* ── Results Toolbar (Figma 1:5180 — 32px + 8px gap to table) ── */
 .resultsToolbar {
   display: flex;
   justify-content: space-between;
@@ -191,26 +288,30 @@
 }
 
 .resultsTitle {
-  font-size: 14px;
+  font-size: var(--font-size-h4, 14px);
+  line-height: var(--line-height-h4, 20px);
   font-weight: 600;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   color: var(--color-text-primary);
 }
 
 .resultsDivider {
   width: 1px;
   height: 14px;
-  background: var(--color-gray-400);
+  background: var(--color-gray-400, #c9cfdd);
 }
 
 .resultsCount {
-  font-size: 13px;
-  color: var(--color-text-secondary);
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
   font-weight: 500;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary);
+}
 
-  &Num {
-    color: var(--color-text-primary);
-    font-weight: 600;
-  }
+.resultsCountNum {
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
 .resultsActions {
@@ -225,7 +326,7 @@
   background: var(--color-border-secondary);
 }
 
-/* Table Card Container */
+/* ── Table Card Container (Figma 1:5182) ── */
 .tableCard {
   flex: 1 1 0;
   min-height: 240px;
@@ -233,6 +334,27 @@
   border: 1px solid var(--color-border-primary);
   border-radius: 4px;
   background: var(--color-bg-primary);
+  scrollbar-color: var(--color-bg-inverse-disabled, #d1d1e0) var(--color-bg-secondary, #f6f6f9);
+
+  &::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary, #f6f6f9);
+    border-top: 1px solid var(--color-border-secondary, #eaeaf1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-bg-inverse-disabled, #d1d1e0);
+    border-radius: 30px;
+    border: 3px solid var(--color-bg-secondary, #f6f6f9);
+
+    &:hover {
+      background-color: var(--color-navy-300, #b3b3cc);
+    }
+  }
 
   :global(.ant-table-container) {
     border: 0;
@@ -255,18 +377,59 @@
     z-index: 3;
     background: var(--color-bg-secondary);
     color: var(--color-text-tertiary);
+    font-size: var(--font-size-b1, 13px);
+    line-height: var(--line-height-b1, 18px);
     font-weight: 500;
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
     border-bottom: 1px solid var(--color-border-primary);
     text-align: center;
+    white-space: nowrap;
   }
 
+  /* Keep sort icon 2px next to the centered title instead of pushed to the right edge (Figma 1:5187) */
   :global(.ant-table-column-sorters) {
     justify-content: center;
+    gap: 2px;
+  }
+
+  :global(.ant-table-column-title) {
+    flex: 0 1 auto;
+  }
+
+  :global(.ant-table-column-sorter) {
+    margin-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  :global(.ant-table-tbody > tr > td) {
+    white-space: nowrap;
   }
 
   :global(.ant-table-tbody > tr:last-child > td) {
     border-bottom: 1px solid var(--color-border-secondary) !important;
   }
+}
+
+.sortIcon {
+  display: block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.sortIconDefault {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  background-color: var(--color-btn-icon-primary, #666699);
+  -webkit-mask: url('../../../assets/images/table-actions/sort-default-filled.svg') center / contain
+    no-repeat;
+  mask: url('../../../assets/images/table-actions/sort-default-filled.svg') center / contain
+    no-repeat;
 }
 
 .paginationFooter {
@@ -278,105 +441,69 @@
   }
 }
 
-/* Member Grade Badges (Figma 3393:5337) */
+/* ── Member Grade & Status Badges (Figma 1:5209 & 1:5225) ── */
 .gradeBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 60px;
   min-width: 60px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  line-height: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--color-text-white);
-  white-space: nowrap;
-}
-
-.gradeTemporary {
-  background: var(--color-gray-500);
-}
-
-.gradeGeneral {
-  background: var(--color-green-400);
-}
-
-.gradeFull {
-  background: var(--color-blue-500);
 }
 
 .gradeDeleted {
-  background: var(--color-gray-700);
+  background: var(--color-gray-700, #6f7b95);
 }
 
-/* Status Badges (Figma 3361:5916) */
-.statusBadge {
+.statusBadgeButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0 6px;
+  padding: 0;
+  border: 0;
   border-radius: 4px;
-  font-size: 10px;
-  line-height: 14px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  background: transparent;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.15s ease;
   user-select: none;
+  transition: filter 0.15s ease;
 
   &:hover {
     filter: brightness(0.96);
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-active, #1876ff);
+    outline-offset: 1px;
+  }
 }
 
-.statusPendingApproval {
-  background: var(--color-orange-50);
-  border: 1px solid var(--color-orange-200);
-  color: var(--color-orange-700);
-}
-
-.statusActive {
-  background: var(--color-green-50);
-  border: 1px solid var(--color-green-200);
-  color: var(--color-green-700);
-}
-
-.statusRejected {
-  background: var(--color-red-50);
-  border: 1px solid var(--color-red-100);
-  color: var(--color-red-600);
-}
-
-.statusLocked {
-  background: var(--color-gray-100);
-  border: 1px solid var(--color-gray-300);
-  color: var(--color-gray-800);
-}
-
-.statusDeleted {
-  background: var(--color-violet-50);
-  border: 1px solid var(--color-violet-200);
-  color: var(--color-violet-500);
-}
-
-/* Member Code Link */
+/* ── Member Code Link (Figma 1:5250) ── */
 .memberCodeLink {
-  color: var(--color-text-brand);
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
   font-weight: 400;
-  font-size: 13px;
-  cursor: pointer;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-brand);
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
   transition: color 0.15s ease;
 
   &:hover {
     color: var(--color-btn-primary-fill-hover);
     text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-active, #1876ff);
+    outline-offset: 1px;
+    border-radius: 2px;
   }
 }
 
@@ -385,8 +512,7 @@
   font-weight: 400;
 }
 
-/* ── Responsive (nice to have — desktop stays the default) ──────────────── */
-/* ≤1280px: the filter rows already stack (rules above); these only tighten the rest. */
+/* ── Responsive (desktop stays the default) ── */
 @include bp.laptop {
   .memberPageContainer {
     padding: 16px 16px 20px;
@@ -413,32 +539,6 @@
 
   .breadcrumb {
     display: none;
-  }
-
-  /* Label above its control so checkboxes and inputs get the full width. */
-  .filterField {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .filterLabel {
-    width: auto;
-    min-width: 0;
-    padding: 4px 12px 0;
-  }
-
-  .filterControl {
-    padding: 4px 12px;
-  }
-
-  .filterSearchGroup {
-    flex-wrap: wrap;
-  }
-
-  .filterSearchSelect {
-    flex: 1 1 100%;
-    width: auto;
   }
 
   .filterActionRow {
