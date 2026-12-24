@@ -907,8 +907,9 @@ body,
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  width: 168px;
+  gap: 6px;
+  min-width: 168px;
+  max-width: 220px;
   height: 28px;
   padding: 0 12px;
   border-radius: 8px 8px 0 0;
@@ -1260,7 +1261,8 @@ body,
 
 @include bp.laptop {
   .tab-item {
-    width: 148px;
+    min-width: 148px;
+    max-width: 200px;
   }
 
   .tab-content-panel > .page-container {

@@ -1,0 +1,607 @@
+@use '@/styles/breakpoints' as bp;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 32px;
+  min-height: 100%;
+  background: var(--color-bg-secondary, #f6f6f9);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--color-text-primary, #2b3345);
+  font-size: var(--font-size-h2, 20px);
+  line-height: var(--line-height-h2, 28px);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary, #6f7b95);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.breadcrumbCurrent {
+  color: var(--color-text-primary, #3a404a);
+  font-weight: 600;
+}
+
+/* ── Filter Bar ─────────────────────────────────────────────────────────── */
+.filterCard {
+  background: #ffffff;
+  border: 1px solid var(--color-border-primary, #eaeaf1);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filterMainRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+
+  @media (max-width: 1180px) {
+    flex-wrap: wrap;
+  }
+}
+
+.filterLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.filterLabel {
+  color: var(--color-text-primary, #3a404a);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.presetGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.presetBtn {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+  }
+}
+
+.presetBtnActive {
+  background: #dce2ea;
+  border-color: #cbd5e1;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.filterRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.asOfText {
+  color: var(--color-text-secondary, #6f7b95);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.excelBtn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-navy-200, #d1d1e0);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--color-text-primary, #3a404a);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    background: #f6f6f9;
+    border-color: #505077;
+  }
+}
+
+.excelIcon {
+  color: #1d6f42;
+  font-size: 14px;
+}
+
+.viewByRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f1f6;
+  flex-wrap: wrap;
+}
+
+.radioGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.radioOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-primary, #3a404a);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Dual Calendar Period Picker ────────────────────────────────────────── */
+.periodTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dateInputBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 118px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    border-color: #3b82f6;
+  }
+}
+
+.dateInputBoxOpen {
+  border-color: #3b82f6;
+}
+
+.dateIcon {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.dateSeparator {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.calendarPopover {
+  display: flex;
+  padding: 4px 0;
+}
+
+.calendarPane {
+  width: 244px;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &:first-child {
+    border-right: 1px solid #e5e7eb;
+  }
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+.calendarNavBtn {
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary, #3a404a);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  &:hover {
+    background: #f0f2f7;
+  }
+}
+
+.calendarMonthBtn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary, #2b3345);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    background: #e8f0fe;
+    color: var(--color-brand-primary, #005be2);
+  }
+}
+
+.calendarWeekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #6f7b95);
+}
+
+.weekdaySun {
+  color: #e62e44;
+}
+
+.calendarDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendarDayBtn {
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-primary, #3a404a);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    background: #e8f0fe;
+  }
+
+  &:disabled {
+    color: #c5ccd9;
+    cursor: not-allowed;
+  }
+}
+
+.calendarDayOutside {
+  color: #b7c0d0;
+}
+
+.calendarDayInRange {
+  background: #edf4ff;
+  color: #005be2;
+}
+
+.calendarDaySelected {
+  background: #005be2 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.calendarFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 4px;
+  border-top: 1px solid #f0f1f6;
+}
+
+.todayBtn {
+  height: 24px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #374151;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    color: #0d5bdb;
+  }
+}
+
+/* ── Cards & Grids ──────────────────────────────────────────────────────── */
+.card {
+  background: #ffffff;
+  border: 1px solid var(--color-border-primary, #eaeaf1);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--color-text-primary, #2b3345);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cardSubtitle {
+  color: var(--color-text-secondary, #6f7b95);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chartCanvasBox {
+  position: relative;
+  width: 100%;
+  height: 230px;
+}
+
+.chartCanvasBoxTall {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+.chartCanvasBoxTop10 {
+  position: relative;
+  width: 100%;
+  height: 440px;
+}
+
+.valueGroupsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.valueGroupTitle {
+  margin: 0 0 6px;
+  color: var(--color-text-secondary, #545c6d);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+
+.valueGroupChartBox {
+  position: relative;
+  width: 100%;
+  height: 210px;
+}
+
+.valueGroupChartBoxCompact {
+  position: relative;
+  width: 100%;
+  height: 168px;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary, #545c6d);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatchBlue {
+  background: #4a90f2;
+}
+
+.swatchGreen {
+  background: #66c78e;
+}
+
+.swatchOrange {
+  background: #ff9f43;
+}
+
+/* ── Custom External Dark Chart Tooltip ─────────────────────────────────── */
+.customTooltip {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  min-width: 148px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #181d27;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.tooltipTitle {
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tooltipLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e5e7eb;
+}
+
+.tooltipValue {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.tooltipTotalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 2px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Flat Summary Table ─────────────────────────────────────────────────── */
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e4e6ee;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.th {
+  background: #f4f5f9;
+  color: var(--color-text-primary, #3a404a);
+  font-weight: 600;
+  text-align: center;
+  padding: 10px 14px;
+  border: 1px solid #e4e6ee;
+  white-space: nowrap;
+}
+
+.td {
+  color: var(--color-text-primary, #3a404a);
+  padding: 9px 14px;
+  border: 1px solid #e4e6ee;
+  background: #ffffff;
+}
+
+.alignLeft {
+  text-align: left;
+}
+
+.alignRight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@include bp.tablet {
+  .twoColGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include bp.mobile {
+  .page {
+    padding: 12px;
+  }
+
+  .calendarPopover {
+    flex-direction: column;
+  }
+}
