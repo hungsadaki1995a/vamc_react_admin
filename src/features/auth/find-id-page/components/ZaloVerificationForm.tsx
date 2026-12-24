@@ -26,6 +26,24 @@ const COUNTRY_CODE_OPTIONS = [
   { value: '+82', label: '+82' },
 ];
 
+/** Validates mobile number digits according to selected country code (+84 VN, +82 KR, or generic 8-15 digits). */
+function isValidPhoneForCountry(countryCode: string, rawPhone: string): boolean {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return false;
+  if (countryCode === '+84') {
+    return /^0?[35789]\d{8}$/.test(digits);
+  }
+  if (countryCode === '+82') {
+    return /^0?1[016789]\d{7,8}$/.test(digits);
+  }
+  return /^\d{8,15}$/.test(digits);
+}
+
+function toE164Phone(countryCode: string, rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '').replace(/^0/, '');
+  return `${countryCode}${digits}`;
+}
+
 function formatCountdown(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
@@ -77,7 +95,7 @@ export default function ZaloVerificationForm({
       const result = await requestFindId({
         channel: 'ZALO',
         fullName: fullName.trim(),
-        phone: `${countryCode}${rawPhone.replace(/\s+/g, '')}`,
+        phone: toE164Phone(countryCode, rawPhone),
         urlCallback: `${window.location.origin}${window.location.pathname}`,
       });
       setRequestId(result?.requestId ?? null);
@@ -174,6 +192,12 @@ export default function ZaloVerificationForm({
                     options={COUNTRY_CODE_OPTIONS}
                     className={styles.countrySelect}
                     suffixIcon={<DownOutlined className="text-[11px] text-gray-800!" />}
+                    onChange={(val) => {
+                      field.onChange(val);
+                      if (form.getValues('phoneNumber')) {
+                        void form.trigger('phoneNumber');
+                      }
+                    }}
                   />
                 )}
               />
@@ -181,7 +205,12 @@ export default function ZaloVerificationForm({
                 <Controller
                   name="phoneNumber"
                   control={form.control}
-                  rules={{ required: t('auth.findId.phoneRequired') }}
+                  rules={{
+                    required: t('auth.findId.phoneRequired'),
+                    validate: (v) =>
+                      isValidPhoneForCountry(form.getValues('countryCode'), v) ||
+                      t('auth.findId.phoneInvalid'),
+                  }}
                   render={({ field, fieldState }) => (
                     <Form.Item
                       validateStatus={fieldState.error || errorMsg ? 'error' : ''}
@@ -190,11 +219,14 @@ export default function ZaloVerificationForm({
                       <TextInput
                         {...field}
                         id="findId_phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={15}
                         placeholder={t('auth.findId.phonePlaceholder')}
                         className={styles.input}
                         onChange={(e) => {
                           if (errorMsg) setErrorMsg(null);
-                          field.onChange(e);
+                          field.onChange(e.target.value.replace(/\D/g, ''));
                         }}
                       />
                     </Form.Item>

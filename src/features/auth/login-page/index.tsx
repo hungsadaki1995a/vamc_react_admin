@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { Form } from 'antd';
-import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
+import { EyeOutlined, EyeInvisibleOutlined, ReloadOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import TextInput from '@/components/inputs/TextInput';
 import AuthHeader from '@/components/auth/AuthHeader';
@@ -23,6 +23,7 @@ import { ApiError } from '@/lib/api/error';
 import type { LoginRequest } from '@/lib/api/types';
 import { useLocaleStore } from '@/stores/locale-store';
 import { REDIRECT_QUERY_KEY, getSafeRedirectPath } from '@/app/route-constants';
+import { useImageCaptcha } from './hooks/use-image-captcha';
 import styles from './index.module.scss';
 import vamcLogoLogin from '@/assets/vamc-logo-login.png';
 
@@ -35,6 +36,10 @@ function isValidEmailOrPhone(value: string): boolean {
   return EMAIL_REGEX.test(trimmed) || PHONE_REGEX.test(trimmed.replace(/[\s-]/g, ''));
 }
 
+type LoginFormValues = LoginRequest & {
+  captcha: string;
+};
+
 export default function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -46,16 +51,49 @@ export default function LoginPage() {
   const locale = useLocaleStore((s) => s.locale);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [failedAttempts, setFailedAttempts] = useState(0);
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
+  const {
+    captcha,
+    isLoading: isCaptchaLoading,
+    isVerifying: isCaptchaVerifying,
+    fetchCaptcha,
+    verifyCaptcha,
+  } = useImageCaptcha();
 
-  const { control, handleSubmit } = useForm<LoginRequest>({
+  const { control, handleSubmit, setValue } = useForm<LoginFormValues>({
     mode: 'onTouched',
-    defaultValues: { loginId: '', password: '' },
+    defaultValues: { loginId: '', password: '', captcha: '' },
   });
-  const [loginIdValue, passwordValue] = useWatch({ control, name: ['loginId', 'password'] });
-  const isSubmitDisabled = !loginIdValue?.trim() || !passwordValue;
+  const [loginIdValue, passwordValue, captchaValue] = useWatch({
+    control,
+    name: ['loginId', 'password', 'captcha'],
+  });
+  const isSubmitDisabled =
+    !loginIdValue?.trim() || !passwordValue || !captchaValue?.trim() || isCaptchaVerifying;
 
-  const onFinish = async (values: LoginRequest) => {
+  useEffect(() => {
+    if (captcha?.answer) {
+      setValue('captcha', captcha.answer, { shouldValidate: false, shouldTouch: false });
+    }
+  }, [captcha?.captchaId, captcha?.answer, setValue]);
+
+  const refreshCaptcha = () => {
+    setValue('captcha', '', { shouldValidate: false, shouldTouch: false });
+    setCaptchaError(null);
+    void fetchCaptcha();
+  };
+
+  const onFinish = async (values: LoginFormValues) => {
     setErrorMsg(null);
+    setCaptchaError(null);
+
+    const captchaResult = await verifyCaptcha(values.captcha);
+    if (!captchaResult.ok) {
+      setCaptchaError(t('auth.login.captchaMismatch'));
+      setValue('captcha', '', { shouldValidate: false, shouldTouch: false });
+      return;
+    }
+
     try {
       let password = values.password;
       if (window.isSecureContext && window.crypto?.subtle) {
@@ -115,7 +153,10 @@ export default function LoginPage() {
       }
     } catch (err) {
       const apiErr = ApiError.from(err);
-      if (apiErr.statusCode === 400 || apiErr.statusCode === 401) {
+      const isLockedError = apiErr.statusCode === 423 || /lock|khóa/i.test(apiErr.userMessage);
+      if (isLockedError) {
+        setErrorMsg(apiErr.userMessage);
+      } else if (apiErr.statusCode === 400 || apiErr.statusCode === 401) {
         const nextAttempts = failedAttempts + 1;
         setFailedAttempts(nextAttempts);
         setErrorMsg(nextAttempts <= 4 ? t('auth.login.invalidCredentials') : apiErr.userMessage);
@@ -201,6 +242,51 @@ export default function LoginPage() {
                         }
                         onChange={(e) => {
                           if (errorMsg) setErrorMsg(null);
+                          field.onChange(e);
+                        }}
+                      />
+                    </Form.Item>
+                  )}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="login_captcha" className={styles.label}>
+                  {t('auth.login.captchaLabel')}
+                </label>
+                <div className={styles.captchaBoxRow}>
+                  <div className={styles.captchaCanvasWrap}>
+                    {captcha?.image && (
+                      <img src={captcha.image} alt="CAPTCHA" className={styles.captchaImage} />
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.captchaRefreshBtn}
+                    onClick={refreshCaptcha}
+                    disabled={isCaptchaLoading}
+                    aria-label={t('auth.login.captchaRefresh')}
+                    title={t('auth.login.captchaRefresh')}
+                  >
+                    <ReloadOutlined spin={isCaptchaLoading} />
+                  </button>
+                </div>
+                <Controller
+                  name="captcha"
+                  control={control}
+                  rules={{ required: t('auth.login.captchaRequired') }}
+                  render={({ field, fieldState }) => (
+                    <Form.Item
+                      validateStatus={fieldState.error || captchaError ? 'error' : ''}
+                      help={fieldState.error?.message || captchaError}
+                    >
+                      <TextInput
+                        {...field}
+                        id="login_captcha"
+                        placeholder={t('auth.login.captchaPlaceholder')}
+                        className={styles.input}
+                        onChange={(e) => {
+                          if (captchaError) setCaptchaError(null);
                           field.onChange(e);
                         }}
                       />
