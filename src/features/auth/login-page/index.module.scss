@@ -196,17 +196,23 @@
 }
 
 .captchaInput {
-  @include login-input-base;
-  height: 42px;
-  padding: 0 14px;
-  font-size: 13px;
-  line-height: 18px;
-
-  &::placeholder,
-  :global(input::placeholder) {
-    color: #a8b2c8;
+  &:global(.ant-input),
+  &:global(.ant-input-affix-wrapper) {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border-color: #d1d1e0;
+    background: #ffffff;
+    color: #3a404a;
     font-size: 13px;
     line-height: 18px;
+    letter-spacing: -0.02em;
+
+    &::placeholder {
+      color: #a8b2c8;
+      font-size: 13px;
+      line-height: 18px;
+    }
   }
 }
 
