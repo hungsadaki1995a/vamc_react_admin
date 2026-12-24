@@ -219,8 +219,24 @@ export const getApprovalDetail = (atrzHstryId: string) =>
   apiGet<ApprovalDetail>(session(atrzHstryId));
 
 /** Active employees holding the role of a step (VPA020500P01, approver / officer selection). */
-export const getApprovalCandidates = (search: ApprovalCandidateSearch) =>
-  apiGet<ApprovalCandidate[]>(`${BASE}/candidates`, search, []);
+export async function getApprovalCandidates(search: ApprovalCandidateSearch) {
+  // Older servers return a flat list. The officer selector needs every page.
+  const candidates: ApprovalCandidate[] = [];
+  for (let page = 1; ; page++) {
+    const response = await apiGet<ApprovalCandidate[] | PageResponse<ApprovalCandidate>>(
+      `${BASE}/candidates`,
+      { ...search, page, size: 100 },
+      [],
+    );
+    const { data } = response;
+    if (Array.isArray(data)) return { ...response, data };
+    if (!response.success || !Array.isArray(data?.content)) {
+      return { ...response, success: false, data: [] };
+    }
+    candidates.push(...data.content);
+    if (page >= (data.totalPages ?? 1) || !data.content.length) return { ...response, data: candidates };
+  }
+}
 
 /** Approver approves the current step (VPA020200P01). */
 export const approveApproval = (atrzHstryId: string, cmntCn?: string) =>
