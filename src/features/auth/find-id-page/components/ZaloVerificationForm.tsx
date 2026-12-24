@@ -47,7 +47,7 @@ function toE164Phone(countryCode: string, rawPhone: string): string {
 function formatCountdown(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
-  return `${mins}:${String(secs).padStart(2, '0')}`;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 /** Zalo phone verification form for finding a user's login ID. */
@@ -73,16 +73,20 @@ export default function ZaloVerificationForm({
     defaultValues: { name: '', countryCode: '+84', phoneNumber: '', code: '' },
   });
 
-  const [name, phoneNumber] = useWatch({ control: form.control, name: ['name', 'phoneNumber'] });
+  const [name, phoneNumber, codeValue] = useWatch({
+    control: form.control,
+    name: ['name', 'phoneNumber', 'code'],
+  });
   const isSendDisabled = !name?.trim() || !phoneNumber?.trim();
+  const isVerifyDisabled = !codeValue?.trim() || codeVerified;
 
   useEffect(() => {
-    if (!codeSent || secondsLeft <= 0) return;
+    if (!codeSent || codeVerified || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [codeSent, secondsLeft]);
+  }, [codeSent, codeVerified, secondsLeft]);
 
   const handleSendCode = async () => {
     const valid = await form.trigger(['name', 'phoneNumber']);
@@ -113,6 +117,10 @@ export default function ZaloVerificationForm({
   const handleVerifyCode = async () => {
     const valid = await form.trigger('code');
     if (!valid || !requestId) return;
+    if (secondsLeft <= 0) {
+      setCodeErrorMsg(t('auth.findId.codeExpired'));
+      return;
+    }
 
     setCodeErrorMsg(null);
     try {
@@ -128,7 +136,13 @@ export default function ZaloVerificationForm({
       const apiErr = ApiError.from(err);
       setCodeVerified(false);
       setConfirmedLoginId(null);
-      setCodeErrorMsg(apiErr.userMessage);
+      if (apiErr.errorCode === 'RCV006') {
+        setCodeErrorMsg(t('auth.findId.codeMismatch'));
+      } else if (apiErr.errorCode === 'RCV007') {
+        setCodeErrorMsg(t('auth.findId.codeExpired'));
+      } else {
+        setCodeErrorMsg(apiErr.userMessage);
+      }
     }
   };
 
@@ -165,8 +179,9 @@ export default function ZaloVerificationForm({
                 <TextInput
                   {...field}
                   id="findId_zalo_name"
+                  readOnly={codeVerified}
                   placeholder={t('auth.findId.namePlaceholder')}
-                  className={styles.input}
+                  className={codeVerified ? styles.readonlyInput : styles.input}
                   onChange={(e) => {
                     if (errorMsg) setErrorMsg(null);
                     field.onChange(e);
@@ -189,6 +204,7 @@ export default function ZaloVerificationForm({
                 render={({ field }) => (
                   <AppSelect
                     {...field}
+                    disabled={codeVerified}
                     options={COUNTRY_CODE_OPTIONS}
                     className={styles.countrySelect}
                     suffixIcon={<DownOutlined className="text-[11px] text-gray-800!" />}
@@ -222,8 +238,9 @@ export default function ZaloVerificationForm({
                         type="tel"
                         inputMode="numeric"
                         maxLength={15}
+                        readOnly={codeVerified}
                         placeholder={t('auth.findId.phonePlaceholder')}
-                        className={styles.input}
+                        className={codeVerified ? styles.readonlyInput : styles.input}
                         onChange={(e) => {
                           if (errorMsg) setErrorMsg(null);
                           field.onChange(e.target.value.replace(/\D/g, ''));
@@ -242,10 +259,8 @@ export default function ZaloVerificationForm({
                 intent="quaternary"
                 appearance="outlined"
                 block
-                loading={isSendPending}
-                disabled={secondsLeft > 0}
-                onClick={handleSendCode}
-                className={secondsLeft > 0 ? styles.sentDisabledBtn : styles.primaryBtn}
+                disabled
+                className={styles.sentDisabledBtn}
               >
                 {t('auth.findId.sendCode')}
               </ActionButton>
@@ -264,8 +279,9 @@ export default function ZaloVerificationForm({
                         <TextInput
                           {...field}
                           id="findId_code"
+                          readOnly={codeVerified}
                           placeholder={t('auth.findId.codePlaceholder')}
-                          className={styles.codeInput}
+                          className={codeVerified ? styles.readonlyInput : styles.codeInput}
                           onChange={(e) => {
                             if (codeErrorMsg) setCodeErrorMsg(null);
                             if (codeVerified) {
@@ -278,19 +294,36 @@ export default function ZaloVerificationForm({
                       </Form.Item>
                     )}
                   />
-                  <span className={styles.timer}>{formatCountdown(secondsLeft)}</span>
+                  {!codeVerified &&
+                    (secondsLeft > 0 ? (
+                      <span className={styles.timer}>{formatCountdown(secondsLeft)}</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.resendBtn}
+                        disabled={isSendPending}
+                        onClick={handleSendCode}
+                      >
+                        {t('auth.findId.resend')}
+                      </button>
+                    ))}
                 </div>
 
                 <ActionButton
                   intent="quaternary"
                   appearance="outlined"
                   loading={isVerifyPending}
+                  disabled={isVerifyDisabled}
                   onClick={handleVerifyCode}
                   className={styles.verifyBtn}
                 >
                   {t('auth.findId.verify')}
                 </ActionButton>
               </div>
+
+              {codeVerified && (
+                <p className={styles.verifiedMessage}>{t('auth.findId.verificationComplete')}</p>
+              )}
             </>
           )}
         </div>
