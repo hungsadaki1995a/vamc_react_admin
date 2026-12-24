@@ -475,7 +475,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   return (
     <SysPage>
       <SysTitleBar
-        breadcrumb={['Content Management', ...(config.parents ?? []), config.title]}
+        breadcrumb={[
+          config.rootMenu ?? 'Content Management',
+          ...(config.parents ?? []),
+          config.title,
+        ]}
         title={config.title}
       />
 

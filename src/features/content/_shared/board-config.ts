@@ -26,6 +26,8 @@ export type BoardConfig = {
   id: string;
   board: BoardPath;
   fileBoard: FileBoard;
+  /** First breadcrumb item; 'Content Management' when omitted. */
+  rootMenu?: string;
   /** Page title; also the last breadcrumb item. */
   title: string;
   /** Singular noun of the popup title: "Register <itemName>" / "Edit <itemName>". */
@@ -194,14 +196,11 @@ export const BOARDS = {
     // Newest first by Created Date.
     defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
   },
-  /** VPA07030301 / VPA070303P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
+  /** VPA06040001 / VPA060400P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   auctionNotice: {
-    ...nplBoard(
-      'auction-notice',
-      'Online Auction Notice Management',
-      'Online Auction Notice',
-      'AUCT',
-    ),
+    ...nplBoard('auction-notice', 'Auction Notice Management', 'Auction Notice', 'AUCT'),
+    rootMenu: 'Auction Management',
+    parents: [],
     pinnedFilter: false,
     hidePin: true,
     // Newest first by Created Date.

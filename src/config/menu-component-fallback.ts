@@ -38,7 +38,7 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A07020400: 'DisclosureManagement',
   A07030100: 'AppraisalNoticeManagement',
   A07030200: 'SaleBrokerageNoticeManagement',
-  A07030300: 'AuctionNoticeManagement',
+  A06040000: 'AuctionNoticeManagement',
   A07040000: 'InquiryManagement', // Direct (1:1) Inquiry Management
   A07050000: 'FaqManagement',
   A07060100: 'BannerManagement',
@@ -81,9 +81,9 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A09050500: 'ZaloLimitManagement',
   A09050600: 'ZaloConnection',
   // Auction Management
-  A06010000: 'AuctionManagement',
-  A06020000: 'BidderManagement',
-  A06030000: 'LiveAuctionManagement',
+  A06050100: 'AuctionManagement',
+  A06050200: 'BidderManagement',
+  A06050300: 'LiveAuctionManagement',
 };
 
 const SCREEN_PENDING = 'ScreenPending';
