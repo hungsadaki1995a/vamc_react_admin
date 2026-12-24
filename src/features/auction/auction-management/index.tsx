@@ -27,7 +27,7 @@ import {
 const PAGE_SIZE = 15;
 type DateRange = [Dayjs | null, Dayjs | null] | null;
 
-/** Online Auction Notice Management (menu A06010000). */
+/** Auction Registration Management (menu A06050100). */
 export default function AuctionManagement() {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
@@ -137,8 +137,12 @@ export default function AuctionManagement() {
   return (
     <div className={styles.container}>
       <SysPageHeader
-        breadcrumb={['Auction Management', 'Online Auction Notice Management']}
-        title="Online Auction Notice Management"
+        breadcrumb={[
+          'Auction Management',
+          'Online Auction Management',
+          'Auction Registration Management',
+        ]}
+        title="Auction Registration Management"
         onReset={handleReset}
         onSearch={handleSearch}
         filterCollapsed={filterCollapsed}
