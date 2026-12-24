@@ -14,6 +14,7 @@ export type MemberStatus =
   | 'Rejected'
   | 'Active'
   | 'Locked'
+  | 'Suspended'
   | 'Deleted'
   | 'Cancelled';
 

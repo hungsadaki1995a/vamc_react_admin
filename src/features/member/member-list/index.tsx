@@ -12,9 +12,7 @@ import { useNotify } from '@/hooks/use-notify';
 import type { TableProps, TableColumnsType } from 'antd';
 import type { SortOrder } from 'antd/es/table/interface';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
-import {
-  HomeOutlined,
-} from '@ant-design/icons';
+import { HomeOutlined, RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
 import type {
@@ -55,6 +53,7 @@ const STATUS_OPTIONS: { label: string; value: MemberStatus }[] = [
   { label: 'Rejected', value: 'Rejected' },
   { label: 'Active', value: 'Active' },
   { label: 'Locked', value: 'Locked' },
+  { label: 'Suspended', value: 'Suspended' },
 ];
 
 const MEMBERSHIP_OPTIONS: { label: string; value: MembershipType }[] = [
@@ -63,9 +62,13 @@ const MEMBERSHIP_OPTIONS: { label: string; value: MembershipType }[] = [
   { label: 'None', value: 'None' },
 ];
 
-const DEFAULT_MEMBER_TYPES: MemberType[] = MEMBER_TYPE_OPTIONS.map((o) => o.value);
+const DEFAULT_MEMBER_TYPES: MemberType[] = MEMBER_TYPE_OPTIONS.map(
+  (o) => o.value,
+);
 const DEFAULT_STATUSES: MemberStatus[] = STATUS_OPTIONS.map((o) => o.value);
-const DEFAULT_MEMBERSHIPS: MembershipType[] = MEMBERSHIP_OPTIONS.map((o) => o.value);
+const DEFAULT_MEMBERSHIPS: MembershipType[] = MEMBERSHIP_OPTIONS.map(
+  (o) => o.value,
+);
 
 const SEARCH_FIELD_OPTIONS: { label: string; value: MemberSearchField }[] = [
   { label: 'Member Code', value: 'MBR_NO' },
@@ -87,7 +90,8 @@ function deriveMemberGrade(item: MemberItem): MemberGrade {
 function deriveMemberStatus(item: MemberItem): MemberStatus {
   if (item.status) return item.status;
   if (item.accountStatus === 'Locked') return 'Locked';
-  if (item.memberClassification === 'Pending (Approval)') return 'Pending Approval';
+  if (item.memberClassification === 'Pending (Approval)')
+    return 'Pending Approval';
   if (item.memberClassification === 'Rejected') return 'Rejected';
   return 'Active';
 }
@@ -104,7 +108,10 @@ function formatDisplayDate(val?: string): string {
  * Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days. The server sends it only for
  * applications in Pending Approval; general members have no deadline.
  */
-function formatPaymentDeadline(val?: string): { text: string; isDanger: boolean } {
+function formatPaymentDeadline(val?: string): {
+  text: string;
+  isDanger: boolean;
+} {
   const formatted = formatDisplayDate(val);
   if (formatted === '-') return { text: '-', isDanger: false };
 
@@ -125,11 +132,15 @@ export default function MemberList() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
-  const [sortDirection, setSortDirection] = useState<'ASC' | 'DESC' | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<
+    'ASC' | 'DESC' | undefined
+  >(undefined);
   const [searchNonce, setSearchNonce] = useState(0);
 
   // ── Local State & Overrides ────────────────────────────────────────────────
-  const [memberOverrides, setMemberOverrides] = useState<Record<string, Partial<MemberItem>>>({});
+  const [memberOverrides, setMemberOverrides] = useState<
+    Record<string, Partial<MemberItem>>
+  >({});
 
   // ── Modals State ───────────────────────────────────────────────────────────
   const [detailModalVisible, setDetailModalVisible] = useState(false);
@@ -145,20 +156,29 @@ export default function MemberList() {
   });
 
   const [newMemberModalVisible, setNewMemberModalVisible] = useState(false);
-  const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>('register');
-  const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(null);
+  const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>(
+    'register',
+  );
+  const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(
+    null,
+  );
 
   // ── Filter State (matches Figma 3412:17631) ────────────────────────────────
   // Approval Period
-  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
+  const [dateRange, setDateRange] = useState<
+    [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
+  >(null);
 
   // Member Grade (default: Temporary, General, Full checked; Deleted unchecked)
   const [memberGradeAll, setMemberGradeAll] = useState(false);
-  const [selectedMemberGrades, setSelectedMemberGrades] = useState<MemberGrade[]>(DEFAULT_MEMBER_GRADES);
+  const [selectedMemberGrades, setSelectedMemberGrades] = useState<
+    MemberGrade[]
+  >(DEFAULT_MEMBER_GRADES);
 
   // Member Type (default: All checked)
   const [memberTypeAll, setMemberTypeAll] = useState(true);
-  const [selectedMemberTypes, setSelectedMemberTypes] = useState<MemberType[]>(DEFAULT_MEMBER_TYPES);
+  const [selectedMemberTypes, setSelectedMemberTypes] =
+    useState<MemberType[]>(DEFAULT_MEMBER_TYPES);
 
   // Search Select + Input
   const [searchField, setSearchField] = useState<MemberSearchField>('MBR_NO');
@@ -166,11 +186,13 @@ export default function MemberList() {
 
   // Status (default: All checked)
   const [statusAll, setStatusAll] = useState(true);
-  const [selectedStatuses, setSelectedStatuses] = useState<MemberStatus[]>(DEFAULT_STATUSES);
+  const [selectedStatuses, setSelectedStatuses] =
+    useState<MemberStatus[]>(DEFAULT_STATUSES);
 
   // Membership (default: All checked)
   const [membershipAll, setMembershipAll] = useState(true);
-  const [selectedMemberships, setSelectedMemberships] = useState<MembershipType[]>(DEFAULT_MEMBERSHIPS);
+  const [selectedMemberships, setSelectedMemberships] =
+    useState<MembershipType[]>(DEFAULT_MEMBERSHIPS);
 
   // Applied Filter Snapshot (triggers actual filter on Search button click)
   const [appliedFilters, setAppliedFilters] = useState({
@@ -323,14 +345,26 @@ export default function MemberList() {
     setApprovalModalVisible(true);
   };
 
-  const handleUpdateAccountStatus = (memberId: string, newAccountStatus: AccountStatus) => {
-    const mappedStatus: MemberStatus = newAccountStatus === 'Locked' ? 'Locked' : 'Active';
+  const handleUpdateAccountStatus = (
+    memberId: string,
+    newAccountStatus: AccountStatus,
+  ) => {
+    const mappedStatus: MemberStatus =
+      newAccountStatus === 'Locked' ? 'Locked' : 'Active';
     setMemberOverrides((prev) => ({
       ...prev,
-      [memberId]: { ...prev[memberId], accountStatus: newAccountStatus, status: mappedStatus },
+      [memberId]: {
+        ...prev[memberId],
+        accountStatus: newAccountStatus,
+        status: mappedStatus,
+      },
     }));
     if (selectedMember && selectedMember.id === memberId) {
-      setSelectedMember({ ...selectedMember, accountStatus: newAccountStatus, status: mappedStatus });
+      setSelectedMember({
+        ...selectedMember,
+        accountStatus: newAccountStatus,
+        status: mappedStatus,
+      });
     }
   };
 
@@ -338,7 +372,7 @@ export default function MemberList() {
     memberId: string,
     newApprovalStatus: ApprovalStatus,
     newAssignee?: string,
-    _note?: string
+    _note?: string,
   ) => {
     const mappedStatus: MemberStatus | undefined =
       newApprovalStatus === 'Approved'
@@ -361,7 +395,8 @@ export default function MemberList() {
         ...selectedMember,
         approvalStatus: newApprovalStatus,
         ...(mappedStatus ? { status: mappedStatus } : {}),
-        assignee: newAssignee !== undefined ? newAssignee : selectedMember.assignee,
+        assignee:
+          newAssignee !== undefined ? newAssignee : selectedMember.assignee,
       });
     }
   };
@@ -382,7 +417,8 @@ export default function MemberList() {
   };
 
   // ── Table Column Definitions ───────────────────────────────────────────────
-  const showDeletedColumns = appliedFilters.selectedMemberGrades.includes('Deleted');
+  const showDeletedColumns =
+    appliedFilters.selectedMemberGrades.includes('Deleted');
 
   const getSortOrder = (field: string): SortOrder =>
     sortBy === field ? (sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
@@ -392,13 +428,13 @@ export default function MemberList() {
       title: 'No',
       dataIndex: 'no',
       key: 'no',
-      width: 60,
+      width: 80,
       align: 'center',
     },
     {
       title: 'Member Grade',
       key: 'mbrGrdCd',
-      width: 130,
+      width: 120,
       align: 'center',
       sorter: true,
       sortOrder: getSortOrder('mbrGrdCd'),
@@ -409,24 +445,34 @@ export default function MemberList() {
         else if (grade === 'Full') gradeClass = styles.gradeFull;
         else if (grade === 'Deleted') gradeClass = styles.gradeDeleted;
 
-        return <span className={`${styles.gradeBadge} ${gradeClass}`}>{grade}</span>;
+        return (
+          <span className={`${styles.gradeBadge} ${gradeClass}`}>{grade}</span>
+        );
       },
     },
     {
       title: 'Status',
       key: 'sttsCd',
-      width: 150,
+      width: 130,
       align: 'center',
       sorter: true,
       sortOrder: getSortOrder('sttsCd'),
       render: (_: unknown, record: MemberItem) => {
         const status = deriveMemberStatus(record);
         let statusClass = styles.statusActive;
-        if (status === 'Pending Approval' || status === 'Supplement Requested') {
+        if (
+          status === 'Pending Approval' ||
+          status === 'Supplement Requested'
+        ) {
           statusClass = styles.statusPendingApproval;
         } else if (status === 'Rejected') {
           statusClass = styles.statusRejected;
-        } else if (status === 'Locked' || status === 'Deleted' || status === 'Cancelled') {
+        } else if (
+          status === 'Locked' ||
+          status === 'Suspended' ||
+          status === 'Deleted' ||
+          status === 'Cancelled'
+        ) {
           statusClass = styles.statusLocked;
         }
 
@@ -435,8 +481,7 @@ export default function MemberList() {
             type="button"
             className={`${styles.statusBadge} ${statusClass}`}
             onClick={(e) => handleOpenApproval(record, e)}
-            title="Click to update status"
-          >
+            title="Click to update status">
             {status}
           </button>
         );
@@ -446,15 +491,14 @@ export default function MemberList() {
       title: 'Member Code',
       dataIndex: 'memberCode',
       key: 'mbrNo',
-      width: 155,
+      width: 140,
       sorter: true,
       sortOrder: getSortOrder('mbrNo'),
       render: (val: string, record: MemberItem) => (
         <span
           className={styles.memberCodeLink}
           onClick={() => handleOpenDetail(record)}
-          title="Click to view member details"
-        >
+          title="Click to view member details">
           {val}
         </span>
       ),
@@ -493,13 +537,16 @@ export default function MemberList() {
       width: 140,
       sorter: true,
       sortOrder: getSortOrder('mbrTypeCd'),
-      render: (val: MemberType) => <span>{val === 'General' ? 'Individual' : val}</span>,
+      render: (val: MemberType) => (
+        <span>{val === 'General' ? 'Individual' : val}</span>
+      ),
     },
     {
       title: 'Company Name',
       dataIndex: 'companyName',
       key: 'orgnzNm',
-      width: 170,
+      width: 160,
+      ellipsis: true,
       sorter: true,
       sortOrder: getSortOrder('orgnzNm'),
       render: (val: string, record: MemberItem) => (
@@ -510,7 +557,7 @@ export default function MemberList() {
       title: 'Sign-up Channel',
       dataIndex: 'signUpChannel',
       key: 'mbrJoinChnlCd',
-      width: 150,
+      width: 160,
       sorter: true,
       sortOrder: getSortOrder('mbrJoinChnlCd'),
       render: (val?: string) => <span>{val || '-'}</span>,
@@ -543,16 +590,19 @@ export default function MemberList() {
             title: 'Membership',
             dataIndex: 'membership',
             key: 'mbrshpPayCd',
-            width: 130,
+            width: 140,
+            align: 'center' as const,
             sorter: true,
             sortOrder: getSortOrder('mbrshpPayCd'),
-            render: (val?: string) => <span>{val && val !== 'None' ? val : '-'}</span>,
+            render: (val?: string) => (
+              <span>{val && val !== 'None' ? val : '-'}</span>
+            ),
           },
           {
             title: 'Membership Expiry Date',
             dataIndex: 'membershipExpiryDate',
             key: 'mbrshpExprDt',
-            width: 200,
+            width: 210,
             align: 'center' as const,
             sorter: true,
             sortOrder: getSortOrder('mbrshpExprDt'),
@@ -567,7 +617,11 @@ export default function MemberList() {
             sorter: true,
             sortOrder: getSortOrder('aprvDt'),
             render: (val: string, record: MemberItem) => (
-              <span>{deriveMemberGrade(record) === 'Temporary' ? '-' : formatDisplayDate(val)}</span>
+              <span>
+                {deriveMemberGrade(record) === 'Temporary'
+                  ? '-'
+                  : formatDisplayDate(val)}
+              </span>
             ),
           },
           {
@@ -584,7 +638,14 @@ export default function MemberList() {
             sortOrder: getSortOrder('payDdlnDt'),
             render: (val?: string) => {
               const { text, isDanger } = formatPaymentDeadline(val);
-              return <span className={isDanger ? styles.paymentDeadlineDanger : undefined}>{text}</span>;
+              return (
+                <span
+                  className={
+                    isDanger ? styles.paymentDeadlineDanger : undefined
+                  }>
+                  {text}
+                </span>
+              );
             },
           },
         ]),
@@ -600,7 +661,7 @@ export default function MemberList() {
       title: 'Email Address',
       dataIndex: 'email',
       key: 'emlAddr',
-      width: 160,
+      width: 140,
       sorter: true,
       sortOrder: getSortOrder('emlAddr'),
     },
@@ -615,7 +676,11 @@ export default function MemberList() {
     },
   ];
 
-  const handleTableChange: TableProps<MemberItem>['onChange'] = (_pagination, _filters, sorter) => {
+  const handleTableChange: TableProps<MemberItem>['onChange'] = (
+    _pagination,
+    _filters,
+    sorter,
+  ) => {
     const singleSorter = Array.isArray(sorter) ? sorter[0] : sorter;
     if (singleSorter?.columnKey && singleSorter.order) {
       setSortBy(String(singleSorter.columnKey));
@@ -635,11 +700,13 @@ export default function MemberList() {
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>Member Management</h1>
         <div className={styles.breadcrumb}>
-          <HomeOutlined className="text-[13px]" />
-          <span>&gt;</span>
+          <HomeOutlined className={styles.breadcrumbHomeIcon} />
+          <RightOutlined className={styles.breadcrumbSeparator} />
           <span className={styles.breadcrumbItem}>Member Management</span>
-          <span>&gt;</span>
-          <span className={styles.breadcrumbActive}>Active Member Management</span>
+          <RightOutlined className={styles.breadcrumbSeparator} />
+          <span className={styles.breadcrumbActive}>
+            Active Member Management
+          </span>
         </div>
       </div>
 
@@ -665,7 +732,9 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Member Grade</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox checked={memberGradeAll} onChange={memberGradeHandlers.onAllChange}>
+                  <AppCheckbox
+                    checked={memberGradeAll}
+                    onChange={memberGradeHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -681,7 +750,9 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Member Type</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox checked={memberTypeAll} onChange={memberTypeHandlers.onAllChange}>
+                  <AppCheckbox
+                    checked={memberTypeAll}
+                    onChange={memberTypeHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -720,8 +791,11 @@ export default function MemberList() {
             <div className={styles.filterField}>
               <span className={styles.filterLabel}>Status</span>
               <div className={styles.filterControl}>
-                <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox checked={statusAll} onChange={statusHandlers.onAllChange}>
+                <div
+                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}>
+                  <AppCheckbox
+                    checked={statusAll}
+                    onChange={statusHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -736,8 +810,11 @@ export default function MemberList() {
             <div className={styles.filterField}>
               <span className={styles.filterLabel}>Membership</span>
               <div className={styles.filterControl}>
-                <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox checked={membershipAll} onChange={membershipHandlers.onAllChange}>
+                <div
+                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}>
+                  <AppCheckbox
+                    checked={membershipAll}
+                    onChange={membershipHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -775,22 +852,28 @@ export default function MemberList() {
         </div>
 
         <div className={styles.resultsActions}>
-          <ActionButton action="excelDownload" disabled={totalCount === 0} loading={isExporting} onClick={handleExportExcel}>
+          <ActionButton
+            action="excelDownload"
+            disabled={totalCount === 0}
+            loading={isExporting}
+            onClick={handleExportExcel}>
             Excel Download
           </ActionButton>
-          <span className={styles.toolbarActionDivider} />
-          <ActionButton
-            intent="primary"
-            appearance="filled"
-            className={styles.btnNew}
-            onClick={() => {
-              setMemberFormMode('register');
-              setEditMemberTarget(null);
-              setNewMemberModalVisible(true);
-            }}
-          >
-            New
-          </ActionButton>
+          {canWrite && (
+            <>
+              <span className={styles.toolbarActionDivider} />
+              <ActionButton
+                intent="secondary"
+                appearance="filled"
+                onClick={() => {
+                  setMemberFormMode('register');
+                  setEditMemberTarget(null);
+                  setNewMemberModalVisible(true);
+                }}>
+                New
+              </ActionButton>
+            </>
+          )}
         </div>
       </div>
 
@@ -804,16 +887,18 @@ export default function MemberList() {
           sortDirections={['ascend', 'descend']}
           onChange={handleTableChange}
           locale={{ emptyText: t('messages.member.list.empty') }}
-          scroll={{ x: 'max-content', y: 560 }}
+          scroll={{ x: 'max-content' }}
         />
       </div>
-      <SysPagination
-        page={page}
-        pageSize={pageSize}
-        total={totalCount}
-        onChange={setPage}
-        hideOnSinglePage
-      />
+      <div className={styles.paginationFooter}>
+        <SysPagination
+          page={page}
+          pageSize={pageSize}
+          total={totalCount}
+          onChange={setPage}
+          hideOnSinglePage
+        />
+      </div>
 
       {/* ── Dialog Modals ───────────────────────────────────────────────────── */}
       <MemberDetailModal
@@ -821,7 +906,9 @@ export default function MemberList() {
         member={selectedMember}
         onClose={() => setDetailModalVisible(false)}
         onStatusChange={handleUpdateAccountStatus}
-        onApprovalChange={(id, status) => handleUpdateApprovalStatus(id, status)}
+        onApprovalChange={(id, status) =>
+          handleUpdateApprovalStatus(id, status)
+        }
         onEdit={(target) => {
           setDetailModalVisible(false);
           setMemberFormMode('edit');
@@ -831,7 +918,11 @@ export default function MemberList() {
       />
 
       <MemberApprovalModal
-        mbrNo={approvalModalVisible && approvalMember ? approvalMember.memberCode : null}
+        mbrNo={
+          approvalModalVisible && approvalMember
+            ? approvalMember.memberCode
+            : null
+        }
         memberName={approvalMember?.memberName}
         canWrite={canWrite}
         onClose={() => setApprovalModalVisible(false)}

@@ -218,6 +218,8 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
     status = 'Rejected';
   } else if (sttsUpper === 'LOCKED') {
     status = 'Locked';
+  } else if (sttsUpper === 'SUSPENDED') {
+    status = 'Suspended';
   } else if (sttsUpper === 'DELETED') {
     status = 'Deleted';
   } else if (sttsUpper === 'CANCELLED') {
@@ -308,12 +310,13 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
 
   // Status filter
   if (!params.statusAll && params.selectedStatuses && params.selectedStatuses.length > 0) {
-    const statusMap: Record<string, 'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'> = {
+    const statusMap: Record<string, 'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'> = {
       'Pending Approval': 'PENDING_APPROVAL',
       'Supplement Requested': 'SUPPLEMENT_REQUESTED',
       'Rejected': 'REJECTED',
       'Active': 'ACTIVE',
       'Locked': 'LOCKED',
+      'Suspended': 'SUSPENDED',
     };
     const mapped = params.selectedStatuses
       .map((s) => statusMap[s])
