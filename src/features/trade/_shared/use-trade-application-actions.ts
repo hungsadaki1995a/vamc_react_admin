@@ -33,8 +33,17 @@ export function useUploadApplicationScans() {
 
 export function useCheckApplicationDocuments() {
   return useApiAction(
-    ({ kind, id, complete, missingNote }: Target & { complete: boolean; missingNote?: string }) =>
-      checkTradeApplicationDocuments(kind, id, complete, missingNote),
+    ({
+      kind,
+      id,
+      complete,
+      missingNote,
+      documents,
+    }: Target & {
+      complete: boolean;
+      missingNote?: string;
+      documents?: { docTypCd: string; reqYn?: 'Y' | 'N'; rcvYn: 'Y' | 'N' }[];
+    }) => checkTradeApplicationDocuments(kind, id, complete, missingNote, documents),
     { invalidate: AFTER_WRITE },
   );
 }
