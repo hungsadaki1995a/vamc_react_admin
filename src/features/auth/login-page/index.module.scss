@@ -214,17 +214,19 @@
 }
 
 .submitBtn {
-  height: 42px;
-  padding: 0 10px;
-  border-radius: 4px;
-  background: #005be2;
-  border: none;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-  box-shadow: none;
+  &:global(.ant-btn) {
+    height: 42px !important;
+    padding: 0 10px;
+    border-radius: 4px;
+    background: #005be2;
+    border: none;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    box-shadow: none;
+  }
 
   &:hover,
   &:focus-visible {
