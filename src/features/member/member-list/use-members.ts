@@ -9,6 +9,8 @@ import {
   createMember,
   updateMember,
   unlock,
+  suspend,
+  unsuspend,
   resendTemporaryPassword,
   getActiveProvinces,
   getActiveDistrictsByProvince,
@@ -508,6 +510,40 @@ export function useUnlockMember() {
     onSuccess: (_data, mbrNo) => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
       queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+    },
+  });
+}
+
+/**
+ * Custom hook to suspend an active member (`PUT /api/v1/members/{mbrNo}/suspend`, VPA030100P04 / I03)
+ */
+export function useSuspendMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ mbrNo, reason }: { mbrNo: string; reason: string }) => {
+      const res = await suspend({ path: { mbrNo }, body: { reason }, throwOnError: true });
+      return res.data;
+    },
+    onSuccess: (_data, { mbrNo }) => {
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+      void queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+    },
+  });
+}
+
+/**
+ * Custom hook to lift a member suspension (`PUT /api/v1/members/{mbrNo}/unsuspend`, C06 / I04)
+ */
+export function useUnsuspendMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (mbrNo: string) => {
+      const res = await unsuspend({ path: { mbrNo }, throwOnError: true });
+      return res.data;
+    },
+    onSuccess: (_data, mbrNo) => {
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+      void queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
     },
   });
 }

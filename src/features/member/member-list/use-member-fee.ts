@@ -1,6 +1,10 @@
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
-import { getMemberFeePayments, registerMembershipPayment } from '@/api/member/member-fee-api';
+import {
+  getMemberFeePayments,
+  registerMembershipPayment,
+  terminateMembership,
+} from '@/api/member/member-fee-api';
 import type {
   MemberFeePayment,
   RegisterMembershipPaymentRequest,
@@ -30,4 +34,11 @@ export function useRegisterMembershipPayment(mbrNo: string | null) {
       registerMembershipPayment(mbrNo as string, request),
     { invalidate: [MEMBER_FEE_KEYS.history(mbrNo), ['memberDetail'], ['members']] },
   );
+}
+
+/** Terminates the current membership and refreshes history, member detail, and list. */
+export function useTerminateMembership(mbrNo: string | null) {
+  return useApiAction(() => terminateMembership(mbrNo as string), {
+    invalidate: [MEMBER_FEE_KEYS.history(mbrNo), ['memberDetail'], ['members']],
+  });
 }

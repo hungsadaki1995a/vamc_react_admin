@@ -5,8 +5,8 @@ import { apiGet, apiPost } from '@/api/common/api-utils';
 // and the backend flag member.fee-payment-history.enabled is on.
 // Register Payment (VPA030100P01): one period chosen by the officer, Paid or Exempt.
 
-/** JOIN at sign-up completion, FRST first fee or new period, RNWL renewal, EXMP exempt period, MIGR before the history. */
-export type FeePaymentType = 'JOIN' | 'FRST' | 'RNWL' | 'EXMP' | 'MIGR';
+/** JOIN at sign-up completion, FRST first fee or new period, RNWL renewal, EXMP exempt period, MIGR before the history, TERM terminated early. */
+export type FeePaymentType = 'JOIN' | 'FRST' | 'RNWL' | 'EXMP' | 'MIGR' | 'TERM';
 
 export interface MemberFeePayment {
   paySeCd: FeePaymentType;
@@ -43,3 +43,6 @@ export const registerMembershipPayment = (
   mbrNo: string,
   request: RegisterMembershipPaymentRequest,
 ) => apiPost<unknown>(`${fee(mbrNo)}/payments`, request);
+
+/** Terminates the member's current active membership; grade reverts to General Member. */
+export const terminateMembership = (mbrNo: string) => apiPost<unknown>(`${fee(mbrNo)}/terminate`);

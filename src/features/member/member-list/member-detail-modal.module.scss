@@ -1,24 +1,174 @@
 @use '@/styles/breakpoints' as bp;
 
-@mixin footer-btn-base {
-  height: 32px;
-  padding: 0 14px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 4px;
+.detailPopup:global(.ant-modal),
+.formPopup:global(.ant-modal) {
+  :global(.ant-modal-body) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+.detailPopup,
+.formPopup {
+  :global(.ant-modal-body) {
+    padding: 24px 32px;
+  }
+
+  .modalContent {
+    padding: 0;
+    gap: 20px;
+  }
+
+  .modalHeaderRow {
+    margin-bottom: 0;
+    padding-right: 0;
+  }
+
+  .modalBodyScroll {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-right: 0;
+  }
+
+  .section {
+    margin-bottom: 0;
+  }
+
+  .footerActions {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+}
+
+.actionPopup:global(.ant-modal) {
+  :global(.ant-modal-body) {
+    padding: 24px 32px;
+  }
+}
+
+.actionModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--color-text-primary, #3a404a);
+}
+
+.actionModalTitle {
+  margin: 0;
+  font-size: var(--font-size-h1, 20px);
+  font-weight: 700;
+  line-height: var(--line-height-h1, 28px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+}
+
+.stepperWrap {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+.actionDescription {
+  margin: 0;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary, #545c6d);
+
+  p {
+    margin: 0;
+  }
+}
+
+.actionLabelCol {
+  width: 120px;
+}
+
+.actionLabelCell {
+  width: 120px;
+  min-height: 44px;
+  background-color: var(--color-bg-secondary, #f6f6f9);
+  color: var(--color-text-tertiary, #6f7b95);
+  font-size: var(--font-size-b2, 12px);
+  font-weight: 500;
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 10px;
+  border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+  vertical-align: middle;
+}
+
+.actionValueCell {
+  background-color: var(--color-bg-primary, #ffffff);
+  padding: 8px 10px;
+  vertical-align: middle;
+}
+
+.reasonFieldWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reasonTextarea {
+  min-height: 160px;
+  resize: none;
+}
+
+.charCounter {
+  text-align: right;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  color: var(--color-text-brand, #005be2);
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+.pickerInput {
   cursor: pointer;
-  transition: all 0.15s ease;
-  display: inline-flex;
+
+  :global(input) {
+    cursor: pointer;
+  }
+}
+
+.pickerIcon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.actionModalFooter {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .modalContent {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 4px 8px 8px;
   font-family: inherit;
-  color: #1f2937;
+  color: var(--color-text-primary, #3a404a);
+
+  // Propagate the modal's bounded height through Spin (and Form) so only .modalBodyScroll scrolls
+  > :global(.ant-spin),
+  > :global(.ant-spin-nested-loading),
+  > :global(.ant-spin) > :global(.ant-spin-container),
+  > :global(.ant-spin-nested-loading) > :global(.ant-spin-container),
+  :global(.ant-spin-container) > :global(.ant-form) {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .modalHeaderRow {
@@ -31,27 +181,39 @@
 }
 
 .modalTitle {
-  font-size: 20px;
+  font-size: var(--font-size-h1, 20px);
   font-weight: 700;
-  color: #1e293b;
+  line-height: var(--line-height-h1, 28px);
+  color: var(--color-text-primary, #3a404a);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
 }
 
 .modalBodyScroll {
-  max-height: 68vh;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
 }
 
 .section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-bottom: 18px;
 
   &Header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+  }
+
+  &HeaderTitle {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
-    margin-bottom: 6px;
   }
 
   &Badge {
@@ -60,45 +222,72 @@
     justify-content: center;
     width: 17px;
     height: 17px;
-    border-radius: 50%;
-    background-color: #3a404a;
-    color: #ffffff;
-    font-size: 11px;
+    border-radius: 4px;
+    background-color: var(--color-gray-800, #545c6d);
+    color: var(--color-text-white, #ffffff);
+    font-size: var(--font-size-b2, 12px);
     font-weight: 600;
-    line-height: 1;
+    line-height: var(--line-height-b2, 16px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+    flex-shrink: 0;
   }
 
   &Title {
-    font-size: 14px;
+    font-size: var(--font-size-h4, 14px);
     font-weight: 700;
-    color: #3a404a;
+    line-height: var(--line-height-h4, 20px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+    color: var(--color-text-primary, #3a404a);
   }
 }
 
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.subSectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.registerPaymentBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.autoAssignedText {
+  color: var(--color-text-tertiary, #6f7b95);
+}
+
 .subSectionTitle {
-  font-size: 13px;
+  font-size: var(--font-size-h4, 14px);
   font-weight: 600;
-  color: #3a404a;
-  margin-top: 12px;
-  margin-bottom: 6px;
+  line-height: var(--line-height-h4, 20px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+  margin: 0;
 }
 
 .tableContainer {
   width: 100%;
-  border: 1px solid #d1d1e0;
+  border: 1px solid var(--color-border-primary, #d1d1e0);
   border-radius: 4px;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: var(--color-bg-primary, #ffffff);
 }
 
 .detailTable {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--font-size-b1, 13px);
 
   tr {
-    border-bottom: 1px solid #eaeaf1;
+    border-bottom: 1px solid var(--color-border-primary, #d1d1e0);
 
     &:last-child {
       border-bottom: none;
@@ -111,27 +300,36 @@
   }
 }
 
+.labelCol {
+  width: 150px;
+}
+
 .labelCell {
-  width: 155px;
-  background-color: #f6f6f9;
-  color: #6f7b95;
-  font-size: 12px;
+  width: 150px;
+  height: 44px;
+  background-color: var(--color-bg-secondary, #f6f6f9);
+  color: var(--color-text-tertiary, #6f7b95);
+  font-size: var(--font-size-b2, 12px);
   font-weight: 500;
-  padding: 8px 12px;
-  border-right: 1px solid #eaeaf1;
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 6px 10px;
+  border-right: 1px solid var(--color-border-secondary, #eaeaf1);
   vertical-align: middle;
-  line-height: 16px;
 }
 
 .valueCell {
-  background-color: #ffffff;
-  color: #3a404a;
-  font-size: 13px;
-  padding: 8px 12px;
-  border-right: 1px solid #eaeaf1;
+  height: 44px;
+  background-color: var(--color-bg-primary, #ffffff);
+  color: var(--color-text-primary, #3a404a);
+  font-size: var(--font-size-b1, 13px);
+  font-weight: 400;
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 6px 8px;
+  border-right: 1px solid var(--color-border-primary, #d1d1e0);
   vertical-align: middle;
   word-break: break-word;
-  line-height: 18px;
 }
 
 .inlineGroup {
@@ -145,84 +343,75 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 22px;
-  padding: 0 8px;
+  height: 20px;
+  padding: 0 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-b3, 10px);
+  line-height: var(--line-height-b3, 14px);
   font-weight: 400;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   white-space: nowrap;
 }
 
 .statusActive {
-  background: #edf8f1;
-  border: 1px solid #a1dcba;
-  color: #107037;
+  background: var(--color-green-50, #edf8f1);
+  border: 1px solid var(--color-green-200, #a1dcba);
+  color: var(--color-green-700, #107037);
 }
 
 .statusPending {
-  background: #fff2e6;
-  border: 1px solid #ffbf7f;
-  color: #ce4f00;
+  background: var(--color-orange-50, #fff2e6);
+  border: 1px solid var(--color-orange-200, #ffbf7f);
+  color: var(--color-orange-700, #ce4f00);
 }
 
-.statusRejected {
-  background: #fff0f1;
-  border: 1px solid #ffdbe0;
-  color: #d92d20;
+.statusRejected,
+.statusSuspended {
+  background: var(--color-red-50, #fff0f1);
+  border: 1px solid var(--color-red-100, #ffdbe0);
+  color: var(--color-red-600, #e62e44);
 }
 
 .statusLocked {
-  background: #e9ecf1;
-  border: 1px solid #959dd5;
-  color: #545c6d;
+  background: var(--color-gray-100, #e9ecf1);
+  border: 1px solid var(--color-gray-300, #d3d9e3);
+  color: var(--color-gray-800, #545c6d);
 }
 
 .statusDeleted {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
-  color: #4b5563;
+  background: var(--color-violet-50, #f2edfe);
+  border: 1px solid var(--color-violet-200, #d7c9fd);
+  color: var(--color-violet-500, #794bf8);
 }
 
-.inlineActionBtn {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #005be2;
-  background-color: #ffffff;
-  border: 1px solid #005be2;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background-color: #f0f6ff;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+.statusActionBtn:global(.ant-btn),
+.sectionActionBtn:global(.ant-btn) {
+  color: var(--color-btn-secondary, #505077);
+  border-color: var(--color-btn-line-quaternary, #d3d9e3);
 }
 
 .deadlineDanger {
-  color: #d92d20;
-  font-weight: 600;
+  color: var(--color-text-negative, #e62e44);
+  font-weight: 400;
 }
 
 .historyTable {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--font-size-b1, 13px);
 
   th {
-    background: #f6f6f9;
-    color: #6f7b95;
+    height: 34px;
+    background: var(--color-bg-secondary, #f6f6f9);
+    color: var(--color-text-tertiary, #6f7b95);
+    font-size: var(--font-size-b1, 13px);
     font-weight: 500;
+    line-height: var(--line-height-b1, 18px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
     padding: 8px 12px;
-    border-bottom: 1px solid #e5e7eb;
-    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--color-border-primary, #d1d1e0);
+    border-right: 1px solid var(--color-border-secondary, #eaeaf1);
     text-align: center;
 
     &:last-child {
@@ -231,10 +420,14 @@
   }
 
   td {
-    padding: 8px 12px;
-    border-bottom: 1px solid #e5e7eb;
-    border-right: 1px solid #e5e7eb;
-    color: #111827;
+    height: 38px;
+    padding: 10px;
+    border-bottom: 1px solid var(--color-border-secondary, #eaeaf1);
+    border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+    color: var(--color-text-primary, #3a404a);
+    font-size: var(--font-size-b1, 13px);
+    line-height: var(--line-height-b1, 18px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
 
     &:last-child {
       border-right: none;
@@ -246,25 +439,81 @@
   }
 }
 
+.historyColNo {
+  width: 80px;
+}
+
+.historyColType {
+  width: 135px;
+}
+
+.historyColDate {
+  width: 257px;
+}
+
+.historyColDateCompact {
+  width: 130px;
+}
+
+.historyColActions {
+  width: 130px;
+}
+
+.historyCellCenter {
+  text-align: center;
+}
+
+.historyCellLeft {
+  text-align: left;
+}
+
+.historyActionCell {
+  text-align: center;
+  padding: 3px 10px !important;
+}
+
+.historyPeriodCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.historyPeriodCurrent {
+  font-weight: 600;
+}
+
 .currentBadge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 20px;
   padding: 0 6px;
-  margin-left: 8px;
   border-radius: 4px;
-  background: #ebf3ff;
-  border: 1px solid #93c5fd;
-  color: #1876ff;
-  font-size: 11px;
-  font-weight: 500;
+  background: var(--color-blue-50, #eaf8ff);
+  border: 1px solid var(--color-blue-200, #b6d8ff);
+  color: var(--color-text-brand, #005be2);
+  font-size: var(--font-size-b3, 10px);
+  line-height: var(--line-height-b3, 14px);
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
 }
 
 .emptyHistory {
   padding: 16px;
   text-align: center;
-  color: #6f7b95;
-  font-size: 13px;
+  color: var(--color-text-tertiary, #6f7b95);
+  font-size: var(--font-size-b1, 13px);
+}
+
+.emptyHistoryCell {
+  height: 39px;
+  padding: 10px;
+  text-align: center;
+  color: var(--color-text-primary, #3a404a);
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
 }
 
 .attachmentsList {
@@ -274,18 +523,25 @@
 }
 
 .attachmentItem {
-  color: #005be2;
+  color: var(--color-text-primary, #3a404a);
   text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 4px;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
   transition: color 0.15s ease;
 
   &:hover {
+    color: var(--color-text-brand, #005be2);
     text-decoration: underline;
   }
+}
+
+.attachmentIcon {
+  flex-shrink: 0;
 }
 
 .footerActions {
@@ -294,7 +550,7 @@
   align-items: center;
   padding-top: 16px;
   margin-top: 12px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--color-border-secondary, #eaeaf1);
   flex-shrink: 0;
 }
 
@@ -305,54 +561,29 @@
   margin-left: auto;
 }
 
-.btnDelete {
-  @include footer-btn-base;
-  border: none;
-  background-color: #ff334b;
-  color: #ffffff;
-
-  &:hover {
-    background-color: #e0243b;
-  }
-
-  &:disabled,
-  &:disabled:hover {
-    background-color: #ffb3bc;
-    color: #ffffff;
-    cursor: not-allowed;
-  }
-}
-
 // Hover target of the Delete tooltip (a disabled button fires no mouse events)
 .deleteTrigger {
   display: inline-flex;
 }
 
-.btnCancel {
-  @include footer-btn-base;
-  border: 1px solid #005be2;
-  background-color: #ffffff;
-  color: #005be2;
-
-  &:hover {
-    background-color: #f0f6ff;
-  }
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.btnEdit {
-  @include footer-btn-base;
-  background-color: #005be2;
-  border: none;
-  color: #ffffff;
+.dialogFieldLabel {
+  margin-bottom: 4px;
+  font-size: var(--font-size-b2, 12px);
+  font-weight: 600;
+  color: var(--color-text-primary, #3a404a);
+}
 
-  &:hover {
-    background-color: #0046b3;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+.fieldError {
+  margin-top: 4px;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  color: var(--color-text-negative, #e62e44);
 }
 
 .ocrBanner {
@@ -360,32 +591,55 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  margin-bottom: 14px;
-  background: #f0f6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 4px;
+  padding: 12px 16px;
+  background: var(--color-blue-50, #eaf8ff);
+  border: 1px dashed var(--color-border-active, #1876ff);
+  border-radius: 6px;
 }
 
-.ocrTextGroup {
+.ocrLeft {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ocrIconCircle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-bg-primary, #ffffff);
+  flex-shrink: 0;
+}
+
+.ocrTextRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
 }
 
 .ocrTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: #1876ff;
+  font-size: var(--font-size-h4, 14px);
+  font-weight: 700;
+  line-height: var(--line-height-h4, 20px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
 }
 
 .ocrGuide {
-  font-size: 12px;
-  color: #545c6d;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary, #545c6d);
 }
 
 .requiredMark {
-  color: #ff334b;
+  color: var(--color-red-500, #ff334b);
   margin-left: 2px;
 }
 
@@ -397,56 +651,182 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
-  margin-bottom: 6px;
+  gap: 8px;
+  min-height: 32px;
 }
 
-.paymentFormBox {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr auto;
-  gap: 12px;
-  align-items: end;
-  padding: 12px;
-  background: #f6f6f9;
-  border: 1px solid #d1d1e0;
-  border-radius: 4px;
-  margin-bottom: 10px;
-}
-
-.uploadRow {
+.subHeaderInline {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 20px;
+}
+
+.periodRangeGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+
+  > :global(.ant-picker) {
+    flex: 0 1 212px;
+    width: 212px;
+    min-width: 0;
+  }
+}
+
+.periodSeparator {
+  color: var(--color-text-secondary, #545c6d);
+  flex-shrink: 0;
+}
+
+.phoneGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.phoneCountryItem {
+  flex: 0 0 78px;
+  margin-bottom: 0 !important;
+}
+
+.phoneNumberItem {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+
+.radioGroupWrap {
+  :global(.ant-radio-group) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  :global(.ant-radio-wrapper) {
+    margin-inline-end: 0;
+    font-size: var(--font-size-b2, 12px);
+    line-height: var(--line-height-b2, 16px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+  }
+}
+
+.attachmentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attachmentSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.attachmentHeaderLeft {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.attachmentDivider {
+  width: 1px;
+  height: 14px;
+  background-color: var(--color-border-primary, #d1d1e0);
+}
+
+.attachmentTotal {
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary, #545c6d);
+
+  strong {
+    font-weight: 700;
+    color: var(--color-text-primary, #3a404a);
+  }
+}
+
+.attachmentDropzone {
+  min-height: 100px;
+  border: 1px dashed var(--color-border-primary, #d1d1e0);
+  border-radius: 4px;
+  background-color: var(--color-bg-primary, #ffffff);
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.attachmentEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.attachmentEmptyText {
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-gray-600, #929fba);
+}
+
+.attachmentFileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.attachmentRemoveBtn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  color: var(--color-text-negative, #e62e44);
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
 }
 
 .uploadGuide {
-  font-size: 12px;
-  color: #6f7b95;
+  font-size: var(--font-size-b2, 12px);
+  color: var(--color-text-tertiary, #6f7b95);
 }
 
 .deleteNotice {
-  color: var(--color-text-secondary, #6f7b95);
-  font-size: 13px;
+  color: var(--color-text-secondary, #545c6d);
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
 }
 
 // Deleted member: why there is no Restore button (pending request or retention ended)
 .restoreHint {
-  font-size: 13px;
-  color: #6f7b95;
+  font-size: var(--font-size-b1, 13px);
+  color: var(--color-text-tertiary, #6f7b95);
 }
 
-// Pending restoration request; the approver decides it here
+// Pending restoration/deletion request; the approver decides it here
 .restorePanel {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 0;
   padding: 12px 14px;
-  border: 1px solid #f0c36d;
+  border: 1px solid var(--color-orange-200, #ffbf7f);
   border-radius: 6px;
-  background: #fffaf0;
-  font-size: 13px;
+  background: var(--color-orange-50, #fff2e6);
+  font-size: var(--font-size-b1, 13px);
 }
 
 .restoreDecision {
@@ -473,17 +853,29 @@
     min-width: 560px;
   }
 
-  // Register Payment: Type | Period | Date | [Register] → two per row
-  .paymentFormBox {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  .labelCol,
   .labelCell {
     width: 130px;
   }
 }
 
 @include bp.mobile {
+  .detailPopup,
+  .formPopup,
+  .actionPopup {
+    :global(.ant-modal-body) {
+      padding: 16px 12px;
+    }
+
+    .modalContent {
+      gap: 16px;
+    }
+
+    .modalBodyScroll {
+      gap: 16px;
+    }
+  }
+
   .modalContent {
     padding: 0;
   }
@@ -494,11 +886,11 @@
   }
 
   .modalTitle {
-    font-size: 18px;
+    font-size: var(--font-size-h2, 18px);
+    line-height: var(--line-height-h2, 26px);
   }
 
   .modalBodyScroll {
-    max-height: 72vh;
     padding-right: 0;
   }
 
@@ -509,6 +901,10 @@
     width: 100%;
   }
 
+  .detailTable > colgroup {
+    display: none;
+  }
+
   .detailTable tr {
     display: grid;
     grid-template-columns: 110px minmax(0, 1fr);
@@ -517,8 +913,9 @@
 
   .detailTable td {
     display: block;
-    min-width: 100%; // beats the fixed desktop cell widths (also the w-[15%] utility)
-    border-bottom: 1px solid #eaeaf1;
+    min-width: 100%;
+    height: auto;
+    border-bottom: 1px solid var(--color-border-secondary, #eaeaf1);
   }
 
   .detailTable td:empty {
@@ -542,10 +939,6 @@
   .ocrBanner,
   .subHeaderRow {
     flex-wrap: wrap;
-  }
-
-  .paymentFormBox {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .footerActions {

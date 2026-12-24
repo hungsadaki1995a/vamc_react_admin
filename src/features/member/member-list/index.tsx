@@ -324,21 +324,21 @@ export default function MemberList() {
     setApprovalModalVisible(true);
   };
 
-  const handleUpdateAccountStatus = (memberId: string, newAccountStatus: AccountStatus) => {
-    const mappedStatus: MemberStatus = newAccountStatus === 'Locked' ? 'Locked' : 'Active';
+  const handleUpdateMemberStatus = (memberId: string, nextStatus: MemberStatus) => {
+    const nextAccountStatus: AccountStatus = nextStatus === 'Locked' ? 'Locked' : 'Active';
     setMemberOverrides((prev) => ({
       ...prev,
       [memberId]: {
         ...prev[memberId],
-        accountStatus: newAccountStatus,
-        status: mappedStatus,
+        accountStatus: nextAccountStatus,
+        status: nextStatus,
       },
     }));
     if (selectedMember && selectedMember.id === memberId) {
       setSelectedMember({
         ...selectedMember,
-        accountStatus: newAccountStatus,
-        status: mappedStatus,
+        accountStatus: nextAccountStatus,
+        status: nextStatus,
       });
     }
   };
@@ -433,14 +433,11 @@ export default function MemberList() {
         let statusClass = styles.statusActive;
         if (status === 'Pending Approval' || status === 'Supplement Requested') {
           statusClass = styles.statusPendingApproval;
-        } else if (status === 'Rejected') {
+        } else if (status === 'Rejected' || status === 'Suspended') {
           statusClass = styles.statusRejected;
-        } else if (
-          status === 'Locked' ||
-          status === 'Suspended' ||
-          status === 'Deleted' ||
-          status === 'Cancelled'
-        ) {
+        } else if (status === 'Deleted') {
+          statusClass = styles.statusDeleted;
+        } else if (status === 'Locked' || status === 'Cancelled') {
           statusClass = styles.statusLocked;
         }
 
@@ -853,8 +850,9 @@ export default function MemberList() {
       <MemberDetailModal
         visible={detailModalVisible}
         member={selectedMember}
+        canWrite={canWrite}
         onClose={() => setDetailModalVisible(false)}
-        onStatusChange={handleUpdateAccountStatus}
+        onMemberStatusChange={handleUpdateMemberStatus}
         onApprovalChange={(id, status) => handleUpdateApprovalStatus(id, status)}
         onEdit={(target) => {
           setDetailModalVisible(false);
