@@ -10,7 +10,7 @@ import {
 import type { LiveAuctionItem } from '@/api/auction/auction-api';
 import type { PageResponse } from '@/api/common/api-utils';
 
-// Data hooks of Live Online Auction Management — the screen never calls the API itself.
+// Data hooks of Live Auction Management — the screen never calls the API itself.
 
 export interface LiveAuctionSearch {
   keyword?: string;

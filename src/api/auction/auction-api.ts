@@ -1,7 +1,7 @@
 import { apiDelete, apiDownload, apiGet, apiPost } from '@/api/common/api-utils';
 import type { PageResponse } from '@/api/common/api-utils';
 
-// ── Auction Notice Management (A06010000) ────────────────────────────────────
+// ── Auction Registration Management (A06050100) ────────────────────────────────────
 export interface AuctionItem {
   auctnNo: string;
   auctnCycl?: number;
@@ -35,7 +35,7 @@ export const deleteAuctions = (auctnNos: string[]) =>
 export const downloadAuctionsExcel = (search: Record<string, unknown>) =>
   apiDownload('/api/v1/auctions/excel', 'auctions.xlsx', search);
 
-// ── Bidder Management (A06020000) ────────────────────────────────────────────
+// ── Bidder Management (A06050200) ────────────────────────────────────────────
 export interface BidderItem {
   bdrNo: string;
   auctnNo: string;
@@ -58,7 +58,7 @@ export const approveBidder = (bdrNo: string) =>
 export const rejectBidder = (bdrNo: string, reason?: string) =>
   apiPost<void>(`/api/v1/bidders/${bdrNo}/reject`, { reason });
 
-// ── Live Online Auction Management (A06030000) ───────────────────────────────
+// ── Live Auction Management (A06050300) ───────────────────────────────
 export interface LiveAuctionItem {
   auctnNo: string;
   auctnCycl?: number;

@@ -24,7 +24,7 @@ import type { LiveAuctionSearch } from './use-live-auctions';
 
 const PAGE_SIZE = 15;
 
-/** Live Online Auction Management (menu A06030000). */
+/** Live Auction Management (menu A06050300). */
 export default function LiveAuctionManagement() {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
@@ -129,8 +129,8 @@ export default function LiveAuctionManagement() {
   return (
     <div className={styles.container}>
       <SysPageHeader
-        breadcrumb={['Auction Management', 'Live Online Auction Management']}
-        title="Live Online Auction Management"
+        breadcrumb={['Auction Management', 'Online Auction Management', 'Live Auction Management']}
+        title="Live Auction Management"
         onReset={() => {
           setKeyword('');
           applySearch({});

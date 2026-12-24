@@ -10,7 +10,7 @@ import {
 import type { AuctionItem, AuctionSearch } from '@/api/auction/auction-api';
 import type { PageResponse } from '@/api/common/api-utils';
 
-// Data hooks of Online Auction Notice Management — the screen never calls the API itself.
+// Data hooks of Auction Registration Management — the screen never calls the API itself.
 
 const AUCTION_KEYS = {
   all: ['auction', 'auctions'] as const,
