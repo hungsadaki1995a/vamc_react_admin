@@ -182,7 +182,12 @@ function changedFields(loaded: FormState, current: FormState): (keyof FormState)
  * Request body of create / update — the backend ignores keys a board does not know.
  * `files` are the file-group ids resolved on submit (after the picked files were uploaded).
  */
-function buildBody(config: BoardConfig, form: FormState, isCreate: boolean, files: PostFileIds): Record<string, unknown> {
+function buildBody(
+  config: BoardConfig,
+  form: FormState,
+  isCreate: boolean,
+  files: PostFileIds,
+): Record<string, unknown> {
   const text = (value: string) => value.trim() || undefined;
   // Unchecked "Provide English" (or a board without it) saves no English text (design C02).
   const english = config.noEnglish ? true : form.english;
@@ -207,7 +212,8 @@ function buildBody(config: BoardConfig, form: FormState, isCreate: boolean, file
   if (config.summary) body.summary = text(form.summary);
   if (config.thumbnail) body.thumbnailFileId = files.thumbnailFileId;
   if (config.image) body.imageFileId = files.imageFileId;
-  if (config.tag && (isCreate || !config.tag.createOnly)) body[config.tag.requestKey] = text(form.tag);
+  if (config.tag && (isCreate || !config.tag.createOnly))
+    body[config.tag.requestKey] = text(form.tag);
   if (config.person) {
     body.name = text(form.name);
     body.email = text(form.email);
@@ -275,7 +281,11 @@ export default function PostModal({
 
   // Legal documents start on the "Select document type" placeholder (design); other selects on their first option.
   const defaultCategory =
-    category.kind === 'fixed' ? category.value : config.legal ? '' : (categoryOptions[0]?.value ?? '');
+    category.kind === 'fixed'
+      ? category.value
+      : config.legal
+        ? ''
+        : (categoryOptions[0]?.value ?? '');
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultCategory));
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -296,13 +306,16 @@ export default function PostModal({
   const oneCallEdit = !isCreate && !!config.oneSaveCall;
   // Only the posting flag changed on a board that has PATCH /publish for it (Careers); `put` boards always use the PUT.
   const publishOnlyChange =
-    config.statusMode !== 'put' && changes.length > 0 && changes.every((key) => key === 'published');
+    config.statusMode !== 'put' &&
+    changes.length > 0 &&
+    changes.every((key) => key === 'published');
 
   // Options may arrive after the popup opened — give a new post its first category then.
   const [appliedDefaultCategory, setAppliedDefaultCategory] = useState(defaultCategory);
   if (defaultCategory !== appliedDefaultCategory) {
     setAppliedDefaultCategory(defaultCategory);
-    if (isCreate && defaultCategory && !form.category) setForm({ ...form, category: defaultCategory });
+    if (isCreate && defaultCategory && !form.category)
+      setForm({ ...form, category: defaultCategory });
   }
 
   /** Updates fields and clears their E01 message. */
@@ -319,9 +332,11 @@ export default function PostModal({
   // not applied; only a missing write permission disables the form.
   const statusDisabled = !canWrite;
   const fieldsDisabled = !canWrite;
-  const showCategorySelect = (categoryOptions.length > 0 || !!config.legal) && category.kind !== 'fixed';
+  const showCategorySelect =
+    (categoryOptions.length > 0 || !!config.legal) && category.kind !== 'fixed';
   // The category of a saved post can only change where the PUT carries it.
-  const categoryDisabled = statusDisabled || (!isCreate && config.statusMode !== 'put' && !config.legal);
+  const categoryDisabled =
+    statusDisabled || (!isCreate && config.statusMode !== 'put' && !config.legal);
   const tagEditable = !!config.tag && (isCreate || !config.tag.createOnly);
   const showPin = !!config.pin && !config.hidePin;
   const showEnglish = !config.noEnglish;
@@ -342,20 +357,27 @@ export default function PostModal({
     if (config.legal) {
       if (!form.lawGroup) found.lawGroup = required(t('messages.content.post.fields.group'));
       if (!form.lawField) found.lawField = required(t('messages.content.post.fields.field'));
-      if (!form.issuingAuthority) found.issuingAuthority = required(t('messages.content.post.fields.issuingAgency'));
-      if (!form.docNumber.trim()) found.docNumber = required(t('messages.content.post.fields.docNumber'));
+      if (!form.issuingAuthority)
+        found.issuingAuthority = required(t('messages.content.post.fields.issuingAgency'));
+      if (!form.docNumber.trim())
+        found.docNumber = required(t('messages.content.post.fields.docNumber'));
       if (!form.issueDate) found.issueDate = required(t('messages.content.post.fields.issueDate'));
     }
-    if (showPin && form.pinned === 'Y' && !form.pinOrder) found.pinOrder = required(t('messages.content.post.fields.pinOrder'));
+    if (showPin && form.pinned === 'Y' && !form.pinOrder)
+      found.pinOrder = required(t('messages.content.post.fields.pinOrder'));
     if (!form.title.trim()) {
       found.title = required(
-        config.legal ? t('messages.content.post.fields.documentName') : t('messages.content.post.fields.title'),
+        config.legal
+          ? t('messages.content.post.fields.documentName')
+          : t('messages.content.post.fields.title'),
       );
     }
-    if (config.contentRequired && !form.content.trim()) found.content = required(t('messages.content.post.fields.content'));
+    if (config.contentRequired && !form.content.trim())
+      found.content = required(t('messages.content.post.fields.content'));
     if (showEnglish && form.english) {
       if (!form.titleEn.trim()) found.titleEn = required(t('messages.content.post.fields.titleEn'));
-      if (!form.contentEn.trim()) found.contentEn = required(t('messages.content.post.fields.contentEn'));
+      if (!form.contentEn.trim())
+        found.contentEn = required(t('messages.content.post.fields.contentEn'));
     }
     return found;
   };
@@ -507,17 +529,33 @@ export default function PostModal({
   const tagCell: Cell = {
     key: 'tag',
     node: (span) => (
-      <SysField label={config.tag?.label ?? ''} required={config.tag?.required} span={span} error={errors.tag}>
+      <SysField
+        label={config.tag?.label ?? ''}
+        required={config.tag?.required}
+        span={span}
+        error={errors.tag}
+      >
         <TextInput
           placeholder={
-            config.tag?.requestKey === 'docNumber' ? 'Enter the document number.' : `Enter the ${config.tag?.label.toLowerCase() ?? ''}`
+            config.tag?.requestKey === 'docNumber'
+              ? 'Enter the document number.'
+              : `Enter the ${config.tag?.label.toLowerCase() ?? ''}`
           }
           value={form.tag}
-          maxLength={config.tag?.requestKey === 'sectionKey' ? 50 : config.tag?.requestKey === 'docNumber' ? 50 : 1000}
+          maxLength={
+            config.tag?.requestKey === 'sectionKey'
+              ? 50
+              : config.tag?.requestKey === 'docNumber'
+                ? 50
+                : 1000
+          }
           disabled={fieldsDisabled || !tagEditable}
           onChange={(e) =>
             patch({
-              tag: config.tag?.requestKey === 'sectionKey' ? e.target.value.toUpperCase() : e.target.value,
+              tag:
+                config.tag?.requestKey === 'sectionKey'
+                  ? e.target.value.toUpperCase()
+                  : e.target.value,
             })
           }
         />
@@ -581,7 +619,14 @@ export default function PostModal({
     cells.push(publishCell, categoryCell);
     cells.push(legalSelect('Group', 'lawGroup', legalOptions?.groups, 'Select group'));
     cells.push(legalSelect('Field', 'lawField', legalOptions?.fields, 'Select field'));
-    cells.push(legalSelect('Issuing Agency', 'issuingAuthority', legalOptions?.issuingAuthorities, 'Select issuing agency'));
+    cells.push(
+      legalSelect(
+        'Issuing Agency',
+        'issuingAuthority',
+        legalOptions?.issuingAuthorities,
+        'Select issuing agency',
+      ),
+    );
     cells.push({
       key: 'docNumber',
       node: (span) => (
@@ -639,7 +684,8 @@ export default function PostModal({
       if (config.thumbnail) cells.push(thumbnailCell);
       if (showPin) {
         // Keep Pin / Order together on one row.
-        if (cells.length % 2 === 1) cells[cells.length - 1] = { ...cells[cells.length - 1], full: true };
+        if (cells.length % 2 === 1)
+          cells[cells.length - 1] = { ...cells[cells.length - 1], full: true };
         cells.push(...pinCells);
       }
     }
@@ -650,7 +696,10 @@ export default function PostModal({
         cells.push({
           key,
           node: (span) => (
-            <SysField label={key === 'name' ? 'Name' : key === 'email' ? 'Email' : 'Phone'} span={span}>
+            <SysField
+              label={key === 'name' ? 'Name' : key === 'email' ? 'Email' : 'Phone'}
+              span={span}
+            >
               <TextInput
                 value={form[key]}
                 maxLength={key === 'name' ? 100 : 256}
@@ -719,7 +768,12 @@ export default function PostModal({
     key: 'content',
     full: true,
     node: (span) => (
-      <SysField label="Content" required={config.contentRequired} span={span} error={errors.content}>
+      <SysField
+        label="Content"
+        required={config.contentRequired}
+        span={span}
+        error={errors.content}
+      >
         {config.richText ? (
           <RichTextEditor
             value={form.content}
@@ -755,7 +809,13 @@ export default function PostModal({
             <AppCheckbox
               checked={form.english}
               disabled={fieldsDisabled}
-              onChange={(e) => patch({ english: e.target.checked, titleEn: form.titleEn, contentEn: form.contentEn })}
+              onChange={(e) =>
+                patch({
+                  english: e.target.checked,
+                  titleEn: form.titleEn,
+                  contentEn: form.contentEn,
+                })
+              }
             >
               Provide English
             </AppCheckbox>
@@ -781,7 +841,12 @@ export default function PostModal({
         key: 'contentEn',
         full: true,
         node: (span) => (
-          <SysField label="Content (EN)" required={form.english} span={span} error={errors.contentEn}>
+          <SysField
+            label="Content (EN)"
+            required={form.english}
+            span={span}
+            error={errors.contentEn}
+          >
             {config.richText ? (
               <RichTextEditor
                 value={form.contentEn}
@@ -824,7 +889,11 @@ export default function PostModal({
       submitDisabled={isFetching || unchanged}
       leftActions={
         !isCreate && canWrite ? (
-          <SysButton look="danger" disabled={deletePosts.isPending || isFetching} onClick={handleDelete}>
+          <SysButton
+            look="danger"
+            disabled={deletePosts.isPending || isFetching}
+            onClick={handleDelete}
+          >
             Delete
           </SysButton>
         ) : undefined

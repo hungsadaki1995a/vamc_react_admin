@@ -65,7 +65,12 @@ const CUSTOMER_FIELDS: Record<string, CicField> = {
   cicCd: { label: 'CIC Code', width: 97, mask: 'code' },
   custNo: { label: 'Customer No.', width: 118, mask: 'code' },
   custNm: { label: 'Customer Name', width: 132, mask: 'name' },
-  custTp: { label: 'Customer Type (Individual/Corporate)', width: 255, type: 'select', options: [INDIVIDUAL, CORPORATE] },
+  custTp: {
+    label: 'Customer Type (Individual/Corporate)',
+    width: 255,
+    type: 'select',
+    options: [INDIVIDUAL, CORPORATE],
+  },
   citizenId: { label: 'Citizen ID No.', width: 127, required: true, mask: 'id' },
   idIssueDt: { label: 'Issue Date', width: 99, type: 'date' },
   idIssuer: { label: 'Issuing Authority', width: 135 },
@@ -81,7 +86,12 @@ const CUSTOMER_FIELDS: Record<string, CicField> = {
     label: 'Enterprise Type',
     width: 129,
     type: 'select',
-    options: ['State-owned Enterprise', 'Limited Liability Company', 'Joint Stock Company', 'Private Enterprise'],
+    options: [
+      'State-owned Enterprise',
+      'Limited Liability Company',
+      'Joint Stock Company',
+      'Private Enterprise',
+    ],
   },
   phone: { label: 'Phone Number', width: 125, mask: 'phone' },
 };
@@ -98,14 +108,26 @@ const CUSTOMER_COLUMNS: CicColumnNode[] = [
   { title: 'Individual', children: ['citizenId', 'idIssueDt', 'idIssuer'] },
   {
     title: 'Corporate',
-    children: ['taxCd', 'estbDt', 'empCnt', 'charterCap', 'repNm', 'repCitizenId', 'repIssueDt', 'repIssuer'],
+    children: [
+      'taxCd',
+      'estbDt',
+      'empCnt',
+      'charterCap',
+      'repNm',
+      'repCitizenId',
+      'repIssueDt',
+      'repIssuer',
+    ],
   },
   'entTp',
   'phone',
 ];
 
 const CUSTOMER_SECTIONS: CicSection[] = [
-  { title: 'Customer Information', fields: ['no', 'cicCd', 'custNo', 'custNm', 'custTp', 'entTp', 'phone'] },
+  {
+    title: 'Customer Information',
+    fields: ['no', 'cicCd', 'custNo', 'custNm', 'custTp', 'entTp', 'phone'],
+  },
   {
     title: 'Customer Information - Individual',
     formTitle: 'Customer Information - Individual (when Customer Type is Individual)',
@@ -115,13 +137,28 @@ const CUSTOMER_SECTIONS: CicSection[] = [
   {
     title: 'Customer Information - Corporate',
     formTitle: 'Customer Information - Corporate (when Customer Type is Corporate)',
-    fields: ['taxCd', 'estbDt', 'empCnt', 'charterCap', 'repNm', 'repCitizenId', 'repIssueDt', 'repIssuer'],
+    fields: [
+      'taxCd',
+      'estbDt',
+      'empCnt',
+      'charterCap',
+      'repNm',
+      'repCitizenId',
+      'repIssueDt',
+      'repIssuer',
+    ],
     when: isCorporate,
   },
 ];
 
 const CREDIT_INSTITUTION_FIELDS: Record<string, CicField> = {
-  branchCd: { label: 'Credit Institution Branch Code', width: 210, type: 'select', options: BRANCH_CODES, required: true },
+  branchCd: {
+    label: 'Credit Institution Branch Code',
+    width: 210,
+    type: 'select',
+    options: BRANCH_CODES,
+    required: true,
+  },
   branchNm: { label: 'Credit Institution Branch Name', width: 213 },
   reportDt: { label: 'Report Date', width: 108, type: 'date' },
 };
@@ -157,11 +194,30 @@ export const DEBT_SHEET: CicSheetConfig = {
       type: 'select',
       options: ['Per-loan Lending', 'Credit Line Lending', 'Installment Lending'],
     },
-    currencyCd: { label: 'Currency Code', width: 126, type: 'select', options: ['VND', 'USD', 'EUR'] },
-    outstanding: { label: 'Outstanding Debt in Original Currency (VND mil.)', width: 315, type: 'number' },
+    currencyCd: {
+      label: 'Currency Code',
+      width: 126,
+      type: 'select',
+      options: ['VND', 'USD', 'EUR'],
+    },
+    outstanding: {
+      label: 'Outstanding Debt in Original Currency (VND mil.)',
+      width: 315,
+      type: 'number',
+    },
     interestRate: { label: 'Interest Rate', width: 112, type: 'number' },
-    internalClass: { label: 'Internal Debt Classification', width: 192, type: 'select', options: DEBT_GRADES },
-    cicClass: { label: 'Debt Classification after CIC Reference', width: 260, type: 'select', options: DEBT_GRADES },
+    internalClass: {
+      label: 'Internal Debt Classification',
+      width: 192,
+      type: 'select',
+      options: DEBT_GRADES,
+    },
+    cicClass: {
+      label: 'Debt Classification after CIC Reference',
+      width: 260,
+      type: 'select',
+      options: DEBT_GRADES,
+    },
     overduePrin: { label: 'Actual Overdue Principal (VND mil.)', width: 239, type: 'number' },
     prinOverdueDt: { label: 'Principal Overdue Date', width: 170, type: 'date' },
     overdueInt: { label: 'Actual Overdue Interest (VND mil.)', width: 234, type: 'number' },
@@ -173,10 +229,17 @@ export const DEBT_SHEET: CicSheetConfig = {
       label: 'Loan Purpose by Economic Sector',
       width: 234,
       type: 'select',
-      options: ['Real Estate Business', 'Manufacturing', 'Trade and Services', 'Agriculture', 'Consumption'],
+      options: [
+        'Real Estate Business',
+        'Manufacturing',
+        'Trade and Services',
+        'Agriculture',
+        'Consumption',
+      ],
     },
     purposeField: {
-      label: 'Loan Purpose by Field: Real estate investment/business, Living/consumption, Securities investment',
+      label:
+        'Loan Purpose by Field: Real estate investment/business, Living/consumption, Securities investment',
       formLabel: 'Loan Purpose by Field',
       width: 601,
       type: 'select',
@@ -231,8 +294,14 @@ export const DEBT_SHEET: CicSheetConfig = {
   sections: [
     ...CUSTOMER_SECTIONS,
     { title: 'Address', fields: ['district', 'province', 'addr'] },
-    { title: 'Credit Institution Handling Status', fields: ['ciAction', 'bizStatus', 'coopAttitude'] },
-    { title: 'Debt Information - Credit Institution', fields: ['branchCd', 'branchNm', 'reportDt'] },
+    {
+      title: 'Credit Institution Handling Status',
+      fields: ['ciAction', 'bizStatus', 'coopAttitude'],
+    },
+    {
+      title: 'Debt Information - Credit Institution',
+      fields: ['branchCd', 'branchNm', 'reportDt'],
+    },
     {
       title: 'Debt Information - Credit',
       fields: [
@@ -253,9 +322,20 @@ export const DEBT_SHEET: CicSheetConfig = {
     },
     {
       title: 'Debt Information - Overdue, Rescheduling',
-      fields: ['overduePrin', 'prinOverdueDt', 'overdueInt', 'intOverdueDt', 'reschedCnt', 'reschedPrin', 'reschedInt'],
+      fields: [
+        'overduePrin',
+        'prinOverdueDt',
+        'overdueInt',
+        'intOverdueDt',
+        'reschedCnt',
+        'reschedPrin',
+        'reschedInt',
+      ],
     },
-    { title: 'Debt Information - Loan Purpose', fields: ['purposeSector', 'purposeField', 'purposeDesc'] },
+    {
+      title: 'Debt Information - Loan Purpose',
+      fields: ['purposeSector', 'purposeField', 'purposeDesc'],
+    },
   ],
   searchOptions: [
     { value: 'cicCd', label: 'CIC Code' },
@@ -295,14 +375,29 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
       type: 'select',
       options: ['Residential Land', 'Agricultural Land', 'Apartment', 'House and Land'],
     },
-    reUse: { label: 'Purpose of Use', width: 127, type: 'select', options: ['Residence', 'Business', 'Production'] },
+    reUse: {
+      label: 'Purpose of Use',
+      width: 127,
+      type: 'select',
+      options: ['Residence', 'Business', 'Production'],
+    },
     area: { label: 'Area (㎡)', width: 94, type: 'number' },
     lng: { label: 'Longitude', width: 97, type: 'number' },
     lat: { label: 'Latitude', width: 86, type: 'number' },
     imgPath: { label: 'Collateral Asset Image Path', width: 196 },
-    vehTp: { label: 'Vehicle Type', width: 114, type: 'select', options: ['Car', 'Truck', 'Motorcycle', 'Ship'] },
+    vehTp: {
+      label: 'Vehicle Type',
+      width: 114,
+      type: 'select',
+      options: ['Car', 'Truck', 'Motorcycle', 'Ship'],
+    },
     vehDetailTp: { label: 'Detailed Vehicle Type', width: 162 },
-    vehUse: { label: 'Vehicle Purpose of Use', width: 171, type: 'select', options: ['Personal', 'Business', 'Transport'] },
+    vehUse: {
+      label: 'Vehicle Purpose of Use',
+      width: 171,
+      type: 'select',
+      options: ['Personal', 'Business', 'Transport'],
+    },
     vehBrand: { label: 'Brand', width: 80 },
     vehLoad: { label: 'Load Capacity', width: 121 },
     vehYear: { label: 'Year of Manufacture', width: 155, type: 'number' },
@@ -311,7 +406,12 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
       label: 'Machinery/Equipment Type',
       width: 196,
       type: 'select',
-      options: ['Production Line', 'Construction Machinery', 'Medical Equipment', 'Other Equipment'],
+      options: [
+        'Production Line',
+        'Construction Machinery',
+        'Medical Equipment',
+        'Other Equipment',
+      ],
     },
     mchUse: {
       label: 'Machinery/Equipment Purpose of Use',
@@ -321,7 +421,12 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
     },
     mchYear: { label: 'Year of Manufacture', width: 155, type: 'number' },
     mchPlace: { label: 'Place of Manufacture', width: 160 },
-    secTp: { label: 'Securities Type', width: 127, type: 'select', options: ['Shares', 'Bonds', 'Fund Certificates'] },
+    secTp: {
+      label: 'Securities Type',
+      width: 127,
+      type: 'select',
+      options: ['Shares', 'Bonds', 'Fund Certificates'],
+    },
     rightTp: {
       label: 'Receivable/Property Right Origin Type',
       width: 256,
@@ -329,12 +434,19 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
       options: ['Receivables', 'Land Use Rights', 'Contract Rights', 'Other Property Rights'],
     },
     totalValue: { label: 'Total Collateral Value (VND mil.)', width: 219, type: 'number' },
-    loanValue: { label: 'Collateral Value for Customer Loan (VND mil.)', width: 296, type: 'number' },
+    loanValue: {
+      label: 'Collateral Value for Customer Loan (VND mil.)',
+      width: 296,
+      type: 'number',
+    },
     appraisedValue: { label: 'Latest Appraised Value (VND mil.)', width: 231, type: 'number' },
     appraisalAgency: { label: 'Appraisal Agency', width: 139 },
     appraisalDt: { label: 'Appraisal Date', width: 123, type: 'date' },
     ctrtNo: { label: 'Credit Contract No.', width: 149, required: true },
-    jointBranchCd: { label: 'Other Credit Institution Branch Code Receiving Joint Collateral', width: 391 },
+    jointBranchCd: {
+      label: 'Other Credit Institution Branch Code Receiving Joint Collateral',
+      width: 391,
+    },
     jointBranchNm: { label: 'Credit Institution Branch Name Using Joint Collateral', width: 336 },
     jointCustNo: { label: 'Joint Collateral Customer No.', width: 205 },
     jointCustNm: { label: 'Joint Asset Customer Name', width: 199 },
@@ -342,7 +454,12 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
     locAddr: { label: 'Detailed Address', width: 137 },
     ward: { label: 'Ward/Commune', width: 133 },
     locProvince: { label: 'Province/City', width: 116 },
-    notarStatus: { label: 'Notarization Status', width: 149, type: 'select', options: ['Notarized', 'Not Notarized'] },
+    notarStatus: {
+      label: 'Notarization Status',
+      width: 149,
+      type: 'select',
+      options: ['Notarized', 'Not Notarized'],
+    },
     securedReg: {
       label: 'Secured Transaction Registration',
       width: 228,
@@ -371,7 +488,15 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
         { title: REAL_ESTATE, children: ['reTp', 'reUse', 'area', 'lng', 'lat', 'imgPath'] },
         {
           title: VEHICLES,
-          children: ['vehTp', 'vehDetailTp', 'vehUse', 'vehBrand', 'vehLoad', 'vehYear', 'vehPlace'],
+          children: [
+            'vehTp',
+            'vehDetailTp',
+            'vehUse',
+            'vehBrand',
+            'vehLoad',
+            'vehYear',
+            'vehPlace',
+          ],
         },
         { title: MACHINERY, children: ['mchTp', 'mchUse', 'mchYear', 'mchPlace'] },
         { title: SECURITIES, children: ['secTp'] },
@@ -434,7 +559,10 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
       title: 'Collateral Value',
       fields: ['totalValue', 'loanValue', 'appraisedValue', 'appraisalAgency', 'appraisalDt'],
     },
-    { title: 'Joint Collateral', fields: ['jointBranchCd', 'jointBranchNm', 'jointCustNo', 'jointCustNm'] },
+    {
+      title: 'Joint Collateral',
+      fields: ['jointBranchCd', 'jointBranchNm', 'jointCustNo', 'jointCustNm'],
+    },
     { title: 'Ownership, Rights', fields: ['ownerNm', 'notarStatus', 'securedReg', 'ownership'] },
     { title: 'Collateral Location', fields: ['locAddr', 'ward', 'locProvince'] },
     { title: 'Collateral Description', fields: ['cltrDesc'] },
@@ -448,5 +576,7 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
   ],
 };
 
-export const CIC_SHEETS: Record<CicSheet, CicSheetConfig> = { debt: DEBT_SHEET, collateral: COLLATERAL_SHEET };
-
+export const CIC_SHEETS: Record<CicSheet, CicSheetConfig> = {
+  debt: DEBT_SHEET,
+  collateral: COLLATERAL_SHEET,
+};

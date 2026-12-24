@@ -18,10 +18,7 @@ function normalizeSwaggerUrl(url?: string): string | undefined {
   return trimmed;
 }
 
-const rawInput =
-  process.env.VITE_SWAGGER_URL ||
-  process.env.SWAGGER_URL ||
-  process.env.OPENAPI_URL;
+const rawInput = process.env.VITE_SWAGGER_URL || process.env.SWAGGER_URL || process.env.OPENAPI_URL;
 
 const inputUrl =
   normalizeSwaggerUrl(rawInput) ||
@@ -32,9 +29,5 @@ const inputUrl =
 export default defineConfig({
   input: inputUrl,
   output: 'src/api/generated',
-  plugins: [
-    '@hey-api/typescript',
-    '@hey-api/sdk',
-    '@hey-api/client-axios',
-  ],
+  plugins: ['@hey-api/typescript', '@hey-api/sdk', '@hey-api/client-axios'],
 });

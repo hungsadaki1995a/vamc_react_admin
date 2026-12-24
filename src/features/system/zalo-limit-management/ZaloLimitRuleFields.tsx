@@ -5,11 +5,24 @@ import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
-import type { ZaloLimitAction, ZaloLimitMeasure, ZaloLimitMsgType, ZaloLimitPeriod, ZaloLimitScope } from '@/api/system/zalo-limit-api';
+import type {
+  ZaloLimitAction,
+  ZaloLimitMeasure,
+  ZaloLimitMsgType,
+  ZaloLimitPeriod,
+  ZaloLimitScope,
+} from '@/api/system/zalo-limit-api';
 import { SysField, SysFieldGrid } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { codeLabel } from '@/lib/i18n/code-label';
-import { LIMIT_MSG_TYPES, LIMIT_SCOPES, MAX_LIMIT_VALUE, num, unitText, warnAtValue } from './zalo-limit-constants';
+import {
+  LIMIT_MSG_TYPES,
+  LIMIT_SCOPES,
+  MAX_LIMIT_VALUE,
+  num,
+  unitText,
+  warnAtValue,
+} from './zalo-limit-constants';
 import type { RuleFieldKey, RuleFormState } from './zalo-limit-constants';
 import styles from './zalo-limit-management.module.scss';
 
@@ -26,7 +39,14 @@ interface ZaloLimitRuleFieldsProps {
   children?: ReactNode;
 }
 
-export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate, disabled, children }: ZaloLimitRuleFieldsProps) {
+export default function ZaloLimitRuleFields({
+  values,
+  onPatch,
+  errors,
+  isCreate,
+  disabled,
+  children,
+}: ZaloLimitRuleFieldsProps) {
   const { t } = useTranslation();
   const unit = unitText(values.lmtMsrCd);
 
@@ -38,20 +58,30 @@ export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate,
             className={styles.fullWidth}
             value={values.lmtScopeCd}
             aria-label={t('zalo.limits.fields.scope')}
-            options={LIMIT_SCOPES.map((code) => ({ value: code, label: codeLabel('zalo.limitScopes', code) }))}
+            options={LIMIT_SCOPES.map((code) => ({
+              value: code,
+              label: codeLabel('zalo.limitScopes', code),
+            }))}
             onChange={(lmtScopeCd) => onPatch('lmtScopeCd', { lmtScopeCd })}
           />
         ) : (
           codeLabel('zalo.limitScopes', values.lmtScopeCd)
         )}
       </SysField>
-      <SysField label={t('zalo.limits.fields.msgType')} required={isCreate} error={errors.zaloMsgTypeCd}>
+      <SysField
+        label={t('zalo.limits.fields.msgType')}
+        required={isCreate}
+        error={errors.zaloMsgTypeCd}
+      >
         {isCreate ? (
           <AppSelect<ZaloLimitMsgType>
             className={styles.fullWidth}
             value={values.zaloMsgTypeCd}
             aria-label={t('zalo.limits.fields.msgType')}
-            options={LIMIT_MSG_TYPES.map((code) => ({ value: code, label: codeLabel('zalo.limitMsgTypes', code) }))}
+            options={LIMIT_MSG_TYPES.map((code) => ({
+              value: code,
+              label: codeLabel('zalo.limitMsgTypes', code),
+            }))}
             onChange={(zaloMsgTypeCd) => onPatch('zaloMsgTypeCd', { zaloMsgTypeCd })}
           />
         ) : (
@@ -63,7 +93,10 @@ export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate,
           value={values.lmtPrdCd}
           disabled={disabled}
           aria-label={t('zalo.limits.fields.period')}
-          options={(['DAY', 'MONTH'] as ZaloLimitPeriod[]).map((code) => ({ value: code, label: codeLabel('zalo.limitPeriods', code) }))}
+          options={(['DAY', 'MONTH'] as ZaloLimitPeriod[]).map((code) => ({
+            value: code,
+            label: codeLabel('zalo.limitPeriods', code),
+          }))}
           onChange={(e) => onPatch(null, { lmtPrdCd: e.target.value as ZaloLimitPeriod })}
         />
       </SysField>
@@ -91,7 +124,11 @@ export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate,
             precision={0}
             disabled={disabled}
             aria-label={t('zalo.limits.fields.limit')}
-            formatter={(value) => (value === undefined || value === null || String(value) === '' ? '' : num(Number(value)))}
+            formatter={(value) =>
+              value === undefined || value === null || String(value) === ''
+                ? ''
+                : num(Number(value))
+            }
             parser={(text) => Number((text ?? '').replace(/\D/g, '')) || 0}
             onChange={(lmtVal) => onPatch('lmtVal', { lmtVal: lmtVal ?? null })}
           />
@@ -110,7 +147,9 @@ export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate,
             aria-label={t('zalo.limits.fields.warnAt')}
             onChange={(warnRt) => onPatch('warnRt', { warnRt: warnRt ?? null })}
           />
-          <span className={styles.mutedText}>{t('zalo.limits.fields.warnAtSuffix', { value: num(warnAtValue(values)), unit })}</span>
+          <span className={styles.mutedText}>
+            {t('zalo.limits.fields.warnAtSuffix', { value: num(warnAtValue(values)), unit })}
+          </span>
         </span>
       </SysField>
       <SysField label={t('zalo.limits.fields.action')} required>
@@ -118,11 +157,18 @@ export default function ZaloLimitRuleFields({ values, onPatch, errors, isCreate,
           value={values.excdActCd}
           disabled={disabled}
           aria-label={t('zalo.limits.fields.action')}
-          options={(['BLOCK', 'WARN'] as ZaloLimitAction[]).map((code) => ({ value: code, label: codeLabel('zalo.limitActions', code) }))}
+          options={(['BLOCK', 'WARN'] as ZaloLimitAction[]).map((code) => ({
+            value: code,
+            label: codeLabel('zalo.limitActions', code),
+          }))}
           onChange={(e) => onPatch(null, { excdActCd: e.target.value as ZaloLimitAction })}
         />
       </SysField>
-      <SysField label={t('zalo.limits.fields.effective')} required error={errors.efctBgngDt ?? errors.efctEndDt}>
+      <SysField
+        label={t('zalo.limits.fields.effective')}
+        required
+        error={errors.efctBgngDt ?? errors.efctEndDt}
+      >
         <span className={styles.inlineField}>
           <AppDatePicker
             className={styles.dateInput}

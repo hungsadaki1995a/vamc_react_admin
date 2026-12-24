@@ -103,7 +103,8 @@ export interface AboutHistoryRequest {
 
 export const getAboutOverview = () => apiGet<AboutOverview>(`${BASE}/overview`);
 
-export const saveAboutOverview = (request: AboutOverviewRequest) => apiPut<AboutOverview>(`${BASE}/overview`, request);
+export const saveAboutOverview = (request: AboutOverviewRequest) =>
+  apiPut<AboutOverview>(`${BASE}/overview`, request);
 
 export const getAboutOrgChart = () => apiGet<AboutOrgChart>(`${BASE}/organization-chart`);
 
@@ -116,14 +117,17 @@ export const saveAboutDirections = (request: AboutDirectionsRequest) =>
   apiPut<AboutDirections>(`${BASE}/directions`, request);
 
 /** sortBy: no, year (default), periodVn, contentVn, mdfcnDt, mdfcnBy. */
-export const getAboutHistories = (query: PageQuery) => apiGet<PageResponse<AboutHistory>>(`${BASE}/history`, query);
+export const getAboutHistories = (query: PageQuery) =>
+  apiGet<PageResponse<AboutHistory>>(`${BASE}/history`, query);
 
 export const getAboutHistory = (pstNo: string) =>
   apiGet<AboutHistory>(`${BASE}/history/${encodeURIComponent(pstNo)}`);
 
-export const createAboutHistory = (request: AboutHistoryRequest) => apiPost<AboutHistory>(`${BASE}/history`, request);
+export const createAboutHistory = (request: AboutHistoryRequest) =>
+  apiPost<AboutHistory>(`${BASE}/history`, request);
 
 export const updateAboutHistory = (pstNo: string, request: AboutHistoryRequest) =>
   apiPut<AboutHistory>(`${BASE}/history/${encodeURIComponent(pstNo)}`, request);
 
-export const deleteAboutHistory = (pstNo: string) => apiDelete<void>(`${BASE}/history/${encodeURIComponent(pstNo)}`);
+export const deleteAboutHistory = (pstNo: string) =>
+  apiDelete<void>(`${BASE}/history/${encodeURIComponent(pstNo)}`);

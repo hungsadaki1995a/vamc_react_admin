@@ -52,7 +52,9 @@ export default function ScreenManagement() {
       width: 80,
       render: (type?: ScreenType) =>
         type ? (
-          <StatusBadge tone={type === 'W' ? 'blue' : 'gray'}>{type === 'W' ? 'Web' : 'Admin'}</StatusBadge>
+          <StatusBadge tone={type === 'W' ? 'blue' : 'gray'}>
+            {type === 'W' ? 'Web' : 'Admin'}
+          </StatusBadge>
         ) : (
           EMPTY
         ),
@@ -147,7 +149,9 @@ export default function ScreenManagement() {
             maxLength={20}
             allowClear
             onChange={(e) => list.setDraft({ scrnId: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Screen Name">
@@ -156,11 +160,21 @@ export default function ScreenManagement() {
             maxLength={200}
             allowClear
             onChange={(e) => list.setDraft({ scrnNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSectionHeader
         total={data?.totalElements ?? 0}
@@ -199,7 +213,12 @@ export default function ScreenManagement() {
           sort={list.sort}
           onSortChange={list.setSort}
         />
-        <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_PAGE_SIZE}
+          total={data?.totalElements ?? 0}
+          onChange={list.setPage}
+        />
       </div>
 
       {modalItem !== undefined && (

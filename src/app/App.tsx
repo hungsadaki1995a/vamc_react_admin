@@ -34,7 +34,9 @@ export default function App() {
       modal={{ centered: true, mask: { blur: false } }}
       spin={{ indicator: DEFAULT_SPIN_INDICATOR }}
       // Tables without their own `locale.emptyText` show the plain design message (icon + layout come from global.scss).
-      renderEmpty={(componentName) => (componentName === 'Table' ? t('common.noResults') : undefined)}
+      renderEmpty={(componentName) =>
+        componentName === 'Table' ? t('common.noResults') : undefined
+      }
     >
       {/* Toast: one at a time — a new toast replaces the current one */}
       <AntApp message={{ maxCount: 1, duration: TOAST_DURATION }}>

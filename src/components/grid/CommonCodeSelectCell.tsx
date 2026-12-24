@@ -35,8 +35,11 @@ export function ComcdSelectCellRenderer({ value, cdDmnId, prefixOption }: ComcdC
   });
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (value === '' || value === null || value === undefined) { setLabel(prefixOption ?? ''); return; }
+    if (value === '' || value === null || value === undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLabel(prefixOption ?? '');
+      return;
+    }
 
     // Catch up on changes that occurred between render and effect mount
     setLabel(useComcdStore.getState().getCodeName(cdDmnId, value));

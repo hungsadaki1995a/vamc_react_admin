@@ -29,16 +29,30 @@ function createHistorySchema(t: TFunction) {
       .trim()
       .min(1, t('messages.content.history.yearRequired'))
       .regex(/^\d{4}$/, t('messages.content.history.yearFormat')),
-    periodVn: z.string().trim().min(1, t('messages.content.history.periodVnRequired')).max(PERIOD_MAX),
+    periodVn: z
+      .string()
+      .trim()
+      .min(1, t('messages.content.history.periodVnRequired'))
+      .max(PERIOD_MAX),
     periodEn: z.string().trim().max(PERIOD_MAX),
-    contentVn: z.string().trim().min(1, t('messages.content.history.contentVnRequired')).max(CONTENT_MAX),
+    contentVn: z
+      .string()
+      .trim()
+      .min(1, t('messages.content.history.contentVnRequired'))
+      .max(CONTENT_MAX),
     contentEn: z.string().trim().max(CONTENT_MAX),
   });
 }
 
 type HistoryFormValues = z.infer<ReturnType<typeof createHistorySchema>>;
 
-const HISTORY_FIELDS: (keyof HistoryFormValues)[] = ['year', 'periodVn', 'periodEn', 'contentVn', 'contentEn'];
+const HISTORY_FIELDS: (keyof HistoryFormValues)[] = [
+  'year',
+  'periodVn',
+  'periodEn',
+  'contentVn',
+  'contentEn',
+];
 
 function toRequest(values: HistoryFormValues): AboutHistoryRequest {
   return {
@@ -72,7 +86,15 @@ export default function HistoryModal({ pstNo, canWrite, onClose }: HistoryModalP
   return <HistoryForm item={data ?? null} canWrite={canWrite} onClose={onClose} />;
 }
 
-function HistoryForm({ item, canWrite, onClose }: { item: AboutHistory | null; canWrite: boolean; onClose: () => void }) {
+function HistoryForm({
+  item,
+  canWrite,
+  onClose,
+}: {
+  item: AboutHistory | null;
+  canWrite: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const isCreate = item === null;
   const { toast } = useNotify();
@@ -158,7 +180,11 @@ function HistoryForm({ item, canWrite, onClose }: { item: AboutHistory | null; c
       submitDisabled={save.isPending || remove.isPending}
       leftActions={
         !isCreate && canWrite ? (
-          <SysButton look="danger" disabled={remove.isPending || save.isPending} onClick={askDelete}>
+          <SysButton
+            look="danger"
+            disabled={remove.isPending || save.isPending}
+            onClick={askDelete}
+          >
             {t('common.delete')}
           </SysButton>
         ) : undefined
@@ -217,7 +243,12 @@ function HistoryForm({ item, canWrite, onClose }: { item: AboutHistory | null; c
             )}
           />
         </SysField>
-        <SysField label="Content (VN)" required error={errors.contentVn?.message} hint={counter(contentVn)}>
+        <SysField
+          label="Content (VN)"
+          required
+          error={errors.contentVn?.message}
+          hint={counter(contentVn)}
+        >
           <Controller
             name="contentVn"
             control={control}

@@ -53,7 +53,10 @@ export const toOptions = (nodes?: CollateralTypeNode[] | null): CodeSelectOption
   (nodes ?? []).map((node) => ({ value: node.cd, label: node.nm }));
 
 /** Nodes selectable under the chosen path, e.g. `childrenOf(tree, category, type)` = sub-types. */
-export function childrenOf(tree: CollateralTypeNode[], ...path: (string | undefined)[]): CollateralTypeNode[] {
+export function childrenOf(
+  tree: CollateralTypeNode[],
+  ...path: (string | undefined)[]
+): CollateralTypeNode[] {
   let nodes = tree;
   for (const code of path) {
     nodes = nodes.find((node) => node.cd === code)?.children ?? [];
@@ -247,7 +250,8 @@ export function toSaveRequest({
     ownNam: str('ownNam'),
     ownTypCd: values.ownTypCd,
     cltrAstLglSttsCd: values.cltrAstLglSttsCd,
-    cltrAstLglSttsEtcCn: values.cltrAstLglSttsCd === LEGAL_ETC ? str('cltrAstLglSttsEtcCn') : undefined,
+    cltrAstLglSttsEtcCn:
+      values.cltrAstLglSttsCd === LEGAL_ETC ? str('cltrAstLglSttsEtcCn') : undefined,
     notarYn: values.notarYn,
     cltrRghtStngRegYn: values.cltrRghtStngRegYn,
     jntBrnCd: jointBranch?.fnstBrnchCd,
@@ -269,8 +273,10 @@ export function toSaveRequest({
     // Not on the screen: kept as stored. The vehicle / machinery class is the sub-type itself (same code group).
     landUsePrpsCd: place.landUsePrpsCd,
     eqpmMdlNm: machinery ? place.eqpmMdlNm : undefined,
-    trnsMnsClsfCd: (type === VEHICLES && values.cltrAstClsfCd) || (typeKept ? place.trnsMnsClsfCd : undefined),
-    mchnEqpmClsfCd: (type === MACHINERY && values.cltrAstClsfCd) || (typeKept ? place.mchnEqpmClsfCd : undefined),
+    trnsMnsClsfCd:
+      (type === VEHICLES && values.cltrAstClsfCd) || (typeKept ? place.trnsMnsClsfCd : undefined),
+    mchnEqpmClsfCd:
+      (type === MACHINERY && values.cltrAstClsfCd) || (typeKept ? place.mchnEqpmClsfCd : undefined),
     cltrAstBscCn: str('cltrAstBscCn'),
     cltrAstBscEngCn: str('cltrAstBscEngCn'),
     cltrAstDtlCn: str('cltrAstDtlCn'),

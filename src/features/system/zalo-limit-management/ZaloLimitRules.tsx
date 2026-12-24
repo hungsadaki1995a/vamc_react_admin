@@ -8,7 +8,12 @@ import type { Dayjs } from 'dayjs';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import type { ZaloLimitMsgType, ZaloLimitRule, ZaloLimitRuleSearch, ZaloLimitScope } from '@/api/system/zalo-limit-api';
+import type {
+  ZaloLimitMsgType,
+  ZaloLimitRule,
+  ZaloLimitRuleSearch,
+  ZaloLimitScope,
+} from '@/api/system/zalo-limit-api';
 import {
   StatusBadge,
   SysButton,
@@ -40,7 +45,12 @@ interface RuleFilter {
   efctDt: Dayjs | null;
 }
 
-const initialFilter = (): RuleFilter => ({ lmtScopeCd: ALL, zaloMsgTypeCd: ALL, useYn: ALL, efctDt: dayjs().startOf('day') });
+const initialFilter = (): RuleFilter => ({
+  lmtScopeCd: ALL,
+  zaloMsgTypeCd: ALL,
+  useYn: ALL,
+  efctDt: dayjs().startOf('day'),
+});
 
 function toSearch(filter: RuleFilter): ZaloLimitRuleSearch {
   return {
@@ -56,7 +66,10 @@ function UsageBar({ rule }: { rule: ZaloLimitRule }) {
   return (
     <span className={styles.usage} data-level={usageLevel(rule.usedPct, rule.warnRt)}>
       <span className={styles.usageTrack}>
-        <span className={styles.usageFill} style={{ '--usage-pct': `${rule.usedPct}%` } as CSSProperties} />
+        <span
+          className={styles.usageFill}
+          style={{ '--usage-pct': `${rule.usedPct}%` } as CSSProperties}
+        />
       </span>
       <span className={styles.usagePct}>{rule.usedPct}%</span>
     </span>
@@ -72,10 +85,18 @@ function buildColumns(t: TFunction): TableColumnsType<ZaloLimitRule> {
       align: 'center',
       width: 70,
       render: (v: YesNo) => (
-        <StatusBadge tone={v === 'Y' ? 'blue' : 'gray'}>{t(v === 'Y' ? 'zalo.common.active' : 'zalo.common.inactive')}</StatusBadge>
+        <StatusBadge tone={v === 'Y' ? 'blue' : 'gray'}>
+          {t(v === 'Y' ? 'zalo.common.active' : 'zalo.common.inactive')}
+        </StatusBadge>
       ),
     },
-    { title: t('zalo.limits.columns.code'), dataIndex: 'lmtCd', key: 'lmtCd', align: 'center', width: 76 },
+    {
+      title: t('zalo.limits.columns.code'),
+      dataIndex: 'lmtCd',
+      key: 'lmtCd',
+      align: 'center',
+      width: 76,
+    },
     {
       title: t('zalo.limits.columns.scope'),
       dataIndex: 'lmtScopeCd',
@@ -115,7 +136,11 @@ function buildColumns(t: TFunction): TableColumnsType<ZaloLimitRule> {
       width: 92,
       render: (_: unknown, row) => limitText(row.lmtVal, row.lmtMsrCd),
     },
-    { title: t('zalo.limits.columns.peak'), key: 'peak', render: (_: unknown, row) => <UsageBar rule={row} /> },
+    {
+      title: t('zalo.limits.columns.peak'),
+      key: 'peak',
+      render: (_: unknown, row) => <UsageBar rule={row} />,
+    },
   ];
 }
 
@@ -155,8 +180,17 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
 
   const patchDraft = (value: Partial<RuleFilter>) => setDraft((prev) => ({ ...prev, ...value }));
   const allOption = { value: ALL, label: t('zalo.common.all') } as const;
-  const scopeOptions = [allOption, ...LIMIT_SCOPES.map((code) => ({ value: code, label: codeLabel('zalo.limitScopes', code) }))];
-  const typeOptions = [allOption, ...LIMIT_MSG_TYPES.map((code) => ({ value: code, label: codeLabel('zalo.limitMsgTypes', code) }))];
+  const scopeOptions = [
+    allOption,
+    ...LIMIT_SCOPES.map((code) => ({ value: code, label: codeLabel('zalo.limitScopes', code) })),
+  ];
+  const typeOptions = [
+    allOption,
+    ...LIMIT_MSG_TYPES.map((code) => ({
+      value: code,
+      label: codeLabel('zalo.limitMsgTypes', code),
+    })),
+  ];
   const useOptions = [
     allOption,
     { value: 'Y' as const, label: t('zalo.common.active') },
@@ -181,7 +215,11 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
           />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.limits.filter.status')}>
-          <AppSelect<YesNo | ''> value={draft.useYn} options={useOptions} onChange={(useYn) => patchDraft({ useYn })} />
+          <AppSelect<YesNo | ''>
+            value={draft.useYn}
+            options={useOptions}
+            onChange={(useYn) => patchDraft({ useYn })}
+          />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.limits.filter.effectiveOn')}>
           <AppDatePicker
@@ -212,7 +250,13 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
             <SysSectionHeader
               title={t('zalo.limits.listTitle')}
               total={rows.length}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={rows.length === 0} />}
+              actions={
+                <SysExcelButton
+                  loading={excel.isPending}
+                  onClick={() => excel.mutate(search)}
+                  disabled={rows.length === 0}
+                />
+              }
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModal({ source: null })}>

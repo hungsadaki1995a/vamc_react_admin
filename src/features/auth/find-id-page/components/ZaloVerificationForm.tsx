@@ -33,7 +33,9 @@ function formatCountdown(totalSeconds: number): string {
 }
 
 /** Zalo phone verification form for finding a user's login ID. */
-export default function ZaloVerificationForm({ onConfirmSuccess }: FindIdZaloVerificationFormProps) {
+export default function ZaloVerificationForm({
+  onConfirmSuccess,
+}: FindIdZaloVerificationFormProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const locale = useLocaleStore((s) => s.locale);
@@ -138,7 +140,10 @@ export default function ZaloVerificationForm({ onConfirmSuccess }: FindIdZaloVer
             control={form.control}
             rules={{ required: t('auth.findId.nameRequired') }}
             render={({ field, fieldState }) => (
-              <Form.Item validateStatus={fieldState.error ? 'error' : ''} help={fieldState.error?.message}>
+              <Form.Item
+                validateStatus={fieldState.error ? 'error' : ''}
+                help={fieldState.error?.message}
+              >
                 <TextInput
                   {...field}
                   id="findId_zalo_name"
@@ -272,7 +277,14 @@ export default function ZaloVerificationForm({ onConfirmSuccess }: FindIdZaloVer
           {t('auth.findId.sendCode')}
         </ActionButton>
       ) : (
-        <ActionButton intent="primary" appearance="filled" htmlType="submit" block disabled={!codeVerified} className={styles.primaryBtn}>
+        <ActionButton
+          intent="primary"
+          appearance="filled"
+          htmlType="submit"
+          block
+          disabled={!codeVerified}
+          className={styles.primaryBtn}
+        >
           {t('auth.findId.confirm')}
         </ActionButton>
       )}

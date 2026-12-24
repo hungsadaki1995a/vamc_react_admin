@@ -17,7 +17,12 @@ import styles from './trade-application-popup.module.scss';
 // Fallback when the common code group CLTR_AST_LCLSF_CD cannot be loaded.
 const CATEGORY_CODES: CollateralCategory[] = ['REST', 'PERS', 'FNRT', 'TSBDK'];
 
-type OptionalField = 'lglSttsCn' | 'loanTtmCltrWrthCn' | 'rcntCltrWrthCn' | 'cltrAplcnScpCn' | 'prstCn';
+type OptionalField =
+  | 'lglSttsCn'
+  | 'loanTtmCltrWrthCn'
+  | 'rcntCltrWrthCn'
+  | 'cltrAplcnScpCn'
+  | 'prstCn';
 
 const OPTIONAL_FIELDS = [
   { key: 'lglSttsCn', label: 'trade.targetCollateral.legalStatus' },
@@ -37,7 +42,10 @@ export default function TargetCollateralPopup({ onSubmit, onClose }: TargetColla
   const categoryCodes = useCommonCodes('CLTR_AST_LCLSF_CD');
   const categoryOptions = categoryCodes.length
     ? categoryCodes
-    : CATEGORY_CODES.map((value) => ({ value, label: codeLabel('trade.collateralCategories', value) }));
+    : CATEGORY_CODES.map((value) => ({
+        value,
+        label: codeLabel('trade.collateralCategories', value),
+      }));
   const [category, setCategory] = useState<CollateralCategory | ''>('');
   const [contractNo, setContractNo] = useState('');
   const [contractDt, setContractDt] = useState<Dayjs | null>(null);
@@ -51,7 +59,9 @@ export default function TargetCollateralPopup({ onSubmit, onClose }: TargetColla
       return;
     }
     const extra = Object.fromEntries(
-      OPTIONAL_FIELDS.map(({ key }) => [key, optional[key]?.trim() || undefined]).filter(([, v]) => v !== undefined),
+      OPTIONAL_FIELDS.map(({ key }) => [key, optional[key]?.trim() || undefined]).filter(
+        ([, v]) => v !== undefined,
+      ),
     ) as Partial<Record<OptionalField, string>>;
     onSubmit({
       cltrAstLclsfCd: category,
@@ -76,7 +86,9 @@ export default function TargetCollateralPopup({ onSubmit, onClose }: TargetColla
       <div className={styles.checkForm}>
         <div className={styles.formRow}>
           <div className={styles.field}>
-            <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.application.form.category')}</span>
+            <span className={`${styles.fieldLabel} ${styles.required}`}>
+              {t('trade.application.form.category')}
+            </span>
             <AppSelect
               className={styles.control}
               placeholder={t('trade.targetCollateral.categoryPlaceholder')}
@@ -86,22 +98,46 @@ export default function TargetCollateralPopup({ onSubmit, onClose }: TargetColla
             />
           </div>
           <div className={styles.field}>
-            <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.targetCollateral.contractNo')}</span>
-            <TextInput maxLength={25} value={contractNo} onChange={(e) => setContractNo(e.target.value)} />
+            <span className={`${styles.fieldLabel} ${styles.required}`}>
+              {t('trade.targetCollateral.contractNo')}
+            </span>
+            <TextInput
+              maxLength={25}
+              value={contractNo}
+              onChange={(e) => setContractNo(e.target.value)}
+            />
           </div>
           <div className={styles.field}>
-            <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.common.contractDate')}</span>
-            <AppDatePicker format="DD/MM/YYYY" value={contractDt} onChange={(d) => setContractDt(d)} />
+            <span className={`${styles.fieldLabel} ${styles.required}`}>
+              {t('trade.common.contractDate')}
+            </span>
+            <AppDatePicker
+              format="DD/MM/YYYY"
+              value={contractDt}
+              onChange={(d) => setContractDt(d)}
+            />
           </div>
         </div>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.common.characteristics')}</span>
-          <TextArea rows={3} maxLength={1000} showCount value={characteristics} onChange={(e) => setCharacteristics(e.target.value)} />
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.common.characteristics')}
+          </span>
+          <TextArea
+            rows={3}
+            maxLength={1000}
+            showCount
+            value={characteristics}
+            onChange={(e) => setCharacteristics(e.target.value)}
+          />
         </div>
         {OPTIONAL_FIELDS.map(({ key, label }) => (
           <div key={key} className={styles.field}>
             <span className={styles.fieldLabel}>{t(label)}</span>
-            <TextInput maxLength={1000} value={optional[key] ?? ''} onChange={(e) => setOptional((prev) => ({ ...prev, [key]: e.target.value }))} />
+            <TextInput
+              maxLength={1000}
+              value={optional[key] ?? ''}
+              onChange={(e) => setOptional((prev) => ({ ...prev, [key]: e.target.value }))}
+            />
           </div>
         ))}
         {error && <div className={styles.error}>{error}</div>}

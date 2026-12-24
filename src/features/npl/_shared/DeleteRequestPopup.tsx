@@ -120,7 +120,11 @@ export default function DeleteRequestPopup({
         <EmployeeSearchPopup
           source={
             approvalProcess
-              ? { type: 'candidates', atrzProcCd: approvalProcess, stpNo: approverStepOf(approvalProcess) }
+              ? {
+                  type: 'candidates',
+                  atrzProcCd: approvalProcess,
+                  stpNo: approverStepOf(approvalProcess),
+                }
               : { type: 'employees' }
           }
           title="Staff Search"

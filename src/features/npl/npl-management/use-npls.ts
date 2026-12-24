@@ -13,7 +13,13 @@ import {
   updateNpl,
   updateNplDisclosure,
 } from '@/api/npl/npl-api';
-import type { NplDetail, NplItem, NplSaveResult, NplSearch, SaveNplRequest } from '@/api/npl/npl-api';
+import type {
+  NplDetail,
+  NplItem,
+  NplSaveResult,
+  NplSearch,
+  SaveNplRequest,
+} from '@/api/npl/npl-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { errorMessage } from '@/utils/system-utils';
 import { deleteRemoved, uploadPending } from '../_shared/stored-files';
@@ -23,7 +29,12 @@ import type { NplFileGroup, NplFormFiles, NplStoredFiles } from './npl-save';
 
 // Data hooks of NPL Management — the screen never calls the API itself.
 
-const FILTER_GROUPS = ['EXPSR_STTS_CD', 'NPL_AST_SE_CD', 'BND_MTRY_SE_CD', 'BND_CLSF_GRD_CD'] as const;
+const FILTER_GROUPS = [
+  'EXPSR_STTS_CD',
+  'NPL_AST_SE_CD',
+  'BND_MTRY_SE_CD',
+  'BND_CLSF_GRD_CD',
+] as const;
 
 export interface NplFilterCodes {
   /** Disclosure Status. */
@@ -75,14 +86,20 @@ const LINKED_KEYS = [
 
 /** Paged NPL list. */
 export function useNpls(search: NplSearch, query: PageQuery) {
-  return useApiQuery<PageResponse<NplItem>>(NPL_KEYS.list(search, query), () => searchNpls(search, query), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<NplItem>>(
+    NPL_KEYS.list(search, query),
+    () => searchNpls(search, query),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** One NPL; skipped while `bndCd` is empty. */
 export function useNpl(bndCd: string | null) {
-  return useApiQuery<NplDetail>(NPL_KEYS.detail(bndCd), () => getNpl(bndCd as string), { enabled: !!bndCd });
+  return useApiQuery<NplDetail>(NPL_KEYS.detail(bndCd), () => getNpl(bndCd as string), {
+    enabled: !!bndCd,
+  });
 }
 
 /** All pages of the current search. */
@@ -114,7 +131,8 @@ export function useSaveNpl() {
     async ({ bndCd, request, files, stored }: SaveNplVariables): Promise<SaveNplOutcome> => {
       const upload = async (newGroupsOnly: boolean) => {
         for (const [group, list] of FILE_GROUPS) {
-          if (!newGroupsOnly || !stored.groups[group]) await uploadPending('npl', 'files', stored, group, files[list]);
+          if (!newGroupsOnly || !stored.groups[group])
+            await uploadPending('npl', 'files', stored, group, files[list]);
         }
       };
       await upload(true);
@@ -152,7 +170,11 @@ export function useRequestNplDeletion() {
 /** [Suspend Disclosure]: hides the NPL and its collaterals on the platform. */
 export function useSuspendDisclosure() {
   return useApiAction(
-    (bndCd: string) => updateNplDisclosure(bndCd, { expsrYn: 'N', reason: 'Disclosure suspended in NPL Management' }),
+    (bndCd: string) =>
+      updateNplDisclosure(bndCd, {
+        expsrYn: 'N',
+        reason: 'Disclosure suspended in NPL Management',
+      }),
     { invalidate: [NPL_KEYS.all] },
   );
 }

@@ -1,6 +1,21 @@
 import { expect, test } from '@playwright/test';
-import { api, applicationText, getApplication, prepareApprovalRequest, requestApproval, shot, vietnamTime } from '../support/trade-setup';
-import { MENU, openApplication, openScreen, pickOption, staffPage, topModal } from '../support/workflow-ui';
+import {
+  api,
+  applicationText,
+  getApplication,
+  prepareApprovalRequest,
+  requestApproval,
+  shot,
+  vietnamTime,
+} from '../support/trade-setup';
+import {
+  MENU,
+  openApplication,
+  openScreen,
+  pickOption,
+  staffPage,
+  topModal,
+} from '../support/workflow-ui';
 import type { Locator, Page } from '@playwright/test';
 
 // WP1 acceptance: approval request (prcs01) → reject with a reason from the inbox (appr01) → request again →
@@ -18,7 +33,9 @@ async function inboxRow(page: Page): Promise<{ panel: Locator; row: Locator }> {
   const saleChip = panel.getByRole('tab', { name: /^Sale/ });
   await expect(saleChip).toBeVisible();
   // The count comes from /inbox/summary, which may answer after the chip is drawn.
-  await expect.poll(async () => Number(await saleChip.locator('span').innerText())).toBeGreaterThanOrEqual(1);
+  await expect
+    .poll(async () => Number(await saleChip.locator('span').innerText()))
+    .toBeGreaterThanOrEqual(1);
   await saleChip.click();
   const row = panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) });
   await expect(row).toBeVisible();
@@ -46,9 +63,16 @@ test('W1-1 prcs01 requests the receipt approval with an approver', async ({ brow
   await request.getByRole('checkbox').check();
   await shot(page, 'wp1-request-approval');
   await submit.click();
-  await expect(page.getByText(/approval/i).filter({ visible: true }).first()).toBeVisible();
+  await expect(
+    page
+      .getByText(/approval/i)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
 
-  await expect.poll(async () => (await getApplication('sale', id, 'prcs01')).approvalStage).toBe('IN_APPROVAL');
+  await expect
+    .poll(async () => (await getApplication('sale', id, 'prcs01')).approvalStage)
+    .toBe('IN_APPROVAL');
   await page.context().close();
 });
 
@@ -84,7 +108,9 @@ test('W1-2 appr01 rejects from Approval Management; a reason is required', async
   await shot(page, 'wp1-reject');
   await submit.click();
   await expect(reject).toBeHidden();
-  await expect(panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) })).toHaveCount(0);
+  await expect(
+    panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) }),
+  ).toHaveCount(0);
 
   const after = await getApplication('sale', id, 'appr01');
   expect(after.approvalStage).toBe('REJECTED');
@@ -97,7 +123,9 @@ test('W1-3 appr01 approves the repeated request from Approval Management', async
   const page = await staffPage(browser, 'appr01');
   // "Other" is a real filter now (GET /approvals/inbox?kind=other).
   const inbox = await openScreen(page, MENU.approvals);
-  const other = page.waitForResponse((r) => r.url().includes('/api/v1/approvals/inbox?') && r.url().includes('kind=other'));
+  const other = page.waitForResponse(
+    (r) => r.url().includes('/api/v1/approvals/inbox?') && r.url().includes('kind=other'),
+  );
   await inbox.getByRole('tab', { name: /^Other/ }).click();
   expect((await other).status()).toBe(200);
   await expect(inbox.getByRole('tab', { name: /^Other/ })).toHaveAttribute('aria-selected', 'true');
@@ -121,7 +149,9 @@ test('W1-3 appr01 approves the repeated request from Approval Management', async
   await shot(page, 'wp1-approve');
   await confirm.click();
   await expect(approve).toBeHidden();
-  await expect(panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) })).toHaveCount(0);
+  await expect(
+    panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) }),
+  ).toHaveCount(0);
 
   const after = await getApplication('sale', id, 'appr01');
   expect(after.srvcPrcsSttsCd).toBe('CMPL');
@@ -130,12 +160,16 @@ test('W1-3 appr01 approves the repeated request from Approval Management', async
   await page.context().close();
 });
 
-test('W1-4 approval information shows the three steps with employee and time', async ({ browser }) => {
+test('W1-4 approval information shows the three steps with employee and time', async ({
+  browser,
+}) => {
   const page = await staffPage(browser, 'appr01');
   const panel = await openScreen(page, MENU.saleApplications);
   const popup = await openApplication(page, panel, id);
   await popup.getByRole('button', { name: 'Approval Info' }).click();
-  const info = page.locator('.ant-modal-wrap').filter({ has: page.locator('.ant-modal-title', { hasText: 'Approval Information' }) });
+  const info = page
+    .locator('.ant-modal-wrap')
+    .filter({ has: page.locator('.ant-modal-title', { hasText: 'Approval Information' }) });
   await expect(info).toBeVisible();
   const rows = info.locator('.ant-table-row');
   await expect(rows).toHaveCount(3);
@@ -148,7 +182,11 @@ test('W1-4 approval information shows the three steps with employee and time', a
   await expect(rows.nth(2)).toContainText('Default First Approver');
   await expect(info).toContainText('Approved');
   // processedAt is DB time (UTC): shown in Vietnam time.
-  const session = await api<{ steps: { processedAt?: string }[] }>('appr01', 'GET', `/api/v1/approvals/${(await getApplication('sale', id, 'appr01')).atrzHstryId}`);
+  const session = await api<{ steps: { processedAt?: string }[] }>(
+    'appr01',
+    'GET',
+    `/api/v1/approvals/${(await getApplication('sale', id, 'appr01')).atrzHstryId}`,
+  );
   const decided = session.steps[2]?.processedAt;
   if (decided) await expect(rows.nth(2)).toContainText(vietnamTime(decided));
   await info.locator('button', { hasText: 'Close' }).click();

@@ -19,13 +19,21 @@ interface ExcelFileFieldProps {
   onPick: (file: File) => void;
 }
 
-export default function ExcelFileField({ file, fileType, hint, disabled = false, onPick }: ExcelFileFieldProps) {
+export default function ExcelFileField({
+  file,
+  fileType,
+  hint,
+  disabled = false,
+  onPick,
+}: ExcelFileFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
   /** Only the first .xlsx file is taken. */
   const pick = (files: FileList | null) => {
-    const next = Array.from(files ?? []).find((candidate) => candidate.name.toLowerCase().endsWith(ACCEPT));
+    const next = Array.from(files ?? []).find((candidate) =>
+      candidate.name.toLowerCase().endsWith(ACCEPT),
+    );
     if (next) onPick(next);
   };
 

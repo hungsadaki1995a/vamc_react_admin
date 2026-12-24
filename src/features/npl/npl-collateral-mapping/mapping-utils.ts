@@ -16,9 +16,17 @@ export interface MappingFilter {
   linkedYn: string;
 }
 
-export const INITIAL_FILTER: MappingFilter = { searchType: 'LOAN_CTRT_NO', keyword: '', linkedYn: ALL };
+export const INITIAL_FILTER: MappingFilter = {
+  searchType: 'LOAN_CTRT_NO',
+  keyword: '',
+  linkedYn: ALL,
+};
 
-export const toMappingSearch = ({ searchType, keyword, linkedYn }: MappingFilter): NplMappingSearch => ({
+export const toMappingSearch = ({
+  searchType,
+  keyword,
+  linkedYn,
+}: MappingFilter): NplMappingSearch => ({
   searchType,
   keyword: keyword.trim(),
   linkedYn,

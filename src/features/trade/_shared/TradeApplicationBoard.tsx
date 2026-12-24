@@ -42,12 +42,25 @@ type DateRange = [Dayjs | null, Dayjs | null] | null;
 type FormState = null | 'new' | TradeApplicationDetail;
 
 const STATUS_CODES: TradeApplicationStatus[] = ['RCPT', 'PRCS', 'DCIN', 'DCOK', 'CMPL', 'CNCL'];
-const STAGE_CODES: TradeApprovalStage[] = ['NOT_RECEIVED', 'PROCESSING', 'IN_APPROVAL', 'APPROVED', 'REJECTED', 'CANCELLED'];
+const STAGE_CODES: TradeApprovalStage[] = [
+  'NOT_RECEIVED',
+  'PROCESSING',
+  'IN_APPROVAL',
+  'APPROVED',
+  'REJECTED',
+  'CANCELLED',
+];
 
 /** Officer filter: every employee holding the processing role (GET /employees/lookup?roleId=PRCS). */
 const OFFICER_SOURCE = { type: 'employees', roleId: 'PRCS' } as const;
 
-export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppKind; title: string }) {
+export default function TradeApplicationBoard({
+  kind,
+  title,
+}: {
+  kind: TradeAppKind;
+  title: string;
+}) {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const consultingCodes = useCommonCodes(kind === 'consulting' ? 'CNSLT_DMND_SE_CD' : null);
@@ -123,8 +136,20 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
   ];
 
   const columns: TableColumnsType<TradeApplicationListItem> = [
-    { title: t('trade.common.rowNo'), key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
-    { title: t('trade.common.status'), dataIndex: 'srvcPrcsSttsNm', width: 140, align: 'center', render: (v?: string, r?: TradeApplicationListItem) => v || r?.srvcPrcsSttsCd || '-' },
+    {
+      title: t('trade.common.rowNo'),
+      key: 'no',
+      width: 60,
+      align: 'center',
+      render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i),
+    },
+    {
+      title: t('trade.common.status'),
+      dataIndex: 'srvcPrcsSttsNm',
+      width: 140,
+      align: 'center',
+      render: (v?: string, r?: TradeApplicationListItem) => v || r?.srvcPrcsSttsCd || '-',
+    },
     {
       title: t('trade.common.applicationNo'),
       dataIndex: 'srvcAplyNo',
@@ -136,17 +161,44 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
           </a>
           {r.activePurchaseCtrtCd && (
             // Receipt / approval request will be refused while that contract runs (409 TRD021).
-            <span title={t('trade.application.board.contractRunningTitle', { no: r.activePurchaseCtrtNo || r.activePurchaseCtrtCd })}>
+            <span
+              title={t('trade.application.board.contractRunningTitle', {
+                no: r.activePurchaseCtrtNo || r.activePurchaseCtrtCd,
+              })}
+            >
               <StatusBadge color="red">{t('trade.application.board.contractRunning')}</StatusBadge>
             </span>
           )}
         </span>
       ),
     },
-    { title: t('trade.application.board.applicationDate'), dataIndex: 'srvcAplyDmy', width: 120, align: 'center', render: (v?: string) => formatDmy(v) },
-    { title: t('trade.application.board.channel'), dataIndex: 'aplyPathCd', width: 80, align: 'center', render: (v?: string) => (v === 'MANL' || v === 'WEB' ? codeLabel('trade.channels', v) : '-') },
-    { title: t('trade.common.member'), dataIndex: 'mbrNm', width: 180, render: (v?: string, r?: TradeApplicationListItem) => (v ? `${v} (${r?.mbrNo ?? ''})` : (r?.mbrNo ?? '-')) },
-    { title: t('trade.common.creditor'), dataIndex: 'crdtrNm', width: 160, render: (v?: string) => v || '-' },
+    {
+      title: t('trade.application.board.applicationDate'),
+      dataIndex: 'srvcAplyDmy',
+      width: 120,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
+    {
+      title: t('trade.application.board.channel'),
+      dataIndex: 'aplyPathCd',
+      width: 80,
+      align: 'center',
+      render: (v?: string) => (v === 'MANL' || v === 'WEB' ? codeLabel('trade.channels', v) : '-'),
+    },
+    {
+      title: t('trade.common.member'),
+      dataIndex: 'mbrNm',
+      width: 180,
+      render: (v?: string, r?: TradeApplicationListItem) =>
+        v ? `${v} (${r?.mbrNo ?? ''})` : (r?.mbrNo ?? '-'),
+    },
+    {
+      title: t('trade.common.creditor'),
+      dataIndex: 'crdtrNm',
+      width: 160,
+      render: (v?: string) => v || '-',
+    },
     {
       title: t('trade.common.nplLot'),
       key: 'npl',
@@ -166,22 +218,68 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
           },
         ]
       : [
-          { title: t('trade.common.currency'), dataIndex: 'crncCd', width: 80, align: 'center' as const, render: (v?: string) => v || '-' },
-          { title: t('trade.common.principalBalance'), dataIndex: 'totPrnBlnc', width: 140, align: 'right' as const, render: (v?: number) => formatAmount(v) },
-          { title: t('trade.common.appraisedValue'), dataIndex: 'totEvlAmt', width: 140, align: 'right' as const, render: (v?: number) => formatAmount(v) },
           {
-            title: kind === 'sale' ? t('trade.common.desiredPrice') : t('trade.common.proposedPrice'),
+            title: t('trade.common.currency'),
+            dataIndex: 'crncCd',
+            width: 80,
+            align: 'center' as const,
+            render: (v?: string) => v || '-',
+          },
+          {
+            title: t('trade.common.principalBalance'),
+            dataIndex: 'totPrnBlnc',
+            width: 140,
+            align: 'right' as const,
+            render: (v?: number) => formatAmount(v),
+          },
+          {
+            title: t('trade.common.appraisedValue'),
+            dataIndex: 'totEvlAmt',
+            width: 140,
+            align: 'right' as const,
+            render: (v?: number) => formatAmount(v),
+          },
+          {
+            title:
+              kind === 'sale' ? t('trade.common.desiredPrice') : t('trade.common.proposedPrice'),
             dataIndex: 'prpDsplPrc',
             width: 140,
             align: 'right' as const,
             render: (v?: number) => formatAmount(v),
           },
         ]),
-    { title: t('trade.application.board.receiptDate'), dataIndex: 'rcptDt', width: 140, align: 'center', render: (v?: string) => formatDateTime(v) },
-    { title: t('trade.common.receiver'), dataIndex: 'rcptEmpNm', width: 160, render: (v?: string) => v || '-' },
-    { title: t('trade.common.officer'), dataIndex: 'tkcgEmpNm', width: 170, render: (v?: string) => v || '-' },
-    { title: t('trade.common.approvalStage'), dataIndex: 'approvalStage', width: 120, align: 'center', render: (v?: string) => codeLabel('trade.approvalStages', v) },
-    { title: t('trade.common.contractNo'), dataIndex: 'srvcCtrtNo', width: 160, render: (v?: string, r?: TradeApplicationListItem) => v || r?.srvcCtrtCd || '-' },
+    {
+      title: t('trade.application.board.receiptDate'),
+      dataIndex: 'rcptDt',
+      width: 140,
+      align: 'center',
+      render: (v?: string) => formatDateTime(v),
+    },
+    {
+      title: t('trade.common.receiver'),
+      dataIndex: 'rcptEmpNm',
+      width: 160,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.officer'),
+      dataIndex: 'tkcgEmpNm',
+      width: 170,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.approvalStage'),
+      dataIndex: 'approvalStage',
+      width: 120,
+      align: 'center',
+      render: (v?: string) => codeLabel('trade.approvalStages', v),
+    },
+    {
+      title: t('trade.common.contractNo'),
+      dataIndex: 'srvcCtrtNo',
+      width: 160,
+      render: (v?: string, r?: TradeApplicationListItem) => v || r?.srvcCtrtCd || '-',
+    },
   ];
 
   return (
@@ -198,15 +296,30 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
         <div className={styles.filterCard}>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.application.board.period')}</span>
-            <AppRangePicker format="DD/MM/YYYY" value={period} onChange={(d) => setPeriod(d as DateRange)} className={styles.w240} />
+            <AppRangePicker
+              format="DD/MM/YYYY"
+              value={period}
+              onChange={(d) => setPeriod(d as DateRange)}
+              className={styles.w240}
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.status')}</span>
-            <AppSelect className={styles.w150} value={sttsCd} onChange={(v) => setSttsCd((v ?? '') as TradeApplicationStatus | '')} options={statusOptions} />
+            <AppSelect
+              className={styles.w150}
+              value={sttsCd}
+              onChange={(v) => setSttsCd((v ?? '') as TradeApplicationStatus | '')}
+              options={statusOptions}
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.approvalStage')}</span>
-            <AppSelect className={styles.w150} value={stage} onChange={(v) => setStage((v ?? '') as TradeApprovalStage | '')} options={stageOptions} />
+            <AppSelect
+              className={styles.w150}
+              value={stage}
+              onChange={(v) => setStage((v ?? '') as TradeApprovalStage | '')}
+              options={stageOptions}
+            />
           </div>
           {kind !== 'consulting' && (
             <div className={styles.filterGroup}>
@@ -220,21 +333,48 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
           )}
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.memberCode')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.common.memberNoPlaceholder')} value={mbrNo} onChange={(e) => setMbrNo(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.common.memberNoPlaceholder')}
+              value={mbrNo}
+              onChange={(e) => setMbrNo(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.nplCode')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.common.nplCode')} value={bndCd} onChange={(e) => setBndCd(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.common.nplCode')}
+              value={bndCd}
+              onChange={(e) => setBndCd(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.officer')}</span>
             <div className={styles.w240}>
-              <EmployeePickField value={tkcgEmpNo} onChange={setTkcgEmpNo} source={OFFICER_SOURCE} placeholder={t('trade.common.anyOfficer')} searchTitle={t('trade.common.officerSearch')} />
+              <EmployeePickField
+                value={tkcgEmpNo}
+                onChange={setTkcgEmpNo}
+                source={OFFICER_SOURCE}
+                placeholder={t('trade.common.anyOfficer')}
+                searchTitle={t('trade.common.officerSearch')}
+              />
             </div>
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.keyword')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.application.board.keywordPlaceholder')} value={keyword} onChange={(e) => setKeyword(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.application.board.keywordPlaceholder')}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
         </div>
       )}
@@ -246,13 +386,24 @@ export default function TradeApplicationBoard({ kind, title }: { kind: TradeAppK
               {t('trade.common.addNew')}
             </ActionButton>
           )}
-          <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
+          <ActionButton
+            action="excelDownload"
+            disabled={total === 0}
+            size="small"
+            onClick={() => downloadExcel.mutate({ kind, search: applied })}
+          >
             {t('trade.common.excelDownload')}
           </ActionButton>
         </span>
       </div>
       <div className={styles.tableWrapper}>
-        <DataTable<TradeApplicationListItem> rowKey="srvcAplyId" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />
+        <DataTable<TradeApplicationListItem>
+          rowKey="srvcAplyId"
+          columns={columns}
+          dataSource={rows}
+          loading={isFetching}
+          scroll={{ x: 'max-content' }}
+        />
       </div>
       <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
 

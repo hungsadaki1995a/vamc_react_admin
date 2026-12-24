@@ -80,8 +80,13 @@ export function parentCodes<T extends FlatMenu>(tree: MenuTree<T>): string[] {
 }
 
 /** Visible nodes when the nodes in `collapsed` are folded. */
-export function visibleNodes<T extends FlatMenu>(tree: MenuTree<T>, collapsed: ReadonlySet<string>): MenuNode<T>[] {
-  return tree.ordered.filter((node) => !node.path.some((ancestor) => collapsed.has(ancestor.menuCd)));
+export function visibleNodes<T extends FlatMenu>(
+  tree: MenuTree<T>,
+  collapsed: ReadonlySet<string>,
+): MenuNode<T>[] {
+  return tree.ordered.filter(
+    (node) => !node.path.some((ancestor) => collapsed.has(ancestor.menuCd)),
+  );
 }
 
 export type DropPosition = 'before' | 'after' | 'inside';
@@ -105,9 +110,15 @@ export function planMenuMove<T extends FlatMenu>(
   const drag = tree.byCd.get(dragCd);
   const target = tree.byCd.get(targetCd);
   if (!drag || !target || !tree.rootCd) return 'invalid';
-  if (dragCd === targetCd || target.path.some((ancestor) => ancestor.menuCd === dragCd)) return 'invalid';
+  if (dragCd === targetCd || target.path.some((ancestor) => ancestor.menuCd === dragCd))
+    return 'invalid';
 
-  const parentNode = position === 'inside' ? target : target.path.length ? tree.byCd.get(target.menu.upMenuCd) : undefined;
+  const parentNode =
+    position === 'inside'
+      ? target
+      : target.path.length
+        ? tree.byCd.get(target.menu.upMenuCd)
+        : undefined;
   const parentLevel = parentNode ? parentNode.level : 0;
   if (parentLevel + subtreeHeight(drag) > maxDepth) return 'invalid';
 
@@ -117,7 +128,8 @@ export function planMenuMove<T extends FlatMenu>(
   if (position === 'inside') order.push(dragCd);
   else order.splice(order.indexOf(targetCd) + (position === 'after' ? 1 : 0), 0, dragCd);
 
-  const sameParent = drag.menu.upMenuCd === upMenuCd || (!drag.path.length && upMenuCd === tree.rootCd);
+  const sameParent =
+    drag.menu.upMenuCd === upMenuCd || (!drag.path.length && upMenuCd === tree.rootCd);
   if (sameParent && order.join() === siblings.join()) return null;
   return { upMenuCd, siblingOrder: order };
 }

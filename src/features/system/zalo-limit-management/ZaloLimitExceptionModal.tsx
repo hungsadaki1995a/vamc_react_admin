@@ -36,7 +36,11 @@ interface ZaloLimitExceptionModalProps {
   onClose: () => void;
 }
 
-export default function ZaloLimitExceptionModal({ rule, exception, onClose }: ZaloLimitExceptionModalProps) {
+export default function ZaloLimitExceptionModal({
+  rule,
+  exception,
+  onClose,
+}: ZaloLimitExceptionModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const save = useSaveZaloLimitException();
@@ -79,7 +83,9 @@ export default function ZaloLimitExceptionModal({ rule, exception, onClose }: Za
     <SysFormModal
       open
       width={640}
-      title={t(exception ? 'zalo.limits.exceptions.editTitle' : 'zalo.limits.exceptions.addTitle', { code: rule.lmtCd })}
+      title={t(exception ? 'zalo.limits.exceptions.editTitle' : 'zalo.limits.exceptions.addTitle', {
+        code: rule.lmtCd,
+      })}
       submitText={t('zalo.limits.buttons.save')}
       onSubmit={() => void handleSubmit()}
       submitting={save.isPending}
@@ -87,13 +93,21 @@ export default function ZaloLimitExceptionModal({ rule, exception, onClose }: Za
       notice={t('zalo.limits.exceptions.note')}
     >
       <SysFieldGrid columns={1} labelWidth={140}>
-        <SysField label={t('zalo.limits.exceptions.columns.account')} required error={errors.trgtId}>
+        <SysField
+          label={t('zalo.limits.exceptions.columns.account')}
+          required
+          error={errors.trgtId}
+        >
           <TextInput
             value={values.trgtId}
             maxLength={10}
             disabled={exception !== null}
             aria-label={t('zalo.limits.exceptions.columns.account')}
-            placeholder={t(rule.lmtScopeCd === 'SENDER' ? 'zalo.limits.exceptions.senderPlaceholder' : 'zalo.limits.exceptions.recipientPlaceholder')}
+            placeholder={t(
+              rule.lmtScopeCd === 'SENDER'
+                ? 'zalo.limits.exceptions.senderPlaceholder'
+                : 'zalo.limits.exceptions.recipientPlaceholder',
+            )}
             onChange={(e) => patch('trgtId', { trgtId: e.target.value })}
           />
         </SysField>
@@ -126,7 +140,11 @@ export default function ZaloLimitExceptionModal({ rule, exception, onClose }: Za
             onChange={(expryDt) => patch(null, { expryDt })}
           />
         </SysField>
-        <SysField label={t('zalo.limits.exceptions.columns.reason')} required error={errors.excpRsn}>
+        <SysField
+          label={t('zalo.limits.exceptions.columns.reason')}
+          required
+          error={errors.excpRsn}
+        >
           <TextInput
             value={values.excpRsn}
             maxLength={500}

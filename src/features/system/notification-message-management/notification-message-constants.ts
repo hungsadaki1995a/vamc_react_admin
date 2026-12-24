@@ -28,8 +28,18 @@ export const RECIPIENT_TYPE_FILTER_OPTIONS: { value: NotiRecipientType | ''; lab
 /** Variables shown until the server list (GET /variables) is loaded; the three drawn in the v0.8 frame. */
 export const FALLBACK_TEMPLATE_VARIABLES = [
   { name: 'mbrName', placeholder: '{mbrName}', description: 'Member name', secret: false },
-  { name: 'otpCode', placeholder: '{otpCode}', description: '6-digit verification code', secret: true },
-  { name: 'expireTime', placeholder: '{expireTime}', description: 'Expiry time of the code or link', secret: false },
+  {
+    name: 'otpCode',
+    placeholder: '{otpCode}',
+    description: '6-digit verification code',
+    secret: true,
+  },
+  {
+    name: 'expireTime',
+    placeholder: '{expireTime}',
+    description: 'Expiry time of the code or link',
+    secret: false,
+  },
 ] as const;
 
 /** Web role groups (Web Menu Permission: logged-out visitor, member types), not staff groups: hidden from Recipient. */

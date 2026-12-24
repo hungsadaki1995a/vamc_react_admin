@@ -4,10 +4,7 @@ import i18n from '@/lib/i18n';
 import { ApiError } from '@/lib/api/error';
 import type { ApiResponse } from '@/lib/api/types';
 
-type ApiQueryOptions<T> = Omit<
-  UseQueryOptions<T, ApiError, T, QueryKey>,
-  'queryKey' | 'queryFn'
->;
+type ApiQueryOptions<T> = Omit<UseQueryOptions<T, ApiError, T, QueryKey>, 'queryKey' | 'queryFn'>;
 
 // Wraps useQuery with ApiResponse<T> unwrapping.
 // Usage:

@@ -7,7 +7,12 @@ import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { SysButton, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
@@ -21,7 +26,13 @@ import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
 import AmountInput from './AmountInput';
 import NplFieldLabel from './NplFieldLabel';
-import { AMOUNT_FIELDS, EVALUATION_FIELDS, FULL_ROW_FIELDS, LOAN_FIELDS, NPL_FIELDS } from './npl-fields';
+import {
+  AMOUNT_FIELDS,
+  EVALUATION_FIELDS,
+  FULL_ROW_FIELDS,
+  LOAN_FIELDS,
+  NPL_FIELDS,
+} from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
   DEFAULT_CURRENCY,
@@ -55,7 +66,9 @@ dayjs.extend(customParseFormat);
 const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
-const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter((key) => NPL_FIELDS[key].type === 'amount');
+const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(
+  (key) => NPL_FIELDS[key].type === 'amount',
+);
 const TEXT_MAX = 200;
 
 /** Restructuring Count: digits; Interest Rate: digits with one decimal point. */
@@ -69,7 +82,12 @@ const creditorColumns: TableColumnsType<CreditorValue> = [
   { title: 'Credit Institution Branch Name', dataIndex: 'branchNm', width: '36%' },
   { title: 'Credit Institution Branch Code', dataIndex: 'branchCd', width: '18%', align: 'center' },
   { title: 'Member Name', dataIndex: 'memberNm', width: '29%', render: (v?: string) => v || '-' },
-  { title: 'Member Code', dataIndex: 'memberCd', align: 'center', render: (v?: string) => v || '-' },
+  {
+    title: 'Member Code',
+    dataIndex: 'memberCd',
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
 ];
 const NO_CREDITOR: CreditorValue = { branchNm: '-', branchCd: '-' };
 
@@ -99,7 +117,9 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   const codes = useNplFormCodes();
   const save = useSaveNpl();
   const [values, setValues] = useState<NplValues>(() => toFormValues(npl));
-  const [creditor, setCreditor] = useState<CreditorValue | null>(() => (npl ? toCreditor(npl) : null));
+  const [creditor, setCreditor] = useState<CreditorValue | null>(() =>
+    npl ? toCreditor(npl) : null,
+  );
   const [files, setFiles] = useState<NplFormFiles>(() => toFormFiles(npl));
   /** What the server has: kept across attempts so a retry does not upload twice. */
   const stored = useRef<NplStoredFiles | null>(null);
@@ -141,8 +161,12 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       ? t('messages.npl.cicRequired', { item: NPL_FIELDS[key].label })
       : undefined;
   const creditorError = creditor ? undefined : t('messages.npl.cicRequired', { item: 'Creditor' });
-  const salePairError = Boolean(values.saleDt) !== Boolean(values.finalPrice) ? t('messages.npl.nplSalePair') : undefined;
-  const shownError = (key: NplFieldKey) => (checked ? (fieldError(key) ?? serverErrors[key]) : undefined);
+  const salePairError =
+    Boolean(values.saleDt) !== Boolean(values.finalPrice)
+      ? t('messages.npl.nplSalePair')
+      : undefined;
+  const shownError = (key: NplFieldKey) =>
+    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
 
   const submit = async () => {
     if (!creditor) return;
@@ -198,11 +222,15 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       // Member Registered is not offered, unless it is the saved category.
       const listed =
         key === 'category'
-          ? groupOptions.filter((option) => option.value !== MEMBER_REGISTERED || option.value === value)
+          ? groupOptions.filter(
+              (option) => option.value !== MEMBER_REGISTERED || option.value === value,
+            )
           : groupOptions;
       // A server value outside the list stays selectable.
       const options =
-        value && !listed.some((option) => option.value === value) ? [{ value, label: value }, ...listed] : listed;
+        value && !listed.some((option) => option.value === value)
+          ? [{ value, label: value }, ...listed]
+          : listed;
       return (
         <AppSelect<string>
           value={value || undefined}
@@ -228,7 +256,12 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       const withUnit = key === 'proposedPrice';
       return (
         <>
-          <AmountInput value={value} currency={currency} alignRight={withUnit} onChange={(next) => change(key, next)} />
+          <AmountInput
+            value={value}
+            currency={currency}
+            alignRight={withUnit}
+            onChange={(next) => change(key, next)}
+          />
           {withUnit && <span className={styles.amountUnit}>{currency}</span>}
         </>
       );
@@ -239,13 +272,19 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         placeholder="Enter"
         maxLength={field.type === 'number' ? 10 : TEXT_MAX}
         onChange={(event) =>
-          change(key, field.type === 'number' ? numberText(key, event.target.value) : event.target.value)
+          change(
+            key,
+            field.type === 'number' ? numberText(key, event.target.value) : event.target.value,
+          )
         }
       />
     );
   };
 
-  const renderGrid = (fields: NplFieldKey[], fullRow: ReadonlySet<NplFieldKey> = FULL_ROW_FIELDS) => (
+  const renderGrid = (
+    fields: NplFieldKey[],
+    fullRow: ReadonlySet<NplFieldKey> = FULL_ROW_FIELDS,
+  ) => (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
         <SysField
@@ -275,11 +314,16 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         <OcrAutoFill
           confirmReplace={editing}
           unavailableMessage={t('messages.npl.nplOcrUnavailable')}
-          onAttach={(attached) => changeFiles('related', [...files.related, ...attached.map(toLocalFile)])}
+          onAttach={(attached) =>
+            changeFiles('related', [...files.related, ...attached.map(toLocalFile)])
+          }
         />
 
         <SysFormSection title="Basic Information">
-          {renderGrid(['nplCd', 'category', 'nplNm', 'nplEngNm'], new Set<NplFieldKey>(['nplNm', 'nplEngNm']))}
+          {renderGrid(
+            ['nplCd', 'category', 'nplNm', 'nplEngNm'],
+            new Set<NplFieldKey>(['nplNm', 'nplEngNm']),
+          )}
         </SysFormSection>
 
         <SysFormSection
@@ -319,7 +363,10 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         </SysFormSection>
 
         <SysFormSection title="Sale Information">
-          {renderGrid(['proposedPrice', 'lotNo', 'saleDt', 'finalPrice'], new Set<NplFieldKey>(['saleDt', 'finalPrice']))}
+          {renderGrid(
+            ['proposedPrice', 'lotNo', 'saleDt', 'finalPrice'],
+            new Set<NplFieldKey>(['saleDt', 'finalPrice']),
+          )}
           {checked && salePairError && <div className={styles.error}>{salePairError}</div>}
         </SysFormSection>
 
@@ -335,7 +382,11 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
           </div>
         </SysFormSection>
 
-        <NplFileSection title="Related Files" files={files.related} onChange={(next) => changeFiles('related', next)} />
+        <NplFileSection
+          title="Related Files"
+          files={files.related}
+          onChange={(next) => changeFiles('related', next)}
+        />
       </div>
 
       {selectingCreditor && (

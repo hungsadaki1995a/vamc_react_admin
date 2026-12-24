@@ -105,14 +105,30 @@ export default function BatchManagement() {
             maxLength={100}
             allowClear
             onChange={(e) => list.setDraft({ btchJobNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton loading={download.isPending} onClick={() => download.mutate(list.applied)} disabled={total === 0} />}
+        actions={
+          <SysExcelButton
+            loading={download.isPending}
+            onClick={() => download.mutate(list.applied)}
+            disabled={total === 0}
+          />
+        }
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setEditTarget('new')}>
@@ -146,7 +162,11 @@ export default function BatchManagement() {
         />
       )}
       {historyJob && (
-        <BatchHistoryModal key={`history:${historyJob}`} jobName={historyJob} onClose={() => setHistoryJob(null)} />
+        <BatchHistoryModal
+          key={`history:${historyJob}`}
+          jobName={historyJob}
+          onClose={() => setHistoryJob(null)}
+        />
       )}
     </SysPage>
   );

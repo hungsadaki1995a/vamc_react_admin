@@ -51,7 +51,11 @@ export function InstitutionModal({ item, canWrite, onClose }: InstitutionModalPr
       setError('fnstCd', t('messages.system.financeCode.codeRange'));
       return;
     }
-    const request = { fnstNm: values.fnstNm.trim(), fnstAbbrNm: values.fnstAbbrNm.trim() || undefined, useYn: values.useYn };
+    const request = {
+      fnstNm: values.fnstNm.trim(),
+      fnstAbbrNm: values.fnstAbbrNm.trim() || undefined,
+      useYn: values.useYn,
+    };
     try {
       if (isCreate) {
         await createInstitution.mutateAsync({ fnstCd, ...request });
@@ -93,10 +97,18 @@ export function InstitutionModal({ item, canWrite, onClose }: InstitutionModalPr
           />
         </SysField>
         <SysField label="Institution Name" required error={errors.fnstNm}>
-          <TextInput value={values.fnstNm} maxLength={200} onChange={(e) => change('fnstNm', e.target.value)} />
+          <TextInput
+            value={values.fnstNm}
+            maxLength={200}
+            onChange={(e) => change('fnstNm', e.target.value)}
+          />
         </SysField>
         <SysField label="Short Name" error={errors.fnstAbbrNm}>
-          <TextInput value={values.fnstAbbrNm} maxLength={200} onChange={(e) => change('fnstAbbrNm', e.target.value)} />
+          <TextInput
+            value={values.fnstAbbrNm}
+            maxLength={200}
+            onChange={(e) => change('fnstAbbrNm', e.target.value)}
+          />
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group

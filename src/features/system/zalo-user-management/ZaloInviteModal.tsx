@@ -38,7 +38,9 @@ export default function ZaloInviteModal({ onClose }: { onClose: () => void }) {
       toast.success(sentMessage(response.data));
       onClose();
     } catch (error) {
-      const handled = applyApiError(error, { [ZALO_ERRORS.invalidPhone]: ['phone', t('messages.zalo.invalidPhone')] });
+      const handled = applyApiError(error, {
+        [ZALO_ERRORS.invalidPhone]: ['phone', t('messages.zalo.invalidPhone')],
+      });
       if (handled) return;
       if (isBlockedSend(error)) alert(errorMessage(error));
       else toast.error(errorMessage(error));

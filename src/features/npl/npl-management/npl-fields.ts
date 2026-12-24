@@ -28,8 +28,16 @@ export const NPL_FIELDS = {
   loanCtrtDt: { label: 'Loan Contract Date', type: 'date' },
   loanDisbDt: { label: 'Loan Disbursement Date', type: 'date' },
   assumEndDt: { label: 'Debt Assumption Agreement End Date', type: 'date' },
-  purposeIndustry: { label: 'Loan Purpose (by Industry)', type: 'select', group: 'CIC_ECNM_INDST_CD' },
-  purposeSector: { label: 'Loan Purpose (by Sector)', type: 'select', group: 'CIC_LOAN_PRPS_FLD_CD' },
+  purposeIndustry: {
+    label: 'Loan Purpose (by Industry)',
+    type: 'select',
+    group: 'CIC_ECNM_INDST_CD',
+  },
+  purposeSector: {
+    label: 'Loan Purpose (by Sector)',
+    type: 'select',
+    group: 'CIC_LOAN_PRPS_FLD_CD',
+  },
   purposeDesc: { label: 'Loan Purpose Description', type: 'text' },
 
   balanceDt: {
@@ -48,8 +56,16 @@ export const NPL_FIELDS = {
   provision: { label: 'Unused Loan Loss Provision', type: 'amount' },
   restructInt: { label: 'Restructured Interest', type: 'amount' },
 
-  internalClass: { label: 'Internal Debt Classification', type: 'select', group: 'BND_CLSF_GRD_CD' },
-  cicClass: { label: 'CIC-referenced Debt Classification', type: 'select', group: 'CIC_CLSF_GRD_CD' },
+  internalClass: {
+    label: 'Internal Debt Classification',
+    type: 'select',
+    group: 'BND_CLSF_GRD_CD',
+  },
+  cicClass: {
+    label: 'CIC-referenced Debt Classification',
+    type: 'select',
+    group: 'CIC_CLSF_GRD_CD',
+  },
   resolutionPlan: { label: 'Resolution Plan', type: 'select', group: 'BND_PRCS_MSRS_CD' },
   resolutionDesc: { label: 'Resolution Plan Details', type: 'text' },
 
@@ -66,8 +82,8 @@ export const NPL_FIELDS = {
 export type NplFieldKey = keyof typeof NPL_FIELDS;
 
 /** Code groups of the select items, in item order: the Register/Edit popup loads them in one call. */
-export const NPL_CODE_GROUPS: readonly string[] = (Object.values(NPL_FIELDS) as NplField[]).flatMap((field) =>
-  field.group ? [field.group] : [],
+export const NPL_CODE_GROUPS: readonly string[] = (Object.values(NPL_FIELDS) as NplField[]).flatMap(
+  (field) => (field.group ? [field.group] : []),
 );
 
 /** Dates are DD-MM-YYYY; amounts are plain numbers ("1234.5"), formatted by currency when shown. */
@@ -102,7 +118,12 @@ export const AMOUNT_FIELDS: NplFieldKey[] = [
   'restructInt',
 ];
 
-export const EVALUATION_FIELDS: NplFieldKey[] = ['internalClass', 'cicClass', 'resolutionPlan', 'resolutionDesc'];
+export const EVALUATION_FIELDS: NplFieldKey[] = [
+  'internalClass',
+  'cicClass',
+  'resolutionPlan',
+  'resolutionDesc',
+];
 
 export const DISCLOSURE_FIELDS: NplFieldKey[] = [
   'disclosureStatus',

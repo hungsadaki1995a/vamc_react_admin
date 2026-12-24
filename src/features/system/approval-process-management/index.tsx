@@ -82,16 +82,35 @@ export default function ApprovalProcessManagement() {
         </span>
       ),
     },
-    { title: 'Registered By', dataIndex: 'crtBy', align: 'center', render: (v?: string) => v || '-' },
-    { title: 'Registered Date', dataIndex: 'crtDt', align: 'center', render: (v?: string) => <DateTimeText value={v} dateOnly /> },
-    { title: 'Modified Date', dataIndex: 'mdfcnDt', align: 'center', render: (v?: string) => <DateTimeText value={v} dateOnly /> },
+    {
+      title: 'Registered By',
+      dataIndex: 'crtBy',
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: 'Registered Date',
+      dataIndex: 'crtDt',
+      align: 'center',
+      render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    },
+    {
+      title: 'Modified Date',
+      dataIndex: 'mdfcnDt',
+      align: 'center',
+      render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    },
   ];
 
   return (
     <SysPage fill>
       <SysTitleBar
         title="Approval Process Management"
-        breadcrumb={['System Operation Management', 'System Management', 'Approval Process Management']}
+        breadcrumb={[
+          'System Operation Management',
+          'System Management',
+          'Approval Process Management',
+        ]}
       />
       <SysFilterPanel>
         <SysFilterItem label="Code / Name">
@@ -99,14 +118,28 @@ export default function ApprovalProcessManagement() {
             placeholder="Process code or name"
             value={list.draft.keyword}
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Use">
-          <AppSelect options={USE_YN_FILTER_OPTIONS} value={list.draft.useYn} onChange={(useYn) => list.setDraft({ useYn })} />
+          <AppSelect
+            options={USE_YN_FILTER_OPTIONS}
+            value={list.draft.useYn}
+            onChange={(useYn) => list.setDraft({ useYn })}
+          />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSectionHeader
         total={data?.totalElements ?? 0}
@@ -127,11 +160,21 @@ export default function ApprovalProcessManagement() {
           loading={isFetching}
           onRowClick={(row) => setOpenId(row.atrzProcId)}
         />
-        <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_PAGE_SIZE}
+          total={data?.totalElements ?? 0}
+          onChange={list.setPage}
+        />
       </div>
 
       {openId !== undefined && (
-        <ApprovalProcessModal key={openId ?? 'new'} atrzProcId={openId} canWrite={canWrite} onClose={() => setOpenId(undefined)} />
+        <ApprovalProcessModal
+          key={openId ?? 'new'}
+          atrzProcId={openId}
+          canWrite={canWrite}
+          onClose={() => setOpenId(undefined)}
+        />
       )}
     </SysPage>
   );

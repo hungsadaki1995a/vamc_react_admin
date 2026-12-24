@@ -29,7 +29,8 @@ export default function ZaloTemplateModal({ source, onClose, onCreated }: ZaloTe
   const { t } = useTranslation();
   const { toast } = useNotify();
   const save = useSaveZaloTemplate();
-  const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<TemplateFieldKey>();
+  const { errors, setError, clearError, checkRequired, applyApiError } =
+    useFieldErrors<TemplateFieldKey>();
   const [values, setValues] = useState<TemplateFormState>(() => toFormState(source, true));
   const { preview, loading } = useLiveZaloPreview(values.tplCn);
 
@@ -83,7 +84,12 @@ export default function ZaloTemplateModal({ source, onClose, onCreated }: ZaloTe
         />
         <aside className={styles.editorPhone}>
           <span className={styles.phoneTitle}>{t('zalo.templates.preview.title')}</span>
-          <ZaloPhonePreview mode={values.zaloSndMode} title={values.tplNm} text={preview?.text} loading={loading} />
+          <ZaloPhonePreview
+            mode={values.zaloSndMode}
+            title={values.tplNm}
+            text={preview?.text}
+            loading={loading}
+          />
         </aside>
       </div>
     </SysFormModal>

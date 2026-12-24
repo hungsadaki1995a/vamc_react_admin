@@ -58,7 +58,8 @@ export default function ImageUploadField({
     }
   };
 
-  const shownName = fileName || (fileUnqId ? initialFileName || t('messages.content.attachedImage') : '');
+  const shownName =
+    fileName || (fileUnqId ? initialFileName || t('messages.content.attachedImage') : '');
 
   return (
     <>
@@ -69,8 +70,17 @@ export default function ImageUploadField({
         hidden
         onChange={(e) => void handlePick(e.target.files)}
       />
-      <TextInput value={shownName} placeholder={t('messages.content.attachFilePlaceholder')} readOnly disabled={disabled} />
-      <SysButton disabled={disabled || uploading} loading={uploading} onClick={() => input.current?.click()}>
+      <TextInput
+        value={shownName}
+        placeholder={t('messages.content.attachFilePlaceholder')}
+        readOnly
+        disabled={disabled}
+      />
+      <SysButton
+        disabled={disabled || uploading}
+        loading={uploading}
+        onClick={() => input.current?.click()}
+      >
         Upload File
       </SysButton>
     </>

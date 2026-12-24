@@ -5,10 +5,7 @@ import React from 'react';
 
 type AntMenuItem = NonNullable<MenuProps['items']>[number];
 
-export function findMenuByKey(
-  items: MenuItem[],
-  key: string
-): MenuItem | null {
+export function findMenuByKey(items: MenuItem[], key: string): MenuItem | null {
   for (const item of items) {
     if (item.key === key) return item;
     if (item.children) {
@@ -20,10 +17,7 @@ export function findMenuByKey(
 }
 
 /** Find menu by componentPath (= sceId) — for useNavigateTab */
-export function findMenuByComponentPath(
-  menus: MenuItem[],
-  componentPath: string
-): MenuItem | null {
+export function findMenuByComponentPath(menus: MenuItem[], componentPath: string): MenuItem | null {
   for (const m of menus) {
     if (m.componentPath === componentPath) return m;
     if (m.children) {
@@ -35,10 +29,7 @@ export function findMenuByComponentPath(
 }
 
 /** Top-level (1Depth) menu key containing targetKey — for IconRail activation */
-export function findTopLevelMenuKey(
-  menus: MenuItem[],
-  targetKey: string
-): string | null {
+export function findTopLevelMenuKey(menus: MenuItem[], targetKey: string): string | null {
   for (const top of menus) {
     if (top.key === targetKey) return top.key;
     if (top.children && findMenuByKey(top.children, targetKey)) return top.key;
@@ -49,16 +40,12 @@ export function findTopLevelMenuKey(
 export function getMenuParentKeys(
   items: MenuItem[],
   targetKey: string,
-  parents: string[] = []
+  parents: string[] = [],
 ): string[] | null {
   for (const item of items) {
     if (item.key === targetKey) return parents;
     if (item.children) {
-      const result = getMenuParentKeys(
-        item.children,
-        targetKey,
-        [...parents, item.key]
-      );
+      const result = getMenuParentKeys(item.children, targetKey, [...parents, item.key]);
       if (result) return result;
     }
   }
@@ -67,7 +54,7 @@ export function getMenuParentKeys(
 
 export function getMenuBreadcrumb(
   menus: MenuItem[],
-  targetKey: string
+  targetKey: string,
 ): { key: string; label: string }[] {
   for (const menu of menus) {
     if (menu.key === targetKey) {

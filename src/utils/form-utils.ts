@@ -8,7 +8,10 @@ import { apiErrorCode, apiValidationErrors } from '@/utils/system-utils';
 
 /** E01: required text (trimmed, must not be blank). */
 export function zRequiredString(max?: number) {
-  const base = z.string().trim().min(1, { error: () => SYS_MESSAGES.required });
+  const base = z
+    .string()
+    .trim()
+    .min(1, { error: () => SYS_MESSAGES.required });
   return max === undefined ? base : base.max(max);
 }
 
@@ -22,7 +25,9 @@ export function zOptionalString(max?: number) {
 export function zRequiredValue<T extends z.ZodType>(schema: T) {
   return z.preprocess(
     (value) => (value === '' || value === null ? undefined : value),
-    schema.optional().refine((value) => value !== undefined, { error: () => SYS_MESSAGES.required }),
+    schema
+      .optional()
+      .refine((value) => value !== undefined, { error: () => SYS_MESSAGES.required }),
   );
 }
 

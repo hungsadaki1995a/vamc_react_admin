@@ -32,12 +32,7 @@ export type MemberSearchField =
   | 'ORGNZ_NM'
   | 'MST_NO';
 
-export type ApprovalStatus =
-  | 'Not Received'
-  | 'Requested'
-  | 'In Progress'
-  | 'Approved'
-  | 'Rejected';
+export type ApprovalStatus = 'Not Received' | 'Requested' | 'In Progress' | 'Approved' | 'Rejected';
 
 export type AccountStatus = 'Active' | 'Locked';
 
@@ -88,4 +83,3 @@ export type MemberFilterState = {
   email: string;
   dateRange: [string | null, string | null] | null;
 };
-

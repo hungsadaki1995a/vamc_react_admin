@@ -2,7 +2,12 @@ import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import { StatusBadge, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
@@ -45,7 +50,12 @@ interface DebtorDetailModalProps {
   onClose: () => void;
 }
 
-export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }: DebtorDetailModalProps) {
+export default function DebtorDetailModal({
+  dbtrCd,
+  canWrite,
+  onEdit,
+  onClose,
+}: DebtorDetailModalProps) {
   const { t } = useTranslation();
   const { data: debtor, error, isFetching } = useDebtor(dbtrCd);
   const attitudes = useCommonCodes('DBTR_CRDNT_ATT_GRD_NO');
@@ -106,7 +116,8 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
       dataIndex: 'prnBlnc',
       width: 200,
       align: 'right',
-      render: (v: number | undefined, npl) => (v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`),
+      render: (v: number | undefined, npl) =>
+        v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`,
     },
     {
       title: 'Disclosure Status',
@@ -146,10 +157,16 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
         <SysFormSection title="Basic Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['dbtrCd'])}
-            <SysField label="Debtor Status">{codeLabel(DEBTOR_STATUSES, detail.dbtrSttsCd) ?? '-'}</SysField>
+            <SysField label="Debtor Status">
+              {codeLabel(DEBTOR_STATUSES, detail.dbtrSttsCd) ?? '-'}
+            </SysField>
             {fields(['dbtrTypeCd', 'dbtrNm', 'dbtrEngNm', 'crdtrDbtrCd'])}
-            <SysField label="Financial Institution Code">{codeWithName(detail.fnstCd, detail.fnstNm) || '-'}</SysField>
-            <SysField label="Branch Code">{codeWithName(detail.fnstBrnchCd, detail.fnstBrnchNm) || '-'}</SysField>
+            <SysField label="Financial Institution Code">
+              {codeWithName(detail.fnstCd, detail.fnstNm) || '-'}
+            </SysField>
+            <SysField label="Branch Code">
+              {codeWithName(detail.fnstBrnchCd, detail.fnstBrnchNm) || '-'}
+            </SysField>
             {fields(['cicCd'], ['cicCd'])}
           </SysFieldGrid>
         </SysFormSection>
@@ -195,7 +212,8 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
             Registered : {detail.crtByNm || '-'}, {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)}, {formatSysDateTime(detail.mdfcnDt)}
+            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
+            {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
       </>
@@ -215,7 +233,11 @@ export default function DebtorDetailModal({ dbtrCd, canWrite, onEdit, onClose }:
       onCancel={onClose}
     >
       <div className={shared.sections}>
-        {debtor ? renderBody(debtor) : <div className={shared.loading}>{error && errorMessage(error)}</div>}
+        {debtor ? (
+          renderBody(debtor)
+        ) : (
+          <div className={shared.loading}>{error && errorMessage(error)}</div>
+        )}
       </div>
       <FullscreenLoading spinning={isFetching} />
     </SysFormModal>

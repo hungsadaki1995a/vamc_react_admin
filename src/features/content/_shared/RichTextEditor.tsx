@@ -157,10 +157,34 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
 
   return (
     <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
-      <Tool title="Bold" icon={<BoldOutlined />} active={state.bold} disabled={disabled} onClick={() => chain().toggleBold().run()} />
-      <Tool title="Italic" icon={<ItalicOutlined />} active={state.italic} disabled={disabled} onClick={() => chain().toggleItalic().run()} />
-      <Tool title="Underline" icon={<UnderlineOutlined />} active={state.underline} disabled={disabled} onClick={() => chain().toggleUnderline().run()} />
-      <Tool title="Strikethrough" icon={<StrikethroughOutlined />} active={state.strike} disabled={disabled} onClick={() => chain().toggleStrike().run()} />
+      <Tool
+        title="Bold"
+        icon={<BoldOutlined />}
+        active={state.bold}
+        disabled={disabled}
+        onClick={() => chain().toggleBold().run()}
+      />
+      <Tool
+        title="Italic"
+        icon={<ItalicOutlined />}
+        active={state.italic}
+        disabled={disabled}
+        onClick={() => chain().toggleItalic().run()}
+      />
+      <Tool
+        title="Underline"
+        icon={<UnderlineOutlined />}
+        active={state.underline}
+        disabled={disabled}
+        onClick={() => chain().toggleUnderline().run()}
+      />
+      <Tool
+        title="Strikethrough"
+        icon={<StrikethroughOutlined />}
+        active={state.strike}
+        disabled={disabled}
+        onClick={() => chain().toggleStrike().run()}
+      />
       <span className={styles.divider} />
       <Tool
         title="Heading"
@@ -170,15 +194,57 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
         onClick={() => chain().toggleHeading({ level: 3 }).run()}
       />
       <span className={styles.divider} />
-      <Tool title="Bullet list" icon={<UnorderedListOutlined />} active={state.bulletList} disabled={disabled} onClick={() => chain().toggleBulletList().run()} />
-      <Tool title="Numbered list" icon={<OrderedListOutlined />} active={state.orderedList} disabled={disabled} onClick={() => chain().toggleOrderedList().run()} />
-      <Tool title="Checklist" icon={<CheckSquareOutlined />} active={state.taskList} disabled={disabled} onClick={() => chain().toggleTaskList().run()} />
+      <Tool
+        title="Bullet list"
+        icon={<UnorderedListOutlined />}
+        active={state.bulletList}
+        disabled={disabled}
+        onClick={() => chain().toggleBulletList().run()}
+      />
+      <Tool
+        title="Numbered list"
+        icon={<OrderedListOutlined />}
+        active={state.orderedList}
+        disabled={disabled}
+        onClick={() => chain().toggleOrderedList().run()}
+      />
+      <Tool
+        title="Checklist"
+        icon={<CheckSquareOutlined />}
+        active={state.taskList}
+        disabled={disabled}
+        onClick={() => chain().toggleTaskList().run()}
+      />
       <span className={styles.divider} />
-      <Tool title="Align left" icon={<AlignLeftOutlined />} active={state.left} disabled={disabled} onClick={() => chain().setTextAlign('left').run()} />
-      <Tool title="Align center" icon={<AlignCenterOutlined />} active={state.center} disabled={disabled} onClick={() => chain().setTextAlign('center').run()} />
-      <Tool title="Align right" icon={<AlignRightOutlined />} active={state.right} disabled={disabled} onClick={() => chain().setTextAlign('right').run()} />
+      <Tool
+        title="Align left"
+        icon={<AlignLeftOutlined />}
+        active={state.left}
+        disabled={disabled}
+        onClick={() => chain().setTextAlign('left').run()}
+      />
+      <Tool
+        title="Align center"
+        icon={<AlignCenterOutlined />}
+        active={state.center}
+        disabled={disabled}
+        onClick={() => chain().setTextAlign('center').run()}
+      />
+      <Tool
+        title="Align right"
+        icon={<AlignRightOutlined />}
+        active={state.right}
+        disabled={disabled}
+        onClick={() => chain().setTextAlign('right').run()}
+      />
       <span className={styles.divider} />
-      <Tool title="Link" icon={<LinkOutlined />} active={state.link} disabled={disabled} onClick={setLink} />
+      <Tool
+        title="Link"
+        icon={<LinkOutlined />}
+        active={state.link}
+        disabled={disabled}
+        onClick={setLink}
+      />
       <Tool title="Image" icon={<PictureOutlined />} disabled={disabled} onClick={addImage} />
       <Tool
         title="Table"
@@ -187,7 +253,13 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
         onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
       />
       <span className={styles.divider} />
-      <Tool title="Code block" icon={<CodeOutlined />} active={state.codeBlock} disabled={disabled} onClick={() => chain().toggleCodeBlock().run()} />
+      <Tool
+        title="Code block"
+        icon={<CodeOutlined />}
+        active={state.codeBlock}
+        disabled={disabled}
+        onClick={() => chain().toggleCodeBlock().run()}
+      />
       <Tool
         title="Quote"
         icon={<span className={styles.glyph}>&quot;</span>}
@@ -195,11 +267,26 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
         disabled={disabled}
         onClick={() => chain().toggleBlockquote().run()}
       />
-      <Tool title="Horizontal rule" icon={<LineOutlined />} disabled={disabled} onClick={() => chain().setHorizontalRule().run()} />
+      <Tool
+        title="Horizontal rule"
+        icon={<LineOutlined />}
+        disabled={disabled}
+        onClick={() => chain().setHorizontalRule().run()}
+      />
       <Tool title="Video" icon={<YoutubeOutlined />} disabled={disabled} onClick={addVideo} />
       <span className={styles.divider} />
-      <Tool title="Undo" icon={<UndoOutlined />} disabled={disabled || !state.canUndo} onClick={() => chain().undo().run()} />
-      <Tool title="Redo" icon={<RedoOutlined />} disabled={disabled || !state.canRedo} onClick={() => chain().redo().run()} />
+      <Tool
+        title="Undo"
+        icon={<UndoOutlined />}
+        disabled={disabled || !state.canUndo}
+        onClick={() => chain().undo().run()}
+      />
+      <Tool
+        title="Redo"
+        icon={<RedoOutlined />}
+        disabled={disabled || !state.canRedo}
+        onClick={() => chain().redo().run()}
+      />
     </div>
   );
 }
@@ -221,7 +308,9 @@ export default function RichTextEditor({
     ],
     content: value,
     editable: !disabled,
-    editorProps: { attributes: { class: styles.content, ...(ariaLabel ? { 'aria-label': ariaLabel } : {}) } },
+    editorProps: {
+      attributes: { class: styles.content, ...(ariaLabel ? { 'aria-label': ariaLabel } : {}) },
+    },
     // Only real edits reach the form. TipTap also fires `update` without a document change (e.g. setEditable); an
     // early one reported '' and, when the loaded value arrived in the same tick, wiped it (Edit FAQ: empty Answer).
     onUpdate: ({ editor: e, transaction }) => {
@@ -241,7 +330,9 @@ export default function RichTextEditor({
     editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
 
-  const frameClass = [styles.editor, invalid ? styles.invalid : '', disabled ? styles.disabled : ''].filter(Boolean).join(' ');
+  const frameClass = [styles.editor, invalid ? styles.invalid : '', disabled ? styles.disabled : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className={frameClass}>

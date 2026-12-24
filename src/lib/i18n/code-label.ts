@@ -10,7 +10,11 @@ export type CodeLabelGroup = `trade.${string}` | `approval.${string}` | `zalo.${
  * @example
  * codeLabel('trade.applicationStatus', 'RCPT') // → 'Submitted' / 'Đã nộp'
  */
-export function codeLabel(group: CodeLabelGroup, code: string | null | undefined, fallback = '-'): string {
+export function codeLabel(
+  group: CodeLabelGroup,
+  code: string | null | undefined,
+  fallback = '-',
+): string {
   if (!code) return fallback;
   const key = `${group}.${code}`;
   return i18n.exists(key) ? String(i18n.t(key as never)) : code;

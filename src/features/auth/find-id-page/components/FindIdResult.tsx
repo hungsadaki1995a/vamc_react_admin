@@ -17,7 +17,12 @@ export default function FindIdResult({ loginId }: FindIdResultProps) {
         <label htmlFor="findId_result_loginId" className={styles.label}>
           {t('auth.login.loginIdLabel')}
         </label>
-        <TextInput id="findId_result_loginId" readOnly value={loginId} className={styles.readonlyInput} />
+        <TextInput
+          id="findId_result_loginId"
+          readOnly
+          value={loginId}
+          className={styles.readonlyInput}
+        />
       </div>
 
       <div className={styles.buttonGroup}>

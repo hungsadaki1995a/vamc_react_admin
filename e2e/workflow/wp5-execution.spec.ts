@@ -1,7 +1,24 @@
 import { expect, test } from '@playwright/test';
 import dayjs from 'dayjs';
-import { CONTRACT_PATH, api, findContractWith, getContract, listContracts, prepareContractInProgress, shot } from '../support/trade-setup';
-import { confirmApproval, contractPopup, fillDate, modalTitled, openContract, staffPage, submitApprovalRequest, uploadSamplePdf } from '../support/workflow-ui';
+import {
+  CONTRACT_PATH,
+  api,
+  findContractWith,
+  getContract,
+  listContracts,
+  prepareContractInProgress,
+  shot,
+} from '../support/trade-setup';
+import {
+  confirmApproval,
+  contractPopup,
+  fillDate,
+  modalTitled,
+  openContract,
+  staffPage,
+  submitApprovalRequest,
+  uploadSamplePdf,
+} from '../support/workflow-ui';
 import type { Locator, Page } from '@playwright/test';
 
 // WP5 acceptance: sale fees + sale completion, sale EXTN annex through to conclusion (parent end date moves),
@@ -11,7 +28,11 @@ test.describe.configure({ mode: 'serial' });
 
 async function confirmFirstUnpaidFee(page: Page, popup: Locator, label: RegExp): Promise<void> {
   await popup.getByRole('tab', { name: /^Fees/ }).click();
-  const row = popup.locator('.ant-tabs-tabpane-active .ant-table-row').filter({ hasText: label }).filter({ hasText: 'Unpaid' }).first();
+  const row = popup
+    .locator('.ant-tabs-tabpane-active .ant-table-row')
+    .filter({ hasText: label })
+    .filter({ hasText: 'Unpaid' })
+    .first();
   await row.getByRole('button', { name: 'Confirm' }).click();
   const modal = modalTitled(page, 'Confirm Fee Payment');
   const amount = modal.locator('.ant-input-number input');
@@ -33,7 +54,9 @@ test('W5-1 sale: advance fee, sale completion, balance fee', async ({ browser })
   const page = await staffPage(browser, 'prcs01');
   const popup = await openContract(page, 'sale', saleCtrt);
   await confirmFirstUnpaidFee(page, popup, /Advance/);
-  await expect.poll(async () => (await getContract('sale', saleCtrt)).fees?.[0]?.feeRcptYn).toBe('Y');
+  await expect
+    .poll(async () => (await getContract('sale', saleCtrt)).fees?.[0]?.feeRcptYn)
+    .toBe('Y');
 
   await popup.getByRole('button', { name: 'Sale Completion' }).click();
   const completion = modalTitled(page, 'Sale Completion');
@@ -45,14 +68,19 @@ test('W5-1 sale: advance fee, sale completion, balance fee', async ({ browser })
   await expect.poll(async () => (await getContract('sale', saleCtrt)).trdCnclsDmy).toBeTruthy();
 
   await confirmFirstUnpaidFee(page, popup, /Balance/);
-  await expect.poll(async () => (await getContract('sale', saleCtrt)).fees?.every((f) => f.feeRcptYn === 'Y')).toBe(true);
+  await expect
+    .poll(async () => (await getContract('sale', saleCtrt)).fees?.every((f) => f.feeRcptYn === 'Y'))
+    .toBe(true);
   await shot(page, 'wp5-sale-fees');
   await page.context().close();
 });
 
 test('W5-2 sale: EXTN annex through conclusion moves the parent end date', async ({ browser }) => {
   test.setTimeout(180_000);
-  const parent = await prepareContractInProgress('sale', dayjs().add(1, 'year').format('YYYY-MM-DD'));
+  const parent = await prepareContractInProgress(
+    'sale',
+    dayjs().add(1, 'year').format('YYYY-MM-DD'),
+  );
   test.info().annotations.push({ type: 'record', description: `sale parent ${parent}` });
   const newEnd = dayjs().add(18, 'month');
   let page = await staffPage(browser, 'prcs01');
@@ -65,13 +93,19 @@ test('W5-2 sale: EXTN annex through conclusion moves the parent end date', async
   await expect(create).toBeHidden();
   // The popup switches to the annex.
   await expect(page.locator('.ant-modal-title', { hasText: 'Annex ' })).toBeVisible();
-  const annex = (await page.locator('.ant-modal-wrap [data-record-key]').last().getAttribute('data-record-key')) ?? '';
+  const annex =
+    (await page
+      .locator('.ant-modal-wrap [data-record-key]')
+      .last()
+      .getAttribute('data-record-key')) ?? '';
   expect(annex).not.toBe(parent);
   test.info().annotations.push({ type: 'record', description: `sale annex ${annex}` });
   popup = contractPopup(page, annex);
   await fillDate(popup, 0, dayjs().format('DD/MM/YYYY'));
   await popup.getByRole('button', { name: 'Save Draft' }).click();
-  await expect.poll(async () => (await getContract('sale', annex)).availableActions ?? []).toContain('REQUEST_DRAFT_APPROVAL');
+  await expect
+    .poll(async () => (await getContract('sale', annex)).availableActions ?? [])
+    .toContain('REQUEST_DRAFT_APPROVAL');
   await popup.getByRole('button', { name: 'Request Draft Approval' }).click();
   await submitApprovalRequest(page, 'Request Annex Approval');
   await page.context().close();
@@ -111,7 +145,9 @@ test('W5-2 sale: EXTN annex through conclusion moves the parent end date', async
   await expect(popup.getByRole('button', { name: 'Complete Signing' })).toBeEnabled();
   await popup.getByRole('button', { name: 'Complete Signing' }).click();
   await expect.poll(async () => (await getContract('sale', annex)).ctrtSttsCd).toBe('PROGS');
-  await expect.poll(async () => (await getContract('sale', parent)).ctrtEndDmy).toBe(newEnd.format('DDMMYYYY'));
+  await expect
+    .poll(async () => (await getContract('sale', parent)).ctrtEndDmy)
+    .toBe(newEnd.format('DDMMYYYY'));
   await shot(page, 'wp5-annex-concluded');
   await page.context().close();
 });
@@ -121,10 +157,19 @@ test('W5-3 renewal decision only within 30 days of the end date (D-30)', async (
   // Far from the end: no button, and the API refuses with 409 TRD053.
   const far =
     (await listContracts('sale', 'ctrtSttsCds=PROGS')).find(
-      (r) => (!r.mstCtrtCd || r.mstCtrtCd === r.srvcCtrtCd) && (r.remainingDays ?? 0) > 30 && r.tkcgEmpNo === 'prcs01',
-    )?.srvcCtrtCd ?? (await prepareContractInProgress('sale', dayjs().add(1, 'year').format('YYYY-MM-DD')));
+      (r) =>
+        (!r.mstCtrtCd || r.mstCtrtCd === r.srvcCtrtCd) &&
+        (r.remainingDays ?? 0) > 30 &&
+        r.tkcgEmpNo === 'prcs01',
+    )?.srvcCtrtCd ??
+    (await prepareContractInProgress('sale', dayjs().add(1, 'year').format('YYYY-MM-DD')));
   expect((await getContract('sale', far)).availableActions ?? []).not.toContain('DECIDE_RENEWAL');
-  await expect(api('prcs01', 'POST', `${CONTRACT_PATH.sale}/${far}/renewal-decision`, { decision: 'NO_EXTEND', note: 'e2e early' })).rejects.toThrow(/409/);
+  await expect(
+    api('prcs01', 'POST', `${CONTRACT_PATH.sale}/${far}/renewal-decision`, {
+      decision: 'NO_EXTEND',
+      note: 'e2e early',
+    }),
+  ).rejects.toThrow(/409/);
   const early = await staffPage(browser, 'prcs01');
   const farPopup = await openContract(early, 'sale', far);
   await expect(farPopup.getByRole('button', { name: 'Renewal Decision' })).toHaveCount(0);

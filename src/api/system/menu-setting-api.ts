@@ -68,8 +68,7 @@ export interface SaveMenuSettingRequest {
 export const getMenuSettings = (params: MenuSettingSearch) =>
   apiGet<MenuSetting[]>('/api/v1/menus', params, []);
 
-export const getMenuSetting = (menuCd: string) =>
-  apiGet<MenuSetting>(`/api/v1/menus/${menuCd}`);
+export const getMenuSetting = (menuCd: string) => apiGet<MenuSetting>(`/api/v1/menus/${menuCd}`);
 
 export const createMenuSetting = (request: SaveMenuSettingRequest) =>
   apiPost<void>('/api/v1/menus', request);
@@ -78,8 +77,7 @@ export const updateMenuSetting = (request: SaveMenuSettingRequest) =>
   apiPut<void>(`/api/v1/menus/${request.menuCd}`, request);
 
 /** Deletes the menu and its whole subtree; every node must be not-in-use (409 MNU009). */
-export const deleteMenuSetting = (menuCd: string) =>
-  apiDelete<void>(`/api/v1/menus/${menuCd}`);
+export const deleteMenuSetting = (menuCd: string) => apiDelete<void>(`/api/v1/menus/${menuCd}`);
 
 export interface MoveMenuSettingRequest {
   /** New parent (root row W00000000 / A00000000 for a top menu). */

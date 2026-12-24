@@ -40,7 +40,8 @@ const ROLE_ASSIGNEE_KEYS = {
 // Under the employee prefix so employee writes refresh the lookup too.
 const EMPLOYEE_LOOKUP_KEYS = {
   all: ['system', 'employees', 'lookup'] as const,
-  list: (search: EmployeeLookupSearch, query: PageQuery) => ['system', 'employees', 'lookup', search, query] as const,
+  list: (search: EmployeeLookupSearch, query: PageQuery) =>
+    ['system', 'employees', 'lookup', search, query] as const,
 };
 
 // Group / role writes change the matrix columns as well.
@@ -77,7 +78,8 @@ export interface SaveRoleGroupVariables {
 /** Errors: error.roleGroup.alreadyExists (E02), error.roleGroup.protected. */
 export function useSaveRoleGroup() {
   return useApiAction(
-    ({ isEdit, request }: SaveRoleGroupVariables) => (isEdit ? updateRoleGroup(request) : createRoleGroup(request)),
+    ({ isEdit, request }: SaveRoleGroupVariables) =>
+      isEdit ? updateRoleGroup(request) : createRoleGroup(request),
     { invalidate: [ROLE_GROUP_KEYS.all, MENU_PERMISSION_PREFIX] },
   );
 }
@@ -90,7 +92,8 @@ export interface SaveRoleVariables {
 /** Errors: error.role.alreadyExists (E02). */
 export function useSaveRole() {
   return useApiAction(
-    ({ isEdit, request }: SaveRoleVariables) => (isEdit ? updateRole(request) : createRole(request)),
+    ({ isEdit, request }: SaveRoleVariables) =>
+      isEdit ? updateRole(request) : createRole(request),
     { invalidate: [ROLE_KEYS.all, MENU_PERMISSION_PREFIX] },
   );
 }

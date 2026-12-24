@@ -4,7 +4,8 @@ import dayjs from 'dayjs';
 // timestamps are ISO date-times taken from the DB clock and shown in Vietnam time.
 
 const DMY_PATTERN = /^(\d{2})(\d{2})(\d{4})$/;
-const ISO_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+const ISO_DATE_TIME =
+  /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
 
 /**
  * UTC offset of zone-less server timestamps (`requestedAt`, `processedAt`, `prcsDt`, `crtDt`, …): they come from

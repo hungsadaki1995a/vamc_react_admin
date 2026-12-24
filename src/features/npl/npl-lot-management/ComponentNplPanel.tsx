@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
-import { SysButton, SysEmpty, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
+import {
+  SysButton,
+  SysEmpty,
+  SysSectionHeader,
+  SysTable,
+} from '@/components/common/sys-ui/SysListUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { useNotify } from '@/hooks/use-notify';
@@ -19,7 +24,8 @@ import styles from './npl-lot-management.module.scss';
 
 const NO_NPLS: NplLotNpl[] = [];
 
-const money = (value: number | undefined, npl: NplLotNpl) => formatMoney(value, npl.crncCd || undefined);
+const money = (value: number | undefined, npl: NplLotNpl) =>
+  formatMoney(value, npl.crncCd || undefined);
 
 interface ComponentNplPanelProps {
   /** Selected LOT; the caller remounts the panel (`key`) when it changes. */
@@ -29,7 +35,11 @@ interface ComponentNplPanelProps {
   onDirtyChange: (dirty: boolean) => void;
 }
 
-export default function ComponentNplPanel({ lotId, canWrite, onDirtyChange }: ComponentNplPanelProps) {
+export default function ComponentNplPanel({
+  lotId,
+  canWrite,
+  onDirtyChange,
+}: ComponentNplPanelProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const openNpl = useOpenDetail(NPL_MENU);
@@ -49,7 +59,8 @@ export default function ComponentNplPanel({ lotId, canWrite, onDirtyChange }: Co
   const editable = loaded && !locked && !save.isPending;
 
   const change = (next: NplLotNpl[]) => {
-    const same = next.length === saved.length && next.every((npl) => saved.some((s) => s.bndCd === npl.bndCd));
+    const same =
+      next.length === saved.length && next.every((npl) => saved.some((s) => s.bndCd === npl.bndCd));
     setDraft(same ? null : next);
     onDirtyChange(!same);
   };
@@ -194,7 +205,11 @@ export default function ComponentNplPanel({ lotId, canWrite, onDirtyChange }: Co
               <SysButton disabled={!editable} onClick={() => setAdding(true)}>
                 Add NPL
               </SysButton>
-              <SysButton look="navy" disabled={!editable || !draft} onClick={() => void handleSave()}>
+              <SysButton
+                look="navy"
+                disabled={!editable || !draft}
+                onClick={() => void handleSave()}
+              >
                 Save
               </SysButton>
             </>

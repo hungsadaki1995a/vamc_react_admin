@@ -8,7 +8,9 @@ import { apiErrorCode } from '@/utils/system-utils';
 /** "Sent (simulated). Message id: MOCK-…" in demo mode, "Sent. Message id: …" otherwise. */
 export function sentMessage(result: ZaloSendResult | null | undefined): string {
   const id = result?.extMsgId ?? result?.logId ?? '-';
-  return result?.mock ? i18n.t('messages.zalo.sentMock', { id }) : i18n.t('messages.zalo.sent', { id });
+  return result?.mock
+    ? i18n.t('messages.zalo.sentMock', { id })
+    : i18n.t('messages.zalo.sent', { id });
 }
 
 /** Author of a change: `SYSTEM` → "system", `ZALO` → "Zalo", otherwise the EMP_NO as sent. */

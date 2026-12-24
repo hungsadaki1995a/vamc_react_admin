@@ -3,7 +3,11 @@ import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { ApiError } from './error';
 import { apiNotify } from './api-notify';
 import { useAuthStore } from '@/stores/auth-store';
-import { getAccessToken, setAccessToken as setStoredAccessToken, clearTokens } from '@/utils/token-storage';
+import {
+  getAccessToken,
+  setAccessToken as setStoredAccessToken,
+  clearTokens,
+} from '@/utils/token-storage';
 import { useProjectStore } from '@/stores/project-store';
 import { useLocaleStore } from '@/stores/locale-store';
 import { toIsoLangTag } from '@/utils/locale-storage';
@@ -179,9 +183,13 @@ apiClient.interceptors.response.use(
       if (!config?.skipErrorToast) {
         // Label first + English fallback — outside React so hooks cannot be used; read via getState()
         // (same pattern as httpMessage in `lib/api/error.ts`).
-        queueMicrotask(() => apiNotify.error(
-          useLabelStore.getState().t('MESSAGE.ERROR.TEXT_NETWORK', 'Please check your network connection.'),
-        ));
+        queueMicrotask(() =>
+          apiNotify.error(
+            useLabelStore
+              .getState()
+              .t('MESSAGE.ERROR.TEXT_NETWORK', 'Please check your network connection.'),
+          ),
+        );
       }
       return Promise.reject(ApiError.fromAxiosError(error));
     }
@@ -228,10 +236,7 @@ apiClient.interceptors.response.use(
 
       try {
         // httpOnly cookie is sent automatically by the browser (withCredentials: true)
-        const { data } = await apiClient.post<{ accessToken: string }>(
-          '/api/auth/refresh',
-          {},
-        );
+        const { data } = await apiClient.post<{ accessToken: string }>('/api/auth/refresh', {});
 
         const newToken = data.accessToken;
         if (!newToken) throw new Error('No access token in refresh response');

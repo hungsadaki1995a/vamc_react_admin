@@ -45,14 +45,19 @@ export interface FormSort {
 }
 
 /** FRM001 not found, FRM002 duplicate form no. (E02), FRM003 invalid file URL (E03). */
-export const FORM_ERRORS = { notFound: 'FRM001', duplicate: 'FRM002', invalidUrl: 'FRM003' } as const;
+export const FORM_ERRORS = {
+  notFound: 'FRM001',
+  duplicate: 'FRM002',
+  invalidUrl: 'FRM003',
+} as const;
 
 const BASE = '/api/v1/platform/forms';
 
 export const getForms = (search: FormSearch, query: PageQuery) =>
   apiGet<PageResponse<FormItem>>(BASE, { ...search, ...query });
 
-export const getForm = (formNo: string) => apiGet<FormItem>(`${BASE}/${encodeURIComponent(formNo)}`);
+export const getForm = (formNo: string) =>
+  apiGet<FormItem>(`${BASE}/${encodeURIComponent(formNo)}`);
 
 export const createForm = (request: FormSaveRequest) => apiPost<FormItem>(BASE, request);
 

@@ -73,7 +73,8 @@ export const downloadBatchJobsExcel = (search: BatchJobSearch) =>
 export const getBatchJob = (jobName: string) => apiGet<BatchJobItem>(jobPath(jobName));
 
 /** BAT002 duplicate job name, BAT004 cron. */
-export const createBatchJob = (body: BatchJobSaveRequest) => apiPost<BatchJobItem>(`${BATCH_BASE}/jobs`, body);
+export const createBatchJob = (body: BatchJobSaveRequest) =>
+  apiPost<BatchJobItem>(`${BATCH_BASE}/jobs`, body);
 
 /** Saves the job settings (Use / Cron included). */
 export const updateBatchJob = (jobName: string, body: BatchJobSaveRequest) =>

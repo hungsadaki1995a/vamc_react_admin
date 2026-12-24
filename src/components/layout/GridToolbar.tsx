@@ -20,7 +20,13 @@ type GridToolbarProps = {
   actions?: React.ReactNode;
 };
 
-export default function GridToolbar({ title, totalCount, countLabel, left, actions }: GridToolbarProps) {
+export default function GridToolbar({
+  title,
+  totalCount,
+  countLabel,
+  left,
+  actions,
+}: GridToolbarProps) {
   const { template } = useTotalCountLabel();
 
   // Split the template at {0} rather than using the formatted string so only the number can be styled bold.
@@ -34,17 +40,21 @@ export default function GridToolbar({ title, totalCount, countLabel, left, actio
         {totalCount !== undefined && (
           <span className={styles.count}>
             {countLabel !== undefined ? (
-              <>{countLabel} <strong>{totalCount.toLocaleString()}</strong></>
+              <>
+                {countLabel} <strong>{totalCount.toLocaleString()}</strong>
+              </>
             ) : (
-              <>{before}<strong>{totalCount.toLocaleString()}</strong>{after}</>
+              <>
+                {before}
+                <strong>{totalCount.toLocaleString()}</strong>
+                {after}
+              </>
             )}
           </span>
         )}
         {left}
       </div>
-      <div className={styles.right}>
-        {actions}
-      </div>
+      <div className={styles.right}>{actions}</div>
     </div>
   );
 }

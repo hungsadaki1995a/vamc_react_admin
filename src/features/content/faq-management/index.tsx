@@ -66,7 +66,11 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     align: 'center',
     sorter: true,
     render: (value?: string) =>
-      value === 'Y' ? <StatusBadge tone="blue">Published</StatusBadge> : <StatusBadge>Unpublished</StatusBadge>,
+      value === 'Y' ? (
+        <StatusBadge tone="blue">Published</StatusBadge>
+      ) : (
+        <StatusBadge>Unpublished</StatusBadge>
+      ),
   },
   {
     title: 'Display Order',
@@ -76,7 +80,8 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     align: 'center',
     sorter: true,
     // Unpublished posts have no display order.
-    render: (value: number | undefined, row) => (row.published === 'Y' && value != null ? value : '-'),
+    render: (value: number | undefined, row) =>
+      row.published === 'Y' && value != null ? value : '-',
   },
   {
     title: 'Question',
@@ -181,7 +186,13 @@ export default function FaqManagement() {
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={handleSearch} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={handleSearch}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
         actions={
@@ -208,7 +219,11 @@ export default function FaqManagement() {
         onRowClick={(faq) => setModal({ mode: 'detail', faq })}
         sort={list.sort}
         onSortChange={list.setSort}
-        locale={{ emptyText: filtered ? t('messages.content.faq.noResults') : t('messages.content.faq.noPosts') }}
+        locale={{
+          emptyText: filtered
+            ? t('messages.content.faq.noResults')
+            : t('messages.content.faq.noPosts'),
+        }}
       />
       <SysPager page={list.page} pageSize={PAGE_SIZE} total={total} onChange={list.setPage} />
       <FaqDetailModal

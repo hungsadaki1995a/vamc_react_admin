@@ -34,7 +34,14 @@ export interface ApprovalDecisionPopupProps {
   onDone?: (decision: ApprovalDecision) => void;
 }
 
-export default function ApprovalDecisionPopup({ atrzHstryId, mode, details = [], target, onClose, onDone }: ApprovalDecisionPopupProps) {
+export default function ApprovalDecisionPopup({
+  atrzHstryId,
+  mode,
+  details = [],
+  target,
+  onClose,
+  onDone,
+}: ApprovalDecisionPopupProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const me = useAuthStore((s) => s.user);
@@ -50,7 +57,10 @@ export default function ApprovalDecisionPopup({ atrzHstryId, mode, details = [],
   const stage = approvalStageOf(session?.atrzProcCd);
   const stageLabel = codeLabel('approval.stages', stage);
   // Flow docs (contract 13-2, termination): the approver of a signing step confirms with [Signing Complete].
-  const approveText = stage === 'SIGN' || stage === 'END_SIGN' ? t('approval.decision.signingComplete') : t('approval.decision.confirm');
+  const approveText =
+    stage === 'SIGN' || stage === 'END_SIGN'
+      ? t('approval.decision.signingComplete')
+      : t('approval.decision.confirm');
   const requester = session?.steps?.find((s) => s.empNo === session.rtsoEmpNo)?.empNm;
 
   const switchTo = (next: ApprovalDecision) => {
@@ -64,7 +74,10 @@ export default function ApprovalDecisionPopup({ atrzHstryId, mode, details = [],
       const response = isReject
         ? await reject.mutateAsync({ atrzHstryId, rjctRsn: text })
         : await approve.mutateAsync({ atrzHstryId, cmntCn: text });
-      toast.success(response.message || t(isReject ? 'messages.approval.rejected' : 'messages.approval.approved'));
+      toast.success(
+        response.message ||
+          t(isReject ? 'messages.approval.rejected' : 'messages.approval.approved'),
+      );
       onDone?.(decision);
       onClose();
     } catch (error) {
@@ -78,7 +91,12 @@ export default function ApprovalDecisionPopup({ atrzHstryId, mode, details = [],
     <div className={styles.footer}>
       {!isReject && (
         <span className={styles.footerLeft}>
-          <ActionButton intent="danger" appearance="outlined" disabled={pending} onClick={() => switchTo('reject')}>
+          <ActionButton
+            intent="danger"
+            appearance="outlined"
+            disabled={pending}
+            onClick={() => switchTo('reject')}
+          >
             {t('approval.decision.return')}
           </ActionButton>
         </span>
@@ -100,24 +118,40 @@ export default function ApprovalDecisionPopup({ atrzHstryId, mode, details = [],
   );
 
   return (
-    <Popup open width={640} title={isReject ? t('approval.decision.reject') : t('approval.decision.approve')} onCancel={onClose} footer={footer}>
+    <Popup
+      open
+      width={640}
+      title={isReject ? t('approval.decision.reject') : t('approval.decision.approve')}
+      onCancel={onClose}
+      footer={footer}
+    >
       <LoadingSpinner spinning={isFetching && !session}>
         <ApprovalSummary
           rows={[
             { label: t('approval.fields.process'), value: session?.atrzProcNm || stageLabel },
-            { label: t('approval.fields.target'), value: session?.atrzTrgtNo ?? target ?? session?.atrzTrgtId ?? '-' },
+            {
+              label: t('approval.fields.target'),
+              value: session?.atrzTrgtNo ?? target ?? session?.atrzTrgtId ?? '-',
+            },
             {
               label: t('approval.fields.requester'),
-              value: session?.rtsoEmpNo ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}` : '-',
+              value: session?.rtsoEmpNo
+                ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}`
+                : '-',
             },
-            { label: t('approval.fields.approver'), value: me ? `${me.usrNm ?? ''} (${me.usrId})` : '-' },
+            {
+              label: t('approval.fields.approver'),
+              value: me ? `${me.usrNm ?? ''} (${me.usrId})` : '-',
+            },
             // Business content of the target from the server; the caller's rows only when it sends none.
             ...(session?.target ? targetSummaryRows(session.target) : details),
           ]}
         />
       </LoadingSpinner>
       <div className={styles.field}>
-        <label className={`${styles.label} ${isReject ? styles.required : ''}`}>{isReject ? t('approval.fields.rejectionReason') : t('approval.fields.opinion')}</label>
+        <label className={`${styles.label} ${isReject ? styles.required : ''}`}>
+          {isReject ? t('approval.fields.rejectionReason') : t('approval.fields.opinion')}
+        </label>
         <TextArea
           rows={4}
           maxLength={1000}

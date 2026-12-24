@@ -53,7 +53,9 @@ export default function SloganManagement() {
         <SloganForm key={data.sloganId ?? 'new'} slogan={data} />
       ) : (
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.content.slogan.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.content.slogan.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       )}
     </SysPage>
@@ -135,7 +137,11 @@ function SloganForm({ slogan }: { slogan: SloganSetting }) {
       </SysFieldGrid>
       {canWrite && (
         <div className={styles.footer}>
-          <SysButton look="primary" loading={save.isPending} onClick={() => void handleSubmit(onValidSubmit)()}>
+          <SysButton
+            look="primary"
+            loading={save.isPending}
+            onClick={() => void handleSubmit(onValidSubmit)()}
+          >
             {t('messages.dialog.save')}
           </SysButton>
         </div>

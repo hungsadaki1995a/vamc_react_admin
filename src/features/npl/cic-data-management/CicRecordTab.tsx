@@ -35,7 +35,13 @@ interface CicRecordTabProps {
   canWrite: boolean;
 }
 
-export default function CicRecordTab({ config, records, onChange, lastAppliedAt, canWrite }: CicRecordTabProps) {
+export default function CicRecordTab({
+  config,
+  records,
+  onChange,
+  lastAppliedAt,
+  canWrite,
+}: CicRecordTabProps) {
   const initialSearch: CicSearch = { by: config.searchOptions[0].value, keyword: '' };
   const [draft, setDraft] = useState<CicSearch>(initialSearch);
   const [applied, setApplied] = useState<CicSearch>(initialSearch);
@@ -45,7 +51,10 @@ export default function CicRecordTab({ config, records, onChange, lastAppliedAt,
   const [downloading, setDownloading] = useState(false);
 
   const columns = useMemo(() => buildColumns(config), [config]);
-  const rows = useMemo(() => records.filter((record) => matchesSearch(record, applied)), [records, applied]);
+  const rows = useMemo(
+    () => records.filter((record) => matchesSearch(record, applied)),
+    [records, applied],
+  );
   const pageRows = rows.slice((page - 1) * SYS_CODE_PAGE_SIZE, page * SYS_CODE_PAGE_SIZE);
   const detail = detailId ? records.find((record) => record.id === detailId) : undefined;
 
@@ -71,7 +80,11 @@ export default function CicRecordTab({ config, records, onChange, lastAppliedAt,
   /** Register (new or C01 overwrite of the same key) / edit; the edited record stays open in the detail popup. */
   const handleSaved = (saved: CicRecord) => {
     const exists = records.some((record) => record.id === saved.id);
-    onChange(exists ? records.map((record) => (record.id === saved.id ? saved : record)) : [...records, saved]);
+    onChange(
+      exists
+        ? records.map((record) => (record.id === saved.id ? saved : record))
+        : [...records, saved],
+    );
     setFormTarget(null);
   };
 
@@ -91,7 +104,9 @@ export default function CicRecordTab({ config, records, onChange, lastAppliedAt,
               value={draft.keyword}
               allowClear
               maxLength={100}
-              onChange={(event) => setDraft((current) => ({ ...current, keyword: event.target.value }))}
+              onChange={(event) =>
+                setDraft((current) => ({ ...current, keyword: event.target.value }))
+              }
               onPressEnter={() => search(draft)}
             />
           </div>
@@ -101,7 +116,13 @@ export default function CicRecordTab({ config, records, onChange, lastAppliedAt,
       <SysSectionHeader
         total={rows.length}
         totalNote={lastAppliedAt ? `, Last applied ${formatSysDateTime(lastAppliedAt)}` : undefined}
-        actions={<SysExcelButton onClick={() => void handleDownload()} loading={downloading} disabled={rows.length === 0} />}
+        actions={
+          <SysExcelButton
+            onClick={() => void handleDownload()}
+            loading={downloading}
+            disabled={rows.length === 0}
+          />
+        }
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
@@ -119,7 +140,12 @@ export default function CicRecordTab({ config, records, onChange, lastAppliedAt,
           dataSource={pageRows}
           onRowClick={(record) => setDetailId(record.id)}
         />
-        <SysPager page={page} pageSize={SYS_CODE_PAGE_SIZE} total={rows.length} onChange={setPage} />
+        <SysPager
+          page={page}
+          pageSize={SYS_CODE_PAGE_SIZE}
+          total={rows.length}
+          onChange={setPage}
+        />
       </div>
 
       {detail && (

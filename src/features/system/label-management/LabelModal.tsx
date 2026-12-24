@@ -72,7 +72,13 @@ function toFormValues(label?: LabelListItem): FormValues {
 }
 
 /** i18n Label Management - Register/Edit (VPA090403P01). Registers the key only; texts are entered on the list. */
-export default function LabelModal({ label, canWrite, onClose, onSaved, onDeleted }: LabelModalProps) {
+export default function LabelModal({
+  label,
+  canWrite,
+  onClose,
+  onSaved,
+  onDeleted,
+}: LabelModalProps) {
   const { t } = useTranslation();
   const isEdit = label !== undefined;
   const { toast } = useNotify();
@@ -97,11 +103,15 @@ export default function LabelModal({ label, canWrite, onClose, onSaved, onDelete
       if (key in patch) clearError(key);
     });
     // A changed key part changes the composed Label Key: its duplicate message no longer applies.
-    if (['type', 'scope', 'scrnId', 'lblSeCd', 'code'].some((key) => key in patch)) clearError('lblKey');
+    if (['type', 'scope', 'scrnId', 'lblSeCd', 'code'].some((key) => key in patch))
+      clearError('lblKey');
   };
 
   const changeScope = (scope: Scope) =>
-    change({ scope, scrnId: scope === 'C' ? COMMON_SCREEN_ID : values.scope === 'C' ? '' : values.scrnId });
+    change({
+      scope,
+      scrnId: scope === 'C' ? COMMON_SCREEN_ID : values.scope === 'C' ? '' : values.scrnId,
+    });
 
   const validateFormat = (): boolean => {
     let valid = true;
@@ -251,7 +261,11 @@ export default function LabelModal({ label, canWrite, onClose, onSaved, onDelete
           />
         </SysField>
         <SysField label="Label Key" span="full" error={errors.lblKey}>
-          <TextInput value={labelKey} placeholder="[Screen ID].[Label Type]_[Label Code]" disabled />
+          <TextInput
+            value={labelKey}
+            placeholder="[Screen ID].[Label Type]_[Label Code]"
+            disabled
+          />
         </SysField>
         <SysField label="Description" span="full">
           <TextArea

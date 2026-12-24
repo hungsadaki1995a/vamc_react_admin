@@ -13,7 +13,11 @@ export default function BannerThumb({ fileUnqId, alt }: BannerThumbProps) {
   const preview = useAttachmentPreview(fileUnqId);
   return (
     <span className={styles.thumb}>
-      {preview ? <img src={preview} alt={alt} className={styles.thumbImage} /> : <FileImageOutlined className={styles.thumbIcon} />}
+      {preview ? (
+        <img src={preview} alt={alt} className={styles.thumbImage} />
+      ) : (
+        <FileImageOutlined className={styles.thumbIcon} />
+      )}
     </span>
   );
 }

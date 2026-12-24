@@ -55,7 +55,9 @@ export const useComcdStore = create<ComcdStore>()((set, get) => ({
           set({ codes: fresh });
           idbSet(cacheKey, fresh);
         })
-        .catch(() => { /* keep stale data on error */ });
+        .catch(() => {
+          /* keep stale data on error */
+        });
       return;
     }
 
@@ -73,6 +75,5 @@ export const useComcdStore = create<ComcdStore>()((set, get) => ({
   getOptions: (cdDmnId) =>
     (get().codes[cdDmnId] ?? []).map((c) => ({ label: c.cdNm, value: c.cd })),
 
-  getCodeName: (cdDmnId, cd) =>
-    get().codes[cdDmnId]?.find((c) => c.cd === cd)?.cdNm ?? cd,
+  getCodeName: (cdDmnId, cd) => get().codes[cdDmnId]?.find((c) => c.cd === cd)?.cdNm ?? cd,
 }));

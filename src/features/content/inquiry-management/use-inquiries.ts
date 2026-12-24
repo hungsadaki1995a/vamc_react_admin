@@ -24,10 +24,10 @@ export interface UseInquiriesParams {
   sortBy?: string;
   sortDirection?: 'ASC' | 'DESC';
   answerStatus?: string; // empty string for All, 'ANSWERED', 'UNANSWERED'
-  category?: string;     // empty string for All, 'CST', 'ETC', etc.
-  fromDate?: string;     // 'DD/MM/YYYY'; empty = no lower bound
-  toDate?: string;       // 'DD/MM/YYYY'; empty = no upper bound
-  keyword?: string;      // empty string
+  category?: string; // empty string for All, 'CST', 'ETC', etc.
+  fromDate?: string; // 'DD/MM/YYYY'; empty = no lower bound
+  toDate?: string; // 'DD/MM/YYYY'; empty = no upper bound
+  keyword?: string; // empty string
 }
 
 export interface UseInquiriesResult {
@@ -188,8 +188,8 @@ export function useInquiries(
     ...queryResult,
     items: queryResult.data?.items ?? [],
     total: queryResult.data?.total ?? 0,
-    page: queryResult.data?.page ?? (params.page ?? 1),
-    pageSize: queryResult.data?.pageSize ?? (params.pageSize ?? 15),
+    page: queryResult.data?.page ?? params.page ?? 1,
+    pageSize: queryResult.data?.pageSize ?? params.pageSize ?? 15,
     totalPages: queryResult.data?.totalPages ?? 0,
   };
 }

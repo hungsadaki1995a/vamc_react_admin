@@ -12,10 +12,7 @@ function AppCheckbox({ className, ...props }: AppCheckboxProps) {
 
 function AppCheckboxGroup<T = string | number>({ className, ...props }: AppCheckboxGroupProps<T>) {
   return (
-    <Checkbox.Group<T>
-      {...props}
-      className={[styles.group, className].filter(Boolean).join(' ')}
-    />
+    <Checkbox.Group<T> {...props} className={[styles.group, className].filter(Boolean).join(' ')} />
   );
 }
 

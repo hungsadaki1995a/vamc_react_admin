@@ -68,9 +68,7 @@ export default function FilterPanel({
         </div>
       </div>
       <div className={styles.body}>
-        <div className={styles.fields}>
-          {children}
-        </div>
+        <div className={styles.fields}>{children}</div>
       </div>
     </div>
   );

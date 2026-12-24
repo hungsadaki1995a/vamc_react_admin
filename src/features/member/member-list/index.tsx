@@ -62,13 +62,9 @@ const MEMBERSHIP_OPTIONS: { label: string; value: MembershipType }[] = [
   { label: 'None', value: 'None' },
 ];
 
-const DEFAULT_MEMBER_TYPES: MemberType[] = MEMBER_TYPE_OPTIONS.map(
-  (o) => o.value,
-);
+const DEFAULT_MEMBER_TYPES: MemberType[] = MEMBER_TYPE_OPTIONS.map((o) => o.value);
 const DEFAULT_STATUSES: MemberStatus[] = STATUS_OPTIONS.map((o) => o.value);
-const DEFAULT_MEMBERSHIPS: MembershipType[] = MEMBERSHIP_OPTIONS.map(
-  (o) => o.value,
-);
+const DEFAULT_MEMBERSHIPS: MembershipType[] = MEMBERSHIP_OPTIONS.map((o) => o.value);
 
 const SEARCH_FIELD_OPTIONS: { label: string; value: MemberSearchField }[] = [
   { label: 'Member Code', value: 'MBR_NO' },
@@ -90,8 +86,7 @@ function deriveMemberGrade(item: MemberItem): MemberGrade {
 function deriveMemberStatus(item: MemberItem): MemberStatus {
   if (item.status) return item.status;
   if (item.accountStatus === 'Locked') return 'Locked';
-  if (item.memberClassification === 'Pending (Approval)')
-    return 'Pending Approval';
+  if (item.memberClassification === 'Pending (Approval)') return 'Pending Approval';
   if (item.memberClassification === 'Rejected') return 'Rejected';
   return 'Active';
 }
@@ -132,15 +127,11 @@ export default function MemberList() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(20);
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
-  const [sortDirection, setSortDirection] = useState<
-    'ASC' | 'DESC' | undefined
-  >(undefined);
+  const [sortDirection, setSortDirection] = useState<'ASC' | 'DESC' | undefined>(undefined);
   const [searchNonce, setSearchNonce] = useState(0);
 
   // ── Local State & Overrides ────────────────────────────────────────────────
-  const [memberOverrides, setMemberOverrides] = useState<
-    Record<string, Partial<MemberItem>>
-  >({});
+  const [memberOverrides, setMemberOverrides] = useState<Record<string, Partial<MemberItem>>>({});
 
   // ── Modals State ───────────────────────────────────────────────────────────
   const [detailModalVisible, setDetailModalVisible] = useState(false);
@@ -156,24 +147,17 @@ export default function MemberList() {
   });
 
   const [newMemberModalVisible, setNewMemberModalVisible] = useState(false);
-  const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>(
-    'register',
-  );
-  const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(
-    null,
-  );
+  const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>('register');
+  const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(null);
 
   // ── Filter State (matches Figma 3412:17631) ────────────────────────────────
   // Approval Period
-  const [dateRange, setDateRange] = useState<
-    [dayjs.Dayjs | null, dayjs.Dayjs | null] | null
-  >(null);
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
 
   // Member Grade (default: Temporary, General, Full checked; Deleted unchecked)
   const [memberGradeAll, setMemberGradeAll] = useState(false);
-  const [selectedMemberGrades, setSelectedMemberGrades] = useState<
-    MemberGrade[]
-  >(DEFAULT_MEMBER_GRADES);
+  const [selectedMemberGrades, setSelectedMemberGrades] =
+    useState<MemberGrade[]>(DEFAULT_MEMBER_GRADES);
 
   // Member Type (default: All checked)
   const [memberTypeAll, setMemberTypeAll] = useState(true);
@@ -186,8 +170,7 @@ export default function MemberList() {
 
   // Status (default: All checked)
   const [statusAll, setStatusAll] = useState(true);
-  const [selectedStatuses, setSelectedStatuses] =
-    useState<MemberStatus[]>(DEFAULT_STATUSES);
+  const [selectedStatuses, setSelectedStatuses] = useState<MemberStatus[]>(DEFAULT_STATUSES);
 
   // Membership (default: All checked)
   const [membershipAll, setMembershipAll] = useState(true);
@@ -254,11 +237,7 @@ export default function MemberList() {
     setMemberTypeAll,
     setSelectedMemberTypes,
   );
-  const statusHandlers = makeCheckboxHandlers(
-    DEFAULT_STATUSES,
-    setStatusAll,
-    setSelectedStatuses,
-  );
+  const statusHandlers = makeCheckboxHandlers(DEFAULT_STATUSES, setStatusAll, setSelectedStatuses);
   const membershipHandlers = makeCheckboxHandlers(
     DEFAULT_MEMBERSHIPS,
     setMembershipAll,
@@ -345,12 +324,8 @@ export default function MemberList() {
     setApprovalModalVisible(true);
   };
 
-  const handleUpdateAccountStatus = (
-    memberId: string,
-    newAccountStatus: AccountStatus,
-  ) => {
-    const mappedStatus: MemberStatus =
-      newAccountStatus === 'Locked' ? 'Locked' : 'Active';
+  const handleUpdateAccountStatus = (memberId: string, newAccountStatus: AccountStatus) => {
+    const mappedStatus: MemberStatus = newAccountStatus === 'Locked' ? 'Locked' : 'Active';
     setMemberOverrides((prev) => ({
       ...prev,
       [memberId]: {
@@ -395,8 +370,7 @@ export default function MemberList() {
         ...selectedMember,
         approvalStatus: newApprovalStatus,
         ...(mappedStatus ? { status: mappedStatus } : {}),
-        assignee:
-          newAssignee !== undefined ? newAssignee : selectedMember.assignee,
+        assignee: newAssignee !== undefined ? newAssignee : selectedMember.assignee,
       });
     }
   };
@@ -417,8 +391,7 @@ export default function MemberList() {
   };
 
   // ── Table Column Definitions ───────────────────────────────────────────────
-  const showDeletedColumns =
-    appliedFilters.selectedMemberGrades.includes('Deleted');
+  const showDeletedColumns = appliedFilters.selectedMemberGrades.includes('Deleted');
 
   const getSortOrder = (field: string): SortOrder =>
     sortBy === field ? (sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
@@ -445,9 +418,7 @@ export default function MemberList() {
         else if (grade === 'Full') gradeClass = styles.gradeFull;
         else if (grade === 'Deleted') gradeClass = styles.gradeDeleted;
 
-        return (
-          <span className={`${styles.gradeBadge} ${gradeClass}`}>{grade}</span>
-        );
+        return <span className={`${styles.gradeBadge} ${gradeClass}`}>{grade}</span>;
       },
     },
     {
@@ -460,10 +431,7 @@ export default function MemberList() {
       render: (_: unknown, record: MemberItem) => {
         const status = deriveMemberStatus(record);
         let statusClass = styles.statusActive;
-        if (
-          status === 'Pending Approval' ||
-          status === 'Supplement Requested'
-        ) {
+        if (status === 'Pending Approval' || status === 'Supplement Requested') {
           statusClass = styles.statusPendingApproval;
         } else if (status === 'Rejected') {
           statusClass = styles.statusRejected;
@@ -481,7 +449,8 @@ export default function MemberList() {
             type="button"
             className={`${styles.statusBadge} ${statusClass}`}
             onClick={(e) => handleOpenApproval(record, e)}
-            title="Click to update status">
+            title="Click to update status"
+          >
             {status}
           </button>
         );
@@ -498,7 +467,8 @@ export default function MemberList() {
         <span
           className={styles.memberCodeLink}
           onClick={() => handleOpenDetail(record)}
-          title="Click to view member details">
+          title="Click to view member details"
+        >
           {val}
         </span>
       ),
@@ -537,9 +507,7 @@ export default function MemberList() {
       width: 140,
       sorter: true,
       sortOrder: getSortOrder('mbrTypeCd'),
-      render: (val: MemberType) => (
-        <span>{val === 'General' ? 'Individual' : val}</span>
-      ),
+      render: (val: MemberType) => <span>{val === 'General' ? 'Individual' : val}</span>,
     },
     {
       title: 'Company Name',
@@ -594,9 +562,7 @@ export default function MemberList() {
             align: 'center' as const,
             sorter: true,
             sortOrder: getSortOrder('mbrshpPayCd'),
-            render: (val?: string) => (
-              <span>{val && val !== 'None' ? val : '-'}</span>
-            ),
+            render: (val?: string) => <span>{val && val !== 'None' ? val : '-'}</span>,
           },
           {
             title: 'Membership Expiry Date',
@@ -618,9 +584,7 @@ export default function MemberList() {
             sortOrder: getSortOrder('aprvDt'),
             render: (val: string, record: MemberItem) => (
               <span>
-                {deriveMemberGrade(record) === 'Temporary'
-                  ? '-'
-                  : formatDisplayDate(val)}
+                {deriveMemberGrade(record) === 'Temporary' ? '-' : formatDisplayDate(val)}
               </span>
             ),
           },
@@ -639,12 +603,7 @@ export default function MemberList() {
             render: (val?: string) => {
               const { text, isDanger } = formatPaymentDeadline(val);
               return (
-                <span
-                  className={
-                    isDanger ? styles.paymentDeadlineDanger : undefined
-                  }>
-                  {text}
-                </span>
+                <span className={isDanger ? styles.paymentDeadlineDanger : undefined}>{text}</span>
               );
             },
           },
@@ -676,11 +635,7 @@ export default function MemberList() {
     },
   ];
 
-  const handleTableChange: TableProps<MemberItem>['onChange'] = (
-    _pagination,
-    _filters,
-    sorter,
-  ) => {
+  const handleTableChange: TableProps<MemberItem>['onChange'] = (_pagination, _filters, sorter) => {
     const singleSorter = Array.isArray(sorter) ? sorter[0] : sorter;
     if (singleSorter?.columnKey && singleSorter.order) {
       setSortBy(String(singleSorter.columnKey));
@@ -704,9 +659,7 @@ export default function MemberList() {
           <RightOutlined className={styles.breadcrumbSeparator} />
           <span className={styles.breadcrumbItem}>Member Management</span>
           <RightOutlined className={styles.breadcrumbSeparator} />
-          <span className={styles.breadcrumbActive}>
-            Active Member Management
-          </span>
+          <span className={styles.breadcrumbActive}>Active Member Management</span>
         </div>
       </div>
 
@@ -732,9 +685,7 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Member Grade</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox
-                    checked={memberGradeAll}
-                    onChange={memberGradeHandlers.onAllChange}>
+                  <AppCheckbox checked={memberGradeAll} onChange={memberGradeHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -750,9 +701,7 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Member Type</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
-                  <AppCheckbox
-                    checked={memberTypeAll}
-                    onChange={memberTypeHandlers.onAllChange}>
+                  <AppCheckbox checked={memberTypeAll} onChange={memberTypeHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -792,10 +741,9 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Status</span>
               <div className={styles.filterControl}>
                 <div
-                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}>
-                  <AppCheckbox
-                    checked={statusAll}
-                    onChange={statusHandlers.onAllChange}>
+                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}
+                >
+                  <AppCheckbox checked={statusAll} onChange={statusHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -811,10 +759,9 @@ export default function MemberList() {
               <span className={styles.filterLabel}>Membership</span>
               <div className={styles.filterControl}>
                 <div
-                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}>
-                  <AppCheckbox
-                    checked={membershipAll}
-                    onChange={membershipHandlers.onAllChange}>
+                  className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}
+                >
+                  <AppCheckbox checked={membershipAll} onChange={membershipHandlers.onAllChange}>
                     All
                   </AppCheckbox>
                   <AppCheckbox.Group
@@ -856,7 +803,8 @@ export default function MemberList() {
             action="excelDownload"
             disabled={totalCount === 0}
             loading={isExporting}
-            onClick={handleExportExcel}>
+            onClick={handleExportExcel}
+          >
             Excel Download
           </ActionButton>
           {canWrite && (
@@ -869,7 +817,8 @@ export default function MemberList() {
                   setMemberFormMode('register');
                   setEditMemberTarget(null);
                   setNewMemberModalVisible(true);
-                }}>
+                }}
+              >
                 New
               </ActionButton>
             </>
@@ -906,9 +855,7 @@ export default function MemberList() {
         member={selectedMember}
         onClose={() => setDetailModalVisible(false)}
         onStatusChange={handleUpdateAccountStatus}
-        onApprovalChange={(id, status) =>
-          handleUpdateApprovalStatus(id, status)
-        }
+        onApprovalChange={(id, status) => handleUpdateApprovalStatus(id, status)}
         onEdit={(target) => {
           setDetailModalVisible(false);
           setMemberFormMode('edit');
@@ -918,11 +865,7 @@ export default function MemberList() {
       />
 
       <MemberApprovalModal
-        mbrNo={
-          approvalModalVisible && approvalMember
-            ? approvalMember.memberCode
-            : null
-        }
+        mbrNo={approvalModalVisible && approvalMember ? approvalMember.memberCode : null}
         memberName={approvalMember?.memberName}
         canWrite={canWrite}
         onClose={() => setApprovalModalVisible(false)}

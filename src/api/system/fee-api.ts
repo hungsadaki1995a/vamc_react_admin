@@ -105,12 +105,14 @@ export const updateFee = (feeId: string, request: FeeRequest) =>
   apiPut<Fee>(`${BASE}/${encodeURIComponent(feeId)}`, request);
 
 /** Use switch — only used for legacy `MDT` rows, which PUT rejects. */
-export const changeFeeUse = (feeIds: string[], useYn: YesNo) => apiPatch<number>(`${BASE}/use`, { feeIds, useYn });
+export const changeFeeUse = (feeIds: string[], useYn: YesNo) =>
+  apiPatch<number>(`${BASE}/use`, { feeIds, useYn });
 
 /** Only for legacy `MDT` rows: items not in use (FEE001) and not referenced (FEE003). */
 export const deleteFees = (feeIds: string[]) => apiDelete<number>(BASE, { feeIds });
 
-export const downloadFeeExcel = (search: FeeSearch) => apiDownload(`${BASE}/excel`, 'fees.xlsx', search);
+export const downloadFeeExcel = (search: FeeSearch) =>
+  apiDownload(`${BASE}/excel`, 'fees.xlsx', search);
 
 // ── Fee Schedule (VPA090103P02) ──────────────────────────────────────────────
 // One record per fee batch, shown at the bottom of the user Fee Guide (VPW03020601).
@@ -141,4 +143,5 @@ export interface FeeScheduleRequest {
 
 export const getFeeSchedule = () => apiGet<FeeSchedule>(`${BASE}/schedule`, undefined, {});
 
-export const updateFeeSchedule = (request: FeeScheduleRequest) => apiPut<FeeSchedule>(`${BASE}/schedule`, request);
+export const updateFeeSchedule = (request: FeeScheduleRequest) =>
+  apiPut<FeeSchedule>(`${BASE}/schedule`, request);

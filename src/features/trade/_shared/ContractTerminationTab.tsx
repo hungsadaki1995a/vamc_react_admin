@@ -11,7 +11,13 @@ import AppRadio from '@/components/inputs/AppRadio';
 import TextArea from '@/components/inputs/TextArea';
 import { useNotify } from '@/hooks/use-notify';
 import { tradeProcessCode } from '@/api/trade/trade-api';
-import type { TradeAppKind, TradeContractDetail, TradeContractEnd, TradeContractKind, TradeFile } from '@/api/trade/trade-api';
+import type {
+  TradeAppKind,
+  TradeContractDetail,
+  TradeContractEnd,
+  TradeContractKind,
+  TradeFile,
+} from '@/api/trade/trade-api';
 import type { EndReason, FeeHandling } from '@/api/trade/trade-contract-api';
 import type { ApprovalDetailRow } from '@/features/approval/_shared/ApprovalParts';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
@@ -38,10 +44,31 @@ const reasonLabel = (code?: string) => codeLabel('trade.contract.termination.rea
 
 function terminationColumns(t: TFunction): TableColumnsType<TradeContractEnd> {
   return [
-    { title: t('trade.contract.termination.reason'), dataIndex: 'endRsnCd', width: 150, render: (v?: string) => reasonLabel(v) },
-    { title: t('trade.contract.termination.feeHandling'), dataIndex: 'feeHndlCd', width: 120, render: (v?: string) => codeLabel('trade.contract.termination.feeHandlings', v) },
-    { title: t('trade.common.status'), dataIndex: 'endSttsCd', width: 150, render: (v?: string) => codeLabel('trade.contract.termination.statuses', v) },
-    { title: t('trade.contract.termination.closedOn'), dataIndex: 'endDmy', width: 110, align: 'center', render: (v?: string) => formatDmy(v) },
+    {
+      title: t('trade.contract.termination.reason'),
+      dataIndex: 'endRsnCd',
+      width: 150,
+      render: (v?: string) => reasonLabel(v),
+    },
+    {
+      title: t('trade.contract.termination.feeHandling'),
+      dataIndex: 'feeHndlCd',
+      width: 120,
+      render: (v?: string) => codeLabel('trade.contract.termination.feeHandlings', v),
+    },
+    {
+      title: t('trade.common.status'),
+      dataIndex: 'endSttsCd',
+      width: 150,
+      render: (v?: string) => codeLabel('trade.contract.termination.statuses', v),
+    },
+    {
+      title: t('trade.contract.termination.closedOn'),
+      dataIndex: 'endDmy',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
     { title: t('trade.common.note'), dataIndex: 'endRsnCn', render: (v?: string) => v || '-' },
   ];
 }
@@ -54,12 +81,19 @@ interface ContractTerminationTabProps {
   details: ApprovalDetailRow[];
 }
 
-export default function ContractTerminationTab({ kind, contractKind, detail, actions, details }: ContractTerminationTabProps) {
+export default function ContractTerminationTab({
+  kind,
+  contractKind,
+  detail,
+  actions,
+  details,
+}: ContractTerminationTabProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const ctrtCd = detail.srvcCtrtCd;
   const terminations = detail.terminations ?? [];
-  const current = terminations.find((end) => end.endSttsCd !== 'CMPTN') ?? terminations[terminations.length - 1];
+  const current =
+    terminations.find((end) => end.endSttsCd !== 'CMPTN') ?? terminations[terminations.length - 1];
   const upload = useUploadTerminationDocument();
   const complete = useCompleteTermination();
   const requestApproval = useRequestTerminationApproval();
@@ -83,12 +117,20 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
           <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.fileItem}>
             <span>{file.fileNm}</span>
             {file.previewUrl && (
-              <button type="button" className={styles.officerLink} onClick={() => openFile.mutate(file.previewUrl as string)}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                onClick={() => openFile.mutate(file.previewUrl as string)}
+              >
                 {t('trade.common.preview')}
               </button>
             )}
             {file.downloadUrl && (
-              <button type="button" className={styles.officerLink} onClick={() => openFile.mutate(file.downloadUrl as string)}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                onClick={() => openFile.mutate(file.downloadUrl as string)}
+              >
                 {t('trade.common.download')}
               </button>
             )}
@@ -108,7 +150,12 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
           </ActionButton>
         </div>
       )}
-      <DataTable<TradeContractEnd> rowKey="ctrtEndId" columns={terminationColumns(t)} dataSource={terminations} pagination={false} />
+      <DataTable<TradeContractEnd>
+        rowKey="ctrtEndId"
+        columns={terminationColumns(t)}
+        dataSource={terminations}
+        pagination={false}
+      />
       {current && (
         <>
           <section className={`${styles.section} ${styles.gridSpaced}`}>
@@ -122,7 +169,14 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
                 uploadButtonText={t('trade.contract.termination.registerMinutes')}
                 onFileSelect={(selected) =>
                   void run(
-                    () => upload.mutateAsync({ kind: contractKind, appKind: kind, ctrtCd, files: selected, as: 'draft' }),
+                    () =>
+                      upload.mutateAsync({
+                        kind: contractKind,
+                        appKind: kind,
+                        ctrtCd,
+                        files: selected,
+                        as: 'draft',
+                      }),
                     t('messages.trade.minutesRegistered'),
                   )
                 }
@@ -130,7 +184,9 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
             )}
           </section>
           <section className={styles.section}>
-            <div className={styles.sectionTitle}>{t('trade.contract.termination.signedMinutes')}</div>
+            <div className={styles.sectionTitle}>
+              {t('trade.contract.termination.signedMinutes')}
+            </div>
             {files(current.scanFiles, t('trade.contract.termination.noSignedMinutes'))}
             {actions.has('ATTACH_TERMINATION_SCAN') && (
               <FileUploadBox
@@ -140,7 +196,14 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
                 uploadButtonText={t('trade.contract.termination.uploadSignedMinutes')}
                 onFileSelect={(selected) =>
                   void run(
-                    () => upload.mutateAsync({ kind: contractKind, appKind: kind, ctrtCd, files: selected, as: 'signed' }),
+                    () =>
+                      upload.mutateAsync({
+                        kind: contractKind,
+                        appKind: kind,
+                        ctrtCd,
+                        files: selected,
+                        as: 'signed',
+                      }),
                     t('messages.trade.minutesScanAttached'),
                   )
                 }
@@ -149,22 +212,36 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
           </section>
           <div className={styles.checkActions}>
             {actions.has('REQUEST_TERMINATION_APPROVAL') && (
-              <ActionButton intent="secondary" appearance="filled" onClick={() => setRequesting('approval')}>
+              <ActionButton
+                intent="secondary"
+                appearance="filled"
+                onClick={() => setRequesting('approval')}
+              >
                 {t('trade.contract.termination.requestApproval')}
               </ActionButton>
             )}
             {actions.has('REQUEST_TERMINATION_SIGNATURE') && (
-              <ActionButton intent="secondary" appearance="filled" onClick={() => setRequesting('signature')}>
+              <ActionButton
+                intent="secondary"
+                appearance="filled"
+                onClick={() => setRequesting('signature')}
+              >
                 {t('trade.contract.termination.requestSignature')}
               </ActionButton>
             )}
-            {(actions.has('COMPLETE_TERMINATION') || (current.endSttsCd === 'SGNCP' && actions.has('ATTACH_TERMINATION_SCAN'))) && (
+            {(actions.has('COMPLETE_TERMINATION') ||
+              (current.endSttsCd === 'SGNCP' && actions.has('ATTACH_TERMINATION_SCAN'))) && (
               <ActionButton
                 intent="danger"
                 appearance="filled"
                 loading={complete.isPending}
                 disabled={!actions.has('COMPLETE_TERMINATION')}
-                onClick={() => void run(() => complete.mutateAsync({ kind: contractKind, ctrtCd }), t('messages.trade.terminated'))}
+                onClick={() =>
+                  void run(
+                    () => complete.mutateAsync({ kind: contractKind, ctrtCd }),
+                    t('messages.trade.terminated'),
+                  )
+                }
               >
                 {t('trade.contract.termination.closeContract')}
               </ActionButton>
@@ -173,13 +250,31 @@ export default function ContractTerminationTab({ kind, contractKind, detail, act
         </>
       )}
 
-      {starting && <StartTerminationModal kind={kind} contractKind={contractKind} detail={detail} onClose={() => setStarting(false)} />}
+      {starting && (
+        <StartTerminationModal
+          kind={kind}
+          contractKind={contractKind}
+          detail={detail}
+          onClose={() => setStarting(false)}
+        />
+      )}
       {requesting && (
         <ApprovalRequestPopup
           atrzProcCd={tradeProcessCode(kind, requesting === 'approval' ? 'END' : 'END_SIGN')}
-          details={[...details, { label: t('trade.contract.termination.termination'), value: reasonLabel(current?.endRsnCd) }]}
+          details={[
+            ...details,
+            {
+              label: t('trade.contract.termination.termination'),
+              value: reasonLabel(current?.endRsnCd),
+            },
+          ]}
           onSubmit={async (body) => {
-            const response = await requestApproval.mutateAsync({ kind: contractKind, ctrtCd, step: requesting, body });
+            const response = await requestApproval.mutateAsync({
+              kind: contractKind,
+              ctrtCd,
+              step: requesting,
+              body,
+            });
             toast.success(response.message || t('messages.approval.requested'));
             setRequesting(null);
           }}
@@ -220,7 +315,9 @@ function StartTerminationModal({
           endRsnCd: reason,
           ...(reason !== 'CMPL' ? { feeHndlCd: feeHandling } : {}),
           note: note.trim() || undefined,
-          ...(kind === 'purchase' ? { drctTrdYn: directTrade ? ('Y' as const) : ('N' as const) } : {}),
+          ...(kind === 'purchase'
+            ? { drctTrdYn: directTrade ? ('Y' as const) : ('N' as const) }
+            : {}),
         },
       });
       toast.success(response.message || t('messages.trade.terminationStarted'));
@@ -246,7 +343,9 @@ function StartTerminationModal({
       confirmDisabled={needsNote && !note.trim()}
     >
       <div className={styles.field}>
-        <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.termination.reason')}</span>
+        <span className={`${styles.fieldLabel} ${styles.required}`}>
+          {t('trade.contract.termination.reason')}
+        </span>
         <AppRadio.Group
           value={reason}
           onChange={(e) => setReason(e.target.value as EndReason)}
@@ -264,7 +363,10 @@ function StartTerminationModal({
           <AppRadio.Group
             value={feeHandling}
             onChange={(e) => setFeeHandling(e.target.value as FeeHandling)}
-            options={FEE_HANDLINGS.map((value) => ({ value, label: codeLabel('trade.contract.termination.feeHandlings', value) }))}
+            options={FEE_HANDLINGS.map((value) => ({
+              value,
+              label: codeLabel('trade.contract.termination.feeHandlings', value),
+            }))}
           />
         </div>
       )}
@@ -274,8 +376,16 @@ function StartTerminationModal({
         </AppCheckbox>
       )}
       <div className={styles.field}>
-        <span className={`${styles.fieldLabel} ${needsNote ? styles.required : ''}`}>{needsNote ? t('trade.contract.termination.terminationReason') : t('trade.common.note')}</span>
-        <TextArea rows={3} maxLength={1000} showCount value={note} onChange={(e) => setNote(e.target.value)} />
+        <span className={`${styles.fieldLabel} ${needsNote ? styles.required : ''}`}>
+          {needsNote ? t('trade.contract.termination.terminationReason') : t('trade.common.note')}
+        </span>
+        <TextArea
+          rows={3}
+          maxLength={1000}
+          showCount
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
       </div>
       {needsNote && <div className={styles.notice}>{t('messages.trade.cancelNoticeHint')}</div>}
     </Popup>

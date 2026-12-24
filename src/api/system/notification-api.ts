@@ -13,8 +13,15 @@ export type NotiProcessType = 'RCPT' | 'PRCS' | '1ST_ATRZ' | '2ND_ATRZ' | 'CMPTN
 export type NotiLang = 'VN' | 'EN';
 
 /** Design labels of the channel / recipient type codes. */
-export const NOTI_CHANNEL_LABELS: Record<NotiChannel, string> = { MAIL: 'EMAIL', ZALO: 'ZALO_ZNS', PUSH: 'PUSH' };
-export const NOTI_RECIPIENT_LABELS: Record<NotiRecipientType, string> = { MBR: 'User', EMP: 'Admin' };
+export const NOTI_CHANNEL_LABELS: Record<NotiChannel, string> = {
+  MAIL: 'EMAIL',
+  ZALO: 'ZALO_ZNS',
+  PUSH: 'PUSH',
+};
+export const NOTI_RECIPIENT_LABELS: Record<NotiRecipientType, string> = {
+  MBR: 'User',
+  EMP: 'Admin',
+};
 
 // ── Notification Message ─────────────────────────────────────────────────────
 
@@ -107,10 +114,18 @@ export const getNotificationMessages = (search: NotificationMessageSearch, query
 export const getNotificationMessage = (id: string) =>
   apiGet<NotificationMessageItem>(`${NOTI_MSG_BASE}/${encodeURIComponent(id)}`);
 
-export const getNotificationVariables = () => apiGet<NotificationVariable[]>(`${NOTI_MSG_BASE}/variables`);
+export const getNotificationVariables = () =>
+  apiGet<NotificationVariable[]>(`${NOTI_MSG_BASE}/variables`);
 
-export const downloadNotificationMessagesExcel = (search: NotificationMessageSearch, query: PageQuery) =>
-  apiDownload(`${NOTI_MSG_BASE}/excel`, 'notification-messages.xlsx', { ...search, sortBy: query.sortBy, sortDirection: query.sortDirection });
+export const downloadNotificationMessagesExcel = (
+  search: NotificationMessageSearch,
+  query: PageQuery,
+) =>
+  apiDownload(`${NOTI_MSG_BASE}/excel`, 'notification-messages.xlsx', {
+    ...search,
+    sortBy: query.sortBy,
+    sortDirection: query.sortDirection,
+  });
 
 export const createNotificationMessage = (request: NotificationMessageRequest) =>
   apiPost<NotificationMessageItem>(NOTI_MSG_BASE, request);
@@ -123,7 +138,8 @@ export const changeNotificationMessageUse = (id: string, useYn: YesNo) =>
   apiPatch<NotificationMessageItem>(`${NOTI_MSG_BASE}/${encodeURIComponent(id)}/use`, { useYn });
 
 /** Not on the v0.8 screen; kept for API completeness. */
-export const deleteNotificationMessages = (notiMsgIds: string[]) => apiDelete<number>(NOTI_MSG_BASE, { notiMsgIds });
+export const deleteNotificationMessages = (notiMsgIds: string[]) =>
+  apiDelete<number>(NOTI_MSG_BASE, { notiMsgIds });
 
 // ── Notification Send History ────────────────────────────────────────────────
 

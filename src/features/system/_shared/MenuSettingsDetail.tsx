@@ -62,11 +62,7 @@ export default function MenuSettingsDetail({
   const readOnly = !canWrite;
 
   const menuCodeField = (
-    <SysField
-      label="Menu Code"
-      required
-      error={errors.menuCd}
-    >
+    <SysField label="Menu Code" required error={errors.menuCd}>
       {/* Cannot be changed after saving. */}
       <TextInput
         value={form.menuCd}

@@ -10,8 +10,18 @@ import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
-import { EMAIL_PATTERN, EMP_NO_PATTERN, EMP_STATUS_OPTIONS, MOBILE_PATTERN } from './user-constants';
-import { useCreateEmployee, useDeleteEmployee, useResetEmployeePassword, useUpdateEmployee } from './use-employees';
+import {
+  EMAIL_PATTERN,
+  EMP_NO_PATTERN,
+  EMP_STATUS_OPTIONS,
+  MOBILE_PATTERN,
+} from './user-constants';
+import {
+  useCreateEmployee,
+  useDeleteEmployee,
+  useResetEmployeePassword,
+  useUpdateEmployee,
+} from './use-employees';
 
 // User Management - Register/Edit popup (VPA090202P01).
 // No password field: on register the server mails a temporary password, which is never shown here.
@@ -52,7 +62,8 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
   const isEdit = detail !== undefined;
   const { toast, notify } = useNotify();
   const { confirm } = useSysDialogs();
-  const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<UserField>();
+  const { errors, setError, clearError, checkRequired, applyApiError } =
+    useFieldErrors<UserField>();
   const createEmployee = useCreateEmployee();
   const updateEmployee = useUpdateEmployee();
   const deleteEmployee = useDeleteEmployee();
@@ -103,7 +114,8 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
         const response = await createEmployee.mutateAsync({ ...request, empNo: form.empNo.trim() });
         toast.success(SYS_MESSAGES.registered);
         // The user exists either way; only a failed temporary-password mail needs the admin to act.
-        if (!response.data?.mailSent) notify.warning(t('messages.system.user.registeredMailFailed'));
+        if (!response.data?.mailSent)
+          notify.warning(t('messages.system.user.registeredMailFailed'));
       }
       onClose();
     } catch (e) {
@@ -146,7 +158,11 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
           const response = await resetPassword.mutateAsync(detail.empNo);
           const result = response.data;
           if (result?.mailSent) {
-            notify.success(t('messages.system.user.tempPasswordSent', { email: result.mailSentTo ?? detail.empEmlAddr }));
+            notify.success(
+              t('messages.system.user.tempPasswordSent', {
+                email: result.mailSentTo ?? detail.empEmlAddr,
+              }),
+            );
           } else {
             notify.error(t('messages.system.user.tempPasswordFailed'));
           }
@@ -199,7 +215,12 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
           />
         </SysField>
         <SysField label="Name" required error={errors.empNm}>
-          <TextInput value={form.empNm} maxLength={100} disabled={readOnly} onChange={(e) => change({ empNm: e.target.value })} />
+          <TextInput
+            value={form.empNm}
+            maxLength={100}
+            disabled={readOnly}
+            onChange={(e) => change({ empNm: e.target.value })}
+          />
         </SysField>
         {statusField}
         <SysField label="Email" required error={errors.empEmlAddr}>
@@ -231,7 +252,11 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
         </SysField>
         {isEdit && (
           <SysField label="Password" span={3}>
-            <SysButton disabled={readOnly} loading={resetPassword.isPending} onClick={handleResetPassword}>
+            <SysButton
+              disabled={readOnly}
+              loading={resetPassword.isPending}
+              onClick={handleResetPassword}
+            >
               Reset Password
             </SysButton>
           </SysField>

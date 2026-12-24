@@ -86,7 +86,11 @@ export function SysFormModal({
           </ActionButton>
         </>
       ) : (
-        <ActionButton intent="primary" appearance={closeLook === 'outline' ? 'outlined' : 'filled'} onClick={onCancel}>
+        <ActionButton
+          intent="primary"
+          appearance={closeLook === 'outline' ? 'outlined' : 'filled'}
+          onClick={onCancel}
+        >
           {t('common.close')}
         </ActionButton>
       )}
@@ -125,7 +129,9 @@ export function SysFieldGrid({
     <div
       className={styles.fieldGrid}
       data-cols={columns}
-      style={labelWidth ? ({ '--field-label-width': `${labelWidth}px` } as CSSProperties) : undefined}
+      style={
+        labelWidth ? ({ '--field-label-width': `${labelWidth}px` } as CSSProperties) : undefined
+      }
     >
       {children}
     </div>
@@ -164,7 +170,15 @@ export function SysField({ label, required, error, span = 1, hint, children }: S
 }
 
 /** Titled block inside a popup or detail panel (e.g. "Send Information", "Job Information"). */
-export function SysFormSection({ title, children, actions }: { title: ReactNode; children: ReactNode; actions?: ReactNode }) {
+export function SysFormSection({
+  title,
+  children,
+  actions,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <section className={styles.formSection}>
       <div className={styles.formSectionHeader}>

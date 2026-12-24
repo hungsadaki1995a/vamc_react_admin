@@ -3,7 +3,13 @@ import type { TableColumnsType } from 'antd';
 import { StatusBadge, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import type { CollateralLinkedNpl } from '@/api/npl/npl-api';
-import { DEBTOR_MENU, DISCLOSURE_BY_CODE, DISCLOSURE_STATUS, NPL_MENU, formatMoney } from '../npl-management/npl-utils';
+import {
+  DEBTOR_MENU,
+  DISCLOSURE_BY_CODE,
+  DISCLOSURE_STATUS,
+  NPL_MENU,
+  formatMoney,
+} from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
 import { useLinkedNplDebtors } from './use-collateral-assets';
 
@@ -40,16 +46,29 @@ export default function LinkedNplTable({ npls = NO_NPLS, onLeave }: LinkedNplTab
   };
 
   const columns: TableColumnsType<CollateralLinkedNpl> = [
-    { title: 'NPL Code', dataIndex: 'bndCd', width: 119, align: 'center', render: (v: string) => link(v, openNpl) },
+    {
+      title: 'NPL Code',
+      dataIndex: 'bndCd',
+      width: 119,
+      align: 'center',
+      render: (v: string) => link(v, openNpl),
+    },
     // TODO(schema): the collateral detail does not return the loan contract number of the linked NPL.
-    { title: 'Loan Contract No.', key: 'loanCtrtNo', width: 140, align: 'center', render: () => '-' },
+    {
+      title: 'Loan Contract No.',
+      key: 'loanCtrtNo',
+      width: 140,
+      align: 'center',
+      render: () => '-',
+    },
     { title: 'Debtor', key: 'debtor', render: (_, npl) => link(debtors[npl.bndCd], openDebtor) },
     {
       title: 'Total Outstanding Principal',
       dataIndex: 'prnBlnc',
       width: 200,
       align: 'right',
-      render: (v: number | undefined, npl) => (v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`),
+      render: (v: number | undefined, npl) =>
+        v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`,
     },
     {
       title: 'Disclosure Status',

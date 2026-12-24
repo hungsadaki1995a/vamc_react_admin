@@ -47,17 +47,29 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
     const groupExpln = values.groupExpln.trim() || undefined;
     try {
       if (isCreate) {
-        await createGroup.mutateAsync({ groupCd: values.groupCd.trim(), groupNm, groupExpln, useYn: values.useYn });
+        await createGroup.mutateAsync({
+          groupCd: values.groupCd.trim(),
+          groupNm,
+          groupExpln,
+          useYn: values.useYn,
+        });
         toast.success(SYS_MESSAGES.registered);
       } else {
-        await updateGroup.mutateAsync({ groupCd: item.groupCd, request: { groupNm, groupExpln, useYn: values.useYn } });
+        await updateGroup.mutateAsync({
+          groupCd: item.groupCd,
+          request: { groupNm, groupExpln, useYn: values.useYn },
+        });
         toast.success(SYS_MESSAGES.updated);
       }
       onClose();
     } catch (e) {
       // The server answers CODE_GROUP_DUPLICATED (COD002 in the enum).
-      const duplicate: [Field, string] = ['groupCd', SYS_MESSAGES.duplicate(t('messages.sys.items.code'))];
-      if (!applyApiError(e, { CODE_GROUP_DUPLICATED: duplicate, COD002: duplicate })) toast.error(errorMessage(e));
+      const duplicate: [Field, string] = [
+        'groupCd',
+        SYS_MESSAGES.duplicate(t('messages.sys.items.code')),
+      ];
+      if (!applyApiError(e, { CODE_GROUP_DUPLICATED: duplicate, COD002: duplicate }))
+        toast.error(errorMessage(e));
     }
   };
 
@@ -81,10 +93,18 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
           />
         </SysField>
         <SysField label="Group Name" required error={errors.groupNm}>
-          <TextInput value={values.groupNm} maxLength={100} onChange={(e) => change('groupNm', e.target.value)} />
+          <TextInput
+            value={values.groupNm}
+            maxLength={100}
+            onChange={(e) => change('groupNm', e.target.value)}
+          />
         </SysField>
         <SysField label="Group Description" error={errors.groupExpln}>
-          <TextInput value={values.groupExpln} maxLength={4000} onChange={(e) => change('groupExpln', e.target.value)} />
+          <TextInput
+            value={values.groupExpln}
+            maxLength={4000}
+            onChange={(e) => change('groupExpln', e.target.value)}
+          />
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group

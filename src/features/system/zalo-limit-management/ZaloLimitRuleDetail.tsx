@@ -7,7 +7,13 @@ import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { ZALO_ERRORS } from '@/api/system/zalo-api';
 import type { ZaloLimitException, ZaloLimitRule } from '@/api/system/zalo-limit-api';
-import { DateTimeText, StatusBadge, SysButton, SysEmpty, SysTable } from '@/components/common/sys-ui/SysListUi';
+import {
+  DateTimeText,
+  StatusBadge,
+  SysButton,
+  SysEmpty,
+  SysTable,
+} from '@/components/common/sys-ui/SysListUi';
 import { SysField } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { apiErrorCode, errorMessage, formatSysDateTime } from '@/utils/system-utils';
@@ -15,7 +21,14 @@ import ZaloChangeHistoryTable from '../_shared/ZaloChangeHistoryTable';
 import ZaloDetailPanel from '../_shared/ZaloDetailPanel';
 import ZaloLimitExceptionModal from './ZaloLimitExceptionModal';
 import ZaloLimitRuleFields from './ZaloLimitRuleFields';
-import { isRuleDirty, limitText, ruleExplanation, ruleFormErrors, toRuleForm, toUpdateRequest } from './zalo-limit-constants';
+import {
+  isRuleDirty,
+  limitText,
+  ruleExplanation,
+  ruleFormErrors,
+  toRuleForm,
+  toUpdateRequest,
+} from './zalo-limit-constants';
 import type { RuleFieldKey, RuleFormState } from './zalo-limit-constants';
 import {
   useChangeZaloLimitRuleUse,
@@ -70,7 +83,12 @@ function buildExceptionColumns(
           t('zalo.limits.fields.openEnded')
         ),
     },
-    { title: t('zalo.limits.exceptions.columns.reason'), dataIndex: 'excpRsn', key: 'excpRsn', ellipsis: true },
+    {
+      title: t('zalo.limits.exceptions.columns.reason'),
+      dataIndex: 'excpRsn',
+      key: 'excpRsn',
+      ellipsis: true,
+    },
   ];
   if (onDelete) {
     columns.push({
@@ -103,7 +121,12 @@ interface ZaloLimitRuleDetailProps {
   onDirtyChange: (dirty: boolean) => void;
 }
 
-export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyChange }: ZaloLimitRuleDetailProps) {
+export default function ZaloLimitRuleDetail({
+  rule,
+  canWrite,
+  onCopy,
+  onDirtyChange,
+}: ZaloLimitRuleDetailProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
@@ -112,8 +135,14 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
   const [values, setValues] = useState<RuleFormState>(() => toRuleForm(rule));
   const { errors, setError, clearError } = useFieldErrors<RuleFieldKey>();
   const lmtCd = rule?.lmtCd ?? null;
-  const { data: exceptions, isFetching: exceptionsLoading } = useZaloLimitExceptions(lmtCd, tab === 'exceptions');
-  const { data: history, isFetching: historyLoading } = useZaloLimitRuleHistory(lmtCd, tab === 'history');
+  const { data: exceptions, isFetching: exceptionsLoading } = useZaloLimitExceptions(
+    lmtCd,
+    tab === 'exceptions',
+  );
+  const { data: history, isFetching: historyLoading } = useZaloLimitRuleHistory(
+    lmtCd,
+    tab === 'history',
+  );
   const save = useSaveZaloLimitRule();
   const changeUse = useChangeZaloLimitRuleUse();
   const deleteException = useDeleteZaloLimitException();
@@ -146,7 +175,10 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
       return;
     }
     try {
-      const response = await save.mutateAsync({ lmtCd: rule.lmtCd, request: toUpdateRequest(values) });
+      const response = await save.mutateAsync({
+        lmtCd: rule.lmtCd,
+        request: toUpdateRequest(values),
+      });
       if (response.data) setValues(toRuleForm(response.data));
       toast.success(SYS_MESSAGES.updated);
     } catch (error) {
@@ -161,7 +193,9 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
   const handleToggle = async () => {
     try {
       await changeUse.mutateAsync({ lmtCd: rule.lmtCd, useYn: active ? 'N' : 'Y' });
-      toast.success(t(active ? 'messages.zalo.limits.deactivated' : 'messages.zalo.limits.activated'));
+      toast.success(
+        t(active ? 'messages.zalo.limits.deactivated' : 'messages.zalo.limits.activated'),
+      );
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -187,7 +221,10 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
   const modifiedBy = rule.mdfcnBy ?? rule.crtBy;
   const tabs = [
     { key: 'general' as const, label: t('zalo.limits.tabs.general') },
-    { key: 'exceptions' as const, label: t('zalo.limits.tabs.exceptions', { count: exceptions?.length ?? rule.excpCount }) },
+    {
+      key: 'exceptions' as const,
+      label: t('zalo.limits.tabs.exceptions', { count: exceptions?.length ?? rule.excpCount }),
+    },
     { key: 'history' as const, label: t('zalo.limits.tabs.history') },
   ];
 
@@ -195,7 +232,11 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
     <ZaloDetailPanel<TabKey>
       title={t('zalo.limits.detail.title')}
       subtitle={rule.lmtCd}
-      badge={<StatusBadge tone={active ? 'blue' : 'gray'}>{t(active ? 'zalo.common.active' : 'zalo.common.inactive')}</StatusBadge>}
+      badge={
+        <StatusBadge tone={active ? 'blue' : 'gray'}>
+          {t(active ? 'zalo.common.active' : 'zalo.common.inactive')}
+        </StatusBadge>
+      }
       tabs={tabs}
       activeTab={tab}
       onTabChange={setTab}
@@ -212,7 +253,12 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
         canWrite && (
           <>
             <SysButton onClick={() => onCopy(rule)}>{t('zalo.limits.buttons.copy')}</SysButton>
-            <SysButton look="navy" loading={save.isPending} disabled={!dirty} onClick={() => void handleSave()}>
+            <SysButton
+              look="navy"
+              loading={save.isPending}
+              disabled={!dirty}
+              onClick={() => void handleSave()}
+            >
               {t('zalo.limits.buttons.save')}
             </SysButton>
           </>
@@ -221,12 +267,26 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
     >
       {tab === 'general' && (
         <>
-          <ZaloLimitRuleFields values={values} onPatch={patch} errors={errors} isCreate={false} disabled={!canWrite}>
+          <ZaloLimitRuleFields
+            values={values}
+            onPatch={patch}
+            errors={errors}
+            isCreate={false}
+            disabled={!canWrite}
+          >
             <SysField label={t('zalo.limits.fields.lastModified')}>
-              {modifiedAt ? t('zalo.limits.detail.modifiedBy', { at: formatSysDateTime(modifiedAt), by: modifiedBy ?? '-' }) : '-'}
+              {modifiedAt
+                ? t('zalo.limits.detail.modifiedBy', {
+                    at: formatSysDateTime(modifiedAt),
+                    by: modifiedBy ?? '-',
+                  })
+                : '-'}
             </SysField>
             <SysField label={t('zalo.limits.fields.peakUsage')}>
-              {t('zalo.limits.detail.peakUsage', { used: limitText(rule.usedVal, rule.lmtMsrCd), pct: rule.usedPct })}
+              {t('zalo.limits.detail.peakUsage', {
+                used: limitText(rule.usedVal, rule.lmtMsrCd),
+                pct: rule.usedPct,
+              })}
             </SysField>
           </ZaloLimitRuleFields>
           <p className={styles.explainBox}>{ruleExplanation(values, rule.lmtCd)}</p>
@@ -236,7 +296,13 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
       {tab === 'exceptions' && (
         <>
           <div className={styles.tabToolbar}>
-            <p className={styles.note}>{t(exceptionScope ? 'zalo.limits.exceptions.note' : 'zalo.limits.exceptions.systemNote')}</p>
+            <p className={styles.note}>
+              {t(
+                exceptionScope
+                  ? 'zalo.limits.exceptions.note'
+                  : 'zalo.limits.exceptions.systemNote',
+              )}
+            </p>
             {canWrite && exceptionScope && (
               <SysButton look="navy" onClick={() => setExceptionModal({ exception: null })}>
                 {t('zalo.limits.buttons.add')}
@@ -253,7 +319,15 @@ export default function ZaloLimitRuleDetail({ rule, canWrite, onCopy, onDirtyCha
             locale={{ emptyText: t('zalo.limits.exceptions.empty') }}
             onRowClick={canWrite ? (row) => setExceptionModal({ exception: row }) : undefined}
           />
-          {exceptionScope && <p className={styles.note}>{t(rule.lmtScopeCd === 'SENDER' ? 'zalo.limits.exceptions.accountSender' : 'zalo.limits.exceptions.accountRecipient')}</p>}
+          {exceptionScope && (
+            <p className={styles.note}>
+              {t(
+                rule.lmtScopeCd === 'SENDER'
+                  ? 'zalo.limits.exceptions.accountSender'
+                  : 'zalo.limits.exceptions.accountRecipient',
+              )}
+            </p>
+          )}
         </>
       )}
 

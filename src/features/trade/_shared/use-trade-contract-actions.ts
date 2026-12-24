@@ -65,29 +65,48 @@ export function useContractApprovalHistories(kind: TradeContractKind, ctrtCd: st
 
 /** Fee schedule items of the contract kind (draft form select); skipped while disabled. */
 export function useContractFeeItems(kind: TradeContractKind, enabled: boolean) {
-  return useApiQuery<Fee[]>(['trade', 'contracts', 'fee-items', kind], () => getContractFeeItems(kind), {
-    enabled,
-    staleTime: 5 * 60 * 1000,
-  });
+  return useApiQuery<Fee[]>(
+    ['trade', 'contracts', 'fee-items', kind],
+    () => getContractFeeItems(kind),
+    {
+      enabled,
+      staleTime: 5 * 60 * 1000,
+    },
+  );
 }
 
 export function useChangeContractOfficer() {
-  return useApiAction(({ kind, ctrtCd, empNo }: Target & { empNo: string }) => changeContractOfficer(kind, ctrtCd, empNo), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, ctrtCd, empNo }: Target & { empNo: string }) =>
+      changeContractOfficer(kind, ctrtCd, empNo),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 export function useUpdateContractDraft() {
-  return useApiAction(({ kind, ctrtCd, body }: Target & { body: UpdateContractDraftRequest }) => updateContractDraft(kind, ctrtCd, body), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, ctrtCd, body }: Target & { body: UpdateContractDraftRequest }) =>
+      updateContractDraft(kind, ctrtCd, body),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 /** Draft (`approval`) or signature (`signature`) approval request. */
 export function useRequestContractApproval() {
   return useApiAction(
-    ({ kind, ctrtCd, step, body }: Target & { step: 'draft' | 'signature'; body: ApprovalRequestBody }) =>
-      step === 'draft' ? requestContractDraftApproval(kind, ctrtCd, body) : requestContractSignatureApproval(kind, ctrtCd, body),
+    ({
+      kind,
+      ctrtCd,
+      step,
+      body,
+    }: Target & { step: 'draft' | 'signature'; body: ApprovalRequestBody }) =>
+      step === 'draft'
+        ? requestContractDraftApproval(kind, ctrtCd, body)
+        : requestContractSignatureApproval(kind, ctrtCd, body),
     { invalidate: AFTER_WRITE },
   );
 }
@@ -95,7 +114,13 @@ export function useRequestContractApproval() {
 /** Uploads a document (scope `contract`) and registers it as the draft or the signed scan. */
 export function useUploadContractDocument() {
   return useApiTask(
-    async ({ kind, appKind, ctrtCd, files, as }: Target & { appKind: TradeAppKind; files: File[]; as: 'draft' | 'signed' }) => {
+    async ({
+      kind,
+      appKind,
+      ctrtCd,
+      files,
+      as,
+    }: Target & { appKind: TradeAppKind; files: File[]; as: 'draft' | 'signed' }) => {
       const group = await uploadTradeFiles(appKind, 'contract', files);
       if (as === 'draft') await registerContractDraft(kind, ctrtCd, group.fileUnqId);
       else await attachContractSignedScan(kind, ctrtCd, group.fileUnqId);
@@ -106,15 +131,27 @@ export function useUploadContractDocument() {
 }
 
 export function useConcludeContract() {
-  return useApiAction(({ kind, ctrtCd, cnclsDt }: Target & { cnclsDt?: string }) => concludeContract(kind, ctrtCd, cnclsDt), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, ctrtCd, cnclsDt }: Target & { cnclsDt?: string }) =>
+      concludeContract(kind, ctrtCd, cnclsDt),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 export function useContractFeeAction() {
   return useApiAction(
-    ({ kind, ctrtCd, feeId, refund, body }: Target & { feeId: string; refund: boolean; body: FeeReceiptRequest }) =>
-      refund ? refundContractFee(kind, ctrtCd, feeId, body) : confirmContractFee(kind, ctrtCd, feeId, body),
+    ({
+      kind,
+      ctrtCd,
+      feeId,
+      refund,
+      body,
+    }: Target & { feeId: string; refund: boolean; body: FeeReceiptRequest }) =>
+      refund
+        ? refundContractFee(kind, ctrtCd, feeId, body)
+        : confirmContractFee(kind, ctrtCd, feeId, body),
     { invalidate: AFTER_WRITE },
   );
 }
@@ -123,41 +160,67 @@ export function useContractFeeAction() {
 export function useCompleteContractTrade() {
   return useApiAction(
     ({ kind, ctrtCd, body }: Target & { body: TradeCompletionRequest }) =>
-      kind === 'sale-brokerage-contracts' ? completeSale(ctrtCd, body) : concludePurchaseTrade(ctrtCd, body),
+      kind === 'sale-brokerage-contracts'
+        ? completeSale(ctrtCd, body)
+        : concludePurchaseTrade(ctrtCd, body),
     { invalidate: AFTER_WRITE },
   );
 }
 
 export function useRecordDelivery() {
-  return useApiAction(({ ctrtCd, dlvrCmptnDt, dlvrCn }: { ctrtCd: string; dlvrCmptnDt: string; dlvrCn?: string }) =>
-    recordPurchaseDelivery(ctrtCd, { dlvrCmptnDt, dlvrCn }), { invalidate: AFTER_WRITE });
+  return useApiAction(
+    ({ ctrtCd, dlvrCmptnDt, dlvrCn }: { ctrtCd: string; dlvrCmptnDt: string; dlvrCn?: string }) =>
+      recordPurchaseDelivery(ctrtCd, { dlvrCmptnDt, dlvrCn }),
+    { invalidate: AFTER_WRITE },
+  );
 }
 
 export function useCreateAnnex() {
-  return useApiAction(({ kind, ctrtCd, body }: Target & { body: CreateAnnexRequest }) => createContractAnnex(kind, ctrtCd, body), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, ctrtCd, body }: Target & { body: CreateAnnexRequest }) =>
+      createContractAnnex(kind, ctrtCd, body),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 export function useDecideRenewal() {
   return useApiAction(
-    ({ kind, ctrtCd, decision, newEndDt, note }: Target & { decision: RenewalDecision; newEndDt?: string; note?: string }) =>
+    ({
+      kind,
+      ctrtCd,
+      decision,
+      newEndDt,
+      note,
+    }: Target & { decision: RenewalDecision; newEndDt?: string; note?: string }) =>
       decideContractRenewal(kind, ctrtCd, { decision, newEndDt, note }),
     { invalidate: AFTER_WRITE },
   );
 }
 
 export function useStartTermination() {
-  return useApiAction(({ kind, ctrtCd, body }: Target & { body: StartTerminationRequest }) => startContractTermination(kind, ctrtCd, body), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, ctrtCd, body }: Target & { body: StartTerminationRequest }) =>
+      startContractTermination(kind, ctrtCd, body),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 /** Termination approval (`approval`) or minutes signature approval (`signature`). */
 export function useRequestTerminationApproval() {
   return useApiAction(
-    ({ kind, ctrtCd, step, body }: Target & { step: 'approval' | 'signature'; body: ApprovalRequestBody }) =>
-      step === 'approval' ? requestTerminationApproval(kind, ctrtCd, body) : requestTerminationSignature(kind, ctrtCd, body),
+    ({
+      kind,
+      ctrtCd,
+      step,
+      body,
+    }: Target & { step: 'approval' | 'signature'; body: ApprovalRequestBody }) =>
+      step === 'approval'
+        ? requestTerminationApproval(kind, ctrtCd, body)
+        : requestTerminationSignature(kind, ctrtCd, body),
     { invalidate: AFTER_WRITE },
   );
 }
@@ -165,7 +228,13 @@ export function useRequestTerminationApproval() {
 /** Uploads the minutes (scope `contract`) as draft or signed scan. */
 export function useUploadTerminationDocument() {
   return useApiTask(
-    async ({ kind, appKind, ctrtCd, files, as }: Target & { appKind: TradeAppKind; files: File[]; as: 'draft' | 'signed' }) => {
+    async ({
+      kind,
+      appKind,
+      ctrtCd,
+      files,
+      as,
+    }: Target & { appKind: TradeAppKind; files: File[]; as: 'draft' | 'signed' }) => {
       const group = await uploadTradeFiles(appKind, 'contract', files);
       if (as === 'draft') await registerTerminationDraft(kind, ctrtCd, group.fileUnqId);
       else await attachTerminationScan(kind, ctrtCd, group.fileUnqId);
@@ -176,18 +245,35 @@ export function useUploadTerminationDocument() {
 }
 
 export function useCompleteTermination() {
-  return useApiAction(({ kind, ctrtCd }: Target) => completeContractTermination(kind, ctrtCd), { invalidate: AFTER_WRITE });
+  return useApiAction(({ kind, ctrtCd }: Target) => completeContractTermination(kind, ctrtCd), {
+    invalidate: AFTER_WRITE,
+  });
 }
 
 export function useAssignConsultant() {
-  return useApiAction(({ ctrtCd, empNo }: { ctrtCd: string; empNo: string }) => assignConsultant(ctrtCd, empNo), { invalidate: AFTER_WRITE });
+  return useApiAction(
+    ({ ctrtCd, empNo }: { ctrtCd: string; empNo: string }) => assignConsultant(ctrtCd, empNo),
+    { invalidate: AFTER_WRITE },
+  );
 }
 
 /** Uploads the report file (consulting, scope `contract`) and saves it with the summary. */
 export function useSaveConsultingReport() {
   return useApiTask(
-    async ({ ctrtCd, files, fileUnqId, summary }: { ctrtCd: string; files: File[]; fileUnqId?: string; summary: string }) => {
-      const groupId = files.length ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId : fileUnqId;
+    async ({
+      ctrtCd,
+      files,
+      fileUnqId,
+      summary,
+    }: {
+      ctrtCd: string;
+      files: File[];
+      fileUnqId?: string;
+      summary: string;
+    }) => {
+      const groupId = files.length
+        ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId
+        : fileUnqId;
       if (!groupId) throw new Error(i18n.t('trade.report.fileMissing'));
       return saveConsultingReport(ctrtCd, groupId, summary);
     },
@@ -196,20 +282,40 @@ export function useSaveConsultingReport() {
 }
 
 export function useRequestReportApproval() {
-  return useApiAction(({ ctrtCd, body }: { ctrtCd: string; body: ApprovalRequestBody }) => requestConsultingReportApproval(ctrtCd, body), {
+  return useApiAction(
+    ({ ctrtCd, body }: { ctrtCd: string; body: ApprovalRequestBody }) =>
+      requestConsultingReportApproval(ctrtCd, body),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
+}
+
+export function useCompleteConsultingReport() {
+  return useApiAction((ctrtCd: string) => completeConsultingReport(ctrtCd), {
     invalidate: AFTER_WRITE,
   });
 }
 
-export function useCompleteConsultingReport() {
-  return useApiAction((ctrtCd: string) => completeConsultingReport(ctrtCd), { invalidate: AFTER_WRITE });
-}
-
 export function useAdditionalConsultationAction() {
   return useApiTask(
-    async ({ ctrtCd, adtnId, complete, resultCn, files }: { ctrtCd: string; adtnId: string; complete: boolean; resultCn?: string; files?: File[] }) => {
+    async ({
+      ctrtCd,
+      adtnId,
+      complete,
+      resultCn,
+      files,
+    }: {
+      ctrtCd: string;
+      adtnId: string;
+      complete: boolean;
+      resultCn?: string;
+      files?: File[];
+    }) => {
       if (!complete) return receiveAdditionalConsultation(ctrtCd, adtnId);
-      const fileUnqId = files?.length ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId : undefined;
+      const fileUnqId = files?.length
+        ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId
+        : undefined;
       return completeAdditionalConsultation(ctrtCd, adtnId, resultCn ?? '', fileUnqId);
     },
     { invalidate: AFTER_WRITE },

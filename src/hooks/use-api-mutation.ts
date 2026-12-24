@@ -5,8 +5,10 @@ import i18n from '@/lib/i18n';
 import { ApiError } from '@/lib/api/error';
 import type { ApiResponse } from '@/lib/api/types';
 
-interface ApiMutationOptions<TData, TVariables>
-  extends Omit<UseMutationOptions<TData, ApiError, TVariables>, 'mutationFn'> {
+interface ApiMutationOptions<TData, TVariables> extends Omit<
+  UseMutationOptions<TData, ApiError, TVariables>,
+  'mutationFn'
+> {
   successMessage?: string; // Auto-show success toast if provided
 }
 

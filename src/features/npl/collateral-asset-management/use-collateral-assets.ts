@@ -37,7 +37,8 @@ import type { CollateralFiles, CollateralStoredFiles } from './collateral-files'
 
 const COLLATERAL_ASSET_KEYS = {
   all: ['npl', 'collateral-assets'] as const,
-  list: (search: CollateralSearch, query: PageQuery) => ['npl', 'collateral-assets', 'list', search, query] as const,
+  list: (search: CollateralSearch, query: PageQuery) =>
+    ['npl', 'collateral-assets', 'list', search, query] as const,
   detail: (cltrAstCd: string | null) => ['npl', 'collateral-assets', 'detail', cltrAstCd] as const,
   debtors: (bndCds: string[]) => ['npl', 'collateral-assets', 'debtors', bndCds] as const,
 };
@@ -68,9 +69,13 @@ export function useCollateralAsset(cltrAstCd: string | null) {
 
 /** Category > Type > Sub-type > Detail Type. */
 export function useCollateralTypeTree(): CollateralTypeNode[] {
-  const { data } = useApiQuery<CollateralTypeNode[]>(['npl', 'collateral-type-tree'], getCollateralTypeTree, {
-    staleTime: CODE_STALE_MS,
-  });
+  const { data } = useApiQuery<CollateralTypeNode[]>(
+    ['npl', 'collateral-type-tree'],
+    getCollateralTypeTree,
+    {
+      staleTime: CODE_STALE_MS,
+    },
+  );
   return data ?? NO_NODES;
 }
 
@@ -106,7 +111,10 @@ export function useCollateralFormCodes(): CollateralFormCodes {
   const codes = useCodeGroups(FORM_GROUPS);
   return useMemo(
     () => ({
-      cltTypCd: (codes.CIC_CLTR_TYPE_CD ?? []).map(({ cd, cdNm }) => ({ value: cd, label: `${cd} - ${cdNm}` })),
+      cltTypCd: (codes.CIC_CLTR_TYPE_CD ?? []).map(({ cd, cdNm }) => ({
+        value: cd,
+        label: `${cd} - ${cdNm}`,
+      })),
       acinspYn: toCodeOptions(codes.ACINSP_YN),
       ownTypCd: toCodeOptions(codes.OWN_TYP_CD),
       cltrAstLglSttsCd: toCodeOptions(codes.CLTR_AST_LGL_STTS_CD),
@@ -129,7 +137,9 @@ export function useLegalStatuses(): CommonCode[] {
 }
 
 export function useProvinces() {
-  return useApiQuery<ProvinceItem[]>(['npl', 'provinces'], getActiveProvinceList, { staleTime: CODE_STALE_MS });
+  return useApiQuery<ProvinceItem[]>(['npl', 'provinces'], getActiveProvinceList, {
+    staleTime: CODE_STALE_MS,
+  });
 }
 
 export function useDistricts(mctpvCd?: string) {
@@ -148,7 +158,9 @@ export function useLinkedNplDebtors(bndCds: string[]) {
   return useApiQuery<Record<string, string>>(
     COLLATERAL_ASSET_KEYS.debtors(bndCds),
     async () => {
-      const found = await Promise.allSettled(bndCds.map((bndCd) => searchNpls({ bndCd }, { page: 1, size: 10 })));
+      const found = await Promise.allSettled(
+        bndCds.map((bndCd) => searchNpls({ bndCd }, { page: 1, size: 10 })),
+      );
       const debtors: Record<string, string> = {};
       found.forEach((result, index) => {
         if (result.status !== 'fulfilled') return;
@@ -193,7 +205,9 @@ export function useSaveCollateralAsset() {
     async ({ cltrAstCd, request, files, stored }: SaveVariables): Promise<SaveOutcome> => {
       await uploadNewGroups(stored, files);
       const body = { ...request, ...stored.groups };
-      const response = await (cltrAstCd ? updateCollateralAsset(cltrAstCd, body) : createCollateralAsset(body));
+      const response = await (cltrAstCd
+        ? updateCollateralAsset(cltrAstCd, body)
+        : createCollateralAsset(body));
       try {
         await syncStoredGroups(stored, files);
         return { ...response.data };

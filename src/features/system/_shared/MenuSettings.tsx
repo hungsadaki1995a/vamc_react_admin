@@ -68,7 +68,8 @@ export default function MenuSettings({ menuSeCd }: Props) {
   const { data, isLoading, error } = useMenuSettings(menuSeCd);
   const saveMenu = useSaveMenuSetting();
   const moveMenu = useMoveMenuSetting();
-  const { errors, setError, clearError, clearAll, checkRequired, applyApiError } = useFieldErrors<MenuFormKey>();
+  const { errors, setError, clearError, clearAll, checkRequired, applyApiError } =
+    useFieldErrors<MenuFormKey>();
 
   const [selection, setSelection] = useState<Selection | null>(null);
   const [baseline, setBaseline] = useState<MenuForm>(EMPTY_FORM);
@@ -98,7 +99,9 @@ export default function MenuSettings({ menuSeCd }: Props) {
 
   const handleSelect = (node: MenuNode<MenuSetting>) => {
     if (selection?.menuCd === node.menu.menuCd) return;
-    guardDiscard(dirty, () => load({ menuCd: node.menu.menuCd, upMenuCd: node.menu.upMenuCd }, toMenuForm(node.menu)));
+    guardDiscard(dirty, () =>
+      load({ menuCd: node.menu.menuCd, upMenuCd: node.menu.upMenuCd }, toMenuForm(node.menu)),
+    );
   };
 
   const startDraft = (upMenuCd: string) => {
@@ -129,7 +132,8 @@ export default function MenuSettings({ menuSeCd }: Props) {
       toast.success(SYS_MESSAGES.updated);
       void useMenuStore.getState().invalidateMenuCache();
     } catch (e) {
-      if (apiErrorCode(e) === 'MNU006') toast.error(t('messages.system.menu.cannotPlaceBelow', { maxDepth }));
+      if (apiErrorCode(e) === 'MNU006')
+        toast.error(t('messages.system.menu.cannotPlaceBelow', { maxDepth }));
       else toast.error(errorMessage(e));
     }
   };
@@ -176,15 +180,20 @@ export default function MenuSettings({ menuSeCd }: Props) {
         MNU014: ['lblCd', t('messages.system.menu.labelNotRegistered')],
       });
       if (handled) return;
-      if (apiErrorCode(e) === 'MNU006') toast.error(t('messages.system.menu.cannotAddBelow', { maxDepth }));
+      if (apiErrorCode(e) === 'MNU006')
+        toast.error(t('messages.system.menu.cannotAddBelow', { maxDepth }));
       else toast.error(errorMessage(e));
     }
   };
 
   // Title / Location of the detail panel.
-  const parentNode = selection ? tree.byCd.get(selectedNode?.menu.upMenuCd ?? selection.upMenuCd) : undefined;
+  const parentNode = selection
+    ? tree.byCd.get(selectedNode?.menu.upMenuCd ?? selection.upMenuCd)
+    : undefined;
   const parentPath = parentNode ? [...parentNode.path, parentNode.menu].map(menuName) : [];
-  const title = selectedNode ? menuName(selectedNode.menu) : form.menuNmEn || form.menuNmVn || 'New Menu';
+  const title = selectedNode
+    ? menuName(selectedNode.menu)
+    : form.menuNmEn || form.menuNmVn || 'New Menu';
   const location = [...parentPath, title].join(' > ');
 
   // Parent Menu Code / Menu Level / Menu Order: read-only, from the tree position ('-' parent for top menus).
@@ -192,7 +201,9 @@ export default function MenuSettings({ menuSeCd }: Props) {
   const position: MenuPosition = (() => {
     if (!selection) return { parentCd: '-', level: 0, order: 0 };
     if (selectedNode) {
-      const parent = selectedNode.path.length ? tree.byCd.get(selectedNode.menu.upMenuCd) : undefined;
+      const parent = selectedNode.path.length
+        ? tree.byCd.get(selectedNode.menu.upMenuCd)
+        : undefined;
       const siblings = parent ? parent.children : tree.roots;
       return {
         parentCd: parent ? parent.menu.menuCd : '-',
@@ -215,7 +226,12 @@ export default function MenuSettings({ menuSeCd }: Props) {
     <SysPage fill>
       <SysTitleBar title={screen.title} breadcrumb={[...screen.breadcrumb]} />
       {error && (
-        <Alert type="error" showIcon title={t('messages.system.menu.loadListFailed')} description={error.message} />
+        <Alert
+          type="error"
+          showIcon
+          title={t('messages.system.menu.loadListFailed')}
+          description={error.message}
+        />
       )}
       <SysSplit
         ratio="minmax(340px, 3fr) 7fr"
@@ -226,7 +242,11 @@ export default function MenuSettings({ menuSeCd }: Props) {
             collapsed={collapsed}
             allExpanded={allExpanded}
             selectedCd={selection?.menuCd}
-            draft={isNew && selection ? { upMenuCd: selection.upMenuCd, name: form.menuNmEn, useYn: form.useYn } : null}
+            draft={
+              isNew && selection
+                ? { upMenuCd: selection.upMenuCd, name: form.menuNmEn, useYn: form.useYn }
+                : null
+            }
             maxDepth={maxDepth}
             canWrite={canWrite}
             addSubDisabled={addSubDisabled}

@@ -4,7 +4,14 @@ import type { TableColumnsType } from 'antd';
 import { useNotify } from '@/hooks/use-notify';
 import type { ExchangeRateItem, ExchangeRateRun } from '@/api/system/exchange-rate-api';
 import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
-import { DateTimeText, ResultBadge, SysButton, SysTable, SysTitleBar, SysPage } from '@/components/common/sys-ui/SysListUi';
+import {
+  DateTimeText,
+  ResultBadge,
+  SysButton,
+  SysTable,
+  SysTitleBar,
+  SysPage,
+} from '@/components/common/sys-ui/SysListUi';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import BatchHistoryModal from '@/features/system/batch-management/BatchHistoryModal';
 import { EXCHANGE_RATE_SYNC_JOB } from '@/features/system/batch-management/batch-utils';
@@ -27,7 +34,12 @@ function byText<T>(pick: (row: T) => string | null | undefined) {
 }
 
 const RATE_COLUMNS: TableColumnsType<ExchangeRateItem> = [
-  { title: 'Currency', dataIndex: 'currencyCode', align: 'center', sorter: byText((r) => r.currencyCode) },
+  {
+    title: 'Currency',
+    dataIndex: 'currencyCode',
+    align: 'center',
+    sorter: byText((r) => r.currencyCode),
+  },
   {
     title: 'Buy (Cash)',
     dataIndex: 'cashBuy',
@@ -98,7 +110,8 @@ export default function ExchangeRateManagement() {
         } catch (error) {
           const code = apiErrorCode(error);
           if (code === 'BAT007') toast.error(t('messages.system.exchangeRate.syncRunning'));
-          else if (code === 'EXR001') dialog.error({ content: t('messages.system.exchangeRate.syncFailed') });
+          else if (code === 'EXR001')
+            dialog.error({ content: t('messages.system.exchangeRate.syncFailed') });
           else toast.error(errorMessage(error, t('messages.system.exchangeRate.syncFailed')));
         }
       },
@@ -108,7 +121,11 @@ export default function ExchangeRateManagement() {
     <SysPage>
       <SysTitleBar
         title="Exchange Rate Management"
-        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Exchange Rate Management']}
+        breadcrumb={[
+          'System Operation Management',
+          'NPL Platform Management',
+          'Exchange Rate Management',
+        ]}
       />
 
       <section className={styles.syncPanel}>
@@ -161,9 +178,7 @@ export default function ExchangeRateManagement() {
         <section className={styles.block}>
           <div className={styles.blockHeader}>
             <h2 className={styles.blockTitle}>Recent Runs</h2>
-            <SysButton onClick={() => setHistoryOpen(true)}>
-              View All History
-            </SysButton>
+            <SysButton onClick={() => setHistoryOpen(true)}>View All History</SysButton>
           </div>
           <SysTable<ExchangeRateRun>
             rowKey={(row) => `${row.startedAt ?? ''}-${row.triggerType ?? ''}`}

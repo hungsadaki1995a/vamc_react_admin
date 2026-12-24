@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import dayjs from 'dayjs';
-import { api, CONTRACT_PATH, getContract, preparePreparingContract, shot } from '../support/trade-setup';
+import {
+  api,
+  CONTRACT_PATH,
+  getContract,
+  preparePreparingContract,
+  shot,
+} from '../support/trade-setup';
 import type { TradeKind } from '../support/trade-setup';
 import {
   MENU,
@@ -19,7 +25,11 @@ import {
 // approval (appr01 "Signing Complete" in the contract popup) → signed scan → conclusion (PROGS) with fees.
 
 const KINDS: TradeKind[] = ['sale', 'purchase', 'consulting'];
-const INBOX_CHIP: Record<TradeKind, RegExp> = { sale: /^Sale/, purchase: /^Purchase/, consulting: /^Consulting/ };
+const INBOX_CHIP: Record<TradeKind, RegExp> = {
+  sale: /^Sale/,
+  purchase: /^Purchase/,
+  consulting: /^Consulting/,
+};
 
 for (const kind of KINDS) {
   test(`W4-1 ${kind}: contract draft → approval → signing → conclusion`, async ({ browser }) => {
@@ -40,19 +50,30 @@ for (const kind of KINDS) {
     await fillDate(popup, 0, today);
     if (kind === 'sale') {
       // End date defaults to start + 1 year (flow contract step 2).
-      await expect(popup.locator('.ant-picker input').nth(1)).toHaveValue(dayjs().add(1, 'year').subtract(1, 'day').format('DD/MM/YYYY'));
+      await expect(popup.locator('.ant-picker input').nth(1)).toHaveValue(
+        dayjs().add(1, 'year').subtract(1, 'day').format('DD/MM/YYYY'),
+      );
     }
     await popup.getByText('③ Advance + balance').click();
     // Fee schedule item of the kind (GET …/fee-items, R3-03).
-    const items = await api<{ feeId: string }[]>('prcs01', 'GET', `${CONTRACT_PATH[kind]}/fee-items`);
+    const items = await api<{ feeId: string }[]>(
+      'prcs01',
+      'GET',
+      `${CONTRACT_PATH[kind]}/fee-items`,
+    );
     expect(items.length).toBeGreaterThan(0);
-    const feeItem = popup.getByText('Fee Schedule Item', { exact: true }).locator('..').locator('.ant-select');
+    const feeItem = popup
+      .getByText('Fee Schedule Item', { exact: true })
+      .locator('..')
+      .locator('.ant-select');
     await pickOption(prcs, feeItem, items[0].feeId);
     await popup.locator('.ant-input-number input').nth(1).fill('100000000');
     await popup.locator('.ant-input-number input').nth(2).fill('20');
     await expect(popup).toContainText('Advance: 20,000,000');
     await popup.getByRole('button', { name: 'Save Draft' }).click();
-    await expect.poll(async () => (await getContract(kind, ctrtCd)).availableActions ?? []).toContain('REQUEST_DRAFT_APPROVAL');
+    await expect
+      .poll(async () => (await getContract(kind, ctrtCd)).availableActions ?? [])
+      .toContain('REQUEST_DRAFT_APPROVAL');
     expect((await getContract(kind, ctrtCd)).feeMngId).toBe(items[0].feeId);
     await shot(prcs, `wp4-${kind}-draft`);
     await popup.getByRole('button', { name: 'Request Draft Approval' }).click();
@@ -65,7 +86,9 @@ for (const kind of KINDS) {
     const panel = await openScreen(appr, MENU.approvals);
     await panel.getByRole('tab', { name: INBOX_CHIP[kind] }).click();
     const no = (await getContract(kind, ctrtCd)).srvcCtrtNo;
-    const row = panel.locator('.ant-table-row', { hasText: new RegExp(no ? `${no}|${ctrtCd}` : ctrtCd) });
+    const row = panel.locator('.ant-table-row', {
+      hasText: new RegExp(no ? `${no}|${ctrtCd}` : ctrtCd),
+    });
     await row.getByRole('button', { name: 'Approve' }).click();
     await confirmApproval(appr, 'Confirm');
     await expect.poll(async () => (await getContract(kind, ctrtCd)).ctrtSttsCd).toBe('DRFAPR');

@@ -23,11 +23,7 @@ export default function Header() {
         >
           <MenuOutlined />
         </button>
-        <img
-          src={vamcLogo}
-          alt="VAMC"
-          className="w-[42px] h-3 object-contain shrink-0"
-        />
+        <img src={vamcLogo} alt="VAMC" className="w-[42px] h-3 object-contain shrink-0" />
         <span className="app-header-title typo-h4-semibold text-text-primary whitespace-nowrap">
           VAMC NPL Admin System
         </span>
@@ -38,12 +34,7 @@ export default function Header() {
 
         <div className="flex items-center gap-1.5">
           {userCircleFill ? (
-            <img
-              src={userCircleFill}
-              alt=""
-              aria-hidden="true"
-              className="w-6 h-6 shrink-0"
-            />
+            <img src={userCircleFill} alt="" aria-hidden="true" className="w-6 h-6 shrink-0" />
           ) : (
             <UserOutlined className="text-text-tertiary" />
           )}
