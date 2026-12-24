@@ -284,7 +284,7 @@ export default function LoginPage() {
                         {...field}
                         id="login_captcha"
                         placeholder={t('auth.login.captchaPlaceholder')}
-                        className={styles.input}
+                        className={styles.captchaInput}
                         onChange={(e) => {
                           if (captchaError) setCaptchaError(null);
                           field.onChange(e);
