@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert } from 'antd';
 import AuthHeader from '@/components/auth/AuthHeader';
-import ActionButton from '@/components/common/actions/ActionButton';
 import ContentTabs from '@/components/common/content-tabs/ContentTabs';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
+import Popup from '@/components/common/popup/Popup';
 import type { ContentTabItem } from '@/types/content-tabs';
 import { PUBLIC_ROUTES } from '@/app/route-constants';
 import vamcLogoLogin from '@/assets/vamc-logo-login.png';
@@ -25,6 +24,7 @@ export default function FindIdPage() {
 
   const [activeTab, setActiveTab] = useState<VerificationTab>('email');
   const [zaloConfirmedLoginId, setZaloConfirmedLoginId] = useState<string | null>(null);
+  const [formResetKey, setFormResetKey] = useState(0);
   const confirmQuery = useConfirmFindIdQuery(token);
 
   const tabItems: ContentTabItem<VerificationTab>[] = [
@@ -32,42 +32,26 @@ export default function FindIdPage() {
     { key: 'zalo', label: t('auth.findId.zaloTab') },
   ];
 
+  const isInvalidLinkOpen = Boolean(token) && confirmQuery.isError;
   const isEmailResultView =
     activeTab === 'email' && Boolean(token) && !confirmQuery.isLoading && !confirmQuery.isError;
   const isZaloResultView = activeTab === 'zalo' && zaloConfirmedLoginId !== null;
   const isResultView = isEmailResultView || isZaloResultView;
 
+  const handleCloseInvalidLink = () => {
+    setSearchParams({}, { replace: true });
+    setFormResetKey((prev) => prev + 1);
+  };
+
   const renderEmailTabContent = () => {
-    if (!token) {
-      return <EmailVerificationForm />;
+    if (!token || confirmQuery.isError) {
+      return <EmailVerificationForm key={formResetKey} />;
     }
 
     if (confirmQuery.isLoading) {
       return (
         <div className={styles.confirmResult}>
           <LoadingSpinner />
-        </div>
-      );
-    }
-
-    if (confirmQuery.isError) {
-      return (
-        <div className={styles.confirmResult}>
-          <Alert
-            type="error"
-            showIcon
-            message={confirmQuery.error.userMessage}
-            className="w-full"
-          />
-          <ActionButton
-            intent="primary"
-            appearance="filled"
-            block
-            className={styles.primaryBtn}
-            onClick={() => setSearchParams({}, { replace: true })}
-          >
-            {t('auth.findId.confirm')}
-          </ActionButton>
         </div>
       );
     }
@@ -117,6 +101,18 @@ export default function FindIdPage() {
           )}
         </div>
       </main>
+
+      <Popup
+        open={isInvalidLinkOpen}
+        title={t('auth.findId.invalidLinkTitle')}
+        status="info"
+        hideCancel
+        confirmText={t('auth.findId.invalidLinkOk')}
+        onConfirm={handleCloseInvalidLink}
+        onCancel={handleCloseInvalidLink}
+      >
+        {t('auth.findId.invalidLinkMessage')}
+      </Popup>
     </div>
   );
 }

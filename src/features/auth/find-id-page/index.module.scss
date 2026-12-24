@@ -117,6 +117,22 @@
   width: 100%;
 }
 
+.submitSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.infoMessage {
+  margin: 0;
+  color: var(--color-brand-primary, #005be2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
 .secondaryBtn {
   @include auth-action-btn;
   background: #ffffff;
@@ -239,7 +255,7 @@
 
 .codeInput {
   @include auth-input-base;
-  padding: 0 52px 0 12px;
+  padding: 0 60px 0 12px;
 
   &::placeholder {
     color: #a8b2c8;
@@ -258,6 +274,41 @@
   letter-spacing: -0.02em;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+
+.resendBtn {
+  position: absolute;
+  right: 10px;
+  top: 7px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--color-brand-primary, #005be2);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: #a8b2c8;
+    cursor: not-allowed;
+  }
+}
+
+.verifiedMessage {
+  margin: 0;
+  color: var(--color-brand-primary, #005be2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 .verifyBtn {
