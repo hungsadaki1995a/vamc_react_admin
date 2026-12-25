@@ -116,7 +116,7 @@ export const useMenuStore = create<MenuStore>()(
             set({
               menuTrees: cached.data.trees,
               menuLocale: locale,
-              serverMenus: cached.data.items,
+              serverMenus: mapMenuTreesToMenuItems(cached.data.trees),
             });
           }
           // Always revalidate in background (SWR)
