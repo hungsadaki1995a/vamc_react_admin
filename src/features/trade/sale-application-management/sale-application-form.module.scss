@@ -1,0 +1,623 @@
+/* Register / Edit Debt Sale Brokerage Application — VPA050102P01 (Figma 5029:155520 / 5029:155876 / 5029:156284). */
+
+@use '@/styles/breakpoints' as bp;
+
+$border: var(--color-navy-200, #d1d1e0);
+$border-subtle: var(--color-navy-100, #eaeaf1);
+$surface: var(--color-navy-50, #f6f6f9);
+$text: var(--color-gray-900, #3a404a);
+$text-body: var(--color-gray-800, #545c6d);
+$text-sub: var(--color-gray-700, #6f7b95);
+$text-faint: var(--color-gray-500, #a8b2c8);
+$blue: var(--color-blue-600, #005be2);
+$blue-line: var(--color-blue-500, #1876ff);
+$navy: var(--color-navy-600, #505077);
+$navy-dark: var(--color-navy-700, #3b3b59);
+$navy-faint: var(--color-navy-300, #b3b3cc);
+$danger: var(--color-red-600, #e62e44);
+
+/* Doubled class: wins over the padding of the shared popup whatever the stylesheet order. */
+.popup.popup :global(.ant-modal-body) {
+  padding: 24px 32px;
+
+  @include bp.mobile {
+    padding: 16px 12px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+  color: $text;
+
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    color: $text;
+  }
+
+  h4 {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.titleRow,
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.titleRow {
+  min-height: 26px;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+  }
+
+  button {
+    margin: -3px 0;
+  }
+}
+
+/* ── Summary ───────────────────────────────────────────────────────────── */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: $surface;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    + div {
+      padding-left: 20px;
+      border-left: 1px solid $border;
+    }
+  }
+
+  > div > span {
+    color: $text-sub;
+  }
+
+  strong {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  small {
+    font-size: 12px;
+    line-height: 16px;
+    color: $text-body;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    padding-top: 4px;
+  }
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Progress stepper ──────────────────────────────────────────────────── */
+.circle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid $border;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: $text-sub;
+}
+
+[data-phase='current'] .circle {
+  border-color: $blue;
+  background: $blue;
+  color: #ffffff;
+}
+
+[data-phase='completed'] .circle {
+  border-color: $navy-dark;
+  background: $navy-dark;
+  color: #ffffff;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: $surface;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    background: #ffffff;
+    color: $text-sub;
+  }
+
+  strong {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  li[data-phase='current'] {
+    border-color: $blue-line;
+
+    strong {
+      color: $blue;
+    }
+  }
+
+  li[data-phase='completed'] strong {
+    color: $text;
+  }
+
+  li[data-phase='current'] .stepDoc,
+  li[data-phase='completed'] .stepDoc {
+    color: $text-body;
+  }
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepDoc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  padding-top: 10px;
+  border-top: 1px solid $border-subtle;
+}
+
+/* ── Step block title ──────────────────────────────────────────────────── */
+.blockTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid $navy;
+
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  &[data-phase='current'] {
+    border-bottom: 2px solid $blue-line;
+
+    h3 {
+      color: $blue;
+    }
+  }
+
+  &[data-phase='next'] .circle {
+    border-color: $navy;
+    color: $text-body;
+  }
+
+  &[data-phase='disabled'] {
+    border-color: $navy-faint;
+
+    h3,
+    .subtitle,
+    .circle {
+      color: $text-faint;
+    }
+
+    .circle {
+      border-color: $navy-faint;
+    }
+  }
+}
+
+.subtitle {
+  color: $text-sub;
+}
+
+.blockAction {
+  margin-left: auto;
+}
+
+/* ── Label / value table ───────────────────────────────────────────────── */
+.table {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+
+  + .row {
+    border-top: 1px solid $border;
+  }
+
+  @include bp.tablet {
+    flex-direction: column;
+  }
+}
+
+.field {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+
+  + .field {
+    border-left: 1px solid $border;
+  }
+
+  @include bp.tablet {
+    flex: none;
+
+    + .field {
+      border-top: 1px solid $border;
+      border-left: none;
+    }
+  }
+}
+
+.label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 150px;
+  padding: 5px 10px;
+  border-right: 1px solid $border-subtle;
+  background: $surface;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #757575;
+}
+
+.value {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 43px;
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
+}
+
+.required {
+  font-style: normal;
+  color: $danger;
+}
+
+.error {
+  font-size: 12px;
+  line-height: 16px;
+  color: $danger;
+}
+
+.hint,
+.sub {
+  color: $text-sub;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.contractType {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.masterAgreement {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 260px;
+}
+
+.documents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.counter {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: $blue;
+}
+
+/* ── Search input ──────────────────────────────────────────────────────── */
+.pick {
+  position: relative;
+  width: 100%;
+}
+
+.pickButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: inherit;
+  text-align: left;
+  color: $text;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: $blue-line;
+    outline: none;
+  }
+
+  &[data-empty='true'] {
+    color: $text-faint;
+  }
+
+  &[data-invalid='true'] {
+    border-color: var(--color-red-500, #ff334b);
+  }
+
+  &:disabled {
+    background: $surface;
+    color: $text-faint;
+    cursor: not-allowed;
+  }
+}
+
+.pickText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickClear {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.memberPick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > .sub {
+    flex: none;
+  }
+}
+
+.address {
+  display: grid;
+  grid-template-columns: 402px 402px minmax(0, 1fr);
+  gap: 8px;
+
+  > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  @include bp.tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Attached documents ────────────────────────────────────────────────── */
+.ocr {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Linked NPLs ───────────────────────────────────────────────────────── */
+.linkedTitle {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.empty {
+  padding: 24px;
+  border: 1px solid $border-subtle;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: $text-sub;
+}
+
+.nplCard,
+.lotHead {
+  border: 1px solid $border-subtle;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.nplCard + .nplCard {
+  margin-top: 4px;
+}
+
+.nplHead,
+.lotHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 20px;
+  padding: 12px 16px;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.lotHead {
+  background: $surface;
+}
+
+.nplAmounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-left: auto;
+}
+
+.collaterals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: $surface;
+
+  > .sub {
+    font-weight: 500;
+  }
+}
+
+.collateral {
+  display: grid;
+  grid-template-columns: 300px 200px 260px minmax(0, 1fr);
+  gap: 4px 12px;
+
+  @include bp.tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: $blue;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ── Sale information ──────────────────────────────────────────────────── */
+.priceCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.feeTable {
+  margin-top: 4px;
+}
+
+.feeNote {
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-sub;
+}
+
+/* 44px rows and 12px text of this form instead of the list table density. */
+.saleTable.saleTable {
+  :global(.ant-table-thead > tr > th),
+  :global(.ant-table-tbody > tr > td) {
+    height: 44px;
+    padding: 5px 10px !important;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  :global(.ant-table-tbody > tr.ant-table-placeholder > td) {
+    text-align: center;
+    color: $text-faint;
+  }
+}

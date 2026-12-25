@@ -621,6 +621,22 @@
       "saved": "Updated successfully.",
       "registered": "Application registered.",
       "manualHint": "Register a paper application received by post or e-mail. Only members can apply (a non-member signs up first). The application is received at once and handed to the officer in charge.",
+      "nplLinkRequired": "Link at least 1 NPL.",
+      "masterAgreementRequired": "Enter the master agreement no.",
+      "discontinuationReasonRequired": "Enter the discontinuation reason.",
+      "askingPriceRequired": "Enter the asking price.",
+      "askingPriceExceeds": "The asking price exceeds the outstanding principal balance.",
+      "confirmDiscontinue": "Do you want to discontinue this application? This cannot be undone.",
+      "confirmDiscontinueUnsaved": "Do you want to discontinue this application? This cannot be undone, and your other changes will not be saved.",
+      "staffForDocuments": "Select the staff in charge to save the document check.",
+      "documentsByStaffOnly": "Only the staff in charge can save the document check.",
+      "documentsNotSaved": "The document check was not saved: check every required document or enter a supplement request.",
+      "registeredDocumentsFailed": "The application was registered, but the document check was not saved: {{reason}}",
+      "partlySaved": "Some changes were saved, but not all: {{reason}}",
+      "approverNotStored": "The approver is used when you click [Request Approval]. It is not stored on save.",
+      "approverNotStoredNew": "The approver is not stored on registration. Select it again when requesting approval.",
+      "saveBeforeApproval": "Save your changes before requesting approval.",
+      "saleOcrUnavailable": "Automatic recognition is not available yet. The document will be attached to the application on save. Please enter the values manually.",
       "nplNotRegisteredHint": "Only NPLs already registered in the system can be selected. An NPL that is not registered yet cannot be entered here (pending VAMC answer N2): register it in NPL Management first.",
       "startDateRequired": "Enter the contract start date.",
       "feeTermsRequired": "Choose the fee payment and enter the fee amount.",
@@ -655,7 +671,8 @@
       "collateralFieldsRequired": "Enter the category, collateral contract number, contract date and characteristics.",
       "collateralHint": "Collaterals not listed on the system can be typed from the paper form (up to 20). They are saved with the application only.",
       "feeItemHint": "Fee schedule item of this kind (Fee Management). When none is chosen the server uses the first active item.",
-      "renewalWindowHint": "The renewal decision opens 30 days before the end date."
+      "renewalWindowHint": "The renewal decision opens 30 days before the end date.",
+      "invalidPeriod": "The start date cannot be after the end date."
     },
     "approval": {
       "requested": "Approval requested.",
@@ -806,7 +823,21 @@
       "requested": "Requested",
       "comment": "Comment",
       "uploadScans": "Upload Scans",
-      "noTermEnd": "Until the trade ends"
+      "noTermEnd": "Until the trade ends",
+      "applicant": "Applicant",
+      "progress": "Progress",
+      "applicationStatus": "Application Status",
+      "document": "Document",
+      "documentStatus": "Document Status",
+      "action": "Action",
+      "applicationForm": "Application Form",
+      "applicationChannel": "Application Channel",
+      "companyAffiliation": "Company/Affiliation",
+      "nplLotCode": "NPL Code / LOT Code",
+      "askingPrice": "Asking Price",
+      "approvalDate": "Approval Date",
+      "assignStaff": "Assign Staff",
+      "print": "Print"
     },
     "kinds": {
       "sale": "Sale",
@@ -820,6 +851,8 @@
     },
     "titles": {
       "saleApplication": "Sale Brokerage Application",
+      "saleApplicationManagement": "Debt Sale Brokerage Application Management",
+      "saleApplicationDetails": "Debt Sale Brokerage Application Details",
       "purchaseApplication": "Purchase Brokerage Application",
       "consultingApplication": "Consulting Application",
       "saleContract": "Sale Brokerage Contract Management",
@@ -828,6 +861,7 @@
     },
     "breadcrumb": {
       "root": "Trade Management",
+      "transactionManagement": "Transaction Management",
       "applications": "Application Management",
       "contracts": "Contract Management"
     },
@@ -871,6 +905,170 @@
       "PERS": "Movable property",
       "FNRT": "Financial rights",
       "TSBDK": "Other collateral"
+    },
+    "saleApplication": {
+      "results": "Results",
+      "noResults": "No applications found.",
+      "keywordPlaceholder": "Applicant / Application No. / NPL Code",
+      "statusFilter": {
+        "allExceptDiscontinued": "All except Discontinued",
+        "all": "All",
+        "received": "Received",
+        "additionalInfoRequired": "Additional Information Required",
+        "documentsComplete": "Documents Complete",
+        "pendingApproval": "Pending Approval",
+        "accepted": "Accepted",
+        "discontinued": "Discontinued"
+      },
+      "statuses": {
+        "received": "Received",
+        "additionalInfoRequired": "Additional Information Required",
+        "documentsComplete": "Documents Complete",
+        "pendingApproval": "Pending Approval",
+        "accepted": "Accepted",
+        "discontinued": "Discontinued"
+      },
+      "documents": {
+        "applicationForm": "Application Form",
+        "requiredDocuments": "Required Documents",
+        "acceptanceApproval": "Acceptance Approval"
+      },
+      "documentStatuses": {
+        "received": "Received",
+        "notReceived": "Not Received",
+        "notRequested": "Not Requested",
+        "inApproval": "In Approval",
+        "rejected": "Rejected"
+      },
+      "channels": {
+        "all": "All",
+        "WEB": "Online",
+        "MANL": "Offline"
+      },
+      "assignStaffTitle": "Assign Staff",
+      "assignStaffConfirm": "Save",
+      "form": {
+        "registerTitle": "Register Debt Sale Brokerage Application",
+        "editTitle": "Edit Debt Sale Brokerage Application",
+        "issuedOnRegistration": "Issued on registration",
+        "receivedOn": "Received {{date}}",
+        "notReceivedCount": "Not Received ({{count}})",
+        "discontinue": "Discontinue Application",
+        "cancelDiscontinuation": "Cancel Discontinuation",
+        "reasonPlaceholder": "Enter the discontinuation reason (maximum 1000 characters)",
+        "masterAgreementPlaceholder": "Enter master agreement no.",
+        "receivedDocuments": "Received Documents",
+        "supplementRequest": "Supplement Request",
+        "supplementPlaceholder": "Enter missing documents and what to supplement (maximum 1000 characters)",
+        "selectStaff": "Select staff",
+        "selectApprover": "Select approver",
+        "memberPlaceholder": "Search Member",
+        "filledOnMember": "Filled automatically when a member is selected",
+        "selectOnMember": "Automatic on member selection",
+        "linkNpl": "Link NPL",
+        "clear": "Clear",
+        "attachedDocuments": "Attached Documents",
+        "pendingFile": "attached on save"
+      },
+      "formPopupTitle": "Application Form",
+      "generatedAt": "Generated At",
+      "submittedFiles": "Attached Original / Scanned Documents",
+      "noAttachedFiles": "No attached scanned documents.",
+      "detail": {
+        "title": "Debt Sale Brokerage Application Details",
+        "viewHistory": "View History",
+        "historyTitle": "Application Change History",
+        "noHistory": "No history.",
+        "notYetAccepted": "Not Yet Accepted",
+        "receiptDate": "Receipt Date",
+        "memberTypes": {
+          "P": "Individual",
+          "O": "Organization",
+          "F": "Foreigner"
+        },
+        "steps": {
+          "receipt": "Application Receipt",
+          "documentCheck": "Document Check",
+          "acceptanceApproval": "Acceptance Approval",
+          "accepted": "Accepted"
+        },
+        "stepDocs": {
+          "receipt": "Application Form",
+          "documentCheck": "Required Documents",
+          "acceptanceApproval": "Acceptance Approval",
+          "accepted": "Contract Created"
+        },
+        "blockSubtitles": {
+          "receipt": "Application",
+          "documentCheck": "Required Documents Check",
+          "acceptanceApproval": "Acceptance Approval",
+          "accepted": "Contract Created"
+        },
+        "stepStatus": {
+          "received": "Received",
+          "notReceived": "Not Received",
+          "discontinued": "Discontinued"
+        },
+        "approvalStates": {
+          "notRequested": "Not Requested",
+          "inApproval": "In Approval",
+          "rejected": "Rejected",
+          "approved": "Approved"
+        },
+        "approvalStatus": "Approval Status",
+        "discontinuationReason": "Discontinuation Reason",
+        "contractType": "Contract Type",
+        "contractTypes": {
+          "MDT": "Brokerage Contract",
+          "BASE_ANX": "Master Agreement Annex"
+        },
+        "masterAgreementNo": "Master Agreement No.",
+        "requiredDocuments": "Required",
+        "optionalDocuments": "Optional",
+        "noDocuments": "No document checklist is available.",
+        "staffInCharge": "Staff in Charge",
+        "approver": "Approver",
+        "rejectionReason": "Rejection Reason",
+        "requestApproval": "Request Approval",
+        "contractNo": "Contract No.",
+        "noContract": "No contract has been created yet.",
+        "details": {
+          "title": "Application Details (Customer Application)",
+          "viewApplication": "View Application",
+          "applicantInformation": "Applicant Information",
+          "name": "Individual/Organization Name",
+          "phone": "Phone Number",
+          "address": "Address",
+          "otherInformation": "Other Information",
+          "targetNpls": "Target NPLs/Collateral",
+          "linkedNpls": "Linked NPLs ({{summary}})",
+          "countLot": "{{count}} LOT",
+          "countNpl": "{{count}} NPL",
+          "countNpls": "{{count}} NPLs",
+          "countCollateral": "{{count}} collateral",
+          "single": "Single",
+          "lot": "LOT",
+          "noLinkedNpls": "No linked NPLs.",
+          "debtor": "Debtor",
+          "branch": "Credit Institution Branch",
+          "outstandingPrincipal": "Outstanding Principal Balance",
+          "overdueInterest": "Actual Overdue Interest",
+          "listingStatus": "Listing Status",
+          "listed": "Listed",
+          "notListed": "Not Listed",
+          "collateralCount": "{{count}} Collateral",
+          "unsecured": "Unsecured",
+          "latestAppraisedValue": "Latest Appraised Value",
+          "legalStatus": "Legal Status",
+          "saleInformation": "Sale Information",
+          "lotCode": "LOT Code",
+          "lotName": "LOT Name",
+          "askingPriceLot": "Asking Price (LOT)",
+          "discountRate": "Discount Rate",
+          "estimatedFee": "Estimated Fee",
+          "feeNote": "The actual fee is based on the final transaction price."
+        }
+      }
     },
     "application": {
       "board": {

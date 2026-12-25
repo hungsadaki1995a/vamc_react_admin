@@ -22,6 +22,16 @@ export interface MemberLookup {
   emlAddr?: string;
   sgdnMbrNo?: string;
   mbrGrdCd?: string;
+  /** Current address, else the permanent one (member detail only). */
+  mctpvNm?: string;
+  distNm?: string;
+  daddr?: string;
+}
+
+interface MemberAddress {
+  mctpvNm?: string;
+  distNm?: string;
+  daddr?: string;
 }
 
 export interface MemberLookupSearch {
@@ -67,6 +77,9 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
   const detail = response.data;
   if (!detail) return { ...response, data: null };
   const { basic, account, identity, corporate } = detail;
+  const address = [detail.currentAddress, detail.permanentAddress].find(
+    (a) => a?.daddr || a?.mctpvNm || a?.distNm,
+  );
   return {
     ...response,
     data: {
@@ -86,6 +99,9 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
       emlAddr: account?.emlAddr,
       sgdnMbrNo: basic?.sgdnMbrCd,
       mbrGrdCd: basic?.mbrGrdCd,
+      mctpvNm: address?.mctpvNm,
+      distNm: address?.distNm,
+      daddr: address?.daddr,
     },
   };
 }
