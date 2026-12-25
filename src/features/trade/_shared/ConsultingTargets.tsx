@@ -2,17 +2,17 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import type { ApplicationTarget, TradeApplicationDetail, TradeNpl } from '@/api/trade/trade-api';
-import { Collaterals, RecordLink } from '../_shared/ApplicationTargetParts';
+import { Collaterals, RecordLink } from './ApplicationTargetParts';
 import {
   consulting,
   listingText as listing,
   moneyText,
   targetText as detail,
-} from '../_shared/application-display';
-import { useLinkedLot, useLinkedNpl } from '../_shared/use-application-details';
-import styles from '../_shared/application-parts.module.scss';
+} from './application-display';
+import { useLinkedLot, useLinkedNpl } from './use-application-details';
+import styles from './application-parts.module.scss';
 
-// Target NPLs/Collateral of a consulting application: LOT header, its NPL cards and their collaterals.
+// Target NPLs/Collateral of a consulting application or contract: LOT header, its NPL cards and their collaterals.
 
 function NplCard({ row, lookup }: { row: TradeNpl; lookup: boolean }) {
   // A picked NPL carries no collaterals yet: read them from the NPL.
@@ -57,6 +57,8 @@ type Props = Pick<TradeApplicationDetail, 'lot' | 'npls' | 'collaterals'> & {
   /** Buttons beside the heading ([Link NPL]). */
   actions?: ReactNode;
   lookup?: boolean;
+  /** Heading other than "Linked NPLs (…)"; gets the "1 LOT, 2 NPLs" counts. */
+  title?: (summary: string) => string;
 };
 
 export function ConsultingTargets({
@@ -65,6 +67,7 @@ export function ConsultingTargets({
   collaterals = [],
   actions,
   lookup = false,
+  title,
 }: Props) {
   useTranslation();
   const count = lot?.nplCnt ?? npls.length;
@@ -86,7 +89,7 @@ export function ConsultingTargets({
   return (
     <>
       <div className={styles.linkedHead}>
-        <span>{detail('linkedNpls', { summary })}</span>
+        <span>{title ? title(summary) : detail('linkedNpls', { summary })}</span>
         {actions}
       </div>
       {lot ? (

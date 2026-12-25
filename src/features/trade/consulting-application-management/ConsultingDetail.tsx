@@ -36,7 +36,7 @@ import { STATUSES } from '../_shared/application-filters';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useTradeApplication } from '../_shared/use-trade-applications';
 import ConsultingApproval from './ConsultingApproval';
-import { ConsultingTargets } from './ConsultingTargets';
+import { ConsultingTargets } from '../_shared/ConsultingTargets';
 import ViewConsultingApplication from './ViewConsultingApplication';
 import { feeText, itemName, typeText } from './consulting-display';
 import form from '../_shared/application-form.module.scss';

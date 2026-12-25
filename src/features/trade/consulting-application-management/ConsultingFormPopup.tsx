@@ -53,7 +53,7 @@ import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useApplicationSave } from '../_shared/use-application-save';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
 import ConsultingApproval from './ConsultingApproval';
-import { ConsultingTargets, LinkedTarget } from './ConsultingTargets';
+import { ConsultingTargets, LinkedTarget } from '../_shared/ConsultingTargets';
 import ViewConsultingApplication from './ViewConsultingApplication';
 import { feeText, itemName, typeText } from './consulting-display';
 import { CONSULTING_TYPES } from './filters';

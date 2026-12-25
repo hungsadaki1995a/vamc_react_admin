@@ -18,6 +18,7 @@ import {
 import type {
   BrokerageContractSearch,
   BrokerageKind,
+  ContractKind,
   ExecutedCopyRequest,
   SaveContractDraftRequest,
 } from '@/api/trade/brokerage-contract-api';
@@ -30,7 +31,7 @@ const KEY = ['trade', 'contracts', 'brokerage'] as const;
 const AFTER_WRITE = [['trade'], ['approval']];
 
 interface Target {
-  kind: BrokerageKind;
+  kind: ContractKind;
   id: string;
 }
 
@@ -55,10 +56,10 @@ export const useDownloadBrokerageContractsExcel = (kind: BrokerageKind) =>
 export const useBrokerageContract = (kind: BrokerageKind, id: string) =>
   useApiQuery([...KEY, kind, 'detail', id], () => getBrokerageContract(kind, id));
 
-export const useBrokerageMember = (kind: BrokerageKind, id: string) =>
+export const useBrokerageMember = (kind: ContractKind, id: string) =>
   useApiQuery([...KEY, kind, 'member', id], () => getBrokerageContractMember(kind, id));
 
-export const useBrokerageChanges = (kind: BrokerageKind, id: string, page: number) =>
+export const useBrokerageChanges = (kind: ContractKind, id: string, page: number) =>
   useApiQuery([...KEY, kind, 'changes', id, page], () =>
     getBrokerageContractChanges(kind, id, page),
   );
@@ -107,7 +108,8 @@ export const useDiscontinueContract = () =>
 
 export const useConfirmBrokerageFee = () =>
   useApiAction(
-    ({ kind, id, feeId }: Target & { feeId: string }) => confirmBrokerageFee(kind, id, feeId),
+    ({ kind, id, feeId, paidDt }: Target & { feeId: string; paidDt?: string }) =>
+      confirmBrokerageFee(kind, id, feeId, paidDt),
     { invalidate: AFTER_WRITE },
   );
 

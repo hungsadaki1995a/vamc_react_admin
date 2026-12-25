@@ -235,11 +235,15 @@ export const assignConsultant = (ctrtCd: string, cnsltEmpNo: string) =>
   apiPut<unknown>(`${consulting(ctrtCd)}/consultant`, { cnsltEmpNo });
 
 /** P1: save the report draft (file group scope `contract` + summary ≤ 4000). */
-export const saveConsultingReport = (ctrtCd: string, fileUnqId: string, summary: string) =>
-  apiPut<unknown>(`${consulting(ctrtCd)}/report`, { fileUnqId, summary });
+export const saveConsultingReport = (
+  ctrtCd: string,
+  fileUnqId: string,
+  summary: string,
+  atrzEmpNo?: string,
+) => apiPut<unknown>(`${consulting(ctrtCd)}/report`, { fileUnqId, summary, atrzEmpNo });
 
-/** P2: report approval request (PROC_CNSLT_RPTP). */
-export const requestConsultingReportApproval = (ctrtCd: string, body: ApprovalRequestBody) =>
+/** P2: report approval request (PROC_CNSLT_RPTP), sent to the approver saved with the report. */
+export const requestConsultingReportApproval = (ctrtCd: string, body?: ApprovalRequestBody) =>
   apiPost<unknown>(`${consulting(ctrtCd)}/report/approval`, body);
 
 /** P6: complete the approved report; issues the remaining fee (published at once when nothing is left: OPEN). */

@@ -59,7 +59,9 @@ export default function AssignOfficerPopup({
 
   const handleConfirm = () => {
     if (!officer) {
-      setError(t('messages.trade.officerRequired'));
+      setError(
+        t('messages.sys.fieldRequired', { label: label ?? t('approval.assign.officerInCharge') }),
+      );
       return;
     }
     onSubmit(officer);

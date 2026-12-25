@@ -165,6 +165,15 @@ $blue: var(--color-blue-600, #005be2);
   width: 150px;
 }
 
+.timingSelect {
+  width: 190px;
+}
+
+.wideSelect {
+  width: 240px;
+  max-width: 100%;
+}
+
 .date {
   align-self: flex-start;
   width: 150px;

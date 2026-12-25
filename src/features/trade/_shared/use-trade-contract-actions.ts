@@ -265,17 +265,21 @@ export function useSaveConsultingReport() {
       files,
       fileUnqId,
       summary,
+      atrzEmpNo,
     }: {
       ctrtCd: string;
       files: File[];
       fileUnqId?: string;
       summary: string;
+      atrzEmpNo?: string;
     }) => {
       const groupId = files.length
         ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId
         : fileUnqId;
       if (!groupId) throw new Error(i18n.t('trade.report.fileMissing'));
-      return saveConsultingReport(ctrtCd, groupId, summary);
+      const response = await saveConsultingReport(ctrtCd, groupId, summary, atrzEmpNo);
+      if (!response.success) throw new Error(response.message);
+      return response;
     },
     { invalidate: AFTER_WRITE },
   );
@@ -283,7 +287,7 @@ export function useSaveConsultingReport() {
 
 export function useRequestReportApproval() {
   return useApiAction(
-    ({ ctrtCd, body }: { ctrtCd: string; body: ApprovalRequestBody }) =>
+    ({ ctrtCd, body }: { ctrtCd: string; body?: ApprovalRequestBody }) =>
       requestConsultingReportApproval(ctrtCd, body),
     {
       invalidate: AFTER_WRITE,
@@ -312,11 +316,14 @@ export function useAdditionalConsultationAction() {
       resultCn?: string;
       files?: File[];
     }) => {
-      if (!complete) return receiveAdditionalConsultation(ctrtCd, adtnId);
       const fileUnqId = files?.length
         ? (await uploadTradeFiles('consulting', 'contract', files)).fileUnqId
         : undefined;
-      return completeAdditionalConsultation(ctrtCd, adtnId, resultCn ?? '', fileUnqId);
+      const response = complete
+        ? await completeAdditionalConsultation(ctrtCd, adtnId, resultCn ?? '', fileUnqId)
+        : await receiveAdditionalConsultation(ctrtCd, adtnId);
+      if (!response.success) throw new Error(response.message);
+      return response;
     },
     { invalidate: AFTER_WRITE },
   );

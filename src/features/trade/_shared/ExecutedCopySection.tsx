@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import { useNotify } from '@/hooks/use-notify';
-import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, ContractKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import { approverStepOf } from '@/api/common/approval-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
@@ -29,11 +29,23 @@ export default function ExecutedCopySection({
   kind,
   detail: d,
   number,
+  disabled,
+  note,
+  filePlaceholder,
+  signatoryPlaceholder,
   onPreview,
 }: {
-  kind: BrokerageKind;
-  detail: BrokerageContract;
+  kind: ContractKind;
+  detail: Pick<
+    BrokerageContract,
+    'srvcCtrtCd' | 'executedCopy' | 'sgntrEmpNo' | 'sgntrEmpNm' | 'sgnAprvDt'
+  >;
   number: number;
+  /** Shown but not usable yet (before the draft is approved), with `note` saying why. */
+  disabled?: boolean;
+  note?: string;
+  filePlaceholder?: string;
+  signatoryPlaceholder?: string;
   onPreview: (url: string) => void;
 }) {
   const { toast, dialog } = useNotify();
@@ -97,11 +109,13 @@ export default function ExecutedCopySection({
           intent="quaternary"
           appearance="outlined"
           loading={upload.isPending}
+          disabled={disabled}
           onClick={submit}
         >
           {bc('actions.UPLOAD_EXECUTED_COPY')}
         </ActionButton>
       </SubTitle>
+      {note && <div className={styles.lockNote}>{note}</div>}
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('final.executedCopy')} required error={errors.file}>
@@ -116,12 +130,13 @@ export default function ExecutedCopySection({
                     {fileName}
                   </button>
                 ) : (
-                  fileName
+                  fileName || <span className={styles.faint}>{filePlaceholder}</span>
                 )}
               </div>
               <ActionButton
                 intent="quaternary"
                 appearance="outlined"
+                disabled={disabled}
                 onClick={() => input.current?.click()}
               >
                 {bc('chooseFile')}
@@ -144,10 +159,13 @@ export default function ExecutedCopySection({
         <div className={form.row}>
           <Field label={bc('final.signatory')} required error={errors.signatory}>
             <div className={styles.pickRow}>
-              <div className={styles.readonlyBox}>{signatory?.empNm}</div>
+              <div className={styles.readonlyBox}>
+                {signatory?.empNm ?? <span className={styles.faint}>{signatoryPlaceholder}</span>}
+              </div>
               <ActionButton
                 intent="secondary"
                 appearance="filled"
+                disabled={disabled}
                 onClick={() => setSearching(true)}
               >
                 {bc('final.staffSearch')}
@@ -163,6 +181,7 @@ export default function ExecutedCopySection({
               format="DD-MM-YYYY"
               placeholder="DD-MM-YYYY"
               status={errors.date ? 'error' : undefined}
+              disabled={disabled}
               value={date}
               disabledDate={(value) => value.isAfter(dayjs(), 'day')}
               onChange={(value) => {
