@@ -28,6 +28,8 @@ export interface ApprovalRequestPopupProps {
   details?: ApprovalDetailRow[];
   /** Shown above the form when the request is expected to be refused (e.g. a purchase contract still running). */
   warning?: ReactNode;
+  /** Approver already chosen on the calling screen. */
+  defaultApproverEmpNo?: string;
   /** Sends the request; resolve on success (the caller shows the toast and closes), reject to keep the popup. */
   onSubmit: (body: ApprovalRequestBody) => Promise<unknown>;
   onClose: () => void;
@@ -39,13 +41,14 @@ export default function ApprovalRequestPopup({
   title,
   details = [],
   warning,
+  defaultApproverEmpNo = '',
   onSubmit,
   onClose,
 }: ApprovalRequestPopupProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const me = useAuthStore((s) => s.user);
-  const [approverEmpNo, setApproverEmpNo] = useState('');
+  const [approverEmpNo, setApproverEmpNo] = useState(defaultApproverEmpNo);
   const [comment, setComment] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);

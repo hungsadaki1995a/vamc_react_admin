@@ -5,6 +5,7 @@ import {
   changeTradeApplicationOfficer,
   downloadTradeApplicationsExcel,
   getTradeApplication,
+  getTradeApplicationReport,
   getTradeApplications,
   receiptTradeApplication,
   requestTradeApplicationApproval,
@@ -13,21 +14,29 @@ import type {
   TradeAppKind,
   TradeApplicationDetail,
   TradeApplicationListItem,
+  TradeApplicationReport,
   TradeApplicationSearch,
 } from '@/api/trade/trade-api';
 import type { ApprovalRequestBody } from '@/api/common/approval-api';
-import type { PageResponse } from '@/api/common/api-utils';
+import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // Data hooks of the trade application board — the board never calls the API itself.
 
 export const TRADE_APPLICATION_KEYS = {
   all: ['trade', 'applications'] as const,
   lists: ['trade', 'applications', 'list'] as const,
-  list: (kind: TradeAppKind, search: TradeApplicationSearch, page: number, size: number) =>
-    ['trade', 'applications', 'list', kind, search, page, size] as const,
+  list: (
+    kind: TradeAppKind,
+    search: TradeApplicationSearch,
+    page: number,
+    size: number,
+    sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>,
+  ) => ['trade', 'applications', 'list', kind, search, page, size, sort] as const,
   details: ['trade', 'applications', 'detail'] as const,
   detail: (kind: TradeAppKind, id: string | null) =>
     ['trade', 'applications', 'detail', kind, id] as const,
+  report: (kind: TradeAppKind, id: string | null) =>
+    ['trade', 'applications', 'report', kind, id] as const,
 };
 
 /** A write changes the row, the detail and the approval inbox (common approval hooks). */
@@ -39,10 +48,11 @@ export function useTradeApplications(
   search: TradeApplicationSearch,
   page: number,
   size: number,
+  sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>,
 ) {
   return useApiQuery<PageResponse<TradeApplicationListItem>>(
-    TRADE_APPLICATION_KEYS.list(kind, search, page, size),
-    () => getTradeApplications(kind, search, page, size),
+    TRADE_APPLICATION_KEYS.list(kind, search, page, size, sort),
+    () => getTradeApplications(kind, search, page, size, sort),
     { placeholderData: keepPreviousData },
   );
 }
@@ -52,6 +62,15 @@ export function useTradeApplication(kind: TradeAppKind, id: string | null) {
   return useApiQuery<TradeApplicationDetail>(
     TRADE_APPLICATION_KEYS.detail(kind, id),
     () => getTradeApplication(kind, id as string),
+    { enabled: !!id },
+  );
+}
+
+/** Printed application form report data (VPA020600P01); skipped while `id` is empty. */
+export function useTradeApplicationReport(kind: TradeAppKind, id: string | null) {
+  return useApiQuery<TradeApplicationReport>(
+    TRADE_APPLICATION_KEYS.report(kind, id),
+    () => getTradeApplicationReport(kind, id as string),
     { enabled: !!id },
   );
 }
