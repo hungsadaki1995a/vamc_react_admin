@@ -6,6 +6,9 @@ import type { ApiResponse } from '@/lib/api/types';
 // MemberController (/api/v1/members). Personal data comes masked from the server.
 
 export interface MemberLookup {
+  address?: MemberAddress;
+  phoneCode?: string;
+  phoneNumber?: string;
   mbrNo: string;
   mbrNm?: string;
   /** P individual, O organisation, F foreign. */
@@ -19,6 +22,16 @@ export interface MemberLookup {
   emlAddr?: string;
   sgdnMbrNo?: string;
   mbrGrdCd?: string;
+  /** Current address, else the permanent one (member detail only). */
+  mctpvNm?: string;
+  distNm?: string;
+  daddr?: string;
+}
+
+interface MemberAddress {
+  mctpvNm?: string;
+  distNm?: string;
+  daddr?: string;
 }
 
 export interface MemberLookupSearch {
@@ -35,7 +48,15 @@ export const searchMembers = (search: MemberLookupSearch, query: PageQuery) =>
   apiGet<PageResponse<MemberLookup>>('/api/v1/members', { ...search, ...query });
 
 /** Parts of GET /api/v1/members/{mbrNo} (MemberDetailResponse) read by the lookup. */
+interface MemberAddress {
+  mctpvNm?: string;
+  distNm?: string;
+  daddr?: string;
+}
+
 interface MemberDetailParts {
+  currentAddress?: MemberAddress;
+  permanentAddress?: MemberAddress;
   basic?: {
     mbrNo?: string;
     mbrTypeCd?: string;
@@ -47,7 +68,7 @@ interface MemberDetailParts {
   };
   account?: { intlTelnoNtnNo?: string; telno?: string; emlAddr?: string };
   identity?: { fullNm?: string };
-  corporate?: { orgnzNm?: string };
+  corporate?: { orgnzNm?: string; headOfficeAddress?: MemberAddress };
 }
 
 /** Member data for display in other screens (name, type, masked contact), flattened from the member detail. */
@@ -56,6 +77,9 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
   const detail = response.data;
   if (!detail) return { ...response, data: null };
   const { basic, account, identity, corporate } = detail;
+  const address = [detail.currentAddress, detail.permanentAddress].find(
+    (a) => a?.daddr || a?.mctpvNm || a?.distNm,
+  );
   return {
     ...response,
     data: {
@@ -66,12 +90,18 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
       mbrSttsCd: basic?.mbrSttsCd,
       mbrSttsNm: basic?.mbrSttsNm,
       orgnzNm: corporate?.orgnzNm,
+      address: corporate?.headOfficeAddress ?? detail.currentAddress ?? detail.permanentAddress,
+      phoneCode: account?.intlTelnoNtnNo,
+      phoneNumber: account?.telno,
       telno: account?.telno
         ? [account.intlTelnoNtnNo, account.telno].filter(Boolean).join(' ')
         : undefined,
       emlAddr: account?.emlAddr,
       sgdnMbrNo: basic?.sgdnMbrCd,
       mbrGrdCd: basic?.mbrGrdCd,
+      mctpvNm: address?.mctpvNm,
+      distNm: address?.distNm,
+      daddr: address?.daddr,
     },
   };
 }

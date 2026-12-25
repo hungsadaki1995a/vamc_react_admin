@@ -29,6 +29,13 @@ import { formatAmount, rowNumber } from '@/utils/system-utils';
 import styles from '@/components/common/sys-ui/system-page.module.scss';
 import { isSameQuery } from '@/utils/query-utils';
 import TradeApplicationForm from './TradeApplicationForm';
+import ConsultingRegister from '../consulting-application-management/ConsultingRegister';
+import { ConsultingViewer } from '../consulting-application-management/ViewConsultingApplication';
+import ConsultingEdit from '../consulting-application-management/ConsultingEdit';
+import { consultingColumns } from '../consulting-application-management/columns';
+import ConsultingHeader from '../consulting-application-management/ConsultingHeader';
+import { allApplications } from '../consulting-application-management/filters';
+import memberStyles from '@/features/member/member-list/member-list.module.scss';
 import TradeApplicationPopup from './TradeApplicationPopup';
 import { useDownloadTradeApplicationsExcel, useTradeApplications } from './use-trade-applications';
 
@@ -73,10 +80,15 @@ export default function TradeApplicationBoard({
   const [bndCd, setBndCd] = useState('');
   const [keyword, setKeyword] = useState('');
   const [tkcgEmpNo, setTkcgEmpNo] = useState('');
-  const [applied, setApplied] = useState<TradeApplicationSearch>({});
+  const [applied, setApplied] = useState<TradeApplicationSearch>(
+    kind === 'consulting' ? allApplications : {},
+  );
   const [page, setPage] = useState(1);
   const [filterCollapsed, setFilterCollapsed] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [initialAction, setInitialAction] = useState<'receipt' | 'request'>();
+  const [viewId, setViewId] = useState<string>();
+  const [discontinue, setDiscontinue] = useState(false);
   const [form, setForm] = useState<FormState>(null);
 
   // Opened from Approval Management: show the application of the inbox row.
@@ -208,46 +220,34 @@ export default function TradeApplicationBoard({
         return label ? `${label}${r.bndCnt && r.bndCnt > 1 ? ` (${r.bndCnt})` : ''}` : '-';
       },
     },
-    ...(kind === 'consulting'
-      ? [
-          {
-            title: t('trade.common.consultingType'),
-            dataIndex: 'cnsltDmndSeCd',
-            width: 190,
-            render: (v?: string) => consultingCodes.find((c) => c.value === v)?.label ?? v ?? '-',
-          },
-        ]
-      : [
-          {
-            title: t('trade.common.currency'),
-            dataIndex: 'crncCd',
-            width: 80,
-            align: 'center' as const,
-            render: (v?: string) => v || '-',
-          },
-          {
-            title: t('trade.common.principalBalance'),
-            dataIndex: 'totPrnBlnc',
-            width: 140,
-            align: 'right' as const,
-            render: (v?: number) => formatAmount(v),
-          },
-          {
-            title: t('trade.common.appraisedValue'),
-            dataIndex: 'totEvlAmt',
-            width: 140,
-            align: 'right' as const,
-            render: (v?: number) => formatAmount(v),
-          },
-          {
-            title:
-              kind === 'sale' ? t('trade.common.desiredPrice') : t('trade.common.proposedPrice'),
-            dataIndex: 'prpDsplPrc',
-            width: 140,
-            align: 'right' as const,
-            render: (v?: number) => formatAmount(v),
-          },
-        ]),
+    {
+      title: t('trade.common.currency'),
+      dataIndex: 'crncCd',
+      width: 80,
+      align: 'center' as const,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.principalBalance'),
+      dataIndex: 'totPrnBlnc',
+      width: 140,
+      align: 'right' as const,
+      render: (v?: number) => formatAmount(v),
+    },
+    {
+      title: t('trade.common.appraisedValue'),
+      dataIndex: 'totEvlAmt',
+      width: 140,
+      align: 'right' as const,
+      render: (v?: number) => formatAmount(v),
+    },
+    {
+      title: kind === 'sale' ? t('trade.common.desiredPrice') : t('trade.common.proposedPrice'),
+      dataIndex: 'prpDsplPrc',
+      width: 140,
+      align: 'right' as const,
+      render: (v?: number) => formatAmount(v),
+    },
     {
       title: t('trade.application.board.receiptDate'),
       dataIndex: 'rcptDt',
@@ -283,123 +283,148 @@ export default function TradeApplicationBoard({
   ];
 
   return (
-    <div className={styles.container}>
-      <SysPageHeader
-        breadcrumb={[t('trade.breadcrumb.root'), t('trade.breadcrumb.applications'), title]}
-        title={title}
-        onReset={handleReset}
-        onSearch={handleSearch}
-        filterCollapsed={filterCollapsed}
-        onToggleFilter={() => setFilterCollapsed((v) => !v)}
-      />
-      {!filterCollapsed && (
-        <div className={styles.filterCard}>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.application.board.period')}</span>
-            <AppRangePicker
-              format="DD/MM/YYYY"
-              value={period}
-              onChange={(d) => setPeriod(d as DateRange)}
-              className={styles.w240}
-            />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.status')}</span>
-            <AppSelect
-              className={styles.w150}
-              value={sttsCd}
-              onChange={(v) => setSttsCd((v ?? '') as TradeApplicationStatus | '')}
-              options={statusOptions}
-            />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.approvalStage')}</span>
-            <AppSelect
-              className={styles.w150}
-              value={stage}
-              onChange={(v) => setStage((v ?? '') as TradeApprovalStage | '')}
-              options={stageOptions}
-            />
-          </div>
-          {kind !== 'consulting' && (
-            <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>{t('trade.common.lotStatus')}</span>
-              <AppRadio.Group value={bndLotYn} onChange={(e) => setBndLotYn(e.target.value)}>
-                <AppRadio value="">{t('trade.common.all')}</AppRadio>
-                <AppRadio value="Y">{t('trade.common.yes')}</AppRadio>
-                <AppRadio value="N">{t('trade.common.no')}</AppRadio>
-              </AppRadio.Group>
+    <div className={kind === 'consulting' ? memberStyles.memberPageContainer : styles.container}>
+      {kind === 'consulting' ? (
+        <ConsultingHeader
+          total={total}
+          onSearch={applySearch}
+          onNew={canWrite ? () => setForm('new') : undefined}
+          exporting={downloadExcel.isPending}
+          onExport={() => downloadExcel.mutate({ kind, search: applied })}
+        />
+      ) : (
+        <>
+          <SysPageHeader
+            breadcrumb={[t('trade.breadcrumb.root'), t('trade.breadcrumb.applications'), title]}
+            title={title}
+            onReset={handleReset}
+            onSearch={handleSearch}
+            filterCollapsed={filterCollapsed}
+            onToggleFilter={() => setFilterCollapsed((v) => !v)}
+          />
+          {!filterCollapsed && (
+            <div className={styles.filterCard}>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.application.board.period')}</span>
+                <AppRangePicker
+                  format="DD/MM/YYYY"
+                  value={period}
+                  onChange={(d) => setPeriod(d as DateRange)}
+                  className={styles.w240}
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.status')}</span>
+                <AppSelect
+                  className={styles.w150}
+                  value={sttsCd}
+                  onChange={(v) => setSttsCd((v ?? '') as TradeApplicationStatus | '')}
+                  options={statusOptions}
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.approvalStage')}</span>
+                <AppSelect
+                  className={styles.w150}
+                  value={stage}
+                  onChange={(v) => setStage((v ?? '') as TradeApprovalStage | '')}
+                  options={stageOptions}
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.lotStatus')}</span>
+                <AppRadio.Group value={bndLotYn} onChange={(e) => setBndLotYn(e.target.value)}>
+                  <AppRadio value="">{t('trade.common.all')}</AppRadio>
+                  <AppRadio value="Y">{t('trade.common.yes')}</AppRadio>
+                  <AppRadio value="N">{t('trade.common.no')}</AppRadio>
+                </AppRadio.Group>
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.memberCode')}</span>
+                <TextInput
+                  className={styles.filterInput}
+                  placeholder={t('trade.common.memberNoPlaceholder')}
+                  value={mbrNo}
+                  onChange={(e) => setMbrNo(e.target.value)}
+                  onPressEnter={handleSearch}
+                  allowClear
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.nplCode')}</span>
+                <TextInput
+                  className={styles.filterInput}
+                  placeholder={t('trade.common.nplCode')}
+                  value={bndCd}
+                  onChange={(e) => setBndCd(e.target.value)}
+                  onPressEnter={handleSearch}
+                  allowClear
+                />
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.officer')}</span>
+                <div className={styles.w240}>
+                  <EmployeePickField
+                    value={tkcgEmpNo}
+                    onChange={setTkcgEmpNo}
+                    source={OFFICER_SOURCE}
+                    placeholder={t('trade.common.anyOfficer')}
+                    searchTitle={t('trade.common.officerSearch')}
+                  />
+                </div>
+              </div>
+              <div className={styles.filterGroup}>
+                <span className={styles.filterLabel}>{t('trade.common.keyword')}</span>
+                <TextInput
+                  className={styles.filterInput}
+                  placeholder={t('trade.application.board.keywordPlaceholder')}
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  onPressEnter={handleSearch}
+                  allowClear
+                />
+              </div>
             </div>
           )}
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.memberCode')}</span>
-            <TextInput
-              className={styles.filterInput}
-              placeholder={t('trade.common.memberNoPlaceholder')}
-              value={mbrNo}
-              onChange={(e) => setMbrNo(e.target.value)}
-              onPressEnter={handleSearch}
-              allowClear
-            />
+          <div className={styles.summaryRow}>
+            <span className={styles.totalCount}>{t('trade.common.total', { n: total })}</span>
+            <span className={styles.actions}>
+              {canWrite && (
+                <ActionButton action="register" size="small" onClick={() => setForm('new')}>
+                  {t('trade.common.addNew')}
+                </ActionButton>
+              )}
+              <ActionButton
+                action="excelDownload"
+                disabled={total === 0}
+                size="small"
+                onClick={() => downloadExcel.mutate({ kind, search: applied })}
+              >
+                {t('trade.common.excelDownload')}
+              </ActionButton>
+            </span>
           </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.nplCode')}</span>
-            <TextInput
-              className={styles.filterInput}
-              placeholder={t('trade.common.nplCode')}
-              value={bndCd}
-              onChange={(e) => setBndCd(e.target.value)}
-              onPressEnter={handleSearch}
-              allowClear
-            />
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.officer')}</span>
-            <div className={styles.w240}>
-              <EmployeePickField
-                value={tkcgEmpNo}
-                onChange={setTkcgEmpNo}
-                source={OFFICER_SOURCE}
-                placeholder={t('trade.common.anyOfficer')}
-                searchTitle={t('trade.common.officerSearch')}
-              />
-            </div>
-          </div>
-          <div className={styles.filterGroup}>
-            <span className={styles.filterLabel}>{t('trade.common.keyword')}</span>
-            <TextInput
-              className={styles.filterInput}
-              placeholder={t('trade.application.board.keywordPlaceholder')}
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onPressEnter={handleSearch}
-              allowClear
-            />
-          </div>
-        </div>
+        </>
       )}
-      <div className={styles.summaryRow}>
-        <span className={styles.totalCount}>{t('trade.common.total', { n: total })}</span>
-        <span className={styles.actions}>
-          {canWrite && (
-            <ActionButton action="register" size="small" onClick={() => setForm('new')}>
-              {t('trade.common.addNew')}
-            </ActionButton>
-          )}
-          <ActionButton
-            action="excelDownload"
-            disabled={total === 0}
-            size="small"
-            onClick={() => downloadExcel.mutate({ kind, search: applied })}
-          >
-            {t('trade.common.excelDownload')}
-          </ActionButton>
-        </span>
-      </div>
       <div className={styles.tableWrapper}>
         <DataTable<TradeApplicationListItem>
           rowKey="srvcAplyId"
-          columns={columns}
+          columns={
+            kind === 'consulting'
+              ? consultingColumns(
+                  (code) => consultingCodes.find((c) => c.value === code)?.label ?? code,
+                  canWrite,
+                  (id, action) => {
+                    if (action === 'view') {
+                      setViewId(id);
+                      return;
+                    }
+                    setInitialAction(action);
+                    setDetailId(id);
+                  },
+                )
+              : columns
+          }
           dataSource={rows}
           loading={isFetching}
           scroll={{ x: 'max-content' }}
@@ -407,27 +432,54 @@ export default function TradeApplicationBoard({
       </div>
       <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
 
+      {viewId && <ConsultingViewer id={viewId} onClose={() => setViewId(undefined)} />}
       {detailId && !form && (
         <TradeApplicationPopup
           kind={kind}
           srvcAplyId={detailId}
           title={title}
           canWrite={canWrite}
-          onClose={() => setDetailId(null)}
-          onEdit={(detail) => setForm(detail)}
+          initialAction={initialAction}
+          onClose={() => {
+            setInitialAction(undefined);
+            setDetailId(null);
+          }}
+          onEdit={(detail, stop) => {
+            setInitialAction(undefined);
+            setDiscontinue(!!stop);
+            setForm(detail);
+          }}
         />
       )}
-      {form && (
-        <TradeApplicationForm
-          kind={kind}
-          detail={form === 'new' ? null : form}
-          onClose={() => setForm(null)}
+      {form === 'new' && kind === 'consulting' ? (
+        <ConsultingRegister onClose={() => setForm(null)} />
+      ) : form && form !== 'new' && kind === 'consulting' ? (
+        <ConsultingEdit
+          key={form.srvcAplyId}
+          detail={form}
+          discontinue={discontinue}
+          onClose={() => {
+            setForm(null);
+            setDetailId(null);
+          }}
           onSaved={() => {
-            // Back to the reloaded list; the detail is not fetched again until it is opened.
             setForm(null);
             setDetailId(null);
           }}
         />
+      ) : (
+        form && (
+          <TradeApplicationForm
+            kind={kind}
+            detail={form === 'new' ? null : form}
+            onClose={() => setForm(null)}
+            onSaved={() => {
+              // Back to the reloaded list; the detail is not fetched again until it is opened.
+              setForm(null);
+              setDetailId(null);
+            }}
+          />
+        )
       )}
     </div>
   );

@@ -22,6 +22,7 @@ export default function EmailVerificationForm() {
   const locale = useLocaleStore((s) => s.locale);
   const { mutateAsync: requestFindId, isPending } = useFindIdMutation();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState(false);
 
   const form = useForm<EmailFormValues>({
     mode: 'onTouched',
@@ -33,6 +34,7 @@ export default function EmailVerificationForm() {
 
   const handleSendEmail = async (values: EmailFormValues) => {
     setErrorMsg(null);
+    setEmailSent(false);
     try {
       await requestFindId({
         channel: 'EMAIL',
@@ -40,6 +42,7 @@ export default function EmailVerificationForm() {
         email: values.email.trim(),
         urlCallback: `${window.location.origin}${window.location.pathname}`,
       });
+      setEmailSent(true);
       message.success(t('auth.findId.emailSentMsg'));
     } catch (err) {
       const apiErr = err as { statusCode?: number; userMessage?: string };
@@ -121,17 +124,20 @@ export default function EmailVerificationForm() {
         </div>
       </div>
 
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        htmlType="submit"
-        block
-        loading={isPending}
-        disabled={isSubmitDisabled}
-        className={styles.primaryBtn}
-      >
-        {t('auth.findId.sendEmail')}
-      </ActionButton>
+      <div className={styles.submitSection}>
+        <ActionButton
+          intent="primary"
+          appearance="filled"
+          htmlType="submit"
+          block
+          loading={isPending}
+          disabled={isSubmitDisabled}
+          className={styles.primaryBtn}
+        >
+          {t('auth.findId.sendEmail')}
+        </ActionButton>
+        {emailSent && <p className={styles.infoMessage}>{t('auth.findId.emailSentGuide')}</p>}
+      </div>
     </Form>
   );
 }

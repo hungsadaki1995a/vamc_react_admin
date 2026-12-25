@@ -25,11 +25,12 @@ const MENU_COMPONENT_FALLBACK: Record<string, string> = {
   A04050000: 'NplLotManagement',
   A04060000: 'NplCollateralMapping',
   A04010000: 'CicDataManagement', // CIC Data Management: sample data until the backend API exists
-  // Statistics: no screen design and no backend API yet
-  A08010000: 'ScreenPending',
-  A08020000: 'ScreenPending',
-  A08030000: 'ScreenPending',
-  A08040000: 'ScreenPending',
+  // Statistics (sample data until backend API exists)
+  A08010000: 'SystemStatistics',
+  A08020000: 'NplInfoStatistics',
+  A08030000: 'CollateralStatistics',
+  A08040000: 'ValueStatistics',
+  A08050000: 'PlatformUsageStatus',
   // Content Management
   A07010000: 'NoticeManagement',
   A07020100: 'NewsManagement',

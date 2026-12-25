@@ -19,6 +19,7 @@ import styles from './approval-popups.module.scss';
 // approver (candidates of the process' approver step), the comment and the confirmation.
 
 export interface ApprovalRequestPopupProps {
+  storedApprover?: { empNo: string; name: string };
   /** Process of the request, e.g. PROC_DSPSL_MDT_RCPT; decides the title and the approver step. */
   atrzProcCd: string;
   /** Session already open for the target (application approvals), so candidates follow its role snapshot. */
@@ -28,24 +29,28 @@ export interface ApprovalRequestPopupProps {
   details?: ApprovalDetailRow[];
   /** Shown above the form when the request is expected to be refused (e.g. a purchase contract still running). */
   warning?: ReactNode;
+  /** Approver already chosen on the calling screen. */
+  defaultApproverEmpNo?: string;
   /** Sends the request; resolve on success (the caller shows the toast and closes), reject to keep the popup. */
   onSubmit: (body: ApprovalRequestBody) => Promise<unknown>;
   onClose: () => void;
 }
 
 export default function ApprovalRequestPopup({
+  storedApprover,
   atrzProcCd,
   atrzHstryId,
   title,
   details = [],
   warning,
+  defaultApproverEmpNo = '',
   onSubmit,
   onClose,
 }: ApprovalRequestPopupProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const me = useAuthStore((s) => s.user);
-  const [approverEmpNo, setApproverEmpNo] = useState('');
+  const [approverEmpNo, setApproverEmpNo] = useState(storedApprover?.empNo ?? defaultApproverEmpNo);
   const [comment, setComment] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -96,21 +101,25 @@ export default function ApprovalRequestPopup({
         <label className={`${styles.label} ${styles.required}`}>
           {t('approval.fields.approver')}
         </label>
-        <EmployeePickField
-          value={approverEmpNo}
-          onChange={(empNo) => {
-            setApproverEmpNo(empNo);
-            setApproverError('');
-          }}
-          source={{
-            type: 'candidates',
-            atrzProcCd,
-            stpNo: approverStepOf(atrzProcCd),
-            atrzHstryId,
-          }}
-          placeholder={t('approval.request.selectApprover')}
-          searchTitle={t('approval.request.approverSearch')}
-        />
+        {storedApprover ? (
+          <div>{storedApprover.name}</div>
+        ) : (
+          <EmployeePickField
+            value={approverEmpNo}
+            onChange={(empNo) => {
+              setApproverEmpNo(empNo);
+              setApproverError('');
+            }}
+            source={{
+              type: 'candidates',
+              atrzProcCd,
+              stpNo: approverStepOf(atrzProcCd),
+              atrzHstryId,
+            }}
+            placeholder={t('approval.request.selectApprover')}
+            searchTitle={t('approval.request.approverSearch')}
+          />
+        )}
         {approverError && <div className={styles.error}>{approverError}</div>}
       </div>
       <div className={styles.field}>

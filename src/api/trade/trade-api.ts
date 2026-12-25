@@ -1,5 +1,5 @@
 import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
-import type { PageResponse } from '@/api/common/api-utils';
+import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { RECEIPT_OFFICER_STEP, getApprovalCandidates } from '@/api/common/approval-api';
 import type { ApprovalRequestBody, ApprovalStep } from '@/api/common/approval-api';
 
@@ -52,6 +52,13 @@ export const TRADE_CONTRACT_KIND: Record<TradeAppKind, TradeContractKind> = {
 
 /** Row of the application list (TradeApplicationListItemResponse). */
 export interface TradeApplicationListItem {
+  cnsltTyCd?: 'SALE' | 'PUR';
+  cnsltTyNm?: string;
+  displayStatus?: string;
+  aplyFormYn?: YesNo;
+  orgnzNm?: string;
+  bndLotNo?: string;
+  aprvDt?: string;
   /** Key (UUID); never shown when `srvcAplyNo` exists. */
   srvcAplyId: string;
   /** Readable number (YCMM / YCMB / YCTV + year + 6 digits) shown on screens. */
@@ -100,9 +107,18 @@ export interface TradeApplicationListItem {
    */
   activePurchaseCtrtCd?: string;
   activePurchaseCtrtNo?: string;
+  /** TODO(schema): list DTO omits member company/affiliation (`orgnzNm`). */
+  atrzCmptnDt?: string;
+  esntlDcmntScnFile?: string;
+  scanAttachedYn?: YesNo;
 }
 
 export interface TradeCollateral {
+  cltrAstTypeCd?: string;
+  crncCd?: string;
+  rcntCltrWrthAmt?: number;
+  cltrAstLglSttsCd?: string;
+  cltrAstLglSttsEtcCn?: string;
   cltrAstCd?: string;
   cltrAstNm?: string;
   cltrAstLclsfCd?: string;
@@ -116,6 +132,9 @@ export interface TradeCollateral {
 }
 
 export interface TradeNpl {
+  dbtrNm?: string;
+  expsrSttsCd?: string;
+  cltrAstCnt?: number;
   bndCd?: string;
   bndNm?: string;
   loanCtrtNo?: string;
@@ -142,6 +161,23 @@ export interface TradeFile {
   previewUrl?: string;
 }
 
+/** Checklist row of the application (TradeDocumentDto). */
+export interface TradeDocument {
+  docTypCd?: string;
+  docTypNm?: string;
+  /** Y required, N optional. */
+  reqYn?: YesNo;
+  /** Y received. */
+  rcvYn?: YesNo;
+  rcvDt?: string;
+}
+
+/** Received flag of one checklist document (TradeDocumentCheckItem); types left out are unchanged. */
+export interface TradeDocumentCheck {
+  docTypCd: string;
+  rcvYn: YesNo;
+}
+
 export interface TradeApplicationHistory {
   srvcPrcsSttsCd?: string;
   srvcPrcsSttsNm?: string;
@@ -155,6 +191,29 @@ export interface TradeApplicationHistory {
 
 /** Application detail (TradeApplicationDetailResponse). */
 export interface TradeApplicationDetail {
+  atrzRound?: number;
+  mctpvCd?: string;
+  distCd?: string;
+  displayStatus?: string;
+  cnsltTyCd?: 'SALE' | 'PUR';
+  cnsltTyNm?: string;
+  aprvDt?: string;
+  approverEmpNo?: string;
+  approverEmpNm?: string;
+  telCtrCd?: string;
+  telNo?: string;
+  adrDtl?: string;
+  feeMngId?: string;
+  feeArtclNm?: string;
+  feeEstimate?: ConsultingFee;
+  lot?: {
+    bndLotNo?: string;
+    bndLotNm?: string;
+    nplCnt?: number;
+    prnBlncSum?: number;
+    crncCd?: string;
+  };
+  documents?: { docTypCd: string; docTypNm?: string; reqYn?: YesNo; rcvYn?: YesNo }[];
   srvcAplyId: string;
   /** Readable number shown on screens. */
   srvcAplyNo?: string;
@@ -208,6 +267,7 @@ export interface TradeApplicationDetail {
   /** Running purchase contract of the same subject (purchase). */
   activePurchaseCtrtCd?: string;
   activePurchaseCtrtNo?: string;
+  /** Document checklist: every document type of the service. */
   npls?: TradeNpl[];
   cltrAstCd?: string;
   collaterals?: TradeCollateral[];
@@ -388,18 +448,33 @@ export interface TradeOpenApproval {
 }
 
 export interface TradeApplicationSearch {
+  displayStatuses?: string[];
+  aplyPathCd?: 'WEB' | 'MANL';
+  cnsltTyCds?: ('SALE' | 'PUR')[];
   /** yyyy-MM-dd, inclusive. */
   aplyFromDt?: string;
   /** yyyy-MM-dd, inclusive. */
   aplyToDt?: string;
   sttsCds?: TradeApplicationStatus[];
   approvalStages?: TradeApprovalStage[];
+  /** TODO(schema): backend TradeApplicationSearchRequest does not expose `aplyPathCd` filter yet. */
   bndLotYn?: YesNo;
   mbrNo?: string;
   bndCd?: string;
   keyword?: string;
   rcptEmpNo?: string;
+  /** TODO(schema): backend TradeApplicationSearchRequest currently supports `rcptEmpNo`, not `rcptEmpNm`. */
+  rcptEmpNm?: string;
   tkcgEmpNo?: string;
+}
+
+export interface TradeApplicationReport {
+  reportCd?: string;
+  reportNm?: string;
+  mrdFile?: string;
+  generatedAt?: string;
+  generatedBy?: string;
+  data?: TradeApplicationDetail;
 }
 
 export interface TradeContractSearch {
@@ -447,6 +522,15 @@ export interface ConsultingTargetCollateral {
  * stored value (price, scan group, contract kind, consulting fields), so the edit sends only what changed.
  */
 export interface SaveTradeApplicationRequest {
+  mctpvCd?: string;
+  distCd?: string;
+  adrDtl?: string;
+  telCtrCd?: string;
+  telNo?: string;
+  cnsltTyCd?: 'SALE' | 'PUR';
+  srcInqryPstNo?: string;
+  feeMngId?: string;
+  approverEmpNo?: string;
   /** Active member (create only). */
   mbrNo?: string;
   /** Registered NPL, or `bndLotId`, never both (create only; optional for consulting). */
@@ -486,6 +570,21 @@ export const contractNo = (row: { srvcCtrtCd: string; srvcCtrtNo?: string }) =>
   row.srvcCtrtNo || row.srvcCtrtCd;
 
 const applications = (kind: TradeAppKind) => `/api/v1/service-applications/${kind}`;
+
+export const consultingFeeItems = () =>
+  apiGet<{ feeId: string; name: string }[]>(`${applications('consulting')}/fee-items`, {}, []);
+
+export interface ConsultingFee {
+  feeMinAmt?: number;
+  feeMinAmtCrncCd?: string;
+  estmtdFeeAmt?: number;
+  crncCd?: string;
+  fxdFeeAmt?: number;
+  fxdFeeCrncCd?: string;
+  feeRt?: number;
+}
+export const consultingFeeEstimate = (feeMngId: string, crncCd: string) =>
+  apiGet<ConsultingFee>(`${applications('consulting')}/fee-estimate`, { feeMngId, crncCd });
 const application = (kind: TradeAppKind, id: string) =>
   `${applications(kind)}/${encodeURIComponent(id)}`;
 
@@ -494,10 +593,78 @@ export const getTradeApplications = (
   search: TradeApplicationSearch,
   page: number,
   size: number,
-) => apiGet<PageResponse<TradeApplicationListItem>>(applications(kind), { ...search, page, size });
+  sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>,
+) =>
+  apiGet<PageResponse<TradeApplicationListItem>>(applications(kind), {
+    ...search,
+    page,
+    size,
+    ...(sort ?? {}),
+  });
 
 export const getTradeApplication = (kind: TradeAppKind, id: string) =>
   apiGet<TradeApplicationDetail>(application(kind, id));
+
+/** Application form report data (VPA020600P01 / VPA0004P04). */
+export const getTradeApplicationReport = (kind: TradeAppKind, id: string) =>
+  apiGet<TradeApplicationReport>(`/api/v1/reports/${kind}/applications/${encodeURIComponent(id)}`);
+
+export const getConsultingEditForm = (id: string) =>
+  apiGet<TradeApplicationDetail>(`${application('consulting', id)}/edit-form`);
+
+export const getConsultingApprovalInfo = (id: string) =>
+  apiGet<{
+    srvcAplyNo?: string;
+    tkcgEmpNm?: string;
+    approverEmpNo?: string;
+    approverEmpNm?: string;
+    atrzRound?: number;
+    feeArtclNm?: string;
+    requestableYn: YesNo;
+  }>(`${application('consulting', id)}/approval-request`);
+
+export interface ConsultingTarget {
+  trgtTypeCd: 'NPL' | 'LOT';
+  trgtCd: string;
+  trgtNm?: string;
+  bndCd?: string;
+  bndLotId?: string;
+  nplCnt?: number;
+  dbtrCd?: string;
+  dbtrNm?: string;
+  crncCd?: string;
+  prnBlnc?: number;
+}
+export const getConsultingTargets = (
+  cnsltTyCd: 'SALE' | 'PUR',
+  keyword: string,
+  debtor: string,
+  page: number,
+) =>
+  apiGet<PageResponse<ConsultingTarget>>(`${applications('consulting')}/npl-targets`, {
+    cnsltTyCd,
+    keyword,
+    debtor,
+    page,
+    size: 10,
+  });
+
+export interface ApplicationChange {
+  no?: number;
+  chgDt?: string;
+  chgItemNm?: string;
+  chgItemCd?: string;
+  bfrVal?: string;
+  aftVal?: string;
+  bfrNm?: string;
+  aftNm?: string;
+  chgByNm?: string;
+}
+export const getConsultingChanges = (id: string, page: number) =>
+  apiGet<PageResponse<ApplicationChange>>(`${application('consulting', id)}/change-histories`, {
+    page,
+    size: 10,
+  });
 
 /** M3–M7: manual registration of a paper application. */
 export const createTradeApplication = (kind: TradeAppKind, body: SaveTradeApplicationRequest) =>
@@ -528,11 +695,12 @@ export const checkTradeApplicationDocuments = (
   id: string,
   complete: boolean,
   missingNote?: string,
+  documents?: TradeDocumentCheck[],
 ) =>
-  apiPost<unknown>(
-    `${application(kind, id)}/documents`,
-    complete ? { documentsComplete: 'Y' } : { documentsComplete: 'N', missingNote },
-  );
+  apiPost<unknown>(`${application(kind, id)}/documents`, {
+    ...(complete ? { documentsComplete: 'Y' } : { documentsComplete: 'N', missingNote }),
+    ...(documents ? { documents } : {}),
+  });
 
 /** H2: cancel (RCPT…DCOK → CNCL); closes the open approval session. Reason ≤ 1000. */
 export const cancelTradeApplication = (kind: TradeAppKind, id: string, reason: string) =>
@@ -543,7 +711,11 @@ export const requestTradeApplicationApproval = (
   kind: TradeAppKind,
   id: string,
   body: ApprovalRequestBody,
-) => apiPost<unknown>(`${application(kind, id)}/approval`, body);
+) =>
+  apiPost<unknown>(
+    `${application(kind, id)}/approval`,
+    kind === 'consulting' ? { comment: body.comment } : body,
+  );
 
 /** Employees selectable as officer in charge (`PROC_<prefix>_RCPT` step 2). */
 export const getTradeOfficerCandidates = (kind: TradeAppKind) =>

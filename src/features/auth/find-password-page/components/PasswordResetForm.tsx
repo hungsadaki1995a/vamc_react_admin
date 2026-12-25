@@ -20,6 +20,32 @@ type PasswordResetFormValues = {
 
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,72}$/;
 
+/** Masks email, phone, or employee login ID per VPA02110203 when backend returns an unmasked value. */
+function maskLoginId(raw: string): string {
+  const value = raw.trim();
+  if (!value || value.includes('*')) return value;
+
+  if (value.includes('@')) {
+    const [local, domain] = value.split('@');
+    const visible = local.slice(0, Math.min(3, Math.max(1, local.length - 1)));
+    return `${visible}****@${domain}`;
+  }
+
+  const digits = value.replace(/\D/g, '');
+  if (/^[+\d\s-]+$/.test(value) && digits.length >= 7) {
+    const prefix = value.startsWith('+') ? `${value.slice(0, 3)} ` : '';
+    const national = value.startsWith('+') ? digits.slice(2) : digits;
+    const head = national.slice(0, 3);
+    const tail = national.slice(-4);
+    return `${prefix}${head} *** ${tail}`;
+  }
+
+  if (value.length > 5) {
+    return `${value.slice(0, 3)}****${value.slice(-2)}`;
+  }
+  return `${value.slice(0, Math.min(2, value.length))}****`;
+}
+
 /** Password reset form shown after email link or Zalo verification. */
 export default function PasswordResetForm({
   token,
@@ -78,7 +104,7 @@ export default function PasswordResetForm({
             <TextInput
               id="resetPassword_loginId"
               readOnly
-              value={maskedLoginId}
+              value={maskLoginId(maskedLoginId)}
               className={styles.readonlyInput}
             />
           </div>

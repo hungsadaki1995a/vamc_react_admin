@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert } from 'antd';
 import AuthHeader from '@/components/auth/AuthHeader';
 import ContentTabs from '@/components/common/content-tabs/ContentTabs';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
+import Popup from '@/components/common/popup/Popup';
 import type { ContentTabItem } from '@/types/content-tabs';
 import type { ZaloVerificationResult } from '@/types/auth';
 import { PUBLIC_ROUTES } from '@/app/route-constants';
@@ -27,6 +27,7 @@ export default function FindPasswordPage() {
   const [activeTab, setActiveTab] = useState<VerificationTab>('email');
   const [zaloVerified, setZaloVerified] = useState<ZaloVerificationResult | null>(null);
   const [expiredError, setExpiredError] = useState(false);
+  const [formResetKey, setFormResetKey] = useState(0);
 
   const verifyQuery = useVerifyResetTokenQuery(urlToken);
 
@@ -42,15 +43,16 @@ export default function FindPasswordPage() {
     ? (verifyQuery.data?.loginId ?? '')
     : (zaloVerified?.maskedLoginId ?? '');
   const isResetView = Boolean(activeToken);
+  const isInvalidLinkOpen = expiredError || (Boolean(urlToken) && verifyQuery.isError);
 
-  const verifyErrorMsg =
-    urlToken && verifyQuery.isError
-      ? verifyQuery.error.errorCode === 'RCV003'
-        ? t('auth.findPassword.linkExpired')
-        : verifyQuery.error.userMessage
-      : null;
-
-  const errorAlertMsg = expiredError ? t('auth.findPassword.linkExpired') : verifyErrorMsg;
+  const handleCloseInvalidLink = () => {
+    setExpiredError(false);
+    sessionStorage.removeItem('findPassword_email');
+    if (urlToken) {
+      setSearchParams({}, { replace: true });
+    }
+    setFormResetKey((prev) => prev + 1);
+  };
 
   const handleTokenExpired = () => {
     setExpiredError(true);
@@ -102,10 +104,8 @@ export default function FindPasswordPage() {
                 fullWidth
               />
 
-              {errorAlertMsg && <Alert type="error" showIcon message={errorAlertMsg} />}
-
               {activeTab === 'email' ? (
-                <EmailVerificationForm />
+                <EmailVerificationForm key={formResetKey} />
               ) : (
                 <ZaloVerificationForm onConfirmSuccess={setZaloVerified} />
               )}
@@ -123,6 +123,18 @@ export default function FindPasswordPage() {
           )}
         </div>
       </main>
+
+      <Popup
+        open={isInvalidLinkOpen}
+        title={t('auth.findPassword.invalidLinkTitle')}
+        status="info"
+        hideCancel
+        confirmText={t('auth.findPassword.invalidLinkOk')}
+        onConfirm={handleCloseInvalidLink}
+        onCancel={handleCloseInvalidLink}
+      >
+        {t('auth.findPassword.invalidLinkMessage')}
+      </Popup>
     </div>
   );
 }

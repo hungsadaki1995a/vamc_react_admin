@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
+import AppRadio from '@/components/inputs/AppRadio';
 import TextInput from '@/components/inputs/TextInput';
 import {
   SysFilterItem,
@@ -129,6 +130,8 @@ interface PickerShellProps {
   /** Reloads the list when [Search] / [Reset] keep the same query. */
   refetch: () => void;
   total: number;
+  /** Shown above the filter. */
+  header?: ReactNode;
   children: ReactNode;
 }
 
@@ -143,6 +146,7 @@ function PickerShell({
   loading,
   refetch,
   total,
+  header,
   children,
 }: PickerShellProps) {
   const { t } = useTranslation();
@@ -159,6 +163,7 @@ function PickerShell({
       onSubmit={onSelect}
       onCancel={onClose}
     >
+      {header}
       <SysFilterPanel columns={2}>
         <SysFilterItem label={codeLabel}>
           <TextInput
@@ -243,12 +248,21 @@ export type NplTarget =
   | { type: 'npl'; bndCd: string; label: string }
   | { type: 'lot'; bndLotId: string; label: string };
 
+/** NPL statuses of another transaction: under contract, sale completed. */
+const IN_TRANSACTION = new Set(['UC', 'SD']);
+
 export function NplSearchPopup({
   mode,
+  onModeChange,
+  excludeInTransaction = false,
   onSelect,
   onClose,
 }: {
   mode: 'npl' | 'lot';
+  /** Shows the NPL / LOT switch. */
+  onModeChange?: (mode: 'npl' | 'lot') => void;
+  /** NPLs in another transaction cannot be selected. */
+  excludeInTransaction?: boolean;
   onSelect: (target: NplTarget) => void;
   onClose: () => void;
 }) {
@@ -261,6 +275,8 @@ export function NplSearchPopup({
   const [pickedNpl, setPickedNpl] = useState<NplItem | null>(null);
   const [pickedLot, setPickedLot] = useState<NplLotItem | null>(null);
   const isNpl = mode === 'npl';
+  const canPick = (npl: NplItem) =>
+    !excludeInTransaction || !IN_TRANSACTION.has(npl.bndSttsCd ?? '');
 
   const select = () => {
     if (isNpl && pickedNpl)
@@ -288,6 +304,23 @@ export function NplSearchPopup({
       list={list}
       loading={isNpl ? npls.isFetching : lots.isFetching}
       refetch={() => void (isNpl ? npls.refetch() : lots.refetch())}
+      header={
+        onModeChange && (
+          <AppRadio.Group
+            value={mode}
+            options={[
+              { label: t('trade.application.form.singleNpl'), value: 'npl' },
+              { label: t('trade.common.lot'), value: 'lot' },
+            ]}
+            onChange={(e) => {
+              list.reset();
+              setPickedNpl(null);
+              setPickedLot(null);
+              onModeChange(e.target.value as 'npl' | 'lot');
+            }}
+          />
+        )
+      }
       total={(isNpl ? npls.data?.totalElements : lots.data?.totalElements) ?? 0}
     >
       {isNpl ? (
@@ -297,10 +330,13 @@ export function NplSearchPopup({
           dataSource={npls.data?.content ?? []}
           loading={npls.isFetching}
           scroll={{ y: 320 }}
-          onRowClick={setPickedNpl}
+          onRowClick={(npl) => {
+            if (canPick(npl)) setPickedNpl(npl);
+          }}
           rowSelection={{
             type: 'radio',
             selectedRowKeys: pickedNpl ? [pickedNpl.bndCd] : [],
+            getCheckboxProps: (npl) => ({ disabled: !canPick(npl) }),
             onChange: (_k, rows) => setPickedNpl(rows[0] ?? null),
           }}
         />

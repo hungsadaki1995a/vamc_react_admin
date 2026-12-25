@@ -307,6 +307,23 @@ function columnSortKey<T>(column: TableColumnsType<T>[number]): string | undefin
   return typeof dataIndex === 'string' ? dataIndex : undefined;
 }
 
+function applySortOrder<T extends object>(
+  columns: TableColumnsType<T>,
+  sort?: SortState,
+  onSortChange?: (sort?: SortState) => void,
+): TableColumnsType<T> {
+  return columns.map((column) => {
+    if ('children' in column && column.children) {
+      return { ...column, children: applySortOrder(column.children, sort, onSortChange) };
+    }
+    if (!isServerSorted(column, onSortChange)) return column;
+    const key = columnSortKey(column);
+    const sortOrder: SortOrder =
+      sort && key === sort.sortBy ? (sort.sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
+    return { ...column, sortOrder };
+  });
+}
+
 /** antd Table with the v0.8 look: centered gray header, row click, selected row, server sort, no built-in pager. */
 export function SysTable<T extends object>({
   columns,
@@ -323,13 +340,7 @@ export function SysTable<T extends object>({
 }: SysTableProps<T>) {
   // Common loading: the full-screen spinner centred in the viewport over the grey mask, not a spinner inside the table.
   const spinning = typeof loading === 'object' ? !!loading?.spinning : !!loading;
-  const controlledColumns = columns.map((column) => {
-    if (!isServerSorted(column, onSortChange)) return column;
-    const key = columnSortKey(column);
-    const sortOrder: SortOrder =
-      sort && key === sort.sortBy ? (sort.sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
-    return { ...column, sortOrder };
-  });
+  const controlledColumns = applySortOrder(columns, sort, onSortChange);
 
   const handleChange: DataTableProps<T>['onChange'] = (_pagination, _filters, sorter) => {
     if (!onSortChange) return;

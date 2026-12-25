@@ -23,6 +23,7 @@ export default function EmailVerificationForm() {
   const locale = useLocaleStore((s) => s.locale);
   const { mutateAsync: requestReset, isPending } = useRequestPasswordResetMutation();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState(false);
 
   const form = useForm<EmailFormValues>({
     mode: 'onTouched',
@@ -34,14 +35,15 @@ export default function EmailVerificationForm() {
 
   const handleSendEmail = async (values: EmailFormValues) => {
     setErrorMsg(null);
+    setEmailSent(false);
     const trimmedEmail = values.email.trim();
     try {
       await requestReset({
         channel: 'EMAIL',
         email: trimmedEmail,
-        phone: '',
         urlCallback: `${window.location.origin}${window.location.pathname}`,
       });
+      setEmailSent(true);
       message.success(t('auth.findPassword.emailSentMsg'));
     } catch (err) {
       const apiErr = ApiError.from(err);
@@ -94,17 +96,20 @@ export default function EmailVerificationForm() {
         </div>
       </div>
 
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        htmlType="submit"
-        block
-        loading={isPending}
-        disabled={isSubmitDisabled}
-        className={styles.primaryBtn}
-      >
-        {t('auth.findPassword.sendEmail')}
-      </ActionButton>
+      <div className={styles.submitSection}>
+        <ActionButton
+          intent="primary"
+          appearance="filled"
+          htmlType="submit"
+          block
+          loading={isPending}
+          disabled={isSubmitDisabled}
+          className={styles.primaryBtn}
+        >
+          {t('auth.findPassword.sendEmail')}
+        </ActionButton>
+        {emailSent && <p className={styles.infoMessage}>{t('auth.findPassword.emailSentGuide')}</p>}
+      </div>
     </Form>
   );
 }
