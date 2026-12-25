@@ -81,6 +81,19 @@ export default function TabContent() {
   }
 
   if (tabs.length === 0) {
+    const HomeComponent: ComponentType | undefined = componentRegistry.Dashboard;
+    if (HomeComponent) {
+      return (
+        <div className="tab-content-container">
+          <div className="tab-content-panel">
+            <Suspense fallback={<FullscreenLoading />}>
+              <HomeComponent />
+            </Suspense>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="tab-content-container flex items-center justify-center text-[#999]">
         {t('common.selectMenu')}

@@ -22,9 +22,11 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { useAuthStore } from '@/stores/auth-store';
 import { RECEIPT_OFFICER_STEP } from '@/api/common/approval-api';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail, TradeApplicationListItem } from '@/api/trade/trade-api';
@@ -121,6 +123,20 @@ export default function SaleApplicationManagement() {
   const list = usePagedList<SaleApplicationFilter>(createInitialFilter, {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
+  });
+  const me = useAuthStore((s) => s.user);
+  useHomeFilterHandoff((params) => {
+    const status = (
+      typeof params.displayStatus === 'string' ? params.displayStatus : ''
+    ) as StatusFilter;
+    const channel = (typeof params.channel === 'string' ? params.channel : '') as SaleChannelFilter;
+    const receiver = params.assignedToMe ? (me?.usrNm ?? '') : '';
+    list.search({
+      ...createInitialFilter(),
+      status,
+      channel,
+      receiver,
+    });
   });
   const search = toSaleApplicationSearch(list.applied);
   const { data, isFetching, refetch } = useTradeApplications(
