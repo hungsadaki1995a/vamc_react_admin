@@ -7,11 +7,9 @@ import StatusBadge from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
-import { useNotify } from '@/hooks/use-notify';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
-import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
+import { applicationNo } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail } from '@/api/trade/trade-api';
-import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
 import { memberItemFor } from '@/features/member/member-list/use-members';
 import { formatMoney } from '@/features/npl/npl-management/npl-utils';
@@ -40,25 +38,22 @@ import {
   statusText,
   targetText,
 } from '../_shared/application-display';
+import ApplicationHistory from '../_shared/ApplicationHistory';
 import { STATUSES } from '../_shared/application-filters';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
-import {
-  useRequestTradeApplicationApproval,
-  useTradeApplication,
-} from '../_shared/use-trade-applications';
+import { useTradeApplication } from '../_shared/use-trade-applications';
 import ApplicationFormPopup from './ApplicationFormPopup';
-import SaleApplicationHistoryPopup from './SaleApplicationHistoryPopup';
+import SaleApprovalRequest from './SaleApprovalRequest';
 import { isRequiredDocument, saleDocuments } from './sale-application-form';
 import { canEditApplication, computeSaleInfo, formatRate } from './sale-application-utils';
 import form from '../_shared/application-form.module.scss';
 import parts from '../_shared/application-parts.module.scss';
 
-// Debt Sale Brokerage Application Details (VPA050102P02, Figma 5029:155061, policies 5029:155434). Read only: [Edit]
-// hands over to Register/Edit (VPA050102P01), where documents are checked.
+// Debt Sale Brokerage Application Details (VPA050102P02, Figma 5029:155025 and one frame per status up to
+// 5029:159028). Read only: [Edit] hands over to Register/Edit (VPA050102P01), where documents are checked.
 
 /** Debt Sale Brokerage Contract Management: the contract created on acceptance opens there. */
 const CONTRACT_MENU = 'A05020200';
-const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
 const DETAILS = 'details';
 
 interface SaleRow {
@@ -109,10 +104,8 @@ function Details({
   onEdit,
 }: Omit<SaleApplicationDetailPopupProps, 'srvcAplyId'> & { detail: TradeApplicationDetail }) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
   const title = common('detail.title');
   const { data: member } = useMemberLookup(d.mbrNo ?? null);
-  const requestApproval = useRequestTradeApplicationApproval();
   const openContract = useOpenDetail(CONTRACT_MENU);
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const [override, setOverride] = useState<Record<string, boolean>>({});
@@ -127,8 +120,24 @@ function Details({
   const supplementRequired = status === 'ADDITIONAL_INFO_REQUIRED';
   const rejected = d.approvalStage === 'REJECTED';
   const complete = d.dcmntCmpltYn === 'Y' || current >= 2;
-  const approval = approvalOf(accepted ? { ...d, approvalStage: 'APPROVED' } : d);
+  const approvalSource = accepted ? { ...d, approvalStage: 'APPROVED' as const } : d;
+  const approval = approvalOf(approvalSource);
   const approverStep = d.steps?.find((step) => step.stpNm === '1ST_ATRZ');
+  // The request is the step before the approver's, as Approval Management reads it.
+  const requestedAt = d.steps?.find(
+    (step) => step.stpNo === (approverStep?.stpNo ?? 0) - 1,
+  )?.processedAt;
+  const decidedAt =
+    d.aprvDt ??
+    (approverStep?.status === 'APPROVED' || approverStep?.status === 'REJECTED'
+      ? approverStep.processedAt
+      : undefined);
+  const approvalDate = !pending
+    ? dateText(decidedAt)
+    : requestedAt
+      ? common('detail.requestedOn', { date: dateText(requestedAt) })
+      : '-';
+  const notRequested = common('detail.approvalStates.notRequested');
   const statusLabel = status ? statusText(status) : '-';
   const channel = channelText(d.aplyPathCd);
   const memberType = memberTypeText(member?.mbrTypeCd ?? d.mbrTypeCd);
@@ -220,8 +229,11 @@ function Details({
   ).length;
 
   // ── Blocks ──────────────────────────────────────────────────────────────────
-  const phaseOf = (index: number): Phase =>
-    index > current ? 'disabled' : index < current || accepted ? 'completed' : 'current';
+  const phaseOf = (index: number): Phase => {
+    if (index > current) return 'disabled';
+    if (stopped && index === current) return 'stopped';
+    return index < current || accepted ? 'completed' : 'current';
+  };
   const isOpen = (key: string, fallback: boolean) => override[key] ?? fallback;
   const toggle = (key: string, fallback: boolean) =>
     setOverride((prev) => ({ ...prev, [key]: !(prev[key] ?? fallback) }));
@@ -234,7 +246,7 @@ function Details({
   const stepBadge = (index: number): StepBadge | null => {
     if (index > current) return null;
     if (stopped && index === current)
-      return { color: 'red', text: common('detail.stepStatus.discontinued') };
+      return { color: 'red', variant: 'filled', text: common('detail.stepStatus.discontinued') };
     switch (index) {
       case 0:
         return { color: current === 0 ? 'orange' : 'green', text: receivedText };
@@ -243,9 +255,15 @@ function Details({
           ? { color: 'green', text: receivedText }
           : { color: 'orange', text: common('form.notReceivedCount', { count: missing }) };
       case 2:
-        return approval ?? { color: 'gray', text: common('detail.approvalStates.notRequested') };
+        // The card names the state only; the block shows its round too.
+        return (
+          approvalOf({ ...approvalSource, atrzRound: undefined }) ?? {
+            color: 'gray',
+            text: notRequested,
+          }
+        );
       default:
-        return null;
+        return { color: 'green', text: common('detail.stepStatus.created') };
     }
   };
 
@@ -255,7 +273,8 @@ function Details({
 
   const block = (index: 0 | 1 | 2 | 3, children: ReactNode, action?: ReactNode) => {
     const key = STEPS[index];
-    const fallback = index === current;
+    // Discontinued: the first block carries the reason, so it is the one open at first.
+    const fallback = index === (stopped ? 0 : current);
     return (
       <Block
         blockRef={keepRef(key)}
@@ -263,6 +282,14 @@ function Details({
         title={common(`detail.steps.${key}`)}
         subtitle={common(`detail.blockSubtitles.${key}`)}
         phase={phaseOf(index)}
+        badge={
+          stopped &&
+          index === current && (
+            <StatusBadge color="red" variant="filled">
+              {common('detail.stepStatus.discontinued')}
+            </StatusBadge>
+          )
+        }
         disabled={index > current}
         open={isOpen(key, fallback)}
         action={action}
@@ -361,13 +388,15 @@ function Details({
                   )}
                 </Field>
                 {d.ctrtKndCd === 'BASE_ANX' && (
-                  <Field label={common('detail.masterAgreementNo')}>{d.baseCtrtCd || '-'}</Field>
+                  <Field label={common('detail.masterAgreementNo')}>
+                    {d.baseCtrtNo || d.baseCtrtCd || '-'}
+                  </Field>
                 )}
               </div>
               {stopped && (
                 <div className={form.row}>
                   <Field label={common('detail.discontinuationReason')}>
-                    <div className={parts.pre}>{d.cnclRsnCn || '-'}</div>
+                    <div className={`${parts.pre} ${form.danger}`}>{d.cnclRsnCn || '-'}</div>
                   </Field>
                 </div>
               )}
@@ -405,25 +434,16 @@ function Details({
               </div>
               <div className={form.row}>
                 <Field label={common('detail.approvalStatus')}>
-                  {approval ? (
-                    <div>
-                      <StatusBadge color={approval.color}>{approval.text}</StatusBadge>
-                    </div>
-                  ) : (
-                    '-'
-                  )}
+                  {approval?.text ?? (current === 2 && !stopped ? notRequested : '-')}
                 </Field>
-                <Field label={t('trade.common.approvalDate')}>
-                  {dateText(
-                    d.aprvDt ??
-                      (approverStep?.status === 'APPROVED' ? approverStep.processedAt : undefined),
-                  )}
-                </Field>
+                <Field label={t('trade.common.approvalDate')}>{approvalDate}</Field>
               </div>
               {rejected && (
                 <div className={form.row}>
                   <Field label={common('detail.rejectionReason')}>
-                    {d.rjctRsnCn || approverStep?.comment || '-'}
+                    <div className={`${parts.pre} ${form.danger}`}>
+                      {d.rjctRsnCn || approverStep?.comment || '-'}
+                    </div>
                   </Field>
                 </div>
               )}
@@ -444,7 +464,7 @@ function Details({
             3,
             <div className={form.table}>
               <div className={form.row}>
-                <Field label={common('detail.contractNo')}>
+                <Field label={common('detail.createdContract')}>
                   {!d.srvcCtrtCd ? (
                     d.srvcCtrtNo || common('detail.noContract')
                   ) : openContract ? (
@@ -558,7 +578,7 @@ function Details({
       </Popup>
 
       {sub === 'history' && (
-        <SaleApplicationHistoryPopup histories={d.histories ?? []} onClose={() => setSub(null)} />
+        <ApplicationHistory kind="sale" detail={d} onClose={() => setSub(null)} />
       )}
       {sub === 'form' && (
         <ApplicationFormPopup srvcAplyId={d.srvcAplyId} onClose={() => setSub(null)} />
@@ -571,24 +591,7 @@ function Details({
         />
       )}
       {sub === 'request' && (
-        <ApprovalRequestPopup
-          atrzProcCd={RECEIPT_PROCESS}
-          atrzHstryId={d.atrzHstryId}
-          details={[
-            { label: t('trade.common.applicationNo'), value: applicationNo(d) },
-            { label: t('trade.common.member'), value: `${applicant} (${d.mbrNo ?? '-'})` },
-          ]}
-          onSubmit={async (body) => {
-            const response = await requestApproval.mutateAsync({
-              kind: 'sale',
-              id: d.srvcAplyId,
-              body,
-            });
-            toast.success(response.message || t('messages.approval.requested'));
-            setSub(null);
-          }}
-          onClose={() => setSub(null)}
-        />
+        <SaleApprovalRequest detail={d} onClose={() => setSub(null)} onSent={() => setSub(null)} />
       )}
     </>
   );

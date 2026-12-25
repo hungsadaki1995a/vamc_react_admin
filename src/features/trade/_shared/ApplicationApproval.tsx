@@ -24,7 +24,7 @@ export default function ApplicationApproval({
 }: {
   kind: TradeAppKind;
   id: string;
-  /** Rows of the kind, between Staff in Charge and Approval Round. */
+  /** Rows of the kind, between Application No. and Approval Round. */
   details?: (info: ApplicationApprovalInfo) => ApprovalDetailRow[];
   /** Shown above the form when the request is expected to be refused. */
   warning?: ReactNode;
@@ -58,13 +58,11 @@ export default function ApplicationApproval({
 
   return (
     <ApprovalRequestPopup
-      title={title}
       atrzProcCd={tradeProcessCode(kind, 'RCPT')}
       storedApprover={{ empNo: data.approverEmpNo, name: data.approverEmpNm || data.approverEmpNo }}
       warning={warning}
       details={[
         { label: t('trade.common.applicationNo'), value: data.srvcAplyNo },
-        { label: t('trade.saleApplication.detail.staffInCharge'), value: data.tkcgEmpNm },
         ...(details?.(data) ?? []),
         { label: consulting('approval.round'), value: data.atrzRound ?? 1 },
       ]}

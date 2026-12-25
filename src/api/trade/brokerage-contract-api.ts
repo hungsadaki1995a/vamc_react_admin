@@ -1,6 +1,7 @@
 import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { TradeFile, TradeNpl, YesNo } from '@/api/trade/trade-api';
+import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 
 // Debt Purchase / Sale Brokerage contracts (/api/v1/{purchase|sale}-brokerage-contracts), Figma v0.8:
 // VPA05020101 / VPA05020201 (list), …P01 (Edit), …P02 (Details). The calls on one contract that every service
@@ -263,7 +264,7 @@ export const getBrokerageContractMember = (kind: ContractKind, id: string) =>
 export const getBrokerageContractChanges = (kind: ContractKind, id: string, page: number) =>
   apiGet<PageResponse<ContractChange>>(`${contract(kind, id)}/change-histories`, {
     page,
-    size: 10,
+    size: SYS_PAGE_SIZE,
   });
 
 export const saveBrokerageContractDraft = (

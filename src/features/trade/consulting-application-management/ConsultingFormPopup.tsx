@@ -738,7 +738,7 @@ export default function ConsultingFormPopup({
       </Popup>
 
       {sub === 'history' && d && (
-        <ApplicationHistory kind="consulting" id={d.srvcAplyId} onClose={() => setSub(null)} />
+        <ApplicationHistory kind="consulting" detail={d} onClose={() => setSub(null)} />
       )}
       {sub === 'view' && d && <ViewConsultingApplication detail={d} onClose={() => setSub(null)} />}
       {sub === 'member' && (

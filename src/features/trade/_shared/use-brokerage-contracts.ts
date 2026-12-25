@@ -63,8 +63,10 @@ export const useBrokerageMember = (kind: ContractKind, id: string) =>
   useApiQuery([...KEY, kind, 'member', id], () => getBrokerageContractMember(kind, id));
 
 export const useBrokerageChanges = (kind: ContractKind, id: string, page: number) =>
-  useApiQuery([...KEY, kind, 'changes', id, page], () =>
-    getBrokerageContractChanges(kind, id, page),
+  useApiQuery(
+    [...KEY, kind, 'changes', id, page],
+    () => getBrokerageContractChanges(kind, id, page),
+    { placeholderData: keepPreviousData },
   );
 
 export const useSaveContractDraft = () =>

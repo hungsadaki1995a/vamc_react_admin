@@ -1,0 +1,97 @@
+// View Application popup (VPA020600P01): the request as a document.
+
+/* Doubled class: wins over the shared popup. The footer keeps its top line: the document scrolls on most screens. */
+.popup.popup {
+  :global(.ant-modal-body) {
+    padding: 24px 32px 20px;
+  }
+
+  :global(.ant-modal-footer) {
+    padding: 12px 32px 24px;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+  text-align: center;
+
+  span {
+    margin-left: 2px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+}
+
+.section {
+  margin-top: 20px;
+
+  h3 {
+    margin: 0;
+    padding: 4px 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+}
+
+.table {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  // The 1px gaps show the grid colour as cell borders.
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-navy-200, #d1d1e0);
+  border-radius: 4px;
+  background: var(--color-navy-200, #d1d1e0);
+
+  dt,
+  dd {
+    display: flex;
+    align-items: center;
+    min-height: 33px;
+    margin: 0;
+  }
+
+  dt {
+    padding: 4px 10px;
+    background: var(--color-navy-50, #f6f6f9);
+    color: var(--color-gray-700, #6f7b95);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+
+  dd {
+    padding: 4px 8px;
+    background: #ffffff;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+.signature {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 32px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+/* Left blank: signed after printing. */
+.signatureLine {
+  width: 60px;
+  border-bottom: 1px solid var(--color-gray-900, #3a404a);
+}

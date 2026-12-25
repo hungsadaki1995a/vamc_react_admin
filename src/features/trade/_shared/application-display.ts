@@ -1,5 +1,6 @@
 import i18n from '@/lib/i18n';
 import type {
+  ApplicationChange,
   ConsultingFee,
   TradeApplicationDetail,
   TradeApplicationListItem,
@@ -204,4 +205,32 @@ export function currentStep(detail: TradeApplicationDetail): 1 | 2 | 3 | 4 {
     default:
       return detail.srvcPrcsSttsCd === 'RCPT' ? 1 : 2;
   }
+}
+
+// ── Change history ───────────────────────────────────────────────────────────
+
+/** Contact fields a history row names when the applicant's contact changed (never their values). */
+const CONTACT_FIELDS: Record<string, () => string> = {
+  mctpvCd: () => consulting('form.province'),
+  distCd: () => consulting('form.district'),
+  adrDtl: () => consulting('form.detailedAddress'),
+  telNo: () => targetText('phone'),
+};
+
+/** Before / After of a history row: the server's name, else its value with status and field codes in words. */
+export function changeValueText(row: ApplicationChange, side: 'bfr' | 'aft') {
+  const name = side === 'bfr' ? row.bfrNm : row.aftNm;
+  const value = side === 'bfr' ? row.bfrVal : row.aftVal;
+  if (name) return name;
+  if (!value) return '-';
+  if (row.chgItemCd === 'APLY_STTS' && Object.hasOwn(STATUSES, value)) {
+    return statusText(value as DisplayStatus);
+  }
+  if (row.chgItemCd === 'CNTC') {
+    return value
+      .split(/\s*[,;]\s*/)
+      .map((field) => CONTACT_FIELDS[field]?.() ?? field)
+      .join(', ');
+  }
+  return value;
 }

@@ -632,7 +632,6 @@
       "documentsNotSaved": "Kết quả kiểm tra hồ sơ chưa được lưu: hãy chọn đủ hồ sơ bắt buộc hoặc nhập yêu cầu bổ sung.",
       "registeredDocumentsFailed": "Đã đăng ký nhưng chưa lưu được kết quả kiểm tra hồ sơ: {{reason}}",
       "partlySaved": "Chỉ một phần thay đổi được lưu: {{reason}}",
-      "approverNotStored": "Người phê duyệt được dùng khi bấm [Yêu cầu phê duyệt], không được lưu khi bấm Lưu.",
       "saveBeforeApproval": "Vui lòng lưu thay đổi trước khi yêu cầu phê duyệt.",
       "saleOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu sẽ được đính kèm vào đơn khi lưu. Vui lòng nhập thủ công.",
       "nplNotRegisteredHint": "Chỉ chọn được NPL đã có trên hệ thống. NPL chưa đăng ký thì chưa nhập được ở đây (chờ VAMC trả lời N2): đăng ký NPL ở màn Quản lý NPL trước.",
@@ -700,7 +699,6 @@
       "approved": "Đã phê duyệt.",
       "rejected": "Đã từ chối.",
       "loadFailed": "Không tải được thông tin phê duyệt.",
-      "confirmRequest": "Tôi xác nhận gửi yêu cầu phê duyệt này.",
       "confirmApprove": "Tôi xác nhận phê duyệt yêu cầu này.",
       "confirmReject": "Tôi xác nhận trả lại yêu cầu này với lý do trên.",
       "reasonRequired": "Nhập lý do từ chối.",
@@ -991,14 +989,11 @@
         "attachedDocuments": "Tài liệu đính kèm",
         "pendingFile": "đính kèm khi lưu"
       },
-      "formPopupTitle": "Đơn đăng ký",
-      "generatedAt": "Thời điểm tạo",
       "submittedFiles": "Bản gốc / Bản quét đính kèm",
-      "noAttachedFiles": "Không có bản quét đính kèm.",
       "detail": {
         "title": "Chi tiết đăng ký môi giới bán nợ",
         "viewHistory": "Xem lịch sử",
-        "historyTitle": "Lịch sử thay đổi đăng ký",
+        "historyTitle": "Lịch sử thay đổi",
         "noHistory": "Chưa có lịch sử.",
         "notYetAccepted": "Chưa chấp thuận",
         "receiptDate": "Ngày tiếp nhận",
@@ -1028,7 +1023,8 @@
         "stepStatus": {
           "received": "Đã nhận",
           "notReceived": "Chưa nhận",
-          "discontinued": "Đã dừng"
+          "discontinued": "Đã dừng",
+          "created": "Đã tạo"
         },
         "approvalStates": {
           "notRequested": "Chưa yêu cầu",
@@ -1085,7 +1081,42 @@
           "discountRate": "Tỷ lệ chiết khấu",
           "estimatedFee": "Phí dự kiến",
           "feeNote": "Phí thực tế tính theo giá giao dịch cuối cùng."
-        }
+        },
+        "requestedOn": "Yêu cầu ngày {{date}}",
+        "createdContract": "Hợp đồng đã tạo"
+      },
+      "applicationForm": {
+        "heading": "Đơn đề nghị môi giới bán nợ xấu và tài sản bảo đảm",
+        "sections": {
+          "document": "Thông tin văn bản",
+          "applicant": "Người đề nghị",
+          "request": "Đề nghị môi giới bán nợ",
+          "balance": "Dư nợ xấu (VND)",
+          "collateral": "Tổng quan tài sản bảo đảm",
+          "price": "Giá chào bán"
+        },
+        "fields": {
+          "applicationNo": "Số yêu cầu",
+          "applicationDate": "Ngày nộp",
+          "name": "Tên cá nhân/tổ chức",
+          "contactAddress": "Địa chỉ liên hệ",
+          "phoneFax": "Điện thoại / Fax",
+          "memberNo": "Mã hội viên",
+          "counterpartyBank": "Ngân hàng đối tác",
+          "npl": "Khoản nợ xấu",
+          "balanceDate": "Ngày chốt dư nợ",
+          "principalBalance": "Dư nợ gốc",
+          "ledgerPrincipal": "Gốc nội bảng / ngoại bảng",
+          "interestAndCharges": "Tổng lãi và chi phí khác",
+          "unusedProvision": "Dự phòng rủi ro chưa sử dụng",
+          "collateral": "Tài sản bảo đảm",
+          "assetFeatures": "Đặc điểm tài sản / Tình trạng pháp lý",
+          "collateralValue": "Giá trị TSBĐ (khi vay / mới nhất)",
+          "securityScope": "Phạm vi bảo đảm / Tình trạng",
+          "askingPrice": "Giá chào bán"
+        },
+        "signature": "Đại diện khách hàng (Bên nợ/Chủ nợ):",
+        "seal": "(Đóng dấu)"
       },
       "checklist": {
         "APLY_FORM": "Phiếu đề nghị môi giới bán nợ đã ký",
@@ -1445,7 +1476,7 @@
         "name": "Tên NPL / Tên LOT"
       },
       "history": {
-        "date": "Thời điểm thay đổi",
+        "date": "Ngày giờ",
         "field": "Hạng mục",
         "before": "Trước",
         "after": "Sau",
@@ -1851,10 +1882,20 @@
       "officerSearch": "Tìm cán bộ phụ trách"
     },
     "request": {
-      "title": "Yêu cầu {{stage}}",
-      "submit": "Gửi",
+      "title": "Yêu cầu phê duyệt {{document}}",
+      "submit": "Yêu cầu phê duyệt",
       "selectApprover": "Chọn người phê duyệt",
-      "approverSearch": "Tìm người phê duyệt"
+      "approverSearch": "Tìm người phê duyệt",
+      "documents": {
+        "RCPT": "chấp thuận yêu cầu",
+        "CTRT": "dự thảo hợp đồng",
+        "SIGN": "ký kết",
+        "ANX": "phụ lục gia hạn",
+        "END": "dự thảo xác nhận chấm dứt",
+        "END_SIGN": "ký biên bản thanh lý",
+        "RPTP": "báo cáo tư vấn",
+        "OTHER": "hồ sơ"
+      }
     },
     "decision": {
       "approve": "Phê duyệt",

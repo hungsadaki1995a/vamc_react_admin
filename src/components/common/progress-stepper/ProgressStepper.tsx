@@ -13,8 +13,11 @@ export type ProgressStepperProps = {
   steps: ProgressStepItem[];
   current?: number;
   className?: string;
-  /** `navy`: finished steps in dark navy with grey connectors (approval popups). */
-  variant?: 'blue' | 'navy';
+  /**
+   * `navy`: finished steps in dark navy with grey connectors (approval popups).
+   * `waiting`: finished steps in navy, the current one not started yet (approval request).
+   */
+  variant?: 'blue' | 'navy' | 'waiting';
 };
 
 /** Horizontal progress stepper matching Figma Progress Stepper (4167:7496). */
@@ -26,7 +29,7 @@ export default function ProgressStepper({
 }: ProgressStepperProps) {
   return (
     <ol
-      className={[styles.root, variant === 'navy' && styles.navy, className]
+      className={[styles.root, variant !== 'blue' && styles[variant], className]
         .filter(Boolean)
         .join(' ')}
     >

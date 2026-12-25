@@ -2,16 +2,6 @@
 
 @use '@/styles/breakpoints' as bp;
 
-$border: var(--color-border-primary, #d1d1e0);
-$border-subtle: var(--color-border-secondary, #eaeaf1);
-$surface-subtle: var(--color-bg-secondary, #f6f6f9);
-$text-primary: var(--color-text-primary, #3a404a);
-$text-secondary: var(--color-text-tertiary, #6f7b95);
-$link: var(--color-blue-600, #005be2);
-$fs-b1: var(--font-size-b1, 13px);
-$fs-b2: var(--font-size-b2, 12px);
-$fs-h4: var(--font-size-h4, 14px);
-
 /* 3 equal search columns per row inside the flat filter panel, matching Figma 5029:153596. */
 .filterPanel.filterPanel {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -67,105 +57,7 @@ $fs-h4: var(--font-size-h4, 14px);
   }
 }
 
-/* ── Application Form Popup (VPA020600P01) ───────────────────────────── */
-
+/* Placeholder while a popup of the list loads its record. */
 .popupLoading {
   min-height: 180px;
-}
-
-.popupSection {
-  margin-bottom: 16px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-}
-
-.popupSectionTitle {
-  margin-bottom: 8px;
-  font-size: $fs-h4;
-  font-weight: 700;
-  color: $text-primary;
-}
-
-.infoGrid {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 150px minmax(0, 1fr);
-  border-top: 1px solid $border;
-  border-left: 1px solid $border;
-  border-radius: 4px;
-  overflow: hidden;
-
-  @include bp.mobile {
-    grid-template-columns: 120px minmax(0, 1fr);
-  }
-}
-
-.cellLabel,
-.cellValue {
-  padding: 8px 12px;
-  border-right: 1px solid $border-subtle;
-  border-bottom: 1px solid $border-subtle;
-  font-size: $fs-b1;
-}
-
-.cellLabel {
-  background: $surface-subtle;
-  color: $text-secondary;
-  font-size: $fs-b2;
-  font-weight: 600;
-}
-
-.cellValue {
-  color: $text-primary;
-  word-break: break-word;
-}
-
-.filesList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fileRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid $border-subtle;
-  font-size: $fs-b1;
-}
-
-.fileSize {
-  font-size: $fs-b2;
-  color: $text-secondary;
-}
-
-.linkButton {
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: $link;
-  font-size: $fs-b2;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.emptyNotice {
-  padding: 10px 12px;
-  border-radius: 4px;
-  background: $surface-subtle;
-  color: $text-secondary;
-  font-size: $fs-b2;
-}
-
-.popupFooter {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }

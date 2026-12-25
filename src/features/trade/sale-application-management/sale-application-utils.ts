@@ -2,26 +2,17 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import type { TradeApplicationListItem, TradeApplicationSearch } from '@/api/trade/trade-api';
+import type { StatusFilter } from '../_shared/application-filters';
 
 // Pure filter, status/document derivation, masking, and formatting helpers for Sale Brokerage Application (VPA05010201).
 
 export type SaleDateRange = [Dayjs | null, Dayjs | null] | null;
 
-export type SaleStatusFilter =
-  | 'EXCEPT_CNCL'
-  | ''
-  | 'RECEIVED'
-  | 'DCIN'
-  | 'DCOK'
-  | 'PENDING_APPROVAL'
-  | 'CMPL'
-  | 'CNCL';
-
 export type SaleChannelFilter = '' | 'WEB' | 'MANL';
 
 export interface SaleApplicationFilter {
   period: SaleDateRange;
-  status: SaleStatusFilter;
+  status: StatusFilter;
   channel: SaleChannelFilter;
   mbrNo: string;
   receiver: string;
@@ -53,7 +44,7 @@ export function createInitialFilter(now: Dayjs = dayjs()): SaleApplicationFilter
   const today = now.startOf('day');
   return {
     period: [today.subtract(1, 'month'), today],
-    status: 'EXCEPT_CNCL',
+    status: '',
     channel: '',
     mbrNo: '',
     receiver: '',
@@ -68,42 +59,10 @@ export function isInvalidPeriod(period: SaleDateRange): boolean {
 }
 
 export function toSaleApplicationSearch(filter: SaleApplicationFilter): TradeApplicationSearch {
-  let sttsCds: TradeApplicationSearch['sttsCds'];
-  let approvalStages: TradeApplicationSearch['approvalStages'];
-
-  switch (filter.status) {
-    case 'EXCEPT_CNCL':
-      sttsCds = ['RCPT', 'PRCS', 'DCIN', 'DCOK', 'CMPL'];
-      break;
-    case 'RECEIVED':
-      sttsCds = ['RCPT', 'PRCS'];
-      break;
-    case 'DCIN':
-      sttsCds = ['DCIN'];
-      break;
-    case 'DCOK':
-      sttsCds = ['DCOK'];
-      approvalStages = ['NOT_RECEIVED', 'PROCESSING', 'REJECTED'];
-      break;
-    case 'PENDING_APPROVAL':
-      sttsCds = ['DCOK'];
-      approvalStages = ['IN_APPROVAL'];
-      break;
-    case 'CMPL':
-      sttsCds = ['CMPL'];
-      break;
-    case 'CNCL':
-      sttsCds = ['CNCL'];
-      break;
-    default:
-      break;
-  }
-
   return {
     aplyFromDt: filter.period?.[0]?.format('YYYY-MM-DD'),
     aplyToDt: filter.period?.[1]?.format('YYYY-MM-DD'),
-    sttsCds,
-    approvalStages,
+    displayStatuses: filter.status ? [filter.status] : undefined,
     aplyPathCd: filter.channel || undefined,
     mbrNo: filter.mbrNo.trim() || undefined,
     rcptEmpNm: filter.receiver.trim() || undefined,

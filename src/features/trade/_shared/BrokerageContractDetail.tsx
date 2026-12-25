@@ -451,7 +451,15 @@ function Details({
         </div>
       </Popup>
 
-      {sub === 'history' && <BrokerageContractHistory kind={kind} id={id} onClose={close} />}
+      {sub === 'history' && (
+        <BrokerageContractHistory
+          kind={kind}
+          id={id}
+          number={d.srvcCtrtNo || d.srvcCtrtCd}
+          status={d.progressLabelCd ? progressText(d.progressLabelCd) : '-'}
+          onClose={close}
+        />
+      )}
       {sub === 'member' && d.mbrNo && (
         <MemberDetailModal visible member={memberItemFor(d.mbrNo, d.mbrNm)} onClose={close} />
       )}
@@ -484,7 +492,6 @@ function Details({
           atrzProcCd={tradeProcessCode(kind, 'CTRT')}
           storedApprover={{ empNo: d.atrzEmpNo, name: d.atrzEmpNm || d.atrzEmpNo }}
           details={targetDetails}
-          hideComment
           onSubmit={() => send('draft')}
           onClose={close}
         />
@@ -497,7 +504,6 @@ function Details({
             name: termination.atrzEmpNm || termination.atrzEmpNo,
           }}
           details={targetDetails}
-          hideComment
           onSubmit={() => send('termination')}
           onClose={close}
         />

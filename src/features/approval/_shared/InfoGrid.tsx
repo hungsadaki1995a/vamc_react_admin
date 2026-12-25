@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
-import styles from './approval-popup.module.scss';
+import styles from './info-grid.module.scss';
 
 export interface InfoCell {
   label: ReactNode;
@@ -9,7 +9,7 @@ export interface InfoCell {
   full?: boolean;
 }
 
-/** Bordered label / value table of the approval popup; empty values show `-`. */
+/** Bordered label / value table of the approval popups; empty values show `-`. */
 export default function InfoGrid({ cells }: { cells: InfoCell[] }) {
   return (
     <div className={styles.grid}>

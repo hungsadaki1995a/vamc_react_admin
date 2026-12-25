@@ -1,0 +1,58 @@
+// Change History popup (VPA021800P01).
+
+/* Doubled class: wins over the shared popup. */
+.history.history {
+  :global(.ant-modal-body) {
+    padding: 24px 32px 12px;
+  }
+
+  :global(.ant-modal-footer) {
+    padding: 0 32px 24px;
+    border-top: none;
+  }
+}
+
+.heading {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+
+/* Number and current status of the application / contract. */
+.target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: var(--color-navy-50, #f6f6f9);
+  font-size: 13px;
+  line-height: 18px;
+
+  > div {
+    display: flex;
+    gap: 8px;
+  }
+
+  dt {
+    color: var(--color-gray-700, #6f7b95);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+/* Header text of this design (the system tables use 12px). */
+.history .table :global(.ant-table-thead > tr > th) {
+  font-size: 13px;
+}
+
+/* With the pager's own 8px: 20px above and below it. */
+.pager {
+  padding-top: 12px;
+}

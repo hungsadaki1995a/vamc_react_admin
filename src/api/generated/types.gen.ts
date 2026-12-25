@@ -555,25 +555,39 @@ export type SaveTradeApplicationRequest = {
      */
     mbrNo?: string;
     /**
-     * Registered NPL code (brokerage: one of bndCd / bndLotId is required; consulting: optional)
+     * Registered NPL code (one of bndCd / bndLotId is required, consulting included: 400 TRD020). Consulting PUR: listed NPL / LOT only; consulting SALE: in no other transaction. Purchase brokerage: listed and in no other transaction / Mã NPL; môi giới mua: đang đăng tin và chưa ở giao dịch khác
      */
     bndCd?: string;
     /**
-     * Registered NPL lot ID
+     * Registered NPL lot ID. Edit: bndCd / bndLotId replace the linked listing of an offline application (send exactly one; both omitted keeps it) / Mã LOT; khi sửa đơn offline, gửi bndCd hoặc bndLotId để đổi tin liên kết
      */
     bndLotId?: string;
     /**
-     * Sale brokerage only. Contract kind (MDT: brokerage contract, default; BASE_ANX: annex of the member's base contract)
+     * Sale brokerage only. Contract kind (MDT: brokerage contract, default; BASE_ANX: annex of a base contract, needs baseCtrtNo) / Loại hợp đồng
      */
     ctrtKndCd?: string;
     /**
-     * Base contract of the member in progress (required when ctrtKndCd = BASE_ANX)
+     * Ignored since Figma v0.8: the base contract is no longer looked up, send baseCtrtNo / Không còn dùng, gửi baseCtrtNo
+     *
+     * @deprecated
      */
     baseCtrtCd?: string;
     /**
-     * Consulting only (required). Consulting category (CNSLT_DMND_SE_CD)
+     * Sale brokerage only. Base contract number, free text (not looked up, may repeat); required when ctrtKndCd = BASE_ANX, ignored for MDT / Số hợp đồng khung, bắt buộc khi BASE_ANX
      */
-    cnsltDmndSeCd?: string;
+    baseCtrtNo?: string;
+    /**
+     * Consulting only. Consulting type (COM_CD CNSLT_TY_CD): SALE = Sale Consulting, PUR = Purchase Consulting. Required on registration; read-only on edit (a different value is 409 TRD105, the same value or none is ignored) / Loại tư vấn: bắt buộc khi đăng ký, không sửa được
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting only, optional. Linked Direct Inquiry number, free text up to 20 characters; kept when omitted on edit, an empty string clears it / Số hỏi đáp trực tiếp liên kết, tuỳ chọn
+     */
+    srcInqryPstNo?: string;
+    /**
+     * Consulting only. Consulting item: feeId of GET /consulting/fee-items (SRVC_FEE_MNG.FEE_MNG_ID, category CNSLT, in use). Required on registration (missing 400 TRD008, not a consulting item in use 400 TRD106); on edit omitted or the same value keeps it, another value must be in use (400 TRD106) and is written to the change history (CNSLT_ITEM) / Hạng mục tư vấn từ Quản lý phí
+     */
+    feeMngId?: string;
     /**
      * Consulting only (required). What the member wants to be advised on
      */
@@ -583,7 +597,7 @@ export type SaveTradeApplicationRequest = {
      */
     crncCd?: string;
     /**
-     * Desired sale price
+     * Desired price; required for purchase brokerage / Giá mong muốn; bắt buộc với môi giới mua
      */
     prpDsplPrc?: number;
     /**
@@ -599,6 +613,10 @@ export type SaveTradeApplicationRequest = {
      */
     tkcgEmpNo?: string;
     /**
+     * Approver stored on the application, used by the approval request; kept when omitted. Candidates: GET /api/v1/approvals/candidates with stpNo=3 / Người duyệt của đơn
+     */
+    approverEmpNo?: string;
+    /**
      * Consulting only. Listed collateral the application is about (CLTR_AST_INFO.CLTR_AST_CD); kept when omitted on edit
      */
     cltrAstCd?: string;
@@ -606,6 +624,26 @@ export type SaveTradeApplicationRequest = {
      * Consulting, registration only. Collaterals typed from the paper form (not on the platform), stored like the web form's target collaterals
      */
     targetCollaterals?: Array<ConsultingTargetCollateralRequest>;
+    /**
+     * Edit of an offline application only. Province / city code; kept when omitted / Mã tỉnh, thành phố (chỉ sửa được với đơn offline)
+     */
+    mctpvCd?: string;
+    /**
+     * Edit of an offline application only. District code of the province; kept when omitted / Mã quận, huyện
+     */
+    distCd?: string;
+    /**
+     * Edit of an offline application only. Detailed address; kept when omitted / Địa chỉ chi tiết
+     */
+    adrDtl?: string;
+    /**
+     * Edit of an offline application only. Phone country code; kept when omitted / Mã quốc gia của số điện thoại
+     */
+    telCtrCd?: string;
+    /**
+     * Edit of an offline application only. Phone number, digits; kept when omitted / Số điện thoại
+     */
+    telNo?: string;
 };
 
 export type ApiResponseTradeApplicationDetailResponse = {
@@ -669,11 +707,23 @@ export type TradeApplicationDetailResponse = {
      */
     srvcPrcsSttsNm?: string;
     /**
+     * Application Status label of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED / Nhãn trạng thái đơn theo thiết kế
+     */
+    displayStatus?: string;
+    /**
      * Approval stage
      */
     approvalStage?: string;
     /**
-     * Action of the current employee
+     * Approval round: 1 for the first request, +1 for each request after a rejection; null before the first request. Shown as In Approval (1st), Rejected (1st), In Approval (2nd) / Số lần duyệt
+     */
+    atrzRound?: number;
+    /**
+     * Approval decision datetime (approved or rejected), null before a decision / Ngày duyệt
+     */
+    aprvDt?: string;
+    /**
+     * Row action of the current employee, same rule as the list: RECEIVE, REQUEST_APPROVAL or null
      */
     availableAction?: string;
     /**
@@ -695,13 +745,29 @@ export type TradeApplicationDetailResponse = {
      */
     ctrtKndCd?: string;
     /**
-     * Base contract (BASE_ANX)
+     * Base contract id of applications older than Figma v0.8 (BASE_ANX) / Chỉ còn ở đơn cũ
      */
     baseCtrtCd?: string;
     /**
-     * Consulting category (consulting only)
+     * Base contract number, free text (sale brokerage, BASE_ANX) / Số hợp đồng khung
      */
-    cnsltDmndSeCd?: string;
+    baseCtrtNo?: string;
+    /**
+     * Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+     */
+    feeMngId?: string;
+    /**
+     * Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+     */
+    feeArtclNm?: string;
+    /**
+     * Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+     */
+    cnsltTyNm?: string;
     /**
      * Consulting request content (consulting only)
      */
@@ -771,7 +837,7 @@ export type TradeApplicationDetailResponse = {
      */
     tkcgEmpNo?: string;
     /**
-     * Receiver (step 1 of the receipt session)
+     * Receiver: online, the admin who saved the staff assignment; offline, the admin who registered / Người tiếp nhận
      */
     rcptEmpNo?: string;
     /**
@@ -787,6 +853,34 @@ export type TradeApplicationDetailResponse = {
      */
     bndCd?: string;
     /**
+     * Approver stored on the application (the approver of the approval step for applications older than the field) / Người duyệt của đơn
+     */
+    approverEmpNo?: string;
+    /**
+     * Approver name / Tên người duyệt
+     */
+    approverEmpNm?: string;
+    /**
+     * Contact on the application: province / city code / Mã tỉnh, thành phố
+     */
+    mctpvCd?: string;
+    /**
+     * Contact on the application: district code / Mã quận, huyện
+     */
+    distCd?: string;
+    /**
+     * Contact on the application: detailed address / Địa chỉ chi tiết
+     */
+    adrDtl?: string;
+    /**
+     * Contact on the application: phone country code / Mã quốc gia của số điện thoại
+     */
+    telCtrCd?: string;
+    /**
+     * Contact on the application: phone number / Số điện thoại
+     */
+    telNo?: string;
+    /**
      * Officer in charge name
      */
     tkcgEmpNm?: string;
@@ -794,6 +888,10 @@ export type TradeApplicationDetailResponse = {
      * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN of the current session (null until approval is requested)
+     */
+    atrzNo?: string;
     /**
      * Current approval step
      */
@@ -826,6 +924,22 @@ export type TradeApplicationDetailResponse = {
      * NPLs of the application
      */
     npls?: Array<TradeNplDto>;
+    /**
+     * LOT header row of a LOT application (code, name, number of NPLs, outstanding principal); null for a single NPL / Dòng tiêu đề LOT
+     */
+    lot?: TradeLotDto;
+    /**
+     * Asking price of the linked listing (LOT: asking price of the LOT), null when none / Giá chào của tin liên kết
+     */
+    askPrc?: number;
+    /**
+     * Currency of the asking price
+     */
+    askCrncCd?: string;
+    /**
+     * Estimated fee from Fee Management: desired price x rate, not below the minimum; null without a price or a fee item / Phí ước tính
+     */
+    feeEstimate?: TradeFeeEstimateResponse;
     /**
      * Listed collateral the consulting application is about (CLTR_AST_CD)
      */
@@ -907,6 +1021,30 @@ export type TradeCollateralDto = {
      */
     ctrtDmy?: string;
     /**
+     * Collateral contract number with its date in brackets, for the application form / Số hợp đồng thế chấp kèm ngày trong ngoặc
+     */
+    cltrCtrtNoDt?: string;
+    /**
+     * Collateral type (CLTR_AST_TYPE_CD), shown as category > type / Loại tài sản
+     */
+    cltrAstTypeCd?: string;
+    /**
+     * Currency
+     */
+    crncCd?: string;
+    /**
+     * Latest appraised value / Giá trị định giá gần nhất
+     */
+    rcntCltrWrthAmt?: number;
+    /**
+     * Legal status code / Tình trạng pháp lý
+     */
+    cltrAstLglSttsCd?: string;
+    /**
+     * Legal status, other content / Tình trạng pháp lý khác
+     */
+    cltrAstLglSttsEtcCn?: string;
+    /**
      * Asset characteristics entered by the member (consulting)
      */
     astChrcCn?: string;
@@ -947,6 +1085,52 @@ export type TradeDocumentDto = {
 };
 
 /**
+ * Estimated fee / Phí ước tính
+ */
+export type TradeFeeEstimateResponse = {
+    /**
+     * Fee item (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục phí
+     */
+    feeMngId?: string;
+    /**
+     * Fee item name / Tên hạng mục phí
+     */
+    feeArtclNm?: string;
+    /**
+     * Fee method: TRF (rate) or FXAMT (fixed amount) / Cách tính phí
+     */
+    feeLevyMthCd?: string;
+    /**
+     * Fee rate in percent (TRF) / Tỷ lệ phí (%)
+     */
+    feeRt?: number;
+    /**
+     * Minimum fee, null when none / Mức phí tối thiểu
+     */
+    feeMinAmt?: number;
+    /**
+     * Currency of the minimum fee
+     */
+    feeMinAmtCrncCd?: string;
+    /**
+     * Estimated fee: price x rate, not below the minimum; null without a price. Consulting: the fixed amount of a fixed item, null for a rate item / Phí ước tính
+     */
+    estmtdFeeAmt?: number;
+    /**
+     * Currency of the estimated fee (currency of the price)
+     */
+    crncCd?: string;
+    /**
+     * Fixed amount of an FXAMT item, null for a rate item / Phí cố định
+     */
+    fxdFeeAmt?: number;
+    /**
+     * Currency of the fixed amount / Loại tiền của phí cố định
+     */
+    fxdFeeCrncCd?: string;
+};
+
+/**
  * Attached scanned document
  */
 export type TradeFileDto = {
@@ -977,6 +1161,36 @@ export type TradeFileDto = {
 };
 
 /**
+ * LOT header row / Dòng tiêu đề LOT
+ */
+export type TradeLotDto = {
+    /**
+     * LOT ID
+     */
+    bndLotId?: string;
+    /**
+     * LOT code / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * LOT name / Tên LOT
+     */
+    bndLotNm?: string;
+    /**
+     * Number of NPLs in the LOT / Số NPL
+     */
+    nplCnt?: number;
+    /**
+     * Outstanding principal balance of the LOT / Tổng dư nợ gốc
+     */
+    prnBlncSum?: number;
+    /**
+     * Currency
+     */
+    crncCd?: string;
+};
+
+/**
  * NPL of a sale brokerage application
  */
 export type TradeNplDto = {
@@ -996,6 +1210,42 @@ export type TradeNplDto = {
      * Creditor name
      */
     crdtrNm?: string;
+    /**
+     * Credit institution branch registered for the NPL / Chi nhánh TCTD
+     */
+    crdtrBrnchNm?: string;
+    /**
+     * LOT code of the NPL, null outside a LOT / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * Representative debtor code / Mã bên nợ đại diện
+     */
+    dbtrCd?: string;
+    /**
+     * Representative debtor name, masked / Tên bên nợ đã che
+     */
+    dbtrNm?: string;
+    /**
+     * Number of debtors / Số bên nợ
+     */
+    dbtrCnt?: number;
+    /**
+     * Actual overdue interest / Lãi quá hạn thực tế
+     */
+    ovdIntAmt?: number;
+    /**
+     * Listing status (BF before disclosure, ON listed, SP suspended, SC closed) / Trạng thái tin đăng
+     */
+    expsrSttsCd?: string;
+    /**
+     * Listing start date (ddMMyyyy): the first day the NPL went In Disclosure; null before / Ngày bắt đầu đăng tin
+     */
+    expsrBgngDmy?: string;
+    /**
+     * Number of collateral items; 0 = unsecured / Số tài sản bảo đảm
+     */
+    cltrAstCnt?: number;
     /**
      * Currency
      */
@@ -1025,7 +1275,7 @@ export type TradeNplDto = {
      */
     loanCtrtDmy?: string;
     /**
-     * Collaterals of the NPL (consulting applications)
+     * Collateral rows under the NPL / Các tài sản bảo đảm của NPL
      */
     collaterals?: Array<TradeCollateralDto>;
 };
@@ -1035,6 +1285,18 @@ export type ReceiveTradeApplicationRequest = {
      * Officer in charge (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_DSPSL_MDT_RCPT&stpNo=2)
      */
     tkcgEmpNo: string;
+    /**
+     * Receipt only, optional. Approver stored on the application (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_PUR_MDT_RCPT&stpNo=3) / Người duyệt, lưu vào đơn
+     */
+    approverEmpNo?: string;
+    /**
+     * Sale brokerage only, optional. Contract kind set by the officer at receipt (MDT, BASE_ANX); omitted keeps the kind of the application / Loại hợp đồng, bỏ trống thì giữ theo đơn
+     */
+    ctrtKndCd?: string;
+    /**
+     * Sale brokerage only. Base contract number, free text; required when the kind becomes BASE_ANX and the application has none / Số hợp đồng khung (chữ tự do)
+     */
+    baseCtrtNo?: string;
 };
 
 export type ApiResponseTradeApplicationStatusResponse = {
@@ -1193,15 +1455,17 @@ export type ScreenResponse = {
 
 export type UpdateTradeContractRequest = {
     /**
-     * Start date; the end date defaults to one year later
+     * Start date; the end date defaults to one year later. Ignored for a sale brokerage contract and an annex of a base contract: their term starts on the signing date / Bỏ qua với HĐ môi giới bán
      */
     ctrtBgngDt?: string;
     /**
-     * End date
+     * End date. Ignored for a sale brokerage contract (signing date + 1 year - 1 day) and an annex of a base contract (no end date) / Bỏ qua với HĐ môi giới bán
      */
     ctrtEndDt?: string;
     /**
-     * Sale brokerage only: Y = open-ended contract without an end date
+     * Ignored (kept so older clients do not fail) / Bỏ qua
+     *
+     * @deprecated
      */
     openEndedYn?: string;
     /**
@@ -1221,25 +1485,81 @@ export type UpdateTradeContractRequest = {
      */
     anxCn?: string;
     /**
-     * Fee collection: LUMP after conclusion, STAG advance + balance, AFTR after the sale. Empty: no fee (annex only)
+     * Fee charged (Y/N). Sent: the whole fee block below replaces the stored terms; left out: the stored fee terms stay as they are / Có thu phí
      */
-    feeClclnMthCd?: string;
+    feeYn?: string;
     /**
-     * Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID); defaults to the first item in use of the trade kind (sale DMDT, purchase PMDT, consulting CNSLT)
+     * Reason when no fee is charged (feeYn = N) / Lý do không thu phí
+     */
+    feeExmptRsn?: string;
+    /**
+     * Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID); defaults to the consulting item of the application while it is in use (consulting), else the first item in use of the trade kind (sale DMDT, purchase PMDT, consulting CNSLT) / Mục biểu phí
      */
     feeMngId?: string;
     /**
-     * Agreed total fee (based on the proposed price)
+     * Total fee; required to request approval unless the amount is not fixed / Tổng phí
      */
     feeAmt?: number;
     /**
-     * Advance payment rate (%) for STAG
+     * Fee includes VAT (Y/N), default N / Phí đã gồm VAT
+     */
+    vatInclYn?: string;
+    /**
+     * Amount not fixed (Y/N): the fee is feeRt % of the final sale price; the balance is then due after the sale contract / Chưa cố định số tiền
+     */
+    feeUnfxYn?: string;
+    /**
+     * Rate of the final sale price (%) when the amount is not fixed / Tỷ lệ trên giá bán cuối
+     */
+    feeRt?: number;
+    /**
+     * Advance payment (Y/N), default N; ignored when the balance is due after the execution / Có tạm ứng
+     */
+    prAmtYn?: string;
+    /**
+     * Advance amount. Send the amount or the rate: the server works out the other one; the amount wins when both are sent / Số tiền tạm ứng
+     */
+    prAmtAmt?: number;
+    /**
+     * Advance rate of the fee (%); not used while the amount is not fixed / Tỷ lệ tạm ứng
      */
     prAmtRt?: number;
+    /**
+     * Days after the execution the advance is due, default 3 / Số ngày hạn tạm ứng
+     */
+    prAmtPayDayCnt?: number;
+    /**
+     * Day type of the advance deadline: BIZ business days (default), CAL calendar days / Loại ngày
+     */
+    prAmtDaySeCd?: string;
+    /**
+     * When the balance is payable. Brokerage: SALE after the sale contract (default) or EXEC after the execution; RPT is refused (400 TRD108). Consulting: RPT after the report approval (default) or EXEC; SALE is refused (400 TRD108). EXEC means no advance / Thời điểm trả phần còn lại: môi giới SALE (mặc định) / EXEC; tư vấn RPT sau khi duyệt báo cáo (mặc định) / EXEC
+     */
+    balncPayTmCd?: string;
+    /**
+     * Days after that date the balance is due, default 3 / Số ngày hạn phần còn lại
+     */
+    balncPayDayCnt?: number;
+    /**
+     * Day type of the balance deadline: BIZ (default), CAL / Loại ngày
+     */
+    balncDaySeCd?: string;
+    /**
+     * Payment terms note / Ghi chú điều khoản thanh toán
+     */
+    payTermNote?: string;
     /**
      * Contract document number of the VAMC form (not the system contract number). Left out: unchanged, empty: cleared
      */
     ctrDocNum?: string;
+    /**
+     * Approver of the draft, stored with it and used by the approval request; kept when omitted. Candidates: GET /api/v1/approvals/candidates with the contract process and stpNo=2 / Người duyệt bản nháp
+     */
+    atrzEmpNo?: string;
+    /**
+     * Consulting only: consultant picked in the draft by the Staff in Charge (active employee, not the Staff in Charge: 409 TRD001); kept when omitted or blank, ignored for purchase / sale. Change history item CNSLT_EMP / Chuyên gia tư vấn
+     */
+    cnsltEmpNo?: string;
     /**
      * Bank of the account the fee is paid to. Left out: unchanged, empty: cleared
      */
@@ -1258,6 +1578,58 @@ export type ApiResponseTradeContractDetailResponse = {
     status?: number;
     message?: string;
     data?: TradeContractDetailResponse;
+};
+
+/**
+ * Payment schedule line / Dòng lịch thanh toán
+ */
+export type ScheduleLine = {
+    /**
+     * ADVANCE, BALANCE, SINGLE (one payment, no advance) or TOTAL / Loại dòng
+     */
+    lineCd?: string;
+    /**
+     * Amount; null while the amount is not fixed / Số tiền
+     */
+    amt?: number;
+    /**
+     * Rate of the final sale price (%) of a line whose amount is not fixed / Tỷ lệ
+     */
+    feeRt?: number;
+    /**
+     * Deadline counted from: EXEC the execution date, SALE the sale contract date, RPT the report approval date; null for TOTAL / Mốc tính hạn
+     */
+    payTmCd?: string;
+    /**
+     * Days after that date / Số ngày
+     */
+    payDayCnt?: number;
+    /**
+     * BIZ business days, CAL calendar days / Loại ngày
+     */
+    daySeCd?: string;
+};
+
+/**
+ * Total of the fee payments / Tổng thanh toán phí
+ */
+export type Total = {
+    /**
+     * Total fee; null while the amount is not fixed / Tổng phí
+     */
+    feeAmt?: number;
+    /**
+     * Sum of the paid installments / Đã trả
+     */
+    paidAmt?: number;
+    /**
+     * Currency / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * True when everything is paid (Total Paid) / Đã trả hết
+     */
+    paid?: boolean;
 };
 
 /**
@@ -1323,6 +1695,10 @@ export type TradeApprovalSessionDto = {
      */
     atrzHstryId?: string;
     /**
+     * Approval number APR-YY-NNNN of the session
+     */
+    atrzNo?: string;
+    /**
      * Process (PROC_DSPSL_MDT_CTRT, _ANX, _SIGN, _END, _END_SIGN)
      */
     atrzProcCd?: string;
@@ -1362,6 +1738,10 @@ export type TradeApprovalSessionDto = {
      * Approver comment or rejection reason
      */
     comment?: string;
+    /**
+     * Document under approval: DRAFT_CONTRACT, EXTENSION_ANNEX, DRAFT_TERMINATION, CONSULTING_REPORT, SIGNATURE, OTHER / Văn bản đang duyệt
+     */
+    documentCd?: string;
 };
 
 /**
@@ -1373,7 +1753,7 @@ export type TradeContractDetailResponse = {
      */
     srvcCtrtCd?: string;
     /**
-     * Contract number (annex: master number + -PLnn)
+     * Contract number: the application number (annex: master number + -NN, legacy HD... masters -PLnn)
      */
     srvcCtrtNo?: string;
     /**
@@ -1405,6 +1785,18 @@ export type TradeContractDetailResponse = {
      */
     srvcAplyNo?: string;
     /**
+     * Consulting type of the source application, consulting contracts only (SALE, PUR); null otherwise / Mã loại tư vấn của đơn gốc
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+     */
+    cnsltTyNm?: string;
+    /**
+     * Base contract number typed on the sale application (base annex contracts, form 10); null otherwise / Số hợp đồng khung
+     */
+    baseCtrtNo?: string;
+    /**
      * Member number
      */
     mbrNo?: string;
@@ -1421,6 +1813,34 @@ export type TradeContractDetailResponse = {
      */
     tkcgEmpNm?: string;
     /**
+     * Approver of the draft stored on the contract / Người duyệt bản nháp
+     */
+    atrzEmpNo?: string;
+    /**
+     * Approver name / Tên người duyệt
+     */
+    atrzEmpNm?: string;
+    /**
+     * Final Contract: signatory / Người ký
+     */
+    sgntrEmpNo?: string;
+    /**
+     * Final Contract: signatory name / Tên người ký
+     */
+    sgntrEmpNm?: string;
+    /**
+     * Final Contract: approval date (day signed on paper) / Ngày ký
+     */
+    sgnAprvDt?: string;
+    /**
+     * When the signing request was mailed to the customer (Awaiting Signature) / Thời điểm gửi mail mời ký
+     */
+    sgnRqstDt?: string;
+    /**
+     * Final Contract: the fully executed copy, null before it is uploaded / Bản hợp đồng đã ký
+     */
+    executedCopy?: TradeFileDto;
+    /**
      * Conclusion date (DDMMYYYY)
      */
     ctrtCnclsDmy?: string;
@@ -1432,6 +1852,46 @@ export type TradeContractDetailResponse = {
      * End date (DDMMYYYY)
      */
     ctrtEndDmy?: string;
+    /**
+     * Days until the end date (D-xx, negative when past); null without an end date / Số ngày còn lại
+     */
+    remainingDays?: number;
+    /**
+     * Company / affiliation of the member (purchase, sale and consulting), as on the list / Công ty của hội viên
+     */
+    companyNm?: string;
+    /**
+     * Term rule of a contract whose dates are not typed: ONE_YEAR_FROM_SIGNING (sale brokerage: one year from the signing date), OPEN_ENDED (annex of a base contract: no end date); null when the dates are typed / Quy tắc thời hạn
+     */
+    ctrtTermCd?: string;
+    /**
+     * [Extension Annex] can be created now (sale brokerage contract in progress, within 30 days before the end date, no annex being prepared, no sale result) / Có thể lập phụ lục gia hạn
+     */
+    extensionAvailable?: boolean;
+    /**
+     * Why no extension annex can be created: NOT_APPLICABLE, NOT_IN_PROGRESS, SALE_RESULT_REGISTERED, ANNEX_IN_PROGRESS, NOT_YET_OPEN, EXPIRED (show 'not extended'); null when extensionAvailable / Lý do không lập được phụ lục gia hạn
+     */
+    extensionBlockedCd?: string;
+    /**
+     * First day an extension annex can be created (end date - 30 days); null without an end date / Ngày mở lập phụ lục gia hạn
+     */
+    extensionOpenDt?: string;
+    /**
+     * Executed extension annexes of the contract / Số lần đã gia hạn
+     */
+    extensionCount?: number;
+    /**
+     * Extension annex: which extension it is (1, 2, ...) / Lần gia hạn
+     */
+    extensionNo?: number;
+    /**
+     * Extension annex: asking price before the annex / Giá trước phụ lục
+     */
+    bfrPrpPrc?: number;
+    /**
+     * Extension annex: contract end date before the annex (DDMMYYYY) / Ngày hết hạn trước phụ lục
+     */
+    bfrCtrtEndDmy?: string;
     /**
      * Currency
      */
@@ -1449,6 +1909,42 @@ export type TradeContractDetailResponse = {
      */
     trdCnclsDmy?: string;
     /**
+     * When the sale result was registered; null while it is only saved / Thời điểm đăng ký kết quả mua bán
+     */
+    trdRsltRegDt?: string;
+    /**
+     * Sale result block (Step 2): values, registered, editable; null for consulting and annexes / Kết quả mua bán
+     */
+    saleResult?: TradeSaleResultResponse;
+    /**
+     * Progress Status, same value as the list: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED / Trạng thái tiến độ
+     */
+    progressLabelCd?: string;
+    /**
+     * The one current document, same value as the list: DRAFT_CONTRACT, FINAL_CONTRACT, SALE_RESULT, FEE, TERMINATION; consulting: DRAFT_CONTRACT, FINAL_CONTRACT, ADVANCE, CONSULTING_REPORT, FEE, ADDITIONAL_CONSULTATION, TERMINATION; null = all done / Tài liệu hiện tại
+     */
+    documentCd?: string;
+    /**
+     * Document Status, same value as the list / Trạng thái tài liệu
+     */
+    documentStatusCd?: string;
+    /**
+     * Row action of the Staff in Charge, same value as the list / Nút thao tác của cán bộ phụ trách
+     */
+    actionCd?: string;
+    /**
+     * Step the current document belongs to: 1 contract, 2 sale result, 3 fee, 4 termination; consulting: 1 contract, 2 advance / report / fee, 3 additional consultation, 4 termination / Bước hiện tại
+     */
+    currentStep?: number;
+    /**
+     * Price of the summary card: the final price once the sale result is registered, the desired price before / Giá trên thẻ tóm tắt
+     */
+    purchasePrice?: number;
+    /**
+     * Label of purchasePrice: FINAL or DESIRED / Nhãn của giá
+     */
+    purchasePriceLabelCd?: string;
+    /**
      * Annex purpose
      */
     anxPrpsCd?: string;
@@ -1461,11 +1957,11 @@ export type TradeContractDetailResponse = {
      */
     autoTrmnYn?: string;
     /**
-     * Fee collection method
+     * Fee collection method derived from the fee terms (LUMP, STAG, AFTR); read feeTerms instead / Cách thu phí suy ra từ điều khoản phí
      */
     feeClclnMthCd?: string;
     /**
-     * Fee schedule item
+     * Fee schedule item; a consulting draft without fee terms shows the consulting item of its application / Mục biểu phí
      */
     feeMngId?: string;
     /**
@@ -1500,6 +1996,10 @@ export type TradeContractDetailResponse = {
      * Current approval session ID. Send it to GET /api/v1/approvals/{atrzHstryId} for the steps; null while no session exists
      */
     atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN of the current session; null for an older session without a number and for an extension annex before its own approval is requested / Số phiên duyệt
+     */
+    atrzNo?: string;
     /**
      * Current approval session status
      */
@@ -1553,6 +2053,26 @@ export type TradeContractDetailResponse = {
      */
     cnsltRptpOpenDt?: string;
     /**
+     * Consulting: Report Deadline (DDMMYYYY) = contract date + 15 calendar days, the service period of Article 2.1 of form 18; null for purchase / sale and without a contract date / Hạn báo cáo
+     */
+    reportDeadlineDmy?: string;
+    /**
+     * Consulting: label of the Report Deadline. NOT_EXECUTED (list shows '-'), REMAINING (D-n, see reportDeadlineDays), OVERDUE, ISSUED (report published: 'Issued DD-MM-YYYY' with cnsltRptpOpenDt in the detail, no label in the list), CLOSED (completed or discontinued: no label) / Nhãn hạn báo cáo
+     */
+    reportDeadlineLabelCd?: string;
+    /**
+     * Consulting: days left until the Report Deadline (0 on the day, negative when overdue); only with REMAINING / OVERDUE / Số ngày còn lại tới hạn báo cáo
+     */
+    reportDeadlineDays?: number;
+    /**
+     * Report approver stored with the report (consulting), used by POST /report/approval / Người duyệt báo cáo đã lưu
+     */
+    rptpAtrzEmpNo?: string;
+    /**
+     * Report approver name (consulting) / Tên người duyệt báo cáo
+     */
+    rptpAtrzEmpNm?: string;
+    /**
      * Report files (consulting)
      */
     reportFiles?: Array<TradeFileDto>;
@@ -1577,13 +2097,29 @@ export type TradeContractDetailResponse = {
      */
     fees?: Array<TradeContractFeeDto>;
     /**
-     * Annexes of the contract
+     * Fee terms of the draft (Edit Step 1); null when not entered yet / Điều khoản phí
+     */
+    feeTerms?: TradeFeeTermsResponse;
+    /**
+     * Fee payment table with the Total line (same as GET /{ctrtCd}/fees) / Bảng thanh toán phí
+     */
+    feePayments?: TradeContractFeesResponse;
+    /**
+     * Annexes of the contract, oldest first; an extension annex carries extensionNo and the terms before (bfrPrpPrc, bfrCtrtEndDmy) and after (prpPrc, ctrtBgngDmy ~ ctrtEndDmy) / Phụ lục của hợp đồng
      */
     annexes?: Array<TradeContractListItemResponse>;
     /**
-     * Terminations
+     * Every termination of the contract, oldest first (the Step 4 screen reads termination)
      */
     terminations?: Array<TradeContractEndDto>;
+    /**
+     * Step 4, termination confirmation: draft and final blocks of the newest termination; docStatusCd NOT_STARTED when there is none. Null for an annex / Biên bản chấm dứt
+     */
+    termination?: TradeTerminationResponse;
+    /**
+     * Discontinuation Reason block; null unless the contract was discontinued / Thông tin dừng hợp đồng
+     */
+    discontinuation?: TradeDiscontinuationResponse;
     /**
      * Open approval session of the contract, its termination or its consulting report (null when none); approve / reject it with POST /api/v1/approvals/{openAtrzHstryId}/approve | reject
      */
@@ -1595,12 +2131,16 @@ export type TradeContractDetailResponse = {
     /**
      * Actions the current employee can take now (empty = view only):
      * DECIDE (approver of the open session), CHANGE_OFFICER, ASSIGN_CONSULTANT (consulting), UPDATE_DRAFT,
-     * REQUEST_DRAFT_APPROVAL, REGISTER_DRAFT, REQUEST_SIGNATURE_APPROVAL, ATTACH_SIGNED_SCAN, CONCLUDE,
-     * CONFIRM_FEE, REFUND_FEE, COMPLETE_SALE (sale), CONCLUDE_TRADE, RECORD_DELIVERY (purchase), CREATE_ANNEX,
-     * DECIDE_RENEWAL (sale, purchase), SAVE_REPORT, REQUEST_REPORT_APPROVAL, COMPLETE_REPORT,
-     * RECEIVE_ADDITIONAL_CONSULTATION, COMPLETE_ADDITIONAL_CONSULTATION (consulting), START_TERMINATION,
-     * REQUEST_TERMINATION_APPROVAL, REGISTER_TERMINATION_DRAFT, REQUEST_TERMINATION_SIGNATURE,
-     * ATTACH_TERMINATION_SCAN, COMPLETE_TERMINATION
+     * REQUEST_DRAFT_APPROVAL (needs the document number and the approver), UPLOAD_EXECUTED_COPY (Awaiting
+     * Signature), REPLACE_EXECUTED_COPY (after the conclusion),
+     * CONFIRM_FEE, SAVE_SALE_RESULT, REGISTER_SALE_RESULT, EDIT_SALE_RESULT (sale, purchase), CREATE_ANNEX
+     * (sale brokerage, same rule as extensionAvailable), CANCEL_ANNEX (extension annex being drafted, not in
+     * approval), SAVE_REPORT (advances paid), REQUEST_REPORT_APPROVAL (needs the report approver),
+     * RECEIVE_ADDITIONAL_CONSULTATION, COMPLETE_ADDITIONAL_CONSULTATION (consulting), DISCONTINUE (Drafting
+     * Contract to Sale Completed), SAVE_TERMINATION, PREVIEW_TERMINATION (kinds with a form),
+     * REQUEST_TERMINATION_APPROVAL (needs the approver), UPLOAD_TERMINATION_COPY (Awaiting Signature),
+     * REPLACE_TERMINATION_COPY (closed with an executed copy). CHANGE_OFFICER is not offered once the
+     * contract is closed
      */
     availableActions?: Array<string>;
 };
@@ -1622,13 +2162,17 @@ export type TradeContractEndDto = {
      */
     feeHndlCd?: string;
     /**
-     * Termination status (PREPR, DRFAPR, SGNWT, SGNCP, CMPTN)
+     * Termination status (PREPR, SGNWT, CMPTN)
      */
     endSttsCd?: string;
     /**
      * Current approval session
      */
     atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN of the termination session
+     */
+    atrzNo?: string;
     /**
      * Settlement minutes draft (file group)
      */
@@ -1642,9 +2186,29 @@ export type TradeContractEndDto = {
      */
     endDmy?: string;
     /**
-     * Note
+     * Discontinuation reason of a CNCL termination
      */
     endRsnCn?: string;
+    /**
+     * Approver of the draft
+     */
+    atrzEmpNo?: string;
+    /**
+     * Signatory of the executed copy
+     */
+    sgntrEmpNo?: string;
+    /**
+     * Approval date of the executed copy
+     */
+    sgnAprvDt?: string;
+    /**
+     * When the signing request was sent
+     */
+    sgnRqstDt?: string;
+    /**
+     * Created at
+     */
+    crtDt?: string;
     /**
      * Settlement minutes draft files with downloadUrl / previewUrl
      */
@@ -1668,7 +2232,7 @@ export type TradeContractFeeDto = {
      */
     feeSeq?: number;
     /**
-     * PRAMT advance, BALNC balance / lump sum
+     * PRAMT advance, BALNC balance or single payment / Tạm ứng, phần còn lại hoặc trả một lần
      */
     feeSeCd?: string;
     /**
@@ -1696,7 +2260,11 @@ export type TradeContractFeeDto = {
      */
     rcptAmt?: number;
     /**
-     * Refund status (RFPL, RFCP, CLCN)
+     * Y when [Paid] can be pressed: unpaid and the contract is running / Có thể xác nhận đã thanh toán
+     */
+    enabled?: boolean;
+    /**
+     * Refund status of the old flow (RFPL, RFCP, CLCN); no longer written, refunds are handled outside the system
      */
     rfndSttsCd?: string;
     /**
@@ -1707,6 +2275,48 @@ export type TradeContractFeeDto = {
      * Refunded amount
      */
     rfndAmt?: number;
+};
+
+/**
+ * Fee payments of the contract / Thanh toán phí của hợp đồng
+ */
+export type TradeContractFeesResponse = {
+    /**
+     * Fee charged (Y/N); null for a draft without fee terms / Có thu phí
+     */
+    feeYn?: string;
+    /**
+     * True when the contract charges no fee: the payment step is skipped / Bỏ qua bước thu phí
+     */
+    skipped?: boolean;
+    /**
+     * Reason when no fee is charged / Lý do không thu phí
+     */
+    feeExmptRsn?: string;
+    /**
+     * True when an installment is payable after the execution (Details Step 2 shows the fee confirmation) / Có khoản trả sau khi ký
+     */
+    afterExecution?: boolean;
+    /**
+     * True while the amount is not fixed yet: the fee is feeRt % of the final sale price / Chưa cố định số tiền
+     */
+    amountNotFixed?: boolean;
+    /**
+     * Rate of the final sale price (%) / Tỷ lệ trên giá bán cuối
+     */
+    feeRt?: number;
+    /**
+     * Installments created so far, by number / Các khoản phí đã tạo
+     */
+    items?: Array<TradeContractFeeDto>;
+    /**
+     * Total line / Dòng tổng
+     */
+    total?: Total;
+    /**
+     * True when every installment of the terms is created and paid, or no fee is charged (the next step opens) / Đã trả hết
+     */
+    allPaid?: boolean;
 };
 
 /**
@@ -1722,7 +2332,7 @@ export type TradeContractListItemResponse = {
      */
     srvcCtrtCd?: string;
     /**
-     * Contract number (annex: master number + -PLnn)
+     * Contract number: the application number (annex: master number + -NN, legacy HD... masters -PLnn)
      */
     srvcCtrtNo?: string;
     /**
@@ -1758,11 +2368,19 @@ export type TradeContractListItemResponse = {
      */
     srvcAplyNo?: string;
     /**
+     * Consulting type of the source application, consulting contracts only (SALE, PUR); null otherwise / Mã loại tư vấn của đơn gốc
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+     */
+    cnsltTyNm?: string;
+    /**
      * Member number
      */
     mbrNo?: string;
     /**
-     * Member name
+     * Counterparty name, masked (first word + *** + last word) / Tên đối tác, đã che
      */
     mbrNm?: string;
     /**
@@ -1806,6 +2424,62 @@ export type TradeContractListItemResponse = {
      */
     feeAmt?: number;
     /**
+     * Progress Status: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED / Trạng thái tiến độ
+     */
+    progressLabelCd?: string;
+    /**
+     * The one current document: DRAFT_CONTRACT, FINAL_CONTRACT, EXTENSION_ANNEX (a sale brokerage contract in progress with an extension annex not finished), SALE_RESULT, FEE, TERMINATION; consulting: DRAFT_CONTRACT, FINAL_CONTRACT, ADVANCE, CONSULTING_REPORT, FEE, ADDITIONAL_CONSULTATION, TERMINATION; null = all done ('-') / Tài liệu hiện tại
+     */
+    documentCd?: string;
+    /**
+     * Document Status: NOT_STARTED, IN_PROGRESS, IN_APPROVAL, REJECTED, AWAITING_SIGNATURE, UNPAID, APPROVED (approved consulting report), RECEIVED (additional consultation); null with no document / Trạng thái tài liệu
+     */
+    documentStatusCd?: string;
+    /**
+     * Row action of the Staff in Charge: DRAFT, REQUEST_APPROVAL, UPLOAD_EXECUTED_COPY, REGISTER_SALE_RESULT, PAID, TERMINATION_CONFIRMATION; consulting also ADVANCE_PAID (confirm the advance), REQUEST_APPROVAL on CONSULTING_REPORT (report approval), ACCEPT_CONSULTATION (receive the additional consultation); null for anyone else or with nothing to do. With documentCd EXTENSION_ANNEX the action applies to the annex openAnnexCd / Nút thao tác của cán bộ phụ trách
+     */
+    actionCd?: string;
+    /**
+     * Step of the Details screen to open: 1 contract, 2 sale result, 3 fee, 4 termination; consulting: 1 contract, 2 advance / report / fee, 3 additional consultation, 4 termination / Bước mở sẵn ở màn chi tiết
+     */
+    currentStep?: number;
+    /**
+     * Y once the fully executed copy is uploaded (Contract icon) / Y khi đã có bản hợp đồng đã ký
+     */
+    executedCopyYn?: string;
+    /**
+     * Company / affiliation of the member / Công ty của hội viên
+     */
+    companyNm?: string;
+    /**
+     * LOT code of a LOT contract / Mã LOT
+     */
+    bndLotCd?: string;
+    /**
+     * Final Price: the price of the registered sale result, null ('-') before the registration / Giá cuối, null trước khi đăng ký kết quả
+     */
+    finalPrc?: number;
+    /**
+     * Contract creation (acceptance) time / Thời điểm tạo hợp đồng
+     */
+    ctrtCrtDt?: string;
+    /**
+     * Consulting: Report Deadline (DDMMYYYY) = contract date + 15 calendar days, the service period of Article 2.1 of form 18; null for purchase / sale and without a contract date / Hạn báo cáo
+     */
+    reportDeadlineDmy?: string;
+    /**
+     * Consulting: label of the Report Deadline. NOT_EXECUTED (list shows '-'), REMAINING (D-n, see reportDeadlineDays), OVERDUE, ISSUED (report published: 'Issued DD-MM-YYYY' with cnsltRptpOpenDt in the detail, no label in the list), CLOSED (completed or discontinued: no label) / Nhãn hạn báo cáo
+     */
+    reportDeadlineLabelCd?: string;
+    /**
+     * Consulting: days left until the Report Deadline (0 on the day, negative when overdue); only with REMAINING / OVERDUE / Số ngày còn lại tới hạn báo cáo
+     */
+    reportDeadlineDays?: number;
+    /**
+     * Consulting: report published to the member at / Thời điểm phát hành báo cáo
+     */
+    cnsltRptpOpenDt?: string;
+    /**
      * Fee installments received / issued
      */
     feeStage?: string;
@@ -1822,7 +2496,7 @@ export type TradeContractListItemResponse = {
      */
     tkcgEmpNo?: string;
     /**
-     * Officer in charge name
+     * Staff in Charge name, masked / Tên cán bộ phụ trách, đã che
      */
     tkcgEmpNm?: string;
     /**
@@ -1833,6 +2507,318 @@ export type TradeContractListItemResponse = {
      * Asset category: VAMC = VAMC asset, BRKR = brokerage
      */
     astCtgrCd?: string;
+    /**
+     * Start date (DDMMYYYY); for an extension annex the first day of the new term / Ngày bắt đầu
+     */
+    ctrtBgngDmy?: string;
+    /**
+     * Approval date of the executed copy (signing date) / Ngày ký
+     */
+    sgnAprvDt?: string;
+    /**
+     * Extension annex not finished yet (PREPR / SGNWT) of a main contract row, else null / Phụ lục gia hạn đang làm
+     */
+    openAnnexCd?: string;
+    /**
+     * Number of openAnnexCd / Số phụ lục đang làm
+     */
+    openAnnexNo?: string;
+    /**
+     * Extension annex (annexes of the detail only): 1 for the first extension, 2 for the second; cancelled annexes are not counted / Lần gia hạn
+     */
+    extensionNo?: number;
+    /**
+     * Extension annex: asking price before the annex (the contract price while the annex is not executed) / Giá trước phụ lục
+     */
+    bfrPrpPrc?: number;
+    /**
+     * Extension annex: contract end date before the annex (DDMMYYYY) / Ngày hết hạn trước phụ lục
+     */
+    bfrCtrtEndDmy?: string;
+};
+
+/**
+ * Discontinuation of a contract / Thông tin dừng hợp đồng
+ */
+export type TradeDiscontinuationResponse = {
+    /**
+     * Discontinuation reason / Lý do dừng
+     */
+    reason?: string;
+    /**
+     * When the contract was discontinued / Ngày dừng
+     */
+    discontinuedDt?: string;
+    /**
+     * Employee who discontinued the contract / Nhân viên dừng
+     */
+    discontinuedBy?: string;
+    /**
+     * Name of that employee, masked / Tên nhân viên dừng
+     */
+    discontinuedByNm?: string;
+};
+
+/**
+ * Fee terms of the contract / Điều khoản phí của hợp đồng
+ */
+export type TradeFeeTermsResponse = {
+    /**
+     * Fee charged (Y/N) / Có thu phí
+     */
+    feeYn?: string;
+    /**
+     * Reason when no fee is charged / Lý do không thu phí
+     */
+    feeExmptRsn?: string;
+    /**
+     * Total fee; null while the amount is not fixed / Tổng phí
+     */
+    feeAmt?: number;
+    /**
+     * Currency / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * Fee includes VAT (Y/N) / Phí đã gồm VAT
+     */
+    vatInclYn?: string;
+    /**
+     * Amount not fixed: fee = feeRt % of the final sale price (Y/N) / Chưa cố định số tiền
+     */
+    feeUnfxYn?: string;
+    /**
+     * Rate of the final sale price (%) when the amount is not fixed / Tỷ lệ trên giá bán cuối
+     */
+    feeRt?: number;
+    /**
+     * Advance payment (Y/N) / Có tạm ứng
+     */
+    prAmtYn?: string;
+    /**
+     * Advance amount / Số tiền tạm ứng
+     */
+    prAmtAmt?: number;
+    /**
+     * Advance rate of the fee (%) / Tỷ lệ tạm ứng
+     */
+    prAmtRt?: number;
+    /**
+     * Days after the execution the advance is due / Số ngày hạn tạm ứng
+     */
+    prAmtPayDayCnt?: number;
+    /**
+     * Day type of the advance deadline: BIZ business days, CAL calendar days / Loại ngày
+     */
+    prAmtDaySeCd?: string;
+    /**
+     * When the balance is payable: SALE after the sale contract, EXEC after the execution, RPT after the consulting report approval / Thời điểm trả phần còn lại
+     */
+    balncPayTmCd?: string;
+    /**
+     * Days after that date the balance is due / Số ngày hạn phần còn lại
+     */
+    balncPayDayCnt?: number;
+    /**
+     * Day type of the balance deadline: BIZ, CAL / Loại ngày
+     */
+    balncDaySeCd?: string;
+    /**
+     * Balance = fee - advance; null while the amount is not fixed / Phần còn lại
+     */
+    balncAmt?: number;
+    /**
+     * Payment terms note / Ghi chú điều khoản thanh toán
+     */
+    payTermNote?: string;
+    /**
+     * Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID) / Mục biểu phí
+     */
+    feeMngId?: string;
+    /**
+     * Estimated fee for reference: proposed price x rate of Fee Management, not below the minimum; null without a price / Phí ước tính
+     */
+    estimatedFee?: number;
+    /**
+     * Minimum fee of Fee Management kept with the draft; null when none / Phí tối thiểu
+     */
+    minFeeAmt?: number;
+    /**
+     * True when the fee is below the minimum fee (warning I02, saving is allowed) / Phí thấp hơn mức tối thiểu
+     */
+    belowMinFee?: boolean;
+    /**
+     * True when the terms are complete enough to request the draft approval / Đủ để gửi duyệt
+     */
+    complete?: boolean;
+    /**
+     * Payment schedule of the terms: ADVANCE, BALANCE or SINGLE, then TOTAL / Lịch thanh toán
+     */
+    schedulePreview?: Array<ScheduleLine>;
+};
+
+/**
+ * Sale result of the contract / Kết quả mua bán của hợp đồng
+ */
+export type TradeSaleResultResponse = {
+    /**
+     * Final price; null shows "-" / Giá cuối
+     */
+    rltrPrc?: number;
+    /**
+     * Sale contract date / Ngày hợp đồng mua bán
+     */
+    trdCnclsDt?: string;
+    /**
+     * Handover date (purchase brokerage) / Ngày bàn giao (môi giới mua)
+     */
+    dlvrCmptnDt?: string;
+    /**
+     * Buyer of the debt (sale brokerage); null hides the row / Tên bên mua (môi giới bán)
+     */
+    buyerNm?: string;
+    /**
+     * Debt sale contract file with downloadUrl / previewUrl; null hides the row. Admin only, not shown on My Page / Tệp hợp đồng mua bán nợ
+     */
+    tradeContractFile?: TradeFileDto;
+    /**
+     * When the result was registered; null while it is only saved / Thời điểm đăng ký kết quả
+     */
+    registeredAt?: string;
+    /**
+     * Registered: the progress label is Sale Completed / Đã đăng ký kết quả
+     */
+    registered?: boolean;
+    /**
+     * The values can still be changed: contract in progress and, once registered, the fee not collected in full / Còn sửa được
+     */
+    editable?: boolean;
+};
+
+/**
+ * Termination confirmation (Step 4) / Biên bản chấm dứt
+ */
+export type TradeTerminationResponse = {
+    /**
+     * Termination ID; null before the draft is first saved
+     */
+    ctrtEndId?: string;
+    /**
+     * Termination confirmation number: contract document number + "-TL"; null while the contract has no document number / Số biên bản chấm dứt
+     */
+    terminationDocNo?: string;
+    /**
+     * Reason: CMPL Fulfilled, CNCL Early Termination, EXPR Expired / Lý do chấm dứt
+     */
+    endRsnCd?: string;
+    /**
+     * Stored status (PREPR, SGNWT, CMPTN); null before the draft is first saved
+     */
+    endSttsCd?: string;
+    /**
+     * Document label: NOT_STARTED, IN_PROGRESS, IN_APPROVAL, REJECTED, AWAITING_SIGNATURE, COMPLETED / Nhãn tài liệu
+     */
+    docStatusCd?: string;
+    /**
+     * Approver of the draft / Người duyệt
+     */
+    atrzEmpNo?: string;
+    /**
+     * Approver name / Tên người duyệt
+     */
+    atrzEmpNm?: string;
+    /**
+     * Current approval session of the draft
+     */
+    atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN of the termination session
+     */
+    atrzNo?: string;
+    /**
+     * When the signing request was sent to the customer (draft approved) / Ngày gửi yêu cầu ký
+     */
+    sgnRqstDt?: string;
+    /**
+     * Final: signatory / Người ký
+     */
+    sgntrEmpNo?: string;
+    /**
+     * Final: signatory name / Tên người ký
+     */
+    sgntrEmpNm?: string;
+    /**
+     * Final: approval date (the day the confirmation was signed on paper) / Ngày ký
+     */
+    sgnAprvDt?: string;
+    /**
+     * Final: fully executed copy with downloadUrl / previewUrl; null until uploaded / Bản đã ký
+     */
+    executedCopy?: TradeFileDto;
+    /**
+     * Termination date (DDMMYYYY). Sale: the End Date typed on the draft (endDt), shown before the contract closes; purchase and consulting: the approval date, set when the contract is closed / Ngày chấm dứt
+     */
+    endDmy?: string;
+    /**
+     * False when the contract was discontinued before it was executed: it closes when the draft is approved and the Final Termination Confirmation block is hidden / Hiện khối Final
+     */
+    finalBlockShown?: boolean;
+    /**
+     * The draft can be saved now by the officer in charge (state only, not the caller) / Có thể soạn
+     */
+    editable?: boolean;
+    /**
+     * CMPL (Fulfilled) can be chosen: the contract is performed and its fee collected or skipped / Được chọn Fulfilled
+     */
+    fulfilledAllowed?: boolean;
+    /**
+     * [Preview] is available: the kind has a termination confirmation form (purchase: form 12) / Có mẫu xem trước
+     */
+    previewAvailable?: boolean;
+};
+
+/**
+ * Termination confirmation draft / Bản nháp biên bản chấm dứt
+ */
+export type SaveTerminationRequest = {
+    /**
+     * Termination reason: CMPL Fulfilled, CNCL Early Termination (always CNCL once the contract is discontinued), EXPR Expired (brokerage only) / Lý do chấm dứt
+     */
+    endRsnCd: string;
+    /**
+     * Approver of the draft: an employee with the approver role (400 TRD070 otherwise); may be left empty until the approval is requested / Người duyệt
+     */
+    atrzEmpNo?: string;
+    /**
+     * End Date of the confirmation, sale brokerage only (D-S6): optional on save, required to request the approval (400 TRD103), not before the contract signing date (400 TRD104), no upper limit; the FE proposes today. Kept when left empty. The contract closes with this date. Ignored for purchase and consulting (end date = approval date) / Ngày chấm dứt (chỉ HĐ bán)
+     */
+    endDt?: string;
+};
+
+/**
+ * Sale result of a brokerage contract / Kết quả mua bán của hợp đồng môi giới
+ */
+export type SaveSaleResultRequest = {
+    /**
+     * Final price of the sale contract; the fee of an "amount not fixed" contract is worked out from it / Giá cuối của hợp đồng mua bán
+     */
+    rltrPrc?: number;
+    /**
+     * Sale contract date, not in the future and not before the execution of the brokerage contract / Ngày hợp đồng mua bán
+     */
+    trdCnclsDt?: string;
+    /**
+     * Handover date, not before the sale contract date; purchase brokerage only, ignored for sale brokerage / Ngày bàn giao (chỉ hợp đồng môi giới mua)
+     */
+    dlvrCmptnDt?: string;
+    /**
+     * Buyer of the debt, optional; sale brokerage only, ignored for purchase brokerage / Tên bên mua (chỉ hợp đồng môi giới bán, không bắt buộc)
+     */
+    buyerNm?: string;
+    /**
+     * File group of the debt sale contract, optional: one PDF, JPG or PNG of at most 10MB uploaded through the attachment API. [Save] stores what is sent (null removes the file); the registration keeps the saved file when it is omitted / Tệp hợp đồng mua bán nợ (không bắt buộc)
+     */
+    trdCtrtFileUnqId?: string;
 };
 
 export type AssignTradeContractOfficerRequest = {
@@ -4812,7 +5798,7 @@ export type SaveDebtorRequest = {
      */
     actTknCd?: string;
     /**
-     * Enterprise Type, COM_CD ENT_SHP_CD (organizations) / Loại hình doanh nghiệp
+     * Enterprise Type, COM_CD CIC_ENT_SHP_CD: CIC code table 03 plus VAMC SOE, HB (organizations) / Loại hình doanh nghiệp: bảng mã CIC 03 và mã VAMC SOE, HB
      */
     entShpCd?: string;
     /**
@@ -6208,6 +7194,10 @@ export type SaveConsultingReportRequest = {
      * Summary shown to the member
      */
     summary: string;
+    /**
+     * Report approver (approver step of PROC_CNSLT_RPTP, 400 TRD070 otherwise), stored with the report and used by POST /report/approval; kept when omitted. Candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_CNSLT_RPTP&stpNo=2 / Người duyệt báo cáo
+     */
+    atrzEmpNo?: string;
 };
 
 export type AssignConsultantRequest = {
@@ -6574,6 +7564,519 @@ export type CollateralSaveResponse = {
      * NPLs linked by this save (Credit Contract No.) / NPL được tự liên kết
      */
     linkedBndCds?: Array<string>;
+};
+
+export type SaveCicDebtRequest = {
+    /**
+     * Row number / Số thứ tự
+     */
+    rowNo?: number;
+    /**
+     * CIC Code / Mã CIC
+     */
+    cicCd?: string;
+    /**
+     * Customer No. at Credit Institution / Số khách hàng tại TCTD
+     */
+    crdtrDbtrCd?: string;
+    /**
+     * Customer Name / Tên khách hàng
+     */
+    dbtrNm?: string;
+    /**
+     * Customer Type: P Individual, O Corporate / Loại khách hàng
+     */
+    dbtrTypeCd: string;
+    /**
+     * Citizen ID No. (Individual) / Số CCCD
+     */
+    cccdNo?: string;
+    /**
+     * ID Issue Date (ddMMyyyy) / Ngày cấp
+     */
+    uiiIssuDmy?: string;
+    /**
+     * ID Issuing Authority / Nơi cấp
+     */
+    uiiIssuInstNm?: string;
+    /**
+     * Tax Code (Corporate) / Mã số thuế
+     */
+    brno?: string;
+    /**
+     * Establishment Date (ddMMyyyy) / Ngày thành lập
+     */
+    estbDmy?: string;
+    /**
+     * Number of Employees / Số lượng nhân viên
+     */
+    empCnt?: number;
+    /**
+     * Charter Capital (VND mil.) / Vốn điều lệ (triệu đồng)
+     */
+    chtrCptlAmt?: number;
+    /**
+     * Representative Name / Tên người đại diện
+     */
+    rprNm?: string;
+    /**
+     * Representative Citizen ID No. / Số CCCD người đại diện
+     */
+    rprIdNo?: string;
+    /**
+     * Representative ID Issue Date (ddMMyyyy) / Ngày cấp CCCD người đại diện
+     */
+    rprIdIssuDmy?: string;
+    /**
+     * Representative ID Issuing Authority / Nơi cấp CCCD người đại diện
+     */
+    rprIdIssuInstNm?: string;
+    /**
+     * Enterprise Type / Loại hình doanh nghiệp (CIC_ENT_SHP_CD)
+     */
+    entShpCd?: string;
+    /**
+     * Phone Number / Số điện thoại
+     */
+    telNo?: string;
+    /**
+     * Ward / Commune code / Mã phường/xã
+     */
+    distCd?: string;
+    /**
+     * Province / City code / Mã tỉnh/thành
+     */
+    mctpvCd?: string;
+    /**
+     * Detailed Address / Địa chỉ chi tiết
+     */
+    daddr?: string;
+    /**
+     * Actions Taken by Credit Institution (CIC_NPL_PRCS_CD)
+     */
+    actTknCd?: string;
+    /**
+     * Business Status (Y/N) / Tình trạng hoạt động
+     */
+    entSalsSttsYn?: string;
+    /**
+     * Cooperation Attitude (1-5) / Thái độ hợp tác
+     */
+    dbtrCrdntAttGrdNo?: string;
+    /**
+     * Credit Institution Branch Code (key) / Mã chi nhánh TCTD
+     */
+    fnstBrnchCd: number;
+    /**
+     * Report Date (ddMMyyyy) / Ngày báo cáo
+     */
+    rptDmy?: string;
+    /**
+     * Loan Contract No. (key) / Số hợp đồng tín dụng
+     */
+    loanCtrtNo: string;
+    /**
+     * Collateral Asset Status / Trạng thái TSBĐ
+     */
+    cltrAstSttsCd?: string;
+    /**
+     * Debt Assumption Agreement No. (key) / Số khế ước nhận nợ
+     */
+    daaNum?: string;
+    /**
+     * Loan Disbursement Date (ddMMyyyy) / Ngày giải ngân
+     */
+    loanDsbrDmy?: string;
+    /**
+     * Debt Assumption Agreement End Date (ddMMyyyy) / Ngày kết thúc KUNN
+     */
+    daaEndDmy?: string;
+    /**
+     * Credit Term Code (CIC_CRDT_TRM_CD)
+     */
+    crdTrmCd?: string;
+    /**
+     * Credit Extension Type (CIC_CRDT_EXTSN_SE_CD)
+     */
+    crdExtCd?: string;
+    /**
+     * Lending Method (CIC_LEND_MTHD_CD)
+     */
+    lndMthCd?: string;
+    /**
+     * Currency Code / Mã tiền tệ
+     */
+    crncCd?: string;
+    /**
+     * Outstanding Debt in Original Currency / Dư nợ gốc
+     */
+    prnBlnc?: number;
+    /**
+     * Interest Rate (%) / Lãi suất
+     */
+    lonInrRat?: number;
+    /**
+     * Internal Debt Classification (BCG1-BCG5)
+     */
+    bndClsfGrdCd?: string;
+    /**
+     * Debt Classification after CIC Reference (BCG1-BCG5)
+     */
+    cicClsCd?: string;
+    /**
+     * Actual Overdue Principal / Nợ gốc quá hạn
+     */
+    ovdPrnAmt?: number;
+    /**
+     * Principal Overdue Date (ddMMyyyy) / Ngày quá hạn gốc
+     */
+    prnOvdDmy?: string;
+    /**
+     * Actual Overdue Interest / Nợ lãi quá hạn
+     */
+    ovdIntAmt?: number;
+    /**
+     * Interest Overdue Date (ddMMyyyy) / Ngày quá hạn lãi
+     */
+    intOvdDmy?: string;
+    /**
+     * Repayment Rescheduling Count / Số lần cơ cấu nợ
+     */
+    rstCnt?: number;
+    /**
+     * Rescheduled Principal Amount / Nợ gốc cơ cấu
+     */
+    rstPrnAmt?: number;
+    /**
+     * Rescheduled Interest Amount / Nợ lãi cơ cấu
+     */
+    rstIntAmt?: number;
+    /**
+     * Loan Purpose by Economic Sector (CIC_ECNM_INDST_CD)
+     */
+    prpIndCd?: string;
+    /**
+     * Loan Purpose by Field (CIC_LOAN_PRPS_FLD_CD)
+     */
+    prpSctCd?: string;
+    /**
+     * Loan Purpose Description / Mô tả mục đích vay
+     */
+    prpDsc?: string;
+};
+
+export type ApiResponseCicDebtRowResponse = {
+    status?: number;
+    message?: string;
+    data?: CicDebtRowResponse;
+};
+
+export type CicDebtRowResponse = {
+    cicDebtRowId?: number;
+    cicUpldId?: number;
+    bndCd?: string;
+    dbtrCd?: string;
+    rowNo?: number;
+    cicCd?: string;
+    crdtrDbtrCd?: string;
+    dbtrNm?: string;
+    dbtrTypeCd?: string;
+    dbtrTypeNm?: string;
+    cccdNo?: string;
+    uiiIssuDmy?: string;
+    uiiIssuInstNm?: string;
+    brno?: string;
+    estbDmy?: string;
+    empCnt?: number;
+    chtrCptlAmt?: number;
+    rprNm?: string;
+    rprIdNo?: string;
+    rprIdIssuDmy?: string;
+    rprIdIssuInstNm?: string;
+    entShpCd?: string;
+    entShpNm?: string;
+    telNo?: string;
+    distCd?: string;
+    distNm?: string;
+    mctpvCd?: string;
+    mctpvNm?: string;
+    daddr?: string;
+    actTknCd?: string;
+    actTknNm?: string;
+    entSalsSttsYn?: string;
+    dbtrCrdntAttGrdNo?: string;
+    dbtrCrdntAttGrdNm?: string;
+    fnstBrnchCd?: number;
+    fnstBrnchNm?: string;
+    rptDmy?: string;
+    loanCtrtNo?: string;
+    cltrAstSttsCd?: string;
+    daaNum?: string;
+    loanDsbrDmy?: string;
+    daaEndDmy?: string;
+    crdTrmCd?: string;
+    crdTrmNm?: string;
+    crdExtCd?: string;
+    crdExtNm?: string;
+    lndMthCd?: string;
+    lndMthNm?: string;
+    crncCd?: string;
+    prnBlnc?: number;
+    lonInrRat?: number;
+    bndClsfGrdCd?: string;
+    bndClsfGrdNm?: string;
+    cicClsCd?: string;
+    cicClsNm?: string;
+    ovdPrnAmt?: number;
+    prnOvdDmy?: string;
+    ovdIntAmt?: number;
+    intOvdDmy?: string;
+    rstCnt?: number;
+    rstPrnAmt?: number;
+    rstIntAmt?: number;
+    prpIndCd?: string;
+    prpIndNm?: string;
+    prpSctCd?: string;
+    prpSctNm?: string;
+    prpDsc?: string;
+    /**
+     * Creation timestamp
+     */
+    crtDt?: string;
+    /**
+     * Modification timestamp
+     */
+    mdfcnDt?: string;
+};
+
+export type SaveCicCollateralRequest = {
+    /**
+     * Row number / Số thứ tự
+     */
+    rowNo?: number;
+    /**
+     * CIC Code / Mã CIC
+     */
+    cicCd?: string;
+    /**
+     * Customer No. / Số khách hàng
+     */
+    crdtrDbtrCd?: string;
+    /**
+     * Customer Name / Tên khách hàng
+     */
+    dbtrNm?: string;
+    /**
+     * Customer Type: P Individual, O Corporate / Loại khách hàng
+     */
+    dbtrTypeCd?: string;
+    /**
+     * Citizen ID No. (Individual) / Số CCCD
+     */
+    cccdNo?: string;
+    /**
+     * ID Issue Date (ddMMyyyy) / Ngày cấp
+     */
+    uiiIssuDmy?: string;
+    /**
+     * ID Issuing Authority / Nơi cấp
+     */
+    uiiIssuInstNm?: string;
+    /**
+     * Tax Code (Corporate) / Mã số thuế
+     */
+    brno?: string;
+    /**
+     * Establishment Date (ddMMyyyy) / Ngày thành lập
+     */
+    estbDmy?: string;
+    /**
+     * Number of Employees / Số lượng nhân viên
+     */
+    empCnt?: number;
+    /**
+     * Charter Capital (VND mil.) / Vốn điều lệ
+     */
+    chtrCptlAmt?: number;
+    /**
+     * Representative Name / Tên người đại diện
+     */
+    rprNm?: string;
+    /**
+     * Representative Citizen ID No. / Số CCCD người đại diện
+     */
+    rprIdNo?: string;
+    /**
+     * Representative ID Issue Date (ddMMyyyy)
+     */
+    rprIdIssuDmy?: string;
+    /**
+     * Representative ID Issuing Authority
+     */
+    rprIdIssuInstNm?: string;
+    /**
+     * Enterprise Type
+     */
+    entShpCd?: string;
+    /**
+     * Phone Number
+     */
+    telNo?: string;
+    /**
+     * Customer Address / Địa chỉ khách hàng
+     */
+    custAddr?: string;
+    /**
+     * Credit Institution Branch Code (key) / Mã chi nhánh TCTD
+     */
+    fnstBrnchCd: number;
+    /**
+     * Report Date (ddMMyyyy)
+     */
+    rptDmy?: string;
+    /**
+     * Credit Collateral Code (key) / Mã TSBĐ tại TCTD
+     */
+    crdCltCd: string;
+    /**
+     * Collateral Type Code (CIC) / Mã loại TSBĐ
+     */
+    cltTypCd: string;
+    reAstTypeCd?: string;
+    landUsePrpsCd?: string;
+    areaVal?: number;
+    longitude?: number;
+    latitude?: number;
+    cltrImgPath?: string;
+    vhclTypeCd?: string;
+    vhclDtlTypeCd?: string;
+    vhclPrps?: string;
+    vhclBrand?: string;
+    vhclLoadCap?: string;
+    vhclMfgYr?: string;
+    vhclMfgCntry?: string;
+    mchnTypeCd?: string;
+    mchnPrps?: string;
+    mchnMfgYr?: string;
+    mchnMfgCntry?: string;
+    scrtTypeCd?: string;
+    prptRghtTypeCd?: string;
+    totCltAmt?: number;
+    loanCltAmt?: number;
+    rcntCltrWrthAmt?: number;
+    aprAgncNm?: string;
+    aprDmy?: string;
+    /**
+     * Credit Contract No. / Số hợp đồng tín dụng
+     */
+    lonCtrNum?: string;
+    shrdFnstBrnchCd?: number;
+    shrdFnstBrnchNm?: string;
+    shrdCusNum?: string;
+    shrdCusNm?: string;
+    ownNm?: string;
+    cltrDaddr?: string;
+    wardCd?: string;
+    mctpvCd?: string;
+    notarYn?: string;
+    cltrRghtStngRegYn?: string;
+    ownTypeCd?: string;
+    cltrDsc?: string;
+};
+
+export type ApiResponseCicCollateralRowResponse = {
+    status?: number;
+    message?: string;
+    data?: CicCollateralRowResponse;
+};
+
+export type CicCollateralRowResponse = {
+    cicCltrRowId?: number;
+    cicUpldId?: number;
+    cltrAstCd?: string;
+    bndCd?: string;
+    rowNo?: number;
+    cicCd?: string;
+    crdtrDbtrCd?: string;
+    dbtrNm?: string;
+    dbtrTypeCd?: string;
+    dbtrTypeNm?: string;
+    cccdNo?: string;
+    uiiIssuDmy?: string;
+    uiiIssuInstNm?: string;
+    brno?: string;
+    estbDmy?: string;
+    empCnt?: number;
+    chtrCptlAmt?: number;
+    rprNm?: string;
+    rprIdNo?: string;
+    rprIdIssuDmy?: string;
+    rprIdIssuInstNm?: string;
+    entShpCd?: string;
+    entShpNm?: string;
+    telNo?: string;
+    custAddr?: string;
+    fnstBrnchCd?: number;
+    fnstBrnchNm?: string;
+    rptDmy?: string;
+    crdCltCd?: string;
+    cltTypCd?: string;
+    cltTypNm?: string;
+    reAstTypeCd?: string;
+    reAstTypeNm?: string;
+    landUsePrpsCd?: string;
+    landUsePrpsNm?: string;
+    areaVal?: number;
+    longitude?: number;
+    latitude?: number;
+    cltrImgPath?: string;
+    vhclTypeCd?: string;
+    vhclTypeNm?: string;
+    vhclDtlTypeCd?: string;
+    vhclDtlTypeNm?: string;
+    vhclPrps?: string;
+    vhclBrand?: string;
+    vhclLoadCap?: string;
+    vhclMfgYr?: string;
+    vhclMfgCntry?: string;
+    mchnTypeCd?: string;
+    mchnTypeNm?: string;
+    mchnPrps?: string;
+    mchnMfgYr?: string;
+    mchnMfgCntry?: string;
+    scrtTypeCd?: string;
+    scrtTypeNm?: string;
+    prptRghtTypeCd?: string;
+    prptRghtTypeNm?: string;
+    totCltAmt?: number;
+    loanCltAmt?: number;
+    rcntCltrWrthAmt?: number;
+    aprAgncNm?: string;
+    aprDmy?: string;
+    lonCtrNum?: string;
+    shrdFnstBrnchCd?: number;
+    shrdFnstBrnchNm?: string;
+    shrdCusNum?: string;
+    shrdCusNm?: string;
+    ownNm?: string;
+    cltrDaddr?: string;
+    wardCd?: string;
+    wardNm?: string;
+    mctpvCd?: string;
+    mctpvNm?: string;
+    notarYn?: string;
+    cltrRghtStngRegYn?: string;
+    ownTypeCd?: string;
+    ownTypeNm?: string;
+    cltrDsc?: string;
+    /**
+     * Creation timestamp
+     */
+    crtDt?: string;
+    /**
+     * Modification timestamp
+     */
+    mdfcnDt?: string;
 };
 
 /**
@@ -7516,7 +9019,7 @@ export type CheckTradeDocumentsRequest = {
      */
     documentsComplete: string;
     /**
-     * Missing documents (required when documentsComplete = 'N'). The officer contacts the applicant; no mail is sent
+     * Supplement request for the missing documents. With documentsComplete = 'N': given, the application moves to DCIN; omitted, only the checklist is saved and the status is kept / Nội dung yêu cầu bổ sung; bỏ trống thì chỉ lưu danh mục, giữ trạng thái
      */
     missingNote?: string;
     /**
@@ -7547,34 +9050,94 @@ export type CancelTradeApplicationRequest = {
     reason: string;
 };
 
-export type RequestTradeApprovalRequest = {
+/**
+ * Approval request of a trade application / Yêu cầu duyệt đơn
+ */
+export type RequestTradeApplicationApprovalRequest = {
     /**
-     * Approver (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_DSPSL_MDT_RCPT&stpNo=3)
-     */
-    approverEmpNo: string;
-    /**
-     * Comment for the approver
+     * Comment for the approver / Ghi chú cho người duyệt
      */
     comment?: string;
 };
 
-export type StartTerminationRequest = {
+export type ApiResponsePrintTokenResponse = {
+    status?: number;
+    message?: string;
+    data?: PrintTokenResponse;
+};
+
+/**
+ * One page of a generated report
+ */
+export type Page = {
     /**
-     * CMPL performed, CNCL early termination, EXPR expired
+     * Page number
      */
-    endRsnCd: string;
+    page?: number;
     /**
-     * Fee handling: RFND refund collected fees, CLCN cancel open claims, NONE (default)
+     * Report file of the page
      */
-    feeHndlCd?: string;
+    mrdFile?: string;
     /**
-     * Note
+     * Data line of the page for /rfn [..], no JWT needed
      */
-    note?: string;
+    dataUrl?: string;
     /**
-     * Purchase brokerage only: the investor bought directly from the holder; the advance is not refunded (form 16 art. 3.3.a)
+     * Ready viewer parameter of the page: /rfn [dataUrl] plus the PDF font parameter
      */
-    drctTrdYn?: string;
+    mrdParam?: string;
+};
+
+/**
+ * Print token
+ */
+export type PrintTokenResponse = {
+    /**
+     * Token, valid a few minutes
+     */
+    token?: string;
+    /**
+     * Expiry time (Vietnam time)
+     */
+    expiresAt?: string;
+    /**
+     * Data path read with the token, no JWT needed
+     */
+    dataPath?: string;
+    /**
+     * Data URL for the report server (report.crownix.data-base-url + dataPath)
+     */
+    dataUrl?: string;
+    /**
+     * Report code
+     */
+    reportCd?: string;
+    /**
+     * Report file path on the Crownix server
+     */
+    mrdFile?: string;
+    /**
+     * Generated reports only: one .mrd per page, opened together with viewer.openFile(mrdList); each page reads its own data line (FILE connection) from dataUrl
+     */
+    pages?: Array<Page>;
+};
+
+/**
+ * Fully executed copy of a contract / Bản hợp đồng đã ký đầy đủ
+ */
+export type UploadExecutedCopyRequest = {
+    /**
+     * File group of the executed copy from POST /api/files/upload: one PDF, JPG or PNG of at most 10MB (400 TRD071 when missing, TRD072 when not valid) / Tệp bản ký
+     */
+    fileUnqId?: string;
+    /**
+     * Signatory: an employee with the approver role (400 TRD073 when missing, TRD074 when not eligible) / Người ký
+     */
+    sgntrEmpNo?: string;
+    /**
+     * Approval date: the day the contract was signed on paper, not in the future (400 TRD075 / TRD076) / Ngày ký
+     */
+    sgnAprvDt?: string;
 };
 
 export type ApiResponseTradeContractStatusResponse = {
@@ -7600,6 +9163,10 @@ export type TradeContractStatusResponse = {
      */
     atrzHstryId?: string;
     /**
+     * Approval number APR-YY-NNNN of the current session; null before approval is requested (an extension annex until its own request) / Số phiên duyệt
+     */
+    atrzNo?: string;
+    /**
      * Termination in progress (if any)
      */
     ctrtEndId?: string;
@@ -7613,82 +9180,51 @@ export type TradeContractStatusResponse = {
     cnsltRptpSttsCd?: string;
 };
 
-export type TradeDocumentRequest = {
-    /**
-     * File group ID returned by POST /api/files/upload
-     */
-    fileUnqId: string;
-};
-
-export type TradeCompletionRequest = {
-    /**
-     * Sale (trade) conclusion date
-     */
-    trdCnclsDt: string;
-    /**
-     * Actual sale price
-     */
-    rltrPrc: number;
-    /**
-     * Final total fee based on the actual price (STAG / AFTR); defaults to the agreed fee
-     */
-    finalFeeAmt?: number;
-};
-
-export type RenewalDecisionRequest = {
-    /**
-     * EXTEND_ANNEX: extension annex; NEW_CONTRACT: terminate (expired) and prepare a new contract; NO_EXTEND: terminate (expired)
-     */
-    decision: string;
-    /**
-     * New end date (EXTEND_ANNEX)
-     */
-    newEndDt?: string;
-    /**
-     * Note
-     */
-    note?: string;
-};
-
+/**
+ * Fee payment confirmation / Xác nhận đã thanh toán phí
+ */
 export type TradeFeeReceiptRequest = {
     /**
-     * Date of the transfer
+     * Payment date, today when left out; not in the future / Ngày thanh toán, mặc định hôm nay, không được ở tương lai
      */
-    transferDt: string;
-    /**
-     * Amount transferred
-     */
-    amount: number;
+    paidDt?: string;
 };
 
-export type ApiResponseListTradeContractFeeDto = {
+export type ApiResponseTradeContractFeesResponse = {
     status?: number;
     message?: string;
-    data?: Array<TradeContractFeeDto>;
+    data?: TradeContractFeesResponse;
 };
 
-export type ConcludeTradeContractRequest = {
+/**
+ * Discontinue a contract / Dừng hợp đồng
+ */
+export type DiscontinueTradeContractRequest = {
     /**
-     * Conclusion date; defaults to today
+     * Discontinuation reason, at most 1000 characters / Lý do dừng hợp đồng
      */
-    cnclsDt?: string;
+    reason: string;
 };
 
 export type CreateTradeAnnexRequest = {
     /**
-     * Annex purpose
+     * Ignored: every new annex is an extension annex (EXTN) / Bỏ qua: phụ lục mới luôn là phụ lục gia hạn
+     *
+     * @deprecated
      */
-    anxPrpsCd: string;
+    anxPrpsCd?: string;
     /**
-     * New end date (required for EXTN)
+     * Ignored: the new term is the day after the current end date + 1 year - 1 day / Bỏ qua: kỳ mới do hệ thống tính
+     *
+     * @deprecated
      */
     newEndDt?: string;
     /**
-     * New proposed price (required for PRCE)
+     * New asking price, optional (greater than 0; at most the outstanding principal when the contract and the NPL are in VND) / Giá bán mới, tuỳ chọn
      */
     newPrpPrc?: number;
     /**
-     * Annex content
+     * Annex content, optional / Nội dung phụ lục
      */
     anxCn?: string;
 };
@@ -7807,79 +9343,6 @@ export type IssuePrintTokenRequest = {
     targetId: string;
 };
 
-export type ApiResponsePrintTokenResponse = {
-    status?: number;
-    message?: string;
-    data?: PrintTokenResponse;
-};
-
-/**
- * One page of a generated report
- */
-export type Page = {
-    /**
-     * Page number
-     */
-    page?: number;
-    /**
-     * Report file of the page
-     */
-    mrdFile?: string;
-    /**
-     * Data line of the page for /rfn [..], no JWT needed
-     */
-    dataUrl?: string;
-    /**
-     * Ready viewer parameter of the page: /rfn [dataUrl] plus the PDF font parameter
-     */
-    mrdParam?: string;
-};
-
-/**
- * Print token
- */
-export type PrintTokenResponse = {
-    /**
-     * Token, valid a few minutes
-     */
-    token?: string;
-    /**
-     * Expiry time (Vietnam time)
-     */
-    expiresAt?: string;
-    /**
-     * Data path read with the token, no JWT needed
-     */
-    dataPath?: string;
-    /**
-     * Data URL for the report server (report.crownix.data-base-url + dataPath)
-     */
-    dataUrl?: string;
-    /**
-     * Report code
-     */
-    reportCd?: string;
-    /**
-     * Report file path on the Crownix server
-     */
-    mrdFile?: string;
-    /**
-     * Generated reports only: one .mrd per page, opened together with viewer.openFile(mrdList); each page reads its own data line (FILE connection) from dataUrl
-     */
-    pages?: Array<Page>;
-};
-
-export type RecordDeliveryRequest = {
-    /**
-     * Delivery completion date
-     */
-    dlvrCmptnDt: string;
-    /**
-     * Delivery note
-     */
-    dlvrCn?: string;
-};
-
 export type ApiResponseExchangeRateStatusResponse = {
     status?: number;
     message?: string;
@@ -7995,6 +9458,109 @@ export type Schedule = {
      * Whether the scheduled run is enabled
      */
     enabled?: boolean;
+};
+
+export type OcrFileItem = {
+    /**
+     * ID card side (front or back) / Mặt giấy tờ (front hoặc back)
+     */
+    side?: string;
+};
+
+/**
+ * Submit AI OCR document job request / Yêu cầu gửi tài liệu xử lý AI OCR
+ */
+export type SubmitOcrJobRequest = {
+    /**
+     * Screen ID / Mã màn hình
+     */
+    screenId: string;
+    /**
+     * Screen type (required for VPA030100P01: P, F, O) / Phân loại trong màn hình
+     */
+    screenType?: string;
+    /**
+     * Document type (FORM_01, FORM_04, FORM_15, FORM_17, ID_CARD, LGL_RPRSV_ID_CARD) / Loại tài liệu
+     */
+    docType: string;
+    /**
+     * Document subtype for ID cards (CCCD, CMND, PSPT, UNKN) / Phân loại giấy tờ tùy thân
+     */
+    docSubtype?: string;
+    /**
+     * Optional details of the uploaded files, in upload order; when given, one item per file / Thông tin thêm của các tệp tải lên, theo đúng thứ tự tải; nếu gửi thì mỗi tệp một phần tử
+     */
+    files?: Array<OcrFileItem>;
+    /**
+     * Optional synchronous wait in seconds (0-25) / Thời gian chờ đồng bộ (0-25 giây)
+     */
+    waitSec?: number;
+};
+
+export type ApiResponseOcrJobResponse = {
+    status?: number;
+    message?: string;
+    data?: OcrJobResponse;
+};
+
+/**
+ * AI OCR document job response / Phản hồi tác vụ xử lý tài liệu AI OCR
+ */
+export type OcrJobResponse = {
+    /**
+     * Job status: queued, processing, done, failed / Trạng thái tác vụ
+     */
+    status?: string;
+    /**
+     * Platform action: USE_VALUES, CHECK_DOCUMENT, RETRY_LATER, FIX_REQUEST / Hành động tiếp theo
+     */
+    action?: string;
+    /**
+     * User-facing message / Thông báo cho người dùng
+     */
+    message?: OcrMessage;
+    /**
+     * Extracted fields ({value, score} or nested loans/collaterals). Date fields and name fields (province, district, nationality, bank) also carry 'mapped': the system value (yyyy-MM-dd or the master code), null when it could not be derived from 'value' / Dữ liệu trích xuất; trường ngày và trường tên (tỉnh, quận, quốc tịch, ngân hàng) có thêm 'mapped' là giá trị hệ thống, null nếu không suy ra được
+     */
+    fields?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Fields to check: flagged by the AI or without a 'mapped' value / Danh sách trường cần kiểm tra lại: do AI đánh dấu hoặc chưa đổi được sang giá trị hệ thống
+     */
+    review?: Array<string>;
+    /**
+     * Generated request ID / Mã yêu cầu
+     */
+    request_id?: string;
+    /**
+     * Screen ID / Mã màn hình
+     */
+    screen_id?: string;
+    /**
+     * Screen type / Phân loại màn hình
+     */
+    screen_type?: string;
+    /**
+     * Document type / Loại tài liệu
+     */
+    doc_type?: string;
+    /**
+     * Document subtype / Phân loại giấy tờ
+     */
+    doc_subtype?: string;
+    /**
+     * Seconds to wait before next status poll / Số giây chờ trước lần kiểm tra tiếp theo
+     */
+    poll_after_sec?: number;
+};
+
+export type OcrMessage = {
+    code?: string;
+    text?: {
+        [key: string]: string;
+    };
+    detail?: string;
 };
 
 /**
@@ -9554,6 +11120,63 @@ export type CollateralDeletionRequestResponse = {
     approverEmpNo?: string;
 };
 
+export type ApiResponseCicUploadListItemResponse = {
+    status?: number;
+    message?: string;
+    data?: CicUploadListItemResponse;
+};
+
+export type CicUploadListItemResponse = {
+    /**
+     * CIC Upload ID / Mã lần tải lên
+     */
+    cicUpldId?: number;
+    /**
+     * Attachment file unique ID / Mã nhóm tệp đính kèm
+     */
+    fileUnqId?: string;
+    /**
+     * Upload time (dd-MM-yyyy HH:mm) / Thời gian tải lên
+     */
+    uploadDt?: string;
+    /**
+     * Original file name / Tên tệp gốc
+     */
+    orgnlFileNm?: string;
+    /**
+     * Batch result code (NR, SC, PF, FL) / Mã kết quả batch
+     */
+    cicBtchRsltCd?: string;
+    /**
+     * Localized batch result name / Tên kết quả batch
+     */
+    cicBtchRsltNm?: string;
+    /**
+     * Total row count (null when not run) / Tổng số dòng
+     */
+    totNocs?: number;
+    /**
+     * Success row count (null when not run) / Số dòng thành công
+     */
+    scsNocs?: number;
+    /**
+     * Failure row count (null when not run) / Số dòng lỗi
+     */
+    failNocs?: number;
+    /**
+     * Applied time (dd-MM-yyyy HH:mm) / Thời gian áp dụng
+     */
+    aplyDt?: string;
+    /**
+     * Uploader employee number / Mã nhân viên tải lên
+     */
+    crtBy?: string;
+    /**
+     * Uploader name / Tên nhân viên tải lên
+     */
+    crtByNm?: string;
+};
+
 /**
  * Bidder action
  */
@@ -9695,6 +11318,10 @@ export type ApprovalDetailResponse = {
      * Approval session ID
      */
     atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN (trade sessions sent for approval; null for other sessions)
+     */
+    atrzNo?: string;
     /**
      * Approval process code
      */
@@ -9851,6 +11478,40 @@ export type CreateApprovalProcessRequest = {
      * Ordered list of approval steps (stpNo = 1, 2, ...)
      */
     steps: Array<ApprovalProcessStepRequest>;
+};
+
+/**
+ * Image captcha verification request
+ */
+export type ImageCaptchaVerifyRequest = {
+    /**
+     * Captcha ID returned by GET /api/public/captcha/image
+     */
+    captchaId: string;
+    /**
+     * Characters shown in the captcha image (case-insensitive)
+     */
+    answer: string;
+};
+
+export type ApiResponseImageCaptchaVerifyResponse = {
+    status?: number;
+    message?: string;
+    data?: ImageCaptchaVerifyResponse;
+};
+
+/**
+ * Image captcha verification result
+ */
+export type ImageCaptchaVerifyResponse = {
+    /**
+     * Always true; a wrong answer returns 403 CAP001 instead
+     */
+    verified?: boolean;
+    /**
+     * Deadline for sending the verified captchaId with the protected login request; usable once
+     */
+    expiresAt?: string;
 };
 
 /**
@@ -10100,6 +11761,10 @@ export type LoginRequest = {
      * Password
      */
     password: string;
+    /**
+     * Image captcha ID already checked by POST /api/public/captcha/image/verify (single use: request a new captcha after every login attempt). Required unless captcha.image.enabled=false.
+     */
+    captchaId?: string;
 };
 
 /**
@@ -10750,8 +12415,8 @@ export type PageRequest = {
      * Sort direction (ASC/DESC)
      */
     sortDirection?: string;
-    safeSortDirection?: string;
     safeSortBy?: string;
+    safeSortDirection?: string;
     offset?: number;
 };
 
@@ -10765,13 +12430,13 @@ export type TradeApplicationSearchRequest = {
      */
     aplyToDt?: string;
     /**
-     * Processing status codes (RCPT, PRCS, DCIN, DCOK, CMPL, CNCL)
+     * Application Status labels of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED, or ALL. Omitted: every status except DISCONTINUED / Nhãn trạng thái đơn; bỏ trống: tất cả trừ Discontinued
      */
-    sttsCds?: Array<string>;
+    displayStatuses?: Array<string>;
     /**
-     * Approval stages (NOT_RECEIVED, PROCESSING, IN_APPROVAL, APPROVED, REJECTED)
+     * Application channel: WEB (Online), MANL (Offline); omitted: all / Kênh nộp đơn
      */
-    approvalStages?: Array<string>;
+    aplyPathCd?: string;
     /**
      * Contract kinds (MDT: brokerage contract, BASE_ANX: base contract annex)
      */
@@ -10781,7 +12446,7 @@ export type TradeApplicationSearchRequest = {
      */
     mbrNo?: string;
     /**
-     * Member name or application ID keyword
+     * Partial match on applicant name, application number, NPL code or LOT code / Khớp một phần tên người nộp, số đơn, mã NPL hoặc mã LOT
      */
     keyword?: string;
     /**
@@ -10801,9 +12466,9 @@ export type TradeApplicationSearchRequest = {
      */
     maxPrice?: number;
     /**
-     * Receiver employee number
+     * Receiver name, partial match / Tên người tiếp nhận, khớp một phần
      */
-    rcptEmpNo?: string;
+    rcptEmpNm?: string;
     /**
      * Officer in charge employee number
      */
@@ -10817,9 +12482,13 @@ export type TradeApplicationSearchRequest = {
      */
     bndLotYn?: string;
     /**
-     * Consulting request type codes (consulting applications only)
+     * Consulting items, FEE_MNG_ID (consulting applications only) / Hạng mục tư vấn
      */
-    cnsltDmndSeCds?: Array<string>;
+    feeMngIds?: Array<string>;
+    /**
+     * Consulting types (consulting applications only): SALE, PUR; omitted: all, old applications without a type included / Loại tư vấn; bỏ trống: tất cả
+     */
+    cnsltTyCds?: Array<string>;
 };
 
 export type ApiResponsePageResponseTradeApplicationListItemResponse = {
@@ -10879,6 +12548,10 @@ export type TradeApplicationListItemResponse = {
      */
     srvcPrcsSttsNm?: string;
     /**
+     * Application Status label of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED / Nhãn trạng thái đơn theo thiết kế
+     */
+    displayStatus?: string;
+    /**
      * Approval stage (NOT_RECEIVED, PROCESSING, IN_APPROVAL, APPROVED, REJECTED, CANCELLED)
      */
     approvalStage?: string;
@@ -10895,17 +12568,45 @@ export type TradeApplicationListItemResponse = {
      */
     ctrtKndCd?: string;
     /**
-     * Consulting category (consulting only)
+     * Base contract number, free text (sale brokerage, BASE_ANX) / Số hợp đồng khung
      */
-    cnsltDmndSeCd?: string;
+    baseCtrtNo?: string;
+    /**
+     * Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+     */
+    feeMngId?: string;
+    /**
+     * Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+     */
+    feeArtclNm?: string;
+    /**
+     * Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+     */
+    cnsltTyNm?: string;
     /**
      * Member number
      */
     mbrNo?: string;
     /**
-     * Member name
+     * Member name, masked (first word + *** + last word) / Tên hội viên đã che
      */
     mbrNm?: string;
+    /**
+     * Company / affiliation of the member (ORG_INFO), null when none / Công ty, đơn vị của hội viên
+     */
+    orgnzNm?: string;
+    /**
+     * Application form can be viewed (Y: online application, or offline with the original attached; N otherwise) / Có bản gốc đơn để xem
+     */
+    aplyFormYn?: string;
+    /**
+     * Approval decision datetime (approved or rejected), null before a decision / Ngày duyệt
+     */
+    aprvDt?: string;
     /**
      * Creditor (financial institution) name of the first NPL
      */
@@ -10926,6 +12627,10 @@ export type TradeApplicationListItemResponse = {
      * NPL lot name
      */
     bndLotNm?: string;
+    /**
+     * LOT code shown for a LOT application / Mã LOT
+     */
+    bndLotNo?: string;
     /**
      * Number of NPLs
      */
@@ -10951,11 +12656,11 @@ export type TradeApplicationListItemResponse = {
      */
     rcptDt?: string;
     /**
-     * Receiver employee number
+     * Receiver: online, the admin who saved the staff assignment; offline, the admin who registered / Người tiếp nhận
      */
     rcptEmpNo?: string;
     /**
-     * Receiver name
+     * Receiver name, masked / Tên người tiếp nhận đã che
      */
     rcptEmpNm?: string;
     /**
@@ -10963,7 +12668,7 @@ export type TradeApplicationListItemResponse = {
      */
     tkcgEmpNo?: string;
     /**
-     * Officer in charge name
+     * Officer in charge name, masked
      */
     tkcgEmpNm?: string;
     /**
@@ -10971,7 +12676,7 @@ export type TradeApplicationListItemResponse = {
      */
     approverEmpNo?: string;
     /**
-     * Approver name
+     * Approver name, masked
      */
     approverEmpNm?: string;
     /**
@@ -10983,7 +12688,7 @@ export type TradeApplicationListItemResponse = {
      */
     srvcCtrtNo?: string;
     /**
-     * Action of the current employee: RECEIVE, CHECK_DOCUMENTS, REQUEST_APPROVAL, DECIDE, VIEW
+     * Row action of the current employee: RECEIVE ([Assign Staff], WRITE permission), REQUEST_APPROVAL (officer in charge), null when none / Hành động của người đang xem
      */
     availableAction?: string;
     /**
@@ -11000,10 +12705,264 @@ export type TradeApplicationListItemResponse = {
     activePurchaseCtrtNo?: string;
 };
 
-export type ApiResponseListTradeApplicationHistoryDto = {
+export type ApiResponsePageResponseTradeChangeHistoryResponse = {
     status?: number;
     message?: string;
-    data?: Array<TradeApplicationHistoryDto>;
+    data?: PageResponseTradeChangeHistoryResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseTradeChangeHistoryResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<TradeChangeHistoryResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+/**
+ * Change history row / Dòng lịch sử thay đổi
+ */
+export type TradeChangeHistoryResponse = {
+    /**
+     * Row number, 1 = newest / Số thứ tự
+     */
+    no?: number;
+    /**
+     * Changed at / Thời điểm thay đổi
+     */
+    chgDt?: string;
+    /**
+     * What changed: SRVC_APLY application, SRVC_CTRT contract, CTRT_END termination confirmation (its executed copy, signatory, approval date) / Đối tượng thay đổi
+     */
+    chgTrgtSeCd?: string;
+    /**
+     * Item code (COM_CD SRVC_CHG_ITEM_CD): application APLY_STTS, LINK, CNTC, TKCG_EMP, ATRZ_EMP; contract CTRT_STTS, EXEC_COPY, SGNTR, SGN_DT, ATRZ_EMP, TKCG_EMP / Mã hạng mục
+     */
+    chgItemCd?: string;
+    /**
+     * Item name in the request language / Tên hạng mục
+     */
+    chgItemNm?: string;
+    /**
+     * Before, null on creation (shown as -). APLY_STTS: status label (RECEIVED, ...); LINK: NPL or LOT code; TKCG_EMP / ATRZ_EMP: employee number; CNTC: null / Giá trị trước
+     */
+    bfrVal?: string;
+    /**
+     * After. CNTC: the changed request fields (mctpvCd, distCd, adrDtl, telNo), never their values / Giá trị sau
+     */
+    aftVal?: string;
+    /**
+     * TKCG_EMP / ATRZ_EMP / SGNTR: masked name of the employee before; CTRT_STTS: name of the status before / Tên nhân viên trước (che)
+     */
+    bfrNm?: string;
+    /**
+     * TKCG_EMP / ATRZ_EMP / SGNTR: masked name of the employee after; CTRT_STTS: name of the status after / Tên nhân viên sau (che)
+     */
+    aftNm?: string;
+    /**
+     * Changed by: masked staff name, or System for an automatic change / Người thay đổi
+     */
+    chgByNm?: string;
+    /**
+     * Automatic change (Y/N) / Thay đổi tự động
+     */
+    sysChgYn?: string;
+};
+
+export type ApiResponseTradeApprovalRequestInfoResponse = {
+    status?: number;
+    message?: string;
+    data?: TradeApprovalRequestInfoResponse;
+};
+
+/**
+ * Staff Approval Request popup of a trade application / Popup yêu cầu duyệt đơn
+ */
+export type TradeApprovalRequestInfoResponse = {
+    /**
+     * Application ID / Mã định danh đơn
+     */
+    srvcAplyId?: string;
+    /**
+     * Application No. / Số đơn
+     */
+    srvcAplyNo?: string;
+    /**
+     * Approval round this request opens (1 = first) / Lần duyệt
+     */
+    atrzRound?: number;
+    /**
+     * Staff in charge / Cán bộ phụ trách
+     */
+    tkcgEmpNo?: string;
+    /**
+     * Staff in charge, masked name / Tên cán bộ phụ trách (che)
+     */
+    tkcgEmpNm?: string;
+    /**
+     * Approver stored on the application, null when none / Người duyệt đã lưu
+     */
+    approverEmpNo?: string;
+    /**
+     * Approver, masked name / Tên người duyệt (che)
+     */
+    approverEmpNm?: string;
+    /**
+     * Applicant member code / Mã hội viên
+     */
+    mbrNo?: string;
+    /**
+     * NPL code, null for a LOT / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * LOT code, null for an NPL / Mã LOT
+     */
+    bndLotNo?: string;
+    /**
+     * Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+     */
+    feeMngId?: string;
+    /**
+     * Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+     */
+    feeArtclNm?: string;
+    /**
+     * Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+     */
+    cnsltTyCd?: string;
+    /**
+     * Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+     */
+    cnsltTyNm?: string;
+    /**
+     * Asking price of the listing / Giá chào bán
+     */
+    askPrc?: number;
+    /**
+     * Desired price / Giá mong muốn
+     */
+    prpDsplPrc?: number;
+    /**
+     * Currency / Loại tiền
+     */
+    crncCd?: string;
+    /**
+     * The viewer can send the request now (Y/N) / Có thể gửi duyệt
+     */
+    requestableYn?: string;
+};
+
+export type ApiResponsePageResponseTradeNplTargetResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseTradeNplTargetResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseTradeNplTargetResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<TradeNplTargetResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+/**
+ * NPL Search popup row: one NPL or one LOT / Dòng popup tìm NPL
+ */
+export type TradeNplTargetResponse = {
+    /**
+     * Row type: NPL or LOT / Loại
+     */
+    trgtTypeCd?: string;
+    /**
+     * Code shown: NPL code or LOT code / Mã
+     */
+    trgtCd?: string;
+    /**
+     * NPL name or LOT name / Tên
+     */
+    trgtNm?: string;
+    /**
+     * NPL code to send as bndCd (NPL rows) / Mã NPL
+     */
+    bndCd?: string;
+    /**
+     * LOT ID to send as bndLotId (LOT rows) / ID LOT
+     */
+    bndLotId?: string;
+    /**
+     * Number of NPLs: 1 for an NPL, N for LOT (N) / Số NPL
+     */
+    nplCnt?: number;
+    /**
+     * Representative debtor code, null for a LOT / Mã bên nợ
+     */
+    dbtrCd?: string;
+    /**
+     * Representative debtor name, masked; null for a LOT / Tên bên nợ đã che
+     */
+    dbtrNm?: string;
+    /**
+     * Currency
+     */
+    crncCd?: string;
+    /**
+     * Outstanding principal balance (LOT: total) / Dư nợ gốc
+     */
+    prnBlnc?: number;
+    /**
+     * Asking price of the listing (LOT: asking price of the LOT) / Giá chào
+     */
+    askPrc?: number;
+};
+
+export type ApiResponseTradeFeeEstimateResponse = {
+    status?: number;
+    message?: string;
+    data?: TradeFeeEstimateResponse;
+};
+
+export type ApiResponseListFeeResponse = {
+    status?: number;
+    message?: string;
+    data?: Array<FeeResponse>;
 };
 
 export type ScreenSearchRequest = {
@@ -11073,31 +13032,35 @@ export type ApiResponseListScreenResponse = {
 
 export type TradeContractSearchRequest = {
     /**
-     * Contract types (CTRT_DSPSL_MDT, CTRT_DMDT_ANX, CTRT_DBAS_ANX)
+     * Contract types (sale: CTRT_DSPSL_MDT, CTRT_DBAS_ANX; purchase: CTRT_PUR_MDT); annexes (CTRT_DMDT_ANX, CTRT_PMDT_ANX) are no rows of their own
      */
     ctrtSeCds?: Array<string>;
     /**
-     * Contract statuses (PREPR, DRFAPR, SGNWT, SGNCP, PROGS, ENDING, CMPTN, CNCLN)
+     * Progress Status labels (brokerage: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED); empty = all. The screen default 'all except Discontinued' is sent by the client / Nhãn tiến độ; rỗng = tất cả
      */
-    ctrtSttsCds?: Array<string>;
+    progressCds?: Array<string>;
+    /**
+     * Current document (DRAFT_CONTRACT, FINAL_CONTRACT, EXTENSION_ANNEX, SALE_RESULT, FEE, TERMINATION; consulting also ADVANCE, CONSULTING_REPORT, ADDITIONAL_CONSULTATION) / Tài liệu hiện tại
+     */
+    documentCd?: string;
     /**
      * Member number keyword
      */
     mbrNo?: string;
     /**
-     * Member name, contract code or application ID keyword
+     * Counterparty name or contract no. keyword (also contract code, application ID / no.) / Từ khoá tên đối tác hoặc số hợp đồng
      */
     keyword?: string;
     /**
-     * Officer in charge
+     * Staff in Charge name, partial match / Tên cán bộ phụ trách, khớp một phần
      */
-    tkcgEmpNo?: string;
+    tkcgEmpNm?: string;
     /**
-     * Contract period from: the contract term (conclusion, or start / creation for drafts, to end) overlaps the period; open-ended contracts match
+     * Contract Period from: the contract was created (accepted) on or after this date / Ngày tạo hợp đồng từ
      */
     ctrtFromDt?: string;
     /**
-     * Contract period to: the contract was concluded (or started / created for drafts) on or before this date
+     * Contract Period to: the contract was created (accepted) on or before this date / Ngày tạo hợp đồng đến
      */
     ctrtToDt?: string;
     /**
@@ -11108,10 +13071,6 @@ export type TradeContractSearchRequest = {
      * NPL code or lot ID
      */
     bndCd?: string;
-    /**
-     * Only contracts ending within this many days (D-xx)
-     */
-    endingWithinDays?: number;
     /**
      * Asset category: VAMC = at least one target NPL is a VAMC asset (BND_INFO.NPL_AST_SE_CD = 'V'; a mixed lot counts as VAMC), BRKR = brokerage
      */
@@ -11154,12 +13113,6 @@ export type ApiResponseListTradeApprovalSessionDto = {
     status?: number;
     message?: string;
     data?: Array<TradeApprovalSessionDto>;
-};
-
-export type ApiResponseListFeeResponse = {
-    status?: number;
-    message?: string;
-    data?: Array<FeeResponse>;
 };
 
 export type ApiResponsePageResponseRoleResponse = {
@@ -11374,6 +13327,68 @@ export type ReportCatalogResponse = {
      * Reports readable by the caller
      */
     reports?: Array<Item>;
+};
+
+export type ApiResponseReportDataResponseTradeTerminationReportData = {
+    status?: number;
+    message?: string;
+    data?: ReportDataResponseTradeTerminationReportData;
+};
+
+/**
+ * Report data bound by the Crownix .mrd
+ */
+export type ReportDataResponseTradeTerminationReportData = {
+    /**
+     * Report code
+     */
+    reportCd?: string;
+    /**
+     * Report name
+     */
+    reportNm?: string;
+    /**
+     * Report file path on the Crownix server
+     */
+    mrdFile?: string;
+    /**
+     * Generation time, dd/MM/yyyy HH:mm Vietnam time
+     */
+    generatedAt?: string;
+    /**
+     * Employee number of the requester
+     */
+    generatedBy?: string;
+    /**
+     * Document data (application or contract)
+     */
+    data?: TradeTerminationReportData;
+    /**
+     * Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[])
+     */
+    rows?: Array<TradeTerminationReportData>;
+};
+
+/**
+ * Termination confirmation report data / Dữ liệu in biên bản chấm dứt
+ */
+export type TradeTerminationReportData = {
+    /**
+     * Service of the contract: PURCHASE, SALE or CONSULTING / Loại dịch vụ
+     */
+    kind?: string;
+    /**
+     * Termination confirmation number: contract document number + "-TL" / Số biên bản chấm dứt
+     */
+    terminationDocNo?: string;
+    /**
+     * Contract detail with its termination block (contract.termination, contract.discontinuation)
+     */
+    contract?: TradeContractDetailResponse;
+    /**
+     * Fee installments
+     */
+    fees?: Array<TradeContractFeeDto>;
 };
 
 export type ApiResponseReportDataResponseTradeContractReportData = {
@@ -11665,6 +13680,20 @@ export type Creditor = {
     fnstNm?: string;
     crdtrBrnchCd?: string;
     fnstBrnchNm?: string;
+};
+
+/**
+ * Amount in one currency / Số tiền theo một loại tiền
+ */
+export type CurrencyAmount = {
+    /**
+     * Currency code / Mã tiền tệ
+     */
+    crncCd?: string;
+    /**
+     * Amount / Số tiền
+     */
+    amount?: number;
 };
 
 /**
@@ -12156,6 +14185,10 @@ export type NplDetailResponse = {
      */
     collaterals?: Array<Collateral>;
     /**
+     * Total Collateral Value: sum of totCltAmt of the linked collaterals per currency (N11) / Tổng giá trị TSBĐ: cộng totCltAmt của các tài sản liên kết theo từng loại tiền
+     */
+    totCltAmts?: Array<CurrencyAmount>;
+    /**
      * Creditors
      */
     creditors?: Array<Creditor>;
@@ -12406,6 +14439,14 @@ export type PageResponseFeeResponse = {
      * Total number of pages
      */
     totalPages?: number;
+};
+
+export type ApiResponseMapStringBoolean = {
+    status?: number;
+    message?: string;
+    data?: {
+        [key: string]: boolean;
+    };
 };
 
 export type NplSearchRequest = {
@@ -14429,7 +16470,7 @@ export type DebtorSearchRequest = {
      */
     dbtrCd?: string;
     /**
-     * Debtor name (Vietnamese or English) keyword
+     * Debtor name or English name, exact match (extra spaces and letter case ignored, diacritics compared) / Tên hoặc tên tiếng Anh, khớp đúng (bỏ khoảng trắng thừa, không phân biệt hoa thường, có phân biệt dấu)
      */
     dbtrNm?: string;
     /**
@@ -14450,20 +16491,6 @@ export type ApiResponsePageResponseDebtorListItemResponse = {
     status?: number;
     message?: string;
     data?: PageResponseDebtorListItemResponse;
-};
-
-/**
- * Amount in one currency / Số tiền theo một loại tiền
- */
-export type CurrencyAmount = {
-    /**
-     * Currency code / Mã tiền tệ
-     */
-    crncCd?: string;
-    /**
-     * Amount / Số tiền
-     */
-    amount?: number;
 };
 
 /**
@@ -15137,7 +17164,7 @@ export type PostResponse = {
      */
     categoryNm?: string;
     /**
-     * Title (question for FAQ)
+     * Title (question for FAQ), localized by request language with fallback to Vietnamese when English is blank
      */
     title?: string;
     /**
@@ -16372,7 +18399,7 @@ export type CodeLookupResponse = {
      */
     cd?: string;
     /**
-     * Stored code name (COM_CD.CD_NM, English) / Tên mã lưu trong COM_CD
+     * Code name in the request language (same as cdNmLocalized); COM_CD.CD_NM when untranslated / Tên mã theo ngôn ngữ của request
      */
     cdNm?: string;
     /**
@@ -16417,6 +18444,199 @@ export type ApiResponseCodeLookupResponse = {
     status?: number;
     message?: string;
     data?: CodeLookupResponse;
+};
+
+export type ApiResponsePageResponseCicUploadListItemResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseCicUploadListItemResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseCicUploadListItemResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<CicUploadListItemResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponsePageResponseCicUploadErrorResponse = {
+    status?: number;
+    message?: string;
+    data?: PageResponseCicUploadErrorResponse;
+};
+
+export type CicUploadErrorResponse = {
+    /**
+     * Error ID / Mã lỗi dòng
+     */
+    cicUpldErrId?: number;
+    /**
+     * Sheet code (DEBT / CLTR) / Mã sheet
+     */
+    cicShetSeCd?: string;
+    /**
+     * Row number in sheet / Số dòng
+     */
+    rowNo?: number;
+    /**
+     * Row result code (FAIL / SKIP / SERR) / Mã kết quả dòng
+     */
+    cicRowRsltCd?: string;
+    /**
+     * Localized row result name / Tên kết quả dòng
+     */
+    cicRowRsltNm?: string;
+    /**
+     * Item code / Mã cột
+     */
+    itemCd?: string;
+    /**
+     * Item name / Tên mục
+     */
+    itemNm?: string;
+    /**
+     * Input value / Giá trị nhập
+     */
+    inptVl?: string;
+    /**
+     * Error i18n key / Mã thông báo lỗi
+     */
+    errCd?: string;
+    /**
+     * Localized error message / Nội dung lỗi
+     */
+    errMsg?: string;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseCicUploadErrorResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<CicUploadErrorResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseCicRowListResponseCicDebtRowResponse = {
+    status?: number;
+    message?: string;
+    data?: CicRowListResponseCicDebtRowResponse;
+};
+
+export type CicRowListResponseCicDebtRowResponse = {
+    /**
+     * Last applied timestamp / Thời gian áp dụng gần nhất
+     */
+    lastAppliedDt?: string;
+    /**
+     * Paged rows / Danh sách dữ liệu phân trang
+     */
+    page?: PageResponseCicDebtRowResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseCicDebtRowResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<CicDebtRowResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
+};
+
+export type ApiResponseCicRowListResponseCicCollateralRowResponse = {
+    status?: number;
+    message?: string;
+    data?: CicRowListResponseCicCollateralRowResponse;
+};
+
+export type CicRowListResponseCicCollateralRowResponse = {
+    /**
+     * Last applied timestamp / Thời gian áp dụng gần nhất
+     */
+    lastAppliedDt?: string;
+    /**
+     * Paged rows / Danh sách dữ liệu phân trang
+     */
+    page?: PageResponseCicCollateralRowResponse;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseCicCollateralRowResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<CicCollateralRowResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
 };
 
 export type ApiResponsePageResponseBidderResponse = {
@@ -16504,6 +18724,10 @@ export type ApprovalInboxItemResponse = {
      * Approval session ID
      */
     atrzHstryId?: string;
+    /**
+     * Approval number APR-YY-NNNN (trade sessions sent for approval; null for other sessions)
+     */
+    atrzNo?: string;
     /**
      * Approval process code
      */
@@ -16648,10 +18872,10 @@ export type ApprovalInboxSummaryResponse = {
     other?: number;
 };
 
-export type ApiResponseListApprovalCandidateResponse = {
+export type ApiResponsePageResponseApprovalCandidateResponse = {
     status?: number;
     message?: string;
-    data?: Array<ApprovalCandidateResponse>;
+    data?: PageResponseApprovalCandidateResponse;
 };
 
 /**
@@ -16682,6 +18906,32 @@ export type ApprovalCandidateResponse = {
      * Role Name
      */
     roleNm?: string;
+};
+
+/**
+ * Paginated Response
+ */
+export type PageResponseApprovalCandidateResponse = {
+    /**
+     * Data list
+     */
+    content?: Array<ApprovalCandidateResponse>;
+    /**
+     * Current page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    size?: number;
+    /**
+     * Total number of records
+     */
+    totalElements?: number;
+    /**
+     * Total number of pages
+     */
+    totalPages?: number;
 };
 
 export type ApiResponsePageResponseApprovalProcessResponse = {
@@ -16753,6 +19003,38 @@ export type PageResponseApprovalProcessResponse = {
      * Total number of pages
      */
     totalPages?: number;
+};
+
+export type ApiResponseImageCaptchaResponse = {
+    status?: number;
+    message?: string;
+    data?: ImageCaptchaResponse;
+};
+
+/**
+ * Image captcha to be answered by the user
+ */
+export type ImageCaptchaResponse = {
+    /**
+     * Captcha ID to send back together with the answer
+     */
+    captchaId?: string;
+    /**
+     * Captcha image as a PNG data URL, usable directly as <img src>
+     */
+    image?: string;
+    /**
+     * Number of characters to type
+     */
+    length?: number;
+    /**
+     * Expiry time; the captcha is single-use and must be reloaded after a wrong answer
+     */
+    expiresAt?: string;
+    /**
+     * Expected answer, returned only when captcha.image.expose-answer or dev.bypass.enabled is active (local/dev testing); omitted otherwise
+     */
+    answer?: string;
 };
 
 export type ApiResponseListLblSaveItem = {
@@ -17754,6 +20036,60 @@ export type UpdateDraftResponses = {
 
 export type UpdateDraftResponse = UpdateDraftResponses[keyof UpdateDraftResponses];
 
+export type SaveTerminationData = {
+    body: SaveTerminationRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination';
+};
+
+export type SaveTerminationResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveTerminationResponse = SaveTerminationResponses[keyof SaveTerminationResponses];
+
+export type SaveSaleResultData = {
+    body: SaveSaleResultRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-result';
+};
+
+export type SaveSaleResultResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveSaleResultResponse = SaveSaleResultResponses[keyof SaveSaleResultResponses];
+
 export type ReassignOfficer3Data = {
     body: AssignTradeContractOfficerRequest;
     headers?: {
@@ -18140,6 +20476,60 @@ export type UpdateDraft1Responses = {
 };
 
 export type UpdateDraft1Response = UpdateDraft1Responses[keyof UpdateDraft1Responses];
+
+export type SaveTermination1Data = {
+    body: SaveTerminationRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination';
+};
+
+export type SaveTermination1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveTermination1Response = SaveTermination1Responses[keyof SaveTermination1Responses];
+
+export type SaveSaleResult1Data = {
+    body: SaveSaleResultRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/sale-result';
+};
+
+export type SaveSaleResult1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveSaleResult1Response = SaveSaleResult1Responses[keyof SaveSaleResult1Responses];
 
 export type ReassignOfficer4Data = {
     body: AssignTradeContractOfficerRequest;
@@ -20518,6 +22908,60 @@ export type UpdateDraft2Responses = {
 
 export type UpdateDraft2Response = UpdateDraft2Responses[keyof UpdateDraft2Responses];
 
+export type SaveTermination2Data = {
+    body: SaveTerminationRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/consulting-contracts/{ctrtCd}/termination';
+};
+
+export type SaveTermination2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveTermination2Response = SaveTermination2Responses[keyof SaveTermination2Responses];
+
+export type SaveSaleResult2Data = {
+    body: SaveSaleResultRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/consulting-contracts/{ctrtCd}/sale-result';
+};
+
+export type SaveSaleResult2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractDetailResponse;
+};
+
+export type SaveSaleResult2Response = SaveSaleResult2Responses[keyof SaveSaleResult2Responses];
+
 export type SaveReportData = {
     body: SaveConsultingReportRequest;
     headers?: {
@@ -20808,6 +23252,114 @@ export type UpdateCollateralResponses = {
 };
 
 export type UpdateCollateralResponse = UpdateCollateralResponses[keyof UpdateCollateralResponses];
+
+export type GetDebtDetailData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC Debt Row ID
+         */
+        cicDebtRowId: number;
+    };
+    query?: never;
+    url: '/api/v1/cic-data/debts/{cicDebtRowId}';
+};
+
+export type GetDebtDetailResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicDebtRowResponse;
+};
+
+export type GetDebtDetailResponse = GetDebtDetailResponses[keyof GetDebtDetailResponses];
+
+export type UpdateDebtData = {
+    body: SaveCicDebtRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC Debt Row ID
+         */
+        cicDebtRowId: number;
+    };
+    query?: never;
+    url: '/api/v1/cic-data/debts/{cicDebtRowId}';
+};
+
+export type UpdateDebtResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicDebtRowResponse;
+};
+
+export type UpdateDebtResponse = UpdateDebtResponses[keyof UpdateDebtResponses];
+
+export type GetCollateralDetailData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC Collateral Row ID
+         */
+        cicCltrRowId: number;
+    };
+    query?: never;
+    url: '/api/v1/cic-data/collaterals/{cicCltrRowId}';
+};
+
+export type GetCollateralDetailResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicCollateralRowResponse;
+};
+
+export type GetCollateralDetailResponse = GetCollateralDetailResponses[keyof GetCollateralDetailResponses];
+
+export type UpdateCollateral1Data = {
+    body: SaveCicCollateralRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC Collateral Row ID
+         */
+        cicCltrRowId: number;
+    };
+    query?: never;
+    url: '/api/v1/cic-data/collaterals/{cicCltrRowId}';
+};
+
+export type UpdateCollateral1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicCollateralRowResponse;
+};
+
+export type UpdateCollateral1Response = UpdateCollateral1Responses[keyof UpdateCollateral1Responses];
 
 export type DeleteAuctionData = {
     body?: never;
@@ -21659,7 +24211,7 @@ export type CancelResponses = {
 export type CancelResponse = CancelResponses[keyof CancelResponses];
 
 export type RequestApprovalData = {
-    body: RequestTradeApprovalRequest;
+    body?: RequestTradeApplicationApprovalRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -21841,7 +24393,7 @@ export type Cancel1Responses = {
 export type Cancel1Response = Cancel1Responses[keyof Cancel1Responses];
 
 export type RequestApproval1Data = {
-    body: RequestTradeApprovalRequest;
+    body?: RequestTradeApplicationApprovalRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22023,7 +24575,7 @@ export type Cancel2Responses = {
 export type Cancel2Response = Cancel2Responses[keyof Cancel2Responses];
 
 export type RequestApproval2Data = {
-    body: RequestTradeApprovalRequest;
+    body?: RequestTradeApplicationApprovalRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22118,8 +24670,8 @@ export type Create4Responses = {
 
 export type Create4Response = Create4Responses[keyof Create4Responses];
 
-export type StartTerminationData = {
-    body: StartTerminationRequest;
+export type PreviewTerminationData = {
+    body: SaveTerminationRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22133,20 +24685,20 @@ export type StartTerminationData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/preview';
 };
 
-export type StartTerminationResponses = {
+export type PreviewTerminationResponses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type StartTerminationResponse = StartTerminationResponses[keyof StartTerminationResponses];
+export type PreviewTerminationResponse = PreviewTerminationResponses[keyof PreviewTerminationResponses];
 
-export type AttachTerminationScanData = {
-    body: TradeDocumentRequest;
+export type UploadTerminationCopyData = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22160,101 +24712,20 @@ export type AttachTerminationScanData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/signed-scan';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/executed-copy';
 };
 
-export type AttachTerminationScanResponses = {
+export type UploadTerminationCopyResponses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type AttachTerminationScanResponse = AttachTerminationScanResponses[keyof AttachTerminationScanResponses];
-
-export type RequestTerminationSignatureData = {
-    body: RequestTradeApprovalRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/signature-approval';
-};
-
-export type RequestTerminationSignatureResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RequestTerminationSignatureResponse = RequestTerminationSignatureResponses[keyof RequestTerminationSignatureResponses];
-
-export type RegisterTerminationDraftData = {
-    body: TradeDocumentRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/draft-registration';
-};
-
-export type RegisterTerminationDraftResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RegisterTerminationDraftResponse = RegisterTerminationDraftResponses[keyof RegisterTerminationDraftResponses];
-
-export type CompleteTerminationData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/completion';
-};
-
-export type CompleteTerminationResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type CompleteTerminationResponse = CompleteTerminationResponses[keyof CompleteTerminationResponses];
+export type UploadTerminationCopyResponse = UploadTerminationCopyResponses[keyof UploadTerminationCopyResponses];
 
 export type RequestTerminationApprovalData = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22280,8 +24751,8 @@ export type RequestTerminationApprovalResponses = {
 
 export type RequestTerminationApprovalResponse = RequestTerminationApprovalResponses[keyof RequestTerminationApprovalResponses];
 
-export type AttachSignedScanData = {
-    body: TradeDocumentRequest;
+export type RegisterSaleResultData = {
+    body?: SaveSaleResultRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22295,20 +24766,20 @@ export type AttachSignedScanData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/signed-scan';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-result/registration';
 };
 
-export type AttachSignedScanResponses = {
+export type RegisterSaleResultResponses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type AttachSignedScanResponse = AttachSignedScanResponses[keyof AttachSignedScanResponses];
+export type RegisterSaleResultResponse = RegisterSaleResultResponses[keyof RegisterSaleResultResponses];
 
-export type RequestSignatureApprovalData = {
-    body: RequestTradeApprovalRequest;
+export type PreviewDraftData = {
+    body: UpdateTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22322,105 +24793,20 @@ export type RequestSignatureApprovalData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/signature-approval';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/preview';
 };
 
-export type RequestSignatureApprovalResponses = {
+export type PreviewDraftResponses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type RequestSignatureApprovalResponse = RequestSignatureApprovalResponses[keyof RequestSignatureApprovalResponses];
-
-export type CompleteTradeData = {
-    body: TradeCompletionRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-completion';
-};
-
-export type CompleteTradeResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type CompleteTradeResponse = CompleteTradeResponses[keyof CompleteTradeResponses];
-
-export type DecideRenewalData = {
-    body: RenewalDecisionRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/renewal-decision';
-};
-
-export type DecideRenewalResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type DecideRenewalResponse = DecideRenewalResponses[keyof DecideRenewalResponses];
-
-export type RefundFeeData = {
-    body: TradeFeeReceiptRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-        /**
-         * Fee ID
-         */
-        feeId: string;
-    };
-    query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/fees/{feeId}/refund';
-};
-
-export type RefundFeeResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseListTradeContractFeeDto;
-};
-
-export type RefundFeeResponse = RefundFeeResponses[keyof RefundFeeResponses];
+export type PreviewDraftResponse = PreviewDraftResponses[keyof PreviewDraftResponses];
 
 export type ConfirmFeeReceiptData = {
-    body: TradeFeeReceiptRequest;
+    body?: TradeFeeReceiptRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22445,13 +24831,13 @@ export type ConfirmFeeReceiptResponses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type ConfirmFeeReceiptResponse = ConfirmFeeReceiptResponses[keyof ConfirmFeeReceiptResponses];
 
-export type RegisterDraftData = {
-    body: TradeDocumentRequest;
+export type UploadExecutedCopyData = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22465,20 +24851,20 @@ export type RegisterDraftData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/draft-registration';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/executed-copy';
 };
 
-export type RegisterDraftResponses = {
+export type UploadExecutedCopyResponses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type RegisterDraftResponse = RegisterDraftResponses[keyof RegisterDraftResponses];
+export type UploadExecutedCopyResponse = UploadExecutedCopyResponses[keyof UploadExecutedCopyResponses];
 
-export type ConcludeData = {
-    body?: ConcludeTradeContractRequest;
+export type DiscontinueData = {
+    body: DiscontinueTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22492,20 +24878,20 @@ export type ConcludeData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/conclusion';
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/discontinuation';
 };
 
-export type ConcludeResponses = {
+export type DiscontinueResponses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type ConcludeResponse = ConcludeResponses[keyof ConcludeResponses];
+export type DiscontinueResponse = DiscontinueResponses[keyof DiscontinueResponses];
 
 export type RequestDraftApprovalData = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22790,8 +25176,8 @@ export type IssuePrintTokenResponses = {
 
 export type IssuePrintTokenResponse = IssuePrintTokenResponses[keyof IssuePrintTokenResponses];
 
-export type CompleteTrade1Data = {
-    body: TradeCompletionRequest;
+export type PreviewTermination1Data = {
+    body: SaveTerminationRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22805,20 +25191,20 @@ export type CompleteTrade1Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/trade-conclusion';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/preview';
 };
 
-export type CompleteTrade1Responses = {
+export type PreviewTermination1Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type CompleteTrade1Response = CompleteTrade1Responses[keyof CompleteTrade1Responses];
+export type PreviewTermination1Response = PreviewTermination1Responses[keyof PreviewTermination1Responses];
 
-export type StartTermination1Data = {
-    body: StartTerminationRequest;
+export type UploadTerminationCopy1Data = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22832,128 +25218,20 @@ export type StartTermination1Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/executed-copy';
 };
 
-export type StartTermination1Responses = {
+export type UploadTerminationCopy1Responses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type StartTermination1Response = StartTermination1Responses[keyof StartTermination1Responses];
-
-export type AttachTerminationScan1Data = {
-    body: TradeDocumentRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/signed-scan';
-};
-
-export type AttachTerminationScan1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type AttachTerminationScan1Response = AttachTerminationScan1Responses[keyof AttachTerminationScan1Responses];
-
-export type RequestTerminationSignature1Data = {
-    body: RequestTradeApprovalRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/signature-approval';
-};
-
-export type RequestTerminationSignature1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RequestTerminationSignature1Response = RequestTerminationSignature1Responses[keyof RequestTerminationSignature1Responses];
-
-export type RegisterTerminationDraft1Data = {
-    body: TradeDocumentRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/draft-registration';
-};
-
-export type RegisterTerminationDraft1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RegisterTerminationDraft1Response = RegisterTerminationDraft1Responses[keyof RegisterTerminationDraft1Responses];
-
-export type CompleteTermination1Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/completion';
-};
-
-export type CompleteTermination1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type CompleteTermination1Response = CompleteTermination1Responses[keyof CompleteTermination1Responses];
+export type UploadTerminationCopy1Response = UploadTerminationCopy1Responses[keyof UploadTerminationCopy1Responses];
 
 export type RequestTerminationApproval1Data = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22979,8 +25257,8 @@ export type RequestTerminationApproval1Responses = {
 
 export type RequestTerminationApproval1Response = RequestTerminationApproval1Responses[keyof RequestTerminationApproval1Responses];
 
-export type AttachSignedScan1Data = {
-    body: TradeDocumentRequest;
+export type RegisterSaleResult1Data = {
+    body?: SaveSaleResultRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -22994,20 +25272,20 @@ export type AttachSignedScan1Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/signed-scan';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/sale-result/registration';
 };
 
-export type AttachSignedScan1Responses = {
+export type RegisterSaleResult1Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type AttachSignedScan1Response = AttachSignedScan1Responses[keyof AttachSignedScan1Responses];
+export type RegisterSaleResult1Response = RegisterSaleResult1Responses[keyof RegisterSaleResult1Responses];
 
-export type RequestSignatureApproval1Data = {
-    body: RequestTradeApprovalRequest;
+export type PreviewDraft1Data = {
+    body: UpdateTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -23021,78 +25299,20 @@ export type RequestSignatureApproval1Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/signature-approval';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/preview';
 };
 
-export type RequestSignatureApproval1Responses = {
+export type PreviewDraft1Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type RequestSignatureApproval1Response = RequestSignatureApproval1Responses[keyof RequestSignatureApproval1Responses];
-
-export type DecideRenewal1Data = {
-    body: RenewalDecisionRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/renewal-decision';
-};
-
-export type DecideRenewal1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type DecideRenewal1Response = DecideRenewal1Responses[keyof DecideRenewal1Responses];
-
-export type RefundFee1Data = {
-    body: TradeFeeReceiptRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-        /**
-         * Fee ID
-         */
-        feeId: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/fees/{feeId}/refund';
-};
-
-export type RefundFee1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseListTradeContractFeeDto;
-};
-
-export type RefundFee1Response = RefundFee1Responses[keyof RefundFee1Responses];
+export type PreviewDraft1Response = PreviewDraft1Responses[keyof PreviewDraft1Responses];
 
 export type ConfirmFeeReceipt1Data = {
-    body: TradeFeeReceiptRequest;
+    body?: TradeFeeReceiptRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -23117,13 +25337,13 @@ export type ConfirmFeeReceipt1Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type ConfirmFeeReceipt1Response = ConfirmFeeReceipt1Responses[keyof ConfirmFeeReceipt1Responses];
 
-export type RegisterDraft1Data = {
-    body: TradeDocumentRequest;
+export type UploadExecutedCopy1Data = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -23137,20 +25357,20 @@ export type RegisterDraft1Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/draft-registration';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/executed-copy';
 };
 
-export type RegisterDraft1Responses = {
+export type UploadExecutedCopy1Responses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type RegisterDraft1Response = RegisterDraft1Responses[keyof RegisterDraft1Responses];
+export type UploadExecutedCopy1Response = UploadExecutedCopy1Responses[keyof UploadExecutedCopy1Responses];
 
-export type RecordDeliveryData = {
-    body: RecordDeliveryRequest;
+export type Discontinue1Data = {
+    body: DiscontinueTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -23164,47 +25384,20 @@ export type RecordDeliveryData = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/delivery';
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/discontinuation';
 };
 
-export type RecordDeliveryResponses = {
+export type Discontinue1Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type RecordDeliveryResponse = RecordDeliveryResponses[keyof RecordDeliveryResponses];
-
-export type Conclude1Data = {
-    body?: ConcludeTradeContractRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/conclusion';
-};
-
-export type Conclude1Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type Conclude1Response = Conclude1Responses[keyof Conclude1Responses];
+export type Discontinue1Response = Discontinue1Responses[keyof Discontinue1Responses];
 
 export type RequestDraftApproval1Data = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -23468,6 +25661,31 @@ export type SyncResponses = {
 };
 
 export type SyncResponse = SyncResponses[keyof SyncResponses];
+
+export type SubmitJobData = {
+    body?: {
+        request: SubmitOcrJobRequest;
+        files: Array<Blob | File>;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/ocr/document-jobs';
+};
+
+export type SubmitJobResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseOcrJobResponse;
+};
+
+export type SubmitJobResponse = SubmitJobResponses[keyof SubmitJobResponses];
 
 export type GetNplsData = {
     body?: never;
@@ -25790,8 +28008,8 @@ export type CreateHistoryResponses = {
 
 export type CreateHistoryResponse = CreateHistoryResponses[keyof CreateHistoryResponses];
 
-export type StartTermination2Data = {
-    body: StartTerminationRequest;
+export type PreviewTermination2Data = {
+    body: SaveTerminationRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -25805,20 +28023,20 @@ export type StartTermination2Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/termination';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/preview';
 };
 
-export type StartTermination2Responses = {
+export type PreviewTermination2Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type StartTermination2Response = StartTermination2Responses[keyof StartTermination2Responses];
+export type PreviewTermination2Response = PreviewTermination2Responses[keyof PreviewTermination2Responses];
 
-export type AttachTerminationScan2Data = {
-    body: TradeDocumentRequest;
+export type UploadTerminationCopy2Data = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -25832,101 +28050,20 @@ export type AttachTerminationScan2Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/signed-scan';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/executed-copy';
 };
 
-export type AttachTerminationScan2Responses = {
+export type UploadTerminationCopy2Responses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type AttachTerminationScan2Response = AttachTerminationScan2Responses[keyof AttachTerminationScan2Responses];
-
-export type RequestTerminationSignature2Data = {
-    body: RequestTradeApprovalRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/signature-approval';
-};
-
-export type RequestTerminationSignature2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RequestTerminationSignature2Response = RequestTerminationSignature2Responses[keyof RequestTerminationSignature2Responses];
-
-export type RegisterTerminationDraft2Data = {
-    body: TradeDocumentRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/draft-registration';
-};
-
-export type RegisterTerminationDraft2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RegisterTerminationDraft2Response = RegisterTerminationDraft2Responses[keyof RegisterTerminationDraft2Responses];
-
-export type CompleteTermination2Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/termination/completion';
-};
-
-export type CompleteTermination2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type CompleteTermination2Response = CompleteTermination2Responses[keyof CompleteTermination2Responses];
+export type UploadTerminationCopy2Response = UploadTerminationCopy2Responses[keyof UploadTerminationCopy2Responses];
 
 export type RequestTerminationApproval2Data = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -25952,8 +28089,8 @@ export type RequestTerminationApproval2Responses = {
 
 export type RequestTerminationApproval2Response = RequestTerminationApproval2Responses[keyof RequestTerminationApproval2Responses];
 
-export type AttachSignedScan2Data = {
-    body: TradeDocumentRequest;
+export type RegisterSaleResult2Data = {
+    body?: SaveSaleResultRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -25967,74 +28104,20 @@ export type AttachSignedScan2Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/signed-scan';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/sale-result/registration';
 };
 
-export type AttachSignedScan2Responses = {
+export type RegisterSaleResult2Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type AttachSignedScan2Response = AttachSignedScan2Responses[keyof AttachSignedScan2Responses];
-
-export type RequestSignatureApproval2Data = {
-    body: RequestTradeApprovalRequest;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/signature-approval';
-};
-
-export type RequestSignatureApproval2Responses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type RequestSignatureApproval2Response = RequestSignatureApproval2Responses[keyof RequestSignatureApproval2Responses];
-
-export type CompleteReportData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Contract code
-         */
-        ctrtCd: string;
-    };
-    query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/report/completion';
-};
-
-export type CompleteReportResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseTradeContractStatusResponse;
-};
-
-export type CompleteReportResponse = CompleteReportResponses[keyof CompleteReportResponses];
+export type RegisterSaleResult2Response = RegisterSaleResult2Responses[keyof RegisterSaleResult2Responses];
 
 export type RequestReportApprovalData = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26060,8 +28143,8 @@ export type RequestReportApprovalResponses = {
 
 export type RequestReportApprovalResponse = RequestReportApprovalResponses[keyof RequestReportApprovalResponses];
 
-export type RefundFee2Data = {
-    body: TradeFeeReceiptRequest;
+export type PreviewDraft2Data = {
+    body: UpdateTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26073,26 +28156,22 @@ export type RefundFee2Data = {
          * Contract code
          */
         ctrtCd: string;
-        /**
-         * Fee ID
-         */
-        feeId: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/fees/{feeId}/refund';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/preview';
 };
 
-export type RefundFee2Responses = {
+export type PreviewDraft2Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponsePrintTokenResponse;
 };
 
-export type RefundFee2Response = RefundFee2Responses[keyof RefundFee2Responses];
+export type PreviewDraft2Response = PreviewDraft2Responses[keyof PreviewDraft2Responses];
 
 export type ConfirmFeeReceipt2Data = {
-    body: TradeFeeReceiptRequest;
+    body?: TradeFeeReceiptRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26117,13 +28196,13 @@ export type ConfirmFeeReceipt2Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type ConfirmFeeReceipt2Response = ConfirmFeeReceipt2Responses[keyof ConfirmFeeReceipt2Responses];
 
-export type RegisterDraft2Data = {
-    body: TradeDocumentRequest;
+export type UploadExecutedCopy2Data = {
+    body: UploadExecutedCopyRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26137,20 +28216,20 @@ export type RegisterDraft2Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/draft-registration';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/executed-copy';
 };
 
-export type RegisterDraft2Responses = {
+export type UploadExecutedCopy2Responses = {
     /**
      * OK
      */
     200: ApiResponseTradeContractStatusResponse;
 };
 
-export type RegisterDraft2Response = RegisterDraft2Responses[keyof RegisterDraft2Responses];
+export type UploadExecutedCopy2Response = UploadExecutedCopy2Responses[keyof UploadExecutedCopy2Responses];
 
-export type Conclude2Data = {
-    body?: ConcludeTradeContractRequest;
+export type Discontinue2Data = {
+    body: DiscontinueTradeContractRequest;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26164,20 +28243,20 @@ export type Conclude2Data = {
         ctrtCd: string;
     };
     query?: never;
-    url: '/api/v1/consulting-contracts/{ctrtCd}/conclusion';
+    url: '/api/v1/consulting-contracts/{ctrtCd}/discontinuation';
 };
 
-export type Conclude2Responses = {
+export type Discontinue2Responses = {
     /**
      * OK
      */
-    200: ApiResponseTradeContractStatusResponse;
+    200: ApiResponseTradeContractDetailResponse;
 };
 
-export type Conclude2Response = Conclude2Responses[keyof Conclude2Responses];
+export type Discontinue2Response = Discontinue2Responses[keyof Discontinue2Responses];
 
 export type RequestDraftApproval2Data = {
-    body: RequestTradeApprovalRequest;
+    body?: never;
     headers?: {
         /**
          * Response language: vi (Vietnamese, default) or en (English)
@@ -26434,6 +28513,226 @@ export type RequestDeletion3Responses = {
 };
 
 export type RequestDeletion3Response = RequestDeletion3Responses[keyof RequestDeletion3Responses];
+
+export type GetUploadsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Upload date from (yyyy-MM-dd) / Ngày tải lên từ
+         */
+        fromDt?: string;
+        /**
+         * Upload date to (yyyy-MM-dd, inclusive) / Ngày tải lên đến
+         */
+        toDt?: string;
+        /**
+         * Batch result code (NR, SC, PF, FL) / Kết quả batch
+         */
+        batchResult?: string;
+        /**
+         * File name keyword (contains) / Tên tệp
+         */
+        fileName?: string;
+    };
+    url: '/api/v1/cic-data/uploads';
+};
+
+export type GetUploadsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseCicUploadListItemResponse;
+};
+
+export type GetUploadsResponse = GetUploadsResponses[keyof GetUploadsResponses];
+
+export type Upload5Data = {
+    body?: {
+        /**
+         * CIC Excel file (.xlsx) / Tệp Excel CIC (.xlsx)
+         */
+        file?: Blob | File;
+    };
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/cic-data/uploads';
+};
+
+export type Upload5Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicUploadListItemResponse;
+};
+
+export type Upload5Response = Upload5Responses[keyof Upload5Responses];
+
+export type GetDebtsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+         */
+        searchType?: string;
+        /**
+         * Search keyword / Từ khoá tìm kiếm
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/cic-data/debts';
+};
+
+export type GetDebtsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicRowListResponseCicDebtRowResponse;
+};
+
+export type GetDebtsResponse = GetDebtsResponses[keyof GetDebtsResponses];
+
+export type CreateDebtData = {
+    body: SaveCicDebtRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/cic-data/debts';
+};
+
+export type CreateDebtResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicDebtRowResponse;
+};
+
+export type CreateDebtResponse = CreateDebtResponses[keyof CreateDebtResponses];
+
+export type GetCollateralsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+        /**
+         * Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+         */
+        searchType?: string;
+        /**
+         * Search keyword / Từ khoá tìm kiếm
+         */
+        keyword?: string;
+    };
+    url: '/api/v1/cic-data/collaterals';
+};
+
+export type GetCollateralsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicRowListResponseCicCollateralRowResponse;
+};
+
+export type GetCollateralsResponse = GetCollateralsResponses[keyof GetCollateralsResponses];
+
+export type CreateCollateral1Data = {
+    body: SaveCicCollateralRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/cic-data/collaterals';
+};
+
+export type CreateCollateral1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseCicCollateralRowResponse;
+};
+
+export type CreateCollateral1Response = CreateCollateral1Responses[keyof CreateCollateral1Responses];
 
 export type RejectData = {
     body: BidderActionRequest;
@@ -26886,6 +29185,28 @@ export type CreateProcessResponses = {
 };
 
 export type CreateProcessResponse = CreateProcessResponses[keyof CreateProcessResponses];
+
+export type VerifyImageCaptchaData = {
+    body: ImageCaptchaVerifyRequest;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/captcha/image/verify';
+};
+
+export type VerifyImageCaptchaResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseImageCaptchaVerifyResponse;
+};
+
+export type VerifyImageCaptchaResponse = VerifyImageCaptchaResponses[keyof VerifyImageCaptchaResponses];
 
 export type UploadFileData = {
     body?: {
@@ -27618,7 +29939,7 @@ export type Publish4Responses = {
 
 export type Publish4Response = Publish4Responses[keyof Publish4Responses];
 
-export type UpdateCollateral1Data = {
+export type UpdateCollateral2Data = {
     body: HomePostingRequest;
     headers?: {
         /**
@@ -27636,14 +29957,14 @@ export type UpdateCollateral1Data = {
     url: '/api/v1/collateral-assets/{cltrAstCd}/home-posting';
 };
 
-export type UpdateCollateral1Responses = {
+export type UpdateCollateral2Responses = {
     /**
      * OK
      */
     200: ApiResponseHomePostingResponse;
 };
 
-export type UpdateCollateral1Response = UpdateCollateral1Responses[keyof UpdateCollateral1Responses];
+export type UpdateCollateral2Response = UpdateCollateral2Responses[keyof UpdateCollateral2Responses];
 
 export type UpdateStatus1Data = {
     body: UpdateApprovalProcessStatusRequest;
@@ -28171,33 +30492,6 @@ export type GetGroupResponses = {
 
 export type GetGroupResponse = GetGroupResponses[keyof GetGroupResponses];
 
-export type GetHistoriesData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path: {
-        /**
-         * Application ID
-         */
-        srvcAplyId: string;
-    };
-    query?: never;
-    url: '/api/v1/service-applications/sale/{srvcAplyId}/process-histories';
-};
-
-export type GetHistoriesResponses = {
-    /**
-     * OK
-     */
-    200: ApiResponseListTradeApplicationHistoryDto;
-};
-
-export type GetHistoriesResponse = GetHistoriesResponses[keyof GetHistoriesResponses];
-
 export type GetApplicationMemberData = {
     body?: never;
     headers?: {
@@ -28225,30 +30519,7 @@ export type GetApplicationMemberResponses = {
 
 export type GetApplicationMemberResponse = GetApplicationMemberResponses[keyof GetApplicationMemberResponses];
 
-export type ExportExcelData = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        searchRequest: TradeApplicationSearchRequest;
-        sortBy?: string;
-    };
-    url: '/api/v1/service-applications/sale/excel';
-};
-
-export type ExportExcelResponses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type GetHistories1Data = {
+export type GetEditFormData = {
     body?: never;
     headers?: {
         /**
@@ -28263,17 +30534,175 @@ export type GetHistories1Data = {
         srvcAplyId: string;
     };
     query?: never;
-    url: '/api/v1/service-applications/purchase/{srvcAplyId}/process-histories';
+    url: '/api/v1/service-applications/sale/{srvcAplyId}/edit-form';
 };
 
-export type GetHistories1Responses = {
+export type GetEditFormResponses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeApplicationHistoryDto;
+    200: ApiResponseTradeApplicationDetailResponse;
 };
 
-export type GetHistories1Response = GetHistories1Responses[keyof GetHistories1Responses];
+export type GetEditFormResponse = GetEditFormResponses[keyof GetEditFormResponses];
+
+export type GetChangeHistoriesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/service-applications/sale/{srvcAplyId}/change-histories';
+};
+
+export type GetChangeHistoriesResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistoriesResponse = GetChangeHistoriesResponses[keyof GetChangeHistoriesResponses];
+
+export type GetApprovalRequestData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: never;
+    url: '/api/v1/service-applications/sale/{srvcAplyId}/approval-request';
+};
+
+export type GetApprovalRequestResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeApprovalRequestInfoResponse;
+};
+
+export type GetApprovalRequestResponse = GetApprovalRequestResponses[keyof GetApprovalRequestResponses];
+
+export type SearchNplTargetsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        /**
+         * NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+         */
+        keyword?: string;
+        /**
+         * Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+         */
+        debtor?: string;
+        /**
+         * Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+         */
+        cnsltTyCd?: string;
+    };
+    url: '/api/v1/service-applications/sale/npl-targets';
+};
+
+export type SearchNplTargetsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeNplTargetResponse;
+};
+
+export type SearchNplTargetsResponse = SearchNplTargetsResponses[keyof SearchNplTargetsResponses];
+
+export type EstimateFeeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Desired price / Giá mong muốn
+         */
+        prpDsplPrc?: number;
+        /**
+         * Currency of the price / Loại tiền
+         */
+        crncCd?: string;
+        /**
+         * Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+         */
+        feeMngId?: string;
+    };
+    url: '/api/v1/service-applications/sale/fee-estimate';
+};
+
+export type EstimateFeeResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeFeeEstimateResponse;
+};
+
+export type EstimateFeeResponse = EstimateFeeResponses[keyof EstimateFeeResponses];
+
+export type ExportExcelData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        searchRequest: TradeApplicationSearchRequest;
+        sortBy?: string;
+        sortDirection?: string;
+    };
+    url: '/api/v1/service-applications/sale/excel';
+};
+
+export type ExportExcelResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetApplicationMember1Data = {
     body?: never;
@@ -28302,30 +30731,7 @@ export type GetApplicationMember1Responses = {
 
 export type GetApplicationMember1Response = GetApplicationMember1Responses[keyof GetApplicationMember1Responses];
 
-export type ExportExcel1Data = {
-    body?: never;
-    headers?: {
-        /**
-         * Response language: vi (Vietnamese, default) or en (English)
-         */
-        'Accept-Language'?: 'vi' | 'en';
-    };
-    path?: never;
-    query: {
-        searchRequest: TradeApplicationSearchRequest;
-        sortBy?: string;
-    };
-    url: '/api/v1/service-applications/purchase/excel';
-};
-
-export type ExportExcel1Responses = {
-    /**
-     * OK
-     */
-    200: unknown;
-};
-
-export type GetHistories2Data = {
+export type GetEditForm1Data = {
     body?: never;
     headers?: {
         /**
@@ -28340,17 +30746,175 @@ export type GetHistories2Data = {
         srvcAplyId: string;
     };
     query?: never;
-    url: '/api/v1/service-applications/consulting/{srvcAplyId}/process-histories';
+    url: '/api/v1/service-applications/purchase/{srvcAplyId}/edit-form';
 };
 
-export type GetHistories2Responses = {
+export type GetEditForm1Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeApplicationHistoryDto;
+    200: ApiResponseTradeApplicationDetailResponse;
 };
 
-export type GetHistories2Response = GetHistories2Responses[keyof GetHistories2Responses];
+export type GetEditForm1Response = GetEditForm1Responses[keyof GetEditForm1Responses];
+
+export type GetChangeHistories1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/service-applications/purchase/{srvcAplyId}/change-histories';
+};
+
+export type GetChangeHistories1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistories1Response = GetChangeHistories1Responses[keyof GetChangeHistories1Responses];
+
+export type GetApprovalRequest1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: never;
+    url: '/api/v1/service-applications/purchase/{srvcAplyId}/approval-request';
+};
+
+export type GetApprovalRequest1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeApprovalRequestInfoResponse;
+};
+
+export type GetApprovalRequest1Response = GetApprovalRequest1Responses[keyof GetApprovalRequest1Responses];
+
+export type SearchNplTargets1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        /**
+         * NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+         */
+        keyword?: string;
+        /**
+         * Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+         */
+        debtor?: string;
+        /**
+         * Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+         */
+        cnsltTyCd?: string;
+    };
+    url: '/api/v1/service-applications/purchase/npl-targets';
+};
+
+export type SearchNplTargets1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeNplTargetResponse;
+};
+
+export type SearchNplTargets1Response = SearchNplTargets1Responses[keyof SearchNplTargets1Responses];
+
+export type EstimateFee1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Desired price / Giá mong muốn
+         */
+        prpDsplPrc?: number;
+        /**
+         * Currency of the price / Loại tiền
+         */
+        crncCd?: string;
+        /**
+         * Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+         */
+        feeMngId?: string;
+    };
+    url: '/api/v1/service-applications/purchase/fee-estimate';
+};
+
+export type EstimateFee1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeFeeEstimateResponse;
+};
+
+export type EstimateFee1Response = EstimateFee1Responses[keyof EstimateFee1Responses];
+
+export type ExportExcel1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        searchRequest: TradeApplicationSearchRequest;
+        sortBy?: string;
+        sortDirection?: string;
+    };
+    url: '/api/v1/service-applications/purchase/excel';
+};
+
+export type ExportExcel1Responses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetApplicationMember2Data = {
     body?: never;
@@ -28379,6 +30943,189 @@ export type GetApplicationMember2Responses = {
 
 export type GetApplicationMember2Response = GetApplicationMember2Responses[keyof GetApplicationMember2Responses];
 
+export type GetEditForm2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: never;
+    url: '/api/v1/service-applications/consulting/{srvcAplyId}/edit-form';
+};
+
+export type GetEditForm2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeApplicationDetailResponse;
+};
+
+export type GetEditForm2Response = GetEditForm2Responses[keyof GetEditForm2Responses];
+
+export type GetChangeHistories2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/service-applications/consulting/{srvcAplyId}/change-histories';
+};
+
+export type GetChangeHistories2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistories2Response = GetChangeHistories2Responses[keyof GetChangeHistories2Responses];
+
+export type GetApprovalRequest2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Application ID
+         */
+        srvcAplyId: string;
+    };
+    query?: never;
+    url: '/api/v1/service-applications/consulting/{srvcAplyId}/approval-request';
+};
+
+export type GetApprovalRequest2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeApprovalRequestInfoResponse;
+};
+
+export type GetApprovalRequest2Response = GetApprovalRequest2Responses[keyof GetApprovalRequest2Responses];
+
+export type SearchNplTargets2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        pageRequest: PageRequest;
+        /**
+         * NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+         */
+        keyword?: string;
+        /**
+         * Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+         */
+        debtor?: string;
+        /**
+         * Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+         */
+        cnsltTyCd?: string;
+    };
+    url: '/api/v1/service-applications/consulting/npl-targets';
+};
+
+export type SearchNplTargets2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeNplTargetResponse;
+};
+
+export type SearchNplTargets2Response = SearchNplTargets2Responses[keyof SearchNplTargets2Responses];
+
+export type GetFeeItemsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/service-applications/consulting/fee-items';
+};
+
+export type GetFeeItemsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseListFeeResponse;
+};
+
+export type GetFeeItemsResponse = GetFeeItemsResponses[keyof GetFeeItemsResponses];
+
+export type EstimateFee2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Desired price / Giá mong muốn
+         */
+        prpDsplPrc?: number;
+        /**
+         * Currency of the price / Loại tiền
+         */
+        crncCd?: string;
+        /**
+         * Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+         */
+        feeMngId?: string;
+    };
+    url: '/api/v1/service-applications/consulting/fee-estimate';
+};
+
+export type EstimateFee2Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeFeeEstimateResponse;
+};
+
+export type EstimateFee2Response = EstimateFee2Responses[keyof EstimateFee2Responses];
+
 export type ExportExcel2Data = {
     body?: never;
     headers?: {
@@ -28391,6 +31138,7 @@ export type ExportExcel2Data = {
     query: {
         searchRequest: TradeApplicationSearchRequest;
         sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/service-applications/consulting/excel';
 };
@@ -28525,10 +31273,46 @@ export type GetFees1Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type GetFees1Response = GetFees1Responses[keyof GetFees1Responses];
+
+export type GetChangeHistories3Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/change-histories';
+};
+
+export type GetChangeHistories3Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistories3Response = GetChangeHistories3Responses[keyof GetChangeHistories3Responses];
 
 export type GetApprovalHistoriesData = {
     body?: never;
@@ -28557,7 +31341,7 @@ export type GetApprovalHistoriesResponses = {
 
 export type GetApprovalHistoriesResponse = GetApprovalHistoriesResponses[keyof GetApprovalHistoriesResponses];
 
-export type GetFeeItemsData = {
+export type GetFeeItems1Data = {
     body?: never;
     headers?: {
         /**
@@ -28570,14 +31354,14 @@ export type GetFeeItemsData = {
     url: '/api/v1/sale-brokerage-contracts/fee-items';
 };
 
-export type GetFeeItemsResponses = {
+export type GetFeeItems1Responses = {
     /**
      * OK
      */
     200: ApiResponseListFeeResponse;
 };
 
-export type GetFeeItemsResponse = GetFeeItemsResponses[keyof GetFeeItemsResponses];
+export type GetFeeItems1Response = GetFeeItems1Responses[keyof GetFeeItems1Responses];
 
 export type ExportExcel4Data = {
     body?: never;
@@ -28591,6 +31375,7 @@ export type ExportExcel4Data = {
     query: {
         searchRequest: TradeContractSearchRequest;
         sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/sale-brokerage-contracts/excel';
 };
@@ -28828,6 +31613,37 @@ export type GetCatalogResponses = {
 
 export type GetCatalogResponse = GetCatalogResponses[keyof GetCatalogResponses];
 
+export type GetTerminationReportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * purchase | sale | consulting
+         */
+        kind: string;
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/{kind}/terminations/{ctrtCd}';
+};
+
+export type GetTerminationReportResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseTradeTerminationReportData;
+};
+
+export type GetTerminationReportResponse = GetTerminationReportResponses[keyof GetTerminationReportResponses];
+
 export type GetContractReportData = {
     body?: never;
     headers?: {
@@ -28838,7 +31654,7 @@ export type GetContractReportData = {
     };
     path: {
         /**
-         * purchase | sale
+         * purchase | sale | consulting
          */
         kind: string;
         /**
@@ -28858,6 +31674,37 @@ export type GetContractReportResponses = {
 };
 
 export type GetContractReportResponse = GetContractReportResponses[keyof GetContractReportResponses];
+
+export type GetBaseAnnexReportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * sale
+         */
+        kind: string;
+        /**
+         * Contract code of the annex to a base contract
+         */
+        ctrtCd: string;
+    };
+    query?: never;
+    url: '/api/v1/reports/{kind}/base-annexes/{ctrtCd}';
+};
+
+export type GetBaseAnnexReportResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseReportDataResponseTradeContractReportData;
+};
+
+export type GetBaseAnnexReportResponse = GetBaseAnnexReportResponses[keyof GetBaseAnnexReportResponses];
 
 export type GetApplicationReportData = {
     body?: never;
@@ -29076,10 +31923,46 @@ export type GetFees2Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type GetFees2Response = GetFees2Responses[keyof GetFees2Responses];
+
+export type GetChangeHistories4Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/purchase-brokerage-contracts/{ctrtCd}/change-histories';
+};
+
+export type GetChangeHistories4Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistories4Response = GetChangeHistories4Responses[keyof GetChangeHistories4Responses];
 
 export type GetApprovalHistories1Data = {
     body?: never;
@@ -29108,7 +31991,7 @@ export type GetApprovalHistories1Responses = {
 
 export type GetApprovalHistories1Response = GetApprovalHistories1Responses[keyof GetApprovalHistories1Responses];
 
-export type GetFeeItems1Data = {
+export type GetFeeItems2Data = {
     body?: never;
     headers?: {
         /**
@@ -29121,14 +32004,14 @@ export type GetFeeItems1Data = {
     url: '/api/v1/purchase-brokerage-contracts/fee-items';
 };
 
-export type GetFeeItems1Responses = {
+export type GetFeeItems2Responses = {
     /**
      * OK
      */
     200: ApiResponseListFeeResponse;
 };
 
-export type GetFeeItems1Response = GetFeeItems1Responses[keyof GetFeeItems1Responses];
+export type GetFeeItems2Response = GetFeeItems2Responses[keyof GetFeeItems2Responses];
 
 export type ExportExcel5Data = {
     body?: never;
@@ -29142,6 +32025,7 @@ export type ExportExcel5Data = {
     query: {
         searchRequest: TradeContractSearchRequest;
         sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/purchase-brokerage-contracts/excel';
 };
@@ -29266,6 +32150,55 @@ export type GetStatus1Responses = {
 };
 
 export type GetStatus1Response = GetStatus1Responses[keyof GetStatus1Responses];
+
+export type HealthData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/ocr/health';
+};
+
+export type HealthResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMapStringBoolean;
+};
+
+export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type GetJob1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * OCR request ID
+         */
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/ocr/document-jobs/{requestId}';
+};
+
+export type GetJob1Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponseOcrJobResponse;
+};
+
+export type GetJob1Response = GetJob1Responses[keyof GetJob1Responses];
 
 export type CheckDeletionData = {
     body?: never;
@@ -29637,7 +32570,7 @@ export type ExportResponses = {
     200: unknown;
 };
 
-export type GetHistories3Data = {
+export type GetHistoriesData = {
     body?: never;
     headers?: {
         /**
@@ -29691,14 +32624,14 @@ export type GetHistories3Data = {
     url: '/api/v1/notification-histories';
 };
 
-export type GetHistories3Responses = {
+export type GetHistoriesResponses = {
     /**
      * OK
      */
     200: ApiResponsePageResponseNotificationHistoryResponse;
 };
 
-export type GetHistories3Response = GetHistories3Responses[keyof GetHistories3Responses];
+export type GetHistoriesResponse = GetHistoriesResponses[keyof GetHistoriesResponses];
 
 export type GetHistory3Data = {
     body?: never;
@@ -29865,6 +32798,37 @@ export type GetApplicationHistoryResponses = {
 };
 
 export type GetApplicationHistoryResponse = GetApplicationHistoryResponses[keyof GetApplicationHistoryResponses];
+
+export type FindRetainedDeletedMemberData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query: {
+        /**
+         * Member type code (P, F, O)
+         */
+        mbrTypeCd?: string;
+        /**
+         * ID card, passport or Enterprise Code (MST)
+         */
+        idNo: string;
+    };
+    url: '/api/v1/members/retained-deleted';
+};
+
+export type FindRetainedDeletedMemberResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseMemberDetailResponse;
+};
+
+export type FindRetainedDeletedMemberResponse = FindRetainedDeletedMemberResponses[keyof FindRetainedDeletedMemberResponses];
 
 export type ExcelData = {
     body?: never;
@@ -30932,10 +33896,46 @@ export type GetFees3Responses = {
     /**
      * OK
      */
-    200: ApiResponseListTradeContractFeeDto;
+    200: ApiResponseTradeContractFeesResponse;
 };
 
 export type GetFees3Response = GetFees3Responses[keyof GetFees3Responses];
+
+export type GetChangeHistories5Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Contract code
+         */
+        ctrtCd: string;
+    };
+    query?: {
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size / Số dòng mỗi trang
+         */
+        size?: number;
+    };
+    url: '/api/v1/consulting-contracts/{ctrtCd}/change-histories';
+};
+
+export type GetChangeHistories5Responses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseTradeChangeHistoryResponse;
+};
+
+export type GetChangeHistories5Response = GetChangeHistories5Responses[keyof GetChangeHistories5Responses];
 
 export type GetApprovalHistories2Data = {
     body?: never;
@@ -30964,7 +33964,7 @@ export type GetApprovalHistories2Responses = {
 
 export type GetApprovalHistories2Response = GetApprovalHistories2Responses[keyof GetApprovalHistories2Responses];
 
-export type GetFeeItems2Data = {
+export type GetFeeItems3Data = {
     body?: never;
     headers?: {
         /**
@@ -30977,14 +33977,14 @@ export type GetFeeItems2Data = {
     url: '/api/v1/consulting-contracts/fee-items';
 };
 
-export type GetFeeItems2Responses = {
+export type GetFeeItems3Responses = {
     /**
      * OK
      */
     200: ApiResponseListFeeResponse;
 };
 
-export type GetFeeItems2Response = GetFeeItems2Responses[keyof GetFeeItems2Responses];
+export type GetFeeItems3Response = GetFeeItems3Responses[keyof GetFeeItems3Responses];
 
 export type ExportExcel7Data = {
     body?: never;
@@ -30998,6 +33998,7 @@ export type ExportExcel7Data = {
     query: {
         searchRequest: TradeContractSearchRequest;
         sortBy?: string;
+        sortDirection?: string;
     };
     url: '/api/v1/consulting-contracts/excel';
 };
@@ -31266,6 +34267,240 @@ export type GetCodesResponses = {
 
 export type GetCodesResponse = GetCodesResponses[keyof GetCodesResponses];
 
+export type DownloadUploadedFileData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC upload ID / Mã lần tải lên
+         */
+        cicUpldId: number;
+    };
+    query?: never;
+    url: '/api/v1/cic-data/uploads/{cicUpldId}/file';
+};
+
+export type DownloadUploadedFileResponses = {
+    /**
+     * OK
+     */
+    200: Blob | File;
+};
+
+export type DownloadUploadedFileResponse = DownloadUploadedFileResponses[keyof DownloadUploadedFileResponses];
+
+export type GetUploadErrorsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * CIC upload ID / Mã lần tải lên
+         */
+        cicUpldId: number;
+    };
+    query?: {
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+    };
+    url: '/api/v1/cic-data/uploads/{cicUpldId}/errors';
+};
+
+export type GetUploadErrorsResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponsePageResponseCicUploadErrorResponse;
+};
+
+export type GetUploadErrorsResponse = GetUploadErrorsResponses[keyof GetUploadErrorsResponses];
+
+export type ExportUploadsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Upload date from (yyyy-MM-dd) / Ngày tải lên từ
+         */
+        fromDt?: string;
+        /**
+         * Upload date to (yyyy-MM-dd, inclusive) / Ngày tải lên đến
+         */
+        toDt?: string;
+        /**
+         * Batch result code (NR, SC, PF, FL) / Kết quả batch
+         */
+        batchResult?: string;
+        /**
+         * File name keyword (contains) / Tên tệp
+         */
+        fileName?: string;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+    };
+    url: '/api/v1/cic-data/uploads/excel';
+};
+
+export type ExportUploadsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type DownloadTemplate1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/cic-data/template';
+};
+
+export type DownloadTemplate1Responses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ExportDebtsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+         */
+        searchType?: string;
+        /**
+         * Search keyword / Từ khoá tìm kiếm
+         */
+        keyword?: string;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+    };
+    url: '/api/v1/cic-data/debts/excel';
+};
+
+export type ExportDebtsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ExportCollateralsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: {
+        /**
+         * Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+         */
+        searchType?: string;
+        /**
+         * Search keyword / Từ khoá tìm kiếm
+         */
+        keyword?: string;
+        /**
+         * Page number (1-based)
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        size?: number;
+        /**
+         * Sort column
+         */
+        sortBy?: string;
+        /**
+         * Sort direction (ASC/DESC)
+         */
+        sortDirection?: string;
+    };
+    url: '/api/v1/cic-data/collaterals/excel';
+};
+
+export type ExportCollateralsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type Delete9Data = {
     body?: never;
     headers?: {
@@ -31412,7 +34647,7 @@ export type GetBiddersResponses = {
 
 export type GetBiddersResponse = GetBiddersResponses[keyof GetBiddersResponses];
 
-export type GetCollateralsData = {
+export type GetCollaterals1Data = {
     body?: never;
     headers?: {
         /**
@@ -31430,14 +34665,14 @@ export type GetCollateralsData = {
     url: '/api/v1/auctions/lookups/collaterals';
 };
 
-export type GetCollateralsResponses = {
+export type GetCollaterals1Responses = {
     /**
      * OK
      */
     200: ApiResponseListAuctionCollateralResponse;
 };
 
-export type GetCollateralsResponse = GetCollateralsResponses[keyof GetCollateralsResponses];
+export type GetCollaterals1Response = GetCollaterals1Responses[keyof GetCollaterals1Responses];
 
 export type Export2Data = {
     body?: never;
@@ -31650,6 +34885,14 @@ export type GetCandidatesData = {
          * Session in progress: candidates from the roles snapshotted when it started, not the current process (which may have been edited since)
          */
         atrzHstryId?: string;
+        /**
+         * Page number (1-based) / Số trang
+         */
+        page?: number;
+        /**
+         * Page size, 1 - 100 / Số dòng mỗi trang
+         */
+        size?: number;
     };
     url: '/api/v1/approvals/candidates';
 };
@@ -31658,10 +34901,32 @@ export type GetCandidatesResponses = {
     /**
      * OK
      */
-    200: ApiResponseListApprovalCandidateResponse;
+    200: ApiResponsePageResponseApprovalCandidateResponse;
 };
 
 export type GetCandidatesResponse = GetCandidatesResponses[keyof GetCandidatesResponses];
+
+export type GetImageCaptchaData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/captcha/image';
+};
+
+export type GetImageCaptchaResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseImageCaptchaResponse;
+};
+
+export type GetImageCaptchaResponse = GetImageCaptchaResponses[keyof GetImageCaptchaResponses];
 
 export type GetLabelsByScrnData = {
     body?: never;
@@ -31736,7 +35001,7 @@ export type GetLanguages1Responses = {
 
 export type GetLanguages1Response = GetLanguages1Responses[keyof GetLanguages1Responses];
 
-export type DownloadTemplate1Data = {
+export type DownloadTemplate2Data = {
     body?: never;
     headers?: {
         /**
@@ -31749,7 +35014,7 @@ export type DownloadTemplate1Data = {
     url: '/api/lbl/excel/template';
 };
 
-export type DownloadTemplate1Responses = {
+export type DownloadTemplate2Responses = {
     /**
      * OK
      */
@@ -32508,6 +35773,37 @@ export type DeleteExceptionResponses = {
 };
 
 export type DeleteExceptionResponse = DeleteExceptionResponses[keyof DeleteExceptionResponses];
+
+export type CancelAnnexData = {
+    body?: never;
+    headers?: {
+        /**
+         * Response language: vi (Vietnamese, default) or en (English)
+         */
+        'Accept-Language'?: 'vi' | 'en';
+    };
+    path: {
+        /**
+         * Parent contract code
+         */
+        ctrtCd: string;
+        /**
+         * Annex contract code
+         */
+        anxCd: string;
+    };
+    query?: never;
+    url: '/api/v1/sale-brokerage-contracts/{ctrtCd}/annexes/{anxCd}';
+};
+
+export type CancelAnnexResponses = {
+    /**
+     * OK
+     */
+    200: ApiResponseTradeContractStatusResponse;
+};
+
+export type CancelAnnexResponse = CancelAnnexResponses[keyof CancelAnnexResponses];
 
 export type Delete10Data = {
     body?: never;

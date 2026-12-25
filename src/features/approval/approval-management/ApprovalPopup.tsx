@@ -7,14 +7,15 @@ import ProgressStepper from '@/components/common/progress-stepper/ProgressSteppe
 import TextArea from '@/components/inputs/TextArea';
 import { useNotify } from '@/hooks/use-notify';
 import { approverStepOf } from '@/api/common/approval-api';
+import { useAuthStore } from '@/stores/auth-store';
 import { errorMessage } from '@/utils/system-utils';
 import { useApprovalDetail, useApproveApproval, useRejectApproval } from '../_shared/use-approval';
 import { approvalDate, ordinal } from './approval-documents';
 import ApprovalDetails from './ApprovalDetails';
 import ApprovalTargetViewer from './ApprovalTargetViewer';
 import type { ApprovalView } from './ApprovalTargetViewer';
-import InfoGrid from './InfoGrid';
-import type { InfoCell } from './InfoGrid';
+import InfoGrid from '../_shared/InfoGrid';
+import type { InfoCell } from '../_shared/InfoGrid';
 import type { ApprovalListItem } from './use-approval-list';
 import { useApprovalRound } from './use-approval-round';
 import styles from './approval-popup.module.scss';
@@ -35,12 +36,13 @@ export default function ApprovalPopup({
   onClose,
 }: {
   row: ApprovalListItem;
-  /** The signed-in employee is the approver and may write on the target's menu. */
+  /** The signed-in employee may write on the target's menu, as approving and rejecting require. */
   canDecide: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { toast } = useNotify();
+  const me = useAuthStore((s) => s.user);
   const { item } = row;
   const { data: session, isFetching } = useApprovalDetail(item.atrzHstryId);
   const approve = useApproveApproval();
@@ -53,13 +55,14 @@ export default function ApprovalPopup({
   const step = approverStepOf(item.atrzProcCd);
   const status = session?.atrzSttsCd ?? 'INPROGRESS';
   const inApproval = status === 'INPROGRESS';
-  // The session may have moved on since the list was read.
-  const stillMine = !session?.nowStpNo || session.nowStpNo === step;
-  const deciding = canDecide && inApproval && stillMine;
-  const pending = approve.isPending || reject.isPending;
-
   const approverStepRow = session?.steps?.find((s) => s.stpNo === step);
   const staffStepRow = session?.steps?.find((s) => s.stpNo === step - 1);
+
+  // Only the assigned approver decides, and the session may have moved on since the list was read.
+  const isApprover = (approverStepRow?.empNo ?? row.approverEmpNo) === me?.usrId;
+  const stillAtApprover = !session?.nowStpNo || session.nowStpNo === step;
+  const deciding = canDecide && isApprover && inApproval && stillAtApprover;
+  const pending = approve.isPending || reject.isPending;
 
   const name =
     row.business === 'npl' || row.business === 'auction'

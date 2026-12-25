@@ -29,20 +29,19 @@ import { RECEIPT_OFFICER_STEP } from '@/api/common/approval-api';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail, TradeApplicationListItem } from '@/api/trade/trade-api';
 import type { ApprovalDetailRow } from '@/features/approval/_shared/ApprovalParts';
-import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import AssignOfficerPopup from '@/features/approval/_shared/AssignOfficerPopup';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { errorMessage, formatAmount } from '@/utils/system-utils';
 import {
   useDownloadTradeApplicationsExcel,
   useReceiptTradeApplication,
-  useRequestTradeApplicationApproval,
   useTradeApplication,
   useTradeApplications,
 } from '../_shared/use-trade-applications';
 import ApplicationFormPopup from './ApplicationFormPopup';
 import SaleApplicationDetailPopup from './SaleApplicationDetailPopup';
 import SaleApplicationFormPopup from './SaleApplicationFormPopup';
+import SaleApprovalRequest from './SaleApprovalRequest';
 import {
   DEFAULT_SORT,
   createInitialFilter,
@@ -57,11 +56,8 @@ import {
   maskPersonName,
   toSaleApplicationSearch,
 } from './sale-application-utils';
-import type {
-  SaleApplicationFilter,
-  SaleChannelFilter,
-  SaleStatusFilter,
-} from './sale-application-utils';
+import type { SaleApplicationFilter, SaleChannelFilter } from './sale-application-utils';
+import type { StatusFilter } from '../_shared/application-filters';
 import styles from './sale-application-management.module.scss';
 
 // Debt Sale Brokerage Application Management — VPA05010201 (menu A05010200).
@@ -86,6 +82,7 @@ function rowSummaryDetails(t: TFunction, row: TradeApplicationListItem): Approva
   ];
 }
 
+/** [Request Approval] of a list row: the application is read first. */
 function SaleApprovalRequestModal({
   row,
   onClose,
@@ -94,43 +91,25 @@ function SaleApprovalRequestModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
-  const { data: detail, isFetching, isError } = useTradeApplication('sale', row.srvcAplyId);
-  const requestApproval = useRequestTradeApplicationApproval();
+  const { data: detail, isError } = useTradeApplication('sale', row.srvcAplyId);
 
-  if (isFetching && !detail && !isError) {
+  if (!detail) {
     return (
       <Popup
         open
-        width={640}
-        title={t('approval.request.title', { stage: t('approval.stages.RCPT') })}
+        width={700}
+        title={t('trade.common.requestApproval')}
         onCancel={onClose}
-        footer={null}
+        cancelText={t('messages.dialog.close')}
       >
-        <LoadingSpinner spinning>
-          <div className={styles.popupLoading} />
+        <LoadingSpinner spinning={!isError}>
+          <div className={styles.popupLoading}>{isError && t('messages.trade.loadFailed')}</div>
         </LoadingSpinner>
       </Popup>
     );
   }
 
-  return (
-    <ApprovalRequestPopup
-      atrzProcCd={RECEIPT_PROCESS}
-      atrzHstryId={detail?.atrzHstryId}
-      details={rowSummaryDetails(t, row)}
-      onSubmit={async (body) => {
-        const response = await requestApproval.mutateAsync({
-          kind: 'sale',
-          id: row.srvcAplyId,
-          body,
-        });
-        toast.success(response.message || t('messages.approval.requested'));
-        onClose();
-      }}
-      onClose={onClose}
-    />
-  );
+  return <SaleApprovalRequest detail={detail} onClose={onClose} onSent={onClose} />;
 }
 
 /** Debt Sale Brokerage Application Management (menu A05010200). */
@@ -198,18 +177,21 @@ export default function SaleApplicationManagement() {
     if (!list.reset()) void refetch();
   };
 
-  const statusOptions: { value: SaleStatusFilter; label: string }[] = [
-    { value: 'EXCEPT_CNCL', label: t('trade.saleApplication.statusFilter.allExceptDiscontinued') },
-    { value: '', label: t('trade.saleApplication.statusFilter.all') },
+  const statusOptions: { value: StatusFilter; label: string }[] = [
+    { value: '', label: t('trade.saleApplication.statusFilter.allExceptDiscontinued') },
+    { value: 'ALL', label: t('trade.saleApplication.statusFilter.all') },
     { value: 'RECEIVED', label: t('trade.saleApplication.statusFilter.received') },
     {
-      value: 'DCIN',
+      value: 'ADDITIONAL_INFO_REQUIRED',
       label: t('trade.saleApplication.statusFilter.additionalInfoRequired'),
     },
-    { value: 'DCOK', label: t('trade.saleApplication.statusFilter.documentsComplete') },
+    {
+      value: 'DOCUMENTS_COMPLETE',
+      label: t('trade.saleApplication.statusFilter.documentsComplete'),
+    },
     { value: 'PENDING_APPROVAL', label: t('trade.saleApplication.statusFilter.pendingApproval') },
-    { value: 'CMPL', label: t('trade.saleApplication.statusFilter.accepted') },
-    { value: 'CNCL', label: t('trade.saleApplication.statusFilter.discontinued') },
+    { value: 'ACCEPTED', label: t('trade.saleApplication.statusFilter.accepted') },
+    { value: 'DISCONTINUED', label: t('trade.saleApplication.statusFilter.discontinued') },
   ];
 
   const channelOptions: { value: SaleChannelFilter; label: string }[] = [
@@ -444,10 +426,10 @@ export default function SaleApplicationManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label={t('trade.common.applicationStatus')}>
-          <AppSelect<SaleStatusFilter>
+          <AppSelect<StatusFilter>
             value={list.draft.status}
             options={statusOptions}
-            onChange={(v) => list.setDraft({ status: (v ?? 'EXCEPT_CNCL') as SaleStatusFilter })}
+            onChange={(v) => list.setDraft({ status: (v ?? '') as StatusFilter })}
           />
         </SysFilterItem>
         <SysFilterItem label={t('trade.common.applicationChannel')}>

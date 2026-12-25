@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import { closeCircleFilled, search as searchIcon } from '@/assets/images';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
+import type { StatusBadgeColor, StatusBadgeVariant } from '@/components/common/badge/StatusBadge';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import TextArea from '@/components/inputs/TextArea';
 import { STEPS, common } from './application-display';
@@ -12,11 +12,13 @@ import styles from './application-parts.module.scss';
 
 // Building blocks of the application popups (Register / Edit, Details) of every kind: same design.
 
-export type Phase = 'completed' | 'current' | 'next' | 'disabled';
+/** `stopped`: the step a discontinued application stopped at. */
+export type Phase = 'completed' | 'current' | 'next' | 'disabled' | 'stopped';
 export type Step = (typeof STEPS)[number];
 export interface StepBadge {
   color: StatusBadgeColor;
   text: string;
+  variant?: StatusBadgeVariant;
 }
 
 export function StepCircle({ phase, number }: { phase: Phase; number: number }) {
@@ -53,7 +55,11 @@ export function ProgressStepper({
         const document = (
           <>
             <span>{common(`detail.stepDocs.${step}`)}</span>
-            {badge && <StatusBadge color={badge.color}>{badge.text}</StatusBadge>}
+            {badge && (
+              <StatusBadge color={badge.color} variant={badge.variant}>
+                {badge.text}
+              </StatusBadge>
+            )}
           </>
         );
         const now = index === current ? 'step' : undefined;
@@ -112,6 +118,7 @@ export function CollapsibleBlock({
   number,
   title,
   subtitle,
+  badge,
   open,
   disabled,
   action,
@@ -123,6 +130,8 @@ export function CollapsibleBlock({
   number?: number;
   title: string;
   subtitle?: string;
+  /** Label after the subtitle. */
+  badge?: ReactNode;
   open: boolean;
   disabled?: boolean;
   action?: ReactNode;
@@ -137,6 +146,7 @@ export function CollapsibleBlock({
         {number !== undefined && <StepCircle phase={phase} number={number} />}
         <h3>{title}</h3>
         {subtitle && <span className={form.subtitle}>{subtitle}</span>}
+        {badge}
         <span className={styles.blockEnd}>
           {action}
           {!disabled && (

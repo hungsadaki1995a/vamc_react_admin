@@ -1,3 +1,4 @@
+import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { getNpl, getNplLot, getNplLotNpls } from '@/api/npl/npl-api';
 import {
@@ -29,8 +30,10 @@ export const useApplicationApprovalInfo = (kind: TradeAppKind, id: string) =>
   );
 
 export const useApplicationChanges = (kind: TradeAppKind, id: string, page: number) =>
-  useApiQuery(['trade', 'applications', 'detail', kind, id, 'changes', page], () =>
-    getApplicationChanges(kind, id, page),
+  useApiQuery(
+    ['trade', 'applications', 'detail', kind, id, 'changes', page],
+    () => getApplicationChanges(kind, id, page),
+    { placeholderData: keepPreviousData },
   );
 
 /** Nationality code of the applicant; skipped while `id` is empty. */

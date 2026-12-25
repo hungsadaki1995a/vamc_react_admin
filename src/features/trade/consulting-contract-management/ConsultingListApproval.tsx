@@ -73,7 +73,6 @@ export default function ConsultingListApproval({
         { label: bc('counterparty'), value: d.mbrNm || d.companyNm || '-' },
         { label: cc('consultingFee'), value: moneyText(d.feeAmt, d.crncCd) },
       ]}
-      hideComment
       onSubmit={async () => {
         if (report) await requestReport.mutateAsync({ ctrtCd: id });
         else

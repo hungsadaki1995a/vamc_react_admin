@@ -425,7 +425,7 @@ function Details({
       </Popup>
 
       {sub === 'history' && (
-        <ApplicationHistory kind="consulting" id={d.srvcAplyId} onClose={() => setSub(null)} />
+        <ApplicationHistory kind="consulting" detail={d} onClose={() => setSub(null)} />
       )}
       {sub === 'view' && <ViewConsultingApplication detail={d} onClose={() => setSub(null)} />}
       {sub === 'member' && d.mbrNo && (

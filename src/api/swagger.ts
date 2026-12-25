@@ -131,14 +131,14 @@ export interface paths {
          * Get application
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Requires READ permission.
+         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Brokerage applications carry feeEstimate (the amount kept with the application); consulting applications carry feeMngId / feeArtclNm and feeEstimate with the terms of their item (shown even when no longer in use). The contact phone (telNo) and detailed address (adrDtl) are masked; the edit form reads them from GET /{srvcAplyId}/edit-form. Requires READ permission.
          */
         get: operations["getApplication"];
         /**
          * Edit a application
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Contract kind, base contract, currency, desired price and scan, before approval is requested. Requires WRITE permission.
+         *     Contract kind, base contract number, currency, desired price and scan, before approval is requested. Sale brokerage: same price (400 TRD061 / TRD095, compared again when the price, currency or listing changes), listing (409 TRD060) and base contract number (400 TRD094) rules as the registration. Offline brokerage application (aplyPathCd MANL): bndCd or bndLotId replaces the linked listing (404 TRD019, 409 TRD059 not listed, 409 TRD060 in another transaction, 400 TRD020 when sent empty or both) and mctpvCd / distCd / adrDtl / telCtrCd / telNo replace the contact (400 TRD065). Online application: another listing is 409 TRD062, another contact 409 TRD063. Another mbrNo is 409 TRD064. Consulting: the NPL cannot change; cnsltTyCd is read-only (another value 409 TRD105, the same value or none is ignored); another feeMngId must be a consulting item in use (400 TRD106) and is written to the change history (CNSLT_ITEM, item names), the same or none keeps the stored item even when no longer in use; srcInqryPstNo replaces the Linked Direct Inquiry (empty string clears it) and is written to the change history (SRC_INQRY). Fields omitted keep their value. Requires WRITE permission. / Sửa đơn; đơn offline đổi được tin liên kết và thông tin liên hệ; loại tư vấn không đổi được.
          */
         put: operations["update"];
         post?: never;
@@ -181,14 +181,14 @@ export interface paths {
          * Get application
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Requires READ permission.
+         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Brokerage applications carry feeEstimate (the amount kept with the application); consulting applications carry feeMngId / feeArtclNm and feeEstimate with the terms of their item (shown even when no longer in use). The contact phone (telNo) and detailed address (adrDtl) are masked; the edit form reads them from GET /{srvcAplyId}/edit-form. Requires READ permission.
          */
         get: operations["getApplication_1"];
         /**
          * Edit a application
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Contract kind, base contract, currency, desired price and scan, before approval is requested. Requires WRITE permission.
+         *     Contract kind, base contract number, currency, desired price and scan, before approval is requested. Sale brokerage: same price (400 TRD061 / TRD095, compared again when the price, currency or listing changes), listing (409 TRD060) and base contract number (400 TRD094) rules as the registration. Offline brokerage application (aplyPathCd MANL): bndCd or bndLotId replaces the linked listing (404 TRD019, 409 TRD059 not listed, 409 TRD060 in another transaction, 400 TRD020 when sent empty or both) and mctpvCd / distCd / adrDtl / telCtrCd / telNo replace the contact (400 TRD065). Online application: another listing is 409 TRD062, another contact 409 TRD063. Another mbrNo is 409 TRD064. Consulting: the NPL cannot change; cnsltTyCd is read-only (another value 409 TRD105, the same value or none is ignored); another feeMngId must be a consulting item in use (400 TRD106) and is written to the change history (CNSLT_ITEM, item names), the same or none keeps the stored item even when no longer in use; srcInqryPstNo replaces the Linked Direct Inquiry (empty string clears it) and is written to the change history (SRC_INQRY). Fields omitted keep their value. Requires WRITE permission. / Sửa đơn; đơn offline đổi được tin liên kết và thông tin liên hệ; loại tư vấn không đổi được.
          */
         put: operations["update_1"];
         post?: never;
@@ -231,14 +231,14 @@ export interface paths {
          * Get application
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Requires READ permission.
+         *     Detail with NPLs, scanned documents, approval steps and processing history (VPA0004P04). Brokerage applications carry feeEstimate (the amount kept with the application); consulting applications carry feeMngId / feeArtclNm and feeEstimate with the terms of their item (shown even when no longer in use). The contact phone (telNo) and detailed address (adrDtl) are masked; the edit form reads them from GET /{srvcAplyId}/edit-form. Requires READ permission.
          */
         get: operations["getApplication_2"];
         /**
          * Edit a application
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Contract kind, base contract, currency, desired price and scan, before approval is requested. Requires WRITE permission.
+         *     Contract kind, base contract number, currency, desired price and scan, before approval is requested. Sale brokerage: same price (400 TRD061 / TRD095, compared again when the price, currency or listing changes), listing (409 TRD060) and base contract number (400 TRD094) rules as the registration. Offline brokerage application (aplyPathCd MANL): bndCd or bndLotId replaces the linked listing (404 TRD019, 409 TRD059 not listed, 409 TRD060 in another transaction, 400 TRD020 when sent empty or both) and mctpvCd / distCd / adrDtl / telCtrCd / telNo replace the contact (400 TRD065). Online application: another listing is 409 TRD062, another contact 409 TRD063. Another mbrNo is 409 TRD064. Consulting: the NPL cannot change; cnsltTyCd is read-only (another value 409 TRD105, the same value or none is ignored); another feeMngId must be a consulting item in use (400 TRD106) and is written to the change history (CNSLT_ITEM, item names), the same or none keeps the stored item even when no longer in use; srcInqryPstNo replaces the Linked Direct Inquiry (empty string clears it) and is written to the change history (SRC_INQRY). Fields omitted keep their value. Requires WRITE permission. / Sửa đơn; đơn offline đổi được tin liên kết và thông tin liên hệ; loại tư vấn không đổi được.
          */
         put: operations["update_2"];
         post?: never;
@@ -307,16 +307,60 @@ export interface paths {
          * Get contract
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Contract or annex with NPLs, draft / signed documents, fees, annexes and terminations (with their minutes files), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
+         *     Contract or annex with NPLs, draft / signed documents, fees, annexes, the termination confirmation (termination: draft and final blocks, docStatusCd) and the Discontinuation Reason (discontinuation), remainingDays (days until the end date, null without one), ctrtTermCd (term rule of a contract without typed dates), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
          */
         get: operations["getContract"];
         /**
          * Edit the contract draft
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 13 / annex 2 (PREPR only): period (end defaults to start + 1 year), price, auto-termination clause, fee terms (LUMP, STAG + advance %, AFTR). Requires WRITE permission.
+         *     Step 13 / annex 2 (PREPR only): period (consulting and the sale extension annex only: end defaults to start + 1 year; a purchase contract runs from the signing date; a sale brokerage contract and an annex of a base contract take no dates: ctrtBgngDt / ctrtEndDt / openEndedYn are ignored without an error, see ctrtTermCd of the detail), price, auto-termination clause (sale only; ignored for purchase), fee terms (LUMP, STAG + advance %, AFTR), contract document number and the approver of the draft (atrzEmpNo, 400 TRD070 when the employee is not an approver of the process). Consulting: the consultant (cnsltEmpNo, picked by the Staff in Charge; active employee, 400 TRD002; not the Staff in Charge, 409 TRD001; change history CNSLT_EMP); the Report Deadline of the detail is the contract date (ctrtBgngDt) + 15 days. The document number is unique over every contract of the three services, compared trimmed and without case: 409 TRD090. A contract being terminated (ENDING, confirmation still a draft and not in approval) or in progress without a number accepts ctrDocNum only (availableActions UPDATE_DOC_NUMBER), so the termination confirmation can take its number; the other fields are ignored. Requires WRITE permission.
          */
         put: operations["updateDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the termination confirmation draft
+         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
+         *
+         *     Edit Step 4 [Save]: the termination reason and the approver. The first save creates the confirmation; a contract in progress keeps PROGS until it is closed. CMPL (Fulfilled) needs the sale result registered and the fee collected or skipped, for consulting the report published (409 TRD044 / TRD046 / TRD028); CNCL (Early Termination) on a contract in progress is refused (409 TRD088: use POST /discontinuation); EXPR needs a brokerage contract past its end date (400 TRD031, consulting and a sale base annex 400 TRD030), no fee condition (an unpaid fee is noted on the confirmation), and for a sale contract no extension annex being drafted, in approval or awaiting signature (409 TRD102). A discontinued contract keeps CNCL whatever is sent. Sale only: endDt (End Date, optional on save, kept when empty, not before the signing date: 400 TRD104; termination.endDmy returns it); purchase and consulting ignore it and end on the approval date. The approver must hold the approver role (400 TRD070) and may be left empty. The confirmation number is the contract document number + -TL (termination.terminationDocNo): 409 TRD091 while the contract has no document number (enter it with PUT /{ctrtCd}). Editable while the draft is being prepared and not in approval (409 TRD038 / TRD036; TRD036 also while an approval of the contract or of an annex is open). Requires WRITE permission, officer in charge only. / Lưu bản nháp biên bản chấm dứt.
+         */
+        put: operations["saveTermination"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the sale result
+         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
+         *
+         *     Edit Step 2 [Save] of a sale or purchase brokerage contract in progress: final price, sale contract date, handover date (purchase only; ignored for sale), buyer name (buyerNm, sale only, at most 200 characters, optional) and the debt sale contract file (trdCtrtFileUnqId: one PDF / JPG / PNG of at most 10MB uploaded with attachment type TRADE_CTRT, optional; 400 TRD093). Both are shown to the admin only. Before the registration every value is optional and only stored: no status change, no fee, no publication. After the registration all values are required and the result can be corrected until the fee is collected in full (409 TRD083): the unpaid balance payable after the sale contract follows the new price and date, paid installments stay. Errors: 400 TRD082 (value missing), TRD084 (sale date in the future or before the execution), TRD085 (handover before the sale date), TRD093 (debt sale contract file); 409 TRD081 (consulting, annex), TRD037 (not in progress). Requires WRITE permission, officer in charge only. / Lưu kết quả mua bán.
+         */
+        put: operations["saveSaleResult"];
         post?: never;
         delete?: never;
         options?: never;
@@ -336,7 +380,7 @@ export interface paths {
          * Change the officer in charge
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. Requires WRITE permission.
+         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. A closed contract (CMPTN / CNCLN) is read-only: 409 TRD087. Requires WRITE permission.
          */
         put: operations["reassignOfficer_3"];
         post?: never;
@@ -487,16 +531,60 @@ export interface paths {
          * Get contract
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Contract or annex with NPLs, draft / signed documents, fees, annexes and terminations (with their minutes files), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
+         *     Contract or annex with NPLs, draft / signed documents, fees, annexes, the termination confirmation (termination: draft and final blocks, docStatusCd) and the Discontinuation Reason (discontinuation), remainingDays (days until the end date, null without one), ctrtTermCd (term rule of a contract without typed dates), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
          */
         get: operations["getContract_1"];
         /**
          * Edit the contract draft
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 13 / annex 2 (PREPR only): period (end defaults to start + 1 year), price, auto-termination clause, fee terms (LUMP, STAG + advance %, AFTR). Requires WRITE permission.
+         *     Step 13 / annex 2 (PREPR only): period (consulting and the sale extension annex only: end defaults to start + 1 year; a purchase contract runs from the signing date; a sale brokerage contract and an annex of a base contract take no dates: ctrtBgngDt / ctrtEndDt / openEndedYn are ignored without an error, see ctrtTermCd of the detail), price, auto-termination clause (sale only; ignored for purchase), fee terms (LUMP, STAG + advance %, AFTR), contract document number and the approver of the draft (atrzEmpNo, 400 TRD070 when the employee is not an approver of the process). Consulting: the consultant (cnsltEmpNo, picked by the Staff in Charge; active employee, 400 TRD002; not the Staff in Charge, 409 TRD001; change history CNSLT_EMP); the Report Deadline of the detail is the contract date (ctrtBgngDt) + 15 days. The document number is unique over every contract of the three services, compared trimmed and without case: 409 TRD090. A contract being terminated (ENDING, confirmation still a draft and not in approval) or in progress without a number accepts ctrDocNum only (availableActions UPDATE_DOC_NUMBER), so the termination confirmation can take its number; the other fields are ignored. Requires WRITE permission.
          */
         put: operations["updateDraft_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the termination confirmation draft
+         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
+         *
+         *     Edit Step 4 [Save]: the termination reason and the approver. The first save creates the confirmation; a contract in progress keeps PROGS until it is closed. CMPL (Fulfilled) needs the sale result registered and the fee collected or skipped, for consulting the report published (409 TRD044 / TRD046 / TRD028); CNCL (Early Termination) on a contract in progress is refused (409 TRD088: use POST /discontinuation); EXPR needs a brokerage contract past its end date (400 TRD031, consulting and a sale base annex 400 TRD030), no fee condition (an unpaid fee is noted on the confirmation), and for a sale contract no extension annex being drafted, in approval or awaiting signature (409 TRD102). A discontinued contract keeps CNCL whatever is sent. Sale only: endDt (End Date, optional on save, kept when empty, not before the signing date: 400 TRD104; termination.endDmy returns it); purchase and consulting ignore it and end on the approval date. The approver must hold the approver role (400 TRD070) and may be left empty. The confirmation number is the contract document number + -TL (termination.terminationDocNo): 409 TRD091 while the contract has no document number (enter it with PUT /{ctrtCd}). Editable while the draft is being prepared and not in approval (409 TRD038 / TRD036; TRD036 also while an approval of the contract or of an annex is open). Requires WRITE permission, officer in charge only. / Lưu bản nháp biên bản chấm dứt.
+         */
+        put: operations["saveTermination_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/sale-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the sale result
+         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
+         *
+         *     Edit Step 2 [Save] of a sale or purchase brokerage contract in progress: final price, sale contract date, handover date (purchase only; ignored for sale), buyer name (buyerNm, sale only, at most 200 characters, optional) and the debt sale contract file (trdCtrtFileUnqId: one PDF / JPG / PNG of at most 10MB uploaded with attachment type TRADE_CTRT, optional; 400 TRD093). Both are shown to the admin only. Before the registration every value is optional and only stored: no status change, no fee, no publication. After the registration all values are required and the result can be corrected until the fee is collected in full (409 TRD083): the unpaid balance payable after the sale contract follows the new price and date, paid installments stay. Errors: 400 TRD082 (value missing), TRD084 (sale date in the future or before the execution), TRD085 (handover before the sale date), TRD093 (debt sale contract file); 409 TRD081 (consulting, annex), TRD037 (not in progress). Requires WRITE permission, officer in charge only. / Lưu kết quả mua bán.
+         */
+        put: operations["saveSaleResult_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -516,7 +604,7 @@ export interface paths {
          * Change the officer in charge
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. Requires WRITE permission.
+         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. A closed contract (CMPTN / CNCLN) is read-only: 409 TRD087. Requires WRITE permission.
          */
         put: operations["reassignOfficer_4"];
         post?: never;
@@ -1352,14 +1440,14 @@ export interface paths {
         };
         /**
          * Get NPL announcement detail
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     tag = document number. contentEditable=false while published.
          */
         get: operations["getAnnouncement"];
         /**
          * Edit NPL announcement
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Saves content, plus type, published flag and top display when sent, in one transaction (all or nothing). Absent type / published keep their values; absent pinned keeps the top display and its order. Moving to another type needs write access on both sub-menus.
          */
@@ -1740,16 +1828,60 @@ export interface paths {
          * Get contract
          * @description **Screens:** VPA05020301
          *
-         *     Contract or annex with NPLs, draft / signed documents, fees, annexes and terminations (with their minutes files), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
+         *     Contract or annex with NPLs, draft / signed documents, fees, annexes, the termination confirmation (termination: draft and final blocks, docStatusCd) and the Discontinuation Reason (discontinuation), remainingDays (days until the end date, null without one), ctrtTermCd (term rule of a contract without typed dates), the open approval session (openAtrzHstryId / openApproval) and availableActions: the actions the caller can take now, computed by the server from the contract state, the caller and WRITE permission. Requires READ permission.
          */
         get: operations["getContract_2"];
         /**
          * Edit the contract draft
          * @description **Screens:** VPA05020301
          *
-         *     Step 13 / annex 2 (PREPR only): period (end defaults to start + 1 year), price, auto-termination clause, fee terms (LUMP, STAG + advance %, AFTR). Requires WRITE permission.
+         *     Step 13 / annex 2 (PREPR only): period (consulting and the sale extension annex only: end defaults to start + 1 year; a purchase contract runs from the signing date; a sale brokerage contract and an annex of a base contract take no dates: ctrtBgngDt / ctrtEndDt / openEndedYn are ignored without an error, see ctrtTermCd of the detail), price, auto-termination clause (sale only; ignored for purchase), fee terms (LUMP, STAG + advance %, AFTR), contract document number and the approver of the draft (atrzEmpNo, 400 TRD070 when the employee is not an approver of the process). Consulting: the consultant (cnsltEmpNo, picked by the Staff in Charge; active employee, 400 TRD002; not the Staff in Charge, 409 TRD001; change history CNSLT_EMP); the Report Deadline of the detail is the contract date (ctrtBgngDt) + 15 days. The document number is unique over every contract of the three services, compared trimmed and without case: 409 TRD090. A contract being terminated (ENDING, confirmation still a draft and not in approval) or in progress without a number accepts ctrDocNum only (availableActions UPDATE_DOC_NUMBER), so the termination confirmation can take its number; the other fields are ignored. Requires WRITE permission.
          */
         put: operations["updateDraft_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consulting-contracts/{ctrtCd}/termination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the termination confirmation draft
+         * @description **Screens:** VPA05020301
+         *
+         *     Edit Step 4 [Save]: the termination reason and the approver. The first save creates the confirmation; a contract in progress keeps PROGS until it is closed. CMPL (Fulfilled) needs the sale result registered and the fee collected or skipped, for consulting the report published (409 TRD044 / TRD046 / TRD028); CNCL (Early Termination) on a contract in progress is refused (409 TRD088: use POST /discontinuation); EXPR needs a brokerage contract past its end date (400 TRD031, consulting and a sale base annex 400 TRD030), no fee condition (an unpaid fee is noted on the confirmation), and for a sale contract no extension annex being drafted, in approval or awaiting signature (409 TRD102). A discontinued contract keeps CNCL whatever is sent. Sale only: endDt (End Date, optional on save, kept when empty, not before the signing date: 400 TRD104; termination.endDmy returns it); purchase and consulting ignore it and end on the approval date. The approver must hold the approver role (400 TRD070) and may be left empty. The confirmation number is the contract document number + -TL (termination.terminationDocNo): 409 TRD091 while the contract has no document number (enter it with PUT /{ctrtCd}). Editable while the draft is being prepared and not in approval (409 TRD038 / TRD036; TRD036 also while an approval of the contract or of an annex is open). Requires WRITE permission, officer in charge only. / Lưu bản nháp biên bản chấm dứt.
+         */
+        put: operations["saveTermination_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consulting-contracts/{ctrtCd}/sale-result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the sale result
+         * @description **Screens:** VPA05020301
+         *
+         *     Edit Step 2 [Save] of a sale or purchase brokerage contract in progress: final price, sale contract date, handover date (purchase only; ignored for sale), buyer name (buyerNm, sale only, at most 200 characters, optional) and the debt sale contract file (trdCtrtFileUnqId: one PDF / JPG / PNG of at most 10MB uploaded with attachment type TRADE_CTRT, optional; 400 TRD093). Both are shown to the admin only. Before the registration every value is optional and only stored: no status change, no fee, no publication. After the registration all values are required and the result can be corrected until the fee is collected in full (409 TRD083): the unpaid balance payable after the sale contract follows the new price and date, paid installments stay. Errors: 400 TRD082 (value missing), TRD084 (sale date in the future or before the execution), TRD085 (handover before the sale date), TRD093 (debt sale contract file); 409 TRD081 (consulting, annex), TRD037 (not in progress). Requires WRITE permission, officer in charge only. / Lưu kết quả mua bán.
+         */
+        put: operations["saveSaleResult_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1769,7 +1901,7 @@ export interface paths {
          * Save the consulting report
          * @description **Screens:** VPA05020301
          *
-         *     Execution step 1: report PDF and summary (DRFT) once the contract runs and the advance is paid. Consultant or officer. Requires WRITE permission.
+         *     Execution step 1: report PDF, summary and the report approver (atrzEmpNo, optional, kept when omitted; must hold the approver step of PROC_CNSLT_RPTP: 400 TRD070), report DRFT. Allowed once the contract runs and every advance installment is paid (409 TRD024); a balance payable after the execution does not block it. Consultant or officer. Requires WRITE permission. / Lưu báo cáo tư vấn và người duyệt báo cáo.
          */
         put: operations["saveReport"];
         post?: never;
@@ -1791,7 +1923,7 @@ export interface paths {
          * Change the officer in charge
          * @description **Screens:** VPA05020301
          *
-         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. Requires WRITE permission.
+         *     Officer name on the contract popup -> staff search -> reassign, same rules as the member assignee change: any employee with WRITE permission (ROLE_ADMIN included); the new officer must hold the processing role (candidates of the receipt process step 2, 400 otherwise) and, for consulting, differ from the consultant (409 TRD001). The officer of the application, the parent contract and its annexes changes; open approval sessions are kept; the new officer is mailed. Same officer = no change. A closed contract (CMPTN / CNCLN) is read-only: 409 TRD087. Requires WRITE permission.
          */
         put: operations["reassignOfficer_5"];
         post?: never;
@@ -1813,7 +1945,7 @@ export interface paths {
          * Assign the consultant
          * @description **Screens:** VPA05020301
          *
-         *     Step 20 (after the draft approval): consultant in charge of the report and additional consultations. Requires WRITE permission and the approver role of the contract draft approval (consulting flow step 7, 403 TRD005 otherwise).
+         *     Consultant in charge of the report and additional consultations, set by the Staff in Charge (403 TRD017 otherwise) from the draft (PREPR, not while it is in approval: 409 TRD036; other statuses 409 TRD037) until the contract runs (PROGS); the draft edit PUT /{ctrtCd} also takes cnsltEmpNo. Active employee (400 TRD002), not the Staff in Charge (409 TRD001). Logged in the change history (CNSLT_EMP). No approver role needed any more. Requires WRITE permission. / Staff in Charge chọn chuyên gia tư vấn, từ bản nháp.
          */
         put: operations["assignConsultant"];
         post?: never;
@@ -1935,6 +2067,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cic-data/debts/{cicDebtRowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CIC debt row detail / Xem chi tiết khoản nợ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P03 (Debt): all 50 Integrated Form fields with code labels, audited. Requires READ on A04010000.
+         */
+        get: operations["getDebtDetail"];
+        /**
+         * Edit CIC debt row / Sửa dữ liệu khoản nợ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P02 (Debt): updates an existing CIC debt row. 404 CIC005 when missing. Requires WRITE on A04010000.
+         */
+        put: operations["updateDebt"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/collaterals/{cicCltrRowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CIC collateral row detail / Xem chi tiết TSBĐ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P03 (Collateral): all 61 Integrated Form fields with code labels, audited. Requires READ on A04010000.
+         */
+        get: operations["getCollateralDetail"];
+        /**
+         * Edit CIC collateral row / Sửa dữ liệu TSBĐ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P02 (Collateral): updates an existing CIC collateral row. 404 CIC006 when missing. Requires WRITE on A04010000.
+         */
+        put: operations["updateCollateral_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auctions/{auctnNo}": {
         parameters: {
             query?: never;
@@ -1944,14 +2132,14 @@ export interface paths {
         };
         /**
          * Get auction notice
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Latest cycle, with editable / deletable flags. Requires READ permission.
          */
         get: operations["getAuction"];
         /**
          * Update auction notice
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Only while RD/AN with approval DR/RJ: 409 AUC002 otherwise. Requires WRITE permission.
          */
@@ -1959,7 +2147,7 @@ export interface paths {
         post?: never;
         /**
          * Delete one auction notice
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Same rules as the bulk delete. Requires WRITE permission.
          */
@@ -2350,7 +2538,7 @@ export interface paths {
          * Search applications
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Paginated list (VPA05010201) with the derived approval stage and the action available to the current employee. Drafts are excluded. Requires READ permission.
+         *     Paginated list (VPA05010101 / 201 / 301): design status label (displayStatus), masked names and the row action of the current employee (RECEIVE, REQUEST_APPROVAL or null). Drafts are excluded; without displayStatuses Discontinued is left out (ALL returns every status). Default sort: application date, newest first; sortBy: displayStatus, srvcAplyNo, aplyFormYn, srvcAplyDmy, aplyPathCd, mbrNm, mbrNo, orgnzNm, bndCd, prpDsplPrc, rcptEmpNm, aprvDt, cnsltTyCd (consulting type name). Consulting: cnsltTyCd / cnsltTyNm and feeMngId / feeArtclNm (consulting item) on each row, filters cnsltTyCds (SALE, PUR) and feeMngIds, sortBy feeArtclNm. Requires READ permission. / Danh sách đơn theo nhãn trạng thái của thiết kế, tên đã che, mặc định không gồm đơn Discontinued.
          */
         get: operations["getApplications"];
         put?: never;
@@ -2358,7 +2546,7 @@ export interface paths {
          * Register a paper application
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
+         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot; the registering employee is the receiver. Purchase brokerage: the NPL / LOT must be listed (409 TRD059) and in no other transaction (409 TRD060), the desired price is required (400 TRD061). Sale brokerage: the asking price is required (400 TRD061) and, in VND, not above the outstanding principal of the NPL / LOT (400 TRD095); the NPL / LOT is in no purchase or consulting transaction and has no other running sale application (409 TRD060); ctrtKndCd BASE_ANX needs baseCtrtNo, free text (400 TRD094). Consulting: cnsltTyCd (SALE / PUR), feeMngId (consulting item of GET /consulting/fee-items) and cnsltDmndPrpsCn are required (400 TRD008), feeMngId must be a consulting item in use (400 TRD106), the estimated fee keeps the fixed amount of a fixed item (null for a rate item), one NPL or LOT is required (400 TRD020); PUR links a listed NPL / LOT only (409 TRD059) in no other transaction (409 TRD060), SALE an NPL / LOT in no other transaction and without another running sale application (409 TRD060); srcInqryPstNo (Linked Direct Inquiry, ≤ 20) is optional. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
          */
         post: operations["create_1"];
         delete?: never;
@@ -2402,7 +2590,7 @@ export interface paths {
          * Receive a application
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Step 7: RCPT -> PRCS, starts PROC_DSPSL_MDT_RCPT, assigns the officer in charge and mails the applicant the documents to post. Requires WRITE permission.
+         *     Step 7: RCPT -> PRCS, assigns the officer in charge (no approval session yet: it opens at Request Approval) and, when approverEmpNo is sent, stores the approver (400 TRD067 when the employee does not hold the approver role), mails the applicant the documents to post and mails the officer. Sale brokerage: ctrtKndCd / baseCtrtNo, when sent, replace the contract kind of the application (400 TRD094 when BASE_ANX has no base contract number) and are written to the change history. Requires WRITE permission.
          */
         post: operations["receive"];
         delete?: never;
@@ -2424,7 +2612,7 @@ export interface paths {
          * Check documents
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' -> DCIN with the missing documents. Requires WRITE permission.
+         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' with missingNote -> DCIN; 'N' without it saves the checklist and keeps the status (400 TRD013 at DCOK). Sale brokerage: the collateral documents (CLTR_DOC) are required by default only when the NPL / LOT has a collateral. Requires WRITE permission.
          */
         post: operations["checkDocuments"];
         delete?: never;
@@ -2446,7 +2634,7 @@ export interface paths {
          * Cancel a application
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session. Requires WRITE permission.
+         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session; 409 TRD011 while it is Pending Approval. Requires WRITE permission.
          */
         post: operations["cancel"];
         delete?: never;
@@ -2468,7 +2656,7 @@ export interface paths {
          * Request application approval
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
+         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). It opens the receipt approval session (atrzHstryId, APR number) and goes to the approver stored on the application (approverEmpNo of Register / Edit / receipt); 409 TRD066 when none is stored. The body is optional and holds only the comment. Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
          */
         post: operations["requestApproval"];
         delete?: never;
@@ -2488,7 +2676,7 @@ export interface paths {
          * Search applications
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Paginated list (VPA05010201) with the derived approval stage and the action available to the current employee. Drafts are excluded. Requires READ permission.
+         *     Paginated list (VPA05010101 / 201 / 301): design status label (displayStatus), masked names and the row action of the current employee (RECEIVE, REQUEST_APPROVAL or null). Drafts are excluded; without displayStatuses Discontinued is left out (ALL returns every status). Default sort: application date, newest first; sortBy: displayStatus, srvcAplyNo, aplyFormYn, srvcAplyDmy, aplyPathCd, mbrNm, mbrNo, orgnzNm, bndCd, prpDsplPrc, rcptEmpNm, aprvDt, cnsltTyCd (consulting type name). Consulting: cnsltTyCd / cnsltTyNm and feeMngId / feeArtclNm (consulting item) on each row, filters cnsltTyCds (SALE, PUR) and feeMngIds, sortBy feeArtclNm. Requires READ permission. / Danh sách đơn theo nhãn trạng thái của thiết kế, tên đã che, mặc định không gồm đơn Discontinued.
          */
         get: operations["getApplications_1"];
         put?: never;
@@ -2496,7 +2684,7 @@ export interface paths {
          * Register a paper application
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
+         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot; the registering employee is the receiver. Purchase brokerage: the NPL / LOT must be listed (409 TRD059) and in no other transaction (409 TRD060), the desired price is required (400 TRD061). Sale brokerage: the asking price is required (400 TRD061) and, in VND, not above the outstanding principal of the NPL / LOT (400 TRD095); the NPL / LOT is in no purchase or consulting transaction and has no other running sale application (409 TRD060); ctrtKndCd BASE_ANX needs baseCtrtNo, free text (400 TRD094). Consulting: cnsltTyCd (SALE / PUR), feeMngId (consulting item of GET /consulting/fee-items) and cnsltDmndPrpsCn are required (400 TRD008), feeMngId must be a consulting item in use (400 TRD106), the estimated fee keeps the fixed amount of a fixed item (null for a rate item), one NPL or LOT is required (400 TRD020); PUR links a listed NPL / LOT only (409 TRD059) in no other transaction (409 TRD060), SALE an NPL / LOT in no other transaction and without another running sale application (409 TRD060); srcInqryPstNo (Linked Direct Inquiry, ≤ 20) is optional. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
          */
         post: operations["create_2"];
         delete?: never;
@@ -2540,7 +2728,7 @@ export interface paths {
          * Receive a application
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Step 7: RCPT -> PRCS, starts PROC_DSPSL_MDT_RCPT, assigns the officer in charge and mails the applicant the documents to post. Requires WRITE permission.
+         *     Step 7: RCPT -> PRCS, assigns the officer in charge (no approval session yet: it opens at Request Approval) and, when approverEmpNo is sent, stores the approver (400 TRD067 when the employee does not hold the approver role), mails the applicant the documents to post and mails the officer. Sale brokerage: ctrtKndCd / baseCtrtNo, when sent, replace the contract kind of the application (400 TRD094 when BASE_ANX has no base contract number) and are written to the change history. Requires WRITE permission.
          */
         post: operations["receive_1"];
         delete?: never;
@@ -2562,7 +2750,7 @@ export interface paths {
          * Check documents
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' -> DCIN with the missing documents. Requires WRITE permission.
+         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' with missingNote -> DCIN; 'N' without it saves the checklist and keeps the status (400 TRD013 at DCOK). Sale brokerage: the collateral documents (CLTR_DOC) are required by default only when the NPL / LOT has a collateral. Requires WRITE permission.
          */
         post: operations["checkDocuments_1"];
         delete?: never;
@@ -2584,7 +2772,7 @@ export interface paths {
          * Cancel a application
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session. Requires WRITE permission.
+         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session; 409 TRD011 while it is Pending Approval. Requires WRITE permission.
          */
         post: operations["cancel_1"];
         delete?: never;
@@ -2606,7 +2794,7 @@ export interface paths {
          * Request application approval
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
+         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). It opens the receipt approval session (atrzHstryId, APR number) and goes to the approver stored on the application (approverEmpNo of Register / Edit / receipt); 409 TRD066 when none is stored. The body is optional and holds only the comment. Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
          */
         post: operations["requestApproval_1"];
         delete?: never;
@@ -2626,7 +2814,7 @@ export interface paths {
          * Search applications
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Paginated list (VPA05010201) with the derived approval stage and the action available to the current employee. Drafts are excluded. Requires READ permission.
+         *     Paginated list (VPA05010101 / 201 / 301): design status label (displayStatus), masked names and the row action of the current employee (RECEIVE, REQUEST_APPROVAL or null). Drafts are excluded; without displayStatuses Discontinued is left out (ALL returns every status). Default sort: application date, newest first; sortBy: displayStatus, srvcAplyNo, aplyFormYn, srvcAplyDmy, aplyPathCd, mbrNm, mbrNo, orgnzNm, bndCd, prpDsplPrc, rcptEmpNm, aprvDt, cnsltTyCd (consulting type name). Consulting: cnsltTyCd / cnsltTyNm and feeMngId / feeArtclNm (consulting item) on each row, filters cnsltTyCds (SALE, PUR) and feeMngIds, sortBy feeArtclNm. Requires READ permission. / Danh sách đơn theo nhãn trạng thái của thiết kế, tên đã che, mặc định không gồm đơn Discontinued.
          */
         get: operations["getApplications_2"];
         put?: never;
@@ -2634,7 +2822,7 @@ export interface paths {
          * Register a paper application
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
+         *     Manual registration (VPA050102P01) for an active member and a registered NPL or lot; the registering employee is the receiver. Purchase brokerage: the NPL / LOT must be listed (409 TRD059) and in no other transaction (409 TRD060), the desired price is required (400 TRD061). Sale brokerage: the asking price is required (400 TRD061) and, in VND, not above the outstanding principal of the NPL / LOT (400 TRD095); the NPL / LOT is in no purchase or consulting transaction and has no other running sale application (409 TRD060); ctrtKndCd BASE_ANX needs baseCtrtNo, free text (400 TRD094). Consulting: cnsltTyCd (SALE / PUR), feeMngId (consulting item of GET /consulting/fee-items) and cnsltDmndPrpsCn are required (400 TRD008), feeMngId must be a consulting item in use (400 TRD106), the estimated fee keeps the fixed amount of a fixed item (null for a rate item), one NPL or LOT is required (400 TRD020); PUR links a listed NPL / LOT only (409 TRD059) in no other transaction (409 TRD060), SALE an NPL / LOT in no other transaction and without another running sale application (409 TRD060); srcInqryPstNo (Linked Direct Inquiry, ≤ 20) is optional. aplySttsCd PRCS receives it at once for tkcgEmpNo. Requires WRITE permission.
          */
         post: operations["create_3"];
         delete?: never;
@@ -2678,7 +2866,7 @@ export interface paths {
          * Receive a application
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Step 7: RCPT -> PRCS, starts PROC_DSPSL_MDT_RCPT, assigns the officer in charge and mails the applicant the documents to post. Requires WRITE permission.
+         *     Step 7: RCPT -> PRCS, assigns the officer in charge (no approval session yet: it opens at Request Approval) and, when approverEmpNo is sent, stores the approver (400 TRD067 when the employee does not hold the approver role), mails the applicant the documents to post and mails the officer. Sale brokerage: ctrtKndCd / baseCtrtNo, when sent, replace the contract kind of the application (400 TRD094 when BASE_ANX has no base contract number) and are written to the change history. Requires WRITE permission.
          */
         post: operations["receive_2"];
         delete?: never;
@@ -2700,7 +2888,7 @@ export interface paths {
          * Check documents
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' -> DCIN with the missing documents. Requires WRITE permission.
+         *     Steps 11-1 / 11-1a / 11-2 by the officer in charge: 'Y' -> DCOK (approval can be requested), 'N' with missingNote -> DCIN; 'N' without it saves the checklist and keeps the status (400 TRD013 at DCOK). Sale brokerage: the collateral documents (CLTR_DOC) are required by default only when the NPL / LOT has a collateral. Requires WRITE permission.
          */
         post: operations["checkDocuments_2"];
         delete?: never;
@@ -2722,7 +2910,7 @@ export interface paths {
          * Cancel a application
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session. Requires WRITE permission.
+         *     Cancel step 1-2: cancels an application that is not approved yet (CNCL) and closes its open approval session; 409 TRD011 while it is Pending Approval. Requires WRITE permission.
          */
         post: operations["cancel_2"];
         delete?: never;
@@ -2744,7 +2932,7 @@ export interface paths {
          * Request application approval
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
+         *     Step 11-3 by the officer in charge, only with complete documents (DCOK). It opens the receipt approval session (atrzHstryId, APR number) and goes to the approver stored on the application (approverEmpNo of Register / Edit / receipt); 409 TRD066 when none is stored. The body is optional and holds only the comment. Approval through POST /api/v1/approvals/{atrzHstryId}/approve creates the contract draft (11-5); a rejection keeps DCOK. Requires WRITE permission.
          */
         post: operations["requestApproval_2"];
         delete?: never;
@@ -2787,7 +2975,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -2797,19 +2985,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register a termination
+         * Preview the termination confirmation with unsaved values
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Termination 1: PROGS -> ENDING with the reason and the fee handling. With the auto-termination clause the contract ends at once. Requires WRITE permission.
+         *     [Preview] of Step 4: the body of PUT /{ctrtCd}/termination is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with contract.termination replaced by the values of the body (endRsnCd, atrzEmpNo, atrzEmpNm; sale also endDmy, the typed or stored End Date). Every service prints form 12 (report RPT_TRD_END); the confirmation number is the contract document number + -TL, so 409 TRD091 while the contract has no document number. Requires WRITE permission, officer in charge only. / Xem trước biên bản chấm dứt, không lưu.
          */
-        post: operations["startTermination"];
+        post: operations["previewTermination"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/signed-scan": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -2819,78 +3007,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Attach the signed settlement minutes
+         * Upload the executed termination confirmation (Final)
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Termination 17 (SGNCP). Requires WRITE permission.
+         *     The confirmation is signed on paper, without an approval in the system. At Awaiting Signature: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then closes the contract: CMPTN for Fulfilled and Expired (progressLabelCd BROKERAGE_COMPLETED), CNCLN for a discontinued contract (DISCONTINUED), end date = the typed End Date of a sale contract, else the approval date (replacing the copy keeps the sale End Date), the customer is mailed (CODE0044). After the contract is closed the same call only replaces the three values and records each change (Change History rows with chgTrgtSeCd CTRT_END). Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date); 409 TRD038 (not awaiting signature), TRD089 (closed without an executed copy). Requires WRITE permission, officer in charge only. / Tải biên bản chấm dứt đã ký.
          */
-        post: operations["attachTerminationScan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/signature-approval": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Request settlement minutes signature approval
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Termination 15-1 (PROC_DSPSL_MDT_END_SIGN); approval -> SGNCP. Requires WRITE permission.
-         */
-        post: operations["requestTerminationSignature"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/draft-registration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register the settlement minutes for signature
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Termination 9: form 12 draft, DRFAPR -> SGNWT; mails the member. Requires WRITE permission.
-         */
-        post: operations["registerTerminationDraft"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/termination/completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete the termination
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Termination 18: contract CMPTN (performed) or CNCLN; unsold NPLs hidden; collected fees refunded (RFPL) or open claims cancelled (CLCN); mails the member. Purchase: 409 when another active purchase contract exists or termination conditions are not met (CNCL only before delivery); 400 on invalid reason. Requires WRITE permission.
-         */
-        post: operations["completeTermination"];
+        post: operations["uploadTerminationCopy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2910,7 +3032,7 @@ export interface paths {
          * Request termination approval
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Termination 2 (PROC_DSPSL_MDT_END); approval -> DRFAPR. Requires WRITE permission.
+         *     Edit Step 4 [Request Approval]: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}/termination); no body. Response: atrzHstryId and atrzNo of the confirmation session just opened. Sale: 400 TRD103 without an End Date, 400 TRD104 when it is before the signing date; Expired again checks the extension annex (409 TRD102). 409 TRD091 without the contract document number, 409 TRD069 without an approver, 409 TRD038 without a draft being prepared, 409 TRD036 while it is in approval. Approval: a contract that was executed goes to Awaiting Signature (termination.endSttsCd SGNWT, sgnRqstDt) and the customer is mailed the signing request (CODE0043); an approved Expired confirmation of a sale contract takes its listed NPLs off the market at once (ON -> SP); a contract discontinued before it was executed is closed at once (CNCLN, termination CMPTN, end date = the typed End Date for sale, else the approval day, mail CODE0044). A rejection keeps the draft (docStatusCd REJECTED) for another request. Requires WRITE permission, officer in charge only. / Gửi duyệt biên bản chấm dứt.
          */
         post: operations["requestTerminationApproval"];
         delete?: never;
@@ -2919,7 +3041,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/signed-scan": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-result/registration": {
         parameters: {
             query?: never;
             header?: never;
@@ -2929,19 +3051,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Attach the signed scan
+         * Register the sale result
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 31 / annex 18 (SGNCP). Requires WRITE permission.
+         *     Edit Step 2 [Register Sale Result]: the values of the body over the saved ones, all required (400 TRD082). Registered once (again: 409 TRD049), without an approval and whether or not the advance is paid: progressLabelCd becomes SALE_COMPLETED (the contract status stays PROGS). A sale contract marks its NPLs sold and writes their Sale Information. The balance payable after the sale contract is created (the fee of an "amount not fixed" contract = final price x rate, not below the minimum) and its payment request is mailed at once. Same date errors as [Save]. Requires WRITE permission, officer in charge only. / Đăng ký kết quả mua bán.
          */
-        post: operations["attachSignedScan"];
+        post: operations["registerSaleResult"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/signature-approval": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -2951,78 +3073,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request signature approval
+         * Preview the draft with unsaved values
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 29-1 / annex 16-1: the approver checks the member-signed document and signs for VAMC (PROC_DSPSL_MDT_SIGN); approval -> SGNCP. Requires WRITE permission.
+         *     [Preview] of the edit form: the body of PUT /{ctrtCd} is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with the values of the body laid over it; it lives as long as a print token (default 5 minutes). Reports: purchase RPT_PUR_CTRT, sale RPT_DSPSL_CTRT (annex of a base contract: form 10), consulting RPT_CNSLT_CTRT (form 18, with cnsltEmpNm and reportDeadlineDmy). 400 TRD077 when the kind has no contract report. Requires WRITE permission. / Xem trước bản nháp với giá trị đang nhập, không lưu.
          */
-        post: operations["requestSignatureApproval"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/sale-completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record the sale completion
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Step 39: actual price and sale date, NPLs marked sold (SD), remaining fee issued for STAG / AFTR and mailed. Requires WRITE permission.
-         */
-        post: operations["completeTrade"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/renewal-decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decide the renewal of an expiring contract
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Expiry 2: EXTEND_ANNEX creates an extension annex; NEW_CONTRACT registers the termination (expired) and a new contract draft; NO_EXTEND registers the termination (expired). Requires WRITE permission.
-         */
-        post: operations["decideRenewal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/fees/{feeId}/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record a fee refund
-         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
-         *
-         *     Termination 18: refund transferred (RFPL -> RFCP). Requires WRITE permission.
-         */
-        post: operations["refundFee"];
+        post: operations["previewDraft"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3039,10 +3095,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Confirm a fee transfer
+         * Confirm a fee payment ([Paid]) / Xác nhận đã thanh toán phí
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 37 / annex 24. Requires WRITE permission. The amount must be greater than 0 (400 TRD003); a fee already received returns 409 TRD004.
+         *     Marks an unpaid installment as paid in full on paidDt (today when the body or the date is left out). Requires WRITE permission and the officer in charge. A date after today returns 400 TRD080; an installment already paid 409 TRD004; a contract that is not running 409 TRD037. When every installment is paid the fee is complete (allPaid). / Đánh dấu khoản phí đã thanh toán đủ vào ngày paidDt (mặc định hôm nay).
          */
         post: operations["confirmFeeReceipt"];
         delete?: never;
@@ -3051,7 +3107,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/draft-registration": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -3061,19 +3117,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register the draft for signature
+         * Upload the executed copy (Final Contract)
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 23 / annex 10: DRFAPR -> SGNWT with the PDF the member prints, signs and posts; mails the member. Requires WRITE permission.
+         *     The contract is signed on paper, without an approval in the system. At SGNWT: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then concludes the contract: PROGS, conclusion date = approval date, first installment, NPLs published for sale contracts, extension / price annexes update the parent, the customer is mailed. A sale brokerage contract then runs from the approval date to approval date + 1 year - 1 day (a start typed earlier is overwritten); an annex of a base contract starts that day and has no end date. From PROGS on the same call only replaces the three values and records each change; for those two sale types another approval date also moves the term (change item CTRT_PERIOD), unless the contract has a concluded extension annex or a termination record. Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date). Requires WRITE permission. / Tải bản hợp đồng đã ký, người ký và ngày ký.
          */
-        post: operations["registerDraft"];
+        post: operations["uploadExecutedCopy"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sale-brokerage-contracts/{ctrtCd}/conclusion": {
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/discontinuation": {
         parameters: {
             query?: never;
             header?: never;
@@ -3083,12 +3139,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Conclude the contract
+         * Discontinue the contract
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 32 / annex 19: SGNCP with a scan -> PROGS; first installment (LUMP / STAG advance); NPLs published (step 38) for brokerage contracts and base contract annexes; extension / price annexes update the parent. Requires WRITE permission.
+         *     [Discontinue Contract] with its reason (required, at most 1000 characters), by the officer in charge, without an approval. Allowed from Drafting Contract to Sale Completed (PREPR, SGNWT, PROGS) while no termination confirmation is open: 409 TRD086 otherwise (also for an annex), 409 TRD050 when a confirmation is already being prepared. At once: ctrtSttsCd ENDING, progressLabelCd DISCONTINUED, a termination confirmation with the reason CNCL (Early Termination) is created, open draft / annex approvals are closed (REJECTED by the system, with the reason), annexes not executed yet end (CNCLN), the listing of a purchase or consulting contract is free for other applications again, the listed NPLs of a sale contract (Disclosure Status ON) become SP and their collaterals leave the market at once (not listed or sold NPLs stay; Change History item LINK ON -> SP), the customer is mailed (CODE0073). It cannot be undone; only Step 4 can be prepared afterwards. Requires WRITE permission. / Dừng hợp đồng.
          */
-        post: operations["conclude"];
+        post: operations["discontinue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3108,7 +3164,7 @@ export interface paths {
          * Request draft approval
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Step 16 / annex 3: PROC_DSPSL_MDT_CTRT (contract) or PROC_DSPSL_MDT_ANX (annex); approval -> DRFAPR. Requires WRITE permission.
+         *     Step 16 / annex 3: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}); no body. 400 TRD068 without the contract document number, 409 TRD090 when another contract took the number meanwhile, 409 TRD069 without an approver. Approval moves the contract straight to SGNWT and mails the customer the signing request; a rejection keeps PREPR. Requires WRITE permission. / Gửi duyệt bản nháp tới người duyệt đã lưu.
          */
         post: operations["requestDraftApproval"];
         delete?: never;
@@ -3127,10 +3183,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create an annex
+         * Create the extension annex
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Annex 2: extension (new end date), price change (new price), after-sale or other annex of a brokerage contract in progress. Requires WRITE permission.
+         *     [Extension Annex] of a sale brokerage contract in progress (Figma v0.8). Allowed from 30 days before the end date to the end date included, while no annex of the contract is being prepared (PREPR / SGNWT) and before the sale result is registered; one 409 per rule: TRD096 not a sale brokerage contract with an end date (also an annex), TRD097 not in progress, TRD101 sale result registered, TRD100 an annex not finished, TRD098 before the window (date it opens), TRD099 past the end date. The new term runs from the day after the current end date for one year (start + 1 year - 1 day) and is kept when the annex is executed later. Body: newPrpPrc (optional new asking price, greater than 0, at most the outstanding principal when the contract and the NPL are in VND: 400 TRD095) and anxCn (optional, at most 1000 characters); anxPrpsCd and newEndDt are ignored. The annex (number {contract no}-01, -02) is drafted with PUT /{anxCd}, approved with POST /{anxCd}/approval and executed with POST /{anxCd}/executed-copy, which moves the end date and the price of this contract. Requires WRITE permission, officer in charge only. / Lập phụ lục gia hạn.
          */
         post: operations["createAnnex"];
         delete?: never;
@@ -3273,7 +3329,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/trade-conclusion": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -3283,19 +3339,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Record the trade conclusion
+         * Preview the termination confirmation with unsaved values
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 38: purchase contract with the holder signed (date, actual price; see dspslCtrtCd for the linked sale contract), remaining fee issued and mailed. Requires WRITE permission.
+         *     [Preview] of Step 4: the body of PUT /{ctrtCd}/termination is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with contract.termination replaced by the values of the body (endRsnCd, atrzEmpNo, atrzEmpNm; sale also endDmy, the typed or stored End Date). Every service prints form 12 (report RPT_TRD_END); the confirmation number is the contract document number + -TL, so 409 TRD091 while the contract has no document number. Requires WRITE permission, officer in charge only. / Xem trước biên bản chấm dứt, không lưu.
          */
-        post: operations["completeTrade_1"];
+        post: operations["previewTermination_1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -3305,100 +3361,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register a termination
+         * Upload the executed termination confirmation (Final)
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Termination 1: PROGS -> ENDING with the reason and the fee handling. With the auto-termination clause the contract ends at once. Requires WRITE permission.
+         *     The confirmation is signed on paper, without an approval in the system. At Awaiting Signature: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then closes the contract: CMPTN for Fulfilled and Expired (progressLabelCd BROKERAGE_COMPLETED), CNCLN for a discontinued contract (DISCONTINUED), end date = the typed End Date of a sale contract, else the approval date (replacing the copy keeps the sale End Date), the customer is mailed (CODE0044). After the contract is closed the same call only replaces the three values and records each change (Change History rows with chgTrgtSeCd CTRT_END). Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date); 409 TRD038 (not awaiting signature), TRD089 (closed without an executed copy). Requires WRITE permission, officer in charge only. / Tải biên bản chấm dứt đã ký.
          */
-        post: operations["startTermination_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/signed-scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Attach the signed settlement minutes
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Termination 17 (SGNCP). Requires WRITE permission.
-         */
-        post: operations["attachTerminationScan_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/signature-approval": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Request settlement minutes signature approval
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Termination 15-1 (PROC_DSPSL_MDT_END_SIGN); approval -> SGNCP. Requires WRITE permission.
-         */
-        post: operations["requestTerminationSignature_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/draft-registration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register the settlement minutes for signature
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Termination 9: form 12 draft, DRFAPR -> SGNWT; mails the member. Requires WRITE permission.
-         */
-        post: operations["registerTerminationDraft_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/termination/completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete the termination
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Termination 18: contract CMPTN (performed) or CNCLN; unsold NPLs hidden; collected fees refunded (RFPL) or open claims cancelled (CLCN); mails the member. Purchase: 409 when another active purchase contract exists or termination conditions are not met (CNCL only before delivery); 400 on invalid reason. Requires WRITE permission.
-         */
-        post: operations["completeTermination_1"];
+        post: operations["uploadTerminationCopy_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3418,7 +3386,7 @@ export interface paths {
          * Request termination approval
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Termination 2 (PROC_DSPSL_MDT_END); approval -> DRFAPR. Requires WRITE permission.
+         *     Edit Step 4 [Request Approval]: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}/termination); no body. Response: atrzHstryId and atrzNo of the confirmation session just opened. Sale: 400 TRD103 without an End Date, 400 TRD104 when it is before the signing date; Expired again checks the extension annex (409 TRD102). 409 TRD091 without the contract document number, 409 TRD069 without an approver, 409 TRD038 without a draft being prepared, 409 TRD036 while it is in approval. Approval: a contract that was executed goes to Awaiting Signature (termination.endSttsCd SGNWT, sgnRqstDt) and the customer is mailed the signing request (CODE0043); an approved Expired confirmation of a sale contract takes its listed NPLs off the market at once (ON -> SP); a contract discontinued before it was executed is closed at once (CNCLN, termination CMPTN, end date = the typed End Date for sale, else the approval day, mail CODE0044). A rejection keeps the draft (docStatusCd REJECTED) for another request. Requires WRITE permission, officer in charge only. / Gửi duyệt biên bản chấm dứt.
          */
         post: operations["requestTerminationApproval_1"];
         delete?: never;
@@ -3427,7 +3395,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/signed-scan": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/sale-result/registration": {
         parameters: {
             query?: never;
             header?: never;
@@ -3437,19 +3405,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Attach the signed scan
+         * Register the sale result
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 31 / annex 18 (SGNCP). Requires WRITE permission.
+         *     Edit Step 2 [Register Sale Result]: the values of the body over the saved ones, all required (400 TRD082). Registered once (again: 409 TRD049), without an approval and whether or not the advance is paid: progressLabelCd becomes SALE_COMPLETED (the contract status stays PROGS). A sale contract marks its NPLs sold and writes their Sale Information. The balance payable after the sale contract is created (the fee of an "amount not fixed" contract = final price x rate, not below the minimum) and its payment request is mailed at once. Same date errors as [Save]. Requires WRITE permission, officer in charge only. / Đăng ký kết quả mua bán.
          */
-        post: operations["attachSignedScan_1"];
+        post: operations["registerSaleResult_1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/signature-approval": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -3459,56 +3427,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request signature approval
+         * Preview the draft with unsaved values
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 29-1 / annex 16-1: the approver checks the member-signed document and signs for VAMC (PROC_DSPSL_MDT_SIGN); approval -> SGNCP. Requires WRITE permission.
+         *     [Preview] of the edit form: the body of PUT /{ctrtCd} is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with the values of the body laid over it; it lives as long as a print token (default 5 minutes). Reports: purchase RPT_PUR_CTRT, sale RPT_DSPSL_CTRT (annex of a base contract: form 10), consulting RPT_CNSLT_CTRT (form 18, with cnsltEmpNm and reportDeadlineDmy). 400 TRD077 when the kind has no contract report. Requires WRITE permission. / Xem trước bản nháp với giá trị đang nhập, không lưu.
          */
-        post: operations["requestSignatureApproval_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/renewal-decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decide the renewal of an expiring contract
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Expiry step 2 (after the end date passed without a trade): EXTEND_ANNEX creates an extension annex; NEW_CONTRACT registers the termination (expired) and a new contract draft; NO_EXTEND registers the termination (expired). Requires WRITE permission.
-         */
-        post: operations["decideRenewal_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/fees/{feeId}/refund": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record a fee refund
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Termination 18: refund transferred (RFPL -> RFCP). Requires WRITE permission.
-         */
-        post: operations["refundFee_1"];
+        post: operations["previewDraft_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3525,10 +3449,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Confirm a fee transfer
+         * Confirm a fee payment ([Paid]) / Xác nhận đã thanh toán phí
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 37 / annex 24. Requires WRITE permission. The amount must be greater than 0 (400 TRD003); a fee already received returns 409 TRD004.
+         *     Marks an unpaid installment as paid in full on paidDt (today when the body or the date is left out). Requires WRITE permission and the officer in charge. A date after today returns 400 TRD080; an installment already paid 409 TRD004; a contract that is not running 409 TRD037. When every installment is paid the fee is complete (allPaid). / Đánh dấu khoản phí đã thanh toán đủ vào ngày paidDt (mặc định hôm nay).
          */
         post: operations["confirmFeeReceipt_1"];
         delete?: never;
@@ -3537,7 +3461,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/draft-registration": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -3547,19 +3471,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register the draft for signature
+         * Upload the executed copy (Final Contract)
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 23 / annex 10: DRFAPR -> SGNWT with the PDF the member prints, signs and posts; mails the member. Requires WRITE permission.
+         *     The contract is signed on paper, without an approval in the system. At SGNWT: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then concludes the contract: PROGS, conclusion date = approval date, first installment, NPLs published for sale contracts, extension / price annexes update the parent, the customer is mailed. A sale brokerage contract then runs from the approval date to approval date + 1 year - 1 day (a start typed earlier is overwritten); an annex of a base contract starts that day and has no end date. From PROGS on the same call only replaces the three values and records each change; for those two sale types another approval date also moves the term (change item CTRT_PERIOD), unless the contract has a concluded extension annex or a termination record. Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date). Requires WRITE permission. / Tải bản hợp đồng đã ký, người ký và ngày ký.
          */
-        post: operations["registerDraft_1"];
+        post: operations["uploadExecutedCopy_1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/delivery": {
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/discontinuation": {
         parameters: {
             query?: never;
             header?: never;
@@ -3569,34 +3493,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Record the delivery
+         * Discontinue the contract
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 40: handover completed after the trade conclusion. Requires WRITE permission.
+         *     [Discontinue Contract] with its reason (required, at most 1000 characters), by the officer in charge, without an approval. Allowed from Drafting Contract to Sale Completed (PREPR, SGNWT, PROGS) while no termination confirmation is open: 409 TRD086 otherwise (also for an annex), 409 TRD050 when a confirmation is already being prepared. At once: ctrtSttsCd ENDING, progressLabelCd DISCONTINUED, a termination confirmation with the reason CNCL (Early Termination) is created, open draft / annex approvals are closed (REJECTED by the system, with the reason), annexes not executed yet end (CNCLN), the listing of a purchase or consulting contract is free for other applications again, the listed NPLs of a sale contract (Disclosure Status ON) become SP and their collaterals leave the market at once (not listed or sold NPLs stay; Change History item LINK ON -> SP), the customer is mailed (CODE0073). It cannot be undone; only Step 4 can be prepared afterwards. Requires WRITE permission. / Dừng hợp đồng.
          */
-        post: operations["recordDelivery"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/conclusion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Conclude the contract
-         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
-         *
-         *     Step 32 / annex 19: SGNCP with a scan -> PROGS; first installment (LUMP / STAG advance); NPLs published (step 38) for brokerage contracts and base contract annexes; extension / price annexes update the parent. Requires WRITE permission.
-         */
-        post: operations["conclude_1"];
+        post: operations["discontinue_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3616,7 +3518,7 @@ export interface paths {
          * Request draft approval
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Step 16 / annex 3: PROC_DSPSL_MDT_CTRT (contract) or PROC_DSPSL_MDT_ANX (annex); approval -> DRFAPR. Requires WRITE permission.
+         *     Step 16 / annex 3: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}); no body. 400 TRD068 without the contract document number, 409 TRD090 when another contract took the number meanwhile, 409 TRD069 without an approver. Approval moves the contract straight to SGNWT and mails the customer the signing request; a rejection keeps PREPR. Requires WRITE permission. / Gửi duyệt bản nháp tới người duyệt đã lưu.
          */
         post: operations["requestDraftApproval_1"];
         delete?: never;
@@ -3635,10 +3537,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create an annex
+         * Create an annex (not available)
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Extension step 1 - 4: extension annex (new end date) of a purchase brokerage contract in progress; then the shared lifecycle with PROC_PUR_MDT_ANX. Requires WRITE permission.
+         *     Purchase brokerage contracts have no annex and no renewal (PM answer 22/12/2026): always 409 TRD092. Annexes created before stay readable in the contract detail. Requires WRITE permission. / Hợp đồng môi giới mua không có phụ lục: luôn trả 409 TRD092.
          */
         post: operations["createAnnex_1"];
         delete?: never;
@@ -3767,6 +3669,28 @@ export interface paths {
          * @description Fetches Vietcombank rates, recorded as a MANUAL run by the caller; returns the new status. 503 EXR001 when no rate could be received, 409 BAT007 while a sync is already running. System admin (ROLE_ADMIN) only, on top of WRITE permission.
          */
         post: operations["sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ocr/document-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit AI OCR document job / Gửi tài liệu cho AI đọc
+         * @description **Screens:** VPA030100P01, VPA040200P01, VPA040300P01, VPA040400P01, VPA050101P01, VPA050102P01, VPA050103P01
+         *
+         *     multipart/form-data: part 'request' (JSON, application/json) and one or more parts 'files' (JPG, PNG or PDF, 10 MB each). The backend stores the uploads itself and sends them to Fasoo AI (/v1/document-jobs); a storage path from the client is not accepted. For ID cards, waitSec defaults to ocr.fasoo.wait-sec (20s) to return 'done' immediately when ready. In a finished job date and name fields carry the AI text in 'value' and the system value in 'mapped'. Requires WRITE permission on the calling screen's menu. / Gửi multipart/form-data gồm part 'request' (JSON) và các part 'files'; backend tự lưu tệp, không nhận đường dẫn từ client.
+         */
+        post: operations["submitJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4465,7 +4389,7 @@ export interface paths {
         put?: never;
         /**
          * Suspend and repost
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     AN/IP/PS: the cycle is cancelled (CN) with the reason, its valid bids are cancelled and a new cycle starts as AN (optionally with a new schedule). Bidders keep their qualification. Requires WRITE permission.
          */
@@ -4487,7 +4411,7 @@ export interface paths {
         put?: never;
         /**
          * Start auction
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     AN -> IP once the scheduled start is reached and a bidder is qualified (409 AUC008). Requires WRITE permission.
          */
@@ -4509,7 +4433,7 @@ export interface paths {
         put?: never;
         /**
          * Close and confirm winner
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     IP -> AW (highest valid bid, earliest on a tie; award recorded) or FL (no bid) once the scheduled end is reached (409 AUC009). Cannot be undone. Requires WRITE permission.
          */
@@ -4820,7 +4744,7 @@ export interface paths {
         };
         /**
          * List NPL announcements
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Filter by type (APPR, SALE, AUCT); pinnedOnly=true for View Major Notices. Keyword matches number, title or document number.
          */
@@ -4828,14 +4752,14 @@ export interface paths {
         put?: never;
         /**
          * Create NPL announcement
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Default unpublished. At most 5 announcements can be published with top display.
          */
         post: operations["createAnnouncement"];
         /**
          * Delete NPL announcements
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Soft-deletes the selected announcements.
          */
@@ -5169,7 +5093,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/termination": {
+    "/api/v1/consulting-contracts/{ctrtCd}/termination/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -5179,19 +5103,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register a termination
+         * Preview the termination confirmation with unsaved values
          * @description **Screens:** VPA05020301
          *
-         *     Termination 1: PROGS -> ENDING with the reason and the fee handling. With the auto-termination clause the contract ends at once. Requires WRITE permission.
+         *     [Preview] of Step 4: the body of PUT /{ctrtCd}/termination is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with contract.termination replaced by the values of the body (endRsnCd, atrzEmpNo, atrzEmpNm; sale also endDmy, the typed or stored End Date). Every service prints form 12 (report RPT_TRD_END); the confirmation number is the contract document number + -TL, so 409 TRD091 while the contract has no document number. Requires WRITE permission, officer in charge only. / Xem trước biên bản chấm dứt, không lưu.
          */
-        post: operations["startTermination_2"];
+        post: operations["previewTermination_2"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/termination/signed-scan": {
+    "/api/v1/consulting-contracts/{ctrtCd}/termination/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -5201,78 +5125,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Attach the signed settlement minutes
+         * Upload the executed termination confirmation (Final)
          * @description **Screens:** VPA05020301
          *
-         *     Termination 17 (SGNCP). Requires WRITE permission.
+         *     The confirmation is signed on paper, without an approval in the system. At Awaiting Signature: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then closes the contract: CMPTN for Fulfilled and Expired (progressLabelCd BROKERAGE_COMPLETED), CNCLN for a discontinued contract (DISCONTINUED), end date = the typed End Date of a sale contract, else the approval date (replacing the copy keeps the sale End Date), the customer is mailed (CODE0044). After the contract is closed the same call only replaces the three values and records each change (Change History rows with chgTrgtSeCd CTRT_END). Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date); 409 TRD038 (not awaiting signature), TRD089 (closed without an executed copy). Requires WRITE permission, officer in charge only. / Tải biên bản chấm dứt đã ký.
          */
-        post: operations["attachTerminationScan_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/consulting-contracts/{ctrtCd}/termination/signature-approval": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Request settlement minutes signature approval
-         * @description **Screens:** VPA05020301
-         *
-         *     Termination 15-1 (PROC_DSPSL_MDT_END_SIGN); approval -> SGNCP. Requires WRITE permission.
-         */
-        post: operations["requestTerminationSignature_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/consulting-contracts/{ctrtCd}/termination/draft-registration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Register the settlement minutes for signature
-         * @description **Screens:** VPA05020301
-         *
-         *     Termination 9: form 12 draft, DRFAPR -> SGNWT; mails the member. Requires WRITE permission.
-         */
-        post: operations["registerTerminationDraft_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/consulting-contracts/{ctrtCd}/termination/completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete the termination
-         * @description **Screens:** VPA05020301
-         *
-         *     Termination 18: contract CMPTN (performed) or CNCLN; unsold NPLs hidden; collected fees refunded (RFPL) or open claims cancelled (CLCN); mails the member. Purchase: 409 when another active purchase contract exists or termination conditions are not met (CNCL only before delivery); 400 on invalid reason. Requires WRITE permission.
-         */
-        post: operations["completeTermination_2"];
+        post: operations["uploadTerminationCopy_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5292,7 +5150,7 @@ export interface paths {
          * Request termination approval
          * @description **Screens:** VPA05020301
          *
-         *     Termination 2 (PROC_DSPSL_MDT_END); approval -> DRFAPR. Requires WRITE permission.
+         *     Edit Step 4 [Request Approval]: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}/termination); no body. Response: atrzHstryId and atrzNo of the confirmation session just opened. Sale: 400 TRD103 without an End Date, 400 TRD104 when it is before the signing date; Expired again checks the extension annex (409 TRD102). 409 TRD091 without the contract document number, 409 TRD069 without an approver, 409 TRD038 without a draft being prepared, 409 TRD036 while it is in approval. Approval: a contract that was executed goes to Awaiting Signature (termination.endSttsCd SGNWT, sgnRqstDt) and the customer is mailed the signing request (CODE0043); an approved Expired confirmation of a sale contract takes its listed NPLs off the market at once (ON -> SP); a contract discontinued before it was executed is closed at once (CNCLN, termination CMPTN, end date = the typed End Date for sale, else the approval day, mail CODE0044). A rejection keeps the draft (docStatusCd REJECTED) for another request. Requires WRITE permission, officer in charge only. / Gửi duyệt biên bản chấm dứt.
          */
         post: operations["requestTerminationApproval_2"];
         delete?: never;
@@ -5301,7 +5159,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/signed-scan": {
+    "/api/v1/consulting-contracts/{ctrtCd}/sale-result/registration": {
         parameters: {
             query?: never;
             header?: never;
@@ -5311,56 +5169,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Attach the signed scan
+         * Register the sale result
          * @description **Screens:** VPA05020301
          *
-         *     Step 31 / annex 18 (SGNCP). Requires WRITE permission.
+         *     Edit Step 2 [Register Sale Result]: the values of the body over the saved ones, all required (400 TRD082). Registered once (again: 409 TRD049), without an approval and whether or not the advance is paid: progressLabelCd becomes SALE_COMPLETED (the contract status stays PROGS). A sale contract marks its NPLs sold and writes their Sale Information. The balance payable after the sale contract is created (the fee of an "amount not fixed" contract = final price x rate, not below the minimum) and its payment request is mailed at once. Same date errors as [Save]. Requires WRITE permission, officer in charge only. / Đăng ký kết quả mua bán.
          */
-        post: operations["attachSignedScan_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/consulting-contracts/{ctrtCd}/signature-approval": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Request signature approval
-         * @description **Screens:** VPA05020301
-         *
-         *     Step 29-1 / annex 16-1: the approver checks the member-signed document and signs for VAMC (PROC_DSPSL_MDT_SIGN); approval -> SGNCP. Requires WRITE permission.
-         */
-        post: operations["requestSignatureApproval_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/consulting-contracts/{ctrtCd}/report/completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Complete the report
-         * @description **Screens:** VPA05020301
-         *
-         *     Execution step 6: APRV -> RDY (not published); the remaining fee is issued and mailed. The report is published when the fee is confirmed (Execution step 11-1). Requires WRITE permission.
-         */
-        post: operations["completeReport"];
+        post: operations["registerSaleResult_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5380,7 +5194,7 @@ export interface paths {
          * Request report approval
          * @description **Screens:** VPA05020301
          *
-         *     Execution step 2: PROC_CNSLT_RPTP; approval -> APRV, rejection -> DRFT. Requires WRITE permission.
+         *     Execution step 2: sends the report to the approver stored with it (rptpAtrzEmpNo, saved by PUT /{ctrtCd}/report); no body (a body is ignored). 409 TRD107 without a stored approver. PROC_CNSLT_RPTP; approval: the report goes to RDY, the balance payable after the report approval (RPT) is created, due on the approval date + N days of the fee terms, and its payment request is mailed; with nothing unpaid the report is published at once (OPEN, member mailed), otherwise when the last installment is paid. Rejection -> DRFT (the approver stays). Requires WRITE permission. / Gửi duyệt báo cáo tới người duyệt đã lưu.
          */
         post: operations["requestReportApproval"];
         delete?: never;
@@ -5389,7 +5203,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/fees/{feeId}/refund": {
+    "/api/v1/consulting-contracts/{ctrtCd}/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -5399,12 +5213,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Record a fee refund
+         * Preview the draft with unsaved values
          * @description **Screens:** VPA05020301
          *
-         *     Termination 18: refund transferred (RFPL -> RFCP). Requires WRITE permission.
+         *     [Preview] of the edit form: the body of PUT /{ctrtCd} is checked like a save but nothing is written. Returns a print token whose data (GET /api/v1/reports/print-data/{token}) is the stored contract with the values of the body laid over it; it lives as long as a print token (default 5 minutes). Reports: purchase RPT_PUR_CTRT, sale RPT_DSPSL_CTRT (annex of a base contract: form 10), consulting RPT_CNSLT_CTRT (form 18, with cnsltEmpNm and reportDeadlineDmy). 400 TRD077 when the kind has no contract report. Requires WRITE permission. / Xem trước bản nháp với giá trị đang nhập, không lưu.
          */
-        post: operations["refundFee_2"];
+        post: operations["previewDraft_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5421,10 +5235,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Confirm a fee transfer
+         * Confirm a fee payment ([Paid]) / Xác nhận đã thanh toán phí
          * @description **Screens:** VPA05020301
          *
-         *     Step 37 / annex 24. Requires WRITE permission. The amount must be greater than 0 (400 TRD003); a fee already received returns 409 TRD004.
+         *     Marks an unpaid installment as paid in full on paidDt (today when the body or the date is left out). Requires WRITE permission and the officer in charge. A date after today returns 400 TRD080; an installment already paid 409 TRD004; a contract that is not running 409 TRD037. When every installment is paid the fee is complete (allPaid). / Đánh dấu khoản phí đã thanh toán đủ vào ngày paidDt (mặc định hôm nay).
          */
         post: operations["confirmFeeReceipt_2"];
         delete?: never;
@@ -5433,7 +5247,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/draft-registration": {
+    "/api/v1/consulting-contracts/{ctrtCd}/executed-copy": {
         parameters: {
             query?: never;
             header?: never;
@@ -5443,19 +5257,19 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Register the draft for signature
+         * Upload the executed copy (Final Contract)
          * @description **Screens:** VPA05020301
          *
-         *     Step 23 / annex 10: DRFAPR -> SGNWT with the PDF the member prints, signs and posts; mails the member. Requires WRITE permission.
+         *     The contract is signed on paper, without an approval in the system. At SGNWT: stores the fully executed copy (one PDF / JPG / PNG, at most 10MB), the signatory (employee with the approver role) and the approval date (not in the future), then concludes the contract: PROGS, conclusion date = approval date, first installment, NPLs published for sale contracts, extension / price annexes update the parent, the customer is mailed. A sale brokerage contract then runs from the approval date to approval date + 1 year - 1 day (a start typed earlier is overwritten); an annex of a base contract starts that day and has no end date. From PROGS on the same call only replaces the three values and records each change; for those two sale types another approval date also moves the term (change item CTRT_PERIOD), unless the contract has a concluded extension annex or a termination record. Errors: 400 TRD071 / TRD072 (file), TRD073 / TRD074 (signatory), TRD075 / TRD076 (date). Requires WRITE permission. / Tải bản hợp đồng đã ký, người ký và ngày ký.
          */
-        post: operations["registerDraft_2"];
+        post: operations["uploadExecutedCopy_2"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/consulting-contracts/{ctrtCd}/conclusion": {
+    "/api/v1/consulting-contracts/{ctrtCd}/discontinuation": {
         parameters: {
             query?: never;
             header?: never;
@@ -5465,12 +5279,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Conclude the contract
+         * Discontinue the contract
          * @description **Screens:** VPA05020301
          *
-         *     Step 32 / annex 19: SGNCP with a scan -> PROGS; first installment (LUMP / STAG advance); NPLs published (step 38) for brokerage contracts and base contract annexes; extension / price annexes update the parent. Requires WRITE permission.
+         *     [Discontinue Contract] with its reason (required, at most 1000 characters), by the officer in charge, without an approval. Allowed from Drafting Contract to Sale Completed (PREPR, SGNWT, PROGS) while no termination confirmation is open: 409 TRD086 otherwise (also for an annex), 409 TRD050 when a confirmation is already being prepared. At once: ctrtSttsCd ENDING, progressLabelCd DISCONTINUED, a termination confirmation with the reason CNCL (Early Termination) is created, open draft / annex approvals are closed (REJECTED by the system, with the reason), annexes not executed yet end (CNCLN), the listing of a purchase or consulting contract is free for other applications again, the listed NPLs of a sale contract (Disclosure Status ON) become SP and their collaterals leave the market at once (not listed or sold NPLs stay; Change History item LINK ON -> SP), the customer is mailed (CODE0073). It cannot be undone; only Step 4 can be prepared afterwards. Requires WRITE permission. / Dừng hợp đồng.
          */
-        post: operations["conclude_2"];
+        post: operations["discontinue_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5490,7 +5304,7 @@ export interface paths {
          * Request draft approval
          * @description **Screens:** VPA05020301
          *
-         *     Step 16 / annex 3: PROC_DSPSL_MDT_CTRT (contract) or PROC_DSPSL_MDT_ANX (annex); approval -> DRFAPR. Requires WRITE permission.
+         *     Step 16 / annex 3: sends the draft to the approver stored with it (atrzEmpNo of PUT /{ctrtCd}); no body. 400 TRD068 without the contract document number, 409 TRD090 when another contract took the number meanwhile, 409 TRD069 without an approver. Approval moves the contract straight to SGNWT and mails the customer the signing request; a rejection keeps PREPR. Requires WRITE permission. / Gửi duyệt bản nháp tới người duyệt đã lưu.
          */
         post: operations["requestDraftApproval_2"];
         delete?: never;
@@ -5665,6 +5479,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cic-data/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search CIC upload history / Tìm kiếm lịch sử tải lên CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010002: Bulk Registration list with filters (fromDt, toDt, batchResult, fileName), sort on any column (default uploadDt DESC) and paging (default size 100). Requires READ on A04010000. / Danh sách các lần tải lên CIC có lọc, sắp xếp và phân trang.
+         */
+        get: operations["getUploads"];
+        put?: never;
+        /**
+         * Upload CIC Excel file / Tải lên tệp Excel CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P01: accepts one .xlsx file (default max 50MB), stores it and creates a CIC_UPLD_FILE row with status NR (Not Run) without parsing content. Requires WRITE on A04010000. / Lưu tệp .xlsx và tạo bản ghi trạng thái NR.
+         */
+        post: operations["upload_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search CIC debt rows / Tìm kiếm dữ liệu khoản nợ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010001 (Debt tab): lists stored CIC debt rows with last applied timestamp, masked PII, sort and paging (default size 100). Requires READ on A04010000.
+         */
+        get: operations["getDebts"];
+        put?: never;
+        /**
+         * Register or overwrite CIC debt row / Đăng ký dữ liệu khoản nợ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P02 (Debt): upserts by (fnstBrnchCd, loanCtrtNo, daaNum). Requires WRITE on A04010000.
+         */
+        post: operations["createDebt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/collaterals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search CIC collateral rows / Tìm kiếm dữ liệu TSBĐ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010001 (Collateral Asset tab): lists stored CIC collateral rows with last applied timestamp, masked PII, sort and paging (default size 100). Requires READ on A04010000.
+         */
+        get: operations["getCollaterals"];
+        put?: never;
+        /**
+         * Register or overwrite CIC collateral row / Đăng ký dữ liệu TSBĐ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P02 (Collateral): upserts by (fnstBrnchCd, crdCltCd). Requires WRITE on A04010000.
+         */
+        post: operations["createCollateral_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bidders/{bdrNo}/reject": {
         parameters: {
             query?: never;
@@ -5676,7 +5574,7 @@ export interface paths {
         put?: never;
         /**
          * Disqualify bidder
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     AP/AV -> DQ, reason required. Requires WRITE permission.
          */
@@ -5698,7 +5596,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm document receipt
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     NR -> RC while applied and the auction is AN. Requires WRITE permission.
          */
@@ -5720,7 +5618,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel document receipt
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     RC -> NR while applied. Requires WRITE permission.
          */
@@ -5742,7 +5640,7 @@ export interface paths {
         put?: never;
         /**
          * Refund deposit
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     PA -> RF. Requires WRITE permission.
          */
@@ -5764,7 +5662,7 @@ export interface paths {
         put?: never;
         /**
          * Forfeit deposit
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     PA -> FF, reason required. Requires WRITE permission.
          */
@@ -5786,7 +5684,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm deposit
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     UN -> PA; grnteAmt defaults to minimum bid price x deposit rate. Requires WRITE permission.
          */
@@ -5808,7 +5706,7 @@ export interface paths {
         put?: never;
         /**
          * Qualify bidder
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     AP -> AV; documents received and deposit paid (409 BDR004 otherwise). Requires WRITE permission.
          */
@@ -5828,22 +5726,22 @@ export interface paths {
         };
         /**
          * List auction notices
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
-         *     Latest cycle of each auction. Filters: auction start period, status, approval status, method, number or name. approvalActions: REQUEST (DR/RJ), APPROVE / REJECT (open step assigned to me). Requires READ permission (A06010000).
+         *     Latest cycle of each auction. Filters: auction start period, status, approval status, method, number or name. approvalActions: REQUEST (DR/RJ), APPROVE / REJECT (open step assigned to me). Requires READ permission (A06050100).
          */
         get: operations["getAuctions"];
         put?: never;
         /**
          * Register auction notice
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Number AUC-YYYY-NNNNN, status RD, approval DR. 400 AUC004 unknown NPL, AUC005 collateral not linked to the NPL; 409 AUC006 the NPL already has an open auction. Requires WRITE permission.
          */
         post: operations["createAuction"];
         /**
          * Delete auction notices
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     All or nothing; only RD with approval DR/RJ and no bidder (409 AUC003). Requires WRITE permission.
          */
@@ -5863,7 +5761,7 @@ export interface paths {
         /**
          * Get publication approval session (alias)
          * @deprecated
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Alias of GET /api/v1/approvals/{atrzHstryId}, looked up by auction number; same response. Prefer the common API with atrzHstryId of the auction notice response. Null data before the first request. Requires READ permission.
          */
@@ -5871,7 +5769,7 @@ export interface paths {
         put?: never;
         /**
          * Request publication approval
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     RD with approval DR/RJ -> RQ (PROC_AUCTN_PBANC, the approver decides with /approvals/{id}/approve|reject; approval publishes the notice: AN). 409 AUC007 in another state. Requires WRITE permission.
          */
@@ -5944,6 +5842,28 @@ export interface paths {
          * @description Creates a new approval process and its ordered steps (1..N). Returns 409 PRC002 on duplicate process code.
          */
         post: operations["createProcess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/captcha/image/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify image captcha
+         * @description **Screens:** VPA02110001, VPA01000001
+         *
+         *     Checks the typed answer and consumes the captcha challenge. Correct: the same captchaId is accepted once by POST /api/auth/login until expiresAt (5 minutes). Wrong, expired or already used: 403 CAP001 and the client must load a new captcha.
+         */
+        post: operations["verifyImageCaptcha"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6416,7 +6336,7 @@ export interface paths {
         head?: never;
         /**
          * Bulk post / stop posting NPL announcements
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Returns the number of updated announcements.
          */
@@ -6614,7 +6534,7 @@ export interface paths {
          *
          *     Sets Main Posting (MSCRN_PSTG_YN) and/or Recommended (RCMDTN_YN); a flag left out is kept. The user web home lists a collateral asset only when it is also displayed (EXPSR_YN): see onHome. Requires WRITE permission on collateral management (A04030000).
          */
-        patch: operations["updateCollateral_1"];
+        patch: operations["updateCollateral_2"];
         trace?: never;
     };
     "/api/v1/approval-processes/{atrzProcId}/status": {
@@ -6979,28 +6899,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/service-applications/sale/{srvcAplyId}/process-histories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get processing history
-         * @description **Screens:** VPA05010201, VPA050102P01
-         *
-         *     Status changes of the application, oldest first. Requires READ permission.
-         */
-        get: operations["getHistories"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/service-applications/sale/{srvcAplyId}/member": {
         parameters: {
             query?: never;
@@ -7023,6 +6921,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/service-applications/sale/{srvcAplyId}/edit-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get application for the edit form / Lấy đơn cho màn hình sửa
+         * @description **Screens:** VPA05010201, VPA050102P01
+         *
+         *     Same data as the detail with the contact phone (telNo) and detailed address (adrDtl) in clear, to fill the edit form of an application. The read is written to the audit log. Requires WRITE permission (the same as PUT /{srvcAplyId}). / Dữ liệu như chi tiết đơn nhưng số điện thoại và địa chỉ không che, dùng để điền form sửa; có ghi nhật ký.
+         */
+        get: operations["getEditForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/sale/{srvcAplyId}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history (VPA021800P01)
+         * @description **Screens:** VPA05010201, VPA050102P01
+         *
+         *     Changes of the application (SRVC_CHG_HSTRY), newest first (No 1 = latest): Application Status (before / after as design labels), linked listing, contact (changed fields only), staff in charge, approver; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của đơn, mới nhất trước.
+         */
+        get: operations["getChangeHistories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/sale/{srvcAplyId}/approval-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the approval request popup (VPA020100P01)
+         * @description **Screens:** VPA05010201, VPA050102P01
+         *
+         *     Officer in charge and the approver stored on the application (masked names), the approval round and what is approved; requestableYn tells whether the viewer can send the request now. Requires READ permission. / Dữ liệu popup yêu cầu duyệt.
+         */
+        get: operations["getApprovalRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/sale/npl-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search NPLs and LOTs to link (VPA021700P01)
+         * @description **Screens:** VPA05010201, VPA050102P01
+         *
+         *     One list of NPLs outside a LOT and LOTs. keyword: partial match on the code and name of both, an NPL code inside a LOT finds the LOT; debtor: debtor code (partial) or debtor name (exact). Listings in another transaction are left out; purchase brokerage returns listed ones only; sale brokerage also leaves out the ones with another running sale application. Consulting with cnsltTyCd: PUR as purchase brokerage (listed only), SALE as sale brokerage (no other running sale application); without it the common rule. sortBy: trgtTypeCd, trgtCd, trgtNm, dbtrCd, prnBlnc. Requires READ permission. / Tìm NPL và LOT để liên kết với đơn; tư vấn lọc theo loại tư vấn.
+         */
+        get: operations["searchNplTargets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/sale/fee-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimate the fee (VPA050101P01)
+         * @description **Screens:** VPA05010201, VPA050102P01
+         *
+         *     Estimated fee of a price from the fee item in use of Fee Management: price x rate, not below the minimum. Consulting: the terms of the consulting item feeMngId (rate, minimum, fixed amount; 400 TRD106 when it is not a consulting item in use), the first item in use without it; only a fixed item has an amount (estmtdFeeAmt), the price is not used. Brokerage ignores feeMngId. data is null when the kind has no fee item. Requires READ permission. / Phí ước tính theo Fee Management; tư vấn theo hạng mục đã chọn.
+         */
+        get: operations["estimateFee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/service-applications/sale/excel": {
         parameters: {
             query?: never;
@@ -7034,31 +7042,9 @@ export interface paths {
          * Export applications to Excel
          * @description **Screens:** VPA05010201, VPA050102P01
          *
-         *     Excel download (VPA05010101) of the list with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download (VPA05010101 / 201 / 301) of the list with the same filters, sort and name masking, at most 10,000 rows. Columns as the grid of the kind: Application Status, Document, Document Status, Action, Application No., Application Form, Application Date, Consulting Type (consulting), Application Channel, Applicant, Member Code, Company/Affiliation, NPL Code/LOT Code, Desired Purchase Price (purchase) / Asking Price (sale), Receiver, Approval Date; headers and labels in the request language. Requires READ permission. / Tải Excel cùng điều kiện lọc, sắp xếp và che tên như danh sách.
          */
         get: operations["exportExcel"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/service-applications/purchase/{srvcAplyId}/process-histories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get processing history
-         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
-         *
-         *     Status changes of the application, oldest first. Requires READ permission.
-         */
-        get: operations["getHistories_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7089,6 +7075,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/service-applications/purchase/{srvcAplyId}/edit-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get application for the edit form / Lấy đơn cho màn hình sửa
+         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
+         *
+         *     Same data as the detail with the contact phone (telNo) and detailed address (adrDtl) in clear, to fill the edit form of an application. The read is written to the audit log. Requires WRITE permission (the same as PUT /{srvcAplyId}). / Dữ liệu như chi tiết đơn nhưng số điện thoại và địa chỉ không che, dùng để điền form sửa; có ghi nhật ký.
+         */
+        get: operations["getEditForm_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/purchase/{srvcAplyId}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history (VPA021800P01)
+         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
+         *
+         *     Changes of the application (SRVC_CHG_HSTRY), newest first (No 1 = latest): Application Status (before / after as design labels), linked listing, contact (changed fields only), staff in charge, approver; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của đơn, mới nhất trước.
+         */
+        get: operations["getChangeHistories_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/purchase/{srvcAplyId}/approval-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the approval request popup (VPA020100P01)
+         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
+         *
+         *     Officer in charge and the approver stored on the application (masked names), the approval round and what is approved; requestableYn tells whether the viewer can send the request now. Requires READ permission. / Dữ liệu popup yêu cầu duyệt.
+         */
+        get: operations["getApprovalRequest_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/purchase/npl-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search NPLs and LOTs to link (VPA021700P01)
+         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
+         *
+         *     One list of NPLs outside a LOT and LOTs. keyword: partial match on the code and name of both, an NPL code inside a LOT finds the LOT; debtor: debtor code (partial) or debtor name (exact). Listings in another transaction are left out; purchase brokerage returns listed ones only; sale brokerage also leaves out the ones with another running sale application. Consulting with cnsltTyCd: PUR as purchase brokerage (listed only), SALE as sale brokerage (no other running sale application); without it the common rule. sortBy: trgtTypeCd, trgtCd, trgtNm, dbtrCd, prnBlnc. Requires READ permission. / Tìm NPL và LOT để liên kết với đơn; tư vấn lọc theo loại tư vấn.
+         */
+        get: operations["searchNplTargets_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/purchase/fee-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimate the fee (VPA050101P01)
+         * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
+         *
+         *     Estimated fee of a price from the fee item in use of Fee Management: price x rate, not below the minimum. Consulting: the terms of the consulting item feeMngId (rate, minimum, fixed amount; 400 TRD106 when it is not a consulting item in use), the first item in use without it; only a fixed item has an amount (estmtdFeeAmt), the price is not used. Brokerage ignores feeMngId. data is null when the kind has no fee item. Requires READ permission. / Phí ước tính theo Fee Management; tư vấn theo hạng mục đã chọn.
+         */
+        get: operations["estimateFee_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/service-applications/purchase/excel": {
         parameters: {
             query?: never;
@@ -7100,31 +7196,9 @@ export interface paths {
          * Export applications to Excel
          * @description **Screens:** VPA05010101, VPA050101P01, VPA020500P01, VPA0004P04
          *
-         *     Excel download (VPA05010101) of the list with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download (VPA05010101 / 201 / 301) of the list with the same filters, sort and name masking, at most 10,000 rows. Columns as the grid of the kind: Application Status, Document, Document Status, Action, Application No., Application Form, Application Date, Consulting Type (consulting), Application Channel, Applicant, Member Code, Company/Affiliation, NPL Code/LOT Code, Desired Purchase Price (purchase) / Asking Price (sale), Receiver, Approval Date; headers and labels in the request language. Requires READ permission. / Tải Excel cùng điều kiện lọc, sắp xếp và che tên như danh sách.
          */
         get: operations["exportExcel_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/service-applications/consulting/{srvcAplyId}/process-histories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get processing history
-         * @description **Screens:** VPA05010301, VPA050103P01
-         *
-         *     Status changes of the application, oldest first. Requires READ permission.
-         */
-        get: operations["getHistories_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7155,6 +7229,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/service-applications/consulting/{srvcAplyId}/edit-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get application for the edit form / Lấy đơn cho màn hình sửa
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     Same data as the detail with the contact phone (telNo) and detailed address (adrDtl) in clear, to fill the edit form of an application. The read is written to the audit log. Requires WRITE permission (the same as PUT /{srvcAplyId}). / Dữ liệu như chi tiết đơn nhưng số điện thoại và địa chỉ không che, dùng để điền form sửa; có ghi nhật ký.
+         */
+        get: operations["getEditForm_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/consulting/{srvcAplyId}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history (VPA021800P01)
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     Changes of the application (SRVC_CHG_HSTRY), newest first (No 1 = latest): Application Status (before / after as design labels), linked listing, contact (changed fields only), staff in charge, approver; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của đơn, mới nhất trước.
+         */
+        get: operations["getChangeHistories_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/consulting/{srvcAplyId}/approval-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the approval request popup (VPA020100P01)
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     Officer in charge and the approver stored on the application (masked names), the approval round and what is approved; requestableYn tells whether the viewer can send the request now. Requires READ permission. / Dữ liệu popup yêu cầu duyệt.
+         */
+        get: operations["getApprovalRequest_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/consulting/npl-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search NPLs and LOTs to link (VPA021700P01)
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     One list of NPLs outside a LOT and LOTs. keyword: partial match on the code and name of both, an NPL code inside a LOT finds the LOT; debtor: debtor code (partial) or debtor name (exact). Listings in another transaction are left out; purchase brokerage returns listed ones only; sale brokerage also leaves out the ones with another running sale application. Consulting with cnsltTyCd: PUR as purchase brokerage (listed only), SALE as sale brokerage (no other running sale application); without it the common rule. sortBy: trgtTypeCd, trgtCd, trgtNm, dbtrCd, prnBlnc. Requires READ permission. / Tìm NPL và LOT để liên kết với đơn; tư vấn lọc theo loại tư vấn.
+         */
+        get: operations["searchNplTargets_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/consulting/fee-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulting items for the application form (VPA050103P01)
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     Consulting fee items in use (category CNSLT) of Platform > Fee Management, by display order, for the Consulting Item select of Register / Edit: send feeId as feeMngId. Each row has the name, the levy method (TRF rate / FXAMT fixed), the rate, the fixed amount, the minimum and the currencies; same rows as GET /consulting-contracts/fee-items. Requires READ permission on the application menu. / Hạng mục tư vấn đang dùng của Quản lý phí.
+         */
+        get: operations["getFeeItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-applications/consulting/fee-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimate the fee (VPA050101P01)
+         * @description **Screens:** VPA05010301, VPA050103P01
+         *
+         *     Estimated fee of a price from the fee item in use of Fee Management: price x rate, not below the minimum. Consulting: the terms of the consulting item feeMngId (rate, minimum, fixed amount; 400 TRD106 when it is not a consulting item in use), the first item in use without it; only a fixed item has an amount (estmtdFeeAmt), the price is not used. Brokerage ignores feeMngId. data is null when the kind has no fee item. Requires READ permission. / Phí ước tính theo Fee Management; tư vấn theo hạng mục đã chọn.
+         */
+        get: operations["estimateFee_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/service-applications/consulting/excel": {
         parameters: {
             query?: never;
@@ -7166,7 +7372,7 @@ export interface paths {
          * Export applications to Excel
          * @description **Screens:** VPA05010301, VPA050103P01
          *
-         *     Excel download (VPA05010101) of the list with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download (VPA05010101 / 201 / 301) of the list with the same filters, sort and name masking, at most 10,000 rows. Columns as the grid of the kind: Application Status, Document, Document Status, Action, Application No., Application Form, Application Date, Consulting Type (consulting), Application Channel, Applicant, Member Code, Company/Affiliation, NPL Code/LOT Code, Desired Purchase Price (purchase) / Asking Price (sale), Receiver, Approval Date; headers and labels in the request language. Requires READ permission. / Tải Excel cùng điều kiện lọc, sắp xếp và che tên như danh sách.
          */
         get: operations["exportExcel_2"];
         put?: never;
@@ -7232,7 +7438,7 @@ export interface paths {
          * Search contracts
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Contracts and annexes with the remaining days (D-xx), fee stage and latest approval. Requires READ permission.
+         *     Contract List: one row per contract (an extension annex of a sale contract is no row: its parent shows documentCd EXTENSION_ANNEX with the annex in openAnnexCd / openAnnexNo; an annex of a base contract stays a row) with Progress Status (progressLabelCd), the one current document (documentCd), its status (documentStatusCd) and the action of the Staff in Charge (actionCd, null for anyone else), all worked out by the same query as the detail. Consulting contracts after the signature: ADVANCE (unpaid advance, action ADVANCE_PAID), CONSULTING_REPORT (NOT_STARTED / IN_PROGRESS / IN_APPROVAL / REJECTED / APPROVED, action REQUEST_APPROVAL), FEE, ADDITIONAL_CONSULTATION (RECEIVED, action ACCEPT_CONSULTATION), TERMINATION; progress CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED. Filters: ctrtFromDt / ctrtToDt = contract creation date, progressCds, documentCd, mbrNo, tkcgEmpNm (partial), keyword. Sort keys: ctrtCrtDt (default, DESC, after the contracts with an extension annex being prepared within 30 days of the end date), srvcCtrtNo, progressLabelCd, documentCd, ctrtEndDmy, mbrNm, companyNm, bndCd, prpPrc, rltrPrc, tkcgEmpNm, reportDeadlineDmy (consulting). Consulting rows carry the Report Deadline (reportDeadlineDmy = contract date + 15 days, reportDeadlineLabelCd, reportDeadlineDays, cnsltRptpOpenDt). Names are masked. Requires READ permission. / Danh sách hợp đồng: nhãn tiến độ, tài liệu hiện tại, trạng thái tài liệu và nút thao tác do máy chủ tính.
          */
         get: operations["getContracts"];
         put?: never;
@@ -7273,12 +7479,34 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get fee installments
+         * Get fee payments / Bảng thanh toán phí
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Installments, receipts and refunds. Requires READ permission.
+         *     Fee payment table of the contract: the installments created so far (items, each with enabled = [Paid] can be pressed), the Total line, allPaid (the next step opens), afterExecution (an installment is payable after the execution), skipped (no fee) and amountNotFixed. Installments payable after the execution are created by the executed copy upload, the balance payable after the sale contract by the sale / trade result. Requires READ permission. / Các khoản phí đã tạo, dòng tổng và trạng thái đã trả hết.
          */
         get: operations["getFees_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history of the contract
+         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
+         *
+         *     Changes of the contract (SRVC_CHG_HSTRY), newest first: status (CTRT_STTS, names in bfrNm / aftNm), executed copy, signatory, approval date, approver, staff in charge; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của hợp đồng.
+         */
+        get: operations["getChangeHistories_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7322,7 +7550,7 @@ export interface paths {
          *
          *     Fee items in use of the kind's category (sale DMDT, purchase PMDT, consulting CNSLT) from Platform > Fee Management, for the feeMngId select of PUT /{ctrtCd}; a draft without feeMngId takes the first one. Requires READ permission on the contract menu.
          */
-        get: operations["getFeeItems"];
+        get: operations["getFeeItems_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7342,7 +7570,7 @@ export interface paths {
          * Export contracts to Excel
          * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
          *
-         *     Excel download (VPA05020101) of contracts and annexes with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download of the Contract List: every row of the same filters and sort (at most 10,000), names masked as in the list, labels in the request language. Requires READ permission. / Tải Excel danh sách hợp đồng, tên đã che.
          */
         get: operations["exportExcel_4"];
         put?: never;
@@ -7491,6 +7719,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{kind}/terminations/{ctrtCd}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Termination confirmation data
+         * @description **Screens:** VPA050101P01, VPA050102P01, VPA050103P01, VPA050201P01, VPA050202P01
+         *
+         *     Data of the printed termination confirmation (form 12, report RPT_TRD_END shared by purchase, sale and consulting): kind, terminationDocNo (contract document number + "-TL"), the contract detail with its termination block (contract.termination, contract.discontinuation) and the fee installments. Requires READ permission on the contract menu of the kind; 404 when the contract is not of that kind. / Dữ liệu in biên bản chấm dứt hợp đồng (Mẫu 12, dùng chung cho mua, bán, tư vấn).
+         */
+        get: operations["getTerminationReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{kind}/contracts/{ctrtCd}": {
         parameters: {
             query?: never;
@@ -7502,9 +7752,31 @@ export interface paths {
          * Contract data
          * @description **Screens:** VPA050101P01, VPA050102P01, VPA050103P01, VPA050201P01, VPA050202P01
          *
-         *     Data of the printed contract (VPA0013P01/P02 purchase, VPA0014P01/P02 sale): contract detail and fee installments. Requires READ permission on the contract menu.
+         *     Data of the printed contract (VPA0013P01/P02 purchase, VPA0014P01/P02 sale, form 18 consulting RPT_CNSLT_CTRT: consultant, consulting item, fee terms, reportDeadlineDmy = service period of Article 2.1): contract detail and fee installments. Requires READ permission on the contract menu of the kind. / Dữ liệu in hợp đồng (Mẫu 18 cho tư vấn).
          */
         get: operations["getContractReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{kind}/base-annexes/{ctrtCd}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Annex to a base contract data (form 10)
+         * @description **Screens:** VPA050101P01, VPA050102P01, VPA050103P01, VPA050201P01, VPA050202P01
+         *
+         *     Data of the printed annex to a base contract (form 10, report RPT_DSPSL_BAS_ANX, sale only): the contract detail of the annex (baseCtrtNo, npls, prpPrc, feeTerms, signatories) and its fee installments. 404 when the contract is not an annex to a base contract (CTRT_DBAS_ANX), 400 for another kind. The .mrd is not delivered yet. Requires READ permission on the sale contract menu. / Dữ liệu in phụ lục hợp đồng khung (Mẫu 10).
+         */
+        get: operations["getBaseAnnexReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7634,7 +7906,7 @@ export interface paths {
          * Search contracts
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Contracts and annexes with the remaining days (D-xx), fee stage and latest approval. Requires READ permission.
+         *     Contract List: one row per contract (an extension annex of a sale contract is no row: its parent shows documentCd EXTENSION_ANNEX with the annex in openAnnexCd / openAnnexNo; an annex of a base contract stays a row) with Progress Status (progressLabelCd), the one current document (documentCd), its status (documentStatusCd) and the action of the Staff in Charge (actionCd, null for anyone else), all worked out by the same query as the detail. Consulting contracts after the signature: ADVANCE (unpaid advance, action ADVANCE_PAID), CONSULTING_REPORT (NOT_STARTED / IN_PROGRESS / IN_APPROVAL / REJECTED / APPROVED, action REQUEST_APPROVAL), FEE, ADDITIONAL_CONSULTATION (RECEIVED, action ACCEPT_CONSULTATION), TERMINATION; progress CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED. Filters: ctrtFromDt / ctrtToDt = contract creation date, progressCds, documentCd, mbrNo, tkcgEmpNm (partial), keyword. Sort keys: ctrtCrtDt (default, DESC, after the contracts with an extension annex being prepared within 30 days of the end date), srvcCtrtNo, progressLabelCd, documentCd, ctrtEndDmy, mbrNm, companyNm, bndCd, prpPrc, rltrPrc, tkcgEmpNm, reportDeadlineDmy (consulting). Consulting rows carry the Report Deadline (reportDeadlineDmy = contract date + 15 days, reportDeadlineLabelCd, reportDeadlineDays, cnsltRptpOpenDt). Names are masked. Requires READ permission. / Danh sách hợp đồng: nhãn tiến độ, tài liệu hiện tại, trạng thái tài liệu và nút thao tác do máy chủ tính.
          */
         get: operations["getContracts_1"];
         put?: never;
@@ -7675,12 +7947,34 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get fee installments
+         * Get fee payments / Bảng thanh toán phí
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Installments, receipts and refunds. Requires READ permission.
+         *     Fee payment table of the contract: the installments created so far (items, each with enabled = [Paid] can be pressed), the Total line, allPaid (the next step opens), afterExecution (an installment is payable after the execution), skipped (no fee) and amountNotFixed. Installments payable after the execution are created by the executed copy upload, the balance payable after the sale contract by the sale / trade result. Requires READ permission. / Các khoản phí đã tạo, dòng tổng và trạng thái đã trả hết.
          */
         get: operations["getFees_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-brokerage-contracts/{ctrtCd}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history of the contract
+         * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
+         *
+         *     Changes of the contract (SRVC_CHG_HSTRY), newest first: status (CTRT_STTS, names in bfrNm / aftNm), executed copy, signatory, approval date, approver, staff in charge; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của hợp đồng.
+         */
+        get: operations["getChangeHistories_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7724,7 +8018,7 @@ export interface paths {
          *
          *     Fee items in use of the kind's category (sale DMDT, purchase PMDT, consulting CNSLT) from Platform > Fee Management, for the feeMngId select of PUT /{ctrtCd}; a draft without feeMngId takes the first one. Requires READ permission on the contract menu.
          */
-        get: operations["getFeeItems_1"];
+        get: operations["getFeeItems_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7744,7 +8038,7 @@ export interface paths {
          * Export contracts to Excel
          * @description **Screens:** VPA05020101, VPA050201P01, VPA050201P02
          *
-         *     Excel download (VPA05020101) of contracts and annexes with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download of the Contract List: every row of the same filters and sort (at most 10,000), names masked as in the list, labels in the request language. Requires READ permission. / Tải Excel danh sách hợp đồng, tên đã che.
          */
         get: operations["exportExcel_5"];
         put?: never;
@@ -7851,6 +8145,50 @@ export interface paths {
          * @description Displayed rates, base time, last 5 runs and the schedule. canSync is true only for a system admin (ROLE_ADMIN). Requires READ permission.
          */
         get: operations["getStatus_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ocr/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check AI OCR service readiness
+         * @description **Screens:** VPA030100P01, VPA040200P01, VPA040300P01, VPA040400P01, VPA050101P01, VPA050102P01, VPA050103P01
+         *
+         *     Calls Fasoo AI GET /v1/health/ready and returns {ready: true|false}.
+         */
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ocr/document-jobs/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Poll AI OCR document job status
+         * @description **Screens:** VPA030100P01, VPA040200P01, VPA040300P01, VPA040400P01, VPA050101P01, VPA050102P01, VPA050103P01
+         *
+         *     Checks job status via Fasoo AI (/v1/document-jobs/{requestId}). Poll after pollAfterSec seconds until status is 'done' or 'failed'.
+         */
+        get: operations["getJob_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8024,7 +8362,7 @@ export interface paths {
          * Search NPLs for mapping / Tìm NPL để liên kết TS bảo đảm
          * @description **Screens:** VPA04060001
          *
-         *     Live NPLs with Loan Contract No., debtor code, LOT Code, linked collateral count and Link Change (chgPsblCd: ALLOWED, LOT = E02, BROKERAGE = E03). searchType LOAN_CTRT_NO (default) | BND_CD | DBTR_NM | CUS_NUM with keyword (partial match); linkedYn Y / N. sortBy: bndCd, loanCtrtNo, dbtrCd, bndLotNo, cltrAstCnt, chgPsblCd, mdfcnDt (default mdfcnDt DESC). Requires READ on A04060000.
+         *     Live NPLs with Loan Contract No., debtor code, LOT Code, linked collateral count and Link Change (chgPsblCd: ALLOWED, LOT = E02, BROKERAGE = E03). searchType LOAN_CTRT_NO (default) | BND_CD | CUS_NUM with keyword (partial match), DBTR_NM (exact match on the debtor name, Vietnamese or English, ignoring case and extra spaces; accents count); linkedYn Y / N. sortBy: bndCd, loanCtrtNo, dbtrCd, bndLotNo, cltrAstCnt, chgPsblCd, mdfcnDt (default mdfcnDt DESC). Requires READ on A04060000.
          */
         get: operations["getNpls_1"];
         put?: never;
@@ -8092,7 +8430,7 @@ export interface paths {
          *
          *     fromDt and toDt are required, at most 92 days apart (400 NTF005). Keyword on TITLE (default, partial), CONTENT (partial) or RECIPIENT (full e-mail or phone, exact match on the address hash; 503 NTF009 when the hash key is not configured). Recipient addresses are masked. Sort: notiSndngDt (default, newest first), notiTmplCd, notiSrvcNm, notiMediaSe, notiTtl, notiRcvrSeCd, sndngScsYn. Requires READ permission on Notification History (A09050200).
          */
-        get: operations["getHistories_3"];
+        get: operations["getHistories"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8211,6 +8549,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/retained-deleted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lookup retained deleted member for prefill
+         * @description **Screens:** VPA03010001, VPA030100P02, VPA030100P01
+         *
+         *     VPA030100P01: checks whether an ID card, passport or Enterprise Code (MST) belongs to a deleted member within the 1-year retention period and returns its previous details so the form can prefill them (null if none). Requires WRITE permission.
+         */
+        get: operations["findRetainedDeletedMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/excel": {
         parameters: {
             query?: never;
@@ -8308,9 +8668,9 @@ export interface paths {
         };
         /**
          * Live auction list
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
-         *     Same board as the bidder list (default statuses AN, IP, PS, AW, FL, CL, WP, ST, DF). Requires READ permission (A06030000).
+         *     Same board as the bidder list (default statuses AN, IP, PS, AW, FL, CL, WP, ST, DF). Requires READ permission (A06050300).
          */
         get: operations["getAuctions_1"];
         put?: never;
@@ -8330,7 +8690,7 @@ export interface paths {
         };
         /**
          * Live auction summary
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     Cards, winner (masked) and availableActions. Requires READ permission.
          */
@@ -8352,7 +8712,7 @@ export interface paths {
         };
         /**
          * Winning bid certificate data
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     Awarded auctions only (409 AUC011); carries the winner's full name. Requires READ permission.
          */
@@ -8374,7 +8734,7 @@ export interface paths {
         };
         /**
          * Polling snapshot
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     Summary plus up to 100 valid bids after lastBidNo (oldest first). Poll every 2 s. Requires READ permission.
          */
@@ -8396,7 +8756,7 @@ export interface paths {
         };
         /**
          * Bids
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     Valid bids, newest first; seq = order in time. Requires READ permission.
          */
@@ -8418,7 +8778,7 @@ export interface paths {
         };
         /**
          * Auction record data
-         * @description **Screens:** VPA06030001, VPA060300P01
+         * @description **Screens:** VPA06050301, VPA060503P01, VPA060503P02, VPA060503P03
          *
          *     Overview, result summary and every valid bid (bidders masked). Requires READ permission.
          */
@@ -8660,7 +9020,7 @@ export interface paths {
         };
         /**
          * Excel download
-         * @description **Screens:** VPA07030101, VPA07030201, VPA07030301, VPA070301P01, VPA070302P01, VPA070303P01
+         * @description **Screens:** VPA07030101, VPA07030201, VPA06040001, VPA070301P01, VPA070302P01, VPA060400P01
          *
          *     Exports the list with the same filters and header sort (sortBy / sortDirection, max 10,000 rows).
          */
@@ -8946,7 +9306,7 @@ export interface paths {
          * Search contracts
          * @description **Screens:** VPA05020301
          *
-         *     Contracts and annexes with the remaining days (D-xx), fee stage and latest approval. Requires READ permission.
+         *     Contract List: one row per contract (an extension annex of a sale contract is no row: its parent shows documentCd EXTENSION_ANNEX with the annex in openAnnexCd / openAnnexNo; an annex of a base contract stays a row) with Progress Status (progressLabelCd), the one current document (documentCd), its status (documentStatusCd) and the action of the Staff in Charge (actionCd, null for anyone else), all worked out by the same query as the detail. Consulting contracts after the signature: ADVANCE (unpaid advance, action ADVANCE_PAID), CONSULTING_REPORT (NOT_STARTED / IN_PROGRESS / IN_APPROVAL / REJECTED / APPROVED, action REQUEST_APPROVAL), FEE, ADDITIONAL_CONSULTATION (RECEIVED, action ACCEPT_CONSULTATION), TERMINATION; progress CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED. Filters: ctrtFromDt / ctrtToDt = contract creation date, progressCds, documentCd, mbrNo, tkcgEmpNm (partial), keyword. Sort keys: ctrtCrtDt (default, DESC, after the contracts with an extension annex being prepared within 30 days of the end date), srvcCtrtNo, progressLabelCd, documentCd, ctrtEndDmy, mbrNm, companyNm, bndCd, prpPrc, rltrPrc, tkcgEmpNm, reportDeadlineDmy (consulting). Consulting rows carry the Report Deadline (reportDeadlineDmy = contract date + 15 days, reportDeadlineLabelCd, reportDeadlineDays, cnsltRptpOpenDt). Names are masked. Requires READ permission. / Danh sách hợp đồng: nhãn tiến độ, tài liệu hiện tại, trạng thái tài liệu và nút thao tác do máy chủ tính.
          */
         get: operations["getContracts_2"];
         put?: never;
@@ -8987,12 +9347,34 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get fee installments
+         * Get fee payments / Bảng thanh toán phí
          * @description **Screens:** VPA05020301
          *
-         *     Installments, receipts and refunds. Requires READ permission.
+         *     Fee payment table of the contract: the installments created so far (items, each with enabled = [Paid] can be pressed), the Total line, allPaid (the next step opens), afterExecution (an installment is payable after the execution), skipped (no fee) and amountNotFixed. Installments payable after the execution are created by the executed copy upload, the balance payable after the sale contract by the sale / trade result. Requires READ permission. / Các khoản phí đã tạo, dòng tổng và trạng thái đã trả hết.
          */
         get: operations["getFees_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/consulting-contracts/{ctrtCd}/change-histories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get change history of the contract
+         * @description **Screens:** VPA05020301
+         *
+         *     Changes of the contract (SRVC_CHG_HSTRY), newest first: status (CTRT_STTS, names in bfrNm / aftNm), executed copy, signatory, approval date, approver, staff in charge; the masked name of the employee, "System" for an automatic change. Requires READ permission. / Lịch sử thay đổi của hợp đồng.
+         */
+        get: operations["getChangeHistories_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9036,7 +9418,7 @@ export interface paths {
          *
          *     Fee items in use of the kind's category (sale DMDT, purchase PMDT, consulting CNSLT) from Platform > Fee Management, for the feeMngId select of PUT /{ctrtCd}; a draft without feeMngId takes the first one. Requires READ permission on the contract menu.
          */
-        get: operations["getFeeItems_2"];
+        get: operations["getFeeItems_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9056,7 +9438,7 @@ export interface paths {
          * Export contracts to Excel
          * @description **Screens:** VPA05020301
          *
-         *     Excel download (VPA05020101) of contracts and annexes with the same filters, at most 10,000 rows. Requires READ permission.
+         *     Excel download of the Contract List: every row of the same filters and sort (at most 10,000), names masked as in the list, labels in the request language. Requires READ permission. / Tải Excel danh sách hợp đồng, tên đã che.
          */
         get: operations["exportExcel_7"];
         put?: never;
@@ -9259,6 +9641,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cic-data/uploads/{cicUpldId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download original CIC upload file / Tải lại tệp CIC gốc
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P04: downloads the original uploaded .xlsx file. 404 CIC001 when missing. Requires READ on A04010000. / Tải lại tệp Excel CIC gốc đã tải lên.
+         */
+        get: operations["downloadUploadedFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/uploads/{cicUpldId}/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get CIC upload failure details / Xem chi tiết lỗi tải lên CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA040100P04: paged row errors of an upload, translated using Accept-Language. 404 CIC001 when the upload does not exist. Requires READ on A04010000. / Danh sách lỗi từng dòng của lần tải lên CIC.
+         */
+        get: operations["getUploadErrors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/uploads/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export CIC upload history to Excel / Xuất Excel lịch sử tải lên CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010002: exports the upload history grid with the same filters and sort, up to 10,000 rows. Requires READ on A04010000. / Xuất Excel danh sách lần tải lên CIC.
+         */
+        get: operations["exportUploads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download CIC Integrated Form template / Tải mẫu Biểu mẫu tích hợp CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     Downloads the Integrated Form (.xlsx) with Debt (50 columns), Collateral Asset (61 columns) and Danh mục sheets from live COM_CD / location lists. Requires READ on A04010000. / Tải file mẫu Biểu mẫu tích hợp (.xlsx).
+         */
+        get: operations["downloadTemplate_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/debts/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export CIC debt rows to Excel / Xuất Excel khoản nợ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010001 (Debt tab): exports the grid columns with the same filters and sort, masked PII, up to 10,000 rows. Requires READ on A04010000.
+         */
+        get: operations["exportDebts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cic-data/collaterals/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export CIC collateral rows to Excel / Xuất Excel TSBĐ CIC
+         * @description **Screens:** VPA04010002, VPA040100P01, VPA040100P04
+         *
+         *     VPA04010001 (Collateral Asset tab): exports the grid columns with the same filters and sort, masked PII, up to 10,000 rows. Requires READ on A04010000.
+         */
+        get: operations["exportCollaterals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bidders/{bdrNo}": {
         parameters: {
             query?: never;
@@ -9268,7 +9782,7 @@ export interface paths {
         };
         /**
          * Get bidder
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     Requires READ permission.
          */
@@ -9277,7 +9791,7 @@ export interface paths {
         post?: never;
         /**
          * Delete bidder
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     AP or DQ, deposit not held, no bid (409 BDR005). Requires WRITE permission.
          */
@@ -9296,9 +9810,9 @@ export interface paths {
         };
         /**
          * Auctions for bidder management
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
-         *     Latest cycle; default statuses AN, IP, PS, AW, FL, CL, WP, ST, DF. Sort: auctnEndDt (default), auctnNo, auctnNm, auctnSttsCd. Requires READ permission (A06020000).
+         *     Latest cycle; default statuses AN, IP, PS, AW, FL, CL, WP, ST, DF. Sort: auctnEndDt (default), auctnNo, auctnNm, auctnSttsCd. Requires READ permission (A06050200).
          */
         get: operations["getAuctions_2"];
         put?: never;
@@ -9318,7 +9832,7 @@ export interface paths {
         };
         /**
          * Bidders of an auction
-         * @description **Screens:** VPA06020001, VPA060200P01
+         * @description **Screens:** VPA06050201, VPA060502P01
          *
          *     Name, phone and e-mail masked; availableActions per row. Requires READ permission.
          */
@@ -9340,11 +9854,11 @@ export interface paths {
         };
         /**
          * Collaterals of an NPL
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Target item lookup of the register popup. Requires READ permission.
          */
-        get: operations["getCollaterals"];
+        get: operations["getCollaterals_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9362,7 +9876,7 @@ export interface paths {
         };
         /**
          * Excel download
-         * @description **Screens:** VPA06010001, VPA060100P01
+         * @description **Screens:** VPA06050101, VPA060501P01, VPA060501P02, VPA060501P03
          *
          *     Same conditions and order as the list, max 10,000 rows. Requires READ permission.
          */
@@ -9503,6 +10017,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/captcha/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get image captcha
+         * @description **Screens:** VPA02110001, VPA01000001
+         *
+         *     Returns a single-use image captcha (PNG data URL) valid for 2 minutes. Verify via POST /api/public/captcha/image/verify before calling POST /api/auth/login with captchaId.
+         */
+        get: operations["getImageCaptcha"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lbl": {
         parameters: {
             query?: never;
@@ -9583,7 +10119,7 @@ export interface paths {
          *
          *     Deprecated: use GET /api/v1/labels/excel as the upload layout. Downloads template with required columns
          */
-        get: operations["downloadTemplate_1"];
+        get: operations["downloadTemplate_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10151,6 +10687,28 @@ export interface paths {
          * @description 404 ZAL020 when the account has no exception, 404 ZAL018. Requires WRITE permission.
          */
         delete: operations["deleteException"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sale-brokerage-contracts/{ctrtCd}/annexes/{anxCd}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel an extension annex being drafted
+         * @description **Screens:** VPA05020201, VPA050202P01, VPA050202P02
+         *
+         *     Stops an extension annex still being drafted (PREPR, also after a rejection) that is not in approval: the annex ends as CNCLN, keeps its number and stays in the annex list; a new extension annex can then be created. 404 TRD041 when anxCd is not an extension annex of ctrtCd, 409 TRD037 when it is not being drafted, 409 TRD036 while its approval is open. Returns the parent contract status. Requires WRITE permission, officer in charge only. / Dừng phụ lục gia hạn đang soạn.
+         */
+        delete: operations["cancelAnnex"];
         options?: never;
         head?: never;
         patch?: never;
@@ -10909,30 +11467,46 @@ export interface components {
              */
             mbrNo?: string;
             /**
-             * @description Registered NPL code (brokerage: one of bndCd / bndLotId is required; consulting: optional)
+             * @description Registered NPL code (one of bndCd / bndLotId is required, consulting included: 400 TRD020). Consulting PUR: listed NPL / LOT only; consulting SALE: in no other transaction. Purchase brokerage: listed and in no other transaction / Mã NPL; môi giới mua: đang đăng tin và chưa ở giao dịch khác
              * @example KN1A2B3C4D
              */
             bndCd?: string;
             /**
-             * @description Registered NPL lot ID
+             * @description Registered NPL lot ID. Edit: bndCd / bndLotId replace the linked listing of an offline application (send exactly one; both omitted keeps it) / Mã LOT; khi sửa đơn offline, gửi bndCd hoặc bndLotId để đổi tin liên kết
              * @example LOT-2026-1A2B3C4D
              */
             bndLotId?: string;
             /**
-             * @description Sale brokerage only. Contract kind (MDT: brokerage contract, default; BASE_ANX: annex of the member's base contract)
+             * @description Sale brokerage only. Contract kind (MDT: brokerage contract, default; BASE_ANX: annex of a base contract, needs baseCtrtNo) / Loại hợp đồng
              * @example MDT
              */
             ctrtKndCd?: string;
             /**
-             * @description Base contract of the member in progress (required when ctrtKndCd = BASE_ANX)
+             * @deprecated
+             * @description Ignored since Figma v0.8: the base contract is no longer looked up, send baseCtrtNo / Không còn dùng, gửi baseCtrtNo
              * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
              */
             baseCtrtCd?: string;
             /**
-             * @description Consulting only (required). Consulting category (CNSLT_DMND_SE_CD)
-             * @example CNSTN_SRVC_01
+             * @description Sale brokerage only. Base contract number, free text (not looked up, may repeat); required when ctrtKndCd = BASE_ANX, ignored for MDT / Số hợp đồng khung, bắt buộc khi BASE_ANX
+             * @example 12/2026/HĐK-VAMC
              */
-            cnsltDmndSeCd?: string;
+            baseCtrtNo?: string;
+            /**
+             * @description Consulting only. Consulting type (COM_CD CNSLT_TY_CD): SALE = Sale Consulting, PUR = Purchase Consulting. Required on registration; read-only on edit (a different value is 409 TRD105, the same value or none is ignored) / Loại tư vấn: bắt buộc khi đăng ký, không sửa được
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting only, optional. Linked Direct Inquiry number, free text up to 20 characters; kept when omitted on edit, an empty string clears it / Số hỏi đáp trực tiếp liên kết, tuỳ chọn
+             * @example INQ-2026-0001
+             */
+            srcInqryPstNo?: string;
+            /**
+             * @description Consulting only. Consulting item: feeId of GET /consulting/fee-items (SRVC_FEE_MNG.FEE_MNG_ID, category CNSLT, in use). Required on registration (missing 400 TRD008, not a consulting item in use 400 TRD106); on edit omitted or the same value keeps it, another value must be in use (400 TRD106) and is written to the change history (CNSLT_ITEM) / Hạng mục tư vấn từ Quản lý phí
+             * @example 0003
+             */
+            feeMngId?: string;
             /**
              * @description Consulting only (required). What the member wants to be advised on
              * @example Legal review of the collateral.
@@ -10944,7 +11518,7 @@ export interface components {
              */
             crncCd?: string;
             /**
-             * @description Desired sale price
+             * @description Desired price; required for purchase brokerage / Giá mong muốn; bắt buộc với môi giới mua
              * @example 12000000000
              */
             prpDsplPrc?: number;
@@ -10964,12 +11538,42 @@ export interface components {
              */
             tkcgEmpNo?: string;
             /**
+             * @description Approver stored on the application, used by the approval request; kept when omitted. Candidates: GET /api/v1/approvals/candidates with stpNo=3 / Người duyệt của đơn
+             * @example EMP0000003
+             */
+            approverEmpNo?: string;
+            /**
              * @description Consulting only. Listed collateral the application is about (CLTR_AST_INFO.CLTR_AST_CD); kept when omitted on edit
              * @example TSBD29447789
              */
             cltrAstCd?: string;
             /** @description Consulting, registration only. Collaterals typed from the paper form (not on the platform), stored like the web form's target collaterals */
             targetCollaterals?: components["schemas"]["ConsultingTargetCollateralRequest"][];
+            /**
+             * @description Edit of an offline application only. Province / city code; kept when omitted / Mã tỉnh, thành phố (chỉ sửa được với đơn offline)
+             * @example 001
+             */
+            mctpvCd?: string;
+            /**
+             * @description Edit of an offline application only. District code of the province; kept when omitted / Mã quận, huyện
+             * @example 00070
+             */
+            distCd?: string;
+            /**
+             * @description Edit of an offline application only. Detailed address; kept when omitted / Địa chỉ chi tiết
+             * @example 12
+             */
+            adrDtl?: string;
+            /**
+             * @description Edit of an offline application only. Phone country code; kept when omitted / Mã quốc gia của số điện thoại
+             * @example +84
+             */
+            telCtrCd?: string;
+            /**
+             * @description Edit of an offline application only. Phone number, digits; kept when omitted / Số điện thoại
+             * @example 0912345678
+             */
+            telNo?: string;
         };
         ApiResponseTradeApplicationDetailResponse: {
             /** Format: int32 */
@@ -11026,7 +11630,7 @@ export interface components {
             srvcAplyId?: string;
             /**
              * @description Application number
-             * @example YCMB2026000001
+             * @example SEL-26-0001
              */
             srvcAplyNo?: string;
             /**
@@ -11040,13 +11644,29 @@ export interface components {
              */
             srvcPrcsSttsNm?: string;
             /**
+             * @description Application Status label of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED / Nhãn trạng thái đơn theo thiết kế
+             * @example PENDING_APPROVAL
+             */
+            displayStatus?: string;
+            /**
              * @description Approval stage
              * @example IN_APPROVAL
              */
             approvalStage?: string;
             /**
-             * @description Action of the current employee
-             * @example DECIDE
+             * Format: int32
+             * @description Approval round: 1 for the first request, +1 for each request after a rejection; null before the first request. Shown as In Approval (1st), Rejected (1st), In Approval (2nd) / Số lần duyệt
+             * @example 1
+             */
+            atrzRound?: number;
+            /**
+             * Format: date-time
+             * @description Approval decision datetime (approved or rejected), null before a decision / Ngày duyệt
+             */
+            aprvDt?: string;
+            /**
+             * @description Row action of the current employee, same rule as the list: RECEIVE, REQUEST_APPROVAL or null
+             * @example REQUEST_APPROVAL
              */
             availableAction?: string;
             /**
@@ -11078,15 +11698,35 @@ export interface components {
              */
             ctrtKndCd?: string;
             /**
-             * @description Base contract (BASE_ANX)
+             * @description Base contract id of applications older than Figma v0.8 (BASE_ANX) / Chỉ còn ở đơn cũ
              * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
              */
             baseCtrtCd?: string;
             /**
-             * @description Consulting category (consulting only)
-             * @example CNSTN_SRVC_01
+             * @description Base contract number, free text (sale brokerage, BASE_ANX) / Số hợp đồng khung
+             * @example 12/2026/HĐK-VAMC
              */
-            cnsltDmndSeCd?: string;
+            baseCtrtNo?: string;
+            /**
+             * @description Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+             * @example 0003
+             */
+            feeMngId?: string;
+            /**
+             * @description Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+             * @example Phí tư vấn
+             */
+            feeArtclNm?: string;
+            /**
+             * @description Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+             * @example Purchase Consulting
+             */
+            cnsltTyNm?: string;
             /**
              * @description Consulting request content (consulting only)
              * @example Legal review of the collateral.
@@ -11170,7 +11810,7 @@ export interface components {
              */
             tkcgEmpNo?: string;
             /**
-             * @description Receiver (step 1 of the receipt session)
+             * @description Receiver: online, the admin who saved the staff assignment; offline, the admin who registered / Người tiếp nhận
              * @example EMP0000003
              */
             rcptEmpNo?: string;
@@ -11190,6 +11830,41 @@ export interface components {
              */
             bndCd?: string;
             /**
+             * @description Approver stored on the application (the approver of the approval step for applications older than the field) / Người duyệt của đơn
+             * @example EMP0000003
+             */
+            approverEmpNo?: string;
+            /**
+             * @description Approver name / Tên người duyệt
+             * @example Do Thi Mai
+             */
+            approverEmpNm?: string;
+            /**
+             * @description Contact on the application: province / city code / Mã tỉnh, thành phố
+             * @example 001
+             */
+            mctpvCd?: string;
+            /**
+             * @description Contact on the application: district code / Mã quận, huyện
+             * @example 00070
+             */
+            distCd?: string;
+            /**
+             * @description Contact on the application: detailed address / Địa chỉ chi tiết
+             * @example 12
+             */
+            adrDtl?: string;
+            /**
+             * @description Contact on the application: phone country code / Mã quốc gia của số điện thoại
+             * @example +84
+             */
+            telCtrCd?: string;
+            /**
+             * @description Contact on the application: phone number / Số điện thoại
+             * @example 0912345678
+             */
+            telNo?: string;
+            /**
              * @description Officer in charge name
              * @example Le Van C
              */
@@ -11199,6 +11874,11 @@ export interface components {
              * @example 8d2f1c3e-4b5a-6c7d-8e9f-0a1b2c3d4e5f
              */
             atrzHstryId?: string;
+            /**
+             * @description Approval number APR-YY-NNNN of the current session (null until approval is requested)
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
             /**
              * Format: int32
              * @description Current approval step
@@ -11217,7 +11897,7 @@ export interface components {
             srvcCtrtCd?: string;
             /**
              * @description Number of the contract created on approval
-             * @example HDMB2026000001
+             * @example SEL-26-0001
              */
             srvcCtrtNo?: string;
             /**
@@ -11229,11 +11909,25 @@ export interface components {
             activePurchaseCtrtCd?: string;
             /**
              * @description Number of that running purchase contract
-             * @example HDMM2026000003
+             * @example BUY-26-0003
              */
             activePurchaseCtrtNo?: string;
             /** @description NPLs of the application */
             npls?: components["schemas"]["TradeNplDto"][];
+            /** @description LOT header row of a LOT application (code, name, number of NPLs, outstanding principal); null for a single NPL / Dòng tiêu đề LOT */
+            lot?: components["schemas"]["TradeLotDto"];
+            /**
+             * @description Asking price of the linked listing (LOT: asking price of the LOT), null when none / Giá chào của tin liên kết
+             * @example 1000000000
+             */
+            askPrc?: number;
+            /**
+             * @description Currency of the asking price
+             * @example VND
+             */
+            askCrncCd?: string;
+            /** @description Estimated fee from Fee Management: desired price x rate, not below the minimum; null without a price or a fee item / Phí ước tính */
+            feeEstimate?: components["schemas"]["TradeFeeEstimateResponse"];
             /**
              * @description Listed collateral the consulting application is about (CLTR_AST_CD)
              * @example TSBD00000001
@@ -11314,6 +12008,36 @@ export interface components {
              */
             ctrtDmy?: string;
             /**
+             * @description Collateral contract number with its date in brackets, for the application form / Số hợp đồng thế chấp kèm ngày trong ngoặc
+             * @example TC-2026-0001 (20-03-2021)
+             */
+            cltrCtrtNoDt?: string;
+            /**
+             * @description Collateral type (CLTR_AST_TYPE_CD), shown as category > type / Loại tài sản
+             * @example BDS
+             */
+            cltrAstTypeCd?: string;
+            /**
+             * @description Currency
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Latest appraised value / Giá trị định giá gần nhất
+             * @example 5000000000
+             */
+            rcntCltrWrthAmt?: number;
+            /**
+             * @description Legal status code / Tình trạng pháp lý
+             * @example 1
+             */
+            cltrAstLglSttsCd?: string;
+            /**
+             * @description Legal status, other content / Tình trạng pháp lý khác
+             * @example In dispute
+             */
+            cltrAstLglSttsEtcCn?: string;
+            /**
              * @description Asset characteristics entered by the member (consulting)
              * @example Residential land in Binh Thanh
              */
@@ -11357,6 +12081,59 @@ export interface components {
              */
             rcvEmpNo?: string;
         };
+        /** @description Estimated fee / Phí ước tính */
+        TradeFeeEstimateResponse: {
+            /**
+             * @description Fee item (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục phí
+             * @example 0003
+             */
+            feeMngId?: string;
+            /**
+             * @description Fee item name / Tên hạng mục phí
+             * @example Phí tư vấn
+             */
+            feeArtclNm?: string;
+            /**
+             * @description Fee method: TRF (rate) or FXAMT (fixed amount) / Cách tính phí
+             * @example TRF
+             */
+            feeLevyMthCd?: string;
+            /**
+             * @description Fee rate in percent (TRF) / Tỷ lệ phí (%)
+             * @example 2
+             */
+            feeRt?: number;
+            /**
+             * @description Minimum fee, null when none / Mức phí tối thiểu
+             * @example 5000000
+             */
+            feeMinAmt?: number;
+            /**
+             * @description Currency of the minimum fee
+             * @example VND
+             */
+            feeMinAmtCrncCd?: string;
+            /**
+             * @description Estimated fee: price x rate, not below the minimum; null without a price. Consulting: the fixed amount of a fixed item, null for a rate item / Phí ước tính
+             * @example 20000000
+             */
+            estmtdFeeAmt?: number;
+            /**
+             * @description Currency of the estimated fee (currency of the price)
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Fixed amount of an FXAMT item, null for a rate item / Phí cố định
+             * @example 24000000
+             */
+            fxdFeeAmt?: number;
+            /**
+             * @description Currency of the fixed amount / Loại tiền của phí cố định
+             * @example VND
+             */
+            fxdFeeCrncCd?: string;
+        };
         /** @description Attached scanned document */
         TradeFileDto: {
             /**
@@ -11392,6 +12169,40 @@ export interface components {
              */
             previewUrl?: string;
         };
+        /** @description LOT header row / Dòng tiêu đề LOT */
+        TradeLotDto: {
+            /**
+             * @description LOT ID
+             * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
+             */
+            bndLotId?: string;
+            /**
+             * @description LOT code / Mã LOT
+             * @example LOT-26-001
+             */
+            bndLotNo?: string;
+            /**
+             * @description LOT name / Tên LOT
+             * @example NPL Portfolio 2026
+             */
+            bndLotNm?: string;
+            /**
+             * Format: int32
+             * @description Number of NPLs in the LOT / Số NPL
+             * @example 3
+             */
+            nplCnt?: number;
+            /**
+             * @description Outstanding principal balance of the LOT / Tổng dư nợ gốc
+             * @example 135000000000
+             */
+            prnBlncSum?: number;
+            /**
+             * @description Currency
+             * @example VND
+             */
+            crncCd?: string;
+        };
         /** @description NPL of a sale brokerage application */
         TradeNplDto: {
             /**
@@ -11414,6 +12225,53 @@ export interface components {
              * @example Vietcombank
              */
             crdtrNm?: string;
+            /**
+             * @description Credit institution branch registered for the NPL / Chi nhánh TCTD
+             * @example Vietcombank Ha Noi
+             */
+            crdtrBrnchNm?: string;
+            /**
+             * @description LOT code of the NPL, null outside a LOT / Mã LOT
+             * @example LOT-26-001
+             */
+            bndLotNo?: string;
+            /**
+             * @description Representative debtor code / Mã bên nợ đại diện
+             * @example KH00000012
+             */
+            dbtrCd?: string;
+            /**
+             * @description Representative debtor name, masked / Tên bên nợ đã che
+             * @example Cong *** Duong
+             */
+            dbtrNm?: string;
+            /**
+             * Format: int32
+             * @description Number of debtors / Số bên nợ
+             * @example 1
+             */
+            dbtrCnt?: number;
+            /**
+             * @description Actual overdue interest / Lãi quá hạn thực tế
+             * @example 1200000000
+             */
+            ovdIntAmt?: number;
+            /**
+             * @description Listing status (BF before disclosure, ON listed, SP suspended, SC closed) / Trạng thái tin đăng
+             * @example ON
+             */
+            expsrSttsCd?: string;
+            /**
+             * @description Listing start date (ddMMyyyy): the first day the NPL went In Disclosure; null before / Ngày bắt đầu đăng tin
+             * @example 16122026
+             */
+            expsrBgngDmy?: string;
+            /**
+             * Format: int32
+             * @description Number of collateral items; 0 = unsecured / Số tài sản bảo đảm
+             * @example 2
+             */
+            cltrAstCnt?: number;
             /**
              * @description Currency
              * @example VND
@@ -11449,7 +12307,7 @@ export interface components {
              * @example 15032021
              */
             loanCtrtDmy?: string;
-            /** @description Collaterals of the NPL (consulting applications) */
+            /** @description Collateral rows under the NPL / Các tài sản bảo đảm của NPL */
             collaterals?: components["schemas"]["TradeCollateralDto"][];
         };
         ReceiveTradeApplicationRequest: {
@@ -11458,6 +12316,21 @@ export interface components {
              * @example EMP0000002
              */
             tkcgEmpNo: string;
+            /**
+             * @description Receipt only, optional. Approver stored on the application (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_PUR_MDT_RCPT&stpNo=3) / Người duyệt, lưu vào đơn
+             * @example EMP0000003
+             */
+            approverEmpNo?: string;
+            /**
+             * @description Sale brokerage only, optional. Contract kind set by the officer at receipt (MDT, BASE_ANX); omitted keeps the kind of the application / Loại hợp đồng, bỏ trống thì giữ theo đơn
+             * @example BASE_ANX
+             */
+            ctrtKndCd?: string;
+            /**
+             * @description Sale brokerage only. Base contract number, free text; required when the kind becomes BASE_ANX and the application has none / Số hợp đồng khung (chữ tự do)
+             * @example 12/2026/HĐK-VAMC
+             */
+            baseCtrtNo?: string;
         };
         ApiResponseTradeApplicationStatusResponse: {
             /** Format: int32 */
@@ -11628,18 +12501,19 @@ export interface components {
         UpdateTradeContractRequest: {
             /**
              * Format: date
-             * @description Start date; the end date defaults to one year later
+             * @description Start date; the end date defaults to one year later. Ignored for a sale brokerage contract and an annex of a base contract: their term starts on the signing date / Bỏ qua với HĐ môi giới bán
              * @example 2026-11-01
              */
             ctrtBgngDt?: string;
             /**
              * Format: date
-             * @description End date
+             * @description End date. Ignored for a sale brokerage contract (signing date + 1 year - 1 day) and an annex of a base contract (no end date) / Bỏ qua với HĐ môi giới bán
              * @example 2027-10-31
              */
             ctrtEndDt?: string;
             /**
-             * @description Sale brokerage only: Y = open-ended contract without an end date
+             * @deprecated
+             * @description Ignored (kept so older clients do not fail) / Bỏ qua
              * @example N
              */
             openEndedYn?: string;
@@ -11664,30 +12538,102 @@ export interface components {
              */
             anxCn?: string;
             /**
-             * @description Fee collection: LUMP after conclusion, STAG advance + balance, AFTR after the sale. Empty: no fee (annex only)
-             * @example STAG
+             * @description Fee charged (Y/N). Sent: the whole fee block below replaces the stored terms; left out: the stored fee terms stay as they are / Có thu phí
+             * @example Y
              */
-            feeClclnMthCd?: string;
+            feeYn?: string;
             /**
-             * @description Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID); defaults to the first item in use of the trade kind (sale DMDT, purchase PMDT, consulting CNSLT)
+             * @description Reason when no fee is charged (feeYn = N) / Lý do không thu phí
+             * @example Promotion
+             */
+            feeExmptRsn?: string;
+            /**
+             * @description Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID); defaults to the consulting item of the application while it is in use (consulting), else the first item in use of the trade kind (sale DMDT, purchase PMDT, consulting CNSLT) / Mục biểu phí
              * @example 0001
              */
             feeMngId?: string;
             /**
-             * @description Agreed total fee (based on the proposed price)
-             * @example 2000000000
+             * @description Total fee; required to request approval unless the amount is not fixed / Tổng phí
+             * @example 24000000
              */
             feeAmt?: number;
             /**
-             * @description Advance payment rate (%) for STAG
+             * @description Fee includes VAT (Y/N), default N / Phí đã gồm VAT
+             * @example N
+             */
+            vatInclYn?: string;
+            /**
+             * @description Amount not fixed (Y/N): the fee is feeRt % of the final sale price; the balance is then due after the sale contract / Chưa cố định số tiền
+             * @example N
+             */
+            feeUnfxYn?: string;
+            /**
+             * @description Rate of the final sale price (%) when the amount is not fixed / Tỷ lệ trên giá bán cuối
+             * @example 2
+             */
+            feeRt?: number;
+            /**
+             * @description Advance payment (Y/N), default N; ignored when the balance is due after the execution / Có tạm ứng
+             * @example Y
+             */
+            prAmtYn?: string;
+            /**
+             * @description Advance amount. Send the amount or the rate: the server works out the other one; the amount wins when both are sent / Số tiền tạm ứng
+             * @example 7200000
+             */
+            prAmtAmt?: number;
+            /**
+             * @description Advance rate of the fee (%); not used while the amount is not fixed / Tỷ lệ tạm ứng
              * @example 30
              */
             prAmtRt?: number;
+            /**
+             * Format: int32
+             * @description Days after the execution the advance is due, default 3 / Số ngày hạn tạm ứng
+             * @example 3
+             */
+            prAmtPayDayCnt?: number;
+            /**
+             * @description Day type of the advance deadline: BIZ business days (default), CAL calendar days / Loại ngày
+             * @example BIZ
+             */
+            prAmtDaySeCd?: string;
+            /**
+             * @description When the balance is payable. Brokerage: SALE after the sale contract (default) or EXEC after the execution; RPT is refused (400 TRD108). Consulting: RPT after the report approval (default) or EXEC; SALE is refused (400 TRD108). EXEC means no advance / Thời điểm trả phần còn lại: môi giới SALE (mặc định) / EXEC; tư vấn RPT sau khi duyệt báo cáo (mặc định) / EXEC
+             * @example SALE
+             */
+            balncPayTmCd?: string;
+            /**
+             * Format: int32
+             * @description Days after that date the balance is due, default 3 / Số ngày hạn phần còn lại
+             * @example 3
+             */
+            balncPayDayCnt?: number;
+            /**
+             * @description Day type of the balance deadline: BIZ (default), CAL / Loại ngày
+             * @example BIZ
+             */
+            balncDaySeCd?: string;
+            /**
+             * @description Payment terms note / Ghi chú điều khoản thanh toán
+             * @example Transfer to the VAMC account
+             */
+            payTermNote?: string;
             /**
              * @description Contract document number of the VAMC form (not the system contract number). Left out: unchanged, empty: cleared
              * @example 130/HĐTV/SGDN-NPT
              */
             ctrDocNum?: string;
+            /**
+             * @description Approver of the draft, stored with it and used by the approval request; kept when omitted. Candidates: GET /api/v1/approvals/candidates with the contract process and stpNo=2 / Người duyệt bản nháp
+             * @example appr01
+             */
+            atrzEmpNo?: string;
+            /**
+             * @description Consulting only: consultant picked in the draft by the Staff in Charge (active employee, not the Staff in Charge: 409 TRD001); kept when omitted or blank, ignored for purchase / sale. Change history item CNSLT_EMP / Chuyên gia tư vấn
+             * @example EMP0000004
+             */
+            cnsltEmpNo?: string;
             /**
              * @description Bank of the account the fee is paid to. Left out: unchanged, empty: cleared
              * @example Vietcombank
@@ -11709,6 +12655,63 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["TradeContractDetailResponse"];
+        };
+        /** @description Payment schedule line / Dòng lịch thanh toán */
+        ScheduleLine: {
+            /**
+             * @description ADVANCE, BALANCE, SINGLE (one payment, no advance) or TOTAL / Loại dòng
+             * @example ADVANCE
+             */
+            lineCd?: string;
+            /**
+             * @description Amount; null while the amount is not fixed / Số tiền
+             * @example 7200000
+             */
+            amt?: number;
+            /**
+             * @description Rate of the final sale price (%) of a line whose amount is not fixed / Tỷ lệ
+             * @example 2
+             */
+            feeRt?: number;
+            /**
+             * @description Deadline counted from: EXEC the execution date, SALE the sale contract date, RPT the report approval date; null for TOTAL / Mốc tính hạn
+             * @example EXEC
+             */
+            payTmCd?: string;
+            /**
+             * Format: int32
+             * @description Days after that date / Số ngày
+             * @example 3
+             */
+            payDayCnt?: number;
+            /**
+             * @description BIZ business days, CAL calendar days / Loại ngày
+             * @example BIZ
+             */
+            daySeCd?: string;
+        };
+        /** @description Total of the fee payments / Tổng thanh toán phí */
+        Total: {
+            /**
+             * @description Total fee; null while the amount is not fixed / Tổng phí
+             * @example 24000000
+             */
+            feeAmt?: number;
+            /**
+             * @description Sum of the paid installments / Đã trả
+             * @example 7200000
+             */
+            paidAmt?: number;
+            /**
+             * @description Currency / Loại tiền
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description True when everything is paid (Total Paid) / Đã trả hết
+             * @example false
+             */
+            paid?: boolean;
         };
         /** @description Additional consultation */
         TradeAdditionalConsultationDto: {
@@ -11781,6 +12784,11 @@ export interface components {
              */
             atrzHstryId?: string;
             /**
+             * @description Approval number APR-YY-NNNN of the session
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
+            /**
              * @description Process (PROC_DSPSL_MDT_CTRT, _ANX, _SIGN, _END, _END_SIGN)
              * @example PROC_DSPSL_MDT_SIGN
              */
@@ -11831,6 +12839,11 @@ export interface components {
              * @example Price must follow the appraisal.
              */
             comment?: string;
+            /**
+             * @description Document under approval: DRAFT_CONTRACT, EXTENSION_ANNEX, DRAFT_TERMINATION, CONSULTING_REPORT, SIGNATURE, OTHER / Văn bản đang duyệt
+             * @example EXTENSION_ANNEX
+             */
+            documentCd?: string;
         };
         /** @description Sale brokerage contract detail */
         TradeContractDetailResponse: {
@@ -11840,8 +12853,8 @@ export interface components {
              */
             srvcCtrtCd?: string;
             /**
-             * @description Contract number (annex: master number + -PLnn)
-             * @example HDMB2026000001
+             * @description Contract number: the application number (annex: master number + -NN, legacy HD... masters -PLnn)
+             * @example SEL-26-0001
              */
             srvcCtrtNo?: string;
             /**
@@ -11856,7 +12869,7 @@ export interface components {
             mstCtrtCd?: string;
             /**
              * @description Master contract number
-             * @example HDMB2026000012
+             * @example SEL-26-0012
              */
             mstCtrtNo?: string;
             /**
@@ -11876,9 +12889,24 @@ export interface components {
             srvcAplyId?: string;
             /**
              * @description Source application number
-             * @example YCMB2026000001
+             * @example SEL-26-0001
              */
             srvcAplyNo?: string;
+            /**
+             * @description Consulting type of the source application, consulting contracts only (SALE, PUR); null otherwise / Mã loại tư vấn của đơn gốc
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+             * @example Purchase Consulting
+             */
+            cnsltTyNm?: string;
+            /**
+             * @description Base contract number typed on the sale application (base annex contracts, form 10); null otherwise / Số hợp đồng khung
+             * @example HDK-2025-001
+             */
+            baseCtrtNo?: string;
             /**
              * @description Member number
              * @example TV00000001
@@ -11900,6 +12928,39 @@ export interface components {
              */
             tkcgEmpNm?: string;
             /**
+             * @description Approver of the draft stored on the contract / Người duyệt bản nháp
+             * @example appr01
+             */
+            atrzEmpNo?: string;
+            /**
+             * @description Approver name / Tên người duyệt
+             * @example Do Thi Mai
+             */
+            atrzEmpNm?: string;
+            /**
+             * @description Final Contract: signatory / Người ký
+             * @example appr01
+             */
+            sgntrEmpNo?: string;
+            /**
+             * @description Final Contract: signatory name / Tên người ký
+             * @example Do Thi Mai
+             */
+            sgntrEmpNm?: string;
+            /**
+             * Format: date
+             * @description Final Contract: approval date (day signed on paper) / Ngày ký
+             * @example 2026-12-21
+             */
+            sgnAprvDt?: string;
+            /**
+             * Format: date-time
+             * @description When the signing request was mailed to the customer (Awaiting Signature) / Thời điểm gửi mail mời ký
+             */
+            sgnRqstDt?: string;
+            /** @description Final Contract: the fully executed copy, null before it is uploaded / Bản hợp đồng đã ký */
+            executedCopy?: components["schemas"]["TradeFileDto"];
+            /**
              * @description Conclusion date (DDMMYYYY)
              * @example 15112026
              */
@@ -11914,6 +12975,60 @@ export interface components {
              * @example 14112027
              */
             ctrtEndDmy?: string;
+            /**
+             * Format: int32
+             * @description Days until the end date (D-xx, negative when past); null without an end date / Số ngày còn lại
+             * @example 25
+             */
+            remainingDays?: number;
+            /**
+             * @description Company / affiliation of the member (purchase, sale and consulting), as on the list / Công ty của hội viên
+             * @example Cong ty Phuong Nam
+             */
+            companyNm?: string;
+            /**
+             * @description Term rule of a contract whose dates are not typed: ONE_YEAR_FROM_SIGNING (sale brokerage: one year from the signing date), OPEN_ENDED (annex of a base contract: no end date); null when the dates are typed / Quy tắc thời hạn
+             * @example ONE_YEAR_FROM_SIGNING
+             */
+            ctrtTermCd?: string;
+            /**
+             * @description [Extension Annex] can be created now (sale brokerage contract in progress, within 30 days before the end date, no annex being prepared, no sale result) / Có thể lập phụ lục gia hạn
+             * @example false
+             */
+            extensionAvailable?: boolean;
+            /**
+             * @description Why no extension annex can be created: NOT_APPLICABLE, NOT_IN_PROGRESS, SALE_RESULT_REGISTERED, ANNEX_IN_PROGRESS, NOT_YET_OPEN, EXPIRED (show 'not extended'); null when extensionAvailable / Lý do không lập được phụ lục gia hạn
+             * @example NOT_YET_OPEN
+             */
+            extensionBlockedCd?: string;
+            /**
+             * Format: date
+             * @description First day an extension annex can be created (end date - 30 days); null without an end date / Ngày mở lập phụ lục gia hạn
+             * @example 2026-12-10
+             */
+            extensionOpenDt?: string;
+            /**
+             * Format: int32
+             * @description Executed extension annexes of the contract / Số lần đã gia hạn
+             * @example 1
+             */
+            extensionCount?: number;
+            /**
+             * Format: int32
+             * @description Extension annex: which extension it is (1, 2, ...) / Lần gia hạn
+             * @example 1
+             */
+            extensionNo?: number;
+            /**
+             * @description Extension annex: asking price before the annex / Giá trước phụ lục
+             * @example 5500000000
+             */
+            bfrPrpPrc?: number;
+            /**
+             * @description Extension annex: contract end date before the annex (DDMMYYYY) / Ngày hết hạn trước phụ lục
+             * @example 09012027
+             */
+            bfrCtrtEndDmy?: string;
             /**
              * @description Currency
              * @example VND
@@ -11935,6 +13050,49 @@ export interface components {
              */
             trdCnclsDmy?: string;
             /**
+             * Format: date-time
+             * @description When the sale result was registered; null while it is only saved / Thời điểm đăng ký kết quả mua bán
+             */
+            trdRsltRegDt?: string;
+            /** @description Sale result block (Step 2): values, registered, editable; null for consulting and annexes / Kết quả mua bán */
+            saleResult?: components["schemas"]["TradeSaleResultResponse"];
+            /**
+             * @description Progress Status, same value as the list: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED / Trạng thái tiến độ
+             * @example IN_PROGRESS
+             */
+            progressLabelCd?: string;
+            /**
+             * @description The one current document, same value as the list: DRAFT_CONTRACT, FINAL_CONTRACT, SALE_RESULT, FEE, TERMINATION; consulting: DRAFT_CONTRACT, FINAL_CONTRACT, ADVANCE, CONSULTING_REPORT, FEE, ADDITIONAL_CONSULTATION, TERMINATION; null = all done / Tài liệu hiện tại
+             * @example SALE_RESULT
+             */
+            documentCd?: string;
+            /**
+             * @description Document Status, same value as the list / Trạng thái tài liệu
+             * @example NOT_STARTED
+             */
+            documentStatusCd?: string;
+            /**
+             * @description Row action of the Staff in Charge, same value as the list / Nút thao tác của cán bộ phụ trách
+             * @example REGISTER_SALE_RESULT
+             */
+            actionCd?: string;
+            /**
+             * Format: int32
+             * @description Step the current document belongs to: 1 contract, 2 sale result, 3 fee, 4 termination; consulting: 1 contract, 2 advance / report / fee, 3 additional consultation, 4 termination / Bước hiện tại
+             * @example 2
+             */
+            currentStep?: number;
+            /**
+             * @description Price of the summary card: the final price once the sale result is registered, the desired price before / Giá trên thẻ tóm tắt
+             * @example 95000000000
+             */
+            purchasePrice?: number;
+            /**
+             * @description Label of purchasePrice: FINAL or DESIRED / Nhãn của giá
+             * @example DESIRED
+             */
+            purchasePriceLabelCd?: string;
+            /**
              * @description Annex purpose
              * @example EXTN
              */
@@ -11950,12 +13108,12 @@ export interface components {
              */
             autoTrmnYn?: string;
             /**
-             * @description Fee collection method
+             * @description Fee collection method derived from the fee terms (LUMP, STAG, AFTR); read feeTerms instead / Cách thu phí suy ra từ điều khoản phí
              * @example STAG
              */
             feeClclnMthCd?: string;
             /**
-             * @description Fee schedule item
+             * @description Fee schedule item; a consulting draft without fee terms shows the consulting item of its application / Mục biểu phí
              * @example 0001
              */
             feeMngId?: string;
@@ -11999,6 +13157,11 @@ export interface components {
              * @example 8d2f1c3e-...
              */
             atrzHstryId?: string;
+            /**
+             * @description Approval number APR-YY-NNNN of the current session; null for an older session without a number and for an extension annex before its own approval is requested / Số phiên duyệt
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
             /**
              * @description Current approval session status
              * @example INPROGRESS
@@ -12064,6 +13227,32 @@ export interface components {
              * @description Report published to the member at (consulting)
              */
             cnsltRptpOpenDt?: string;
+            /**
+             * @description Consulting: Report Deadline (DDMMYYYY) = contract date + 15 calendar days, the service period of Article 2.1 of form 18; null for purchase / sale and without a contract date / Hạn báo cáo
+             * @example 30122026
+             */
+            reportDeadlineDmy?: string;
+            /**
+             * @description Consulting: label of the Report Deadline. NOT_EXECUTED (list shows '-'), REMAINING (D-n, see reportDeadlineDays), OVERDUE, ISSUED (report published: 'Issued DD-MM-YYYY' with cnsltRptpOpenDt in the detail, no label in the list), CLOSED (completed or discontinued: no label) / Nhãn hạn báo cáo
+             * @example REMAINING
+             */
+            reportDeadlineLabelCd?: string;
+            /**
+             * Format: int32
+             * @description Consulting: days left until the Report Deadline (0 on the day, negative when overdue); only with REMAINING / OVERDUE / Số ngày còn lại tới hạn báo cáo
+             * @example 8
+             */
+            reportDeadlineDays?: number;
+            /**
+             * @description Report approver stored with the report (consulting), used by POST /report/approval / Người duyệt báo cáo đã lưu
+             * @example appr01
+             */
+            rptpAtrzEmpNo?: string;
+            /**
+             * @description Report approver name (consulting) / Tên người duyệt báo cáo
+             * @example Nguyen Van A
+             */
+            rptpAtrzEmpNm?: string;
             /** @description Report files (consulting) */
             reportFiles?: components["schemas"]["TradeFileDto"][];
             /** @description Additional consultations (consulting) */
@@ -12076,10 +13265,18 @@ export interface components {
             scanFiles?: components["schemas"]["TradeFileDto"][];
             /** @description Fee installments */
             fees?: components["schemas"]["TradeContractFeeDto"][];
-            /** @description Annexes of the contract */
+            /** @description Fee terms of the draft (Edit Step 1); null when not entered yet / Điều khoản phí */
+            feeTerms?: components["schemas"]["TradeFeeTermsResponse"];
+            /** @description Fee payment table with the Total line (same as GET /{ctrtCd}/fees) / Bảng thanh toán phí */
+            feePayments?: components["schemas"]["TradeContractFeesResponse"];
+            /** @description Annexes of the contract, oldest first; an extension annex carries extensionNo and the terms before (bfrPrpPrc, bfrCtrtEndDmy) and after (prpPrc, ctrtBgngDmy ~ ctrtEndDmy) / Phụ lục của hợp đồng */
             annexes?: components["schemas"]["TradeContractListItemResponse"][];
-            /** @description Terminations */
+            /** @description Every termination of the contract, oldest first (the Step 4 screen reads termination) */
             terminations?: components["schemas"]["TradeContractEndDto"][];
+            /** @description Step 4, termination confirmation: draft and final blocks of the newest termination; docStatusCd NOT_STARTED when there is none. Null for an annex / Biên bản chấm dứt */
+            termination?: components["schemas"]["TradeTerminationResponse"];
+            /** @description Discontinuation Reason block; null unless the contract was discontinued / Thông tin dừng hợp đồng */
+            discontinuation?: components["schemas"]["TradeDiscontinuationResponse"];
             /**
              * @description Open approval session of the contract, its termination or its consulting report (null when none); approve / reject it with POST /api/v1/approvals/{openAtrzHstryId}/approve | reject
              * @example 8d2f1c3e-...
@@ -12090,12 +13287,16 @@ export interface components {
             /**
              * @description Actions the current employee can take now (empty = view only):
              *     DECIDE (approver of the open session), CHANGE_OFFICER, ASSIGN_CONSULTANT (consulting), UPDATE_DRAFT,
-             *     REQUEST_DRAFT_APPROVAL, REGISTER_DRAFT, REQUEST_SIGNATURE_APPROVAL, ATTACH_SIGNED_SCAN, CONCLUDE,
-             *     CONFIRM_FEE, REFUND_FEE, COMPLETE_SALE (sale), CONCLUDE_TRADE, RECORD_DELIVERY (purchase), CREATE_ANNEX,
-             *     DECIDE_RENEWAL (sale, purchase), SAVE_REPORT, REQUEST_REPORT_APPROVAL, COMPLETE_REPORT,
-             *     RECEIVE_ADDITIONAL_CONSULTATION, COMPLETE_ADDITIONAL_CONSULTATION (consulting), START_TERMINATION,
-             *     REQUEST_TERMINATION_APPROVAL, REGISTER_TERMINATION_DRAFT, REQUEST_TERMINATION_SIGNATURE,
-             *     ATTACH_TERMINATION_SCAN, COMPLETE_TERMINATION
+             *     REQUEST_DRAFT_APPROVAL (needs the document number and the approver), UPLOAD_EXECUTED_COPY (Awaiting
+             *     Signature), REPLACE_EXECUTED_COPY (after the conclusion),
+             *     CONFIRM_FEE, SAVE_SALE_RESULT, REGISTER_SALE_RESULT, EDIT_SALE_RESULT (sale, purchase), CREATE_ANNEX
+             *     (sale brokerage, same rule as extensionAvailable), CANCEL_ANNEX (extension annex being drafted, not in
+             *     approval), SAVE_REPORT (advances paid), REQUEST_REPORT_APPROVAL (needs the report approver),
+             *     RECEIVE_ADDITIONAL_CONSULTATION, COMPLETE_ADDITIONAL_CONSULTATION (consulting), DISCONTINUE (Drafting
+             *     Contract to Sale Completed), SAVE_TERMINATION, PREVIEW_TERMINATION (kinds with a form),
+             *     REQUEST_TERMINATION_APPROVAL (needs the approver), UPLOAD_TERMINATION_COPY (Awaiting Signature),
+             *     REPLACE_TERMINATION_COPY (closed with an executed copy). CHANGE_OFFICER is not offered once the
+             *     contract is closed
              * @example [
              *       "UPDATE_DRAFT",
              *       "REQUEST_DRAFT_APPROVAL",
@@ -12122,7 +13323,7 @@ export interface components {
              */
             feeHndlCd?: string;
             /**
-             * @description Termination status (PREPR, DRFAPR, SGNWT, SGNCP, CMPTN)
+             * @description Termination status (PREPR, SGNWT, CMPTN)
              * @example SGNWT
              */
             endSttsCd?: string;
@@ -12131,6 +13332,11 @@ export interface components {
              * @example 8d2f1c3e-...
              */
             atrzHstryId?: string;
+            /**
+             * @description Approval number APR-YY-NNNN of the termination session
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
             /**
              * @description Settlement minutes draft (file group)
              * @example 7c1d2e3f-...
@@ -12147,10 +13353,36 @@ export interface components {
              */
             endDmy?: string;
             /**
-             * @description Note
+             * @description Discontinuation reason of a CNCL termination
              * @example The holder sold the NPL directly.
              */
             endRsnCn?: string;
+            /**
+             * @description Approver of the draft
+             * @example appr01
+             */
+            atrzEmpNo?: string;
+            /**
+             * @description Signatory of the executed copy
+             * @example appr01
+             */
+            sgntrEmpNo?: string;
+            /**
+             * Format: date
+             * @description Approval date of the executed copy
+             * @example 2026-12-21
+             */
+            sgnAprvDt?: string;
+            /**
+             * Format: date-time
+             * @description When the signing request was sent
+             */
+            sgnRqstDt?: string;
+            /**
+             * Format: date-time
+             * @description Created at
+             */
+            crtDt?: string;
             /** @description Settlement minutes draft files with downloadUrl / previewUrl */
             draftFiles?: components["schemas"]["TradeFileDto"][];
             /** @description Signed settlement minutes scan files with downloadUrl / previewUrl */
@@ -12170,7 +13402,7 @@ export interface components {
              */
             feeSeq?: number;
             /**
-             * @description PRAMT advance, BALNC balance / lump sum
+             * @description PRAMT advance, BALNC balance or single payment / Tạm ứng, phần còn lại hoặc trả một lần
              * @example PRAMT
              */
             feeSeCd?: string;
@@ -12205,7 +13437,12 @@ export interface components {
              */
             rcptAmt?: number;
             /**
-             * @description Refund status (RFPL, RFCP, CLCN)
+             * @description Y when [Paid] can be pressed: unpaid and the contract is running / Có thể xác nhận đã thanh toán
+             * @example true
+             */
+            enabled?: boolean;
+            /**
+             * @description Refund status of the old flow (RFPL, RFCP, CLCN); no longer written, refunds are handled outside the system
              * @example RFPL
              */
             rfndSttsCd?: string;
@@ -12219,6 +13456,48 @@ export interface components {
              * @example 600000000
              */
             rfndAmt?: number;
+        };
+        /** @description Fee payments of the contract / Thanh toán phí của hợp đồng */
+        TradeContractFeesResponse: {
+            /**
+             * @description Fee charged (Y/N); null for a draft without fee terms / Có thu phí
+             * @example Y
+             */
+            feeYn?: string;
+            /**
+             * @description True when the contract charges no fee: the payment step is skipped / Bỏ qua bước thu phí
+             * @example false
+             */
+            skipped?: boolean;
+            /**
+             * @description Reason when no fee is charged / Lý do không thu phí
+             * @example Promotion
+             */
+            feeExmptRsn?: string;
+            /**
+             * @description True when an installment is payable after the execution (Details Step 2 shows the fee confirmation) / Có khoản trả sau khi ký
+             * @example true
+             */
+            afterExecution?: boolean;
+            /**
+             * @description True while the amount is not fixed yet: the fee is feeRt % of the final sale price / Chưa cố định số tiền
+             * @example false
+             */
+            amountNotFixed?: boolean;
+            /**
+             * @description Rate of the final sale price (%) / Tỷ lệ trên giá bán cuối
+             * @example 2
+             */
+            feeRt?: number;
+            /** @description Installments created so far, by number / Các khoản phí đã tạo */
+            items?: components["schemas"]["TradeContractFeeDto"][];
+            /** @description Total line / Dòng tổng */
+            total?: components["schemas"]["Total"];
+            /**
+             * @description True when every installment of the terms is created and paid, or no fee is charged (the next step opens) / Đã trả hết
+             * @example false
+             */
+            allPaid?: boolean;
         };
         /** @description Sale brokerage contract / annex row */
         TradeContractListItemResponse: {
@@ -12234,8 +13513,8 @@ export interface components {
              */
             srvcCtrtCd?: string;
             /**
-             * @description Contract number (annex: master number + -PLnn)
-             * @example HDMB2026000001
+             * @description Contract number: the application number (annex: master number + -NN, legacy HD... masters -PLnn)
+             * @example SEL-26-0001
              */
             srvcCtrtNo?: string;
             /**
@@ -12250,7 +13529,7 @@ export interface components {
             mstCtrtCd?: string;
             /**
              * @description Master contract number
-             * @example HDMB2026000012
+             * @example SEL-26-0012
              */
             mstCtrtNo?: string;
             /**
@@ -12275,17 +13554,27 @@ export interface components {
             srvcAplyId?: string;
             /**
              * @description Source application number
-             * @example YCMB2026000001
+             * @example SEL-26-0001
              */
             srvcAplyNo?: string;
+            /**
+             * @description Consulting type of the source application, consulting contracts only (SALE, PUR); null otherwise / Mã loại tư vấn của đơn gốc
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+             * @example Purchase Consulting
+             */
+            cnsltTyNm?: string;
             /**
              * @description Member number
              * @example TV00000001
              */
             mbrNo?: string;
             /**
-             * @description Member name
-             * @example Nguyen Van A
+             * @description Counterparty name, masked (first word + *** + last word) / Tên đối tác, đã che
+             * @example Nguyen *** A
              */
             mbrNm?: string;
             /**
@@ -12340,6 +13629,80 @@ export interface components {
              */
             feeAmt?: number;
             /**
+             * @description Progress Status: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED / Trạng thái tiến độ
+             * @example IN_PROGRESS
+             */
+            progressLabelCd?: string;
+            /**
+             * @description The one current document: DRAFT_CONTRACT, FINAL_CONTRACT, EXTENSION_ANNEX (a sale brokerage contract in progress with an extension annex not finished), SALE_RESULT, FEE, TERMINATION; consulting: DRAFT_CONTRACT, FINAL_CONTRACT, ADVANCE, CONSULTING_REPORT, FEE, ADDITIONAL_CONSULTATION, TERMINATION; null = all done ('-') / Tài liệu hiện tại
+             * @example SALE_RESULT
+             */
+            documentCd?: string;
+            /**
+             * @description Document Status: NOT_STARTED, IN_PROGRESS, IN_APPROVAL, REJECTED, AWAITING_SIGNATURE, UNPAID, APPROVED (approved consulting report), RECEIVED (additional consultation); null with no document / Trạng thái tài liệu
+             * @example NOT_STARTED
+             */
+            documentStatusCd?: string;
+            /**
+             * @description Row action of the Staff in Charge: DRAFT, REQUEST_APPROVAL, UPLOAD_EXECUTED_COPY, REGISTER_SALE_RESULT, PAID, TERMINATION_CONFIRMATION; consulting also ADVANCE_PAID (confirm the advance), REQUEST_APPROVAL on CONSULTING_REPORT (report approval), ACCEPT_CONSULTATION (receive the additional consultation); null for anyone else or with nothing to do. With documentCd EXTENSION_ANNEX the action applies to the annex openAnnexCd / Nút thao tác của cán bộ phụ trách
+             * @example REGISTER_SALE_RESULT
+             */
+            actionCd?: string;
+            /**
+             * Format: int32
+             * @description Step of the Details screen to open: 1 contract, 2 sale result, 3 fee, 4 termination; consulting: 1 contract, 2 advance / report / fee, 3 additional consultation, 4 termination / Bước mở sẵn ở màn chi tiết
+             * @example 2
+             */
+            currentStep?: number;
+            /**
+             * @description Y once the fully executed copy is uploaded (Contract icon) / Y khi đã có bản hợp đồng đã ký
+             * @example Y
+             */
+            executedCopyYn?: string;
+            /**
+             * @description Company / affiliation of the member / Công ty của hội viên
+             * @example Cong ty Phuong Nam
+             */
+            companyNm?: string;
+            /**
+             * @description LOT code of a LOT contract / Mã LOT
+             * @example LO_20261215_0a3aa86b
+             */
+            bndLotCd?: string;
+            /**
+             * @description Final Price: the price of the registered sale result, null ('-') before the registration / Giá cuối, null trước khi đăng ký kết quả
+             * @example 95000000000
+             */
+            finalPrc?: number;
+            /**
+             * Format: date-time
+             * @description Contract creation (acceptance) time / Thời điểm tạo hợp đồng
+             * @example 2026-12-21T10:00:00
+             */
+            ctrtCrtDt?: string;
+            /**
+             * @description Consulting: Report Deadline (DDMMYYYY) = contract date + 15 calendar days, the service period of Article 2.1 of form 18; null for purchase / sale and without a contract date / Hạn báo cáo
+             * @example 30122026
+             */
+            reportDeadlineDmy?: string;
+            /**
+             * @description Consulting: label of the Report Deadline. NOT_EXECUTED (list shows '-'), REMAINING (D-n, see reportDeadlineDays), OVERDUE, ISSUED (report published: 'Issued DD-MM-YYYY' with cnsltRptpOpenDt in the detail, no label in the list), CLOSED (completed or discontinued: no label) / Nhãn hạn báo cáo
+             * @example REMAINING
+             */
+            reportDeadlineLabelCd?: string;
+            /**
+             * Format: int32
+             * @description Consulting: days left until the Report Deadline (0 on the day, negative when overdue); only with REMAINING / OVERDUE / Số ngày còn lại tới hạn báo cáo
+             * @example 8
+             */
+            reportDeadlineDays?: number;
+            /**
+             * Format: date-time
+             * @description Consulting: report published to the member at / Thời điểm phát hành báo cáo
+             * @example 2026-12-28T10:00:00
+             */
+            cnsltRptpOpenDt?: string;
+            /**
              * @description Fee installments received / issued
              * @example 1/2
              */
@@ -12360,8 +13723,8 @@ export interface components {
              */
             tkcgEmpNo?: string;
             /**
-             * @description Officer in charge name
-             * @example Le Van C
+             * @description Staff in Charge name, masked / Tên cán bộ phụ trách, đã che
+             * @example Le *** C
              */
             tkcgEmpNm?: string;
             /**
@@ -12374,6 +13737,370 @@ export interface components {
              * @example VAMC
              */
             astCtgrCd?: string;
+            /**
+             * @description Start date (DDMMYYYY); for an extension annex the first day of the new term / Ngày bắt đầu
+             * @example 10012027
+             */
+            ctrtBgngDmy?: string;
+            /**
+             * Format: date
+             * @description Approval date of the executed copy (signing date) / Ngày ký
+             * @example 2026-12-20
+             */
+            sgnAprvDt?: string;
+            /**
+             * @description Extension annex not finished yet (PREPR / SGNWT) of a main contract row, else null / Phụ lục gia hạn đang làm
+             * @example 22b7b1c8-ece4-5b6d-a9c7-f9035ba0847d
+             */
+            openAnnexCd?: string;
+            /**
+             * @description Number of openAnnexCd / Số phụ lục đang làm
+             * @example SEL-26-0012-01
+             */
+            openAnnexNo?: string;
+            /**
+             * Format: int32
+             * @description Extension annex (annexes of the detail only): 1 for the first extension, 2 for the second; cancelled annexes are not counted / Lần gia hạn
+             * @example 1
+             */
+            extensionNo?: number;
+            /**
+             * @description Extension annex: asking price before the annex (the contract price while the annex is not executed) / Giá trước phụ lục
+             * @example 5500000000
+             */
+            bfrPrpPrc?: number;
+            /**
+             * @description Extension annex: contract end date before the annex (DDMMYYYY) / Ngày hết hạn trước phụ lục
+             * @example 09012027
+             */
+            bfrCtrtEndDmy?: string;
+        };
+        /** @description Discontinuation of a contract / Thông tin dừng hợp đồng */
+        TradeDiscontinuationResponse: {
+            /**
+             * @description Discontinuation reason / Lý do dừng
+             * @example The investor withdrew the purchase request.
+             */
+            reason?: string;
+            /**
+             * Format: date-time
+             * @description When the contract was discontinued / Ngày dừng
+             */
+            discontinuedDt?: string;
+            /**
+             * @description Employee who discontinued the contract / Nhân viên dừng
+             * @example admin
+             */
+            discontinuedBy?: string;
+            /**
+             * @description Name of that employee, masked / Tên nhân viên dừng
+             * @example Le *** C
+             */
+            discontinuedByNm?: string;
+        };
+        /** @description Fee terms of the contract / Điều khoản phí của hợp đồng */
+        TradeFeeTermsResponse: {
+            /**
+             * @description Fee charged (Y/N) / Có thu phí
+             * @example Y
+             */
+            feeYn?: string;
+            /**
+             * @description Reason when no fee is charged / Lý do không thu phí
+             * @example Promotion
+             */
+            feeExmptRsn?: string;
+            /**
+             * @description Total fee; null while the amount is not fixed / Tổng phí
+             * @example 24000000
+             */
+            feeAmt?: number;
+            /**
+             * @description Currency / Loại tiền
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Fee includes VAT (Y/N) / Phí đã gồm VAT
+             * @example N
+             */
+            vatInclYn?: string;
+            /**
+             * @description Amount not fixed: fee = feeRt % of the final sale price (Y/N) / Chưa cố định số tiền
+             * @example N
+             */
+            feeUnfxYn?: string;
+            /**
+             * @description Rate of the final sale price (%) when the amount is not fixed / Tỷ lệ trên giá bán cuối
+             * @example 2
+             */
+            feeRt?: number;
+            /**
+             * @description Advance payment (Y/N) / Có tạm ứng
+             * @example Y
+             */
+            prAmtYn?: string;
+            /**
+             * @description Advance amount / Số tiền tạm ứng
+             * @example 7200000
+             */
+            prAmtAmt?: number;
+            /**
+             * @description Advance rate of the fee (%) / Tỷ lệ tạm ứng
+             * @example 30
+             */
+            prAmtRt?: number;
+            /**
+             * Format: int32
+             * @description Days after the execution the advance is due / Số ngày hạn tạm ứng
+             * @example 3
+             */
+            prAmtPayDayCnt?: number;
+            /**
+             * @description Day type of the advance deadline: BIZ business days, CAL calendar days / Loại ngày
+             * @example BIZ
+             */
+            prAmtDaySeCd?: string;
+            /**
+             * @description When the balance is payable: SALE after the sale contract, EXEC after the execution, RPT after the consulting report approval / Thời điểm trả phần còn lại
+             * @example SALE
+             */
+            balncPayTmCd?: string;
+            /**
+             * Format: int32
+             * @description Days after that date the balance is due / Số ngày hạn phần còn lại
+             * @example 3
+             */
+            balncPayDayCnt?: number;
+            /**
+             * @description Day type of the balance deadline: BIZ, CAL / Loại ngày
+             * @example BIZ
+             */
+            balncDaySeCd?: string;
+            /**
+             * @description Balance = fee - advance; null while the amount is not fixed / Phần còn lại
+             * @example 16800000
+             */
+            balncAmt?: number;
+            /**
+             * @description Payment terms note / Ghi chú điều khoản thanh toán
+             * @example Transfer to the VAMC account
+             */
+            payTermNote?: string;
+            /**
+             * @description Fee schedule item (SRVC_FEE_MNG.FEE_MNG_ID) / Mục biểu phí
+             * @example 0002
+             */
+            feeMngId?: string;
+            /**
+             * @description Estimated fee for reference: proposed price x rate of Fee Management, not below the minimum; null without a price / Phí ước tính
+             * @example 20000000
+             */
+            estimatedFee?: number;
+            /**
+             * @description Minimum fee of Fee Management kept with the draft; null when none / Phí tối thiểu
+             * @example 5000000
+             */
+            minFeeAmt?: number;
+            /**
+             * @description True when the fee is below the minimum fee (warning I02, saving is allowed) / Phí thấp hơn mức tối thiểu
+             * @example false
+             */
+            belowMinFee?: boolean;
+            /**
+             * @description True when the terms are complete enough to request the draft approval / Đủ để gửi duyệt
+             * @example true
+             */
+            complete?: boolean;
+            /** @description Payment schedule of the terms: ADVANCE, BALANCE or SINGLE, then TOTAL / Lịch thanh toán */
+            schedulePreview?: components["schemas"]["ScheduleLine"][];
+        };
+        /** @description Sale result of the contract / Kết quả mua bán của hợp đồng */
+        TradeSaleResultResponse: {
+            /**
+             * @description Final price; null shows "-" / Giá cuối
+             * @example 95000000000
+             */
+            rltrPrc?: number;
+            /**
+             * Format: date
+             * @description Sale contract date / Ngày hợp đồng mua bán
+             * @example 2026-12-18
+             */
+            trdCnclsDt?: string;
+            /**
+             * Format: date
+             * @description Handover date (purchase brokerage) / Ngày bàn giao (môi giới mua)
+             * @example 2026-12-20
+             */
+            dlvrCmptnDt?: string;
+            /**
+             * @description Buyer of the debt (sale brokerage); null hides the row / Tên bên mua (môi giới bán)
+             * @example Cong ty TNHH Mua Ban No ABC
+             */
+            buyerNm?: string;
+            /** @description Debt sale contract file with downloadUrl / previewUrl; null hides the row. Admin only, not shown on My Page / Tệp hợp đồng mua bán nợ */
+            tradeContractFile?: components["schemas"]["TradeFileDto"];
+            /**
+             * Format: date-time
+             * @description When the result was registered; null while it is only saved / Thời điểm đăng ký kết quả
+             */
+            registeredAt?: string;
+            /**
+             * @description Registered: the progress label is Sale Completed / Đã đăng ký kết quả
+             * @example false
+             */
+            registered?: boolean;
+            /**
+             * @description The values can still be changed: contract in progress and, once registered, the fee not collected in full / Còn sửa được
+             * @example true
+             */
+            editable?: boolean;
+        };
+        /** @description Termination confirmation (Step 4) / Biên bản chấm dứt */
+        TradeTerminationResponse: {
+            /**
+             * @description Termination ID; null before the draft is first saved
+             * @example 1b2c3d4e-...
+             */
+            ctrtEndId?: string;
+            /**
+             * @description Termination confirmation number: contract document number + "-TL"; null while the contract has no document number / Số biên bản chấm dứt
+             * @example 130/HĐMG/SGDN-NPT-TL
+             */
+            terminationDocNo?: string;
+            /**
+             * @description Reason: CMPL Fulfilled, CNCL Early Termination, EXPR Expired / Lý do chấm dứt
+             * @example CMPL
+             */
+            endRsnCd?: string;
+            /**
+             * @description Stored status (PREPR, SGNWT, CMPTN); null before the draft is first saved
+             * @example SGNWT
+             */
+            endSttsCd?: string;
+            /**
+             * @description Document label: NOT_STARTED, IN_PROGRESS, IN_APPROVAL, REJECTED, AWAITING_SIGNATURE, COMPLETED / Nhãn tài liệu
+             * @example AWAITING_SIGNATURE
+             */
+            docStatusCd?: string;
+            /**
+             * @description Approver of the draft / Người duyệt
+             * @example appr01
+             */
+            atrzEmpNo?: string;
+            /**
+             * @description Approver name / Tên người duyệt
+             * @example Do Thi Mai
+             */
+            atrzEmpNm?: string;
+            /**
+             * @description Current approval session of the draft
+             * @example 8d2f1c3e-...
+             */
+            atrzHstryId?: string;
+            /**
+             * @description Approval number APR-YY-NNNN of the termination session
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
+            /**
+             * Format: date-time
+             * @description When the signing request was sent to the customer (draft approved) / Ngày gửi yêu cầu ký
+             */
+            sgnRqstDt?: string;
+            /**
+             * @description Final: signatory / Người ký
+             * @example appr01
+             */
+            sgntrEmpNo?: string;
+            /**
+             * @description Final: signatory name / Tên người ký
+             * @example Do Thi Mai
+             */
+            sgntrEmpNm?: string;
+            /**
+             * Format: date
+             * @description Final: approval date (the day the confirmation was signed on paper) / Ngày ký
+             * @example 2026-12-21
+             */
+            sgnAprvDt?: string;
+            /** @description Final: fully executed copy with downloadUrl / previewUrl; null until uploaded / Bản đã ký */
+            executedCopy?: components["schemas"]["TradeFileDto"];
+            /**
+             * @description Termination date (DDMMYYYY). Sale: the End Date typed on the draft (endDt), shown before the contract closes; purchase and consulting: the approval date, set when the contract is closed / Ngày chấm dứt
+             * @example 21122026
+             */
+            endDmy?: string;
+            /**
+             * @description False when the contract was discontinued before it was executed: it closes when the draft is approved and the Final Termination Confirmation block is hidden / Hiện khối Final
+             * @example true
+             */
+            finalBlockShown?: boolean;
+            /**
+             * @description The draft can be saved now by the officer in charge (state only, not the caller) / Có thể soạn
+             * @example true
+             */
+            editable?: boolean;
+            /**
+             * @description CMPL (Fulfilled) can be chosen: the contract is performed and its fee collected or skipped / Được chọn Fulfilled
+             * @example true
+             */
+            fulfilledAllowed?: boolean;
+            /**
+             * @description [Preview] is available: the kind has a termination confirmation form (purchase: form 12) / Có mẫu xem trước
+             * @example true
+             */
+            previewAvailable?: boolean;
+        };
+        /** @description Termination confirmation draft / Bản nháp biên bản chấm dứt */
+        SaveTerminationRequest: {
+            /**
+             * @description Termination reason: CMPL Fulfilled, CNCL Early Termination (always CNCL once the contract is discontinued), EXPR Expired (brokerage only) / Lý do chấm dứt
+             * @example CMPL
+             */
+            endRsnCd: string;
+            /**
+             * @description Approver of the draft: an employee with the approver role (400 TRD070 otherwise); may be left empty until the approval is requested / Người duyệt
+             * @example appr01
+             */
+            atrzEmpNo?: string;
+            /**
+             * Format: date
+             * @description End Date of the confirmation, sale brokerage only (D-S6): optional on save, required to request the approval (400 TRD103), not before the contract signing date (400 TRD104), no upper limit; the FE proposes today. Kept when left empty. The contract closes with this date. Ignored for purchase and consulting (end date = approval date) / Ngày chấm dứt (chỉ HĐ bán)
+             * @example 2026-12-31
+             */
+            endDt?: string;
+        };
+        /** @description Sale result of a brokerage contract / Kết quả mua bán của hợp đồng môi giới */
+        SaveSaleResultRequest: {
+            /**
+             * @description Final price of the sale contract; the fee of an "amount not fixed" contract is worked out from it / Giá cuối của hợp đồng mua bán
+             * @example 95000000000
+             */
+            rltrPrc?: number;
+            /**
+             * Format: date
+             * @description Sale contract date, not in the future and not before the execution of the brokerage contract / Ngày hợp đồng mua bán
+             * @example 2026-12-18
+             */
+            trdCnclsDt?: string;
+            /**
+             * Format: date
+             * @description Handover date, not before the sale contract date; purchase brokerage only, ignored for sale brokerage / Ngày bàn giao (chỉ hợp đồng môi giới mua)
+             * @example 2026-12-20
+             */
+            dlvrCmptnDt?: string;
+            /**
+             * @description Buyer of the debt, optional; sale brokerage only, ignored for purchase brokerage / Tên bên mua (chỉ hợp đồng môi giới bán, không bắt buộc)
+             * @example Cong ty TNHH Mua Ban No ABC
+             */
+            buyerNm?: string;
+            /**
+             * @description File group of the debt sale contract, optional: one PDF, JPG or PNG of at most 10MB uploaded through the attachment API. [Save] stores what is sent (null removes the file); the registration keeps the saved file when it is omitted / Tệp hợp đồng mua bán nợ (không bắt buộc)
+             * @example 6f1c2f0e-3c1d-4a53-9b1e-0b8f4f1c2a11
+             */
+            trdCtrtFileUnqId?: string;
         };
         AssignTradeContractOfficerRequest: {
             /**
@@ -15704,8 +17431,8 @@ export interface components {
              */
             actTknCd?: string;
             /**
-             * @description Enterprise Type, COM_CD ENT_SHP_CD (organizations) / Loại hình doanh nghiệp
-             * @example LLC2
+             * @description Enterprise Type, COM_CD CIC_ENT_SHP_CD: CIC code table 03 plus VAMC SOE, HB (organizations) / Loại hình doanh nghiệp: bảng mã CIC 03 và mã VAMC SOE, HB
+             * @example 02
              */
             entShpCd?: string;
             /**
@@ -17265,6 +18992,11 @@ export interface components {
              * @example The collateral title is clean; enforcement is possible within 12 months.
              */
             summary: string;
+            /**
+             * @description Report approver (approver step of PROC_CNSLT_RPTP, 400 TRD070 otherwise), stored with the report and used by POST /report/approval; kept when omitted. Candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_CNSLT_RPTP&stpNo=2 / Người duyệt báo cáo
+             * @example appr01
+             */
+            atrzEmpNo?: string;
         };
         AssignConsultantRequest: {
             /**
@@ -17670,6 +19402,612 @@ export interface components {
             createdYn?: string;
             /** @description NPLs linked by this save (Credit Contract No.) / NPL được tự liên kết */
             linkedBndCds?: string[];
+        };
+        SaveCicDebtRequest: {
+            /**
+             * Format: int32
+             * @description Row number / Số thứ tự
+             * @example 1
+             */
+            rowNo?: number;
+            /**
+             * @description CIC Code / Mã CIC
+             * @example CIC001200
+             */
+            cicCd?: string;
+            /**
+             * @description Customer No. at Credit Institution / Số khách hàng tại TCTD
+             * @example KH005300
+             */
+            crdtrDbtrCd?: string;
+            /**
+             * @description Customer Name / Tên khách hàng
+             * @example Nguyễn Văn An
+             */
+            dbtrNm?: string;
+            /**
+             * @description Customer Type: P Individual, O Corporate / Loại khách hàng
+             * @example P
+             */
+            dbtrTypeCd: string;
+            /**
+             * @description Citizen ID No. (Individual) / Số CCCD
+             * @example 079012341230
+             */
+            cccdNo?: string;
+            /**
+             * @description ID Issue Date (ddMMyyyy) / Ngày cấp
+             * @example 12052021
+             */
+            uiiIssuDmy?: string;
+            /**
+             * @description ID Issuing Authority / Nơi cấp
+             * @example Bộ Công an
+             */
+            uiiIssuInstNm?: string;
+            /**
+             * @description Tax Code (Corporate) / Mã số thuế
+             * @example 0101234567
+             */
+            brno?: string;
+            /**
+             * @description Establishment Date (ddMMyyyy) / Ngày thành lập
+             * @example 01012015
+             */
+            estbDmy?: string;
+            /**
+             * Format: int32
+             * @description Number of Employees / Số lượng nhân viên
+             * @example 50
+             */
+            empCnt?: number;
+            /**
+             * @description Charter Capital (VND mil.) / Vốn điều lệ (triệu đồng)
+             * @example 10000
+             */
+            chtrCptlAmt?: number;
+            /**
+             * @description Representative Name / Tên người đại diện
+             * @example Nguyễn Văn A
+             */
+            rprNm?: string;
+            /**
+             * @description Representative Citizen ID No. / Số CCCD người đại diện
+             * @example 001090012345
+             */
+            rprIdNo?: string;
+            /**
+             * @description Representative ID Issue Date (ddMMyyyy) / Ngày cấp CCCD người đại diện
+             * @example 10042021
+             */
+            rprIdIssuDmy?: string;
+            /**
+             * @description Representative ID Issuing Authority / Nơi cấp CCCD người đại diện
+             * @example Cục Cảnh sát
+             */
+            rprIdIssuInstNm?: string;
+            /**
+             * @description Enterprise Type / Loại hình doanh nghiệp (CIC_ENT_SHP_CD)
+             * @example 01
+             */
+            entShpCd?: string;
+            /**
+             * @description Phone Number / Số điện thoại
+             * @example 0901234670
+             */
+            telNo?: string;
+            /**
+             * @description Ward / Commune code / Mã phường/xã
+             * @example 00004
+             */
+            distCd?: string;
+            /**
+             * @description Province / City code / Mã tỉnh/thành
+             * @example HNI
+             */
+            mctpvCd?: string;
+            /**
+             * @description Detailed Address / Địa chỉ chi tiết
+             * @example Số 12, Ngõ 34
+             */
+            daddr?: string;
+            /**
+             * @description Actions Taken by Credit Institution (CIC_NPL_PRCS_CD)
+             * @example 03
+             */
+            actTknCd?: string;
+            /**
+             * @description Business Status (Y/N) / Tình trạng hoạt động
+             * @example Y
+             */
+            entSalsSttsYn?: string;
+            /**
+             * @description Cooperation Attitude (1-5) / Thái độ hợp tác
+             * @example 3
+             */
+            dbtrCrdntAttGrdNo?: string;
+            /**
+             * Format: int64
+             * @description Credit Institution Branch Code (key) / Mã chi nhánh TCTD
+             * @example 1201002
+             */
+            fnstBrnchCd: number;
+            /**
+             * @description Report Date (ddMMyyyy) / Ngày báo cáo
+             * @example 31012026
+             */
+            rptDmy?: string;
+            /**
+             * @description Loan Contract No. (key) / Số hợp đồng tín dụng
+             * @example 868003053600
+             */
+            loanCtrtNo: string;
+            /**
+             * @description Collateral Asset Status / Trạng thái TSBĐ
+             * @example 1
+             */
+            cltrAstSttsCd?: string;
+            /**
+             * @description Debt Assumption Agreement No. (key) / Số khế ước nhận nợ
+             * @example 868003053900
+             */
+            daaNum?: string;
+            /**
+             * @description Loan Disbursement Date (ddMMyyyy) / Ngày giải ngân
+             * @example 12122017
+             */
+            loanDsbrDmy?: string;
+            /**
+             * @description Debt Assumption Agreement End Date (ddMMyyyy) / Ngày kết thúc KUNN
+             * @example 12022027
+             */
+            daaEndDmy?: string;
+            /**
+             * @description Credit Term Code (CIC_CRDT_TRM_CD)
+             * @example 03
+             */
+            crdTrmCd?: string;
+            /**
+             * @description Credit Extension Type (CIC_CRDT_EXTSN_SE_CD)
+             * @example 01
+             */
+            crdExtCd?: string;
+            /**
+             * @description Lending Method (CIC_LEND_MTHD_CD)
+             * @example 11
+             */
+            lndMthCd?: string;
+            /**
+             * @description Currency Code / Mã tiền tệ
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Outstanding Debt in Original Currency / Dư nợ gốc
+             * @example 13760
+             */
+            prnBlnc?: number;
+            /**
+             * @description Interest Rate (%) / Lãi suất
+             * @example 14
+             */
+            lonInrRat?: number;
+            /**
+             * @description Internal Debt Classification (BCG1-BCG5)
+             * @example BCG5
+             */
+            bndClsfGrdCd?: string;
+            /**
+             * @description Debt Classification after CIC Reference (BCG1-BCG5)
+             * @example BCG5
+             */
+            cicClsCd?: string;
+            /**
+             * @description Actual Overdue Principal / Nợ gốc quá hạn
+             * @example 1067
+             */
+            ovdPrnAmt?: number;
+            /**
+             * @description Principal Overdue Date (ddMMyyyy) / Ngày quá hạn gốc
+             * @example 29072024
+             */
+            prnOvdDmy?: string;
+            /**
+             * @description Actual Overdue Interest / Nợ lãi quá hạn
+             * @example 520
+             */
+            ovdIntAmt?: number;
+            /**
+             * @description Interest Overdue Date (ddMMyyyy) / Ngày quá hạn lãi
+             * @example 29012024
+             */
+            intOvdDmy?: string;
+            /**
+             * Format: int32
+             * @description Repayment Rescheduling Count / Số lần cơ cấu nợ
+             * @example 0
+             */
+            rstCnt?: number;
+            /**
+             * @description Rescheduled Principal Amount / Nợ gốc cơ cấu
+             * @example 0
+             */
+            rstPrnAmt?: number;
+            /**
+             * @description Rescheduled Interest Amount / Nợ lãi cơ cấu
+             * @example 0
+             */
+            rstIntAmt?: number;
+            /**
+             * @description Loan Purpose by Economic Sector (CIC_ECNM_INDST_CD)
+             * @example L
+             */
+            prpIndCd?: string;
+            /**
+             * @description Loan Purpose by Field (CIC_LOAN_PRPS_FLD_CD)
+             * @example 01
+             */
+            prpSctCd?: string;
+            /**
+             * @description Loan Purpose Description / Mô tả mục đích vay
+             * @example Mua căn hộ chung cư
+             */
+            prpDsc?: string;
+        };
+        ApiResponseCicDebtRowResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CicDebtRowResponse"];
+        };
+        CicDebtRowResponse: {
+            /** Format: int64 */
+            cicDebtRowId?: number;
+            /** Format: int64 */
+            cicUpldId?: number;
+            bndCd?: string;
+            dbtrCd?: string;
+            /** Format: int32 */
+            rowNo?: number;
+            cicCd?: string;
+            crdtrDbtrCd?: string;
+            dbtrNm?: string;
+            dbtrTypeCd?: string;
+            dbtrTypeNm?: string;
+            cccdNo?: string;
+            uiiIssuDmy?: string;
+            uiiIssuInstNm?: string;
+            brno?: string;
+            estbDmy?: string;
+            /** Format: int32 */
+            empCnt?: number;
+            chtrCptlAmt?: number;
+            rprNm?: string;
+            rprIdNo?: string;
+            rprIdIssuDmy?: string;
+            rprIdIssuInstNm?: string;
+            entShpCd?: string;
+            entShpNm?: string;
+            telNo?: string;
+            distCd?: string;
+            distNm?: string;
+            mctpvCd?: string;
+            mctpvNm?: string;
+            daddr?: string;
+            actTknCd?: string;
+            actTknNm?: string;
+            entSalsSttsYn?: string;
+            dbtrCrdntAttGrdNo?: string;
+            dbtrCrdntAttGrdNm?: string;
+            /** Format: int64 */
+            fnstBrnchCd?: number;
+            fnstBrnchNm?: string;
+            rptDmy?: string;
+            loanCtrtNo?: string;
+            cltrAstSttsCd?: string;
+            daaNum?: string;
+            loanDsbrDmy?: string;
+            daaEndDmy?: string;
+            crdTrmCd?: string;
+            crdTrmNm?: string;
+            crdExtCd?: string;
+            crdExtNm?: string;
+            lndMthCd?: string;
+            lndMthNm?: string;
+            crncCd?: string;
+            prnBlnc?: number;
+            lonInrRat?: number;
+            bndClsfGrdCd?: string;
+            bndClsfGrdNm?: string;
+            cicClsCd?: string;
+            cicClsNm?: string;
+            ovdPrnAmt?: number;
+            prnOvdDmy?: string;
+            ovdIntAmt?: number;
+            intOvdDmy?: string;
+            /** Format: int32 */
+            rstCnt?: number;
+            rstPrnAmt?: number;
+            rstIntAmt?: number;
+            prpIndCd?: string;
+            prpIndNm?: string;
+            prpSctCd?: string;
+            prpSctNm?: string;
+            prpDsc?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            crtDt?: string;
+            /**
+             * Format: date-time
+             * @description Modification timestamp
+             */
+            mdfcnDt?: string;
+        };
+        SaveCicCollateralRequest: {
+            /**
+             * Format: int32
+             * @description Row number / Số thứ tự
+             * @example 1
+             */
+            rowNo?: number;
+            /**
+             * @description CIC Code / Mã CIC
+             * @example CIC001200
+             */
+            cicCd?: string;
+            /**
+             * @description Customer No. / Số khách hàng
+             * @example KH005300
+             */
+            crdtrDbtrCd?: string;
+            /**
+             * @description Customer Name / Tên khách hàng
+             * @example Nguyễn Văn An
+             */
+            dbtrNm?: string;
+            /**
+             * @description Customer Type: P Individual, O Corporate / Loại khách hàng
+             * @example P
+             */
+            dbtrTypeCd?: string;
+            /**
+             * @description Citizen ID No. (Individual) / Số CCCD
+             * @example 079012341230
+             */
+            cccdNo?: string;
+            /**
+             * @description ID Issue Date (ddMMyyyy) / Ngày cấp
+             * @example 12052021
+             */
+            uiiIssuDmy?: string;
+            /**
+             * @description ID Issuing Authority / Nơi cấp
+             * @example Bộ Công an
+             */
+            uiiIssuInstNm?: string;
+            /**
+             * @description Tax Code (Corporate) / Mã số thuế
+             * @example 0101234567
+             */
+            brno?: string;
+            /**
+             * @description Establishment Date (ddMMyyyy) / Ngày thành lập
+             * @example 01012015
+             */
+            estbDmy?: string;
+            /**
+             * Format: int32
+             * @description Number of Employees / Số lượng nhân viên
+             * @example 50
+             */
+            empCnt?: number;
+            /**
+             * @description Charter Capital (VND mil.) / Vốn điều lệ
+             * @example 10000
+             */
+            chtrCptlAmt?: number;
+            /**
+             * @description Representative Name / Tên người đại diện
+             * @example Nguyễn Văn A
+             */
+            rprNm?: string;
+            /**
+             * @description Representative Citizen ID No. / Số CCCD người đại diện
+             * @example 001090012345
+             */
+            rprIdNo?: string;
+            /**
+             * @description Representative ID Issue Date (ddMMyyyy)
+             * @example 10042021
+             */
+            rprIdIssuDmy?: string;
+            /**
+             * @description Representative ID Issuing Authority
+             * @example Cục Cảnh sát
+             */
+            rprIdIssuInstNm?: string;
+            /**
+             * @description Enterprise Type
+             * @example 01
+             */
+            entShpCd?: string;
+            /**
+             * @description Phone Number
+             * @example 0901234670
+             */
+            telNo?: string;
+            /**
+             * @description Customer Address / Địa chỉ khách hàng
+             * @example Hà Nội, Ba Đình
+             */
+            custAddr?: string;
+            /**
+             * Format: int64
+             * @description Credit Institution Branch Code (key) / Mã chi nhánh TCTD
+             * @example 1201002
+             */
+            fnstBrnchCd: number;
+            /**
+             * @description Report Date (ddMMyyyy)
+             * @example 31012026
+             */
+            rptDmy?: string;
+            /**
+             * @description Credit Collateral Code (key) / Mã TSBĐ tại TCTD
+             * @example 4981236
+             */
+            crdCltCd: string;
+            /**
+             * @description Collateral Type Code (CIC) / Mã loại TSBĐ
+             * @example 4012
+             */
+            cltTypCd: string;
+            reAstTypeCd?: string;
+            landUsePrpsCd?: string;
+            areaVal?: number;
+            longitude?: number;
+            latitude?: number;
+            cltrImgPath?: string;
+            vhclTypeCd?: string;
+            vhclDtlTypeCd?: string;
+            vhclPrps?: string;
+            vhclBrand?: string;
+            vhclLoadCap?: string;
+            vhclMfgYr?: string;
+            vhclMfgCntry?: string;
+            mchnTypeCd?: string;
+            mchnPrps?: string;
+            mchnMfgYr?: string;
+            mchnMfgCntry?: string;
+            scrtTypeCd?: string;
+            prptRghtTypeCd?: string;
+            totCltAmt?: number;
+            loanCltAmt?: number;
+            rcntCltrWrthAmt?: number;
+            aprAgncNm?: string;
+            aprDmy?: string;
+            /**
+             * @description Credit Contract No. / Số hợp đồng tín dụng
+             * @example 868003053600
+             */
+            lonCtrNum?: string;
+            /** Format: int64 */
+            shrdFnstBrnchCd?: number;
+            shrdFnstBrnchNm?: string;
+            shrdCusNum?: string;
+            shrdCusNm?: string;
+            ownNm?: string;
+            cltrDaddr?: string;
+            wardCd?: string;
+            mctpvCd?: string;
+            notarYn?: string;
+            cltrRghtStngRegYn?: string;
+            ownTypeCd?: string;
+            cltrDsc?: string;
+        };
+        ApiResponseCicCollateralRowResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CicCollateralRowResponse"];
+        };
+        CicCollateralRowResponse: {
+            /** Format: int64 */
+            cicCltrRowId?: number;
+            /** Format: int64 */
+            cicUpldId?: number;
+            cltrAstCd?: string;
+            bndCd?: string;
+            /** Format: int32 */
+            rowNo?: number;
+            cicCd?: string;
+            crdtrDbtrCd?: string;
+            dbtrNm?: string;
+            dbtrTypeCd?: string;
+            dbtrTypeNm?: string;
+            cccdNo?: string;
+            uiiIssuDmy?: string;
+            uiiIssuInstNm?: string;
+            brno?: string;
+            estbDmy?: string;
+            /** Format: int32 */
+            empCnt?: number;
+            chtrCptlAmt?: number;
+            rprNm?: string;
+            rprIdNo?: string;
+            rprIdIssuDmy?: string;
+            rprIdIssuInstNm?: string;
+            entShpCd?: string;
+            entShpNm?: string;
+            telNo?: string;
+            custAddr?: string;
+            /** Format: int64 */
+            fnstBrnchCd?: number;
+            fnstBrnchNm?: string;
+            rptDmy?: string;
+            crdCltCd?: string;
+            cltTypCd?: string;
+            cltTypNm?: string;
+            reAstTypeCd?: string;
+            reAstTypeNm?: string;
+            landUsePrpsCd?: string;
+            landUsePrpsNm?: string;
+            areaVal?: number;
+            longitude?: number;
+            latitude?: number;
+            cltrImgPath?: string;
+            vhclTypeCd?: string;
+            vhclTypeNm?: string;
+            vhclDtlTypeCd?: string;
+            vhclDtlTypeNm?: string;
+            vhclPrps?: string;
+            vhclBrand?: string;
+            vhclLoadCap?: string;
+            vhclMfgYr?: string;
+            vhclMfgCntry?: string;
+            mchnTypeCd?: string;
+            mchnTypeNm?: string;
+            mchnPrps?: string;
+            mchnMfgYr?: string;
+            mchnMfgCntry?: string;
+            scrtTypeCd?: string;
+            scrtTypeNm?: string;
+            prptRghtTypeCd?: string;
+            prptRghtTypeNm?: string;
+            totCltAmt?: number;
+            loanCltAmt?: number;
+            rcntCltrWrthAmt?: number;
+            aprAgncNm?: string;
+            aprDmy?: string;
+            lonCtrNum?: string;
+            /** Format: int64 */
+            shrdFnstBrnchCd?: number;
+            shrdFnstBrnchNm?: string;
+            shrdCusNum?: string;
+            shrdCusNm?: string;
+            ownNm?: string;
+            cltrDaddr?: string;
+            wardCd?: string;
+            wardNm?: string;
+            mctpvCd?: string;
+            mctpvNm?: string;
+            notarYn?: string;
+            cltrRghtStngRegYn?: string;
+            ownTypeCd?: string;
+            ownTypeNm?: string;
+            cltrDsc?: string;
+            /**
+             * Format: date-time
+             * @description Creation timestamp
+             */
+            crtDt?: string;
+            /**
+             * Format: date-time
+             * @description Modification timestamp
+             */
+            mdfcnDt?: string;
         };
         /** @description Auction notice */
         AuctionRequest: {
@@ -18625,7 +20963,7 @@ export interface components {
              */
             documentsComplete: string;
             /**
-             * @description Missing documents (required when documentsComplete = 'N'). The officer contacts the applicant; no mail is sent
+             * @description Supplement request for the missing documents. With documentsComplete = 'N': given, the application moves to DCIN; omitted, only the checklist is saved and the status is kept / Nội dung yêu cầu bổ sung; bỏ trống thì chỉ lưu danh mục, giữ trạng thái
              * @example Original loan contract of NPL #2 is missing.
              */
             missingNote?: string;
@@ -18656,39 +20994,98 @@ export interface components {
              */
             reason: string;
         };
-        RequestTradeApprovalRequest: {
+        /** @description Approval request of a trade application / Yêu cầu duyệt đơn */
+        RequestTradeApplicationApprovalRequest: {
             /**
-             * @description Approver (candidates: GET /api/v1/approvals/candidates?atrzProcCd=PROC_DSPSL_MDT_RCPT&stpNo=3)
-             * @example EMP0000003
-             */
-            approverEmpNo: string;
-            /**
-             * @description Comment for the approver
+             * @description Comment for the approver / Ghi chú cho người duyệt
              * @example Documents checked, please approve.
              */
             comment?: string;
         };
-        StartTerminationRequest: {
+        ApiResponsePrintTokenResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["PrintTokenResponse"];
+        };
+        /** @description One page of a generated report */
+        Page: {
             /**
-             * @description CMPL performed, CNCL early termination, EXPR expired
-             * @example CNCL
+             * Format: int32
+             * @description Page number
+             * @example 1
              */
-            endRsnCd: string;
+            page?: number;
             /**
-             * @description Fee handling: RFND refund collected fees, CLCN cancel open claims, NONE (default)
-             * @example CLCN
+             * @description Report file of the page
+             * @example auction/17A_debt_sale_contract_p01.mrd
              */
-            feeHndlCd?: string;
+            mrdFile?: string;
             /**
-             * @description Note
-             * @example The holder sold the NPL directly.
+             * @description Data line of the page for /rfn [..], no JWT needed
+             * @example http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9.../pages/1
              */
-            note?: string;
+            dataUrl?: string;
             /**
-             * @description Purchase brokerage only: the investor bought directly from the holder; the advance is not refunded (form 16 art. 3.3.a)
-             * @example N
+             * @description Ready viewer parameter of the page: /rfn [dataUrl] plus the PDF font parameter
+             * @example /rfn [http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9.../pages/1]
              */
-            drctTrdYn?: string;
+            mrdParam?: string;
+        };
+        /** @description Print token */
+        PrintTokenResponse: {
+            /**
+             * @description Token, valid a few minutes
+             * @example q3Jv0n2Zt9...
+             */
+            token?: string;
+            /**
+             * Format: date-time
+             * @description Expiry time (Vietnam time)
+             * @example 2026-12-02T14:35:00
+             */
+            expiresAt?: string;
+            /**
+             * @description Data path read with the token, no JWT needed
+             * @example /api/v1/reports/print-data/q3Jv0n2Zt9...
+             */
+            dataPath?: string;
+            /**
+             * @description Data URL for the report server (report.crownix.data-base-url + dataPath)
+             * @example http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9...
+             */
+            dataUrl?: string;
+            /**
+             * @description Report code
+             * @example RPT_AUCTN_DEBT_CTRT
+             */
+            reportCd?: string;
+            /**
+             * @description Report file path on the Crownix server
+             * @example auction/17A_debt_sale_contract.mrd
+             */
+            mrdFile?: string;
+            /** @description Generated reports only: one .mrd per page, opened together with viewer.openFile(mrdList); each page reads its own data line (FILE connection) from dataUrl */
+            pages?: components["schemas"]["Page"][];
+        };
+        /** @description Fully executed copy of a contract / Bản hợp đồng đã ký đầy đủ */
+        UploadExecutedCopyRequest: {
+            /**
+             * @description File group of the executed copy from POST /api/files/upload: one PDF, JPG or PNG of at most 10MB (400 TRD071 when missing, TRD072 when not valid) / Tệp bản ký
+             * @example 0c1f6e0e-5a0b-4b52-9d3f-1f2a3b4c5d6e
+             */
+            fileUnqId?: string;
+            /**
+             * @description Signatory: an employee with the approver role (400 TRD073 when missing, TRD074 when not eligible) / Người ký
+             * @example appr01
+             */
+            sgntrEmpNo?: string;
+            /**
+             * Format: date
+             * @description Approval date: the day the contract was signed on paper, not in the future (400 TRD075 / TRD076) / Ngày ký
+             * @example 2026-12-21
+             */
+            sgnAprvDt?: string;
         };
         ApiResponseTradeContractStatusResponse: {
             /** Format: int32 */
@@ -18714,6 +21111,11 @@ export interface components {
              */
             atrzHstryId?: string;
             /**
+             * @description Approval number APR-YY-NNNN of the current session; null before approval is requested (an extension annex until its own request) / Số phiên duyệt
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
+            /**
              * @description Termination in progress (if any)
              * @example 1b2c3d4e-...
              */
@@ -18729,96 +21131,51 @@ export interface components {
              */
             cnsltRptpSttsCd?: string;
         };
-        TradeDocumentRequest: {
-            /**
-             * @description File group ID returned by POST /api/files/upload
-             * @example 7c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e5f
-             */
-            fileUnqId: string;
-        };
-        TradeCompletionRequest: {
-            /**
-             * Format: date
-             * @description Sale (trade) conclusion date
-             * @example 2027-03-10
-             */
-            trdCnclsDt: string;
-            /**
-             * @description Actual sale price
-             * @example 95000000000
-             */
-            rltrPrc: number;
-            /**
-             * @description Final total fee based on the actual price (STAG / AFTR); defaults to the agreed fee
-             * @example 1900000000
-             */
-            finalFeeAmt?: number;
-        };
-        RenewalDecisionRequest: {
-            /**
-             * @description EXTEND_ANNEX: extension annex; NEW_CONTRACT: terminate (expired) and prepare a new contract; NO_EXTEND: terminate (expired)
-             * @example EXTEND_ANNEX
-             */
-            decision: string;
-            /**
-             * Format: date
-             * @description New end date (EXTEND_ANNEX)
-             * @example 2028-04-30
-             */
-            newEndDt?: string;
-            /**
-             * @description Note
-             * @example The member asked for 6 more months.
-             */
-            note?: string;
-        };
+        /** @description Fee payment confirmation / Xác nhận đã thanh toán phí */
         TradeFeeReceiptRequest: {
             /**
              * Format: date
-             * @description Date of the transfer
-             * @example 2026-11-20
+             * @description Payment date, today when left out; not in the future / Ngày thanh toán, mặc định hôm nay, không được ở tương lai
+             * @example 2026-12-21
              */
-            transferDt: string;
-            /**
-             * @description Amount transferred
-             * @example 600000000
-             */
-            amount: number;
+            paidDt?: string;
         };
-        ApiResponseListTradeContractFeeDto: {
+        ApiResponseTradeContractFeesResponse: {
             /** Format: int32 */
             status?: number;
             message?: string;
-            data?: components["schemas"]["TradeContractFeeDto"][];
+            data?: components["schemas"]["TradeContractFeesResponse"];
         };
-        ConcludeTradeContractRequest: {
+        /** @description Discontinue a contract / Dừng hợp đồng */
+        DiscontinueTradeContractRequest: {
             /**
-             * Format: date
-             * @description Conclusion date; defaults to today
-             * @example 2026-11-15
+             * @description Discontinuation reason, at most 1000 characters / Lý do dừng hợp đồng
+             * @example The investor withdrew the purchase request.
              */
-            cnclsDt?: string;
+            reason: string;
         };
         CreateTradeAnnexRequest: {
             /**
-             * @description Annex purpose
+             * @deprecated
+             * @description Ignored: every new annex is an extension annex (EXTN) / Bỏ qua: phụ lục mới luôn là phụ lục gia hạn
              * @example EXTN
              */
-            anxPrpsCd: string;
+            anxPrpsCd?: string;
             /**
              * Format: date
-             * @description New end date (required for EXTN)
+             * @deprecated
+             * @description Ignored: the new term is the day after the current end date + 1 year - 1 day / Bỏ qua: kỳ mới do hệ thống tính
              * @example 2028-04-30
              */
             newEndDt?: string;
             /**
-             * @description New proposed price (required for PRCE)
-             * @example 90000000000
+             * @description New asking price, optional (greater than 0; at most the outstanding principal when the contract and the NPL are in VND) / Giá bán mới, tuỳ chọn
+             * @example 4800000000
              */
             newPrpPrc?: number;
             /**
-             * @description Annex content
-             * @example Extend the brokerage period by 6 months.
+             * @description Annex content, optional / Nội dung phụ lục
+             * @example Extend the brokerage period by one year.
              */
             anxCn?: string;
         };
@@ -18947,85 +21304,6 @@ export interface components {
              */
             targetId: string;
         };
-        ApiResponsePrintTokenResponse: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["PrintTokenResponse"];
-        };
-        /** @description One page of a generated report */
-        Page: {
-            /**
-             * Format: int32
-             * @description Page number
-             * @example 1
-             */
-            page?: number;
-            /**
-             * @description Report file of the page
-             * @example auction/17A_debt_sale_contract_p01.mrd
-             */
-            mrdFile?: string;
-            /**
-             * @description Data line of the page for /rfn [..], no JWT needed
-             * @example http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9.../pages/1
-             */
-            dataUrl?: string;
-            /**
-             * @description Ready viewer parameter of the page: /rfn [dataUrl] plus the PDF font parameter
-             * @example /rfn [http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9.../pages/1]
-             */
-            mrdParam?: string;
-        };
-        /** @description Print token */
-        PrintTokenResponse: {
-            /**
-             * @description Token, valid a few minutes
-             * @example q3Jv0n2Zt9...
-             */
-            token?: string;
-            /**
-             * Format: date-time
-             * @description Expiry time (Vietnam time)
-             * @example 2026-12-02T14:35:00
-             */
-            expiresAt?: string;
-            /**
-             * @description Data path read with the token, no JWT needed
-             * @example /api/v1/reports/print-data/q3Jv0n2Zt9...
-             */
-            dataPath?: string;
-            /**
-             * @description Data URL for the report server (report.crownix.data-base-url + dataPath)
-             * @example http://10.10.10.139:30281/api/v1/reports/print-data/q3Jv0n2Zt9...
-             */
-            dataUrl?: string;
-            /**
-             * @description Report code
-             * @example RPT_AUCTN_DEBT_CTRT
-             */
-            reportCd?: string;
-            /**
-             * @description Report file path on the Crownix server
-             * @example auction/17A_debt_sale_contract.mrd
-             */
-            mrdFile?: string;
-            /** @description Generated reports only: one .mrd per page, opened together with viewer.openFile(mrdList); each page reads its own data line (FILE connection) from dataUrl */
-            pages?: components["schemas"]["Page"][];
-        };
-        RecordDeliveryRequest: {
-            /**
-             * Format: date
-             * @description Delivery completion date
-             * @example 2027-03-20
-             */
-            dlvrCmptnDt: string;
-            /**
-             * @description Delivery note
-             * @example Original documents handed over to the investor.
-             */
-            dlvrCn?: string;
-        };
         ApiResponseExchangeRateStatusResponse: {
             /** Format: int32 */
             status?: number;
@@ -19146,6 +21424,87 @@ export interface components {
             zone?: string;
             /** @description Whether the scheduled run is enabled */
             enabled?: boolean;
+        };
+        OcrFileItem: {
+            /**
+             * @description ID card side (front or back) / Mặt giấy tờ (front hoặc back)
+             * @example front
+             */
+            side?: string;
+        };
+        /** @description Submit AI OCR document job request / Yêu cầu gửi tài liệu xử lý AI OCR */
+        SubmitOcrJobRequest: {
+            /**
+             * @description Screen ID / Mã màn hình
+             * @example VPA030100P01
+             */
+            screenId: string;
+            /**
+             * @description Screen type (required for VPA030100P01: P, F, O) / Phân loại trong màn hình
+             * @example P
+             */
+            screenType?: string;
+            /**
+             * @description Document type (FORM_01, FORM_04, FORM_15, FORM_17, ID_CARD, LGL_RPRSV_ID_CARD) / Loại tài liệu
+             * @example ID_CARD
+             */
+            docType: string;
+            /**
+             * @description Document subtype for ID cards (CCCD, CMND, PSPT, UNKN) / Phân loại giấy tờ tùy thân
+             * @example CCCD
+             */
+            docSubtype?: string;
+            /** @description Optional details of the uploaded files, in upload order; when given, one item per file / Thông tin thêm của các tệp tải lên, theo đúng thứ tự tải; nếu gửi thì mỗi tệp một phần tử */
+            files?: components["schemas"]["OcrFileItem"][];
+            /**
+             * Format: int32
+             * @description Optional synchronous wait in seconds (0-25) / Thời gian chờ đồng bộ (0-25 giây)
+             * @example 20
+             */
+            waitSec?: number;
+        };
+        ApiResponseOcrJobResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["OcrJobResponse"];
+        };
+        /** @description AI OCR document job response / Phản hồi tác vụ xử lý tài liệu AI OCR */
+        OcrJobResponse: {
+            /** @description Job status: queued, processing, done, failed / Trạng thái tác vụ */
+            status?: string;
+            /** @description Platform action: USE_VALUES, CHECK_DOCUMENT, RETRY_LATER, FIX_REQUEST / Hành động tiếp theo */
+            action?: string;
+            /** @description User-facing message / Thông báo cho người dùng */
+            message?: components["schemas"]["OcrMessage"];
+            /** @description Extracted fields ({value, score} or nested loans/collaterals). Date fields and name fields (province, district, nationality, bank) also carry 'mapped': the system value (yyyy-MM-dd or the master code), null when it could not be derived from 'value' / Dữ liệu trích xuất; trường ngày và trường tên (tỉnh, quận, quốc tịch, ngân hàng) có thêm 'mapped' là giá trị hệ thống, null nếu không suy ra được */
+            fields?: {
+                [key: string]: unknown;
+            };
+            /** @description Fields to check: flagged by the AI or without a 'mapped' value / Danh sách trường cần kiểm tra lại: do AI đánh dấu hoặc chưa đổi được sang giá trị hệ thống */
+            review?: string[];
+            /** @description Generated request ID / Mã yêu cầu */
+            request_id?: string;
+            /** @description Screen ID / Mã màn hình */
+            screen_id?: string;
+            /** @description Screen type / Phân loại màn hình */
+            screen_type?: string;
+            /** @description Document type / Loại tài liệu */
+            doc_type?: string;
+            /** @description Document subtype / Phân loại giấy tờ */
+            doc_subtype?: string;
+            /**
+             * Format: int32
+             * @description Seconds to wait before next status poll / Số giây chờ trước lần kiểm tra tiếp theo
+             */
+            poll_after_sec?: number;
+        };
+        OcrMessage: {
+            code?: string;
+            text?: {
+                [key: string]: string;
+            };
+            detail?: string;
         };
         /** @description NPL deletion request / Yêu cầu xoá NPL */
         NplDeletionRequest: {
@@ -20776,6 +23135,77 @@ export interface components {
              */
             approverEmpNo?: string;
         };
+        ApiResponseCicUploadListItemResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CicUploadListItemResponse"];
+        };
+        CicUploadListItemResponse: {
+            /**
+             * Format: int64
+             * @description CIC Upload ID / Mã lần tải lên
+             * @example 1
+             */
+            cicUpldId?: number;
+            /** @description Attachment file unique ID / Mã nhóm tệp đính kèm */
+            fileUnqId?: string;
+            /**
+             * Format: date-time
+             * @description Upload time (dd-MM-yyyy HH:mm) / Thời gian tải lên
+             * @example 23-12-2026 09:15
+             */
+            uploadDt?: string;
+            /**
+             * @description Original file name / Tên tệp gốc
+             * @example CIC_20261223.xlsx
+             */
+            orgnlFileNm?: string;
+            /**
+             * @description Batch result code (NR, SC, PF, FL) / Mã kết quả batch
+             * @example NR
+             */
+            cicBtchRsltCd?: string;
+            /**
+             * @description Localized batch result name / Tên kết quả batch
+             * @example Not Run
+             */
+            cicBtchRsltNm?: string;
+            /**
+             * Format: int64
+             * @description Total row count (null when not run) / Tổng số dòng
+             * @example 1250
+             */
+            totNocs?: number;
+            /**
+             * Format: int64
+             * @description Success row count (null when not run) / Số dòng thành công
+             * @example 1246
+             */
+            scsNocs?: number;
+            /**
+             * Format: int64
+             * @description Failure row count (null when not run) / Số dòng lỗi
+             * @example 4
+             */
+            failNocs?: number;
+            /**
+             * Format: date-time
+             * @description Applied time (dd-MM-yyyy HH:mm) / Thời gian áp dụng
+             * @example 24-12-2026 03:00
+             */
+            aplyDt?: string;
+            /**
+             * @description Uploader employee number / Mã nhân viên tải lên
+             * @example admin
+             */
+            crtBy?: string;
+            /**
+             * @description Uploader name / Tên nhân viên tải lên
+             * @example Administrator
+             */
+            crtByNm?: string;
+        };
         /** @description Bidder action */
         BidderActionRequest: {
             /**
@@ -20915,6 +23345,11 @@ export interface components {
              */
             atrzHstryId?: string;
             /**
+             * @description Approval number APR-YY-NNNN (trade sessions sent for approval; null for other sessions)
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
+            /**
              * @description Approval process code
              * @example PROC_MBR_JOIN
              */
@@ -20964,7 +23399,7 @@ export interface components {
             rtsoDt?: string;
             /**
              * @description Readable number of the target (application / contract number, member number)
-             * @example YCMB2026000032
+             * @example SEL-26-0032
              */
             atrzTrgtNo?: string;
             /** @description Business summary of the target (member, NPL / LOT, price, fee) */
@@ -20979,7 +23414,7 @@ export interface components {
         ApprovalTargetSummaryDto: {
             /**
              * @description Readable number of the target: application or contract number, member number for members, the target ID otherwise
-             * @example HDMB2026000012
+             * @example SEL-26-0012
              */
             atrzTrgtNo?: string;
             /**
@@ -20989,7 +23424,7 @@ export interface components {
             srvcAplyId?: string;
             /**
              * @description Application number
-             * @example YCMB2026000032
+             * @example SEL-26-0032
              */
             srvcAplyNo?: string;
             /**
@@ -20999,7 +23434,7 @@ export interface components {
             srvcCtrtCd?: string;
             /**
              * @description Contract or annex number
-             * @example HDMB2026000019
+             * @example SEL-26-0019-01
              */
             srvcCtrtNo?: string;
             /**
@@ -21009,7 +23444,7 @@ export interface components {
             ctrtSeCd?: string;
             /**
              * @description Main contract number of an annex, null otherwise
-             * @example HDMB2026000019
+             * @example SEL-26-0019
              */
             mstCtrtNo?: string;
             /**
@@ -21098,6 +23533,38 @@ export interface components {
             useYn?: string;
             /** @description Ordered list of approval steps (stpNo = 1, 2, ...) */
             steps: components["schemas"]["ApprovalProcessStepRequest"][];
+        };
+        /** @description Image captcha verification request */
+        ImageCaptchaVerifyRequest: {
+            /**
+             * @description Captcha ID returned by GET /api/public/captcha/image
+             * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
+             */
+            captchaId: string;
+            /**
+             * @description Characters shown in the captcha image (case-insensitive)
+             * @example K7RW4
+             */
+            answer: string;
+        };
+        ApiResponseImageCaptchaVerifyResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["ImageCaptchaVerifyResponse"];
+        };
+        /** @description Image captcha verification result */
+        ImageCaptchaVerifyResponse: {
+            /**
+             * @description Always true; a wrong answer returns 403 CAP001 instead
+             * @example true
+             */
+            verified?: boolean;
+            /**
+             * Format: date-time
+             * @description Deadline for sending the verified captchaId with the protected login request; usable once
+             */
+            expiresAt?: string;
         };
         /** @description File Upload Response */
         FileUploadResponse: {
@@ -21347,6 +23814,11 @@ export interface components {
              * @example Shinhan@1
              */
             password: string;
+            /**
+             * @description Image captcha ID already checked by POST /api/public/captcha/image/verify (single use: request a new captcha after every login attempt). Required unless captcha.image.enabled=false.
+             * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
+             */
+            captchaId?: string;
         };
         /** @description Employee find ID request */
         EmpFindIdRequest: {
@@ -22044,8 +24516,8 @@ export interface components {
              * @example DESC
              */
             sortDirection: string;
-            safeSortDirection?: string;
             safeSortBy?: string;
+            safeSortDirection?: string;
             /** Format: int32 */
             offset?: number;
         };
@@ -22063,20 +24535,17 @@ export interface components {
              */
             aplyToDt?: string;
             /**
-             * @description Processing status codes (RCPT, PRCS, DCIN, DCOK, CMPL, CNCL)
+             * @description Application Status labels of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED, or ALL. Omitted: every status except DISCONTINUED / Nhãn trạng thái đơn; bỏ trống: tất cả trừ Discontinued
              * @example [
-             *       "RCPT",
-             *       "PRCS"
+             *       "PENDING_APPROVAL"
              *     ]
              */
-            sttsCds?: string[];
+            displayStatuses?: string[];
             /**
-             * @description Approval stages (NOT_RECEIVED, PROCESSING, IN_APPROVAL, APPROVED, REJECTED)
-             * @example [
-             *       "IN_APPROVAL"
-             *     ]
+             * @description Application channel: WEB (Online), MANL (Offline); omitted: all / Kênh nộp đơn
+             * @example WEB
              */
-            approvalStages?: string[];
+            aplyPathCd?: string;
             /**
              * @description Contract kinds (MDT: brokerage contract, BASE_ANX: base contract annex)
              * @example [
@@ -22090,8 +24559,8 @@ export interface components {
              */
             mbrNo?: string;
             /**
-             * @description Member name or application ID keyword
-             * @example Nguyen
+             * @description Partial match on applicant name, application number, NPL code or LOT code / Khớp một phần tên người nộp, số đơn, mã NPL hoặc mã LOT
+             * @example BUY-26
              */
             keyword?: string;
             /**
@@ -22116,10 +24585,10 @@ export interface components {
              */
             maxPrice?: number;
             /**
-             * @description Receiver employee number
-             * @example EMP0000001
+             * @description Receiver name, partial match / Tên người tiếp nhận, khớp một phần
+             * @example Lan
              */
-            rcptEmpNo?: string;
+            rcptEmpNm?: string;
             /**
              * @description Officer in charge employee number
              * @example EMP0000002
@@ -22136,12 +24605,19 @@ export interface components {
              */
             bndLotYn?: string;
             /**
-             * @description Consulting request type codes (consulting applications only)
+             * @description Consulting items, FEE_MNG_ID (consulting applications only) / Hạng mục tư vấn
              * @example [
-             *       "CNSTN_SRVC_01"
+             *       "0003"
              *     ]
              */
-            cnsltDmndSeCds?: string[];
+            feeMngIds?: string[];
+            /**
+             * @description Consulting types (consulting applications only): SALE, PUR; omitted: all, old applications without a type included / Loại tư vấn; bỏ trống: tất cả
+             * @example [
+             *       "PUR"
+             *     ]
+             */
+            cnsltTyCds?: string[];
         };
         ApiResponsePageResponseTradeApplicationListItemResponse: {
             /** Format: int32 */
@@ -22189,7 +24665,7 @@ export interface components {
             srvcAplyId?: string;
             /**
              * @description Application number
-             * @example YCMB2026000001
+             * @example SEL-26-0001
              */
             srvcAplyNo?: string;
             /**
@@ -22202,6 +24678,11 @@ export interface components {
              * @example Documents Complete
              */
             srvcPrcsSttsNm?: string;
+            /**
+             * @description Application Status label of the design: RECEIVED, ADDITIONAL_INFO_REQUIRED, DOCUMENTS_COMPLETE, PENDING_APPROVAL, ACCEPTED, DISCONTINUED / Nhãn trạng thái đơn theo thiết kế
+             * @example PENDING_APPROVAL
+             */
+            displayStatus?: string;
             /**
              * @description Approval stage (NOT_RECEIVED, PROCESSING, IN_APPROVAL, APPROVED, REJECTED, CANCELLED)
              * @example PROCESSING
@@ -22223,20 +24704,55 @@ export interface components {
              */
             ctrtKndCd?: string;
             /**
-             * @description Consulting category (consulting only)
-             * @example CNSTN_SRVC_01
+             * @description Base contract number, free text (sale brokerage, BASE_ANX) / Số hợp đồng khung
+             * @example 12/2026/HĐK-VAMC
              */
-            cnsltDmndSeCd?: string;
+            baseCtrtNo?: string;
+            /**
+             * @description Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+             * @example 0003
+             */
+            feeMngId?: string;
+            /**
+             * @description Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+             * @example Phí tư vấn
+             */
+            feeArtclNm?: string;
+            /**
+             * @description Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+             * @example Purchase Consulting
+             */
+            cnsltTyNm?: string;
             /**
              * @description Member number
              * @example TV00000001
              */
             mbrNo?: string;
             /**
-             * @description Member name
-             * @example Nguyen Van A
+             * @description Member name, masked (first word + *** + last word) / Tên hội viên đã che
+             * @example Nguyen *** A
              */
             mbrNm?: string;
+            /**
+             * @description Company / affiliation of the member (ORG_INFO), null when none / Công ty, đơn vị của hội viên
+             * @example ACB Investment JSC
+             */
+            orgnzNm?: string;
+            /**
+             * @description Application form can be viewed (Y: online application, or offline with the original attached; N otherwise) / Có bản gốc đơn để xem
+             * @example Y
+             */
+            aplyFormYn?: string;
+            /**
+             * Format: date-time
+             * @description Approval decision datetime (approved or rejected), null before a decision / Ngày duyệt
+             */
+            aprvDt?: string;
             /**
              * @description Creditor (financial institution) name of the first NPL
              * @example Vietcombank
@@ -22262,6 +24778,11 @@ export interface components {
              * @example NPL Portfolio 2026
              */
             bndLotNm?: string;
+            /**
+             * @description LOT code shown for a LOT application / Mã LOT
+             * @example LOT-26-001
+             */
+            bndLotNo?: string;
             /**
              * Format: int32
              * @description Number of NPLs
@@ -22294,13 +24815,13 @@ export interface components {
              */
             rcptDt?: string;
             /**
-             * @description Receiver employee number
+             * @description Receiver: online, the admin who saved the staff assignment; offline, the admin who registered / Người tiếp nhận
              * @example EMP0000001
              */
             rcptEmpNo?: string;
             /**
-             * @description Receiver name
-             * @example Tran Thi B
+             * @description Receiver name, masked / Tên người tiếp nhận đã che
+             * @example Tran *** B
              */
             rcptEmpNm?: string;
             /**
@@ -22309,8 +24830,8 @@ export interface components {
              */
             tkcgEmpNo?: string;
             /**
-             * @description Officer in charge name
-             * @example Le Van C
+             * @description Officer in charge name, masked
+             * @example Le *** C
              */
             tkcgEmpNm?: string;
             /**
@@ -22319,8 +24840,8 @@ export interface components {
              */
             approverEmpNo?: string;
             /**
-             * @description Approver name
-             * @example Pham Van D
+             * @description Approver name, masked
+             * @example Pham *** D
              */
             approverEmpNm?: string;
             /**
@@ -22330,11 +24851,11 @@ export interface components {
             srvcCtrtCd?: string;
             /**
              * @description Number of the contract created on approval
-             * @example HDMB2026000001
+             * @example SEL-26-0001
              */
             srvcCtrtNo?: string;
             /**
-             * @description Action of the current employee: RECEIVE, CHECK_DOCUMENTS, REQUEST_APPROVAL, DECIDE, VIEW
+             * @description Row action of the current employee: RECEIVE ([Assign Staff], WRITE permission), REQUEST_APPROVAL (officer in charge), null when none / Hành động của người đang xem
              * @example REQUEST_APPROVAL
              */
             availableAction?: string;
@@ -22350,15 +24871,292 @@ export interface components {
             activePurchaseCtrtCd?: string;
             /**
              * @description Number of that running purchase contract
-             * @example HDMM2026000003
+             * @example BUY-26-0003
              */
             activePurchaseCtrtNo?: string;
         };
-        ApiResponseListTradeApplicationHistoryDto: {
+        ApiResponsePageResponseTradeChangeHistoryResponse: {
             /** Format: int32 */
             status?: number;
             message?: string;
-            data?: components["schemas"]["TradeApplicationHistoryDto"][];
+            data?: components["schemas"]["PageResponseTradeChangeHistoryResponse"];
+        };
+        /** @description Paginated Response */
+        PageResponseTradeChangeHistoryResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["TradeChangeHistoryResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
+        };
+        /** @description Change history row / Dòng lịch sử thay đổi */
+        TradeChangeHistoryResponse: {
+            /**
+             * Format: int64
+             * @description Row number, 1 = newest / Số thứ tự
+             * @example 1
+             */
+            no?: number;
+            /**
+             * Format: date-time
+             * @description Changed at / Thời điểm thay đổi
+             */
+            chgDt?: string;
+            /**
+             * @description What changed: SRVC_APLY application, SRVC_CTRT contract, CTRT_END termination confirmation (its executed copy, signatory, approval date) / Đối tượng thay đổi
+             * @example SRVC_CTRT
+             */
+            chgTrgtSeCd?: string;
+            /**
+             * @description Item code (COM_CD SRVC_CHG_ITEM_CD): application APLY_STTS, LINK, CNTC, TKCG_EMP, ATRZ_EMP; contract CTRT_STTS, EXEC_COPY, SGNTR, SGN_DT, ATRZ_EMP, TKCG_EMP / Mã hạng mục
+             * @example APLY_STTS
+             */
+            chgItemCd?: string;
+            /**
+             * @description Item name in the request language / Tên hạng mục
+             * @example Application Status
+             */
+            chgItemNm?: string;
+            /**
+             * @description Before, null on creation (shown as -). APLY_STTS: status label (RECEIVED, ...); LINK: NPL or LOT code; TKCG_EMP / ATRZ_EMP: employee number; CNTC: null / Giá trị trước
+             * @example DOCUMENTS_COMPLETE
+             */
+            bfrVal?: string;
+            /**
+             * @description After. CNTC: the changed request fields (mctpvCd, distCd, adrDtl, telNo), never their values / Giá trị sau
+             * @example PENDING_APPROVAL
+             */
+            aftVal?: string;
+            /**
+             * @description TKCG_EMP / ATRZ_EMP / SGNTR: masked name of the employee before; CTRT_STTS: name of the status before / Tên nhân viên trước (che)
+             * @example Le *** Cuong
+             */
+            bfrNm?: string;
+            /**
+             * @description TKCG_EMP / ATRZ_EMP / SGNTR: masked name of the employee after; CTRT_STTS: name of the status after / Tên nhân viên sau (che)
+             * @example Do *** Mai
+             */
+            aftNm?: string;
+            /**
+             * @description Changed by: masked staff name, or System for an automatic change / Người thay đổi
+             * @example Pham *** Ha
+             */
+            chgByNm?: string;
+            /**
+             * @description Automatic change (Y/N) / Thay đổi tự động
+             * @example N
+             */
+            sysChgYn?: string;
+        };
+        ApiResponseTradeApprovalRequestInfoResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["TradeApprovalRequestInfoResponse"];
+        };
+        /** @description Staff Approval Request popup of a trade application / Popup yêu cầu duyệt đơn */
+        TradeApprovalRequestInfoResponse: {
+            /** @description Application ID / Mã định danh đơn */
+            srvcAplyId?: string;
+            /**
+             * @description Application No. / Số đơn
+             * @example BUY-26-0001
+             */
+            srvcAplyNo?: string;
+            /**
+             * Format: int32
+             * @description Approval round this request opens (1 = first) / Lần duyệt
+             * @example 1
+             */
+            atrzRound?: number;
+            /**
+             * @description Staff in charge / Cán bộ phụ trách
+             * @example EMP0000002
+             */
+            tkcgEmpNo?: string;
+            /**
+             * @description Staff in charge, masked name / Tên cán bộ phụ trách (che)
+             * @example Le *** Cuong
+             */
+            tkcgEmpNm?: string;
+            /**
+             * @description Approver stored on the application, null when none / Người duyệt đã lưu
+             * @example EMP0000003
+             */
+            approverEmpNo?: string;
+            /**
+             * @description Approver, masked name / Tên người duyệt (che)
+             * @example Do *** Mai
+             */
+            approverEmpNm?: string;
+            /**
+             * @description Applicant member code / Mã hội viên
+             * @example TV00000001
+             */
+            mbrNo?: string;
+            /**
+             * @description NPL code, null for a LOT / Mã NPL
+             * @example KN10000021
+             */
+            bndCd?: string;
+            /**
+             * @description LOT code, null for an NPL / Mã LOT
+             * @example LOT-26-0001
+             */
+            bndLotNo?: string;
+            /**
+             * @description Consulting item, consulting only (SRVC_FEE_MNG.FEE_MNG_ID) / Mã hạng mục tư vấn
+             * @example 0003
+             */
+            feeMngId?: string;
+            /**
+             * @description Consulting item name from Fee Management, shown even when the item is no longer in use / Tên hạng mục tư vấn
+             * @example Phí tư vấn
+             */
+            feeArtclNm?: string;
+            /**
+             * @description Consulting type code, consulting only (COM_CD CNSLT_TY_CD: SALE, PUR); null on old applications / Mã loại tư vấn
+             * @example PUR
+             */
+            cnsltTyCd?: string;
+            /**
+             * @description Consulting type name in the request language / Tên loại tư vấn theo ngôn ngữ của request
+             * @example Purchase Consulting
+             */
+            cnsltTyNm?: string;
+            /** @description Asking price of the listing / Giá chào bán */
+            askPrc?: number;
+            /** @description Desired price / Giá mong muốn */
+            prpDsplPrc?: number;
+            /**
+             * @description Currency / Loại tiền
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description The viewer can send the request now (Y/N) / Có thể gửi duyệt
+             * @example Y
+             */
+            requestableYn?: string;
+        };
+        ApiResponsePageResponseTradeNplTargetResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["PageResponseTradeNplTargetResponse"];
+        };
+        /** @description Paginated Response */
+        PageResponseTradeNplTargetResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["TradeNplTargetResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
+        };
+        /** @description NPL Search popup row: one NPL or one LOT / Dòng popup tìm NPL */
+        TradeNplTargetResponse: {
+            /**
+             * @description Row type: NPL or LOT / Loại
+             * @example LOT
+             */
+            trgtTypeCd?: string;
+            /**
+             * @description Code shown: NPL code or LOT code / Mã
+             * @example LOT-26-001
+             */
+            trgtCd?: string;
+            /**
+             * @description NPL name or LOT name / Tên
+             * @example Demo LOT 2
+             */
+            trgtNm?: string;
+            /**
+             * @description NPL code to send as bndCd (NPL rows) / Mã NPL
+             * @example KN00000001
+             */
+            bndCd?: string;
+            /**
+             * @description LOT ID to send as bndLotId (LOT rows) / ID LOT
+             * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
+             */
+            bndLotId?: string;
+            /**
+             * Format: int32
+             * @description Number of NPLs: 1 for an NPL, N for LOT (N) / Số NPL
+             * @example 2
+             */
+            nplCnt?: number;
+            /**
+             * @description Representative debtor code, null for a LOT / Mã bên nợ
+             * @example KH00000012
+             */
+            dbtrCd?: string;
+            /**
+             * @description Representative debtor name, masked; null for a LOT / Tên bên nợ đã che
+             * @example Demo *** A
+             */
+            dbtrNm?: string;
+            /**
+             * @description Currency
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Outstanding principal balance (LOT: total) / Dư nợ gốc
+             * @example 135000000000
+             */
+            prnBlnc?: number;
+            /**
+             * @description Asking price of the listing (LOT: asking price of the LOT) / Giá chào
+             * @example 1000000000
+             */
+            askPrc?: number;
+        };
+        ApiResponseTradeFeeEstimateResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["TradeFeeEstimateResponse"];
+        };
+        ApiResponseListFeeResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["FeeResponse"][];
         };
         ScreenSearchRequest: {
             /**
@@ -22422,44 +25220,50 @@ export interface components {
         };
         TradeContractSearchRequest: {
             /**
-             * @description Contract types (CTRT_DSPSL_MDT, CTRT_DMDT_ANX, CTRT_DBAS_ANX)
+             * @description Contract types (sale: CTRT_DSPSL_MDT, CTRT_DBAS_ANX; purchase: CTRT_PUR_MDT); annexes (CTRT_DMDT_ANX, CTRT_PMDT_ANX) are no rows of their own
              * @example [
              *       "CTRT_DSPSL_MDT"
              *     ]
              */
             ctrtSeCds?: string[];
             /**
-             * @description Contract statuses (PREPR, DRFAPR, SGNWT, SGNCP, PROGS, ENDING, CMPTN, CNCLN)
+             * @description Progress Status labels (brokerage: DRAFTING, IN_PROGRESS, SALE_COMPLETED, BROKERAGE_COMPLETED, DISCONTINUED; consulting: DRAFTING, CONSULTING_IN_PROGRESS, ADDITIONAL_CONSULTATION, CONSULTING_COMPLETED, DISCONTINUED); empty = all. The screen default 'all except Discontinued' is sent by the client / Nhãn tiến độ; rỗng = tất cả
              * @example [
-             *       "PROGS"
+             *       "DRAFTING",
+             *       "IN_PROGRESS"
              *     ]
              */
-            ctrtSttsCds?: string[];
+            progressCds?: string[];
+            /**
+             * @description Current document (DRAFT_CONTRACT, FINAL_CONTRACT, EXTENSION_ANNEX, SALE_RESULT, FEE, TERMINATION; consulting also ADVANCE, CONSULTING_REPORT, ADDITIONAL_CONSULTATION) / Tài liệu hiện tại
+             * @example FEE
+             */
+            documentCd?: string;
             /**
              * @description Member number keyword
              * @example TV00000001
              */
             mbrNo?: string;
             /**
-             * @description Member name, contract code or application ID keyword
-             * @example Nguyen
+             * @description Counterparty name or contract no. keyword (also contract code, application ID / no.) / Từ khoá tên đối tác hoặc số hợp đồng
+             * @example BUY-26
              */
             keyword?: string;
             /**
-             * @description Officer in charge
-             * @example EMP0000002
+             * @description Staff in Charge name, partial match / Tên cán bộ phụ trách, khớp một phần
+             * @example Cuong
              */
-            tkcgEmpNo?: string;
+            tkcgEmpNm?: string;
             /**
              * Format: date
-             * @description Contract period from: the contract term (conclusion, or start / creation for drafts, to end) overlaps the period; open-ended contracts match
-             * @example 2026-01-01
+             * @description Contract Period from: the contract was created (accepted) on or after this date / Ngày tạo hợp đồng từ
+             * @example 2026-11-22
              */
             ctrtFromDt?: string;
             /**
              * Format: date
-             * @description Contract period to: the contract was concluded (or started / created for drafts) on or before this date
-             * @example 2026-12-31
+             * @description Contract Period to: the contract was created (accepted) on or before this date / Ngày tạo hợp đồng đến
+             * @example 2026-12-22
              */
             ctrtToDt?: string;
             /**
@@ -22472,12 +25276,6 @@ export interface components {
              * @example BND0000001
              */
             bndCd?: string;
-            /**
-             * Format: int32
-             * @description Only contracts ending within this many days (D-xx)
-             * @example 30
-             */
-            endingWithinDays?: number;
             /**
              * @description Asset category: VAMC = at least one target NPL is a VAMC asset (BND_INFO.NPL_AST_SE_CD = 'V'; a mixed lot counts as VAMC), BRKR = brokerage
              * @example VAMC
@@ -22520,12 +25318,6 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["TradeApprovalSessionDto"][];
-        };
-        ApiResponseListFeeResponse: {
-            /** Format: int32 */
-            status?: number;
-            message?: string;
-            data?: components["schemas"]["FeeResponse"][];
         };
         ApiResponsePageResponseRoleResponse: {
             /** Format: int32 */
@@ -22748,6 +25540,61 @@ export interface components {
             mrdRoot?: string;
             /** @description Reports readable by the caller */
             reports?: components["schemas"]["Item"][];
+        };
+        ApiResponseReportDataResponseTradeTerminationReportData: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["ReportDataResponseTradeTerminationReportData"];
+        };
+        /** @description Report data bound by the Crownix .mrd */
+        ReportDataResponseTradeTerminationReportData: {
+            /**
+             * @description Report code
+             * @example RPT_PUR_CTRT
+             */
+            reportCd?: string;
+            /**
+             * @description Report name
+             * @example Purchase brokerage contract
+             */
+            reportNm?: string;
+            /**
+             * @description Report file path on the Crownix server
+             * @example trade/purchase_contract.mrd
+             */
+            mrdFile?: string;
+            /**
+             * @description Generation time, dd/MM/yyyy HH:mm Vietnam time
+             * @example 02/12/2026 14:30
+             */
+            generatedAt?: string;
+            /**
+             * @description Employee number of the requester
+             * @example admin
+             */
+            generatedBy?: string;
+            /** @description Document data (application or contract) */
+            data?: components["schemas"]["TradeTerminationReportData"];
+            /** @description Print-data only: the document as a one-element list, the repeating key of a Crownix JSON connection ({}/data{}/rows[]) */
+            rows?: components["schemas"]["TradeTerminationReportData"][];
+        };
+        /** @description Termination confirmation report data / Dữ liệu in biên bản chấm dứt */
+        TradeTerminationReportData: {
+            /**
+             * @description Service of the contract: PURCHASE, SALE or CONSULTING / Loại dịch vụ
+             * @example PURCHASE
+             */
+            kind?: string;
+            /**
+             * @description Termination confirmation number: contract document number + "-TL" / Số biên bản chấm dứt
+             * @example 130/HĐMG/SGDN-NPT-TL
+             */
+            terminationDocNo?: string;
+            /** @description Contract detail with its termination block (contract.termination, contract.discontinuation) */
+            contract?: components["schemas"]["TradeContractDetailResponse"];
+            /** @description Fee installments */
+            fees?: components["schemas"]["TradeContractFeeDto"][];
         };
         ApiResponseReportDataResponseTradeContractReportData: {
             /** Format: int32 */
@@ -22973,6 +25820,19 @@ export interface components {
             fnstNm?: string;
             crdtrBrnchCd?: string;
             fnstBrnchNm?: string;
+        };
+        /** @description Amount in one currency / Số tiền theo một loại tiền */
+        CurrencyAmount: {
+            /**
+             * @description Currency code / Mã tiền tệ
+             * @example VND
+             */
+            crncCd?: string;
+            /**
+             * @description Amount / Số tiền
+             * @example 1500000000
+             */
+            amount?: number;
         };
         /** @description Dates of form 17A, dd/MM/yyyy; null when unknown */
         Dates: {
@@ -23362,6 +26222,8 @@ export interface components {
             files?: components["schemas"]["TradeFileDto"][];
             /** @description Collaterals */
             collaterals?: components["schemas"]["Collateral"][];
+            /** @description Total Collateral Value: sum of totCltAmt of the linked collaterals per currency (N11) / Tổng giá trị TSBĐ: cộng totCltAmt của các tài sản liên kết theo từng loại tiền */
+            totCltAmts?: components["schemas"]["CurrencyAmount"][];
             /** @description Creditors */
             creditors?: components["schemas"]["Creditor"][];
             /** @description Y when debtor personal data is masked for the caller */
@@ -23599,6 +26461,14 @@ export interface components {
              * @description Total number of pages
              */
             totalPages?: number;
+        };
+        ApiResponseMapStringBoolean: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: {
+                [key: string]: boolean;
+            };
         };
         NplSearchRequest: {
             /**
@@ -25772,8 +28642,8 @@ export interface components {
              */
             dbtrCd?: string;
             /**
-             * @description Debtor name (Vietnamese or English) keyword
-             * @example Nguyen
+             * @description Debtor name or English name, exact match (extra spaces and letter case ignored, diacritics compared) / Tên hoặc tên tiếng Anh, khớp đúng (bỏ khoảng trắng thừa, không phân biệt hoa thường, có phân biệt dấu)
+             * @example Nguyễn Văn A
              */
             dbtrNm?: string;
             /**
@@ -25797,19 +28667,6 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["PageResponseDebtorListItemResponse"];
-        };
-        /** @description Amount in one currency / Số tiền theo một loại tiền */
-        CurrencyAmount: {
-            /**
-             * @description Currency code / Mã tiền tệ
-             * @example VND
-             */
-            crncCd?: string;
-            /**
-             * @description Amount / Số tiền
-             * @example 1500000000
-             */
-            amount?: number;
         };
         /** @description Debtor list row */
         DebtorListItemResponse: {
@@ -26441,7 +29298,7 @@ export interface components {
              */
             categoryNm?: string;
             /**
-             * @description Title (question for FAQ)
+             * @description Title (question for FAQ), localized by request language with fallback to Vietnamese when English is blank
              * @example Thông báo bảo trì hệ thống
              */
             title?: string;
@@ -27612,7 +30469,7 @@ export interface components {
              */
             cd?: string;
             /**
-             * @description Stored code name (COM_CD.CD_NM, English) / Tên mã lưu trong COM_CD
+             * @description Code name in the request language (same as cdNmLocalized); COM_CD.CD_NM when untranslated / Tên mã theo ngôn ngữ của request
              * @example In Effect
              */
             cdNm?: string;
@@ -27668,6 +30525,202 @@ export interface components {
             status?: number;
             message?: string;
             data?: components["schemas"]["CodeLookupResponse"];
+        };
+        ApiResponsePageResponseCicUploadListItemResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["PageResponseCicUploadListItemResponse"];
+        };
+        /** @description Paginated Response */
+        PageResponseCicUploadListItemResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["CicUploadListItemResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
+        };
+        ApiResponsePageResponseCicUploadErrorResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["PageResponseCicUploadErrorResponse"];
+        };
+        CicUploadErrorResponse: {
+            /**
+             * Format: int64
+             * @description Error ID / Mã lỗi dòng
+             * @example 1
+             */
+            cicUpldErrId?: number;
+            /**
+             * @description Sheet code (DEBT / CLTR) / Mã sheet
+             * @example DEBT
+             */
+            cicShetSeCd?: string;
+            /**
+             * Format: int32
+             * @description Row number in sheet / Số dòng
+             * @example 12
+             */
+            rowNo?: number;
+            /**
+             * @description Row result code (FAIL / SKIP / SERR) / Mã kết quả dòng
+             * @example FAIL
+             */
+            cicRowRsltCd?: string;
+            /**
+             * @description Localized row result name / Tên kết quả dòng
+             * @example Failed
+             */
+            cicRowRsltNm?: string;
+            /**
+             * @description Item code / Mã cột
+             * @example loanContractNo
+             */
+            itemCd?: string;
+            /**
+             * @description Item name / Tên mục
+             * @example Loan Contract No.
+             */
+            itemNm?: string;
+            /**
+             * @description Input value / Giá trị nhập
+             * @example abc
+             */
+            inptVl?: string;
+            /**
+             * @description Error i18n key / Mã thông báo lỗi
+             * @example error.cic.fileTooLarge
+             */
+            errCd?: string;
+            /**
+             * @description Localized error message / Nội dung lỗi
+             * @example Required field.
+             */
+            errMsg?: string;
+        };
+        /** @description Paginated Response */
+        PageResponseCicUploadErrorResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["CicUploadErrorResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
+        };
+        ApiResponseCicRowListResponseCicDebtRowResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CicRowListResponseCicDebtRowResponse"];
+        };
+        CicRowListResponseCicDebtRowResponse: {
+            /**
+             * Format: date-time
+             * @description Last applied timestamp / Thời gian áp dụng gần nhất
+             */
+            lastAppliedDt?: string;
+            /** @description Paged rows / Danh sách dữ liệu phân trang */
+            page?: components["schemas"]["PageResponseCicDebtRowResponse"];
+        };
+        /** @description Paginated Response */
+        PageResponseCicDebtRowResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["CicDebtRowResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
+        };
+        ApiResponseCicRowListResponseCicCollateralRowResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["CicRowListResponseCicCollateralRowResponse"];
+        };
+        CicRowListResponseCicCollateralRowResponse: {
+            /**
+             * Format: date-time
+             * @description Last applied timestamp / Thời gian áp dụng gần nhất
+             */
+            lastAppliedDt?: string;
+            /** @description Paged rows / Danh sách dữ liệu phân trang */
+            page?: components["schemas"]["PageResponseCicCollateralRowResponse"];
+        };
+        /** @description Paginated Response */
+        PageResponseCicCollateralRowResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["CicCollateralRowResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
         };
         ApiResponsePageResponseBidderResponse: {
             /** Format: int32 */
@@ -27748,6 +30801,11 @@ export interface components {
              * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
              */
             atrzHstryId?: string;
+            /**
+             * @description Approval number APR-YY-NNNN (trade sessions sent for approval; null for other sessions)
+             * @example APR-26-0001
+             */
+            atrzNo?: string;
             /**
              * @description Approval process code
              * @example PROC_DSPSL_MDT_CTRT
@@ -27843,12 +30901,12 @@ export interface components {
             mbrNo?: string;
             /**
              * @description Application number (SRVC_APLY targets)
-             * @example YCMB2026000001
+             * @example SEL-26-0001
              */
             srvcAplyNo?: string;
             /**
              * @description Contract number (contract and termination targets)
-             * @example HDMB2026000012
+             * @example SEL-26-0012
              */
             srvcCtrtNo?: string;
         };
@@ -27922,11 +30980,11 @@ export interface components {
              */
             other?: number;
         };
-        ApiResponseListApprovalCandidateResponse: {
+        ApiResponsePageResponseApprovalCandidateResponse: {
             /** Format: int32 */
             status?: number;
             message?: string;
-            data?: components["schemas"]["ApprovalCandidateResponse"][];
+            data?: components["schemas"]["PageResponseApprovalCandidateResponse"];
         };
         /** @description Approval step candidate employee */
         ApprovalCandidateResponse: {
@@ -27960,6 +31018,31 @@ export interface components {
              * @example Processing
              */
             roleNm?: string;
+        };
+        /** @description Paginated Response */
+        PageResponseApprovalCandidateResponse: {
+            /** @description Data list */
+            content?: components["schemas"]["ApprovalCandidateResponse"][];
+            /**
+             * Format: int32
+             * @description Current page number (1-based)
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Page size
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total number of records
+             */
+            totalElements?: number;
+            /**
+             * Format: int32
+             * @description Total number of pages
+             */
+            totalPages?: number;
         };
         ApiResponsePageResponseApprovalProcessResponse: {
             /** Format: int32 */
@@ -28039,6 +31122,41 @@ export interface components {
              * @description Total number of pages
              */
             totalPages?: number;
+        };
+        ApiResponseImageCaptchaResponse: {
+            /** Format: int32 */
+            status?: number;
+            message?: string;
+            data?: components["schemas"]["ImageCaptchaResponse"];
+        };
+        /** @description Image captcha to be answered by the user */
+        ImageCaptchaResponse: {
+            /**
+             * @description Captcha ID to send back together with the answer
+             * @example 5c2b7d1e-8f4a-4b6c-9d0e-1a2b3c4d5e6f
+             */
+            captchaId?: string;
+            /**
+             * @description Captcha image as a PNG data URL, usable directly as <img src>
+             * @example data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
+             */
+            image?: string;
+            /**
+             * Format: int32
+             * @description Number of characters to type
+             * @example 5
+             */
+            length?: number;
+            /**
+             * Format: date-time
+             * @description Expiry time; the captcha is single-use and must be reloaded after a wrong answer
+             */
+            expiresAt?: string;
+            /**
+             * @description Expected answer, returned only when captcha.image.expose-answer or dev.bypass.enabled is active (local/dev testing); omitted otherwise
+             * @example K7MPX
+             */
+            answer?: string;
         };
         ApiResponseListLblSaveItem: {
             /** Format: int32 */
@@ -29121,6 +32239,66 @@ export interface operations {
             };
         };
     };
+    saveTermination: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTerminationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    saveSaleResult: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
     reassignOfficer_3: {
         parameters: {
             query?: never;
@@ -29543,6 +32721,66 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateTradeContractRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    saveTermination_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTerminationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    saveSaleResult_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
             };
         };
         responses: {
@@ -32169,6 +35407,66 @@ export interface operations {
             };
         };
     };
+    saveTermination_2: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTerminationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    saveSaleResult_2: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
     saveReport: {
         parameters: {
             query?: never;
@@ -32490,6 +35788,130 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCollateralSaveResponse"];
+                };
+            };
+        };
+    };
+    getDebtDetail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC Debt Row ID
+                 * @example 1
+                 */
+                cicDebtRowId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicDebtRowResponse"];
+                };
+            };
+        };
+    };
+    updateDebt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC Debt Row ID
+                 * @example 1
+                 */
+                cicDebtRowId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCicDebtRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicDebtRowResponse"];
+                };
+            };
+        };
+    };
+    getCollateralDetail: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC Collateral Row ID
+                 * @example 1
+                 */
+                cicCltrRowId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicCollateralRowResponse"];
+                };
+            };
+        };
+    };
+    updateCollateral_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC Collateral Row ID
+                 * @example 1
+                 */
+                cicCltrRowId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCicCollateralRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicCollateralRowResponse"];
                 };
             };
         };
@@ -33464,9 +36886,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
+                "application/json": components["schemas"]["RequestTradeApplicationApprovalRequest"];
             };
         };
         responses: {
@@ -33682,9 +37104,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
+                "application/json": components["schemas"]["RequestTradeApplicationApprovalRequest"];
             };
         };
         responses: {
@@ -33900,9 +37322,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
+                "application/json": components["schemas"]["RequestTradeApplicationApprovalRequest"];
             };
         };
         responses: {
@@ -33997,7 +37419,7 @@ export interface operations {
             };
         };
     };
-    startTermination: {
+    previewTermination: {
         parameters: {
             query?: never;
             header?: {
@@ -34012,7 +37434,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartTerminationRequest"];
+                "application/json": components["schemas"]["SaveTerminationRequest"];
             };
         };
         responses: {
@@ -34022,12 +37444,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
     };
-    attachTerminationScan: {
+    uploadTerminationCopy: {
         parameters: {
             query?: never;
             header?: {
@@ -34042,95 +37464,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    requestTerminationSignature: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    registerTerminationDraft: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    completeTermination: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -34156,11 +37492,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -34173,7 +37505,37 @@ export interface operations {
             };
         };
     };
-    attachSignedScan: {
+    registerSaleResult: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    previewDraft: {
         parameters: {
             query?: never;
             header?: {
@@ -34188,7 +37550,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UpdateTradeContractRequest"];
             };
         };
         responses: {
@@ -34198,129 +37560,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    requestSignatureApproval: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    completeTrade: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeCompletionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    decideRenewal: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RenewalDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    refundFee: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-                /** @description Fee ID */
-                feeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeFeeReceiptRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
@@ -34340,7 +37580,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["TradeFeeReceiptRequest"];
             };
@@ -34352,12 +37592,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
                 };
             };
         };
     };
-    registerDraft: {
+    uploadExecutedCopy: {
         parameters: {
             query?: never;
             header?: {
@@ -34372,7 +37612,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
         responses: {
@@ -34387,7 +37627,7 @@ export interface operations {
             };
         };
     };
-    conclude: {
+    discontinue: {
         parameters: {
             query?: never;
             header?: {
@@ -34400,9 +37640,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ConcludeTradeContractRequest"];
+                "application/json": components["schemas"]["DiscontinueTradeContractRequest"];
             };
         };
         responses: {
@@ -34412,7 +37652,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
                 };
             };
         };
@@ -34430,11 +37670,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -34749,7 +37985,7 @@ export interface operations {
             };
         };
     };
-    completeTrade_1: {
+    previewTermination_1: {
         parameters: {
             query?: never;
             header?: {
@@ -34764,7 +38000,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeCompletionRequest"];
+                "application/json": components["schemas"]["SaveTerminationRequest"];
             };
         };
         responses: {
@@ -34774,12 +38010,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
     };
-    startTermination_1: {
+    uploadTerminationCopy_1: {
         parameters: {
             query?: never;
             header?: {
@@ -34794,125 +38030,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartTerminationRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    attachTerminationScan_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    requestTerminationSignature_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    registerTerminationDraft_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    completeTermination_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -34938,11 +38058,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -34955,7 +38071,37 @@ export interface operations {
             };
         };
     };
-    attachSignedScan_1: {
+    registerSaleResult_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
+                };
+            };
+        };
+    };
+    previewDraft_1: {
         parameters: {
             query?: never;
             header?: {
@@ -34970,7 +38116,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UpdateTradeContractRequest"];
             };
         };
         responses: {
@@ -34980,99 +38126,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    requestSignatureApproval_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    decideRenewal_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RenewalDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    refundFee_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-                /** @description Fee ID */
-                feeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeFeeReceiptRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
@@ -35092,7 +38146,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["TradeFeeReceiptRequest"];
             };
@@ -35104,12 +38158,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
                 };
             };
         };
     };
-    registerDraft_1: {
+    uploadExecutedCopy_1: {
         parameters: {
             query?: never;
             header?: {
@@ -35124,7 +38178,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
         responses: {
@@ -35139,7 +38193,7 @@ export interface operations {
             };
         };
     };
-    recordDelivery: {
+    discontinue_1: {
         parameters: {
             query?: never;
             header?: {
@@ -35154,7 +38208,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RecordDeliveryRequest"];
+                "application/json": components["schemas"]["DiscontinueTradeContractRequest"];
             };
         };
         responses: {
@@ -35164,37 +38218,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    conclude_1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ConcludeTradeContractRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
                 };
             };
         };
@@ -35212,11 +38236,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -35494,6 +38514,36 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseExchangeRateStatusResponse"];
+                };
+            };
+        };
+    };
+    submitJob: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    request: components["schemas"]["SubmitOcrJobRequest"];
+                    files: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOcrJobResponse"];
                 };
             };
         };
@@ -38134,7 +41184,7 @@ export interface operations {
             };
         };
     };
-    startTermination_2: {
+    previewTermination_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38149,7 +41199,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartTerminationRequest"];
+                "application/json": components["schemas"]["SaveTerminationRequest"];
             };
         };
         responses: {
@@ -38159,12 +41209,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
     };
-    attachTerminationScan_2: {
+    uploadTerminationCopy_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38179,95 +41229,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    requestTerminationSignature_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    registerTerminationDraft_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    completeTermination_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -38293,11 +41257,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -38310,7 +41270,7 @@ export interface operations {
             };
         };
     };
-    attachSignedScan_2: {
+    registerSaleResult_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38323,9 +41283,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["SaveSaleResultRequest"];
             };
         };
         responses: {
@@ -38335,42 +41295,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
                 };
             };
         };
     };
-    requestSignatureApproval_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    completeReport: {
+    requestReportApproval: {
         parameters: {
             query?: never;
             header?: {
@@ -38396,7 +41326,7 @@ export interface operations {
             };
         };
     };
-    requestReportApproval: {
+    previewDraft_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38411,7 +41341,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
+                "application/json": components["schemas"]["UpdateTradeContractRequest"];
             };
         };
         responses: {
@@ -38421,39 +41351,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
-                };
-            };
-        };
-    };
-    refundFee_2: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /** @description Contract code */
-                ctrtCd: string;
-                /** @description Fee ID */
-                feeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeFeeReceiptRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponsePrintTokenResponse"];
                 };
             };
         };
@@ -38473,7 +41371,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["TradeFeeReceiptRequest"];
             };
@@ -38485,12 +41383,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
                 };
             };
         };
     };
-    registerDraft_2: {
+    uploadExecutedCopy_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38505,7 +41403,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TradeDocumentRequest"];
+                "application/json": components["schemas"]["UploadExecutedCopyRequest"];
             };
         };
         responses: {
@@ -38520,7 +41418,7 @@ export interface operations {
             };
         };
     };
-    conclude_2: {
+    discontinue_2: {
         parameters: {
             query?: never;
             header?: {
@@ -38533,9 +41431,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/json": components["schemas"]["ConcludeTradeContractRequest"];
+                "application/json": components["schemas"]["DiscontinueTradeContractRequest"];
             };
         };
         responses: {
@@ -38545,7 +41443,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractDetailResponse"];
                 };
             };
         };
@@ -38563,11 +41461,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestTradeApprovalRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -38839,6 +41733,265 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseCollateralDeletionRequestResponse"];
+                };
+            };
+        };
+    };
+    getUploads: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+                /**
+                 * @description Upload date from (yyyy-MM-dd) / Ngày tải lên từ
+                 * @example 2026-12-01
+                 */
+                fromDt?: string;
+                /**
+                 * @description Upload date to (yyyy-MM-dd, inclusive) / Ngày tải lên đến
+                 * @example 2026-12-31
+                 */
+                toDt?: string;
+                /**
+                 * @description Batch result code (NR, SC, PF, FL) / Kết quả batch
+                 * @example NR
+                 */
+                batchResult?: string;
+                /**
+                 * @description File name keyword (contains) / Tên tệp
+                 * @example CIC_2026
+                 */
+                fileName?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseCicUploadListItemResponse"];
+                };
+            };
+        };
+    };
+    upload_5: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description CIC Excel file (.xlsx) / Tệp Excel CIC (.xlsx)
+                     */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicUploadListItemResponse"];
+                };
+            };
+        };
+    };
+    getDebts: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+                /**
+                 * @description Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+                 * @example CIC_CD
+                 */
+                searchType?: string;
+                /**
+                 * @description Search keyword / Từ khoá tìm kiếm
+                 * @example CIC001200
+                 */
+                keyword?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicRowListResponseCicDebtRowResponse"];
+                };
+            };
+        };
+    };
+    createDebt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCicDebtRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicDebtRowResponse"];
+                };
+            };
+        };
+    };
+    getCollaterals: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+                /**
+                 * @description Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+                 * @example CIC_CD
+                 */
+                searchType?: string;
+                /**
+                 * @description Search keyword / Từ khoá tìm kiếm
+                 * @example CIC001200
+                 */
+                keyword?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicRowListResponseCicCollateralRowResponse"];
+                };
+            };
+        };
+    };
+    createCollateral_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCicCollateralRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCicCollateralRowResponse"];
                 };
             };
         };
@@ -39361,6 +42514,33 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseApprovalProcessDetailResponse"];
+                };
+            };
+        };
+    };
+    verifyImageCaptcha: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageCaptchaVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImageCaptchaVerifyResponse"];
                 };
             };
         };
@@ -40235,7 +43415,7 @@ export interface operations {
             };
         };
     };
-    updateCollateral_1: {
+    updateCollateral_2: {
         parameters: {
             query?: never;
             header?: {
@@ -40826,35 +44006,6 @@ export interface operations {
             };
         };
     };
-    getHistories: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path: {
-                /**
-                 * @description Application ID
-                 * @example SRVC-APLY-2026-1A2B3C4D
-                 */
-                srvcAplyId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeApplicationHistoryDto"];
-                };
-            };
-        };
-    };
     getApplicationMember: {
         parameters: {
             query?: never;
@@ -40884,31 +44035,7 @@ export interface operations {
             };
         };
     };
-    exportExcel: {
-        parameters: {
-            query: {
-                searchRequest: components["schemas"]["TradeApplicationSearchRequest"];
-                sortBy?: string;
-            };
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getHistories_1: {
+    getEditForm: {
         parameters: {
             query?: never;
             header?: {
@@ -40932,8 +44059,181 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeApplicationHistoryDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeApplicationDetailResponse"];
                 };
+            };
+        };
+    };
+    getChangeHistories: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
+                };
+            };
+        };
+    };
+    getApprovalRequest: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeApprovalRequestInfoResponse"];
+                };
+            };
+        };
+    };
+    searchNplTargets: {
+        parameters: {
+            query: {
+                pageRequest: components["schemas"]["PageRequest"];
+                /**
+                 * @description NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+                 * @example NPL-26
+                 */
+                keyword?: string;
+                /**
+                 * @description Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+                 * @example DBT0001
+                 */
+                debtor?: string;
+                /**
+                 * @description Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+                 * @example PUR
+                 */
+                cnsltTyCd?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeNplTargetResponse"];
+                };
+            };
+        };
+    };
+    estimateFee: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Desired price / Giá mong muốn
+                 * @example 1000000000
+                 */
+                prpDsplPrc?: number;
+                /**
+                 * @description Currency of the price / Loại tiền
+                 * @example VND
+                 */
+                crncCd?: string;
+                /**
+                 * @description Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+                 * @example 0003
+                 */
+                feeMngId?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeFeeEstimateResponse"];
+                };
+            };
+        };
+    };
+    exportExcel: {
+        parameters: {
+            query: {
+                searchRequest: components["schemas"]["TradeApplicationSearchRequest"];
+                sortBy?: string;
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -40966,31 +44266,7 @@ export interface operations {
             };
         };
     };
-    exportExcel_1: {
-        parameters: {
-            query: {
-                searchRequest: components["schemas"]["TradeApplicationSearchRequest"];
-                sortBy?: string;
-            };
-            header?: {
-                /** @description Response language: vi (Vietnamese, default) or en (English) */
-                "Accept-Language"?: "vi" | "en";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getHistories_2: {
+    getEditForm_1: {
         parameters: {
             query?: never;
             header?: {
@@ -41014,8 +44290,181 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeApplicationHistoryDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeApplicationDetailResponse"];
                 };
+            };
+        };
+    };
+    getChangeHistories_1: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
+                };
+            };
+        };
+    };
+    getApprovalRequest_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeApprovalRequestInfoResponse"];
+                };
+            };
+        };
+    };
+    searchNplTargets_1: {
+        parameters: {
+            query: {
+                pageRequest: components["schemas"]["PageRequest"];
+                /**
+                 * @description NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+                 * @example NPL-26
+                 */
+                keyword?: string;
+                /**
+                 * @description Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+                 * @example DBT0001
+                 */
+                debtor?: string;
+                /**
+                 * @description Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+                 * @example PUR
+                 */
+                cnsltTyCd?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeNplTargetResponse"];
+                };
+            };
+        };
+    };
+    estimateFee_1: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Desired price / Giá mong muốn
+                 * @example 1000000000
+                 */
+                prpDsplPrc?: number;
+                /**
+                 * @description Currency of the price / Loại tiền
+                 * @example VND
+                 */
+                crncCd?: string;
+                /**
+                 * @description Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+                 * @example 0003
+                 */
+                feeMngId?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeFeeEstimateResponse"];
+                };
+            };
+        };
+    };
+    exportExcel_1: {
+        parameters: {
+            query: {
+                searchRequest: components["schemas"]["TradeApplicationSearchRequest"];
+                sortBy?: string;
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -41048,11 +44497,212 @@ export interface operations {
             };
         };
     };
+    getEditForm_2: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeApplicationDetailResponse"];
+                };
+            };
+        };
+    };
+    getChangeHistories_2: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
+                };
+            };
+        };
+    };
+    getApprovalRequest_2: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description Application ID
+                 * @example SRVC-APLY-2026-1A2B3C4D
+                 */
+                srvcAplyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeApprovalRequestInfoResponse"];
+                };
+            };
+        };
+    };
+    searchNplTargets_2: {
+        parameters: {
+            query: {
+                pageRequest: components["schemas"]["PageRequest"];
+                /**
+                 * @description NPL / LOT code or name, partial / Mã hoặc tên NPL, LOT
+                 * @example NPL-26
+                 */
+                keyword?: string;
+                /**
+                 * @description Debtor code (partial) or name (exact) / Mã hoặc tên bên nợ
+                 * @example DBT0001
+                 */
+                debtor?: string;
+                /**
+                 * @description Consulting only: consulting type SALE or PUR; ignored for brokerage / Loại tư vấn (chỉ đơn tư vấn)
+                 * @example PUR
+                 */
+                cnsltTyCd?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeNplTargetResponse"];
+                };
+            };
+        };
+    };
+    getFeeItems: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFeeResponse"];
+                };
+            };
+        };
+    };
+    estimateFee_2: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Desired price / Giá mong muốn
+                 * @example 1000000000
+                 */
+                prpDsplPrc?: number;
+                /**
+                 * @description Currency of the price / Loại tiền
+                 * @example VND
+                 */
+                crncCd?: string;
+                /**
+                 * @description Consulting only: consulting item (feeId of GET /consulting/fee-items) / Hạng mục tư vấn
+                 * @example 0003
+                 */
+                feeMngId?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeFeeEstimateResponse"];
+                };
+            };
+        };
+    };
     exportExcel_2: {
         parameters: {
             query: {
                 searchRequest: components["schemas"]["TradeApplicationSearchRequest"];
                 sortBy?: string;
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -41196,7 +44846,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
+                };
+            };
+        };
+    };
+    getChangeHistories_3: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
                 };
             };
         };
@@ -41227,7 +44914,7 @@ export interface operations {
             };
         };
     };
-    getFeeItems: {
+    getFeeItems_1: {
         parameters: {
             query?: never;
             header?: {
@@ -41255,6 +44942,7 @@ export interface operations {
             query: {
                 searchRequest: components["schemas"]["TradeContractSearchRequest"];
                 sortBy?: string;
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -41523,6 +45211,37 @@ export interface operations {
             };
         };
     };
+    getTerminationReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description purchase | sale | consulting
+                 * @example purchase
+                 */
+                kind: string;
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReportDataResponseTradeTerminationReportData"];
+                };
+            };
+        };
+    };
     getContractReport: {
         parameters: {
             query?: never;
@@ -41532,11 +45251,42 @@ export interface operations {
             };
             path: {
                 /**
-                 * @description purchase | sale
+                 * @description purchase | sale | consulting
                  * @example purchase
                  */
                 kind: string;
                 /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReportDataResponseTradeContractReportData"];
+                };
+            };
+        };
+    };
+    getBaseAnnexReport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description sale
+                 * @example sale
+                 */
+                kind: string;
+                /** @description Contract code of the annex to a base contract */
                 ctrtCd: string;
             };
             cookie?: never;
@@ -41770,7 +45520,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
+                };
+            };
+        };
+    };
+    getChangeHistories_4: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
                 };
             };
         };
@@ -41801,7 +45588,7 @@ export interface operations {
             };
         };
     };
-    getFeeItems_1: {
+    getFeeItems_2: {
         parameters: {
             query?: never;
             header?: {
@@ -41829,6 +45616,7 @@ export interface operations {
             query: {
                 searchRequest: components["schemas"]["TradeContractSearchRequest"];
                 sortBy?: string;
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -41963,6 +45751,58 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseExchangeRateStatusResponse"];
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMapStringBoolean"];
+                };
+            };
+        };
+    };
+    getJob_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description OCR request ID
+                 * @example OCR-9f1c2a9e7b0d4c559f612d8e4b7a1c90
+                 */
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOcrJobResponse"];
                 };
             };
         };
@@ -42362,7 +46202,7 @@ export interface operations {
             };
         };
     };
-    getHistories_3: {
+    getHistories: {
         parameters: {
             query: {
                 /**
@@ -42613,6 +46453,40 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMemberApplicationHistoryResponse"];
+                };
+            };
+        };
+    };
+    findRetainedDeletedMember: {
+        parameters: {
+            query: {
+                /**
+                 * @description Member type code (P, F, O)
+                 * @example P
+                 */
+                mbrTypeCd?: string;
+                /**
+                 * @description ID card, passport or Enterprise Code (MST)
+                 * @example 001090000123
+                 */
+                idNo: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMemberDetailResponse"];
                 };
             };
         };
@@ -43689,7 +47563,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListTradeContractFeeDto"];
+                    "*/*": components["schemas"]["ApiResponseTradeContractFeesResponse"];
+                };
+            };
+        };
+    };
+    getChangeHistories_5: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Contract code */
+                ctrtCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseTradeChangeHistoryResponse"];
                 };
             };
         };
@@ -43720,7 +47631,7 @@ export interface operations {
             };
         };
     };
-    getFeeItems_2: {
+    getFeeItems_3: {
         parameters: {
             query?: never;
             header?: {
@@ -43748,6 +47659,7 @@ export interface operations {
             query: {
                 searchRequest: components["schemas"]["TradeContractSearchRequest"];
                 sortBy?: string;
+                sortDirection?: string;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -44046,6 +47958,272 @@ export interface operations {
             };
         };
     };
+    downloadUploadedFile: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC upload ID / Mã lần tải lên
+                 * @example 1
+                 */
+                cicUpldId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    getUploadErrors: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /**
+                 * @description CIC upload ID / Mã lần tải lên
+                 * @example 1
+                 */
+                cicUpldId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePageResponseCicUploadErrorResponse"];
+                };
+            };
+        };
+    };
+    exportUploads: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Upload date from (yyyy-MM-dd) / Ngày tải lên từ
+                 * @example 2026-12-01
+                 */
+                fromDt?: string;
+                /**
+                 * @description Upload date to (yyyy-MM-dd, inclusive) / Ngày tải lên đến
+                 * @example 2026-12-31
+                 */
+                toDt?: string;
+                /**
+                 * @description Batch result code (NR, SC, PF, FL) / Kết quả batch
+                 * @example NR
+                 */
+                batchResult?: string;
+                /**
+                 * @description File name keyword (contains) / Tên tệp
+                 * @example CIC_2026
+                 */
+                fileName?: string;
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    downloadTemplate_1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportDebts: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+                 * @example CIC_CD
+                 */
+                searchType?: string;
+                /**
+                 * @description Search keyword / Từ khoá tìm kiếm
+                 * @example CIC001200
+                 */
+                keyword?: string;
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    exportCollaterals: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Search type: CIC_CD (default), CUS_NUM, LOAN_CTRT_NO (Debt), CRD_CLT_CD (Collateral), DBTR_NM (exact match), FNST_BRNCH_NM / Loại tìm kiếm
+                 * @example CIC_CD
+                 */
+                searchType?: string;
+                /**
+                 * @description Search keyword / Từ khoá tìm kiếm
+                 * @example CIC001200
+                 */
+                keyword?: string;
+                /**
+                 * @description Page number (1-based)
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size
+                 * @example 10
+                 */
+                size?: number;
+                /**
+                 * @description Sort column
+                 * @example created_at
+                 */
+                sortBy?: string;
+                /**
+                 * @description Sort direction (ASC/DESC)
+                 * @example DESC
+                 */
+                sortDirection?: string;
+            };
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getBidder: {
         parameters: {
             query?: never;
@@ -44194,7 +48372,7 @@ export interface operations {
             };
         };
     };
-    getCollaterals: {
+    getCollaterals_1: {
         parameters: {
             query: {
                 /**
@@ -44449,6 +48627,16 @@ export interface operations {
                  * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
                  */
                 atrzHstryId?: string;
+                /**
+                 * @description Page number (1-based) / Số trang
+                 * @example 1
+                 */
+                page?: number;
+                /**
+                 * @description Page size, 1 - 100 / Số dòng mỗi trang
+                 * @example 20
+                 */
+                size?: number;
             };
             header?: {
                 /** @description Response language: vi (Vietnamese, default) or en (English) */
@@ -44465,7 +48653,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListApprovalCandidateResponse"];
+                    "*/*": components["schemas"]["ApiResponsePageResponseApprovalCandidateResponse"];
+                };
+            };
+        };
+    };
+    getImageCaptcha: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImageCaptchaResponse"];
                 };
             };
         };
@@ -44546,7 +48757,7 @@ export interface operations {
             };
         };
     };
-    downloadTemplate_1: {
+    downloadTemplate_2: {
         parameters: {
             query?: never;
             header?: {
@@ -45353,6 +49564,34 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    cancelAnnex: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Response language: vi (Vietnamese, default) or en (English) */
+                "Accept-Language"?: "vi" | "en";
+            };
+            path: {
+                /** @description Parent contract code */
+                ctrtCd: string;
+                /** @description Annex contract code */
+                anxCd: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTradeContractStatusResponse"];
                 };
             };
         };

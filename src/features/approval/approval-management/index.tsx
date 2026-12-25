@@ -44,6 +44,7 @@ interface ApprovalFilter {
   period: [Dayjs | null, Dayjs | null] | null;
   document: string;
   business: BusinessType | '';
+  mineOnly: boolean;
 }
 
 const INITIAL_FILTER: ApprovalFilter = {
@@ -51,6 +52,7 @@ const INITIAL_FILTER: ApprovalFilter = {
   period: null,
   document: '',
   business: '',
+  mineOnly: false,
 };
 
 const DEFAULT_SORT: SortState = { sortBy: 'requestDate', sortDirection: 'DESC' };
@@ -104,18 +106,19 @@ export default function ApprovalManagement() {
       ...entry,
       approvalNo: item.atrzNo || '-',
       status: t('approval.management.status.INPROGRESS'),
-      documentName: t(`approval.management.documents.${item.atrzProcCd}` as never),
+      // Business Type has its own column, so the document is named without it.
+      documentName: t(`approval.management.shortDocuments.${entry.document}`),
       businessName: t(`approval.management.businessTypes.${business}`),
       requestDate: approvalDate(item.requestedAt),
       staff: maskListName(item.requesterEmpNm || item.requesterEmpNo),
-      approver: maskListName(me?.usrNm || me?.usrId),
+      approver: maskListName(entry.approverName || entry.approverEmpNo),
       // Decided sessions leave the inbox.
       decisionDate: '-',
       subjectText: business === 'member' ? maskListName(subject) : subject || '-',
     };
   });
 
-  const { status, period, business } = list.applied;
+  const { status, period, business, mineOnly } = list.applied;
   const keyword = list.applied.document.trim().toLocaleLowerCase();
   const from = period?.[0]?.format('YYYYMMDD');
   const to = period?.[1]?.format('YYYYMMDD');
@@ -124,6 +127,7 @@ export default function ApprovalManagement() {
     return (
       (status === 'ALL' || status === 'INPROGRESS') &&
       (!business || row.business === business) &&
+      (!mineOnly || row.approverEmpNo === me?.usrId) &&
       (!keyword || row.documentName.toLocaleLowerCase().includes(keyword)) &&
       (!from || requested >= from) &&
       (!to || requested <= to)
@@ -263,8 +267,11 @@ export default function ApprovalManagement() {
           span={2}
           hint={t('approval.management.filter.mineOnlyHint')}
         >
-          {/* TODO(schema): only the employee's own items can be listed, so the box stays ticked. */}
-          <AppCheckbox checked disabled>
+          {/* TODO(schema): the list holds only the employee's own items for now, so ticking changes nothing. */}
+          <AppCheckbox
+            checked={list.draft.mineOnly}
+            onChange={(e) => list.setDraft({ mineOnly: e.target.checked })}
+          >
             {t('approval.management.filter.mineOnly')}
           </AppCheckbox>
         </SysFilterItem>

@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { AUTHRT_ALL, AUTHRT_WRITE } from '@/hooks/use-menu-permission';
+import { useAuthStore } from '@/stores/auth-store';
 import { useMenuStore } from '@/stores/menu-store';
 import { findMenuByKey } from '@/utils/menu-utils';
 import { approverStepOf, getApprovalDetail, getApprovalInbox } from '@/api/common/approval-api';
@@ -11,10 +12,13 @@ import type { ApprovalDocument } from './approval-documents';
 
 // Data hooks of Approval Management (VPA10000001) — the screen never calls the API itself.
 //
+// The screen is meant to list every approval item to anyone who may open this menu, while only the assigned
+// approver decides one.
+//
 // TODO(schema): the backend has no list of all approvals. GET /approvals/inbox only answers the sessions waiting
 // for the signed-in employee, so other approvers' items and decided ones (Rejected, Approved) cannot be listed,
 // and there is no search by date, document or business type: the screen reads the whole inbox and filters it
-// here. Replace `useApprovalList` when a list endpoint exists.
+// here. Replace `useApprovalList` when a list endpoint exists; it must send each row's approver.
 
 /** Largest page the backend accepts. */
 const PAGE = 100;
@@ -41,10 +45,14 @@ export interface ApprovalListItem extends ApprovalDocument {
   item: ApprovalInboxItem;
   /** Member name, application / contract number, NPL / collateral code or notice number. */
   subject?: string;
+  /** Assigned approver of the request. */
+  approverEmpNo?: string;
+  approverName?: string;
 }
 
 /** Approval requests of the design that wait for the signed-in employee as approver. */
 export function useApprovalList() {
+  const me = useAuthStore((s) => s.user);
   const inbox = useApiQuery<ApprovalInboxItem[]>([...APPROVAL_KEYS.inbox, 'all'], getWholeInbox);
 
   // Earlier steps (receiver, officer) also sit in the inbox; they are not approval requests yet.
@@ -75,7 +83,8 @@ export function useApprovalList() {
         : row.business === 'npl' || row.business === 'auction'
           ? item.atrzTrgtId
           : item.srvcCtrtNo || item.srvcAplyNo;
-    return { ...row, subject };
+    // An inbox item at the approver step is assigned to the signed-in employee.
+    return { ...row, subject, approverEmpNo: me?.usrId, approverName: me?.usrNm };
   });
 
   return { rows, isFetching: inbox.isFetching, refetch: inbox.refetch };

@@ -159,6 +159,12 @@ $danger: var(--color-red-600, #e62e44);
   color: #ffffff;
 }
 
+[data-phase='stopped'] .circle {
+  border-color: $danger;
+  background: $danger;
+  color: #ffffff;
+}
+
 .stepper {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -198,7 +204,12 @@ $danger: var(--color-red-600, #e62e44);
     color: $text;
   }
 
+  li[data-phase='stopped'] strong {
+    color: $danger;
+  }
+
   li[data-phase='current'] .stepDoc,
+  li[data-phase='stopped'] .stepDoc,
   li[data-phase='completed'] .stepDoc {
     color: $text-body;
   }
@@ -245,6 +256,14 @@ $danger: var(--color-red-600, #e62e44);
 
     h3 {
       color: $blue;
+    }
+  }
+
+  &[data-phase='stopped'] {
+    border-color: var(--color-red-500, #ff334b);
+
+    h3 {
+      color: $danger;
     }
   }
 
@@ -345,6 +364,11 @@ $danger: var(--color-red-600, #e62e44);
 
 .required {
   font-style: normal;
+  color: $danger;
+}
+
+/* Discontinuation and rejection reasons. */
+.danger {
   color: $danger;
 }
 

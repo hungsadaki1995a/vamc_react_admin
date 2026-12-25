@@ -632,7 +632,6 @@
       "documentsNotSaved": "The document check was not saved: check every required document or enter a supplement request.",
       "registeredDocumentsFailed": "The application was registered, but the document check was not saved: {{reason}}",
       "partlySaved": "Some changes were saved, but not all: {{reason}}",
-      "approverNotStored": "The approver is used when you click [Request Approval]. It is not stored on save.",
       "saveBeforeApproval": "Save your changes before requesting approval.",
       "saleOcrUnavailable": "Automatic recognition is not available yet. The document will be attached to the application on save. Please enter the values manually.",
       "nplNotRegisteredHint": "Only NPLs already registered in the system can be selected. An NPL that is not registered yet cannot be entered here (pending VAMC answer N2): register it in NPL Management first.",
@@ -700,7 +699,6 @@
       "approved": "Approved.",
       "rejected": "Rejected.",
       "loadFailed": "Could not load the approval information.",
-      "confirmRequest": "I confirm that I send this approval request.",
       "confirmApprove": "I confirm my approval of this request.",
       "confirmReject": "I confirm that I return this request with the reason above.",
       "reasonRequired": "Enter the rejection reason.",
@@ -991,14 +989,11 @@
         "attachedDocuments": "Attached Documents",
         "pendingFile": "attached on save"
       },
-      "formPopupTitle": "Application Form",
-      "generatedAt": "Generated At",
       "submittedFiles": "Attached Original / Scanned Documents",
-      "noAttachedFiles": "No attached scanned documents.",
       "detail": {
         "title": "Debt Sale Brokerage Application Details",
         "viewHistory": "View History",
-        "historyTitle": "Application Change History",
+        "historyTitle": "Change History",
         "noHistory": "No history.",
         "notYetAccepted": "Not Yet Accepted",
         "receiptDate": "Receipt Date",
@@ -1028,7 +1023,8 @@
         "stepStatus": {
           "received": "Received",
           "notReceived": "Not Received",
-          "discontinued": "Discontinued"
+          "discontinued": "Discontinued",
+          "created": "Created"
         },
         "approvalStates": {
           "notRequested": "Not Requested",
@@ -1085,7 +1081,42 @@
           "discountRate": "Discount Rate",
           "estimatedFee": "Estimated Fee",
           "feeNote": "The actual fee is based on the final transaction price."
-        }
+        },
+        "requestedOn": "Requested {{date}}",
+        "createdContract": "Created Contract"
+      },
+      "applicationForm": {
+        "heading": "Request for Brokerage of NPL and Collateral Sale",
+        "sections": {
+          "document": "Document Information",
+          "applicant": "Applicant",
+          "request": "Debt Sale Brokerage Request",
+          "balance": "NPL Balance (VND)",
+          "collateral": "Collateral Overview",
+          "price": "Asking Price"
+        },
+        "fields": {
+          "applicationNo": "Application No.",
+          "applicationDate": "Application Date",
+          "name": "Individual/Organization Name",
+          "contactAddress": "Contact Address",
+          "phoneFax": "Phone / Fax",
+          "memberNo": "Member No.",
+          "counterpartyBank": "Counterparty Bank",
+          "npl": "NPL",
+          "balanceDate": "Balance Date",
+          "principalBalance": "Outstanding Principal Balance",
+          "ledgerPrincipal": "On-ledger / Off-ledger Principal",
+          "interestAndCharges": "Total Interest and Other Charges",
+          "unusedProvision": "Unused Loan Loss Provision",
+          "collateral": "Collateral",
+          "assetFeatures": "Asset Features / Legal Status",
+          "collateralValue": "Collateral Value (at loan / latest)",
+          "securityScope": "Scope of Security / Status",
+          "askingPrice": "Asking Price"
+        },
+        "signature": "Customer (Debtor/Creditor) Representative:",
+        "seal": "(Seal)"
       },
       "checklist": {
         "APLY_FORM": "Signed Debt Sale Brokerage Request",
@@ -1445,7 +1476,7 @@
         "name": "NPL Name / LOT Name"
       },
       "history": {
-        "date": "Changed At",
+        "date": "Date & Time",
         "field": "Item",
         "before": "Before",
         "after": "After",
@@ -1851,10 +1882,20 @@
       "officerSearch": "Officer Search"
     },
     "request": {
-      "title": "Request {{stage}}",
-      "submit": "Submit",
+      "title": "{{document}} Approval Request",
+      "submit": "Request Approval",
       "selectApprover": "Select the approver",
-      "approverSearch": "Approver Search"
+      "approverSearch": "Approver Search",
+      "documents": {
+        "RCPT": "Application Acceptance",
+        "CTRT": "Draft Contract",
+        "SIGN": "Signing",
+        "ANX": "Extension Annex",
+        "END": "Draft Termination Confirmation",
+        "END_SIGN": "Termination Signing",
+        "RPTP": "Consulting Report",
+        "OTHER": "Document"
+      }
     },
     "decision": {
       "approve": "Approve",

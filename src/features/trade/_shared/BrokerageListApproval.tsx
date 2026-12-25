@@ -64,7 +64,6 @@ export default function BrokerageListApproval({
         { label: bc('counterparty'), value: d.mbrNm || '-' },
         { label: priceLabel(kind), value: moneyText(d.prpPrc, d.crncCd) },
       ]}
-      hideComment
       onSubmit={async () => {
         await request.mutateAsync({ kind, id, target: termination ? 'termination' : 'draft' });
         toast.success(bc('messages.requested'));

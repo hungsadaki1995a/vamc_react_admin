@@ -1,6 +1,7 @@
 import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { RECEIPT_OFFICER_STEP, getApprovalCandidates } from '@/api/common/approval-api';
+import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import type { ApprovalRequestBody, ApprovalStep } from '@/api/common/approval-api';
 
 // Trade API — AbstractTradeApplicationController (/api/v1/service-applications/{sale|purchase|consulting}) and
@@ -249,6 +250,9 @@ export interface TradeApplicationDetail {
   srvcAplyDmy?: string;
   aplyPathCd?: string;
   ctrtKndCd?: string;
+  /** Master agreement number, free text (sale, BASE_ANX). */
+  baseCtrtNo?: string;
+  /** Older applications only; no longer accepted on save. */
   baseCtrtCd?: string;
   cnsltDmndSeCd?: string;
   cnsltDmndPrpsCn?: string;
@@ -548,8 +552,9 @@ export interface SaveTradeApplicationRequest {
   /** Registered NPL, or `bndLotId`, never both (create only; optional for consulting). */
   bndCd?: string;
   bndLotId?: string;
-  /** Sale: MDT, BASE_ANX (+ baseCtrtCd). */
+  /** Sale: MDT, BASE_ANX (+ baseCtrtNo). */
   ctrtKndCd?: 'MDT' | 'BASE_ANX';
+  baseCtrtNo?: string;
   baseCtrtCd?: string;
   /** Consulting: CNSLT_DMND_SE_CD and the request (≤ 4000). */
   cnsltDmndSeCd?: string;
@@ -698,7 +703,7 @@ export interface ApplicationChange {
 export const getApplicationChanges = (kind: TradeAppKind, id: string, page: number) =>
   apiGet<PageResponse<ApplicationChange>>(`${application(kind, id)}/change-histories`, {
     page,
-    size: 10,
+    size: SYS_PAGE_SIZE,
   });
 
 /** M3–M7: manual registration of a paper application. */
