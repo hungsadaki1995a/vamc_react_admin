@@ -1,27 +1,31 @@
 import { useState } from 'react';
-import { getConsultingTargets, type ConsultingTarget } from '@/api/trade/trade-api';
-import { useApiQuery } from '@/hooks/use-api-query';
+import { useTranslation } from 'react-i18next';
+import type { ConsultingTarget } from '@/api/trade/trade-api';
 import ActionButton from '@/components/common/actions/ActionButton';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
 import TextInput from '@/components/inputs/TextInput';
-import { formatAmount } from '@/utils/system-utils';
-import s from './targets.module.scss';
+import { consulting, moneyText } from './consulting-display';
+import { useConsultingTargetSearch } from './use-consulting';
+import styles from './consulting.module.scss';
 
-interface Props {
+/** Link NPL: only listed targets for a purchase consulting (filtered by the server). */
+export default function ConsultingTargetSearch({
+  type,
+  onClose,
+  onSelect,
+}: {
   type: 'SALE' | 'PUR';
   onClose: () => void;
   onSelect: (target: ConsultingTarget) => void;
-}
-export default function ConsultingTargetSearch({ type, onClose, onSelect }: Props) {
+}) {
+  const { t } = useTranslation();
   const [keyword, setKeyword] = useState('');
   const [debtor, setDebtor] = useState('');
   const [query, setQuery] = useState({ keyword: '', debtor: '', page: 1 });
   const [selected, setSelected] = useState<ConsultingTarget>();
-  const { data, isFetching, isError, refetch } = useApiQuery(
-    ['consulting', 'targets', type, query],
-    () => getConsultingTargets(type, query.keyword, query.debtor, query.page),
-  );
+  const { data, isFetching, isError, refetch } = useConsultingTargetSearch(type, query);
+
   function search() {
     setSelected(undefined);
     if (query.page === 1 && keyword.trim() === query.keyword && debtor.trim() === query.debtor)
@@ -30,42 +34,43 @@ export default function ConsultingTargetSearch({ type, onClose, onSelect }: Prop
   }
   const valid = (row: ConsultingTarget) =>
     row.trgtTypeCd === 'LOT' ? !!row.bndLotId : !!row.bndCd;
+
   return (
     <Popup
       open
       width={990}
-      title="Link NPL"
+      title={consulting('search.title')}
       footerAlign="right"
       onCancel={onClose}
-      cancelText="Cancel"
-      confirmText="Select"
+      cancelText={t('messages.dialog.cancel')}
+      confirmText={consulting('form.selectItem')}
       confirmDisabled={!selected || isFetching}
       onConfirm={() => {
         if (selected) onSelect(selected);
       }}
     >
-      <div className={s.search}>
+      <div className={styles.search}>
         <TextInput
           allowClear
           maxLength={100}
           value={keyword}
-          onChange={(ev) => setKeyword(ev.target.value)}
-          placeholder="NPL / LOT code or name"
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder={consulting('search.keyword')}
           onPressEnter={search}
         />
         <TextInput
           allowClear
           value={debtor}
-          onChange={(ev) => setDebtor(ev.target.value)}
-          placeholder="Debtor code or name"
+          onChange={(e) => setDebtor(e.target.value)}
+          placeholder={consulting('search.debtor')}
           onPressEnter={search}
         />
         <ActionButton action="search" onClick={search}>
-          Search
+          {t('common.search')}
         </ActionButton>
       </div>
       {isError ? (
-        <div role="alert">Unable to load eligible NPLs.</div>
+        <div role="alert">{t('messages.trade.targetsLoadFailed')}</div>
       ) : (
         <DataTable<ConsultingTarget>
           loading={isFetching}
@@ -86,25 +91,28 @@ export default function ConsultingTargetSearch({ type, onClose, onSelect }: Prop
             type: 'radio',
             selectedRowKeys: selected ? [selected.trgtCd] : [],
             onSelect: setSelected,
-            getCheckboxProps: (r) => ({ disabled: !valid(r) }),
+            getCheckboxProps: (row) => ({ disabled: !valid(row) }),
           }}
-          onRow={(r) => ({
+          onRow={(row) => ({
             onClick: () => {
-              if (valid(r)) setSelected(r);
+              if (valid(row)) setSelected(row);
             },
           })}
           columns={[
-            { title: 'Type', dataIndex: 'trgtTypeCd' },
-            { title: 'NPL / LOT Code', dataIndex: 'trgtCd' },
-            { title: 'Name', dataIndex: 'trgtNm' },
-            { title: 'NPLs', dataIndex: 'nplCnt', align: 'center' },
-            { title: 'Debtor', key: 'debtor', render: (_, r) => r.dbtrNm || r.dbtrCd || '-' },
+            { title: consulting('search.type'), dataIndex: 'trgtTypeCd' },
+            { title: consulting('search.code'), dataIndex: 'trgtCd' },
+            { title: consulting('search.name'), dataIndex: 'trgtNm' },
+            { title: consulting('search.count'), dataIndex: 'nplCnt', align: 'center' },
             {
-              title: 'Outstanding Principal Balance',
+              title: consulting('search.debtorColumn'),
+              key: 'debtor',
+              render: (_, row) => row.dbtrNm || row.dbtrCd || '-',
+            },
+            {
+              title: t('trade.saleApplication.detail.details.outstandingPrincipal'),
               align: 'right',
               key: 'balance',
-              render: (_, r) =>
-                r.prnBlnc == null ? '-' : formatAmount(r.prnBlnc) + ' ' + (r.crncCd || ''),
+              render: (_, row) => moneyText(row.prnBlnc, row.crncCd),
             },
           ]}
         />

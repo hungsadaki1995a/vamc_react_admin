@@ -1,32 +1,33 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
-import { getConsultingChanges, type ApplicationChange } from '@/api/trade/trade-api';
-import { useApiQuery } from '@/hooks/use-api-query';
+import type { ApplicationChange } from '@/api/trade/trade-api';
 import { formatDateTime } from '@/utils/date-format';
+import { consulting } from './consulting-display';
+import { useConsultingChanges } from './use-consulting';
 
 export default function ConsultingHistory({ id, onClose }: { id: string; onClose: () => void }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const { data, isFetching, isError } = useApiQuery(
-    ['trade', 'applications', 'detail', id, 'changes', page],
-    () => getConsultingChanges(id, page),
-  );
+  const { data, isFetching, isError } = useConsultingChanges(id, page);
   return (
     <Popup
       open
       width={900}
-      title="Change History"
+      title={t('trade.saleApplication.detail.historyTitle')}
       onCancel={onClose}
-      cancelText="Close"
+      cancelText={t('messages.dialog.close')}
       footerAlign="right"
     >
       {isError ? (
-        'Unable to load change history.'
+        <div role="alert">{t('messages.trade.historyLoadFailed')}</div>
       ) : (
         <DataTable<ApplicationChange>
           rowKey="no"
           loading={isFetching}
           dataSource={data?.content ?? []}
+          locale={{ emptyText: t('trade.saleApplication.detail.noHistory') }}
           pagination={{
             current: page,
             total: data?.totalElements,
@@ -35,11 +36,27 @@ export default function ConsultingHistory({ id, onClose }: { id: string; onClose
             showSizeChanger: false,
           }}
           columns={[
-            { title: 'Date', dataIndex: 'chgDt', render: (value) => formatDateTime(value) },
-            { title: 'Field', key: 'item', render: (_, r) => r.chgItemNm || r.chgItemCd },
-            { title: 'Before', key: 'before', render: (_, r) => r.bfrNm || r.bfrVal || '-' },
-            { title: 'After', key: 'after', render: (_, r) => r.aftNm || r.aftVal || '-' },
-            { title: 'Changed by', dataIndex: 'chgByNm' },
+            {
+              title: consulting('history.date'),
+              dataIndex: 'chgDt',
+              render: (value: string) => formatDateTime(value),
+            },
+            {
+              title: consulting('history.field'),
+              key: 'item',
+              render: (_, row) => row.chgItemNm || row.chgItemCd,
+            },
+            {
+              title: consulting('history.before'),
+              key: 'before',
+              render: (_, row) => row.bfrNm || row.bfrVal || '-',
+            },
+            {
+              title: consulting('history.after'),
+              key: 'after',
+              render: (_, row) => row.aftNm || row.aftVal || '-',
+            },
+            { title: consulting('history.changedBy'), dataIndex: 'chgByNm' },
           ]}
         />
       )}

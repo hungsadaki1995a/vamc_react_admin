@@ -1,119 +1,146 @@
-import NplDetailModal from '@/features/npl/npl-management/NplDetailModal';
-import CollateralDetailModal from '@/features/npl/collateral-asset-management/CollateralDetailModal';
-import { useState, type ReactNode } from 'react';
-import { getNpl, getNplLot, getNplLotNpls } from '@/api/npl/npl-api';
-import type { TradeApplicationDetail, TradeNpl, TradeCollateral } from '@/api/trade/trade-api';
-import { useApiQuery } from '@/hooks/use-api-query';
-import { useCommonCodes } from '@/hooks/use-common-codes';
-import { formatAmount } from '@/utils/system-utils';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { ConsultingTarget } from '@/api/trade/trade-api';
-import s from './targets.module.scss';
+import type { ConsultingTarget, TradeApplicationDetail } from '@/api/trade/trade-api';
+import type { TradeCollateral, TradeNpl } from '@/api/trade/trade-api';
+import { useCommonCodes } from '@/hooks/use-common-codes';
+import CollateralDetailModal from '@/features/npl/collateral-asset-management/CollateralDetailModal';
+import DebtorDetailModal from '@/features/npl/debtor-management/DebtorDetailModal';
+import NplDetailModal from '@/features/npl/npl-management/NplDetailModal';
+import { common, consulting, moneyText } from './consulting-display';
+import { useLinkedLot, useLinkedNpl } from './use-consulting';
+import styles from './consulting.module.scss';
 
-const money = (value?: number, currency?: string) =>
-  value == null ? '-' : [formatAmount(value), currency].filter(Boolean).join(' ');
-function listing(n: TradeNpl) {
-  if (n.expsrSttsCd) return n.expsrSttsCd === 'ON' ? 'Listed' : 'Not Listed';
-  return n.expsrYn ? (n.expsrYn === 'Y' ? 'Listed' : 'Not Listed') : '-';
+// Target NPLs/Collateral of a consulting application: LOT header, its NPL cards and their collaterals.
+
+const detail = (key: string, options?: Record<string, unknown>) =>
+  common(`detail.details.${key}`, options);
+
+function listing(npl: TradeNpl) {
+  const code = npl.expsrSttsCd ? npl.expsrSttsCd === 'ON' : npl.expsrYn && npl.expsrYn === 'Y';
+  if (!npl.expsrSttsCd && !npl.expsrYn) return '';
+  return detail(code ? 'listed' : 'notListed');
 }
-function DetailLink({
-  code,
-  asset = false,
+
+type Record_ = 'npl' | 'collateral' | 'debtor';
+
+/** A code or name opening its details on top of the popup; plain text when the key is missing or masked. */
+function RecordLink({
+  kind,
+  id,
+  className,
   children,
 }: {
-  code?: string;
-  asset?: boolean;
+  kind: Record_;
+  id?: string;
+  className?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  if (!code) return <strong>{children}</strong>;
+  if (!id || id.includes('*')) return <span className={className}>{children}</span>;
   const props = { canWrite: false, onEdit: () => {}, onClose: () => setOpen(false) };
   return (
     <>
-      <button type="button" className={s.link} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={`${styles.link} ${className ?? ''}`}
+        onClick={() => setOpen(true)}
+      >
         {children}
       </button>
-      {open &&
-        (asset ? (
-          <CollateralDetailModal {...props} cltrAstCd={code} />
-        ) : (
-          <NplDetailModal {...props} bndCd={code} findRow={() => undefined} />
-        ))}
+      {open && kind === 'npl' && <NplDetailModal {...props} bndCd={id} findRow={() => undefined} />}
+      {open && kind === 'collateral' && <CollateralDetailModal {...props} cltrAstCd={id} />}
+      {open && kind === 'debtor' && <DebtorDetailModal {...props} dbtrCd={id} />}
     </>
   );
 }
+
 function Collaterals({ items }: { items: TradeCollateral[] }) {
   const categories = useCommonCodes('CLTR_AST_LCLSF_CD');
   const types = useCommonCodes('CLTR_AST_TYPE_CD');
   const legal = useCommonCodes('CLTR_AST_LGL_STTS_CD');
+  const label = (options: { value: string; label: string }[], code?: string) =>
+    options.find((o) => o.value === code)?.label || code;
+
   return (
-    <div className={s.assets}>
-      {items.length} {items.length === 1 ? 'Collateral' : 'Collaterals'}
-      {items.map((c, i) => (
-        <div className={s.asset} key={c.cltrAstCd ?? i}>
-          <DetailLink asset code={c.cltrAstCd}>
-            {c.cltrAstCd} {c.cltrAstNm}
-          </DetailLink>
+    <div className={styles.collaterals}>
+      <span className={styles.sub}>
+        {consulting(`targets.${items.length === 1 ? 'collateral' : 'collaterals'}`, {
+          count: items.length,
+        })}
+      </span>
+      {items.map((item, index) => (
+        <div className={styles.collateral} key={item.cltrAstCd ?? index}>
           <span>
-            {[
-              categories.find((o) => o.value === c.cltrAstLclsfCd)?.label || c.cltrAstLclsfCd,
-              types.find((o) => o.value === c.cltrAstTypeCd)?.label || c.cltrAstTypeCd,
-            ]
+            <RecordLink kind="collateral" id={item.cltrAstCd}>
+              {[item.cltrAstCd, item.cltrAstNm].filter(Boolean).join(' ')}
+            </RecordLink>
+          </span>
+          <span>
+            {[label(categories, item.cltrAstLclsfCd), label(types, item.cltrAstTypeCd)]
               .filter(Boolean)
               .join(' > ') || '-'}
           </span>
           <span>
-            <small>Latest Appraised Value</small> {money(c.rcntCltrWrthAmt, c.crncCd)}
+            <span className={styles.sub}>{detail('latestAppraisedValue')}</span>{' '}
+            {moneyText(item.rcntCltrWrthAmt, item.crncCd)}
           </span>
           <span>
-            <small>Legal Status</small>{' '}
-            {c.cltrAstLglSttsEtcCn ||
-              legal.find((o) => o.value === c.cltrAstLglSttsCd)?.label ||
-              c.cltrAstLglSttsCd ||
-              '-'}
+            <span className={styles.sub}>{detail('legalStatus')}</span>{' '}
+            {item.cltrAstLglSttsEtcCn || label(legal, item.cltrAstLglSttsCd) || '-'}
           </span>
         </div>
       ))}
     </div>
   );
 }
-function Loan({ row, lookup }: { row: TradeNpl; lookup: boolean }) {
-  const code = row.bndCd;
-  const { data, isLoading } = useApiQuery(['consulting', 'linked-npl', code], () => getNpl(code!), {
-    enabled: lookup && !!code,
-  });
-  const loan = lookup ? { ...row, ...data } : row;
-  const assets = loan.collaterals ?? [];
+
+function NplCard({ row, lookup }: { row: TradeNpl; lookup: boolean }) {
+  // A picked NPL carries no collaterals yet: read them from the NPL.
+  const { data, isLoading } = useLinkedNpl(lookup ? row.bndCd : undefined);
+  const npl = lookup ? { ...row, ...data } : row;
+  const items = npl.collaterals ?? [];
+  const debtor = row.dbtrNm || (lookup ? data?.rprsDbtrCd : undefined);
+
   return (
-    <div className={s.loan}>
-      <div className={s.line}>
-        <DetailLink code={code}>{code || row.cnsltTrgtNplId || '-'}</DetailLink>
-        {loan.bndNm}
-        {loan.cltrAstCnt != null && <small>{loan.cltrAstCnt} Collaterals</small>}
-        <small>{row.dbtrNm || (lookup && data?.rprsDbtrCd)}</small>
-        <span className={s.balance}>{money(loan.prnBlnc, loan.crncCd)}</span>
-        <small>{listing(loan)}</small>
+    <div className={styles.card}>
+      <div className={styles.line}>
+        <RecordLink kind="npl" id={row.bndCd} className={styles.code}>
+          {row.bndCd || '-'}
+        </RecordLink>
+        <span>{npl.bndNm || '-'}</span>
+        {debtor && (
+          <RecordLink kind="debtor" id={(row as { dbtrCd?: string }).dbtrCd}>
+            {debtor}
+          </RecordLink>
+        )}
+        <span className={styles.amount}>
+          <strong>{moneyText(npl.prnBlnc, npl.crncCd)}</strong>
+          <span className={styles.sub}>{listing(npl)}</span>
+        </span>
       </div>
-      {assets.length ? (
-        <Collaterals items={assets} />
+      {items.length ? (
+        <Collaterals items={items} />
       ) : (
-        <small>
+        <div className={styles.unsecured}>
           {isLoading
-            ? 'Loading…'
-            : loan.cltrAstCnt
-              ? loan.cltrAstCnt + ' Collaterals'
-              : loan.cltrAstCnt === 0 || loan.collaterals
-                ? 'Unsecured'
-                : '-'}
-        </small>
+            ? '…'
+            : npl.cltrAstCnt
+              ? consulting('targets.collaterals', { count: npl.cltrAstCnt })
+              : detail('unsecured')}
+        </div>
       )}
     </div>
   );
 }
+
 type Props = Pick<TradeApplicationDetail, 'lot' | 'npls' | 'collaterals'> & {
+  /** Buttons beside the heading ([Link NPL]). */
   actions?: ReactNode;
   lookup?: boolean;
 };
+
 export function ConsultingTargets({
   lot,
   npls = [],
@@ -121,43 +148,61 @@ export function ConsultingTargets({
   actions,
   lookup = false,
 }: Props) {
+  useTranslation();
   const count = lot?.nplCnt ?? npls.length;
+  const summary = [
+    lot && detail('countLot', { count: 1 }),
+    detail(count === 1 ? 'countNpl' : 'countNpls', { count }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const cards = npls.map((npl, index) => (
+    <NplCard
+      key={npl.bndCd || npl.cnsltTrgtNplId || index}
+      row={npl}
+      lookup={lookup && (!lot || npl.cltrAstCnt !== 0)}
+    />
+  ));
+  const sameListing = npls.length > 0 && npls.every((npl) => listing(npl) === listing(npls[0]));
+
   return (
-    <div className={s.targets}>
-      <div className={s.bar}>
-        Linked NPLs ({lot ? '1 LOT, ' : ''}
-        {count} {count === 1 ? 'NPL' : 'NPLs'}){actions}
+    <>
+      <div className={styles.linkedHead}>
+        <span>{detail('linkedNpls', { summary })}</span>
+        {actions}
       </div>
-      <div className={s.panel}>
-        {lot && (
-          <div className={s.line}>
-            <StatusBadge color="blue">LOT</StatusBadge>
-            <strong>{lot.bndLotNo}</strong>
-            {lot.bndLotNm}
-            <small>{count} NPLs</small>
-            <span className={s.balance}>
-              <small>Outstanding Principal Balance</small> {money(lot.prnBlncSum, lot.crncCd)}
+      {lot ? (
+        <div className={styles.card}>
+          <div className={styles.lotHead}>
+            <StatusBadge color="blue">{detail('lot')}</StatusBadge>
+            <span className={styles.code}>{lot.bndLotNo}</span>
+            <span>{lot.bndLotNm}</span>
+            <span className={styles.sub}>{detail('countNpls', { count })}</span>
+            <span className={styles.amount}>
+              <span className={styles.sub}>{detail('outstandingPrincipal')}</span>
+              <strong>{moneyText(lot.prnBlncSum, lot.crncCd)}</strong>
+              {sameListing && <span className={styles.sub}>{listing(npls[0])}</span>}
             </span>
-            {!!npls.length && npls.every((n) => listing(n) === listing(npls[0])) && (
-              <small>{listing(npls[0])}</small>
-            )}
           </div>
-        )}
-        <div className={s.loans}>
-          {!count && <small>No linked NPLs.</small>}
-          {npls.map((n, i) => (
-            <Loan
-              row={n}
-              key={n.bndCd || n.cnsltTrgtNplId || i}
-              lookup={lookup && (!lot || n.cltrAstCnt !== 0)}
-            />
-          ))}
-          {!!collaterals.length && <Collaterals items={collaterals} />}
+          <div className={styles.loans}>{cards}</div>
         </div>
-      </div>
-    </div>
+      ) : (
+        cards
+      )}
+      {!count && !collaterals.length && (
+        <div className={styles.empty}>{detail('noLinkedNpls')}</div>
+      )}
+      {!!collaterals.length && (
+        <div className={styles.card}>
+          <div className={styles.line}>{consulting('detail.otherCollaterals')}</div>
+          <Collaterals items={collaterals} />
+        </div>
+      )}
+    </>
   );
 }
+
+/** The NPL or LOT just picked on Register. */
 export function LinkedTarget({
   target,
   actions,
@@ -165,22 +210,24 @@ export function LinkedTarget({
   target: ConsultingTarget;
   actions: ReactNode;
 }) {
-  const id = target.bndLotId || '';
-  const lot = useApiQuery(['consulting', 'linked-lot', id], () => getNplLot(id), { enabled: !!id });
-  const loans = useApiQuery(['consulting', 'lot-npls', id], () => getNplLotNpls(id), {
-    enabled: !!id,
-  });
+  const { lot, npls, isError } = useLinkedLot(
+    target.trgtTypeCd === 'LOT' ? (target.bndLotId ?? '') : '',
+  );
   if (target.trgtTypeCd === 'NPL')
     return (
       <ConsultingTargets npls={[{ ...target, bndNm: target.trgtNm }]} lookup actions={actions} />
     );
-  if (!lot.data || !loans.data)
+  if (!lot || !npls)
     return (
-      <div className={s.bar}>
-        {target.trgtCd} {target.trgtNm}{' '}
-        {lot.isError || loans.isError ? 'Details unavailable' : 'Loading…'}
-        {actions}
-      </div>
+      <>
+        <div className={styles.linkedHead}>
+          <span>
+            {target.trgtCd} {target.trgtNm}
+          </span>
+          {actions}
+        </div>
+        <div className={styles.empty}>{isError ? '-' : '…'}</div>
+      </>
     );
-  return <ConsultingTargets lot={lot.data} npls={loans.data} lookup actions={actions} />;
+  return <ConsultingTargets lot={lot} npls={npls} lookup actions={actions} />;
 }

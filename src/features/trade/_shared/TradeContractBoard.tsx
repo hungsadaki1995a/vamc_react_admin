@@ -24,6 +24,7 @@ import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDmy } from '@/utils/date-format';
 import { errorMessage, formatAmount, rowNumber } from '@/utils/system-utils';
 import styles from '@/components/common/sys-ui/system-page.module.scss';
+import { useDetailHandoff } from '@/hooks/use-detail-handoff';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { isSameQuery } from '@/utils/query-utils';
 import TradeContractPopup from './TradeContractPopup';
@@ -63,6 +64,12 @@ export default function TradeContractBoard({
   const [filterCollapsed, setFilterCollapsed] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<ContractTab | undefined>(undefined);
+
+  // Opened from a link of another screen (contract no. of an application).
+  useDetailHandoff((id) => {
+    setDetailTab(undefined);
+    setDetailId(id);
+  });
 
   // Opened from Approval Management: show the contract of the inbox row on the tab of the approval.
   useApprovalTargetHandoff((item) => {

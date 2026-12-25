@@ -696,7 +696,26 @@
       "collateralHint": "Tài sản bảo đảm chưa niêm yết trên hệ thống có thể nhập theo đơn giấy (tối đa 20). Chỉ lưu kèm theo yêu cầu.",
       "feeItemHint": "Mục biểu phí của loại hợp đồng này (Quản lý phí). Không chọn thì hệ thống dùng mục đang áp dụng đầu tiên.",
       "renewalWindowHint": "Quyết định gia hạn được mở từ 30 ngày trước ngày kết thúc hợp đồng.",
-      "invalidPeriod": "Ngày bắt đầu không được sau ngày kết thúc."
+      "invalidPeriod": "Ngày bắt đầu không được sau ngày kết thúc.",
+      "consultingItemRequired": "Vui lòng chọn hạng mục tư vấn.",
+      "consultingPurposeRequired": "Vui lòng nhập mục đích tư vấn.",
+      "supplementRequired": "Vui lòng nhập yêu cầu bổ sung: có hồ sơ bắt buộc không còn được đánh dấu đã nhận.",
+      "consultingOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu sẽ được đính kèm vào đơn khi lưu. Vui lòng nhập thủ công.",
+      "countryCodeInvalid": "Vui lòng nhập mã quốc gia hợp lệ.",
+      "phoneInvalid": "Vui lòng nhập số điện thoại từ 6 đến 15 chữ số.",
+      "districtRequired": "Vui lòng chọn quận / huyện.",
+      "addressRequired": "Vui lòng nhập địa chỉ chi tiết.",
+      "loadFailed": "Không tải được đơn đăng ký.",
+      "historyLoadFailed": "Không tải được lịch sử thay đổi.",
+      "targetsLoadFailed": "Không tải được danh sách NPL.",
+      "approvalLoadFailed": "Không tải được thông tin phê duyệt.",
+      "approverMissing": "Vui lòng chọn người phê duyệt trong màn Chỉnh sửa và lưu trước.",
+      "approvalUnavailable": "Không thể yêu cầu phê duyệt ở bước này.",
+      "confirmDocumentsComplete": "Xác nhận hồ sơ đầy đủ?",
+      "confirmSupplement": "Gửi yêu cầu bổ sung cho người nộp?",
+      "confirmChecklist": "Lưu kết quả kiểm tra hồ sơ?",
+      "confirmStaff": "Giao đơn này cho {{name}}?",
+      "confirmChanges": "Xác nhận thay đổi"
     },
     "approval": {
       "requested": "Đã gửi yêu cầu phê duyệt.",
@@ -1394,6 +1413,78 @@
       "attachment": "Tệp đính kèm (không bắt buộc)",
       "selectFile": "Chọn tệp",
       "fileMissing": "Thiếu tệp báo cáo"
+    },
+    "consultingApplication": {
+      "title": "Quản lý đăng ký tư vấn",
+      "downloadExcel": "Tải Excel",
+      "total": "Tổng",
+      "types": {
+        "all": "Tất cả",
+        "SALE": "Bán",
+        "PUR": "Mua"
+      },
+      "form": {
+        "registerTitle": "Đăng ký tư vấn",
+        "editTitle": "Chỉnh sửa đăng ký tư vấn",
+        "linkedInquiry": "Hỏi đáp trực tiếp liên kết",
+        "inquiryPlaceholder": "Nhập số hỏi đáp",
+        "countryCode": "Mã quốc gia",
+        "province": "Tỉnh / Thành phố",
+        "district": "Quận / Huyện",
+        "detailedAddress": "Địa chỉ chi tiết",
+        "purposeSection": "Mục đích tư vấn",
+        "item": "Hạng mục tư vấn",
+        "selectItem": "Chọn",
+        "purposePlaceholder": "Nhập nội dung",
+        "registering": "đính kèm khi đăng ký"
+      },
+      "documents": {
+        "APLY_FORM": "Đơn yêu cầu tư vấn (đã ký)",
+        "TRGT_DOC": "Hồ sơ khách hàng mục tiêu"
+      },
+      "fee": {
+        "rate": "{{rate}}%",
+        "rateWithMinimum": "{{rate}}% (tối thiểu {{amount}})"
+      },
+      "detail": {
+        "title": "Chi tiết đăng ký tư vấn",
+        "otherCollaterals": "Tài sản bảo đảm khác"
+      },
+      "targets": {
+        "collateral": "{{count}} tài sản bảo đảm",
+        "collaterals": "{{count}} tài sản bảo đảm"
+      },
+      "search": {
+        "title": "Liên kết NPL",
+        "keyword": "Mã hoặc tên NPL / LOT",
+        "debtor": "Mã hoặc tên khách hàng nợ",
+        "type": "Loại",
+        "code": "Mã NPL / Mã LOT",
+        "name": "Tên",
+        "count": "Số NPL",
+        "debtorColumn": "Khách hàng nợ"
+      },
+      "history": {
+        "date": "Thời điểm thay đổi",
+        "field": "Hạng mục",
+        "before": "Trước",
+        "after": "Sau",
+        "changedBy": "Người thay đổi"
+      },
+      "view": {
+        "title": "Xem đơn đăng ký",
+        "heading": "Đơn đăng ký tư vấn"
+      },
+      "approval": {
+        "title": "Yêu cầu phê duyệt",
+        "round": "Lần phê duyệt"
+      },
+      "approvalRound": {
+        "first": "{{status}} (lần {{round}})",
+        "second": "{{status}} (lần {{round}})",
+        "third": "{{status}} (lần {{round}})",
+        "other": "{{status}} (lần {{round}})"
+      }
     }
   },
   "approval": {

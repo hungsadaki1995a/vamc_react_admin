@@ -1,32 +1,45 @@
 import { useState } from 'react';
 import type { TradeApplicationDetail, YesNo } from '@/api/trade/trade-api';
+import { consulting } from './consulting-display';
 
 type Checklist = NonNullable<TradeApplicationDetail['documents']>;
-const labels: Record<string, string> = {
-  APLY_FORM: 'Consulting Request (signed)',
-  TRGT_DOC: 'Target Customer Documents',
-};
 
 // Registration has no saved checklist until the application is created.
-const draft: Checklist = Object.keys(labels).map((docTypCd) => ({ docTypCd }));
+const draft: Checklist = [
+  { docTypCd: 'APLY_FORM', reqYn: 'Y' },
+  { docTypCd: 'TRGT_DOC', reqYn: 'N' },
+];
+const TRANSLATED = new Set(draft.map((doc) => doc.docTypCd));
 
 export function useConsultingDocuments(detail?: TradeApplicationDetail) {
   const rows = detail?.documents?.length ? detail.documents : draft;
   const types = rows.map((doc) => ({
     docTypCd: doc.docTypCd,
-    label: labels[doc.docTypCd] || doc.docTypNm || doc.docTypCd,
+    label: TRANSLATED.has(doc.docTypCd)
+      ? consulting(`documents.${doc.docTypCd}`)
+      : doc.docTypNm || doc.docTypCd,
   }));
-  const [checked, setChecked] = useState(() => rows.map((doc) => doc.rcvYn === 'Y'));
+  const [received, setReceived] = useState<ReadonlySet<string>>(
+    () => new Set(rows.filter((doc) => doc.rcvYn === 'Y').map((doc) => doc.docTypCd)),
+  );
   const [note, setNote] = useState(detail?.msngDcmntCn ?? '');
-  const received = new Map(rows.map((doc, i) => [doc.docTypCd, checked[i]]));
 
+  const toggle = (docTypCd: string, checked: boolean) =>
+    setReceived((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(docTypCd);
+      else next.delete(docTypCd);
+      return next;
+    });
+
+  /** Body of the document check for a stored checklist. */
   function prepare(checklist: Checklist) {
-    const documents = checklist.map<{docTypCd:string;rcvYn:YesNo}>(({ docTypCd, rcvYn }) => ({
+    const documents = checklist.map(({ docTypCd }) => ({
       docTypCd,
-      rcvYn: (received.get(docTypCd) ?? (rcvYn === 'Y')) ? 'Y' : 'N',
+      rcvYn: (received.has(docTypCd) ? 'Y' : 'N') as YesNo,
     }));
     const missing = checklist.filter(
-      (doc, i) => doc.reqYn !== 'N' && documents[i].rcvYn !== 'Y',
+      (doc) => doc.reqYn !== 'N' && !received.has(doc.docTypCd),
     ).length;
     const complete = missing === 0;
     return {
@@ -38,9 +51,11 @@ export function useConsultingDocuments(detail?: TradeApplicationDetail) {
       },
     };
   }
+
   const { missing, request } = prepare(rows);
   const changed =
-    rows.some((doc, i) => checked[i] !== (doc.rcvYn === 'Y')) ||
+    rows.some((doc) => received.has(doc.docTypCd) !== (doc.rcvYn === 'Y')) ||
     (!request.complete && note.trim() !== (detail?.msngDcmntCn ?? '').trim());
-  return { types, checked, setChecked, note, setNote, changed, missing, request, prepare };
+
+  return { types, received, toggle, note, setNote, changed, missing, request, prepare };
 }
