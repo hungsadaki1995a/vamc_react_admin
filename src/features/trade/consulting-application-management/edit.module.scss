@@ -1,0 +1,21 @@
+.badge {
+  align-self: flex-start;
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.danger {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--color-red-600, #e62e44);
+  font-size: 12px;
+  background: white;
+}
+textarea.reason {
+  height: 138px;
+}
