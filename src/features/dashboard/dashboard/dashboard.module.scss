@@ -1,0 +1,408 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px 32px;
+  min-height: 100%;
+  background: var(--color-bg-secondary, #f6f6f9);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-primary, #e5e9f0);
+}
+
+.pageTitle {
+  margin: 0;
+  color: var(--color-text-primary, #1c2433);
+  font-size: var(--font-size-h2, 20px);
+  line-height: var(--line-height-h2, 28px);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+}
+
+.homeIcon {
+  color: var(--color-text-secondary, #6f7b95);
+  font-size: 14px;
+}
+
+.asOfRow {
+  margin: -4px 0 0;
+  color: var(--color-text-secondary, #8b95a1);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ── Block 2: KPI Cards ─────────────────────────────────────────────────── */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 1120px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 20px;
+  background: #ffffff;
+  border: 1px solid #d9dfe8;
+  border-radius: 6px;
+  text-align: left;
+  font-family: inherit;
+}
+
+.kpiCardClickable {
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: #3b6fd8;
+    box-shadow: 0 2px 8px rgba(59, 111, 216, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b6fd8;
+    outline-offset: 2px;
+  }
+}
+
+.kpiLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  color: #5f6a7d;
+}
+
+.kpiLabel {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.kpiChevron {
+  font-size: 14px;
+  line-height: 17px;
+  color: #5f6a7d;
+  flex-shrink: 0;
+}
+
+.kpiValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.kpiValue {
+  color: #1c2433;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.kpiUnit {
+  color: #5f6a7d;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+/* ── Blocks 3–8: 2-Column Chart Rows ────────────────────────────────────── */
+.chartsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid #d9dfe8;
+  border-radius: 6px;
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cardHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  color: #1c2433;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.cardSubtitle {
+  color: #8b95a1;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+.menuLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5f6a7d;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    color: #3b6fd8;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b6fd8;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+.inlineLegend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 4px;
+  flex-wrap: wrap;
+}
+
+.subLegendRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: -2px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #5f6a7d;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.swatchBlue {
+  background: #3b6fd8;
+}
+
+.swatchGreen {
+  background: #16a34a;
+}
+
+.swatchOrange {
+  background: #ea580c;
+}
+
+.chartCanvasBox {
+  position: relative;
+  width: 100%;
+  height: 188px;
+}
+
+.chartCanvasBoxCompact {
+  position: relative;
+  width: 100%;
+  height: 168px;
+}
+
+.emptyChart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 188px;
+  color: #8b95a1;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ── Custom Dark Tooltip (Block 4) ──────────────────────────────────────── */
+.customTooltip {
+  position: absolute;
+  left: var(--tooltip-left, 0px);
+  top: var(--tooltip-top, 0px);
+  z-index: 10;
+  min-width: 148px;
+  padding: 8px 10px;
+  background: #181d27;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+  font-size: 11px;
+  line-height: 15px;
+  pointer-events: none;
+}
+
+.tooltipTitle {
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #ffffff;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 1px 0;
+}
+
+.tooltipLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e2e8f0;
+}
+
+.tooltipValue {
+  font-weight: 600;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipTotalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ── Block 9: My Pending Tasks ──────────────────────────────────────────── */
+.pendingList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.pendingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid #d9dfe8;
+  border-radius: 4px;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    border-color: #3b6fd8;
+    background: #f8faff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b6fd8;
+    outline-offset: 2px;
+  }
+}
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.roleStaff {
+  background: #dbe7ff;
+  color: #2563eb;
+}
+
+.roleApprover {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.roleUnassigned {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.pendingTaskLabel {
+  color: #1c2433;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.pendingTaskCount {
+  color: #1c2433;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

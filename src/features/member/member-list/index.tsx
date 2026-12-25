@@ -7,6 +7,7 @@ import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import type { TableProps, TableColumnsType } from 'antd';
@@ -190,6 +191,50 @@ export default function MemberList() {
     selectedStatuses: DEFAULT_STATUSES,
     membershipAll: true,
     selectedMemberships: DEFAULT_MEMBERSHIPS,
+  });
+
+  // Apply pre-filter conditions handed off from Admin Home My Pending Tasks (VPA01000001).
+  useHomeFilterHandoff((params) => {
+    const statusParam =
+      typeof params.memberStatus === 'string' ? (params.memberStatus as MemberStatus) : undefined;
+    const gradeParam =
+      typeof params.memberGrade === 'string' ? (params.memberGrade as MemberGrade) : undefined;
+    const membershipParam =
+      typeof params.membership === 'string' ? (params.membership as MembershipType) : undefined;
+
+    const nextGrades = gradeParam ? [gradeParam] : DEFAULT_MEMBER_GRADES;
+    const nextGradeAll = false;
+    const nextStatuses = statusParam ? [statusParam] : DEFAULT_STATUSES;
+    const nextStatusAll = !statusParam;
+    const nextMemberships = membershipParam ? [membershipParam] : DEFAULT_MEMBERSHIPS;
+    const nextMembershipAll = !membershipParam;
+
+    setDateRange(null);
+    setMemberGradeAll(nextGradeAll);
+    setSelectedMemberGrades(nextGrades);
+    setMemberTypeAll(true);
+    setSelectedMemberTypes(DEFAULT_MEMBER_TYPES);
+    setSearchField('MBR_NO');
+    setSearchText('');
+    setStatusAll(nextStatusAll);
+    setSelectedStatuses(nextStatuses);
+    setMembershipAll(nextMembershipAll);
+    setSelectedMemberships(nextMemberships);
+    setAppliedFilters({
+      dateRange: null,
+      memberGradeAll: nextGradeAll,
+      selectedMemberGrades: nextGrades,
+      memberTypeAll: true,
+      selectedMemberTypes: DEFAULT_MEMBER_TYPES,
+      searchField: 'MBR_NO',
+      searchText: '',
+      statusAll: nextStatusAll,
+      selectedStatuses: nextStatuses,
+      membershipAll: nextMembershipAll,
+      selectedMemberships: nextMemberships,
+    });
+    setPage(1);
+    setSearchNonce((n) => n + 1);
   });
 
   // ── API Member Query Hook ──────────────────────────────────────────────────

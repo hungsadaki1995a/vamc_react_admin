@@ -6,7 +6,13 @@ import { idbGet, idbSet, idbDelete } from '@/lib/cache/idb-cache';
 import { useAuthStore } from '@/stores/auth-store';
 import { useProjectStore } from '@/stores/project-store';
 import { useLocaleStore, type LocaleKey } from '@/stores/locale-store';
-import { mapMenuTreesToMenuItems } from '@/utils/menu-tree-utils';
+import {
+  findMenuTreeByCode,
+  getTopLevelMenuItems,
+  isMenuShown,
+  mapMenuTreesToMenuItems,
+} from '@/utils/menu-tree-utils';
+import { menuConfig } from '@/config/menu-config';
 
 interface MenuStore {
   activeRailKey: string | null;
@@ -70,12 +76,41 @@ export const useMenuStore = create<MenuStore>()(
       closeFlyout: () => set({ flyoutVisible: false }),
 
       toggleSidebar: () => {
-        const { flyoutVisible, activeRailKey } = get();
+        const { flyoutVisible, activeRailKey, menuTrees, serverMenus } = get();
         if (flyoutVisible) {
           set({ flyoutVisible: false });
-        } else {
-          set({ flyoutVisible: true, activeRailKey: activeRailKey });
+          return;
         }
+
+        const hasExpandableCategory = (key: string | null): boolean => {
+          if (!key) return false;
+          const tree = findMenuTreeByCode(menuTrees, key);
+          if (tree?.children?.some(isMenuShown)) return true;
+          const serverItem = serverMenus.find((item) => item.key === key && !item.hidden);
+          if (serverItem?.children && serverItem.children.length > 0) return true;
+          const staticItem = menuConfig.find((item) => item.key === key && !item.hidden);
+          return Boolean(staticItem?.children && staticItem.children.length > 0);
+        };
+
+        let resolvedRailKey = activeRailKey;
+        if (!hasExpandableCategory(resolvedRailKey)) {
+          const topTreeWithChildren = getTopLevelMenuItems(menuTrees).find((item) =>
+            item.children?.some(isMenuShown),
+          );
+          const serverWithChildren = serverMenus.find(
+            (item) => !item.hidden && item.children && item.children.length > 0,
+          );
+          const staticWithChildren = menuConfig.find(
+            (item) => !item.hidden && item.children && item.children.length > 0,
+          );
+          resolvedRailKey =
+            topTreeWithChildren?.menuCd ??
+            serverWithChildren?.key ??
+            staticWithChildren?.key ??
+            null;
+        }
+
+        set({ flyoutVisible: true, activeRailKey: resolvedRailKey });
       },
 
       setMenuTrees: (trees) =>
