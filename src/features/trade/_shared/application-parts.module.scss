@@ -1,0 +1,205 @@
+/*
+ * Parts of the application popups (Register / Edit, Details) on top of `application-form.module.scss`: purchase
+ * VPA050101P01 / P02 (Figma 5029:149691 / 5029:150509), consulting VPA050103P01 / P02 (5029:162005 / 5029:163233).
+ */
+
+@use '@/styles/breakpoints' as bp;
+
+$border: var(--color-navy-200, #d1d1e0);
+$border-subtle: var(--color-navy-100, #eaeaf1);
+$surface: var(--color-navy-50, #f6f6f9);
+$text-sub: var(--color-gray-700, #6f7b95);
+$blue: var(--color-blue-600, #005be2);
+
+.phone {
+  display: flex;
+  gap: 4px;
+
+  > :first-child {
+    flex: none;
+    width: 80px;
+  }
+}
+
+/* Discontinuation reason, supplement request and purpose: counter under the field. */
+.counter {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: $blue;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
+
+/* ── Details: stepper cards and collapsible blocks ─────────────────────── */
+.stepButton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.collapsible {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.blockEnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.chevron {
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: $text-sub;
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── Linked NPLs ───────────────────────────────────────────────────────── */
+.linkedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid $border-subtle;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.lotHead,
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 20px;
+  padding: 12px 16px;
+}
+
+.lotHead {
+  background: $surface;
+}
+
+.loans {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.code {
+  font-weight: 700;
+  color: $blue;
+}
+
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-left: auto;
+}
+
+.sub {
+  color: $text-sub;
+}
+
+.collaterals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: $surface;
+}
+
+.collateral {
+  display: grid;
+  grid-template-columns: 300px 200px 260px minmax(0, 1fr);
+  gap: 4px 12px;
+
+  @include bp.tablet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.unsecured {
+  padding: 0 16px 12px;
+  color: $text-sub;
+}
+
+.empty {
+  padding: 24px;
+  border: 1px solid $border-subtle;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+  color: $text-sub;
+}
+
+/* ── NPL search ────────────────────────────────────────────────────────── */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  > :not(:last-child) {
+    flex: 1 1 200px;
+  }
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: $blue;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* After .link, whose `font: inherit` would drop the weight. */
+.link.code,
+.code {
+  font-weight: 700;
+}

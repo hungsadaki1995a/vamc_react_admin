@@ -691,7 +691,8 @@
       "confirmSupplement": "Gửi yêu cầu bổ sung cho người nộp?",
       "confirmChecklist": "Lưu kết quả kiểm tra hồ sơ?",
       "confirmStaff": "Giao đơn này cho {{name}}?",
-      "confirmChanges": "Xác nhận thay đổi"
+      "confirmChanges": "Xác nhận thay đổi",
+      "desiredPurchasePriceRequired": "Vui lòng nhập giá mua mong muốn."
     },
     "approval": {
       "requested": "Đã gửi yêu cầu phê duyệt.",
@@ -1460,6 +1461,38 @@
         "second": "{{status}} (lần {{round}})",
         "third": "{{status}} (lần {{round}})",
         "other": "{{status}} (lần {{round}})"
+      }
+    },
+    "purchaseApplication": {
+      "title": "Quản lý đăng ký môi giới mua nợ",
+      "desiredPurchasePrice": "Giá mua mong muốn",
+      "form": {
+        "registerTitle": "Đăng ký môi giới mua nợ",
+        "editTitle": "Chỉnh sửa đăng ký môi giới mua nợ",
+        "nationality": "Quốc tịch",
+        "purchaseInformation": "Thông tin mua",
+        "pricePlaceholder": "Nhập giá mua mong muốn"
+      },
+      "detail": {
+        "title": "Chi tiết đăng ký môi giới mua nợ"
+      },
+      "view": {
+        "heading": "Đơn đăng ký môi giới mua nợ"
+      },
+      "documents": {
+        "APLY_FORM": "Đơn yêu cầu môi giới mua nợ (đã ký)",
+        "TRGT_DOC": "Hồ sơ khách hàng mục tiêu"
+      },
+      "targets": {
+        "countCollaterals": "{{count}} tài sản bảo đảm"
+      },
+      "countries": {
+        "VNM": "Việt Nam",
+        "KOR": "Hàn Quốc",
+        "JPN": "Nhật Bản",
+        "SGP": "Singapore",
+        "USA": "Hoa Kỳ",
+        "CHN": "Trung Quốc"
       }
     }
   },

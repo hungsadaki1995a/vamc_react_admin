@@ -103,13 +103,14 @@ export default function LoginPage() {
         }
       }
 
-      const loginRes = await login({
-        body: {
-          loginId: values.loginId,
-          password,
-        },
-        throwOnError: true,
-      });
+      // The backend takes the verified captchaId once. Kept as a variable because the generated
+      // LoginRequest type does not list captchaId yet.
+      const body = {
+        loginId: values.loginId,
+        password,
+        captchaId: captchaResult.captchaId,
+      };
+      const loginRes = await login({ body, throwOnError: true });
 
       if (loginRes.data?.accessToken) {
         const me = jwtToMeResponse(loginRes.data.accessToken);
@@ -150,8 +151,11 @@ export default function LoginPage() {
         navigate(redirectTarget ?? '/members', { replace: true });
       } else {
         setErrorMsg(t('auth.login.defaultError'));
+        refreshCaptcha();
       }
     } catch (err) {
+      // The captchaId is used up by this attempt, so the next one needs a new image.
+      refreshCaptcha();
       const apiErr = ApiError.from(err);
       const isLockedError = apiErr.statusCode === 423 || /lock|khóa/i.test(apiErr.userMessage);
       if (isLockedError) {

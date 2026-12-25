@@ -3,53 +3,37 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import Popup from '@/components/common/popup/Popup';
-import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { RECEIPT_OFFICER_STEP, approverStepOf } from '@/api/common/approval-api';
-import { applicationNo, getTradeApplication, tradeProcessCode } from '@/api/trade/trade-api';
+import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type {
-  ConsultingTarget,
+  ApplicationTarget,
   SaveTradeApplicationRequest,
   TradeApplicationDetail,
 } from '@/api/trade/trade-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import OcrAutoFill from '@/features/npl/_shared/OcrAutoFill';
 import { useAuthStore } from '@/stores/auth-store';
-import { errorMessage } from '@/utils/system-utils';
-import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
-import {
-  useCancelApplication,
-  useCheckApplicationDocuments,
-} from '../_shared/use-trade-application-actions';
-import {
-  useMemberLookup,
-  useSaveTradeApplication,
-  useUploadFormScans,
-} from '../_shared/use-trade-application-form';
-import {
-  useChangeTradeApplicationOfficer,
-  useReceiptTradeApplication,
-} from '../_shared/use-trade-applications';
-import ConsultingApproval from './ConsultingApproval';
-import ConsultingContact from './ConsultingContact';
+import ApplicationContact from '../_shared/ApplicationContact';
 import {
   BlockTitle,
+  DocumentChecklist,
   Field,
   LimitedTextArea,
   PickInput,
-  StepCircle,
+  ProgressStepper,
   Summary,
-} from './ConsultingFields';
-import type { Phase } from './ConsultingFields';
-import ConsultingHistory from './ConsultingHistory';
-import ConsultingTargetSearch from './ConsultingTargetSearch';
-import { ConsultingTargets, LinkedTarget } from './ConsultingTargets';
-import ViewConsultingApplication from './ViewConsultingApplication';
+} from '../_shared/ApplicationFields';
+import type { Phase, StepBadge } from '../_shared/ApplicationFields';
+import ApplicationHistory from '../_shared/ApplicationHistory';
+import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
+import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
+import { contactError } from '../_shared/application-contact';
+import type { Contact } from '../_shared/application-contact';
 import {
   STEPS,
   approvalOf,
@@ -58,21 +42,25 @@ import {
   consulting,
   currentStep,
   dateText,
-  displayStatusOf,
   dmyText,
-  feeText,
-  itemName,
+  editRights,
   memberTypeText,
+  saveQuestions,
   statusText,
-  typeText,
-} from './consulting-display';
-import { contactError } from './contact';
-import type { Contact } from './contact';
-import { CONSULTING_TYPES, STATUSES } from './filters';
+} from '../_shared/application-display';
+import { STATUSES } from '../_shared/application-filters';
+import { useApplicationDocuments } from '../_shared/use-application-documents';
+import { useApplicationSave } from '../_shared/use-application-save';
+import { useMemberLookup } from '../_shared/use-trade-application-form';
+import ConsultingApproval from './ConsultingApproval';
+import { ConsultingTargets, LinkedTarget } from './ConsultingTargets';
+import ViewConsultingApplication from './ViewConsultingApplication';
+import { feeText, itemName, typeText } from './consulting-display';
+import { CONSULTING_TYPES } from './filters';
 import type { ConsultingType } from './filters';
-import { useConsultingDocuments } from './use-consulting-documents';
 import { useConsultingFeeEstimate, useConsultingFeeItems } from './use-consulting';
-import form from '../sale-application-management/sale-application-form.module.scss';
+import form from '../_shared/application-form.module.scss';
+import parts from '../_shared/application-parts.module.scss';
 import styles from './consulting.module.scss';
 
 // Register / Edit Consulting Application (VPA050103P01, Figma 5029:162005, policies 5029:163120).
@@ -105,13 +93,7 @@ export default function ConsultingFormPopup({
   const isEdit = d !== null;
   const offline = d?.aplyPathCd !== 'WEB';
 
-  const save = useSaveTradeApplication();
-  const upload = useUploadFormScans();
-  const cancel = useCancelApplication();
-  const check = useCheckApplicationDocuments();
-  const change = useChangeTradeApplicationOfficer();
-  const receive = useReceiptTradeApplication();
-  const saving = [save, upload, cancel, check, change, receive].some((m) => m.isPending);
+  const { saving, register, write, discontinue } = useApplicationSave('consulting', onClose);
 
   const [type, setType] = useState<ConsultingType>(d?.cnsltTyCd ?? 'SALE');
   const [inquiry, setInquiry] = useState(d?.srcInqryPstNo ?? '');
@@ -122,7 +104,7 @@ export default function ConsultingFormPopup({
   const [mbrNo, setMbrNo] = useState<string | null>(d?.mbrNo ?? null);
   const [contact, setContact] = useState<Contact>({});
   const [crncCd, setCrncCd] = useState(d?.crncCd === 'USD' ? 'USD' : 'VND');
-  const [target, setTarget] = useState<ConsultingTarget | null>(null);
+  const [target, setTarget] = useState<ApplicationTarget | null>(null);
   const [fee, setFee] = useState(d?.feeMngId ?? '');
   const [purpose, setPurpose] = useState(d?.cnsltDmndPrpsCn ?? '');
   const [files, setFiles] = useState<File[]>([]);
@@ -130,21 +112,18 @@ export default function ConsultingFormPopup({
   const [sub, setSub] = useState<SubPopup>(null);
   const clearError = (key: ErrorKey) => setErrors((prev) => ({ ...prev, [key]: undefined }));
 
-  const documents = useConsultingDocuments(d ?? undefined);
+  const documents = useApplicationDocuments('consulting', d ?? undefined);
   const { data: member } = useMemberLookup(isEdit ? null : mbrNo);
   const items = useConsultingFeeItems();
   const estimate = useConsultingFeeEstimate(fee, crncCd);
 
-  // ── What the signed-in employee may change (older servers send no list) ─────
-  const can = (action: string) => !d?.availableActions || d.availableActions.includes(action);
-  const status = d ? displayStatusOf(d) : undefined;
-  const closed = status === 'ACCEPTED' || status === 'DISCONTINUED';
-  const pendingApproval = status === 'PENDING_APPROVAL';
-  const canUpdate = !isEdit || (!closed && !pendingApproval && can('UPDATE'));
-  const canStaff = !isEdit || (!closed && (can('RECEIVE') || can('CHANGE_OFFICER')));
-  const canDocuments =
-    !isEdit || (!closed && !pendingApproval && (can('CHECK_DOCUMENTS') || can('RECEIVE')));
-  const canDiscontinue = isEdit && !closed && !pendingApproval && can('CANCEL');
+  // ── What the signed-in employee may change ──────────────────────────────────
+  const rights = editRights(d);
+  const { status, closed, pendingApproval } = rights;
+  const canUpdate = rights.update;
+  const canStaff = rights.staff;
+  const canDocuments = rights.documents;
+  const canDiscontinue = rights.discontinue;
   const approval = d ? approvalOf(d) : null;
   const rejected = d?.approvalStage === 'REJECTED';
 
@@ -194,91 +173,23 @@ export default function ConsultingFormPopup({
     return Object.keys(next).length === 0 && !invalidContact;
   };
 
-  const register = async () => {
-    if (!target || !mbrNo) return;
-    const scans = files.length
-      ? await upload.mutateAsync({ kind: 'consulting', files })
-      : undefined;
-    const result = await save.mutateAsync({
-      kind: 'consulting',
-      id: null,
-      body: {
-        mbrNo,
-        cnsltTyCd: type,
-        srcInqryPstNo: inquiry.trim() || undefined,
-        feeMngId: fee,
-        cnsltDmndPrpsCn: purpose.trim(),
-        crncCd: crncCd as 'VND' | 'USD',
-        ...(target.trgtTypeCd === 'LOT' ? { bndLotId: target.bndLotId } : { bndCd: target.bndCd }),
-        aplySttsCd: staff ? 'PRCS' : 'RCPT',
-        tkcgEmpNo: staff?.no,
-        approverEmpNo: approver?.no,
-        scanFileId: scans?.fileUnqId,
-      },
-    });
-    // The checklist exists only once the application does.
-    if (documents.changed) {
-      try {
-        const id = result.data?.srvcAplyId;
-        if (!id) throw new Error(t('messages.trade.documentsNotSaved'));
-        const checklist = (await getTradeApplication('consulting', id)).data?.documents;
-        if (!checklist?.length) throw new Error(t('messages.trade.documentsNotSaved'));
-        await check.mutateAsync({
-          kind: 'consulting',
-          id,
-          ...documents.prepare(checklist).request,
-        });
-      } catch (error) {
-        toast.warning(
-          t('messages.trade.registeredDocumentsFailed', { reason: errorMessage(error) }),
-        );
-        onClose();
-        return;
-      }
-    }
-    toast.success(t('messages.trade.registered'));
-    onClose();
-  };
-
-  const write = async (stored: TradeApplicationDetail) => {
-    const id = stored.srvcAplyId;
-    const key = { kind: 'consulting', id } as const;
-    const receiving =
-      !!stored.availableActions?.includes('RECEIVE') || stored.srvcPrcsSttsCd === 'RCPT';
-    let wrote = false;
-    try {
-      if (fieldsChanged) {
-        let request = body;
-        if (files.length) {
-          const group = await upload.mutateAsync({
-            kind: 'consulting',
-            files,
-            fileUnqId: stored.esntlDcmntScnFile,
-          });
-          request = { ...body, scanFileId: group.fileUnqId };
+  const registerBody = (): SaveTradeApplicationRequest | null =>
+    target && mbrNo
+      ? {
+          mbrNo,
+          cnsltTyCd: type,
+          srcInqryPstNo: inquiry.trim() || undefined,
+          feeMngId: fee,
+          cnsltDmndPrpsCn: purpose.trim(),
+          crncCd: crncCd as 'VND' | 'USD',
+          ...(target.trgtTypeCd === 'LOT'
+            ? { bndLotId: target.bndLotId }
+            : { bndCd: target.bndCd }),
+          aplySttsCd: staff ? 'PRCS' : 'RCPT',
+          tkcgEmpNo: staff?.no,
+          approverEmpNo: approver?.no,
         }
-        await save.mutateAsync({ ...key, body: request });
-        wrote = true;
-      }
-      // Receiving comes first: only the officer in charge records the documents.
-      if (documents.changed && !receiving) {
-        await check.mutateAsync({ ...key, ...documents.request });
-        wrote = true;
-      }
-      if (staffChanged && staff) {
-        await (receiving ? receive : change).mutateAsync({ ...key, tkcgEmpNo: staff.no });
-        wrote = true;
-      }
-      if (documents.changed && receiving) await check.mutateAsync({ ...key, ...documents.request });
-      toast.success(t('messages.trade.saved'));
-      onClose();
-    } catch (error) {
-      const message = errorMessage(error);
-      toast.error(wrote ? t('messages.trade.partlySaved', { reason: message }) : message);
-      // Reopening reads what was stored, so a retry does not repeat it.
-      if (wrote) onClose();
-    }
-  };
+      : null;
 
   const confirm = (content: string, onOk: () => void) =>
     dialog.confirm({
@@ -298,15 +209,7 @@ export default function ConsultingFormPopup({
         hasChanges
           ? t('messages.trade.confirmDiscontinueUnsaved')
           : t('messages.trade.confirmDiscontinue'),
-        () => {
-          cancel
-            .mutateAsync({ kind: 'consulting', id: d.srvcAplyId, reason: reason.trim() })
-            .then(() => {
-              toast.success(t('messages.trade.saved'));
-              onClose();
-            })
-            .catch((error: unknown) => toast.error(errorMessage(error)));
-        },
+        () => void discontinue(d.srvcAplyId, reason.trim()),
       );
       return;
     }
@@ -316,24 +219,14 @@ export default function ConsultingFormPopup({
     }
     if (!validate()) return;
     if (d) {
-      const questions = [
-        documents.changed &&
-          (documents.request.complete
-            ? t('messages.trade.confirmDocumentsComplete')
-            : documents.request.missingNote
-              ? t('messages.trade.confirmSupplement')
-              : t('messages.trade.confirmChecklist')),
-        staffChanged && t('messages.trade.confirmStaff', { name: staff?.name }),
-      ].filter(Boolean);
-      if (questions.length) confirm(questions.join(' '), () => void write(d));
-      else await write(d);
+      const changes = { body, files, documents, staff: staffChanged ? staff : null };
+      const questions = saveQuestions(documents, staffChanged ? staff?.name : undefined);
+      if (questions.length) confirm(questions.join(' '), () => void write(d, changes));
+      else await write(d, changes);
       return;
     }
-    try {
-      await register();
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
+    const request = registerBody();
+    if (request) await register(request, files, documents);
   };
 
   // ── Stepper ─────────────────────────────────────────────────────────────────
@@ -354,7 +247,7 @@ export default function ConsultingFormPopup({
   };
 
   const received = common('detail.stepStatus.received');
-  const stepBadges: ({ color: StatusBadgeColor; text: string } | null)[] = [
+  const stepBadges: (StepBadge | null)[] = [
     { color: 'green', text: received },
     documents.request.complete
       ? { color: 'green', text: received }
@@ -457,27 +350,11 @@ export default function ConsultingFormPopup({
             ]}
           />
 
-          <ol className={form.stepper}>
-            {STEPS.map((step, index) => {
-              const badge = stepBadges[index];
-              return (
-                <li
-                  key={step}
-                  data-phase={phaseOf(index)}
-                  aria-current={index === current ? 'step' : undefined}
-                >
-                  <div className={form.stepHead}>
-                    <StepCircle phase={phaseOf(index)} number={index + 1} />
-                    <strong>{common(`detail.steps.${step}`)}</strong>
-                  </div>
-                  <div className={form.stepDoc}>
-                    <span>{common(`detail.stepDocs.${step}`)}</span>
-                    {badge && <StatusBadge color={badge.color}>{badge.text}</StatusBadge>}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <ProgressStepper
+            current={current}
+            phaseOf={phaseOf}
+            badgeOf={(index) => stepBadges[index]}
+          />
 
           {blockTitle(
             0,
@@ -567,18 +444,7 @@ export default function ConsultingFormPopup({
           <div className={form.table}>
             <div className={form.row}>
               <Field label={common('form.receivedDocuments')}>
-                <div className={form.documents}>
-                  {documents.types.map((doc) => (
-                    <AppCheckbox
-                      key={doc.docTypCd}
-                      disabled={!canDocuments}
-                      checked={documents.received.has(doc.docTypCd)}
-                      onChange={(e) => documents.toggle(doc.docTypCd, e.target.checked)}
-                    >
-                      {doc.label}
-                    </AppCheckbox>
-                  ))}
-                </div>
+                <DocumentChecklist documents={documents} disabled={!canDocuments} />
               </Field>
             </div>
             {!documents.request.complete && (
@@ -605,7 +471,7 @@ export default function ConsultingFormPopup({
                 <ActionButton
                   intent="quaternary"
                   appearance="outlined"
-                  disabled={pendingApproval || !can('REQUEST_APPROVAL') || saving}
+                  disabled={pendingApproval || !rights.requestApproval || saving}
                   onClick={() => {
                     if (hasChanges) toast.info(t('messages.trade.saveBeforeApproval'));
                     else setSub('request');
@@ -723,7 +589,7 @@ export default function ConsultingFormPopup({
                     </span>
                   </Field>
                 </div>
-                <ConsultingContact
+                <ApplicationContact
                   detail={d}
                   changes={contact}
                   onChange={offline && canUpdate ? setContact : undefined}
@@ -752,7 +618,7 @@ export default function ConsultingFormPopup({
                 </div>
                 <div className={form.row}>
                   <Field label={common('detail.details.phone')}>
-                    <div className={styles.phone}>
+                    <div className={parts.phone}>
                       <AppSelect
                         disabled
                         aria-label={consulting('form.countryCode')}
@@ -872,7 +738,7 @@ export default function ConsultingFormPopup({
       </Popup>
 
       {sub === 'history' && d && (
-        <ConsultingHistory id={d.srvcAplyId} onClose={() => setSub(null)} />
+        <ApplicationHistory kind="consulting" id={d.srvcAplyId} onClose={() => setSub(null)} />
       )}
       {sub === 'view' && d && <ViewConsultingApplication detail={d} onClose={() => setSub(null)} />}
       {sub === 'member' && (
@@ -886,7 +752,8 @@ export default function ConsultingFormPopup({
         />
       )}
       {sub === 'npl' && (
-        <ConsultingTargetSearch
+        <ApplicationTargetSearch
+          kind="consulting"
           type={type}
           onClose={() => setSub(null)}
           onSelect={(picked) => {

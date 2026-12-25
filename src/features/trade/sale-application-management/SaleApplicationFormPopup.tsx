@@ -59,7 +59,7 @@ import {
   useLinkedTarget,
   useRegisterSaleApplication,
 } from './use-sale-application-form';
-import styles from './sale-application-form.module.scss';
+import styles from '../_shared/application-form.module.scss';
 
 // Register / Edit Debt Sale Brokerage Application (VPA050102P01, Figma 5029:155519, policies 5029:156325).
 // TODO(schema): the server has no field for the approver chosen here, the approval round, contact changes and a new

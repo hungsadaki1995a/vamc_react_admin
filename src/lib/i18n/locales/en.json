@@ -691,7 +691,8 @@
       "confirmSupplement": "Send the supplement request to the applicant?",
       "confirmChecklist": "Save the document check?",
       "confirmStaff": "Assign this application to {{name}}?",
-      "confirmChanges": "Confirm Changes"
+      "confirmChanges": "Confirm Changes",
+      "desiredPurchasePriceRequired": "Enter the desired purchase price."
     },
     "approval": {
       "requested": "Approval requested.",
@@ -1460,6 +1461,38 @@
         "second": "{{status}} ({{round}}nd)",
         "third": "{{status}} ({{round}}rd)",
         "other": "{{status}} ({{round}}th)"
+      }
+    },
+    "purchaseApplication": {
+      "title": "Debt Purchase Brokerage Application Management",
+      "desiredPurchasePrice": "Desired Purchase Price",
+      "form": {
+        "registerTitle": "Register Debt Purchase Brokerage Application",
+        "editTitle": "Edit Debt Purchase Brokerage Application",
+        "nationality": "Nationality",
+        "purchaseInformation": "Purchase Information",
+        "pricePlaceholder": "Enter desired purchase price"
+      },
+      "detail": {
+        "title": "Debt Purchase Brokerage Application Details"
+      },
+      "view": {
+        "heading": "Debt Purchase Brokerage Application"
+      },
+      "documents": {
+        "APLY_FORM": "Debt Purchase Brokerage Request (signed)",
+        "TRGT_DOC": "Target Customer Documents"
+      },
+      "targets": {
+        "countCollaterals": "{{count}} collateral items"
+      },
+      "countries": {
+        "VNM": "Vietnam",
+        "KOR": "Korea",
+        "JPN": "Japan",
+        "SGP": "Singapore",
+        "USA": "United States",
+        "CHN": "China"
       }
     }
   },

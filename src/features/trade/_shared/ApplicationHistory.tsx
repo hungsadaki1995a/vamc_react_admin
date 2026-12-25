@@ -2,15 +2,24 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
-import type { ApplicationChange } from '@/api/trade/trade-api';
+import type { ApplicationChange, TradeAppKind } from '@/api/trade/trade-api';
 import { formatDateTime } from '@/utils/date-format';
-import { consulting } from './consulting-display';
-import { useConsultingChanges } from './use-consulting';
+import { consulting } from './application-display';
+import { useApplicationChanges } from './use-application-details';
 
-export default function ConsultingHistory({ id, onClose }: { id: string; onClose: () => void }) {
+/** Application Change History (VPA021800P01). */
+export default function ApplicationHistory({
+  kind,
+  id,
+  onClose,
+}: {
+  kind: TradeAppKind;
+  id: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const { data, isFetching, isError } = useConsultingChanges(id, page);
+  const { data, isFetching, isError } = useApplicationChanges(kind, id, page);
   return (
     <Popup
       open

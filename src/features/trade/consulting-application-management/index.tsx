@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import Popup from '@/components/common/popup/Popup';
 import {
   SysButton,
   SysFilterItem,
@@ -26,16 +25,7 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import { applicationNo } from '@/api/trade/trade-api';
 import type { TradeApplicationListItem as Row } from '@/api/trade/trade-api';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
-import {
-  useDownloadTradeApplicationsExcel,
-  useTradeApplication,
-  useTradeApplications,
-} from '../_shared/use-trade-applications';
-import ConsultingApproval from './ConsultingApproval';
-import ConsultingDetail from './ConsultingDetail';
-import ConsultingFormPopup from './ConsultingFormPopup';
-import { ConsultingViewer } from './ViewConsultingApplication';
-import { useConsultingEditForm } from './use-consulting';
+import ApplicationEditLoader from '../_shared/ApplicationEditLoader';
 import {
   channelText,
   dateText,
@@ -45,60 +35,33 @@ import {
   consulting,
   displayStatusOf,
   statusText,
-  typeText,
-} from './consulting-display';
+} from '../_shared/application-display';
 import {
   CHANNELS,
-  CONSULTING_TYPES,
   DEFAULT_SORT,
   STATUSES,
-  createInitialFilter,
   isInvalidPeriod,
-  toConsultingSearch,
   toServerSort,
-} from './filters';
-import type { ConsultingFilter, DisplayStatus, StatusFilter } from './filters';
-import styles from './list.module.scss';
+} from '../_shared/application-filters';
+import type { DisplayStatus, StatusFilter } from '../_shared/application-filters';
+import {
+  useDownloadTradeApplicationsExcel,
+  useTradeApplications,
+} from '../_shared/use-trade-applications';
+import ConsultingApproval from './ConsultingApproval';
+import ConsultingDetail from './ConsultingDetail';
+import ConsultingFormPopup from './ConsultingFormPopup';
+import { ConsultingViewer } from './ViewConsultingApplication';
+import { typeText } from './consulting-display';
+import { CONSULTING_TYPES, createInitialFilter, toConsultingSearch } from './filters';
+import type { ConsultingFilter } from './filters';
+import styles from '../_shared/application-list.module.scss';
 
 // Consulting Application Management — VPA05010301 (menu A05010300).
 // Route: /transaction/consulting-application.
 
 /** null closed, `new` Register, else Edit of that application (`focusStaff`: from [Assign Staff]). */
 type FormState = null | 'new' | { id: string; focusStaff?: boolean };
-
-/** Edit starts from the application as it is now, not from a cached copy. */
-function EditLoader({
-  id,
-  focusStaff,
-  onClose,
-}: {
-  id: string;
-  focusStaff?: boolean;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const { data, isFetching, isFetchedAfterMount, isError } = useTradeApplication('consulting', id);
-  const [detail, setDetail] = useState<typeof data>();
-  // An offline application is edited with its contact values in clear (the details mask them).
-  const clear = data?.aplyPathCd === 'MANL' && (data.availableActions?.includes('UPDATE') ?? true);
-  const editForm = useConsultingEditForm(id, clear);
-  const fresh = clear ? editForm.data : data;
-  if (!detail && data?.srvcAplyId === id && fresh && isFetchedAfterMount && !isFetching)
-    setDetail(fresh);
-  if (!detail)
-    return (
-      <Popup
-        open
-        width={480}
-        title={consulting('form.editTitle')}
-        onCancel={onClose}
-        cancelText={t('messages.dialog.close')}
-      >
-        {isError || editForm.isError ? t('messages.trade.loadFailed') : '…'}
-      </Popup>
-    );
-  return <ConsultingFormPopup detail={detail} focusStaff={focusStaff} onClose={onClose} />;
-}
 
 export default function ConsultingApplicationManagement() {
   const { t } = useTranslation();
@@ -403,12 +366,21 @@ export default function ConsultingApplicationManagement() {
       {form === 'new' && <ConsultingFormPopup detail={null} onClose={() => setForm(null)} />}
       {/* Closing Edit goes back to what was behind it: the details, or the list. */}
       {form && form !== 'new' && (
-        <EditLoader
+        <ApplicationEditLoader
           key={form.id}
+          kind="consulting"
           id={form.id}
-          focusStaff={form.focusStaff}
+          title={consulting('form.editTitle')}
           onClose={() => setForm(null)}
-        />
+        >
+          {(detail) => (
+            <ConsultingFormPopup
+              detail={detail}
+              focusStaff={form.focusStaff}
+              onClose={() => setForm(null)}
+            />
+          )}
+        </ApplicationEditLoader>
       )}
       {viewId && <ConsultingViewer id={viewId} onClose={() => setViewId(null)} />}
       {requestId && (

@@ -1,30 +1,36 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ConsultingTarget } from '@/api/trade/trade-api';
+import type { ApplicationTarget, TradeAppKind } from '@/api/trade/trade-api';
 import ActionButton from '@/components/common/actions/ActionButton';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
 import TextInput from '@/components/inputs/TextInput';
-import { consulting, moneyText } from './consulting-display';
-import { useConsultingTargetSearch } from './use-consulting';
-import styles from './consulting.module.scss';
+import { consulting, moneyText } from './application-display';
+import { useApplicationTargetSearch } from './use-application-details';
+import styles from './application-parts.module.scss';
 
-/** Link NPL: only listed targets for a purchase consulting (filtered by the server). */
-export default function ConsultingTargetSearch({
+/**
+ * Link NPL (VPA021700P01): one NPL or one LOT. The server leaves out what cannot be linked: for a purchase (and a
+ * purchase consulting) only listed targets, for a purchase also those in another transaction.
+ */
+export default function ApplicationTargetSearch({
+  kind,
   type,
   onClose,
   onSelect,
 }: {
-  type: 'SALE' | 'PUR';
+  kind: TradeAppKind;
+  /** Consulting type (consulting only). */
+  type?: 'SALE' | 'PUR';
   onClose: () => void;
-  onSelect: (target: ConsultingTarget) => void;
+  onSelect: (target: ApplicationTarget) => void;
 }) {
   const { t } = useTranslation();
   const [keyword, setKeyword] = useState('');
   const [debtor, setDebtor] = useState('');
   const [query, setQuery] = useState({ keyword: '', debtor: '', page: 1 });
-  const [selected, setSelected] = useState<ConsultingTarget>();
-  const { data, isFetching, isError, refetch } = useConsultingTargetSearch(type, query);
+  const [selected, setSelected] = useState<ApplicationTarget>();
+  const { data, isFetching, isError, refetch } = useApplicationTargetSearch(kind, type, query);
 
   function search() {
     setSelected(undefined);
@@ -32,7 +38,7 @@ export default function ConsultingTargetSearch({
       void refetch();
     setQuery({ keyword: keyword.trim(), debtor: debtor.trim(), page: 1 });
   }
-  const valid = (row: ConsultingTarget) =>
+  const valid = (row: ApplicationTarget) =>
     row.trgtTypeCd === 'LOT' ? !!row.bndLotId : !!row.bndCd;
 
   return (
@@ -72,7 +78,7 @@ export default function ConsultingTargetSearch({
       {isError ? (
         <div role="alert">{t('messages.trade.targetsLoadFailed')}</div>
       ) : (
-        <DataTable<ConsultingTarget>
+        <DataTable<ApplicationTarget>
           loading={isFetching}
           rowKey="trgtCd"
           dataSource={data?.content ?? []}

@@ -14,6 +14,8 @@ export interface MemberLookup {
   /** P individual, O organisation, F foreign. */
   mbrTypeCd?: string;
   mbrTypeNm?: string;
+  /** Nationality (ISO 3-alpha, e.g. VNM); individuals only. */
+  ntnCd?: string;
   /** S = active. */
   mbrSttsCd?: string;
   mbrSttsNm?: string;
@@ -67,7 +69,7 @@ interface MemberDetailParts {
     mbrGrdCd?: string;
   };
   account?: { intlTelnoNtnNo?: string; telno?: string; emlAddr?: string };
-  identity?: { fullNm?: string };
+  identity?: { fullNm?: string; ntnCd?: string };
   corporate?: { orgnzNm?: string; headOfficeAddress?: MemberAddress };
 }
 
@@ -87,6 +89,7 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
       mbrNm: identity?.fullNm ?? corporate?.orgnzNm,
       mbrTypeCd: basic?.mbrTypeCd,
       mbrTypeNm: basic?.mbrTypeNm,
+      ntnCd: identity?.ntnCd,
       mbrSttsCd: basic?.mbrSttsCd,
       mbrSttsNm: basic?.mbrSttsNm,
       orgnzNm: corporate?.orgnzNm,

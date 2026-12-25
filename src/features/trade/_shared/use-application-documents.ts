@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { TradeApplicationDetail, YesNo } from '@/api/trade/trade-api';
-import { consulting } from './consulting-display';
+import type { TradeAppKind, TradeApplicationDetail, YesNo } from '@/api/trade/trade-api';
+import { text } from './application-display';
 
 type Checklist = NonNullable<TradeApplicationDetail['documents']>;
 
@@ -10,14 +10,21 @@ const draft: Checklist = [
   { docTypCd: 'TRGT_DOC', reqYn: 'N' },
 ];
 const TRANSLATED = new Set(draft.map((doc) => doc.docTypCd));
+/** Where the names of the checklist documents are, per kind. */
+const LABELS: Partial<Record<TradeAppKind, string>> = {
+  consulting: 'trade.consultingApplication.documents',
+  purchase: 'trade.purchaseApplication.documents',
+};
 
-export function useConsultingDocuments(detail?: TradeApplicationDetail) {
+/** Received Documents and Supplement Request of the Document Check block. */
+export function useApplicationDocuments(kind: TradeAppKind, detail?: TradeApplicationDetail) {
   const rows = detail?.documents?.length ? detail.documents : draft;
   const types = rows.map((doc) => ({
     docTypCd: doc.docTypCd,
-    label: TRANSLATED.has(doc.docTypCd)
-      ? consulting(`documents.${doc.docTypCd}`)
-      : doc.docTypNm || doc.docTypCd,
+    label:
+      LABELS[kind] && TRANSLATED.has(doc.docTypCd)
+        ? text(`${LABELS[kind]}.${doc.docTypCd}`)
+        : doc.docTypNm || doc.docTypCd,
   }));
   const [received, setReceived] = useState<ReadonlySet<string>>(
     () => new Set(rows.filter((doc) => doc.rcvYn === 'Y').map((doc) => doc.docTypCd)),
