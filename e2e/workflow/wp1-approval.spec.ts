@@ -18,25 +18,21 @@ import {
 } from '../support/workflow-ui';
 import type { Locator, Page } from '@playwright/test';
 
-// WP1 acceptance: approval request (prcs01) → reject with a reason from the inbox (appr01) → request again →
-// approve from the inbox → approval information shows the three steps. One sale application, picked at run time.
-// Round 3: requester = who decided the previous step, business summary in the popups, menu badge, [Open] hands the
-// row to the application board, "Other" chip filters, times in Vietnam time, history names.
+// WP1 acceptance: approval request (prcs01) → reject with a reason in Approval Management (appr01) → request again →
+// approve there → approval information shows the three steps. One sale application, picked at run time.
+// Also: Staff in Charge = who decided the previous step (masked in the list), business detail in the popup, menu
+// badge, previous rejection reason on the repeated request, times in Vietnam time, history names.
 
 test.describe.configure({ mode: 'serial' });
 
 let id = '';
 const REASON = `e2e: documents unreadable ${Date.now()}`;
 
-async function inboxRow(page: Page): Promise<{ panel: Locator; row: Locator }> {
+const TITLE = 'Debt Sale Brokerage Application Receipt Approval';
+
+/** The waiting receipt approval of the picked application in Approval Management. */
+async function approvalRow(page: Page): Promise<{ panel: Locator; row: Locator }> {
   const panel = await openScreen(page, MENU.approvals);
-  const saleChip = panel.getByRole('tab', { name: /^Sale/ });
-  await expect(saleChip).toBeVisible();
-  // The count comes from /inbox/summary, which may answer after the chip is drawn.
-  await expect
-    .poll(async () => Number(await saleChip.locator('span').innerText()))
-    .toBeGreaterThanOrEqual(1);
-  await saleChip.click();
   const row = panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) });
   await expect(row).toBeVisible();
   return { panel, row };
@@ -77,37 +73,29 @@ test('W1-1 prcs01 requests the receipt approval with an approver', async ({ brow
 });
 
 test('W1-2 appr01 rejects from Approval Management; a reason is required', async ({ browser }) => {
-  // [Open] hands the row to the sale application board, which opens the processing popup.
-  const opener = await staffPage(browser, 'appr01');
-  await expect(opener.locator('.icon-rail .rail-count')).toBeVisible(); // waiting count on the menu
-  const first = await inboxRow(opener);
-  await first.row.getByRole('button', { name: 'Open' }).click();
-  await expect(opener.locator(`.ant-modal-wrap [data-record-key="${id}"]`)).toHaveCount(1);
-  await shot(opener, 'wp1-open-from-inbox');
-  await opener.context().close();
-
   const page = await staffPage(browser, 'appr01');
-  const { panel, row } = await inboxRow(page);
-  // Requester = the officer who sent the step-3 request, not the receiver who opened the session.
-  await expect(row).toContainText('Default Processing Officer');
+  await expect(page.locator('.icon-rail .rail-count')).toBeVisible(); // waiting count on the menu
+  const { panel, row } = await approvalRow(page);
+  // The officer who sent the step-3 request, not the receiver who opened the session.
+  await expect(row).toContainText('De*** Officer');
   await shot(page, 'wp1-inbox');
-  await row.getByRole('button', { name: 'Reject' }).click();
+  await row.click();
 
-  const reject = topModal(page);
-  await expect(reject.locator('.ant-modal-title')).toHaveText('Reject');
-  // Business content from GET /approvals/{id} `target`: readable number, member, NPL.
+  const popup = topModal(page);
+  await expect(popup.locator('.ant-modal-title')).toHaveText(TITLE);
+  await expect(popup).toContainText('Default Processing Officer');
   const application = await getApplication('sale', id, 'appr01');
-  await expect(reject).toContainText(application.srvcAplyNo ?? id);
-  await expect(reject).toContainText('Member');
-  await expect(reject).toContainText(/NPL|LOT/);
-  const submit = reject.getByRole('button', { name: 'Submit' });
-  await reject.getByRole('checkbox').check();
+  await expect(popup).toContainText(application.srvcAplyNo ?? id);
+  await expect(popup).toContainText('Applicant Member Code');
+  await expect(popup).toContainText('NPL Code');
+  await popup.getByRole('button', { name: 'Reject', exact: true }).click();
+  const submit = popup.getByRole('button', { name: 'Reject', exact: true });
   await expect(submit).toBeDisabled(); // no reason
-  await reject.locator('textarea').fill(REASON);
+  await popup.locator('textarea').fill(REASON);
   await expect(submit).toBeEnabled();
   await shot(page, 'wp1-reject');
   await submit.click();
-  await expect(reject).toBeHidden();
+  await expect(popup).toBeHidden();
   await expect(
     panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) }),
   ).toHaveCount(0);
@@ -121,34 +109,15 @@ test('W1-2 appr01 rejects from Approval Management; a reason is required', async
 test('W1-3 appr01 approves the repeated request from Approval Management', async ({ browser }) => {
   await requestApproval('sale', id);
   const page = await staffPage(browser, 'appr01');
-  // "Other" is a real filter now (GET /approvals/inbox?kind=other).
-  const inbox = await openScreen(page, MENU.approvals);
-  const other = page.waitForResponse(
-    (r) => r.url().includes('/api/v1/approvals/inbox?') && r.url().includes('kind=other'),
-  );
-  await inbox.getByRole('tab', { name: /^Other/ }).click();
-  expect((await other).status()).toBe(200);
-  await expect(inbox.getByRole('tab', { name: /^Other/ })).toHaveAttribute('aria-selected', 'true');
-  const { panel, row } = await inboxRow(page);
+  const { panel, row } = await approvalRow(page);
+  await row.click();
 
-  // [Info] from the inbox: the session in progress with its steps.
-  await row.getByRole('button', { name: 'Info' }).click();
-  const info = topModal(page);
-  await expect(info.locator('.ant-modal-title')).toHaveText('Approval Information');
-  await expect(info.locator('.ant-table-row')).toHaveCount(3);
-  await info.locator('button', { hasText: 'Close' }).click();
-  await expect(info).toBeHidden();
-
-  await row.getByRole('button', { name: 'Approve' }).click();
-  const approve = topModal(page);
-  await expect(approve.locator('.ant-modal-title')).toHaveText('Approve');
-  const confirm = approve.getByRole('button', { name: 'Confirm' });
-  await expect(confirm).toBeDisabled();
-  await approve.locator('textarea').fill('Approved (e2e).');
-  await approve.getByRole('checkbox').check();
+  const popup = topModal(page);
+  await expect(popup.locator('.ant-modal-title')).toHaveText(TITLE);
+  await expect(popup).toContainText(REASON); // the previous rejection reason
   await shot(page, 'wp1-approve');
-  await confirm.click();
-  await expect(approve).toBeHidden();
+  await popup.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(popup).toBeHidden();
   await expect(
     panel.locator('.ant-table-row', { hasText: await applicationText('sale', id) }),
   ).toHaveCount(0);

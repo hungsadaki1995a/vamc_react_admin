@@ -100,6 +100,8 @@ export interface NplDetail extends NplItem {
     reason?: string;
   } | null;
   delYn?: 'Y' | 'N';
+  /** Deletion reason, once deleted. */
+  delRsn?: string;
   pblntEndDmy?: string;
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
   /** Null for a single NPL. */
@@ -395,8 +397,15 @@ export interface CollateralAssetDetail {
   characteristics?: CollateralCharacteristic[];
   linkedNpls?: CollateralLinkedNpl[];
   delYn?: string;
+  /** Deletion reason, once deleted. */
+  delRsn?: string;
   /** Set while a deletion request waits for approval. */
-  deletionRequest?: { atrzHstryId?: string; approverNm?: string; requestedAt?: string } | null;
+  deletionRequest?: {
+    atrzHstryId?: string;
+    approverNm?: string;
+    requestedAt?: string;
+    reason?: string;
+  } | null;
   crtDt?: string;
   crtByNm?: string;
   crtSrcCd?: string;

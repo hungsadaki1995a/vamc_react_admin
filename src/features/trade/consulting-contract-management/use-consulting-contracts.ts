@@ -25,5 +25,8 @@ export const useDownloadConsultingContractsExcel = () =>
     downloadConsultingContractsExcel(params),
   );
 
-export const useConsultingContract = (id: string) =>
-  useApiQuery([...KEY, 'detail', id], () => getConsultingContract(id));
+/** Skipped while `id` is empty. */
+export const useConsultingContract = (id: string | null) =>
+  useApiQuery([...KEY, 'detail', id], () => getConsultingContract(id as string), {
+    enabled: !!id,
+  });

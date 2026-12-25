@@ -17,6 +17,7 @@ import {
   openScreen,
   staffPage,
   submitApprovalRequest,
+  topModal,
   uploadSamplePdf,
 } from '../support/workflow-ui';
 
@@ -25,11 +26,6 @@ import {
 // approval (appr01 "Signing Complete" in the contract popup) → signed scan → conclusion (PROGS) with fees.
 
 const KINDS: TradeKind[] = ['sale', 'purchase', 'consulting'];
-const INBOX_CHIP: Record<TradeKind, RegExp> = {
-  sale: /^Sale/,
-  purchase: /^Purchase/,
-  consulting: /^Consulting/,
-};
 
 for (const kind of KINDS) {
   test(`W4-1 ${kind}: contract draft → approval → signing → conclusion`, async ({ browser }) => {
@@ -84,13 +80,14 @@ for (const kind of KINDS) {
     // appr01: approve the draft from Approval Management
     const appr = await staffPage(browser, 'appr01');
     const panel = await openScreen(appr, MENU.approvals);
-    await panel.getByRole('tab', { name: INBOX_CHIP[kind] }).click();
     const no = (await getContract(kind, ctrtCd)).srvcCtrtNo;
     const row = panel.locator('.ant-table-row', {
       hasText: new RegExp(no ? `${no}|${ctrtCd}` : ctrtCd),
     });
-    await row.getByRole('button', { name: 'Approve' }).click();
-    await confirmApproval(appr, 'Confirm');
+    await row.click();
+    const approval = topModal(appr);
+    await approval.getByRole('button', { name: 'Approve', exact: true }).click();
+    await expect(approval).toBeHidden();
     await expect.poll(async () => (await getContract(kind, ctrtCd)).ctrtSttsCd).toBe('DRFAPR');
     await appr.context().close();
 

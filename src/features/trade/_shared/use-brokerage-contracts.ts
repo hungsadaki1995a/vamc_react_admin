@@ -53,8 +53,11 @@ export const useDownloadBrokerageContractsExcel = (kind: BrokerageKind) =>
     downloadBrokerageContractsExcel(kind, params),
   );
 
-export const useBrokerageContract = (kind: BrokerageKind, id: string) =>
-  useApiQuery([...KEY, kind, 'detail', id], () => getBrokerageContract(kind, id));
+/** Skipped while `id` is empty. */
+export const useBrokerageContract = (kind: BrokerageKind, id: string | null) =>
+  useApiQuery([...KEY, kind, 'detail', id], () => getBrokerageContract(kind, id as string), {
+    enabled: !!id,
+  });
 
 export const useBrokerageMember = (kind: ContractKind, id: string) =>
   useApiQuery([...KEY, kind, 'member', id], () => getBrokerageContractMember(kind, id));

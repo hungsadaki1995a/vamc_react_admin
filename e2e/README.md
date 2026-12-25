@@ -87,16 +87,16 @@ E2E_WORKFLOW=1 … pnpm e2e --project workflow e2e/workflow/wp1-approval.spec.ts
   the same API chain as `docs/simulator/flow.py` (purchase / consulting contracts, fee schedule items of the kind).
 - Each test adds a `record` annotation with the ids it changed (JSON reporter / HTML report).
 
-| Spec                | Covers                                                                                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wp0-receipt`       | receipt with officer (3 kinds), contract list period (term overlap) / status filter, `dd/MM/yyyy`, single NPL code, member detail from the applicant                                          |
-| `wp1-approval`      | approval request → reject with reason / approve from Approval Management (requester, business summary, menu badge, [Open], "Other" chip), approval information in Vietnam time, history names |
-| `wp2-application`   | processing popup: scans, documents incomplete / complete, request approval, approve, cancel, officer change to `prcs02`, officer filter by role, running purchase contract warning            |
-| `wp3-manual`        | manual registration (member / NPL pickers, scan, officer; consulting: listed + typed collaterals) and edit sending only the changed field, 3 kinds                                            |
-| `wp4-contract-core` | contract draft (fee schedule item) → draft approval → draft registration → signature approval → signed scan → conclusion, 3 kinds                                                             |
-| `wp5-execution`     | fees (amount > 0), sale completion, EXTN annex lifecycle, renewal decision only within D-30 (409 TRD053 earlier), purchase agreement + delivery                                               |
-| `wp6-termination`   | termination chain (CMPL / CNCL, server guard shown), consulting without Expired                                                                                                               |
-| `wp7-consulting`    | consultant, report → approval → publication, member follow-up request → receive → answer                                                                                                      |
+| Spec                | Covers                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wp0-receipt`       | receipt with officer (3 kinds), contract list period (term overlap) / status filter, `dd/MM/yyyy`, single NPL code, member detail from the applicant                                                    |
+| `wp1-approval`      | approval request → reject with reason / approve from Approval Management (staff in charge, business detail, menu badge, previous rejection reason), approval information in Vietnam time, history names |
+| `wp2-application`   | processing popup: scans, documents incomplete / complete, request approval, approve, cancel, officer change to `prcs02`, officer filter by role, running purchase contract warning                      |
+| `wp3-manual`        | manual registration (member / NPL pickers, scan, officer; consulting: listed + typed collaterals) and edit sending only the changed field, 3 kinds                                                      |
+| `wp4-contract-core` | contract draft (fee schedule item) → draft approval → draft registration → signature approval → signed scan → conclusion, 3 kinds                                                                       |
+| `wp5-execution`     | fees (amount > 0), sale completion, EXTN annex lifecycle, renewal decision only within D-30 (409 TRD053 earlier), purchase agreement + delivery                                                         |
+| `wp6-termination`   | termination chain (CMPL / CNCL, server guard shown), consulting without Expired                                                                                                                         |
+| `wp7-consulting`    | consultant, report → approval → publication, member follow-up request → receive → answer                                                                                                                |
 
 ## Zalo demo flow (writes data)
 

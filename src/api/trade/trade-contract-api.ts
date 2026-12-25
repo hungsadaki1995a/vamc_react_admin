@@ -54,6 +54,7 @@ export interface CreateAnnexRequest {
 /** One approval session of the contract (draft, signature, annex, termination). */
 export interface ContractApprovalHistory {
   atrzHstryId: string;
+  atrzNo?: string;
   atrzProcCd?: string;
   atrzTrgtSeCd?: string;
   /** INPROGRESS, COMPLETED, REJECTED. */

@@ -13,12 +13,23 @@ export type ProgressStepperProps = {
   steps: ProgressStepItem[];
   current?: number;
   className?: string;
+  /** `navy`: finished steps in dark navy with grey connectors (approval popups). */
+  variant?: 'blue' | 'navy';
 };
 
 /** Horizontal progress stepper matching Figma Progress Stepper (4167:7496). */
-export default function ProgressStepper({ steps, current = 0, className }: ProgressStepperProps) {
+export default function ProgressStepper({
+  steps,
+  current = 0,
+  className,
+  variant = 'blue',
+}: ProgressStepperProps) {
   return (
-    <ol className={[styles.root, className].filter(Boolean).join(' ')}>
+    <ol
+      className={[styles.root, variant === 'navy' && styles.navy, className]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {steps.map((step, index) => {
         const status: StepStatus =
           step.status ?? (index < current ? 'completed' : index === current ? 'current' : 'next');
