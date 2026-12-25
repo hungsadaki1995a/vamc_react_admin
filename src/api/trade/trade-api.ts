@@ -609,6 +609,63 @@ export const getTradeApplication = (kind: TradeAppKind, id: string) =>
 export const getTradeApplicationReport = (kind: TradeAppKind, id: string) =>
   apiGet<TradeApplicationReport>(`/api/v1/reports/${kind}/applications/${encodeURIComponent(id)}`);
 
+export const getConsultingEditForm = (id: string) =>
+  apiGet<TradeApplicationDetail>(`${application('consulting', id)}/edit-form`);
+
+export const getConsultingApprovalInfo = (id: string) =>
+  apiGet<{
+    srvcAplyNo?: string;
+    tkcgEmpNm?: string;
+    approverEmpNo?: string;
+    approverEmpNm?: string;
+    atrzRound?: number;
+    feeArtclNm?: string;
+    requestableYn: YesNo;
+  }>(`${application('consulting', id)}/approval-request`);
+
+export interface ConsultingTarget {
+  trgtTypeCd: 'NPL' | 'LOT';
+  trgtCd: string;
+  trgtNm?: string;
+  bndCd?: string;
+  bndLotId?: string;
+  nplCnt?: number;
+  dbtrCd?: string;
+  dbtrNm?: string;
+  crncCd?: string;
+  prnBlnc?: number;
+}
+export const getConsultingTargets = (
+  cnsltTyCd: 'SALE' | 'PUR',
+  keyword: string,
+  debtor: string,
+  page: number,
+) =>
+  apiGet<PageResponse<ConsultingTarget>>(`${applications('consulting')}/npl-targets`, {
+    cnsltTyCd,
+    keyword,
+    debtor,
+    page,
+    size: 10,
+  });
+
+export interface ApplicationChange {
+  no?: number;
+  chgDt?: string;
+  chgItemNm?: string;
+  chgItemCd?: string;
+  bfrVal?: string;
+  aftVal?: string;
+  bfrNm?: string;
+  aftNm?: string;
+  chgByNm?: string;
+}
+export const getConsultingChanges = (id: string, page: number) =>
+  apiGet<PageResponse<ApplicationChange>>(`${application('consulting', id)}/change-histories`, {
+    page,
+    size: 10,
+  });
+
 /** M3–M7: manual registration of a paper application. */
 export const createTradeApplication = (kind: TradeAppKind, body: SaveTradeApplicationRequest) =>
   apiPost<TradeApplicationStatusResult>(applications(kind), body);
