@@ -1,0 +1,324 @@
+// Shared look of the Online Auction Management popups (summary header, info cards, monitor, printable record).
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-secondary, #64748b);
+}
+
+.rangePicker {
+  width: 100%;
+}
+
+.fill {
+  width: 100%;
+}
+
+/* ── Summary header of the detail popups ───────────────────────────────── */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(var(--summary-cols, 5), minmax(0, 1fr));
+  margin-bottom: 16px;
+  padding: 16px 8px;
+  border-radius: 8px;
+  background: var(--color-bg-subtle, #f5f6f8);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 16px;
+  border-left: 1px solid var(--color-border, #e2e5eb);
+
+  &:first-child {
+    border-left: none;
+  }
+}
+
+.summaryLabel {
+  font-size: var(--font-size-b3, 12px);
+  color: var(--color-text-secondary, #64748b);
+}
+
+.summaryValue {
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2329);
+  word-break: break-word;
+}
+
+.summarySub {
+  font-size: var(--font-size-b3, 12px);
+  color: var(--color-text-secondary, #64748b);
+}
+
+/* ── Form helpers ──────────────────────────────────────────────────────── */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.inlineGrow {
+  flex: 1;
+  min-width: 0;
+}
+
+.unit {
+  flex: none;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.amountInput {
+  flex: 1;
+  min-width: 120px;
+
+  :global(.ant-input-number-input) {
+    text-align: right;
+  }
+}
+
+.currencyInput {
+  flex: none;
+  width: 80px;
+}
+
+.multiline {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--color-bg-subtle, #f5f6f8);
+  color: var(--color-text-secondary, #64748b);
+}
+
+.warning {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-warning-border, #fed7aa);
+  border-radius: 6px;
+  background: var(--color-warning-bg, #fff7ed);
+  color: var(--color-warning-text, #9a3412);
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.required::after {
+  content: ' *';
+  color: var(--color-danger, #dc2626);
+}
+
+.fieldError {
+  margin-top: 4px;
+  font-size: var(--font-size-b3, 12px);
+  color: var(--color-danger, #dc2626);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 8px;
+}
+
+.toolbarGroup {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.statusSelect {
+  width: 220px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* ── Live monitor cards ────────────────────────────────────────────────── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--card-cols, 5), minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border, #e2e5eb);
+  border-radius: 8px;
+  background: var(--color-bg-container, #fff);
+}
+
+.cardLabel {
+  font-size: var(--font-size-b3, 12px);
+  color: var(--color-text-secondary, #64748b);
+}
+
+.cardValue {
+  font-size: var(--font-size-h4, 16px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary, #1f2329);
+  word-break: break-word;
+}
+
+.cardValue[data-tone='primary'] {
+  color: var(--color-primary, #1d4ed8);
+}
+
+.cardValue[data-tone='danger'] {
+  color: var(--color-danger, #dc2626);
+}
+
+.monitorHeader {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.monitorState {
+  margin-left: auto;
+  font-size: var(--font-size-b3, 12px);
+  font-weight: 400;
+  color: var(--color-text-secondary, #64748b);
+}
+
+/* ── Printable record / certificate ────────────────────────────────────── */
+.document {
+  padding: 24px 28px;
+  border: 1px solid var(--color-border, #e2e5eb);
+  background: var(--color-bg-container, #fff);
+  color: var(--color-text-primary, #1f2329);
+}
+
+.documentTitle {
+  margin: 0 0 4px;
+  font-size: var(--font-size-h3, 18px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.documentSubtitle {
+  margin-bottom: 20px;
+  text-align: center;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.documentSection {
+  margin: 16px 0 8px;
+  font-weight: 700;
+}
+
+.documentTable {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 6px 10px;
+    border: 1px solid var(--color-border, #e2e5eb);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 180px;
+    background: var(--color-bg-subtle, #f5f6f8);
+    font-weight: 600;
+  }
+}
+
+.documentTable[data-kind='bids'] {
+  th {
+    width: auto;
+    text-align: center;
+  }
+
+  td[data-align='right'] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td[data-align='center'] {
+    text-align: center;
+  }
+}
+
+// [Print] of the record / certificate: only the document of the open popup goes to paper.
+@media print {
+  :global(body:has([data-auction-document])) {
+    > :global(*:not(:has([data-auction-document]))),
+    :global(.ant-modal-mask),
+    :global(.ant-modal-header),
+    :global(.ant-modal-footer),
+    :global(.ant-modal-close),
+    :global(.ant-modal-root:not(:has([data-auction-document]))) {
+      display: none !important;
+    }
+
+    :global(.ant-modal-wrap) {
+      position: static;
+      overflow: visible;
+    }
+
+    :global(.ant-modal) {
+      width: 100% !important;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      top: 0;
+    }
+
+    :global(.ant-modal-container),
+    :global(.ant-modal-body) {
+      max-height: none !important;
+      padding: 0;
+      overflow: visible !important;
+      box-shadow: none;
+    }
+  }
+
+  .document {
+    border: none;
+    padding: 0;
+  }
+}
