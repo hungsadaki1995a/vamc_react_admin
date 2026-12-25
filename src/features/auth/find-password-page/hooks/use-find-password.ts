@@ -5,6 +5,7 @@ import type {
   EmpPasswordResetLinkRequest,
   EmpPasswordResetRequest,
   EmpPasswordResetTokenResponse,
+  EmpPasswordResetVerifyRequest,
 } from '@/api/generated/types.gen';
 import { ApiError } from '@/lib/api/error';
 
@@ -44,6 +45,24 @@ export function useRequestPasswordResetMutation() {
       },
     },
   );
+}
+
+/** Mutation hook for verifying a ZALO password-reset 6-digit code. */
+export function useVerifyResetTokenMutation() {
+  return useMutation<
+    EmpPasswordResetTokenResponse | undefined,
+    ApiError,
+    EmpPasswordResetVerifyRequest
+  >({
+    mutationFn: async (body) => {
+      try {
+        const response = await verifyResetToken({ body, throwOnError: true });
+        return response.data?.data;
+      } catch (err) {
+        throw ApiError.from(err);
+      }
+    },
+  });
 }
 
 /** Mutation hook for resetting the password with a verified token. */

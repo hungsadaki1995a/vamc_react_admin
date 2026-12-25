@@ -8,7 +8,10 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useLocaleStore } from '@/stores/locale-store';
 import { ApiError } from '@/lib/api/error';
-import { useRequestPasswordResetMutation } from '../hooks/use-find-password';
+import {
+  useRequestPasswordResetMutation,
+  useVerifyResetTokenMutation,
+} from '../hooks/use-find-password';
 import type { FindPasswordZaloVerificationFormProps } from '@/types/auth';
 import styles from '../../find-id-page/index.module.scss';
 
@@ -25,10 +28,28 @@ const COUNTRY_CODE_OPTIONS = [
   { value: '+82', label: '+82' },
 ];
 
+/** Validates mobile number digits according to selected country code (+84 VN, +82 KR, or generic 8-15 digits). */
+function isValidPhoneForCountry(countryCode: string, rawPhone: string): boolean {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return false;
+  if (countryCode === '+84') {
+    return /^0?[35789]\d{8}$/.test(digits);
+  }
+  if (countryCode === '+82') {
+    return /^0?1[016789]\d{7,8}$/.test(digits);
+  }
+  return /^\d{8,15}$/.test(digits);
+}
+
+function toE164Phone(countryCode: string, rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '').replace(/^0/, '');
+  return `${countryCode}${digits}`;
+}
+
 function formatCountdown(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
-  return `${mins}:${String(secs).padStart(2, '0')}`;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 /** Zalo phone verification form for resetting a user's password. */
@@ -39,9 +60,11 @@ export default function ZaloVerificationForm({
   const { message } = App.useApp();
   const locale = useLocaleStore((s) => s.locale);
   const { mutateAsync: requestReset, isPending: isSendPending } = useRequestPasswordResetMutation();
+  const { mutateAsync: verifyReset, isPending: isVerifyPending } = useVerifyResetTokenMutation();
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [codeErrorMsg, setCodeErrorMsg] = useState<string | null>(null);
+  const [requestId, setRequestId] = useState<string | null>(null);
   const [codeSent, setCodeSent] = useState(false);
   const [codeVerified, setCodeVerified] = useState(false);
   const [resetToken, setResetToken] = useState<string | null>(null);
@@ -58,22 +81,22 @@ export default function ZaloVerificationForm({
     name: ['phoneNumber', 'code'],
   });
   const isSendDisabled = !phoneNumber?.trim();
-  const isVerifyDisabled = !codeValue?.trim();
+  const isVerifyDisabled = !codeValue?.trim() || codeVerified;
 
   useEffect(() => {
-    if (!codeSent || secondsLeft <= 0) return;
+    if (!codeSent || codeVerified || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [codeSent, secondsLeft]);
+  }, [codeSent, codeVerified, secondsLeft]);
 
   const handleSendCode = async () => {
     const valid = await form.trigger('phoneNumber');
     if (!valid) return;
 
     const { countryCode, phoneNumber: rawPhone } = form.getValues();
-    const fullPhone = `${countryCode}${rawPhone.trim()}`;
+    const fullPhone = toE164Phone(countryCode, rawPhone);
     setErrorMsg(null);
     setCodeErrorMsg(null);
     try {
@@ -82,7 +105,8 @@ export default function ZaloVerificationForm({
         phone: fullPhone,
         urlCallback: `${window.location.origin}${window.location.pathname}`,
       });
-      setResetToken(result?.devToken ?? result?.requestId ?? null);
+      setRequestId(result?.requestId ?? null);
+      setResetToken(null);
       setMaskedDestination(result?.destination ?? fullPhone);
       setCodeSent(true);
       setCodeVerified(false);
@@ -96,16 +120,37 @@ export default function ZaloVerificationForm({
 
   const handleVerifyCode = async () => {
     const valid = await form.trigger('code');
-    if (!valid) return;
+    if (!valid || !requestId) return;
     if (secondsLeft <= 0) {
       setCodeErrorMsg(t('auth.findPassword.codeExpired'));
       return;
     }
 
-    // shortcut: no backend ZALO password-reset OTP confirm endpoint in OpenAPI yet; replace when available
     setCodeErrorMsg(null);
-    setCodeVerified(true);
-    message.success(t('auth.findPassword.codeVerifiedMsg'));
+    try {
+      const result = await verifyReset({
+        channel: 'ZALO',
+        requestId,
+        code: form.getValues('code').trim(),
+      });
+      setResetToken(result?.token ?? null);
+      if (result?.loginId) {
+        setMaskedDestination(result.loginId);
+      }
+      setCodeVerified(true);
+      message.success(t('auth.findPassword.codeVerifiedMsg'));
+    } catch (err) {
+      const apiErr = ApiError.from(err);
+      setCodeVerified(false);
+      setResetToken(null);
+      if (apiErr.errorCode === 'RCV006') {
+        setCodeErrorMsg(t('auth.findPassword.codeMismatch'));
+      } else if (apiErr.errorCode === 'RCV007') {
+        setCodeErrorMsg(t('auth.findPassword.codeExpired'));
+      } else {
+        setCodeErrorMsg(apiErr.userMessage);
+      }
+    }
   };
 
   const handleConfirm = () => {
@@ -137,9 +182,16 @@ export default function ZaloVerificationForm({
                 render={({ field }) => (
                   <AppSelect
                     {...field}
+                    disabled={codeVerified}
                     options={COUNTRY_CODE_OPTIONS}
                     className={styles.countrySelect}
                     suffixIcon={<DownOutlined className="text-[11px] text-gray-800!" />}
+                    onChange={(val) => {
+                      field.onChange(val);
+                      if (form.getValues('phoneNumber')) {
+                        void form.trigger('phoneNumber');
+                      }
+                    }}
                   />
                 )}
               />
@@ -147,7 +199,12 @@ export default function ZaloVerificationForm({
                 <Controller
                   name="phoneNumber"
                   control={form.control}
-                  rules={{ required: t('auth.findPassword.phoneRequired') }}
+                  rules={{
+                    required: t('auth.findPassword.phoneRequired'),
+                    validate: (v) =>
+                      isValidPhoneForCountry(form.getValues('countryCode'), v) ||
+                      t('auth.findPassword.phoneInvalid'),
+                  }}
                   render={({ field, fieldState }) => (
                     <Form.Item
                       validateStatus={fieldState.error || errorMsg ? 'error' : ''}
@@ -158,8 +215,10 @@ export default function ZaloVerificationForm({
                         id="findPassword_phone"
                         type="tel"
                         inputMode="numeric"
+                        maxLength={15}
+                        readOnly={codeVerified}
                         placeholder={t('auth.findPassword.phonePlaceholder')}
-                        className={styles.input}
+                        className={codeVerified ? styles.readonlyInput : styles.input}
                         onChange={(e) => {
                           if (errorMsg) setErrorMsg(null);
                           field.onChange(e.target.value.replace(/\D/g, ''));
@@ -178,10 +237,8 @@ export default function ZaloVerificationForm({
                 intent="quaternary"
                 appearance="outlined"
                 block
-                loading={isSendPending}
-                disabled={secondsLeft > 0}
-                onClick={handleSendCode}
-                className={secondsLeft > 0 ? styles.sentDisabledBtn : styles.primaryBtn}
+                disabled
+                className={styles.sentDisabledBtn}
               >
                 {t('auth.findPassword.sendCode')}
               </ActionButton>
@@ -200,23 +257,40 @@ export default function ZaloVerificationForm({
                         <TextInput
                           {...field}
                           id="findPassword_code"
+                          readOnly={codeVerified}
                           placeholder={t('auth.findPassword.codePlaceholder')}
-                          className={styles.codeInput}
+                          className={codeVerified ? styles.readonlyInput : styles.codeInput}
                           onChange={(e) => {
                             if (codeErrorMsg) setCodeErrorMsg(null);
-                            if (codeVerified) setCodeVerified(false);
+                            if (codeVerified) {
+                              setCodeVerified(false);
+                              setResetToken(null);
+                            }
                             field.onChange(e);
                           }}
                         />
                       </Form.Item>
                     )}
                   />
-                  <span className={styles.timer}>{formatCountdown(secondsLeft)}</span>
+                  {!codeVerified &&
+                    (secondsLeft > 0 ? (
+                      <span className={styles.timer}>{formatCountdown(secondsLeft)}</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.resendBtn}
+                        disabled={isSendPending}
+                        onClick={handleSendCode}
+                      >
+                        {t('auth.findPassword.resend')}
+                      </button>
+                    ))}
                 </div>
 
                 <ActionButton
                   intent="quaternary"
                   appearance="outlined"
+                  loading={isVerifyPending}
                   disabled={isVerifyDisabled}
                   onClick={handleVerifyCode}
                   className={styles.verifyBtn}
@@ -224,6 +298,12 @@ export default function ZaloVerificationForm({
                   {t('auth.findPassword.verify')}
                 </ActionButton>
               </div>
+
+              {codeVerified && (
+                <p className={styles.verifiedMessage}>
+                  {t('auth.findPassword.verificationComplete')}
+                </p>
+              )}
             </>
           )}
         </div>
