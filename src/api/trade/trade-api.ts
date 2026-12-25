@@ -667,15 +667,22 @@ export interface ApplicationTarget {
   /** Asking price of the listing. */
   askPrc?: number;
 }
+export interface ApplicationTargetQuery {
+  /** NPL / LOT code or name, partial. */
+  keyword?: string;
+  /** Debtor code (partial) or name (exact). */
+  debtor?: string;
+  page?: number;
+  size?: number;
+  /** trgtTypeCd, trgtCd, trgtNm, dbtrCd or prnBlnc. */
+  sortBy?: string;
+  sortDirection?: string;
+}
 /** Purchase returns listed targets that are in no other transaction; consulting filters by `cnsltTyCd`. */
 export const getApplicationTargets = (
   kind: TradeAppKind,
-  query: { cnsltTyCd?: 'SALE' | 'PUR'; keyword: string; debtor: string; page: number },
-) =>
-  apiGet<PageResponse<ApplicationTarget>>(`${applications(kind)}/npl-targets`, {
-    ...query,
-    size: 10,
-  });
+  query: ApplicationTargetQuery & { cnsltTyCd?: 'SALE' | 'PUR' },
+) => apiGet<PageResponse<ApplicationTarget>>(`${applications(kind)}/npl-targets`, { ...query });
 
 export interface ApplicationChange {
   no?: number;

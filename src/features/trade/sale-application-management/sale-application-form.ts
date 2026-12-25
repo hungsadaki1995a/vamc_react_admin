@@ -1,4 +1,5 @@
 import type {
+  ApplicationTarget,
   SaveTradeApplicationRequest,
   TradeApplicationDetail,
   TradeDocument,
@@ -14,6 +15,14 @@ import { codeLabel } from '@/lib/i18n/code-label';
 export type ContractKind = 'MDT' | 'BASE_ANX';
 export type SaleCurrency = 'VND' | 'USD';
 
+/** The row picked in the NPL Search popup, as the popup keeps it until [Register]. */
+export function targetOf(row: ApplicationTarget): NplTarget {
+  const label = [row.trgtCd, row.trgtNm].filter(Boolean).join(' · ');
+  return row.trgtTypeCd === 'LOT'
+    ? { type: 'lot', bndLotId: row.bndLotId ?? '', label }
+    : { type: 'npl', bndCd: row.bndCd ?? '', label };
+}
+
 // ── Document check ───────────────────────────────────────────────────────────
 
 export interface DocumentDecision {
@@ -23,6 +32,32 @@ export interface DocumentDecision {
 }
 
 export const isRequiredDocument = (doc: Pick<TradeDocument, 'reqYn'>) => doc.reqYn !== 'N';
+
+/**
+ * Received Documents of the design, in its order (DSPSL_RQRD_DCMNT_CD): signed request, legal, credit, collateral and
+ * related documents. Fixed here instead of read from the common codes.
+ */
+const SALE_DOCUMENTS = ['APLY_FORM', 'LGL_DOC', 'CRDT_DOC', 'CLTR_DOC', 'RLT_DOC'] as const;
+
+/**
+ * The checklist shown, with what the application has stored. Where nothing is stored yet, Collateral Documents are
+ * required only when there is collateral and Related Documents never.
+ */
+export function saleDocuments(
+  stored: TradeDocument[] = [],
+  hasCollateral = false,
+): (TradeDocument & { docTypCd: string })[] {
+  return SALE_DOCUMENTS.map((docTypCd) => {
+    const saved = stored.find((doc) => doc.docTypCd === docTypCd);
+    const optional = docTypCd === 'RLT_DOC' || (docTypCd === 'CLTR_DOC' && !hasCollateral);
+    return {
+      docTypCd,
+      docTypNm: codeLabel('trade.saleApplication.checklist', docTypCd),
+      reqYn: saved?.reqYn ?? (optional ? 'N' : 'Y'),
+      rcvYn: saved?.rcvYn ?? 'N',
+    };
+  });
+}
 
 export const isDocumentsComplete = (documents: TradeDocument[], received: ReadonlySet<string>) => {
   const required = documents.filter(isRequiredDocument);

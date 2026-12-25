@@ -32,6 +32,7 @@ import {
 import type { Phase, StepBadge } from '../_shared/ApplicationFields';
 import ApplicationHistory from '../_shared/ApplicationHistory';
 import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
+import { LinkedTargets, PickedTarget } from '../_shared/ApplicationTargets';
 import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
 import { contactError } from '../_shared/application-contact';
 import type { Contact } from '../_shared/application-contact';
@@ -51,6 +52,7 @@ import {
   saveQuestions,
   statusText,
   targetText,
+  typedMoneyText,
 } from '../_shared/application-display';
 import { STATUSES } from '../_shared/application-filters';
 import { useApplicationNationality } from '../_shared/use-application-details';
@@ -58,7 +60,6 @@ import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useApplicationSave } from '../_shared/use-application-save';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
 import PurchaseApproval from './PurchaseApproval';
-import { PickedTarget, PurchaseTargets } from './PurchaseTargets';
 import ViewPurchaseApplication from './ViewPurchaseApplication';
 import {
   isLinkedTarget,
@@ -66,7 +67,6 @@ import {
   nationalityText,
   purchase,
   targetBody,
-  typedMoneyText,
 } from './purchase-display';
 import type { Currency } from './purchase-display';
 import { usePurchaseFeeEstimate, useSettled } from './use-purchase';
@@ -692,7 +692,7 @@ export default function PurchaseFormPopup({
             {target ? (
               <PickedTarget target={target} />
             ) : (
-              <PurchaseTargets lot={d?.lot} npls={d?.npls} />
+              <LinkedTargets lot={d?.lot} npls={d?.npls} />
             )}
             {errors.target && (
               <div className={form.error} role="alert">

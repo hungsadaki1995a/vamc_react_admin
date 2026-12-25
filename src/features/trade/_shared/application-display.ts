@@ -40,6 +40,14 @@ export const dmyText = (value?: string) => formatDmy(value).replaceAll('/', '-')
 export const moneyText = (value?: number | null, currency?: string) =>
   value == null ? '-' : [formatMoney(value, currency), currency].filter(Boolean).join(' ');
 
+/** Typed amount shown with separators, keeping a decimal part still being typed. */
+export function typedMoneyText(typed: string, currency: string): string {
+  if (typed === '') return '';
+  if (currency === 'VND') return formatMoney(typed, 'VND');
+  const [whole, decimals] = typed.split('.');
+  return `${Number(whole).toLocaleString('en-US')}${decimals === undefined ? '' : `.${decimals}`}`;
+}
+
 /** Estimated fee as an amount, e.g. "20.000.000 VND". */
 export const feeAmountText = (fee?: ConsultingFee | null) =>
   moneyText(fee?.estmtdFeeAmt ?? fee?.fxdFeeAmt, fee?.crncCd || fee?.fxdFeeCrncCd);
@@ -47,6 +55,18 @@ export const feeAmountText = (fee?: ConsultingFee | null) =>
 /** Text of the Application Details section (`trade.saleApplication.detail.details`). */
 export const targetText = (key: string, options?: Record<string, unknown>) =>
   common(`detail.details.${key}`, options);
+
+/** "1 NPL, 1 collateral" / "3 NPLs, 2 collateral items" of the Linked NPLs heading. */
+export const linkedSummary = (npls: number, collaterals: number) =>
+  [
+    targetText(npls === 1 ? 'countNpl' : 'countNpls', { count: npls }),
+    collaterals > 0 &&
+      (collaterals === 1
+        ? targetText('countCollateral', { count: collaterals })
+        : text('trade.purchaseApplication.targets.countCollaterals', { count: collaterals })),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
 /** "Listed" / "Not Listed"; empty when the listing state is unknown. */
 export function listingText(npl: Pick<TradeNpl, 'expsrSttsCd' | 'expsrYn'>) {

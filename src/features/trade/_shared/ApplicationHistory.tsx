@@ -7,19 +7,23 @@ import { formatDateTime } from '@/utils/date-format';
 import { consulting } from './application-display';
 import { useApplicationChanges } from './use-application-details';
 
-/** Application Change History (VPA021800P01). */
-export default function ApplicationHistory({
-  kind,
-  id,
+/** Change History popup (VPA021800P01) of an application or a contract; the caller loads the page. */
+export function ChangeHistoryPopup({
+  data,
+  isFetching,
+  isError,
+  page,
+  onPage,
   onClose,
 }: {
-  kind: TradeAppKind;
-  id: string;
+  data?: { content: ApplicationChange[]; totalElements: number };
+  isFetching: boolean;
+  isError: boolean;
+  page: number;
+  onPage: (page: number) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const { data, isFetching, isError } = useApplicationChanges(kind, id, page);
   return (
     <Popup
       open
@@ -41,7 +45,7 @@ export default function ApplicationHistory({
             current: page,
             total: data?.totalElements,
             pageSize: 10,
-            onChange: setPage,
+            onChange: onPage,
             showSizeChanger: false,
           }}
           columns={[
@@ -70,5 +74,29 @@ export default function ApplicationHistory({
         />
       )}
     </Popup>
+  );
+}
+
+/** Application Change History. */
+export default function ApplicationHistory({
+  kind,
+  id,
+  onClose,
+}: {
+  kind: TradeAppKind;
+  id: string;
+  onClose: () => void;
+}) {
+  const [page, setPage] = useState(1);
+  const { data, isFetching, isError } = useApplicationChanges(kind, id, page);
+  return (
+    <ChangeHistoryPopup
+      data={data ?? undefined}
+      isFetching={isFetching}
+      isError={isError}
+      page={page}
+      onPage={setPage}
+      onClose={onClose}
+    />
   );
 }

@@ -171,18 +171,7 @@ $blue: var(--color-blue-600, #005be2);
   color: $text-sub;
 }
 
-/* ── NPL search ────────────────────────────────────────────────────────── */
-.search {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-
-  > :not(:last-child) {
-    flex: 1 1 200px;
-  }
-}
-
+/* ── Link to a record ──────────────────────────────────────────────────── */
 .link {
   padding: 0;
   border: none;

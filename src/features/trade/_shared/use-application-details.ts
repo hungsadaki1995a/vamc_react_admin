@@ -7,7 +7,7 @@ import {
   getApplicationMember,
   getApplicationTargets,
 } from '@/api/trade/trade-api';
-import type { TradeAppKind } from '@/api/trade/trade-api';
+import type { ApplicationTargetQuery, TradeAppKind } from '@/api/trade/trade-api';
 
 // Read hooks of the application popups (Register / Edit, Details and what they open) for every kind.
 
@@ -48,7 +48,7 @@ export const useApplicationTargetSearch = (
   kind: TradeAppKind,
   /** Consulting only: a purchase consulting takes listed targets. */
   type: 'SALE' | 'PUR' | undefined,
-  query: { keyword: string; debtor: string; page: number },
+  query: ApplicationTargetQuery,
 ) =>
   useApiQuery(['trade', 'form', 'targets', kind, type, query], () =>
     getApplicationTargets(kind, { cnsltTyCd: type, ...query }),

@@ -41,10 +41,14 @@ export interface MemberLookupSearch {
   mbrNm?: string;
   /** MBR_STTS_CD filter; `S` = active (only active members may apply). */
   mbrSttsCds?: string[];
+  /** Member grade filter: T Temporary, G General, F Full. */
+  mbrGrdCds?: string[];
 }
 
 /** Member status that may submit a trade application (TradeApplicationMapper.countActiveMember). */
 export const ACTIVE_MEMBER_STATUS = 'S';
+
+export const FULL_MEMBER_GRADE = 'F';
 
 export const searchMembers = (search: MemberLookupSearch, query: PageQuery) =>
   apiGet<PageResponse<MemberLookup>>('/api/v1/members', { ...search, ...query });

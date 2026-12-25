@@ -20,6 +20,7 @@ import {
 } from '../_shared/ApplicationFields';
 import type { Phase, StepBadge } from '../_shared/ApplicationFields';
 import ApplicationHistory from '../_shared/ApplicationHistory';
+import { LinkedTargets } from '../_shared/ApplicationTargets';
 import {
   STEPS,
   approvalOf,
@@ -40,7 +41,6 @@ import { useApplicationNationality } from '../_shared/use-application-details';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useTradeApplication } from '../_shared/use-trade-applications';
 import PurchaseApproval from './PurchaseApproval';
-import { PurchaseTargets } from './PurchaseTargets';
 import ViewPurchaseApplication from './ViewPurchaseApplication';
 import { isLotApplication, nationalityText, purchase } from './purchase-display';
 import form from '../_shared/application-form.module.scss';
@@ -408,7 +408,7 @@ function Details({
             </section>
             <section>
               <h4>{targetText('targetNpls')}</h4>
-              <PurchaseTargets npls={d.npls} lot={d.lot} linkDebtor />
+              <LinkedTargets npls={d.npls} lot={d.lot} linkDebtor />
             </section>
             <section>
               <h4>{purchase('form.purchaseInformation')}</h4>

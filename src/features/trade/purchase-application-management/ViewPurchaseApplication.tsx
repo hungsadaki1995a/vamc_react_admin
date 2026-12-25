@@ -6,6 +6,7 @@ import { applicationNo, type TradeApplicationDetail } from '@/api/trade/trade-ap
 import { errorMessage } from '@/utils/system-utils';
 import ApplicationContact from '../_shared/ApplicationContact';
 import { Field } from '../_shared/ApplicationFields';
+import { LinkedTargets } from '../_shared/ApplicationTargets';
 import {
   consulting,
   dmyText,
@@ -17,7 +18,6 @@ import {
 import { useApplicationNationality } from '../_shared/use-application-details';
 import { useOpenTradeFile } from '../_shared/use-trade-application-actions';
 import { useTradeApplication } from '../_shared/use-trade-applications';
-import { PurchaseTargets } from './PurchaseTargets';
 import { isLotApplication, nationalityText, purchase } from './purchase-display';
 import form from '../_shared/application-form.module.scss';
 import styles from './purchase.module.scss';
@@ -91,7 +91,7 @@ export default function ViewPurchaseApplication({
         </section>
         <section>
           <h4>{targetText('targetNpls')}</h4>
-          <PurchaseTargets npls={d.npls} lot={d.lot} />
+          <LinkedTargets npls={d.npls} lot={d.lot} />
         </section>
         <section>
           <h4>{purchase('form.purchaseInformation')}</h4>

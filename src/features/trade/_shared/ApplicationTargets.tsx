@@ -3,15 +3,20 @@ import StatusBadge from '@/components/common/badge/StatusBadge';
 import type { NplDetail } from '@/api/npl/npl-api';
 import type { ApplicationTarget, TradeApplicationDetail, TradeNpl } from '@/api/trade/trade-api';
 import { formatMoney, totalPrincipal } from '@/features/npl/npl-management/npl-utils';
-import { Collaterals, RecordLink } from '../_shared/ApplicationTargetParts';
-import { consulting, listingText, moneyText, targetText } from '../_shared/application-display';
-import { useLinkedLot, useLinkedNpl } from '../_shared/use-application-details';
-import { linkedSummary } from './purchase-display';
-import form from '../_shared/application-form.module.scss';
-import styles from '../_shared/application-parts.module.scss';
+import { Collaterals, RecordLink } from './ApplicationTargetParts';
+import {
+  consulting,
+  linkedSummary,
+  listingText,
+  moneyText,
+  targetText,
+} from './application-display';
+import { useLinkedLot, useLinkedNpl } from './use-application-details';
+import form from './application-form.module.scss';
+import styles from './application-parts.module.scss';
 
-// Target NPLs/Collateral of a purchase application (Figma 5029:150022, LOT 5029:150864): the NPL card with its
-// collaterals, inside a LOT card when the listing is a LOT.
+// Target NPLs/Collateral of a brokerage application (purchase Figma 5029:150022, LOT 5029:150864; sale details): the
+// NPL card with its collaterals, inside a LOT card for a LOT.
 
 /**
  * What the card shows of an NPL read from NPL Information (a listing picked with [Link NPL]), on top of what the
@@ -100,7 +105,7 @@ function NplCard({
 }
 
 /** Linked NPLs: the heading with its numbers, then the NPL card, the LOT card, or "No linked NPLs.". */
-export function PurchaseTargets({
+export function LinkedTargets({
   lot,
   npls = [],
   lookup = false,
@@ -183,10 +188,10 @@ export function PickedTarget({ target }: { target: ApplicationTarget }) {
       crncCd: target.crncCd,
       prnBlnc: target.prnBlnc,
     };
-    return <PurchaseTargets npls={[withNpl(picked, npl.data)]} />;
+    return <LinkedTargets npls={[withNpl(picked, npl.data)]} />;
   }
   return (
-    <PurchaseTargets
+    <LinkedTargets
       lot={lot}
       npls={npls.map((row) => ({ ...row, dbtrCd: row.rprsDbtrCd }))}
       lookup

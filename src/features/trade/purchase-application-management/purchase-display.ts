@@ -3,8 +3,7 @@ import type {
   SaveTradeApplicationRequest,
   TradeApplicationDetail,
 } from '@/api/trade/trade-api';
-import { formatMoney } from '@/features/npl/npl-management/npl-utils';
-import { targetText, text } from '../_shared/application-display';
+import { text } from '../_shared/application-display';
 
 // Texts and values only Debt Purchase Brokerage Application shows; the rest is in `_shared/application-display`.
 
@@ -20,26 +19,6 @@ export const nationalityText = (code?: string | null) => {
   if (!code) return '-';
   return COUNTRIES.includes(code) ? purchase(`countries.${code}`) : code;
 };
-
-/** "1 NPL, 1 collateral" / "3 NPLs, 2 collateral items" of the Linked NPLs heading. */
-export const linkedSummary = (npls: number, collaterals: number) =>
-  [
-    targetText(npls === 1 ? 'countNpl' : 'countNpls', { count: npls }),
-    collaterals > 0 &&
-      (collaterals === 1
-        ? targetText('countCollateral', { count: collaterals })
-        : purchase('targets.countCollaterals', { count: collaterals })),
-  ]
-    .filter(Boolean)
-    .join(', ');
-
-/** Typed amount shown with separators, keeping a decimal part still being typed. */
-export function typedMoneyText(typed: string, currency: Currency): string {
-  if (typed === '') return '';
-  if (currency === 'VND') return formatMoney(typed, 'VND');
-  const [whole, decimals] = typed.split('.');
-  return `${Number(whole).toLocaleString('en-US')}${decimals === undefined ? '' : `.${decimals}`}`;
-}
 
 /** The listing a save links: one NPL or one LOT, never both. */
 export const targetBody = (
