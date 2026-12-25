@@ -672,7 +672,26 @@
       "collateralHint": "Collaterals not listed on the system can be typed from the paper form (up to 20). They are saved with the application only.",
       "feeItemHint": "Fee schedule item of this kind (Fee Management). When none is chosen the server uses the first active item.",
       "renewalWindowHint": "The renewal decision opens 30 days before the end date.",
-      "invalidPeriod": "The start date cannot be after the end date."
+      "invalidPeriod": "The start date cannot be after the end date.",
+      "consultingItemRequired": "Select the consulting item.",
+      "consultingPurposeRequired": "Enter the consulting purpose.",
+      "supplementRequired": "Enter the supplement request: a required document is no longer received.",
+      "consultingOcrUnavailable": "Automatic recognition is not available yet. The document will be attached to the application on save. Please enter the values manually.",
+      "countryCodeInvalid": "Enter a valid country code.",
+      "phoneInvalid": "Enter a phone number with 6 to 15 digits.",
+      "districtRequired": "Select a district.",
+      "addressRequired": "Enter the detailed address.",
+      "loadFailed": "Unable to load the application.",
+      "historyLoadFailed": "Unable to load the change history.",
+      "targetsLoadFailed": "Unable to load the NPLs.",
+      "approvalLoadFailed": "Unable to load the approval details.",
+      "approverMissing": "Select an approver in Edit and save the application first.",
+      "approvalUnavailable": "Approval cannot be requested at this step.",
+      "confirmDocumentsComplete": "Mark the documents complete?",
+      "confirmSupplement": "Send the supplement request to the applicant?",
+      "confirmChecklist": "Save the document check?",
+      "confirmStaff": "Assign this application to {{name}}?",
+      "confirmChanges": "Confirm Changes"
     },
     "approval": {
       "requested": "Approval requested.",
@@ -1370,6 +1389,78 @@
       "attachment": "Attachment (optional)",
       "selectFile": "Select File",
       "fileMissing": "Report file missing"
+    },
+    "consultingApplication": {
+      "title": "Consulting Application Management",
+      "downloadExcel": "Download Excel",
+      "total": "Total",
+      "types": {
+        "all": "All",
+        "SALE": "Sale",
+        "PUR": "Purchase"
+      },
+      "form": {
+        "registerTitle": "Register Consulting Application",
+        "editTitle": "Edit Consulting Application",
+        "linkedInquiry": "Linked Direct Inquiry",
+        "inquiryPlaceholder": "Enter inquiry no.",
+        "countryCode": "Country Code",
+        "province": "Province / City",
+        "district": "District",
+        "detailedAddress": "Detailed Address",
+        "purposeSection": "Consulting Purpose",
+        "item": "Consulting Item",
+        "selectItem": "Select",
+        "purposePlaceholder": "Enter",
+        "registering": "attached on registration"
+      },
+      "documents": {
+        "APLY_FORM": "Consulting Request (signed)",
+        "TRGT_DOC": "Target Customer Documents"
+      },
+      "fee": {
+        "rate": "{{rate}}%",
+        "rateWithMinimum": "{{rate}}% (minimum {{amount}})"
+      },
+      "detail": {
+        "title": "Consulting Application Details",
+        "otherCollaterals": "Other Collateral"
+      },
+      "targets": {
+        "collateral": "{{count}} Collateral",
+        "collaterals": "{{count}} Collaterals"
+      },
+      "search": {
+        "title": "Link NPL",
+        "keyword": "NPL / LOT code or name",
+        "debtor": "Debtor code or name",
+        "type": "Type",
+        "code": "NPL Code / LOT Code",
+        "name": "Name",
+        "count": "NPLs",
+        "debtorColumn": "Debtor"
+      },
+      "history": {
+        "date": "Changed At",
+        "field": "Item",
+        "before": "Before",
+        "after": "After",
+        "changedBy": "Changed By"
+      },
+      "view": {
+        "title": "View Application",
+        "heading": "Consulting Application"
+      },
+      "approval": {
+        "title": "Request Approval",
+        "round": "Approval Round"
+      },
+      "approvalRound": {
+        "first": "{{status}} ({{round}}st)",
+        "second": "{{status}} ({{round}}nd)",
+        "third": "{{status}} ({{round}}rd)",
+        "other": "{{status}} ({{round}}th)"
+      }
     }
   },
   "approval": {

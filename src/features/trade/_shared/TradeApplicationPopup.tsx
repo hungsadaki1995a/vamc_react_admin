@@ -15,7 +15,6 @@ import AppRadio from '@/components/inputs/AppRadio';
 import TextArea from '@/components/inputs/TextArea';
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
-import { ConsultingTargets } from '../consulting-application-management/ConsultingTargets';
 import { RECEIPT_OFFICER_STEP } from '@/api/common/approval-api';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type {
@@ -31,8 +30,6 @@ import ApprovalDecisionPopup from '@/features/approval/_shared/ApprovalDecisionP
 import ApprovalInfoPopup from '@/features/approval/_shared/ApprovalInfoPopup';
 import { ApprovalStepsTable } from '@/features/approval/_shared/ApprovalParts';
 import type { ApprovalDetailRow } from '@/features/approval/_shared/ApprovalParts';
-import ConsultingApproval from '../consulting-application-management/ConsultingApproval';
-import { approvalLabel } from '../consulting-application-management/consulting-display';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import AssignOfficerPopup from '@/features/approval/_shared/AssignOfficerPopup';
 import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
@@ -214,18 +211,16 @@ function Cell({ label, children, wide }: { label: string; children: ReactNode; w
 }
 
 export interface TradeApplicationPopupProps {
-  initialAction?: 'receipt' | 'request';
   kind: TradeAppKind;
   srvcAplyId: string;
   title: string;
   canWrite: boolean;
   onClose: () => void;
   /** [Edit] (WP3); hidden when absent. */
-  onEdit?: (detail: TradeApplicationDetail, discontinue?: boolean) => void;
+  onEdit?: (detail: TradeApplicationDetail) => void;
 }
 
 export default function TradeApplicationPopup({
-  initialAction,
   kind,
   srvcAplyId,
   title,
@@ -247,7 +242,7 @@ export default function TradeApplicationPopup({
   const checkDocuments = useCheckApplicationDocuments();
   const cancel = useCancelApplication();
 
-  const [subPopup, setSubPopup] = useState<SubPopup>(initialAction ?? null);
+  const [subPopup, setSubPopup] = useState<SubPopup>(null);
   const [documents, setDocuments] = useState<'Y' | 'N'>('Y');
   const [missingNote, setMissingNote] = useState('');
   const [noteError, setNoteError] = useState('');
@@ -271,30 +266,14 @@ export default function TradeApplicationPopup({
   }
 
   const status = detail.srvcPrcsSttsCd;
-  const consultingClosed =
-    kind === 'consulting' &&
-    (status === 'CNCL' ||
-      status === 'CMPL' ||
-      detail.approvalStage === 'APPROVED' ||
-      detail.approvalStage === 'CANCELLED');
-  const consultingPending = kind === 'consulting' && detail.approvalStage === 'IN_APPROVAL';
-  const actions = canWrite && !consultingClosed ? openActions(detail) : new Set<string>();
-  if (consultingPending) {
-    for (const action of actions) if (action !== 'DECIDE') actions.delete(action);
-  }
+  const actions = canWrite ? openActions(detail) : new Set<string>();
   // WP8 sends every action in `availableActions`; older servers send one `availableAction`, then derive (§2.2).
-  const serverList =
-    kind === 'consulting'
-      ? consultingClosed || consultingPending || Array.isArray(detail.availableActions)
-      : !!detail.availableActions?.length;
+  const serverList = !!detail.availableActions?.length;
   const isOpen = !!status && OPEN_STATUSES.includes(status);
   const canChangeOfficer = serverList
     ? actions.has('CHANGE_OFFICER')
     : canWrite && !!status && OFFICER_STATUSES.includes(status);
-  const canCancel =
-    (serverList ? actions.has('CANCEL') : canWrite && isOpen) &&
-    (kind !== 'consulting' ||
-      (detail.approvalStage !== 'IN_APPROVAL' && detail.approvalStage !== 'APPROVED' && isOpen));
+  const canCancel = serverList ? actions.has('CANCEL') : canWrite && isOpen;
   const canEdit = serverList
     ? actions.has('UPDATE')
     : canWrite && isOpen && detail.approvalStage !== 'IN_APPROVAL';
@@ -363,13 +342,7 @@ export default function TradeApplicationPopup({
           </ActionButton>
         )}
         {canCancel && (
-          <ActionButton
-            intent="danger"
-            appearance="outlined"
-            onClick={() =>
-              kind === 'consulting' && onEdit ? onEdit(detail, true) : setSubPopup('cancel')
-            }
-          >
+          <ActionButton intent="danger" appearance="outlined" onClick={() => setSubPopup('cancel')}>
             {t('trade.application.popup.cancelApplication')}
           </ActionButton>
         )}
@@ -384,13 +357,8 @@ export default function TradeApplicationPopup({
           {t('trade.application.popup.receipt')}
         </ActionButton>
       )}
-      {(actions.has('REQUEST_APPROVAL') || (consultingPending && canWrite)) && (
-        <ActionButton
-          intent="secondary"
-          appearance="filled"
-          disabled={consultingPending}
-          onClick={() => setSubPopup('request')}
-        >
+      {actions.has('REQUEST_APPROVAL') && (
+        <ActionButton intent="secondary" appearance="filled" onClick={() => setSubPopup('request')}>
           {t('trade.common.requestApproval')}
         </ActionButton>
       )}
@@ -512,13 +480,10 @@ export default function TradeApplicationPopup({
             {kind === 'consulting' ? (
               <>
                 <Cell label={t('trade.common.consultingType')}>
-                  {detail.cnsltTyNm ??
-                    detail.cnsltTyCd ??
-                    consultingCodes.find((c) => c.value === detail.cnsltDmndSeCd)?.label ??
+                  {consultingCodes.find((c) => c.value === detail.cnsltDmndSeCd)?.label ??
                     detail.cnsltDmndSeCd ??
                     '-'}
                 </Cell>
-                <Cell label="Approval Status">{approvalLabel(detail)}</Cell>
                 <Cell label={t('trade.application.popup.sourceInquiry')}>
                   {detail.srcInqryPstNo || '-'}
                 </Cell>
@@ -566,16 +531,12 @@ export default function TradeApplicationPopup({
                 ? t('trade.application.popup.consultingTargets')
                 : t('trade.common.npls')}
             </div>
-            {kind === 'consulting' ? (
-              <ConsultingTargets lot={detail.lot} npls={detail.npls} />
-            ) : (
-              <DataTable<TradeNpl>
-                rowKey={(r) => r.bndCd || r.cnsltTrgtNplId || r.loanCtrtNo || ''}
-                columns={nplColumns(t)}
-                dataSource={detail.npls}
-                pagination={false}
-              />
-            )}
+            <DataTable<TradeNpl>
+              rowKey={(r) => r.bndCd || r.cnsltTrgtNplId || r.loanCtrtNo || ''}
+              columns={nplColumns(t)}
+              dataSource={detail.npls}
+              pagination={false}
+            />
           </section>
         )}
         {kind === 'consulting' && (detail.collaterals?.length ?? 0) > 0 && (
@@ -694,7 +655,7 @@ export default function TradeApplicationPopup({
         )}
       </Popup>
 
-      {subPopup === 'receipt' && actions.has('RECEIVE') && (
+      {subPopup === 'receipt' && (
         <AssignOfficerPopup
           atrzProcCd={rcptProcess}
           stpNo={RECEIPT_OFFICER_STEP}
@@ -738,10 +699,7 @@ export default function TradeApplicationPopup({
           onClose={() => setSubPopup(null)}
         />
       )}
-      {subPopup === 'request' && kind === 'consulting' && actions.has('REQUEST_APPROVAL') && (
-        <ConsultingApproval id={srvcAplyId} onClose={() => setSubPopup(null)} onSent={onClose} />
-      )}
-      {subPopup === 'request' && kind !== 'consulting' && actions.has('REQUEST_APPROVAL') && (
+      {subPopup === 'request' && (
         <ApprovalRequestPopup
           atrzProcCd={rcptProcess}
           atrzHstryId={detail.atrzHstryId}

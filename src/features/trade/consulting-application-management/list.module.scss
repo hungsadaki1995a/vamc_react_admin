@@ -1,0 +1,51 @@
+/* Consulting Application list (VPA05010301): 3 search conditions per row, table filling the page. */
+
+@use '@/styles/breakpoints' as bp;
+
+.filterPanel.filterPanel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-right: 12px;
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include bp.mobile {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 0;
+  }
+}
+
+.rangePicker {
+  width: 100%;
+  gap: 8px;
+
+  > :global(.ant-picker) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.listBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+  }
+}
+
+.iconButton {
+  display: inline-flex;
+  padding: 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-navy-50, #f6f6f9);
+  }
+}
