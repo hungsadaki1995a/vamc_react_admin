@@ -646,7 +646,6 @@
       "registered": "Đã đăng ký yêu cầu.",
       "manualHint": "Đăng ký yêu cầu giấy nhận qua bưu điện hoặc email. Chỉ hội viên được nộp yêu cầu (người chưa là hội viên phải đăng ký trước). Yêu cầu được tiếp nhận ngay và giao cho cán bộ phụ trách.",
       "nplLinkRequired": "Vui lòng liên kết ít nhất 1 NPL.",
-      "masterAgreementRequired": "Vui lòng nhập số hợp đồng nguyên tắc.",
       "discontinuationReasonRequired": "Vui lòng nhập lý do dừng.",
       "askingPriceRequired": "Vui lòng nhập giá chào bán.",
       "askingPriceExceeds": "Giá chào bán vượt quá dư nợ gốc.",
@@ -658,7 +657,6 @@
       "registeredDocumentsFailed": "Đã đăng ký nhưng chưa lưu được kết quả kiểm tra hồ sơ: {{reason}}",
       "partlySaved": "Chỉ một phần thay đổi được lưu: {{reason}}",
       "approverNotStored": "Người phê duyệt được dùng khi bấm [Yêu cầu phê duyệt], không được lưu khi bấm Lưu.",
-      "approverNotStoredNew": "Người phê duyệt không được lưu khi đăng ký. Vui lòng chọn lại khi yêu cầu phê duyệt.",
       "saveBeforeApproval": "Vui lòng lưu thay đổi trước khi yêu cầu phê duyệt.",
       "saleOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu sẽ được đính kèm vào đơn khi lưu. Vui lòng nhập thủ công.",
       "nplNotRegisteredHint": "Chỉ chọn được NPL đã có trên hệ thống. NPL chưa đăng ký thì chưa nhập được ở đây (chờ VAMC trả lời N2): đăng ký NPL ở màn Quản lý NPL trước.",
@@ -715,7 +713,11 @@
       "confirmSupplement": "Gửi yêu cầu bổ sung cho người nộp?",
       "confirmChecklist": "Lưu kết quả kiểm tra hồ sơ?",
       "confirmStaff": "Giao đơn này cho {{name}}?",
-      "confirmChanges": "Xác nhận thay đổi"
+      "confirmChanges": "Xác nhận thay đổi",
+      "desiredPurchasePriceRequired": "Vui lòng nhập giá mua mong muốn.",
+      "saleNplLinkRequired": "Vui lòng liên kết ít nhất một NPL mục tiêu.",
+      "saleRegistered": "Đã đăng ký.",
+      "saleSaved": "Đã lưu."
     },
     "approval": {
       "requested": "Đã gửi yêu cầu phê duyệt.",
@@ -1066,9 +1068,6 @@
           "BASE_ANX": "Phụ lục hợp đồng nguyên tắc"
         },
         "masterAgreementNo": "Số hợp đồng nguyên tắc",
-        "requiredDocuments": "Bắt buộc",
-        "optionalDocuments": "Tùy chọn",
-        "noDocuments": "Chưa có danh mục hồ sơ.",
         "staffInCharge": "Cán bộ phụ trách",
         "approver": "Người phê duyệt",
         "rejectionReason": "Lý do từ chối",
@@ -1111,6 +1110,13 @@
           "estimatedFee": "Phí dự kiến",
           "feeNote": "Phí thực tế tính theo giá giao dịch cuối cùng."
         }
+      },
+      "checklist": {
+        "APLY_FORM": "Phiếu đề nghị môi giới bán nợ đã ký",
+        "LGL_DOC": "Hồ sơ pháp lý",
+        "CRDT_DOC": "Hồ sơ tín dụng",
+        "CLTR_DOC": "Hồ sơ tài sản bảo đảm",
+        "RLT_DOC": "Hồ sơ liên quan (nếu có)"
       }
     },
     "application": {
@@ -1455,14 +1461,12 @@
         "collaterals": "{{count}} tài sản bảo đảm"
       },
       "search": {
-        "title": "Liên kết NPL",
-        "keyword": "Mã hoặc tên NPL / LOT",
-        "debtor": "Mã hoặc tên khách hàng nợ",
+        "title": "Tìm kiếm NPL",
+        "keyword": "Mã NPL / Mã LOT",
+        "debtor": "Khách hàng nợ",
         "type": "Loại",
-        "code": "Mã NPL / Mã LOT",
-        "name": "Tên",
-        "count": "Số NPL",
-        "debtorColumn": "Khách hàng nợ"
+        "code": "Mã",
+        "name": "Tên NPL / Tên LOT"
       },
       "history": {
         "date": "Thời điểm thay đổi",
@@ -1484,6 +1488,246 @@
         "second": "{{status}} (lần {{round}})",
         "third": "{{status}} (lần {{round}})",
         "other": "{{status}} (lần {{round}})"
+      }
+    },
+    "purchaseApplication": {
+      "title": "Quản lý đăng ký môi giới mua nợ",
+      "desiredPurchasePrice": "Giá mua mong muốn",
+      "form": {
+        "registerTitle": "Đăng ký môi giới mua nợ",
+        "editTitle": "Chỉnh sửa đăng ký môi giới mua nợ",
+        "nationality": "Quốc tịch",
+        "purchaseInformation": "Thông tin mua",
+        "pricePlaceholder": "Nhập giá mua mong muốn"
+      },
+      "detail": {
+        "title": "Chi tiết đăng ký môi giới mua nợ"
+      },
+      "view": {
+        "heading": "Đơn đăng ký môi giới mua nợ"
+      },
+      "documents": {
+        "APLY_FORM": "Đơn yêu cầu môi giới mua nợ (đã ký)",
+        "TRGT_DOC": "Hồ sơ khách hàng mục tiêu"
+      },
+      "targets": {
+        "countCollaterals": "{{count}} tài sản bảo đảm"
+      },
+      "countries": {
+        "VNM": "Việt Nam",
+        "KOR": "Hàn Quốc",
+        "JPN": "Nhật Bản",
+        "SGP": "Singapore",
+        "USA": "Hoa Kỳ",
+        "CHN": "Trung Quốc"
+      }
+    },
+    "brokerageContract": {
+      "purchase": {
+        "title": "Quản lý hợp đồng môi giới mua nợ",
+        "detailTitle": "Chi tiết hợp đồng môi giới mua nợ",
+        "editTitle": "Chỉnh sửa hợp đồng môi giới mua nợ",
+        "contractHeading": "Hợp đồng môi giới mua nợ",
+        "reasonPlaceholder": "Ví dụ: giảm giá cho hội viên"
+      },
+      "sale": {
+        "title": "Quản lý hợp đồng môi giới bán nợ",
+        "detailTitle": "Chi tiết hợp đồng môi giới bán nợ",
+        "editTitle": "Chỉnh sửa hợp đồng môi giới bán nợ",
+        "contractHeading": "Hợp đồng môi giới bán nợ",
+        "reasonPlaceholder": "Ví dụ: phụ lục gia hạn, giảm giá cho hội viên"
+      },
+      "progress": {
+        "drafting": "Soạn thảo hợp đồng",
+        "inProgress": "Đang môi giới",
+        "saleCompleted": "Đã mua bán xong",
+        "brokerageCompleted": "Hoàn tất môi giới",
+        "discontinued": "Đã dừng"
+      },
+      "documents": {
+        "DRAFT_CONTRACT": "Dự thảo hợp đồng",
+        "FINAL_CONTRACT": "Hợp đồng chính thức",
+        "EXTENSION_ANNEX": "Phụ lục gia hạn",
+        "SALE_RESULT": "Kết quả mua bán",
+        "FEE": "Phí",
+        "TERMINATION": "Biên bản thanh lý"
+      },
+      "states": {
+        "NOT_STARTED": "Chưa bắt đầu",
+        "IN_PROGRESS": "Đang soạn",
+        "IN_APPROVAL": "Đang phê duyệt",
+        "REJECTED": "Bị từ chối",
+        "AWAITING_SIGNATURE": "Chờ ký",
+        "UNPAID": "Chưa thanh toán",
+        "APPROVED": "Đã phê duyệt",
+        "COMPLETED": "Hoàn thành",
+        "PAID": "Đã thanh toán"
+      },
+      "actions": {
+        "DRAFT": "Soạn thảo",
+        "REQUEST_APPROVAL": "Yêu cầu phê duyệt",
+        "UPLOAD_EXECUTED_COPY": "Tải bản đã ký",
+        "REGISTER_SALE_RESULT": "Đăng ký kết quả mua bán",
+        "PAID": "Đã thu phí",
+        "TERMINATION_CONFIRMATION": "Biên bản thanh lý"
+      },
+      "types": {
+        "brokerage": "Hợp đồng môi giới",
+        "masterAnnex": "Phụ lục hợp đồng khung"
+      },
+      "contractNo": "Số hợp đồng",
+      "documentNo": "Số văn bản hợp đồng",
+      "masterAgreementNo": "Số hợp đồng khung",
+      "contract": "Hợp đồng",
+      "contractType": "Loại hợp đồng",
+      "contractPeriod": "Thời hạn hợp đồng",
+      "endDate": "Ngày kết thúc",
+      "progressStatus": "Trạng thái tiến độ",
+      "status": "Trạng thái",
+      "counterparty": "Bên đối tác",
+      "purchasePrice": "Giá mua",
+      "salePrice": "Giá bán",
+      "desiredPurchasePrice": "Giá mua mong muốn",
+      "askingPrice": "Giá chào bán",
+      "finalPrice": "Giá cuối cùng",
+      "extendedTimes": "đã gia hạn {{count}} lần",
+      "representativeName": "Người đại diện {{name}}",
+      "targets": "Khoản nợ / Tài sản bảo đảm",
+      "collateral": "Tài sản bảo đảm",
+      "brokerageFee": "Phí môi giới",
+      "paymentSchedule": "Lịch thanh toán",
+      "paymentNote": "Ghi chú điều khoản thanh toán",
+      "notePlaceholder": "Điều khoản đặc biệt, ví dụ giảm 30% cho hội viên hoặc trả làm 3 đợt",
+      "keywordPlaceholder": "Bên đối tác / Số hợp đồng",
+      "noResults": "Không tìm thấy hợp đồng nào.",
+      "loadFailed": "Không tải được hợp đồng.",
+      "approver": "Người phê duyệt",
+      "chooseFile": "Chọn tệp",
+      "download": "Tải xuống",
+      "entryNotAvailable": "Màn hình này chưa hỗ trợ nhập liệu cho bước này.",
+      "period": {
+        "executionDate": "Ngày ký kết",
+        "untilSettlement": "đến khi thanh lý",
+        "untilSettlementCell": "Đến khi thanh lý",
+        "oneYear": "1 năm",
+        "oneYearFromExecution": "1 năm kể từ ngày ký kết",
+        "fromExecution": "Từ ngày ký kết đến khi thanh lý"
+      },
+      "draft": {
+        "title": "Dự thảo hợp đồng môi giới (phê duyệt trên hệ thống)",
+        "annexTitle": "Dự thảo phụ lục hợp đồng khung (phê duyệt trên hệ thống)",
+        "locked": "Không thể chỉnh sửa khi đang phê duyệt"
+      },
+      "final": {
+        "title": "Hợp đồng chính thức (ký tay)",
+        "afterDraft": "Sau khi phê duyệt dự thảo",
+        "enterAfterDraft": "Nhập sau khi phê duyệt dự thảo",
+        "executedCopy": "Bản đã ký đầy đủ",
+        "fileHint": "PDF, JPG hoặc PNG, tối đa 10MB",
+        "signatory": "Người ký",
+        "staffSearch": "Tìm cán bộ",
+        "approvalDate": "Ngày phê duyệt"
+      },
+      "approval": {
+        "title": "Phê duyệt",
+        "history": "Lịch sử phê duyệt",
+        "selectApprover": "Chọn người phê duyệt",
+        "round": {
+          "first": "Lần {{round}}",
+          "second": "Lần {{round}}",
+          "third": "Lần {{round}}",
+          "other": "Lần {{round}}"
+        },
+        "staff": "Cán bộ phụ trách {{name}}",
+        "approver": "Người phê duyệt {{name}}",
+        "date": "Ngày phê duyệt {{date}}",
+        "requested": "yêu cầu ngày {{date}}"
+      },
+      "fee": {
+        "label": "Phí",
+        "no": "Không",
+        "yes": "Có",
+        "reason": "Lý do",
+        "amount": "Số tiền phí",
+        "notFixed": "Chưa xác định số tiền",
+        "notYetFixed": "Số tiền chưa được xác định",
+        "ofFinalPrice": "{{rate}}% giá bán cuối cùng",
+        "ofFinalPriceLabel": "trên giá bán cuối cùng",
+        "vat": "Thuế GTGT",
+        "vatIncluded": "Đã gồm VAT",
+        "vatExcluded": "Chưa gồm VAT",
+        "estimated": "Phí dự kiến {{amount}}",
+        "belowMinimum": "Số tiền thấp hơn mức phí tối thiểu ({{amount}}) trong Quản lý phí. Vẫn có thể lưu."
+      },
+      "schedule": {
+        "type": "Loại",
+        "amount": "Số tiền",
+        "paymentTiming": "Thời điểm thanh toán",
+        "deadline": "Thời hạn",
+        "timingDeadline": "Thời điểm, thời hạn thanh toán",
+        "advance": "Tạm ứng",
+        "advanceRate": "Tỷ lệ tạm ứng",
+        "balance": "Còn lại",
+        "single": "Thanh toán một lần",
+        "fullAmount": "Toàn bộ",
+        "total": "Tổng cộng",
+        "or": "hoặc",
+        "days": "ngày",
+        "businessDays": "Ngày làm việc",
+        "calendarDays": "Ngày theo lịch",
+        "afterExecution": "Sau khi ký kết",
+        "afterSale": "Sau hợp đồng mua bán",
+        "atRegistration": "Tính khi đăng ký kết quả mua bán",
+        "onceFixed": "Tính sau khi xác định",
+        "withinBusiness": "Trong {{days}} ngày làm việc kể từ khi {{event}}",
+        "withinCalendar": "Trong {{days}} ngày kể từ khi {{event}}",
+        "ofExecution": "ký kết",
+        "ofSaleContract": "ký hợp đồng mua bán"
+      },
+      "payment": {
+        "dueDate": "Hạn thanh toán",
+        "status": "Trạng thái thanh toán"
+      },
+      "saleResult": {
+        "buyer": "Bên mua",
+        "contractDate": "Ngày hợp đồng mua bán",
+        "deliveryDate": "Ngày bàn giao",
+        "file": "Hợp đồng mua bán"
+      },
+      "termination": {
+        "documentNo": "Số biên bản"
+      },
+      "discontinue": {
+        "button": "Dừng hợp đồng",
+        "cancel": "Hủy dừng hợp đồng",
+        "reason": "Lý do dừng",
+        "placeholder": "Nhập lý do dừng (tối đa 1000 ký tự)"
+      },
+      "view": {
+        "title": "Xem hợp đồng",
+        "notOfficial": "Bản tóm tắt các điều khoản đã nhập. Đây không phải mẫu hợp đồng chính thức.",
+        "vamc": "VAMC"
+      },
+      "errors": {
+        "rateTooHigh": "Tỷ lệ không được vượt quá 100%.",
+        "advanceOverFee": "Tạm ứng không được vượt quá số tiền phí.",
+        "advanceOverMinimum": "Tạm ứng không được vượt quá mức phí tối thiểu.",
+        "saveDocumentNoFirst": "Vui lòng nhập Số văn bản hợp đồng ở màn hình chỉnh sửa và lưu trước.",
+        "saveApproverFirst": "Vui lòng chọn người phê duyệt ở màn hình chỉnh sửa và lưu trước.",
+        "fileRequired": "Vui lòng đính kèm bản đã ký.",
+        "fileNotAllowed": "Vui lòng đính kèm tệp PDF, JPG hoặc PNG tối đa 10MB.",
+        "signatoryRequired": "Vui lòng chọn người ký.",
+        "approvalDateRequired": "Vui lòng nhập ngày phê duyệt."
+      },
+      "messages": {
+        "requested": "Đã gửi yêu cầu phê duyệt.",
+        "confirmUpload": "Tải lên bản đã ký đầy đủ?",
+        "uploaded": "Đã tải lên bản đã ký.",
+        "confirmDiscontinue": "Bạn có muốn dừng hợp đồng này? Thao tác này không thể hoàn tác.",
+        "confirmDiscontinueUnsaved": "Bạn có muốn dừng hợp đồng này? Thao tác này không thể hoàn tác và các thay đổi khác sẽ không được lưu.",
+        "discontinued": "Đã dừng hợp đồng.",
+        "confirmPaid": "Xác nhận khoản phí này đã được thanh toán?",
+        "paid": "Đã xác nhận thanh toán."
       }
     }
   },
@@ -1546,10 +1790,13 @@
       "search": "Tìm kiếm",
       "employeeSearch": "Tìm nhân viên",
       "employeeNo": "Mã nhân viên",
+      "staffName": "Tên nhân viên",
+      "idStaffNo": "ID / Mã nhân viên",
       "name": "Họ tên",
-      "position": "Chức vụ",
-      "role": "Vai trò",
-      "select": "Chọn"
+      "department": "Phòng ban",
+      "all": "Tất cả",
+      "select": "Chọn",
+      "ok": "Đồng ý"
     },
     "info": {
       "title": "Thông tin phê duyệt"

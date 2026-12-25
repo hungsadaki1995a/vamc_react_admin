@@ -3,17 +3,17 @@ import type { TradeApplicationDetail } from '@/api/trade/trade-api';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useActiveDistricts, useActiveProvinces } from '@/features/member/member-list/use-members';
-import { Field } from './ConsultingFields';
-import { consulting } from './consulting-display';
-import type { Contact } from './contact';
-import form from '../sale-application-management/sale-application-form.module.scss';
-import styles from './consulting.module.scss';
+import { Field } from './ApplicationFields';
+import { consulting } from './application-display';
+import type { Contact } from './application-contact';
+import form from './application-form.module.scss';
+import styles from './application-parts.module.scss';
 
 /**
- * Phone Number and Address of a stored application: editable for an offline one (`onChange`), else text.
- * `inline`: both in one table row (Details, View Application).
+ * Phone Number and Address of a stored application: two rows to edit for an offline one (`onChange`), else
+ * one row of text.
  */
-export default function ConsultingContact({
+export default function ApplicationContact({
   detail,
   changes = {},
   onChange,

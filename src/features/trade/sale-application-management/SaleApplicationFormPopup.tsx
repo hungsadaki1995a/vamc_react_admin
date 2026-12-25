@@ -15,13 +15,13 @@ import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
+import { FULL_MEMBER_GRADE } from '@/api/member/member-lookup-api';
 import { RECEIPT_OFFICER_STEP, approverStepOf } from '@/api/common/approval-api';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail, TradeDocument } from '@/api/trade/trade-api';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import OcrAutoFill from '@/features/npl/_shared/OcrAutoFill';
-import { useCodeGroups } from '@/features/npl/_shared/use-code-groups';
 import {
   COLLATERAL_MENU,
   NPL_MENU,
@@ -30,7 +30,8 @@ import {
 } from '@/features/npl/npl-management/npl-utils';
 import { useAuthStore } from '@/stores/auth-store';
 import { errorMessage } from '@/utils/system-utils';
-import { MemberSearchPopup, NplSearchPopup } from '../_shared/TradeLookupPopups';
+import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
+import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
@@ -42,9 +43,11 @@ import {
   decideDocuments,
   formatTypedMoney,
   isDocumentsComplete,
+  targetOf,
   isRequiredDocument,
   linkedFromApplication,
   linkedFromPick,
+  saleDocuments,
 } from './sale-application-form';
 import type { ContractKind, LinkedNpl, LinkedTarget, SaleCurrency } from './sale-application-form';
 import {
@@ -59,7 +62,7 @@ import {
   useLinkedTarget,
   useRegisterSaleApplication,
 } from './use-sale-application-form';
-import styles from './sale-application-form.module.scss';
+import styles from '../_shared/application-form.module.scss';
 
 // Register / Edit Debt Sale Brokerage Application (VPA050102P01, Figma 5029:155519, policies 5029:156325).
 // TODO(schema): the server has no field for the approver chosen here, the approval round, contact changes and a new
@@ -67,22 +70,14 @@ import styles from './sale-application-form.module.scss';
 // [Request Approval]. Debtor name, overdue interest, appraised value and legal status show "-" until returned.
 
 const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
-const DOCUMENT_GROUPS = ['DSPSL_RQRD_DCMNT_CD'] as const;
 const MAX_TEXT = 1000;
+/** Members offered by the Member Code search. */
+const FULL_MEMBERS = { mbrGrdCds: [FULL_MEMBER_GRADE] };
 const STEPS = ['receipt', 'documentCheck', 'acceptanceApproval', 'accepted'] as const;
 
 type Phase = 'completed' | 'current' | 'next' | 'disabled';
 type ErrorKey = 'baseCtrt' | 'reason' | 'staff' | 'member' | 'target' | 'price';
-type SubPopup =
-  | 'history'
-  | 'form'
-  | 'member'
-  | 'staff'
-  | 'approver'
-  | 'npl'
-  | 'lot'
-  | 'request'
-  | null;
+type SubPopup = 'history' | 'form' | 'member' | 'staff' | 'approver' | 'npl' | 'request' | null;
 
 interface Person {
   no: string;
@@ -381,7 +376,6 @@ export default function SaleApplicationFormPopup({
   const memberQuery = useMemberLookup(mbrNo);
   const member = mbrNo && memberQuery.data?.mbrNo === mbrNo ? memberQuery.data : undefined;
   const linkedQuery = useLinkedTarget(isEdit ? null : target);
-  const codeGroups = useCodeGroups(DOCUMENT_GROUPS);
 
   const clearError = (key: ErrorKey) => setErrors((prev) => ({ ...prev, [key]: undefined }));
   const saving =
@@ -396,24 +390,18 @@ export default function SaleApplicationFormPopup({
   const canDocuments = !isEdit || can('CHECK_DOCUMENTS') || isMe(staff);
 
   // ── Derived values ──────────────────────────────────────────────────────────
-  const documents: TradeDocument[] = isEdit
-    ? (detail.documents ?? [])
-    : (codeGroups.DSPSL_RQRD_DCMNT_CD ?? []).map((code) => ({
-        docTypCd: code.cd,
-        docTypNm: code.cdNmLocalized || code.cdNm,
-      }));
-  const documentsComplete = isDocumentsComplete(documents, received);
-  const missingCount = documents.filter(
-    (doc) => isRequiredDocument(doc) && !received.has(doc.docTypCd ?? ''),
-  ).length;
-  const documentsEntered = received.size > 0 || (!documentsComplete && note.trim() !== '');
-
   const linked: LinkedTarget | null = isEdit
     ? linkedFromApplication(detail)
     : target
       ? (linkedQuery.data ?? (linkedQuery.isError ? linkedFromPick(target) : null))
       : null;
   const linkedCollaterals = (linked?.npls ?? []).reduce((sum, npl) => sum + npl.collateralCount, 0);
+  const documents = saleDocuments(detail?.documents, linkedCollaterals > 0);
+  const documentsComplete = isDocumentsComplete(documents, received);
+  const missingCount = documents.filter(
+    (doc) => isRequiredDocument(doc) && !received.has(doc.docTypCd),
+  ).length;
+  const documentsEntered = received.size > 0 || (!documentsComplete && note.trim() !== '');
   const amount = price === '' ? undefined : Number(price);
   // A discount only makes sense between amounts of one currency.
   const comparable = !linked?.currency || linked.currency === crncCd;
@@ -476,11 +464,13 @@ export default function SaleApplicationFormPopup({
   const validate = (): boolean => {
     const next: Partial<Record<ErrorKey, string>> = {};
     if (!mbrNo) next.member = t('messages.trade.memberRequired');
-    if (isEdit ? !linked : !target) next.target = t('messages.trade.nplLinkRequired');
+    if (isEdit ? !linked : !target) next.target = t('messages.trade.saleNplLinkRequired');
     // Values the employee cannot change must not block the document check or the staff change.
     if (canUpdate) {
       if (ctrtKndCd === 'BASE_ANX' && !baseCtrtCd.trim())
-        next.baseCtrt = t('messages.trade.masterAgreementRequired');
+        next.baseCtrt = t('messages.sys.fieldRequired', {
+          label: t('trade.saleApplication.detail.masterAgreementNo'),
+        });
       if (!next.target && !amount) next.price = t('messages.trade.askingPriceRequired');
     }
     const documentsToSave = isEdit ? !!changes?.documents.decision : documentsEntered;
@@ -534,7 +524,7 @@ export default function SaleApplicationFormPopup({
         }),
       );
     } else {
-      toast.success(t('messages.trade.registered'));
+      toast.success(t('messages.trade.saleRegistered'));
     }
     onSaved();
   };
@@ -567,7 +557,7 @@ export default function SaleApplicationFormPopup({
       // The rest is stored: stay, so the checks can be completed.
       if (Object.keys(body).length === 0 && !changes.staff && pendingFiles.length === 0) return;
     } else {
-      toast.success(t('messages.trade.saved'));
+      toast.success(t('messages.trade.saleSaved'));
     }
     onSaved();
   };
@@ -587,7 +577,7 @@ export default function SaleApplicationFormPopup({
         cancelApplication
           .mutateAsync({ kind: 'sale', id, reason: reason.trim() })
           .then(() => {
-            toast.success(t('messages.trade.saved'));
+            toast.success(t('messages.trade.saleSaved'));
             onSaved();
           })
           .catch((error: unknown) => toast.error(errorMessage(error)));
@@ -930,33 +920,24 @@ export default function SaleApplicationFormPopup({
           <div className={styles.table}>
             <div className={styles.row}>
               <Field label={t('trade.saleApplication.form.receivedDocuments')}>
-                {documents.length === 0 ? (
-                  <span className={styles.sub}>
-                    {t('trade.saleApplication.detail.noDocuments')}
-                  </span>
-                ) : (
-                  <div className={styles.documents}>
-                    {documents.map((doc) => {
-                      const code = doc.docTypCd ?? '';
-                      return (
-                        <AppCheckbox
-                          key={code}
-                          checked={received.has(code)}
-                          disabled={!canDocuments}
-                          onChange={(e) => {
-                            const next = new Set(received);
-                            if (e.target.checked) next.add(code);
-                            else next.delete(code);
-                            setReceived(next);
-                            clearError('staff');
-                          }}
-                        >
-                          {doc.docTypNm || code}
-                        </AppCheckbox>
-                      );
-                    })}
-                  </div>
-                )}
+                <div className={styles.documents}>
+                  {documents.map(({ docTypCd, docTypNm }) => (
+                    <AppCheckbox
+                      key={docTypCd}
+                      checked={received.has(docTypCd)}
+                      disabled={!canDocuments}
+                      onChange={(e) => {
+                        const next = new Set(received);
+                        if (e.target.checked) next.add(docTypCd);
+                        else next.delete(docTypCd);
+                        setReceived(next);
+                        clearError('staff');
+                      }}
+                    >
+                      {docTypNm}
+                    </AppCheckbox>
+                  ))}
+                </div>
                 {(isEdit ? !canDocuments : documentsEntered && !!staff && !isMe(staff)) && (
                   <div className={styles.hint}>{t('messages.trade.documentsByStaffOnly')}</div>
                 )}
@@ -1019,12 +1000,8 @@ export default function SaleApplicationFormPopup({
                   onOpen={() => setSub('approver')}
                   onClear={() => setApprover(null)}
                 />
-                {approver && approver.no !== approverStep?.empNo && (
-                  <div className={styles.hint}>
-                    {isEdit
-                      ? t('messages.trade.approverNotStored')
-                      : t('messages.trade.approverNotStoredNew')}
-                  </div>
+                {isEdit && approver && approver.no !== approverStep?.empNo && (
+                  <div className={styles.hint}>{t('messages.trade.approverNotStored')}</div>
                 )}
               </Field>
             </div>
@@ -1219,7 +1196,7 @@ export default function SaleApplicationFormPopup({
                 <ActionButton
                   intent="quaternary"
                   appearance="outlined"
-                  onClick={() => setSub(target?.type ?? 'npl')}
+                  onClick={() => setSub('npl')}
                 >
                   {t('trade.saleApplication.form.linkNpl')}
                 </ActionButton>
@@ -1305,6 +1282,7 @@ export default function SaleApplicationFormPopup({
       )}
       {sub === 'member' && (
         <MemberSearchPopup
+          filter={FULL_MEMBERS}
           onClose={() => setSub(null)}
           onSelect={(picked) => {
             setMbrNo(picked.mbrNo);
@@ -1313,14 +1291,12 @@ export default function SaleApplicationFormPopup({
           }}
         />
       )}
-      {(sub === 'npl' || sub === 'lot') && (
-        <NplSearchPopup
-          mode={sub}
-          onModeChange={setSub}
-          excludeInTransaction
+      {sub === 'npl' && (
+        <ApplicationTargetSearch
+          kind="sale"
           onClose={() => setSub(null)}
           onSelect={(picked) => {
-            setTarget(picked);
+            setTarget(targetOf(picked));
             clearError('target');
             setSub(null);
           }}

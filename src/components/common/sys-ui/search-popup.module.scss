@@ -1,0 +1,43 @@
+/* Layout of the search popups (NPL Search VPA021700P01, Staff Search VPA020500P01): heading, conditions without
+   a panel, [Reset] [Search], "Total n", table, pager. The popup sets --search-body-height on `.popup`: the table
+   body height of its design. */
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > h2 {
+    margin: 4px 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+  }
+}
+
+/* No grey panel behind the conditions. `div` outranks the shared panel class. */
+div.filter {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.total {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+
+  strong {
+    font-weight: inherit;
+  }
+}
+
+/* Keeps the popup's height while the number of rows changes; more rows scroll inside. */
+.table :global(.ant-table-body) {
+  min-height: var(--search-body-height);
+}

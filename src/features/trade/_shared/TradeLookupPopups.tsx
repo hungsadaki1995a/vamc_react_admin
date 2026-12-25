@@ -18,7 +18,7 @@ import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { PagedListState } from '@/hooks/use-paged-list';
 import { ACTIVE_MEMBER_STATUS } from '@/api/member/member-lookup-api';
-import type { MemberLookup } from '@/api/member/member-lookup-api';
+import type { MemberLookup, MemberLookupSearch } from '@/api/member/member-lookup-api';
 import type { CollateralAssetItem, NplItem, NplLotItem } from '@/api/npl/npl-api';
 import { formatAmount } from '@/utils/system-utils';
 import {
@@ -196,10 +196,17 @@ function PickerShell({
   );
 }
 
+const ACTIVE_MEMBERS: Pick<MemberLookupSearch, 'mbrSttsCds' | 'mbrGrdCds'> = {
+  mbrSttsCds: [ACTIVE_MEMBER_STATUS],
+};
+
 export function MemberSearchPopup({
+  filter = ACTIVE_MEMBERS,
   onSelect,
   onClose,
 }: {
+  /** Which members can be picked; the active ones when left out. */
+  filter?: Pick<MemberLookupSearch, 'mbrSttsCds' | 'mbrGrdCds'>;
   onSelect: (member: MemberLookup) => void;
   onClose: () => void;
 }) {
@@ -209,7 +216,7 @@ export function MemberSearchPopup({
     {
       mbrNo: list.applied.code.trim() || undefined,
       mbrNm: list.applied.name.trim() || undefined,
-      mbrSttsCds: [ACTIVE_MEMBER_STATUS],
+      ...filter,
     },
     list.pageQuery,
   );

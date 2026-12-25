@@ -31,6 +31,8 @@ export interface ApprovalRequestPopupProps {
   warning?: ReactNode;
   /** Approver already chosen on the calling screen. */
   defaultApproverEmpNo?: string;
+  /** For requests that take no comment (brokerage contracts send no body). */
+  hideComment?: boolean;
   /** Sends the request; resolve on success (the caller shows the toast and closes), reject to keep the popup. */
   onSubmit: (body: ApprovalRequestBody) => Promise<unknown>;
   onClose: () => void;
@@ -44,6 +46,7 @@ export default function ApprovalRequestPopup({
   details = [],
   warning,
   defaultApproverEmpNo = '',
+  hideComment,
   onSubmit,
   onClose,
 }: ApprovalRequestPopupProps) {
@@ -122,16 +125,18 @@ export default function ApprovalRequestPopup({
         )}
         {approverError && <div className={styles.error}>{approverError}</div>}
       </div>
-      <div className={styles.field}>
-        <label className={styles.label}>{t('approval.fields.comment')}</label>
-        <TextArea
-          rows={3}
-          maxLength={1000}
-          showCount
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-        />
-      </div>
+      {!hideComment && (
+        <div className={styles.field}>
+          <label className={styles.label}>{t('approval.fields.comment')}</label>
+          <TextArea
+            rows={3}
+            maxLength={1000}
+            showCount
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+        </div>
+      )}
       <div className={styles.confirmRow}>
         <AppCheckbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}>
           {t('messages.approval.confirmRequest')}

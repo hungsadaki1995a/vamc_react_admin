@@ -14,7 +14,12 @@ import i18n from '@/lib/i18n';
 import type { ApiResponse } from '@/lib/api/types';
 import { AFTER_WRITE } from '../_shared/use-trade-applications';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
-import { decideDocuments, linkedFromLot, linkedFromNpl } from './sale-application-form';
+import {
+  decideDocuments,
+  linkedFromLot,
+  linkedFromNpl,
+  saleDocuments,
+} from './sale-application-form';
 import type { DocumentDecision, LinkedTarget } from './sale-application-form';
 
 // Data hooks of the Register/Edit popup (VPA050102P01). One [Register] / [Save] is several server calls (application,
@@ -61,7 +66,7 @@ export interface RegisterSaleResult {
   documentsUnsaved: boolean;
 }
 
-/** Registers, then stores the document check: the checklist (required / optional) exists only after registration. */
+/** Registers, then stores the document check: which documents are required is known only after registration. */
 export function useRegisterSaleApplication() {
   return useApiTask(
     async ({ body, received, note }: RegisterSaleVariables): Promise<RegisterSaleResult> => {
@@ -70,7 +75,9 @@ export function useRegisterSaleApplication() {
       try {
         const id = created?.srvcAplyId ?? '';
         const detail = await send(getTradeApplication('sale', id));
-        const { decision, unsaved } = decideDocuments(detail?.documents ?? [], received, note);
+        const hasCollateral = !!detail?.npls?.some((npl) => npl.collaterals?.length);
+        const documents = saleDocuments(detail?.documents, hasCollateral);
+        const { decision, unsaved } = decideDocuments(documents, received, note);
         if (decision) await checkDocuments(id, decision);
         return { documentsUnsaved: unsaved };
       } catch (documentError) {

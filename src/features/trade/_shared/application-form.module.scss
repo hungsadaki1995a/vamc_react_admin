@@ -1,4 +1,7 @@
-/* Register / Edit Debt Sale Brokerage Application — VPA050102P01 (Figma 5029:155520 / 5029:155876 / 5029:156284). */
+/*
+ * Look of the application popups (Register / Edit, Details), first drawn for Debt Sale Brokerage Application —
+ * VPA050102P01 (Figma 5029:155520 / 5029:155876 / 5029:156284) — and the same for purchase and consulting.
+ */
 
 @use '@/styles/breakpoints' as bp;
 
@@ -381,6 +384,23 @@ $danger: var(--color-red-600, #e62e44);
   gap: 8px 16px;
 }
 
+/* Details, view only checks: the names stay dark, a received box is a faded blue tick (Figma 5029:155061). */
+.viewOnly {
+  :global(label.ant-checkbox-wrapper.ant-checkbox-wrapper-disabled .ant-checkbox-label) {
+    color: var(--color-gray-900, #3a404a);
+  }
+
+  :global(.ant-checkbox.ant-checkbox-checked.ant-checkbox-disabled) {
+    border-color: #4b7df8;
+    background: var(--color-white, #fff);
+    opacity: 0.4;
+
+    &::after {
+      border-color: #4b7df8;
+    }
+  }
+}
+
 .counter {
   font-size: 12px;
   line-height: 16px;
@@ -465,9 +485,12 @@ $danger: var(--color-red-600, #e62e44);
   }
 }
 
+/* A screen whose design has narrower region selects sets --region-select-width on an ancestor. */
 .address {
   display: grid;
-  grid-template-columns: 402px 402px minmax(0, 1fr);
+  grid-template-columns:
+    var(--region-select-width, 402px) var(--region-select-width, 402px)
+    minmax(0, 1fr);
   gap: 8px;
 
   > :last-child {

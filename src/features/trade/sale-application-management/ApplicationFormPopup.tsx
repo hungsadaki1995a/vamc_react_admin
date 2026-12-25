@@ -97,7 +97,7 @@ export default function ApplicationFormPopup({ srvcAplyId, onClose }: Applicatio
           {t('trade.common.print')}
         </ActionButton>
       )}
-      <ActionButton action="close" onClick={onClose}>
+      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
         {t('messages.dialog.close')}
       </ActionButton>
     </div>

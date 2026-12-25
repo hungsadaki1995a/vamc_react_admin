@@ -2,23 +2,45 @@ import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
-import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
-import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { useNotify } from '@/hooks/use-notify';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
-import type { TradeApplicationDetail, TradeCollateral, TradeNpl } from '@/api/trade/trade-api';
+import type { TradeApplicationDetail } from '@/api/trade/trade-api';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
 import { memberItemFor } from '@/features/member/member-list/use-members';
-import { COLLATERAL_MENU, NPL_MENU, formatMoney } from '@/features/npl/npl-management/npl-utils';
-import { codeLabel } from '@/lib/i18n/code-label';
+import { formatMoney } from '@/features/npl/npl-management/npl-utils';
+import ApplicationContact from '../_shared/ApplicationContact';
+import {
+  CollapsibleBlock as Block,
+  DocumentChecklist,
+  Field,
+  ProgressStepper,
+  Summary,
+} from '../_shared/ApplicationFields';
+import type { Phase, StepBadge } from '../_shared/ApplicationFields';
+import { LinkedTargets } from '../_shared/ApplicationTargets';
+import {
+  STEPS,
+  approvalOf,
+  channelText,
+  common,
+  currentStep,
+  dateText,
+  displayStatusOf,
+  dmyText,
+  feeAmountText,
+  memberTypeText,
+  moneyText,
+  statusText,
+  targetText,
+} from '../_shared/application-display';
+import { STATUSES } from '../_shared/application-filters';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
 import {
   useRequestTradeApplicationApproval,
@@ -26,121 +48,24 @@ import {
 } from '../_shared/use-trade-applications';
 import ApplicationFormPopup from './ApplicationFormPopup';
 import SaleApplicationHistoryPopup from './SaleApplicationHistoryPopup';
-import {
-  canEditApplication,
-  computeSaleInfo,
-  deriveSaleStatus,
-  deriveStepState,
-  formatDateDash,
-  formatRate,
-} from './sale-application-utils';
-import type { SaleStepIndex } from './sale-application-utils';
-import styles from './sale-application-detail.module.scss';
+import { isRequiredDocument, saleDocuments } from './sale-application-form';
+import { canEditApplication, computeSaleInfo, formatRate } from './sale-application-utils';
+import form from '../_shared/application-form.module.scss';
+import parts from '../_shared/application-parts.module.scss';
 
-// Debt Sale Brokerage Application Details (VPA050102P02, Figma 5029:156412 single NPL / 5029:156783 LOT /
-// 5029:156998 collapse). Read only: [Edit] hands over to Register/Edit (VPA050102P01). Customer-facing values the API
-// does not return yet (debtor, branch, overdue interest, appraised value, legal status, phone, address) show "-".
+// Debt Sale Brokerage Application Details (VPA050102P02, Figma 5029:155061, policies 5029:155434). Read only: [Edit]
+// hands over to Register/Edit (VPA050102P01), where documents are checked.
 
-const STEP_KEYS = ['receipt', 'documentCheck', 'acceptanceApproval', 'accepted'] as const;
-type StepKey = (typeof STEP_KEYS)[number];
-const DETAILS_KEY = 'details';
+/** Debt Sale Brokerage Contract Management: the contract created on acceptance opens there. */
+const CONTRACT_MENU = 'A05020200';
 const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
-
-const money = (value?: number, currency?: string) =>
-  value === undefined ? '-' : `${formatMoney(value, currency)}${currency ? ` ${currency}` : ''}`;
-
-type ApprovalKey = 'notRequested' | 'inApproval' | 'rejected' | 'approved';
-
-function approvalKeyOf(detail: TradeApplicationDetail): ApprovalKey {
-  if (detail.srvcPrcsSttsCd === 'CMPL') return 'approved';
-  if (detail.approvalStage === 'IN_APPROVAL') return 'inApproval';
-  if (detail.approvalStage === 'REJECTED') return 'rejected';
-  return 'notRequested';
-}
-
-const APPROVAL_COLORS: Record<ApprovalKey, StatusBadgeColor> = {
-  notRequested: 'gray',
-  inApproval: 'gray',
-  rejected: 'red',
-  approved: 'green',
-};
-
-type Phase = 'completed' | 'current' | 'next' | 'stopped';
-
-function Block({
-  id,
-  number,
-  title,
-  subtitle,
-  phase,
-  open,
-  action,
-  onToggle,
-  children,
-  refs,
-}: {
-  id: string;
-  number?: number;
-  title: string;
-  subtitle?: string;
-  phase: Phase;
-  open: boolean;
-  action?: ReactNode;
-  onToggle: () => void;
-  children: ReactNode;
-  refs: React.RefObject<Record<string, HTMLElement | null>>;
-}) {
-  const disabled = phase === 'next';
-  return (
-    <section
-      ref={(el) => {
-        refs.current[id] = el;
-      }}
-      className={styles.block}
-      data-phase={phase}
-    >
-      <div className={styles.blockHeader}>
-        <button
-          type="button"
-          className={styles.blockToggle}
-          disabled={disabled}
-          aria-expanded={open && !disabled}
-          onClick={onToggle}
-        >
-          {number !== undefined && <span className={styles.stepCircle}>{number}</span>}
-          <span className={styles.blockTitle}>{title}</span>
-          {subtitle && <span className={styles.blockSubtitle}>{subtitle}</span>}
-        </button>
-        <span className={styles.blockSpacer} />
-        {action}
-        {!disabled && (
-          <button type="button" className={styles.chevron} aria-label={title} onClick={onToggle}>
-            {open ? <UpOutlined /> : <DownOutlined />}
-          </button>
-        )}
-      </div>
-      {open && !disabled && <div className={styles.blockBody}>{children}</div>}
-    </section>
-  );
-}
-
-function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <>
-      <div className={styles.fieldLabel}>{label}</div>
-      <div className={`${styles.fieldValue} ${wide ? styles.wide : ''}`}>{children ?? '-'}</div>
-    </>
-  );
-}
+const DETAILS = 'details';
 
 interface SaleRow {
-  key: string;
-  lot: boolean;
   code: string;
-  name: string;
+  name?: string;
   principal?: number;
-  price?: number;
-  rate?: number;
+  currency?: string;
 }
 
 export interface SaleApplicationDetailPopupProps {
@@ -153,578 +78,510 @@ export interface SaleApplicationDetailPopupProps {
 
 export default function SaleApplicationDetailPopup({
   srvcAplyId,
-  canWrite,
-  onClose,
-  onEdit,
+  ...props
 }: SaleApplicationDetailPopupProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
   const { data, isFetching, isError } = useTradeApplication('sale', srvcAplyId);
   const detail = data && data.srvcAplyId === srvcAplyId ? data : undefined;
-  const { data: member } = useMemberLookup(detail?.mbrNo ?? null);
-  const requestApproval = useRequestTradeApplicationApproval();
-  const openNpl = useOpenDetail(NPL_MENU);
-  const openCollateral = useOpenDetail(COLLATERAL_MENU);
-  const blockRefs = useRef<Record<string, HTMLElement | null>>({});
-
-  const [override, setOverride] = useState<Record<string, boolean>>({});
-  const [sub, setSub] = useState<'history' | 'form' | 'member' | 'request' | null>(null);
-
-  const title = t('trade.saleApplication.detail.title');
 
   if (!detail) {
     return (
-      <Popup open width={1200} title={title} onCancel={onClose} footer={null}>
+      <Popup
+        open
+        width={1200}
+        title={common('detail.title')}
+        onCancel={props.onClose}
+        cancelText={t('messages.dialog.close')}
+      >
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.api.requestFailed') : null}</div>
+          <div style={{ minHeight: 240 }}>{isError ? t('messages.trade.loadFailed') : null}</div>
         </LoadingSpinner>
       </Popup>
     );
   }
+  return <Details key={srvcAplyId} detail={detail} {...props} />;
+}
 
-  const tt = (key: string, options?: Record<string, unknown>) =>
-    (t as unknown as (key: string, options?: Record<string, unknown>) => string)(
-      `trade.saleApplication.detail.${key}`,
-      options,
-    );
+function Details({
+  detail: d,
+  canWrite,
+  onClose,
+  onEdit,
+}: Omit<SaleApplicationDetailPopupProps, 'srvcAplyId'> & { detail: TradeApplicationDetail }) {
+  const { t } = useTranslation();
+  const { toast } = useNotify();
+  const title = common('detail.title');
+  const { data: member } = useMemberLookup(d.mbrNo ?? null);
+  const requestApproval = useRequestTradeApplicationApproval();
+  const openContract = useOpenDetail(CONTRACT_MENU);
+  const refs = useRef<Record<string, HTMLElement | null>>({});
+  const [override, setOverride] = useState<Record<string, boolean>>({});
+  const [sub, setSub] = useState<'history' | 'form' | 'member' | 'request' | null>(null);
 
-  const { current, stopped } = deriveStepState(detail);
-  const status = deriveSaleStatus(detail);
-  const accepted = detail.srvcPrcsSttsCd === 'CMPL';
+  // ── Status and steps ────────────────────────────────────────────────────────
+  const status = displayStatusOf(d);
+  const current = currentStep(d) - 1;
+  const stopped = status === 'DISCONTINUED';
+  const accepted = status === 'ACCEPTED';
+  const pending = status === 'PENDING_APPROVAL';
+  const supplementRequired = status === 'ADDITIONAL_INFO_REQUIRED';
+  const rejected = d.approvalStage === 'REJECTED';
+  const complete = d.dcmntCmpltYn === 'Y' || current >= 2;
+  const approval = approvalOf(accepted ? { ...d, approvalStage: 'APPROVED' } : d);
+  const approverStep = d.steps?.find((step) => step.stpNm === '1ST_ATRZ');
+  const statusLabel = status ? statusText(status) : '-';
+  const channel = channelText(d.aplyPathCd);
+  const memberType = memberTypeText(member?.mbrTypeCd ?? d.mbrTypeCd);
+  const applicant = member?.orgnzNm || d.mbrNm || member?.mbrNm || '';
+
+  // ── Target and sale information: one row per application (its NPL or its LOT) ─
+  const npls = d.npls ?? [];
+  const isLot = d.bndLotYn === 'Y' || !!d.bndLotId;
+  const lot = isLot
+    ? (d.lot ?? {
+        bndLotId: d.bndLotId,
+        bndLotNm: d.bndLotNm,
+        nplCnt: npls.length,
+        prnBlncSum:
+          npls.length > 0 && npls.every((npl) => npl.prnBlnc != null)
+            ? npls.reduce((sum, npl) => sum + (npl.prnBlnc ?? 0), 0)
+            : undefined,
+        crncCd: npls[0]?.crncCd,
+      })
+    : undefined;
+  const saleRow: SaleRow | undefined = lot
+    ? {
+        code: lot.bndLotNo || lot.bndLotId || '-',
+        name: lot.bndLotNm,
+        principal: lot.prnBlncSum,
+        currency: lot.crncCd,
+      }
+    : npls[0] && {
+        code: npls[0].bndCd || '-',
+        name: npls[0].bndNm,
+        principal: npls[0].prnBlnc,
+        currency: npls[0].crncCd,
+      };
+  // A discount only makes sense between amounts of one currency.
+  const principal =
+    !saleRow?.currency || saleRow.currency === d.crncCd ? saleRow?.principal : undefined;
+  const sale = computeSaleInfo(
+    principal === undefined ? [] : [{ prnBlnc: principal }],
+    d.prpDsplPrc,
+  );
+  const saleColumns: TableColumnsType<SaleRow> = [
+    {
+      title: isLot ? targetText('lotCode') : t('trade.common.nplCode'),
+      dataIndex: 'code',
+      width: 170,
+    },
+    {
+      title: isLot ? targetText('lotName') : t('trade.common.nplName'),
+      dataIndex: 'name',
+      width: 230,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: targetText('outstandingPrincipal'),
+      key: 'principal',
+      width: 240,
+      align: 'right',
+      render: (_v, row) => formatMoney(row.principal, row.currency),
+    },
+    {
+      title: isLot ? targetText('askingPriceLot') : t('trade.common.askingPrice'),
+      key: 'price',
+      width: 326,
+      align: 'right',
+      render: () => formatMoney(d.prpDsplPrc, d.crncCd),
+    },
+    {
+      title: targetText('discountRate'),
+      key: 'rate',
+      width: 170,
+      align: 'right',
+      render: () => formatRate(sale.discountRate),
+    },
+  ];
+
+  // ── Received documents ──────────────────────────────────────────────────────
+  const documents = saleDocuments(
+    d.documents,
+    npls.some((npl) => (npl.collaterals?.length ?? npl.cltrAstCnt ?? 0) > 0),
+  );
+  const received = new Set(documents.filter((doc) => doc.rcvYn === 'Y').map((doc) => doc.docTypCd));
+  const checklist = {
+    types: documents.map((doc) => ({ docTypCd: doc.docTypCd, label: doc.docTypNm ?? '' })),
+    received,
+    toggle: () => {},
+  };
+  const missing = documents.filter(
+    (doc) => isRequiredDocument(doc) && !received.has(doc.docTypCd),
+  ).length;
+
+  // ── Blocks ──────────────────────────────────────────────────────────────────
   const phaseOf = (index: number): Phase =>
-    index > current
-      ? 'next'
-      : index === current
-        ? stopped
-          ? 'stopped'
-          : accepted && index === 3
-            ? 'completed'
-            : 'current'
-        : 'completed';
-
+    index > current ? 'disabled' : index < current || accepted ? 'completed' : 'current';
   const isOpen = (key: string, fallback: boolean) => override[key] ?? fallback;
   const toggle = (key: string, fallback: boolean) =>
     setOverride((prev) => ({ ...prev, [key]: !(prev[key] ?? fallback) }));
-  const stepDefaultOpen = (index: number) => index === current;
-  const detailsDefaultOpen = current === 0 && !stopped;
-
-  const goTo = (index: SaleStepIndex) => {
-    if (index > current) return;
-    setOverride((prev) => ({ ...prev, [STEP_KEYS[index]]: true }));
-    window.setTimeout(
-      () => blockRefs.current[STEP_KEYS[index]]?.scrollIntoView({ behavior: 'smooth' }),
-      0,
-    );
+  const goTo = (key: string) => {
+    setOverride((prev) => ({ ...prev, [key]: true }));
+    window.setTimeout(() => refs.current[key]?.scrollIntoView({ behavior: 'smooth' }), 0);
   };
 
-  const currency = detail.crncCd;
-  const isLot = detail.bndLotYn === 'Y' || !!detail.bndLotId;
-  const npls = detail.npls ?? [];
-  const collateralCount = npls.reduce((sum, npl) => sum + (npl.collaterals?.length ?? 0), 0);
-  const sale = computeSaleInfo(npls, detail.prpDsplPrc);
-  const approvalKey = approvalKeyOf(detail);
-  const approverStep = detail.steps?.find((s) => s.stpNm === '1ST_ATRZ');
-  const memberType = member?.mbrTypeCd ?? detail.mbrTypeCd;
-  const memberTypeText = memberType ? tt(`memberTypes.${memberType}`) : '';
-  const applicantName = member?.orgnzNm || member?.mbrNm || detail.mbrNm || '-';
-  const actions = new Set(detail.availableActions ?? []);
-  const canRequest = canWrite && detail.srvcPrcsSttsCd === 'DCOK';
-
-  const documents = detail.documents ?? [];
-  const docsComplete = detail.dcmntCmpltYn === 'Y';
-
-  const stepCards: {
-    key: StepKey;
-    doc: string;
-    statusText?: string;
-    statusColor?: StatusBadgeColor;
-  }[] = [
-    {
-      key: 'receipt',
-      doc: tt('stepDocs.receipt'),
-      statusText: tt('stepStatus.received'),
-      statusColor: 'gray',
-    },
-    {
-      key: 'documentCheck',
-      doc: tt('stepDocs.documentCheck'),
-      ...(current >= 1
-        ? docsComplete
-          ? { statusText: tt('stepStatus.received'), statusColor: 'gray' as const }
-          : { statusText: tt('stepStatus.notReceived'), statusColor: 'orange' as const }
-        : {}),
-    },
-    {
-      key: 'acceptanceApproval',
-      doc: tt('stepDocs.acceptanceApproval'),
-      ...(current >= 2
-        ? {
-            statusText: tt(`approvalStates.${approvalKey}`),
-            statusColor: APPROVAL_COLORS[approvalKey],
-          }
-        : {}),
-    },
-    { key: 'accepted', doc: tt('stepDocs.accepted') },
-  ];
-
-  const nplCode = (code?: string) =>
-    code && openNpl ? (
-      <button type="button" className={styles.link} onClick={() => openNpl(code)}>
-        {code}
-      </button>
-    ) : (
-      (code ?? '-')
-    );
-
-  const collateralRow = (c: TradeCollateral, index: number) => (
-    <div key={`${c.cltrAstCd}-${index}`} className={styles.collateralRow}>
-      <span className={styles.collateralBullet}>ㄴ</span>
-      <span>
-        {c.cltrAstCd && openCollateral ? (
-          <button
-            type="button"
-            className={styles.link}
-            onClick={() => openCollateral(c.cltrAstCd!)}
-          >
-            {c.cltrAstCd}
-          </button>
-        ) : (
-          (c.cltrAstCd ?? '-')
-        )}{' '}
-        {c.cltrAstNm}
-      </span>
-      <span>
-        {c.cltrAstLclsfCd ? codeLabel('trade.collateralCategories', c.cltrAstLclsfCd) : '-'}
-      </span>
-      <span>{tt('details.latestAppraisedValue')}: -</span>
-      <span>{tt('details.legalStatus')}: -</span>
-    </div>
-  );
-
-  const nplCard = (npl: TradeNpl) => {
-    const collaterals = npl.collaterals ?? [];
-    return (
-      <div key={npl.bndCd ?? npl.loanCtrtNo} className={styles.nplCard}>
-        <div className={styles.nplRow}>
-          {!isLot && <span className={styles.tag}>{tt('details.single')}</span>}
-          <strong>{nplCode(npl.bndCd)}</strong>
-          <span>{npl.bndNm || '-'}</span>
-          <span>{tt('details.debtor')}: -</span>
-          <span>
-            {tt('details.branch')}: {npl.crdtrNm || '-'}
-          </span>
-          <span>
-            {tt('details.outstandingPrincipal')}: <strong>{money(npl.prnBlnc)}</strong>
-          </span>
-          <span>{tt('details.overdueInterest')}: -</span>
-          <span>{npl.expsrYn === 'Y' ? tt('details.listed') : tt('details.notListed')}</span>
-          <span>
-            {collaterals.length > 0
-              ? tt('details.collateralCount', { count: collaterals.length })
-              : tt('details.unsecured')}
-          </span>
-        </div>
-        {collaterals.map(collateralRow)}
-      </div>
-    );
+  const receivedText = common('detail.stepStatus.received');
+  const stepBadge = (index: number): StepBadge | null => {
+    if (index > current) return null;
+    if (stopped && index === current)
+      return { color: 'red', text: common('detail.stepStatus.discontinued') };
+    switch (index) {
+      case 0:
+        return { color: current === 0 ? 'orange' : 'green', text: receivedText };
+      case 1:
+        return complete
+          ? { color: 'green', text: receivedText }
+          : { color: 'orange', text: common('form.notReceivedCount', { count: missing }) };
+      case 2:
+        return approval ?? { color: 'gray', text: common('detail.approvalStates.notRequested') };
+      default:
+        return null;
+    }
   };
 
-  const summaryParts = [
-    isLot ? tt('details.countLot', { count: 1 }) : null,
-    isLot || npls.length !== 1
-      ? tt('details.countNpls', { count: npls.length })
-      : tt('details.countNpl', { count: 1 }),
-    tt('details.countCollateral', { count: collateralCount }),
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const keepRef = (key: string) => (el: HTMLElement | null) => {
+    refs.current[key] = el;
+  };
 
-  const saleRows: SaleRow[] = isLot
-    ? [
-        {
-          key: 'lot',
-          lot: true,
-          code: detail.bndLotId ?? '-',
-          name: detail.bndLotNm ?? '-',
-          principal: sale.principal,
-          price: detail.prpDsplPrc,
-          rate: sale.discountRate,
-        },
-        ...npls.map((npl) => ({
-          key: npl.bndCd ?? npl.loanCtrtNo ?? '',
-          lot: false,
-          code: npl.bndCd ?? '-',
-          name: npl.bndNm ?? '-',
-          principal: npl.prnBlnc,
-        })),
-      ]
-    : npls.map((npl) => ({
-        key: npl.bndCd ?? npl.loanCtrtNo ?? '',
-        lot: false,
-        code: npl.bndCd ?? '-',
-        name: npl.bndNm ?? '-',
-        principal: npl.prnBlnc,
-        price: detail.prpDsplPrc,
-        rate: sale.discountRate,
-      }));
-
-  const saleColumns: TableColumnsType<SaleRow> = [
-    {
-      title: isLot ? tt('details.lotCode') : t('trade.common.nplCode'),
-      key: 'code',
-      render: (_v, r) => (r.lot ? <strong>{r.code}</strong> : r.code),
-    },
-    { title: isLot ? tt('details.lotName') : t('trade.common.nplName'), dataIndex: 'name' },
-    {
-      title: tt('details.outstandingPrincipal'),
-      dataIndex: 'principal',
-      align: 'right',
-      render: (v?: number) => money(v),
-    },
-    {
-      title: isLot ? tt('details.askingPriceLot') : t('trade.common.askingPrice'),
-      dataIndex: 'price',
-      align: 'right',
-      render: (v?: number) => money(v),
-    },
-    {
-      title: tt('details.discountRate'),
-      dataIndex: 'rate',
-      align: 'right',
-      render: (v?: number, r?: SaleRow) => (r && (r.lot || !isLot) ? formatRate(v) : '-'),
-    },
-  ];
-
-  const footer = (
-    <div className={styles.footer}>
-      <ActionButton action="close" onClick={onClose}>
-        {t('messages.dialog.close')}
-      </ActionButton>
-      {canWrite && canEditApplication(detail) && (
-        <ActionButton intent="primary" appearance="filled" onClick={() => onEdit(detail)}>
-          {t('common.edit')}
-        </ActionButton>
-      )}
-    </div>
-  );
-
-  const block = (
-    index: SaleStepIndex,
-    subtitleKey: string,
-    children: ReactNode,
-    action?: ReactNode,
-  ) => {
-    const key = STEP_KEYS[index];
+  const block = (index: 0 | 1 | 2 | 3, children: ReactNode, action?: ReactNode) => {
+    const key = STEPS[index];
+    const fallback = index === current;
     return (
       <Block
-        id={key}
+        blockRef={keepRef(key)}
         number={index + 1}
-        title={tt(`steps.${key}`)}
-        subtitle={tt(`blockSubtitles.${subtitleKey}`)}
+        title={common(`detail.steps.${key}`)}
+        subtitle={common(`detail.blockSubtitles.${key}`)}
         phase={phaseOf(index)}
-        open={isOpen(key, stepDefaultOpen(index))}
+        disabled={index > current}
+        open={isOpen(key, fallback)}
         action={action}
-        onToggle={() => toggle(key, stepDefaultOpen(index))}
-        refs={blockRefs}
+        onToggle={() => toggle(key, fallback)}
       >
         {children}
       </Block>
     );
   };
 
+  const footer = (
+    <div className={parts.footer}>
+      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
+        {t('messages.dialog.close')}
+      </ActionButton>
+      {canWrite && canEditApplication(d) && (
+        <ActionButton intent="primary" appearance="filled" onClick={() => onEdit(d)}>
+          {t('common.edit')}
+        </ActionButton>
+      )}
+    </div>
+  );
+  const detailsOpen = current === 0 && !stopped;
+
   return (
     <>
-      <Popup open width={1200} title={title} onCancel={onClose} footer={footer}>
-        <span hidden data-record-key={srvcAplyId} />
-        <div className={styles.titleRow}>
-          <h2 className={styles.heading}>{title}</h2>
-          <ActionButton intent="quaternary" appearance="outlined" onClick={() => setSub('history')}>
-            {tt('viewHistory')}
-          </ActionButton>
-        </div>
-
-        <div className={styles.summary}>
-          <div className={styles.summaryItem}>
-            <span className={styles.summaryLabel}>{t('trade.common.applicationNo')}</span>
-            <strong className={styles.summaryValue}>{applicationNo(detail)}</strong>
-            <span className={styles.badges}>
-              {status && (
-                <StatusBadge color={status.color} variant="filled">
-                  {t(`trade.saleApplication.statuses.${status.key}`)}
-                </StatusBadge>
-              )}
-              <StatusBadge>
-                {t(
-                  `trade.saleApplication.channels.${detail.aplyPathCd === 'MANL' ? 'MANL' : 'WEB'}`,
-                )}
-              </StatusBadge>
-            </span>
-          </div>
-          <span className={styles.divider} />
-          <div className={styles.summaryItem}>
-            <span className={styles.summaryLabel}>{t('trade.common.applicant')}</span>
-            <strong className={styles.summaryValue}>{applicantName}</strong>
-            <span className={styles.summaryNote}>{memberTypeText || '-'}</span>
-          </div>
-          <span className={styles.divider} />
-          <div className={styles.summaryItem}>
-            <span className={styles.summaryLabel}>{t('trade.common.askingPrice')}</span>
-            <strong className={styles.summaryValue}>{money(detail.prpDsplPrc, currency)}</strong>
-          </div>
-          <span className={styles.divider} />
-          <div className={styles.summaryItem}>
-            <span className={styles.summaryLabel}>
-              {t('trade.application.board.applicationDate')}
-            </span>
-            <strong className={styles.summaryValue}>{formatDateDash(detail.srvcAplyDmy)}</strong>
-          </div>
-          <span className={styles.divider} />
-          <div className={styles.summaryItem}>
-            <span className={styles.summaryLabel}>{t('trade.common.receiver')}</span>
-            <strong className={styles.summaryValue}>{detail.rcptEmpNm || '-'}</strong>
-            <span className={styles.summaryNote}>
-              {detail.rcptDt ? formatDateDash(detail.rcptDt) : '-'}
-            </span>
-          </div>
-        </div>
-
-        {!accepted && <div className={styles.notAccepted}>{tt('notYetAccepted')}</div>}
-        <ol className={styles.stepper}>
-          {stepCards.map((card, index) => {
-            const phase = phaseOf(index);
-            return (
-              <li key={card.key} className={styles.stepCard} data-phase={phase}>
-                <button
-                  type="button"
-                  className={styles.stepButton}
-                  disabled={phase === 'next'}
-                  onClick={() => goTo(index as SaleStepIndex)}
-                >
-                  <span className={styles.stepCircle}>{index + 1}</span>
-                  <span className={styles.stepTitle}>{tt(`steps.${card.key}`)}</span>
-                  <span className={styles.stepDoc}>{card.doc}</span>
-                  {phase === 'stopped' ? (
-                    <StatusBadge color="red" variant="filled">
-                      {tt('stepStatus.discontinued')}
-                    </StatusBadge>
-                  ) : (
-                    card.statusText && (
-                      <StatusBadge color={card.statusColor} variant="outlined">
-                        {card.statusText}
-                      </StatusBadge>
-                    )
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        {block(
-          0,
-          'receipt',
-          <div className={styles.fields}>
-            <Field label={t('trade.common.applicationStatus')}>
-              {status ? t(`trade.saleApplication.statuses.${status.key}`) : '-'}
-            </Field>
-            <Field label={t('trade.common.applicationChannel')}>
-              {t(`trade.saleApplication.channels.${detail.aplyPathCd === 'MANL' ? 'MANL' : 'WEB'}`)}
-            </Field>
-            {detail.srvcPrcsSttsCd === 'CNCL' && (
-              <Field label={tt('discontinuationReason')} wide>
-                {detail.cnclRsnCn || '-'}
-              </Field>
-            )}
-            <Field label={tt('contractType')}>
-              {tt(`contractTypes.${detail.ctrtKndCd === 'BASE_ANX' ? 'BASE_ANX' : 'MDT'}`)}
-            </Field>
-            {detail.ctrtKndCd === 'BASE_ANX' && (
-              <Field label={tt('masterAgreementNo')}>{detail.baseCtrtCd || '-'}</Field>
-            )}
-          </div>,
-        )}
-
-        {block(
-          1,
-          'documentCheck',
-          documents.length === 0 ? (
-            <div className={styles.notice}>{tt('noDocuments')}</div>
-          ) : (
-            <ul className={styles.documents}>
-              {documents.map((doc) => (
-                <li key={doc.docTypCd ?? doc.docTypNm}>
-                  <AppCheckbox checked={doc.rcvYn === 'Y'} disabled>
-                    {doc.docTypNm || doc.docTypCd}
-                  </AppCheckbox>
-                  <span className={styles.tag}>
-                    {doc.reqYn === 'N' ? tt('optionalDocuments') : tt('requiredDocuments')}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ),
-        )}
-
-        {block(
-          2,
-          'acceptanceApproval',
-          <div className={styles.fields}>
-            <Field label={tt('staffInCharge')}>{detail.tkcgEmpNm || '-'}</Field>
-            <Field label={tt('approver')}>{approverStep?.empNm || '-'}</Field>
-            <Field label={tt('approvalStatus')}>
-              {approvalKey === 'notRequested' ? (
-                '-'
-              ) : (
-                <StatusBadge color={APPROVAL_COLORS[approvalKey]}>
-                  {tt(`approvalStates.${approvalKey}`)}
-                </StatusBadge>
-              )}
-            </Field>
-            <Field label={t('trade.common.approvalDate')}>
-              {approverStep?.status === 'APPROVED' ? formatDateDash(approverStep.processedAt) : '-'}
-            </Field>
-            {approvalKey === 'rejected' && (
-              <Field label={tt('rejectionReason')} wide>
-                {detail.rjctRsnCn || approverStep?.comment || '-'}
-              </Field>
-            )}
-          </div>,
-          canRequest || approvalKey === 'rejected' ? (
+      <Popup
+        open
+        width={1200}
+        className={form.popup}
+        title={title}
+        onCancel={onClose}
+        footer={footer}
+      >
+        <span hidden data-record-key={d.srvcAplyId} />
+        <div className={form.content}>
+          <div className={form.titleRow}>
+            <h2>{title}</h2>
             <ActionButton
               intent="quaternary"
               appearance="outlined"
-              disabled={
-                !canWrite || approvalKey === 'inApproval' || !actions.has('REQUEST_APPROVAL')
-              }
-              onClick={() => setSub('request')}
+              onClick={() => setSub('history')}
             >
-              {tt('requestApproval')}
+              {common('detail.viewHistory')}
             </ActionButton>
-          ) : undefined,
-        )}
-
-        {block(
-          3,
-          'accepted',
-          <div className={styles.fields}>
-            <Field label={tt('contractNo')} wide>
-              {detail.srvcCtrtNo || detail.srvcCtrtCd || tt('noContract')}
-            </Field>
-          </div>,
-        )}
-
-        <Block
-          id={DETAILS_KEY}
-          title={tt('details.title')}
-          phase="current"
-          open={isOpen(DETAILS_KEY, detailsDefaultOpen)}
-          onToggle={() => toggle(DETAILS_KEY, detailsDefaultOpen)}
-          refs={blockRefs}
-          action={
-            <ActionButton intent="quaternary" appearance="outlined" onClick={() => setSub('form')}>
-              {tt('details.viewApplication')}
-            </ActionButton>
-          }
-        >
-          <h3 className={styles.sectionTitle}>{tt('details.applicantInformation')}</h3>
-          <div className={styles.fields}>
-            <Field label={tt('details.name')}>{applicantName}</Field>
-            <Field label={t('trade.common.memberCode')}>
-              {detail.mbrNo ? (
-                <>
-                  <button type="button" className={styles.link} onClick={() => setSub('member')}>
-                    {detail.mbrNo}
-                  </button>
-                  {memberTypeText && <span className={styles.muted}> {memberTypeText}</span>}
-                </>
-              ) : (
-                '-'
-              )}
-            </Field>
-            <Field label={tt('details.phone')}>{member?.telno || '-'}</Field>
-            {/* TODO(schema): the application detail / member lookup do not return the address. */}
-            <Field label={tt('details.address')}>-</Field>
           </div>
 
-          <h3 className={styles.sectionTitle}>{tt('details.otherInformation')}</h3>
-          <div className={styles.fields}>
-            <Field label={t('trade.common.currency')}>{currency || '-'}</Field>
-          </div>
+          <Summary
+            status={
+              status && (
+                <StatusBadge color={STATUSES[status][1]} variant="filled">
+                  {statusLabel}
+                </StatusBadge>
+              )
+            }
+            channel={channel}
+            cells={[
+              { label: t('trade.common.applicationNo'), value: applicationNo(d) },
+              { label: t('trade.common.applicant'), value: applicant, note: memberType },
+              {
+                label: t('trade.common.askingPrice'),
+                value: moneyText(d.prpDsplPrc, d.crncCd),
+              },
+              {
+                label: t('trade.application.board.applicationDate'),
+                value: dmyText(d.srvcAplyDmy),
+              },
+              {
+                label: t('trade.common.receiver'),
+                value: d.rcptEmpNm,
+                note: d.rcptDt
+                  ? common('form.receivedOn', { date: dateText(d.rcptDt) })
+                  : common('detail.notYetAccepted'),
+              },
+            ]}
+          />
 
-          <h3 className={styles.sectionTitle}>{tt('details.targetNpls')}</h3>
-          {npls.length === 0 ? (
-            <div className={styles.notice}>{tt('details.noLinkedNpls')}</div>
-          ) : (
-            <>
-              <div className={styles.linkedTitle}>
-                {tt('details.linkedNpls', { summary: summaryParts })}
+          <ProgressStepper
+            current={current}
+            phaseOf={phaseOf}
+            badgeOf={stepBadge}
+            onSelect={goTo}
+          />
+
+          {block(
+            0,
+            <div className={form.table}>
+              <div className={form.row}>
+                <Field label={t('trade.common.applicationStatus')}>{statusLabel}</Field>
+                <Field label={t('trade.common.applicationChannel')}>{channel}</Field>
               </div>
-              {isLot ? (
-                <div className={styles.lotCard}>
-                  <div className={styles.lotRow}>
-                    <span className={styles.tag}>{tt('details.lot')}</span>
-                    <strong>{detail.bndLotId ?? '-'}</strong>
-                    <span>{detail.bndLotNm ?? '-'}</span>
-                    <span>
-                      {tt('details.countNpls', { count: npls.length })},{' '}
-                      {tt('details.countCollateral', { count: collateralCount })}
-                    </span>
-                    <span>
-                      {tt('details.outstandingPrincipal')}: <strong>{money(sale.principal)}</strong>
-                    </span>
-                  </div>
-                  <div className={styles.lotChildren}>{npls.map(nplCard)}</div>
+              <div className={form.row}>
+                <Field label={common('detail.contractType')}>
+                  {common(
+                    `detail.contractTypes.${d.ctrtKndCd === 'BASE_ANX' ? 'BASE_ANX' : 'MDT'}`,
+                  )}
+                </Field>
+                {d.ctrtKndCd === 'BASE_ANX' && (
+                  <Field label={common('detail.masterAgreementNo')}>{d.baseCtrtCd || '-'}</Field>
+                )}
+              </div>
+              {stopped && (
+                <div className={form.row}>
+                  <Field label={common('detail.discontinuationReason')}>
+                    <div className={parts.pre}>{d.cnclRsnCn || '-'}</div>
+                  </Field>
                 </div>
-              ) : (
-                npls.map(nplCard)
               )}
-            </>
+            </div>,
           )}
 
-          <h3 className={styles.sectionTitle}>{tt('details.saleInformation')}</h3>
-          <DataTable<SaleRow>
-            rowKey="key"
-            columns={saleColumns}
-            dataSource={saleRows}
-            pagination={false}
-            rowClassName={(r) => (r.lot ? styles.lotTableRow : '')}
-          />
-          <div className={styles.feeRow}>
-            <span className={styles.fieldLabel}>{tt('details.estimatedFee')}</span>
-            <strong>{money(sale.estimatedFee, currency)}</strong>
-            <span className={styles.muted}>ⓘ {tt('details.feeNote')}</span>
-          </div>
-        </Block>
+          {block(
+            1,
+            <div className={form.table}>
+              <div className={form.row}>
+                <Field label={common('form.receivedDocuments')}>
+                  <div className={form.viewOnly}>
+                    <DocumentChecklist documents={checklist} disabled />
+                  </div>
+                </Field>
+              </div>
+              {supplementRequired && (
+                <div className={form.row}>
+                  <Field label={common('form.supplementRequest')}>
+                    <div className={parts.pre}>{d.msngDcmntCn || '-'}</div>
+                  </Field>
+                </div>
+              )}
+            </div>,
+          )}
+
+          {block(
+            2,
+            <div className={form.table}>
+              <div className={form.row}>
+                <Field label={common('detail.staffInCharge')}>{d.tkcgEmpNm || '-'}</Field>
+                <Field label={common('detail.approver')}>
+                  {d.approverEmpNm || approverStep?.empNm || '-'}
+                </Field>
+              </div>
+              <div className={form.row}>
+                <Field label={common('detail.approvalStatus')}>
+                  {approval ? (
+                    <div>
+                      <StatusBadge color={approval.color}>{approval.text}</StatusBadge>
+                    </div>
+                  ) : (
+                    '-'
+                  )}
+                </Field>
+                <Field label={t('trade.common.approvalDate')}>
+                  {dateText(
+                    d.aprvDt ??
+                      (approverStep?.status === 'APPROVED' ? approverStep.processedAt : undefined),
+                  )}
+                </Field>
+              </div>
+              {rejected && (
+                <div className={form.row}>
+                  <Field label={common('detail.rejectionReason')}>
+                    {d.rjctRsnCn || approverStep?.comment || '-'}
+                  </Field>
+                </div>
+              )}
+            </div>,
+            canWrite && !stopped && !accepted && (current === 2 || rejected) && (
+              <ActionButton
+                intent="quaternary"
+                appearance="outlined"
+                disabled={pending || !d.availableActions?.includes('REQUEST_APPROVAL')}
+                onClick={() => setSub('request')}
+              >
+                {common('detail.requestApproval')}
+              </ActionButton>
+            ),
+          )}
+
+          {block(
+            3,
+            <div className={form.table}>
+              <div className={form.row}>
+                <Field label={common('detail.contractNo')}>
+                  {!d.srvcCtrtCd ? (
+                    d.srvcCtrtNo || common('detail.noContract')
+                  ) : openContract ? (
+                    <div>
+                      <button
+                        type="button"
+                        className={parts.link}
+                        onClick={() => openContract(d.srvcCtrtCd!)}
+                      >
+                        {d.srvcCtrtNo || d.srvcCtrtCd}
+                      </button>
+                    </div>
+                  ) : (
+                    d.srvcCtrtNo || d.srvcCtrtCd
+                  )}
+                </Field>
+              </div>
+            </div>,
+          )}
+
+          <Block
+            blockRef={keepRef(DETAILS)}
+            phase="next"
+            title={targetText('title')}
+            open={isOpen(DETAILS, detailsOpen)}
+            onToggle={() => toggle(DETAILS, detailsOpen)}
+            action={
+              <ActionButton
+                intent="quaternary"
+                appearance="outlined"
+                onClick={() => setSub('form')}
+              >
+                {targetText('viewApplication')}
+              </ActionButton>
+            }
+          >
+            <section>
+              <h4>{targetText('applicantInformation')}</h4>
+              <div className={form.table}>
+                <div className={form.row}>
+                  <Field label={targetText('name')}>{applicant || '-'}</Field>
+                  <Field label={t('trade.common.memberCode')}>
+                    <div>
+                      {d.mbrNo ? (
+                        <button
+                          type="button"
+                          className={parts.link}
+                          onClick={() => setSub('member')}
+                        >
+                          {d.mbrNo}
+                        </button>
+                      ) : (
+                        '-'
+                      )}{' '}
+                      <span className={form.sub}>{memberType}</span>
+                    </div>
+                  </Field>
+                </div>
+                {d.telNo || d.mctpvCd || d.adrDtl ? (
+                  <ApplicationContact detail={d} />
+                ) : (
+                  // Nothing was entered for the application itself: the member's own contact.
+                  <div className={form.row}>
+                    <Field label={targetText('phone')}>{member?.telno || '-'}</Field>
+                    <Field label={targetText('address')}>
+                      {[member?.daddr, member?.distNm, member?.mctpvNm]
+                        .filter(Boolean)
+                        .join(', ') || '-'}
+                    </Field>
+                  </div>
+                )}
+              </div>
+            </section>
+            <section>
+              <h4>{targetText('otherInformation')}</h4>
+              <div className={form.table}>
+                <div className={form.row}>
+                  <Field label={t('trade.common.currency')}>{d.crncCd || '-'}</Field>
+                </div>
+              </div>
+            </section>
+            <section>
+              <h4>{targetText('targetNpls')}</h4>
+              <LinkedTargets npls={npls} lot={lot} linkDebtor />
+            </section>
+            <section className="table-empty-plain">
+              <h4>{targetText('saleInformation')}</h4>
+              <DataTable<SaleRow>
+                className={form.saleTable}
+                rowKey="code"
+                columns={saleColumns}
+                dataSource={saleRow ? [saleRow] : []}
+                pagination={false}
+                locale={{ emptyText: targetText('noLinkedNpls') }}
+              />
+              <div className={`${form.table} ${form.feeTable}`}>
+                <div className={form.row}>
+                  <Field label={targetText('estimatedFee')}>
+                    <span>
+                      {d.feeEstimate
+                        ? feeAmountText(d.feeEstimate)
+                        : moneyText(sale.estimatedFee, d.crncCd)}
+                    </span>
+                    <span className={form.feeNote}>ⓘ {targetText('feeNote')}</span>
+                  </Field>
+                </div>
+              </div>
+            </section>
+          </Block>
+        </div>
       </Popup>
 
       {sub === 'history' && (
-        <SaleApplicationHistoryPopup
-          histories={detail.histories ?? []}
-          onClose={() => setSub(null)}
-        />
+        <SaleApplicationHistoryPopup histories={d.histories ?? []} onClose={() => setSub(null)} />
       )}
       {sub === 'form' && (
-        <ApplicationFormPopup srvcAplyId={srvcAplyId} onClose={() => setSub(null)} />
+        <ApplicationFormPopup srvcAplyId={d.srvcAplyId} onClose={() => setSub(null)} />
       )}
-      {sub === 'member' && detail.mbrNo && (
+      {sub === 'member' && d.mbrNo && (
         <MemberDetailModal
           visible
-          member={memberItemFor(detail.mbrNo, detail.mbrNm)}
+          member={memberItemFor(d.mbrNo, d.mbrNm)}
           onClose={() => setSub(null)}
         />
       )}
       {sub === 'request' && (
         <ApprovalRequestPopup
           atrzProcCd={RECEIPT_PROCESS}
-          atrzHstryId={detail.atrzHstryId}
+          atrzHstryId={d.atrzHstryId}
           details={[
-            { label: t('trade.common.applicationNo'), value: applicationNo(detail) },
-            { label: t('trade.common.member'), value: `${applicantName} (${detail.mbrNo ?? '-'})` },
+            { label: t('trade.common.applicationNo'), value: applicationNo(d) },
+            { label: t('trade.common.member'), value: `${applicant} (${d.mbrNo ?? '-'})` },
           ]}
           onSubmit={async (body) => {
             const response = await requestApproval.mutateAsync({
               kind: 'sale',
-              id: srvcAplyId,
+              id: d.srvcAplyId,
               body,
             });
             toast.success(response.message || t('messages.approval.requested'));

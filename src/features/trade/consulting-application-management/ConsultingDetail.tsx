@@ -1,25 +1,24 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
-import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { applicationNo } from '@/api/trade/trade-api';
 import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
 import { memberItemFor } from '@/features/member/member-list/use-members';
-import { useTradeApplication } from '../_shared/use-trade-applications';
-import ConsultingApproval from './ConsultingApproval';
-import ConsultingContact from './ConsultingContact';
-import { Field, StepCircle, Summary } from './ConsultingFields';
-import type { Phase } from './ConsultingFields';
-import ConsultingHistory from './ConsultingHistory';
-import { ConsultingTargets } from './ConsultingTargets';
-import ViewConsultingApplication from './ViewConsultingApplication';
+import ApplicationContact from '../_shared/ApplicationContact';
+import {
+  CollapsibleBlock as Block,
+  DocumentChecklist,
+  Field,
+  ProgressStepper,
+  Summary,
+} from '../_shared/ApplicationFields';
+import type { Phase, StepBadge } from '../_shared/ApplicationFields';
+import ApplicationHistory from '../_shared/ApplicationHistory';
 import {
   STEPS,
   approvalOf,
@@ -30,73 +29,24 @@ import {
   dateText,
   displayStatusOf,
   dmyText,
-  feeText,
-  itemName,
   memberTypeText,
   statusText,
-  typeText,
-} from './consulting-display';
-import { STATUSES } from './filters';
-import { useConsultingDocuments } from './use-consulting-documents';
-import form from '../sale-application-management/sale-application-form.module.scss';
-import styles from './consulting.module.scss';
+} from '../_shared/application-display';
+import { STATUSES } from '../_shared/application-filters';
+import { useApplicationDocuments } from '../_shared/use-application-documents';
+import { useTradeApplication } from '../_shared/use-trade-applications';
+import ConsultingApproval from './ConsultingApproval';
+import { ConsultingTargets } from './ConsultingTargets';
+import ViewConsultingApplication from './ViewConsultingApplication';
+import { feeText, itemName, typeText } from './consulting-display';
+import form from '../_shared/application-form.module.scss';
+import styles from '../_shared/application-parts.module.scss';
 
 // Consulting Application Details (VPA050103P02, Figma 5029:163233, policies 5029:163850). Read only: [Edit] hands
 // over to Register/Edit (VPA050103P01).
 
 const CONTRACT_MENU = 'A05020300';
 const DETAILS = 'details';
-
-/** A block that opens and closes; `disabled` = not reached yet. */
-function Block({
-  phase,
-  number,
-  title,
-  subtitle,
-  open,
-  disabled,
-  action,
-  onToggle,
-  blockRef,
-  children,
-}: {
-  phase: Phase;
-  number?: number;
-  title: string;
-  subtitle?: string;
-  open: boolean;
-  disabled?: boolean;
-  action?: ReactNode;
-  onToggle: () => void;
-  blockRef: (el: HTMLElement | null) => void;
-  children?: ReactNode;
-}) {
-  const shown = open && !disabled;
-  return (
-    <div className={styles.collapsible} ref={blockRef}>
-      <div className={form.blockTitle} data-phase={phase}>
-        {number !== undefined && <StepCircle phase={phase} number={number} />}
-        <h3>{title}</h3>
-        {subtitle && <span className={form.subtitle}>{subtitle}</span>}
-        <span className={styles.blockEnd}>
-          {action}
-          {!disabled && (
-            <button
-              type="button"
-              className={styles.chevron}
-              aria-label={title}
-              aria-expanded={shown}
-              onClick={onToggle}
-            >
-              {shown ? <UpOutlined /> : <DownOutlined />}
-            </button>
-          )}
-        </span>
-      </div>
-      {shown && children}
-    </div>
-  );
-}
 
 export default function ConsultingDetail({
   id,
@@ -145,7 +95,7 @@ function Details({
 }) {
   const { t } = useTranslation();
   const title = consulting('detail.title');
-  const documents = useConsultingDocuments(d);
+  const documents = useApplicationDocuments('consulting', d);
   const openContract = useOpenDetail(CONTRACT_MENU);
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const [override, setOverride] = useState<Record<string, boolean>>({});
@@ -175,7 +125,7 @@ function Details({
   };
 
   const received = common('detail.stepStatus.received');
-  const stepBadge = (index: number): { color: StatusBadgeColor; text: string } | null => {
+  const stepBadge = (index: number): StepBadge | null => {
     if (index > current) return null;
     if (stopped && index === current)
       return { color: 'red', text: common('detail.stepStatus.discontinued') };
@@ -287,31 +237,12 @@ function Details({
             ]}
           />
 
-          <ol className={form.stepper}>
-            {STEPS.map((step, index) => {
-              const badge = stepBadge(index);
-              return (
-                <li key={step} data-phase={phaseOf(index)}>
-                  <button
-                    type="button"
-                    className={styles.stepButton}
-                    disabled={index > current}
-                    aria-current={index === current ? 'step' : undefined}
-                    onClick={() => goTo(step)}
-                  >
-                    <span className={form.stepHead}>
-                      <StepCircle phase={phaseOf(index)} number={index + 1} />
-                      <strong>{common(`detail.steps.${step}`)}</strong>
-                    </span>
-                    <span className={form.stepDoc}>
-                      <span>{common(`detail.stepDocs.${step}`)}</span>
-                      {badge && <StatusBadge color={badge.color}>{badge.text}</StatusBadge>}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <ProgressStepper
+            current={current}
+            phaseOf={phaseOf}
+            badgeOf={stepBadge}
+            onSelect={goTo}
+          />
 
           {block(
             0,
@@ -343,17 +274,7 @@ function Details({
             <div className={form.table}>
               <div className={form.row}>
                 <Field label={common('form.receivedDocuments')}>
-                  <div className={form.documents}>
-                    {documents.types.map((doc) => (
-                      <AppCheckbox
-                        key={doc.docTypCd}
-                        disabled
-                        checked={documents.received.has(doc.docTypCd)}
-                      >
-                        {doc.label}
-                      </AppCheckbox>
-                    ))}
-                  </div>
+                  <DocumentChecklist documents={documents} disabled />
                 </Field>
               </div>
               {!complete && d.msngDcmntCn && (
@@ -466,7 +387,7 @@ function Details({
                     </div>
                   </Field>
                 </div>
-                <ConsultingContact detail={d} />
+                <ApplicationContact detail={d} />
               </div>
             </section>
             <section>
@@ -503,7 +424,9 @@ function Details({
         </div>
       </Popup>
 
-      {sub === 'history' && <ConsultingHistory id={d.srvcAplyId} onClose={() => setSub(null)} />}
+      {sub === 'history' && (
+        <ApplicationHistory kind="consulting" id={d.srvcAplyId} onClose={() => setSub(null)} />
+      )}
       {sub === 'view' && <ViewConsultingApplication detail={d} onClose={() => setSub(null)} />}
       {sub === 'member' && d.mbrNo && (
         <MemberDetailModal

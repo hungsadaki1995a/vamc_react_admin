@@ -1,0 +1,297 @@
+/*
+ * Parts of the brokerage contract popups (Details, Edit, View Contract) on top of
+ * `application-form.module.scss`: purchase VPA050201P01 / P02 (Figma 5029:169902 / 5029:168240), sale
+ * VPA050202P01 / P02 (5029:178054 / 5029:177548).
+ */
+
+@use '@/styles/breakpoints' as bp;
+
+$border: var(--color-navy-200, #d1d1e0);
+$border-subtle: var(--color-navy-100, #eaeaf1);
+$surface: var(--color-navy-50, #f6f6f9);
+$text: var(--color-gray-900, #3a404a);
+$text-sub: var(--color-gray-700, #6f7b95);
+$text-faint: var(--color-gray-500, #a8b2c8);
+$navy-dark: var(--color-navy-700, #3b3b59);
+$blue: var(--color-blue-600, #005be2);
+
+/* ── Stepper cards: one row per document ──────────────────────────────── */
+.docs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid $border-subtle;
+}
+
+.docRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+/* ── "[1] Draft Brokerage Contract (System Approval)" ─────────────────── */
+.subTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+
+  h4 {
+    line-height: 20px;
+  }
+}
+
+.subNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--color-gray-800, #545c6d);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.subActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.lockNote {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: $surface;
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-sub;
+}
+
+/* "A / B / C" of the Counterparty row. */
+.slashed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+
+  > span + span::before {
+    content: '/';
+    margin-right: 8px;
+  }
+}
+
+.faint {
+  color: $text-faint;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Payment schedule, fee payments ───────────────────────────────────── */
+.schedule {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid $border-subtle;
+  border-radius: 4px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    height: 40px;
+    padding: 4px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    background: $surface;
+    font-weight: 500;
+    color: $text-sub;
+  }
+
+  tr + tr td,
+  tbody tr:first-child td,
+  tfoot td {
+    border-top: 1px solid $border-subtle;
+  }
+
+  tfoot td {
+    background: $surface;
+    font-weight: 700;
+  }
+
+  .amount {
+    text-align: right;
+  }
+}
+
+/* ── Edit inputs ──────────────────────────────────────────────────────── */
+.money {
+  width: 130px;
+}
+
+.wideMoney {
+  width: 400px;
+  max-width: 100%;
+}
+
+.small {
+  width: 64px;
+}
+
+.select {
+  width: 150px;
+}
+
+.date {
+  align-self: flex-start;
+  width: 150px;
+}
+
+.reason {
+  width: 500px;
+  max-width: 100%;
+}
+
+.readonlyBox {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 7px 12px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: $surface;
+  font-size: 12px;
+  line-height: 16px;
+  color: $text;
+}
+
+.warning {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-orange-600, #e86a00);
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Grows the file name box so the button stays at the end of the row. */
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.staffButton {
+  background: $navy-dark;
+  color: #ffffff;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: $blue;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ── View Contract ────────────────────────────────────────────────────── */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 40px;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 20px;
+  color: #000000;
+
+  h2,
+  h3 {
+    margin: 0;
+    color: #000000;
+  }
+
+  h2 {
+    font-size: 18px;
+    text-align: center;
+  }
+
+  h3 {
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 6px 10px;
+    border: 1px solid #999999;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 190px;
+    font-weight: 600;
+  }
+
+  .centered {
+    text-align: center;
+  }
+
+  @include bp.mobile {
+    padding: 16px 8px;
+  }
+}
+
+.signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  min-height: 120px;
+  text-align: center;
+  font-weight: 600;
+}

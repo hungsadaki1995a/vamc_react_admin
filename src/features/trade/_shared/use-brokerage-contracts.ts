@@ -1,0 +1,116 @@
+import { keepPreviousData } from '@tanstack/react-query';
+import { useApiAction, useApiDownload, useApiTask } from '@/hooks/use-api-action';
+import { useApiQuery } from '@/hooks/use-api-query';
+import { apiDownload } from '@/api/common/api-utils';
+import type { PageQuery } from '@/api/common/api-utils';
+import {
+  confirmBrokerageFee,
+  discontinueBrokerageContract,
+  downloadBrokerageContractsExcel,
+  getBrokerageContract,
+  getBrokerageContractChanges,
+  getBrokerageContractMember,
+  getBrokerageContracts,
+  requestBrokerageApproval,
+  saveBrokerageContractDraft,
+  uploadExecutedCopy,
+} from '@/api/trade/brokerage-contract-api';
+import type {
+  BrokerageContractSearch,
+  BrokerageKind,
+  ExecutedCopyRequest,
+  SaveContractDraftRequest,
+} from '@/api/trade/brokerage-contract-api';
+import { uploadTradeFiles } from '@/api/trade/trade-file-api';
+
+// Data hooks of the brokerage contract screens. Every write refetches the contract lists and details, the
+// application lists (contract link) and the approval inbox.
+
+const KEY = ['trade', 'contracts', 'brokerage'] as const;
+const AFTER_WRITE = [['trade'], ['approval']];
+
+interface Target {
+  kind: BrokerageKind;
+  id: string;
+}
+
+export const useBrokerageContracts = (
+  kind: BrokerageKind,
+  search: BrokerageContractSearch,
+  page: PageQuery,
+) =>
+  useApiQuery(
+    [...KEY, kind, 'list', search, page],
+    () => getBrokerageContracts(kind, search, page),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
+
+export const useDownloadBrokerageContractsExcel = (kind: BrokerageKind) =>
+  useApiDownload((params: BrokerageContractSearch & Partial<PageQuery>) =>
+    downloadBrokerageContractsExcel(kind, params),
+  );
+
+export const useBrokerageContract = (kind: BrokerageKind, id: string) =>
+  useApiQuery([...KEY, kind, 'detail', id], () => getBrokerageContract(kind, id));
+
+export const useBrokerageMember = (kind: BrokerageKind, id: string) =>
+  useApiQuery([...KEY, kind, 'member', id], () => getBrokerageContractMember(kind, id));
+
+export const useBrokerageChanges = (kind: BrokerageKind, id: string, page: number) =>
+  useApiQuery([...KEY, kind, 'changes', id, page], () =>
+    getBrokerageContractChanges(kind, id, page),
+  );
+
+export const useSaveContractDraft = () =>
+  useApiAction(
+    ({ kind, id, body }: Target & { body: SaveContractDraftRequest }) =>
+      saveBrokerageContractDraft(kind, id, body),
+    { invalidate: AFTER_WRITE },
+  );
+
+export const useRequestBrokerageApproval = () =>
+  useApiAction(
+    ({ kind, id, target }: Target & { target: 'draft' | 'termination' }) =>
+      requestBrokerageApproval(kind, id, target),
+    { invalidate: AFTER_WRITE },
+  );
+
+/** Uploads a newly chosen file, then registers the executed copy (without one the stored file is kept). */
+export const useUploadExecutedCopy = () =>
+  useApiTask(
+    async ({
+      kind,
+      id,
+      file,
+      fileUnqId,
+      ...body
+    }: Target &
+      Omit<ExecutedCopyRequest, 'fileUnqId'> & { file: File | null; fileUnqId?: string }) => {
+      const group = file
+        ? (await uploadTradeFiles(kind, 'contract', [file])).fileUnqId
+        : fileUnqId!;
+      const response = await uploadExecutedCopy(kind, id, { ...body, fileUnqId: group });
+      if (!response.success) throw new Error(response.message);
+      return response;
+    },
+    { invalidate: AFTER_WRITE },
+  );
+
+export const useDiscontinueContract = () =>
+  useApiAction(
+    ({ kind, id, reason }: Target & { reason: string }) =>
+      discontinueBrokerageContract(kind, id, reason),
+    { invalidate: AFTER_WRITE },
+  );
+
+export const useConfirmBrokerageFee = () =>
+  useApiAction(
+    ({ kind, id, feeId }: Target & { feeId: string }) => confirmBrokerageFee(kind, id, feeId),
+    { invalidate: AFTER_WRITE },
+  );
+
+/** [Download] of an attached file, saved under its own name. */
+export const useDownloadContractFile = () =>
+  useApiDownload(({ url, name }: { url: string; name: string }) => apiDownload(url, name));

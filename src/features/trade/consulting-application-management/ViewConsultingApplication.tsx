@@ -1,20 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import Popup from '@/components/common/popup/Popup';
 import { applicationNo, type TradeApplicationDetail } from '@/api/trade/trade-api';
+import ApplicationContact from '../_shared/ApplicationContact';
+import { Field } from '../_shared/ApplicationFields';
+import { consulting, dmyText, memberTypeText } from '../_shared/application-display';
 import { useTradeApplication } from '../_shared/use-trade-applications';
-import ConsultingContact from './ConsultingContact';
-import { Field } from './ConsultingFields';
 import { ConsultingTargets } from './ConsultingTargets';
-import {
-  consulting,
-  dmyText,
-  feeText,
-  itemName,
-  memberTypeText,
-  typeText,
-} from './consulting-display';
-import form from '../sale-application-management/sale-application-form.module.scss';
-import styles from './consulting.module.scss';
+import { feeText, itemName, typeText } from './consulting-display';
+import form from '../_shared/application-form.module.scss';
+import styles from '../_shared/application-parts.module.scss';
 
 /** The customer's application as submitted. */
 export default function ViewConsultingApplication({
@@ -60,7 +54,7 @@ export default function ViewConsultingApplication({
                 </span>
               </Field>
             </div>
-            <ConsultingContact detail={d} />
+            <ApplicationContact detail={d} />
           </div>
         </section>
         <section>

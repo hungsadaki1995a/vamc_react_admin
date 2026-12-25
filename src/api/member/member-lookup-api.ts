@@ -14,6 +14,8 @@ export interface MemberLookup {
   /** P individual, O organisation, F foreign. */
   mbrTypeCd?: string;
   mbrTypeNm?: string;
+  /** Nationality (ISO 3-alpha, e.g. VNM); individuals only. */
+  ntnCd?: string;
   /** S = active. */
   mbrSttsCd?: string;
   mbrSttsNm?: string;
@@ -39,10 +41,14 @@ export interface MemberLookupSearch {
   mbrNm?: string;
   /** MBR_STTS_CD filter; `S` = active (only active members may apply). */
   mbrSttsCds?: string[];
+  /** Member grade filter: T Temporary, G General, F Full. */
+  mbrGrdCds?: string[];
 }
 
 /** Member status that may submit a trade application (TradeApplicationMapper.countActiveMember). */
 export const ACTIVE_MEMBER_STATUS = 'S';
+
+export const FULL_MEMBER_GRADE = 'F';
 
 export const searchMembers = (search: MemberLookupSearch, query: PageQuery) =>
   apiGet<PageResponse<MemberLookup>>('/api/v1/members', { ...search, ...query });
@@ -67,7 +73,7 @@ interface MemberDetailParts {
     mbrGrdCd?: string;
   };
   account?: { intlTelnoNtnNo?: string; telno?: string; emlAddr?: string };
-  identity?: { fullNm?: string };
+  identity?: { fullNm?: string; ntnCd?: string };
   corporate?: { orgnzNm?: string; headOfficeAddress?: MemberAddress };
 }
 
@@ -87,6 +93,7 @@ export async function getMemberLookup(mbrNo: string): Promise<ApiResponse<Member
       mbrNm: identity?.fullNm ?? corporate?.orgnzNm,
       mbrTypeCd: basic?.mbrTypeCd,
       mbrTypeNm: basic?.mbrTypeNm,
+      ntnCd: identity?.ntnCd,
       mbrSttsCd: basic?.mbrSttsCd,
       mbrSttsNm: basic?.mbrSttsNm,
       orgnzNm: corporate?.orgnzNm,
