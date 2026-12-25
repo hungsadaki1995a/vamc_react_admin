@@ -43,6 +43,8 @@ interface MemberDetailModalProps {
   onStatusChange?: (memberId: string, newAccountStatus: MemberItem['accountStatus']) => void;
   onApprovalChange?: (memberId: string, newApprovalStatus: MemberItem['approvalStatus']) => void;
   onEdit?: (member: MemberItem) => void;
+  /** View only (opened from Approval Management): no write actions, the footer shows [Close] only. */
+  readOnly?: boolean;
 }
 
 function formatDateHyphen(val?: string, fallback = '-'): string {
@@ -234,6 +236,7 @@ export default function MemberDetailModal({
   onClose,
   onStatusChange,
   onEdit,
+  readOnly = false,
 }: MemberDetailModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
@@ -485,12 +488,12 @@ export default function MemberDetailModal({
           {/* Header */}
           <div className={styles.modalHeaderRow}>
             <h1 className={styles.modalTitle}>Member Details</h1>
-            {isDeleted && restoreState === 'restorable' && (
+            {!readOnly && isDeleted && restoreState === 'restorable' && (
               <ActionButton intent="secondary" appearance="filled" onClick={handleOpenRestore}>
                 Restore
               </ActionButton>
             )}
-            {isDeleted && restoreState !== 'restorable' && (
+            {!readOnly && isDeleted && restoreState !== 'restorable' && (
               <span className={styles.restoreHint}>
                 {restoreState === 'pending'
                   ? t('messages.member.detail.restorePendingHint')
@@ -503,7 +506,7 @@ export default function MemberDetailModal({
             <PendingRequestPanel
               title="Restoration requested"
               request={pendingRestoration}
-              canDecide={canDecideRestoration}
+              canDecide={!readOnly && canDecideRestoration}
               approveText="Approve Restoration"
               deciding={decideRequest.isPending}
               onDecide={(approve, text) =>
@@ -519,7 +522,7 @@ export default function MemberDetailModal({
             <PendingRequestPanel
               title="Deletion requested"
               request={deletionRequest}
-              canDecide={canDecideDeletion}
+              canDecide={!readOnly && canDecideDeletion}
               approveText="Approve Deletion"
               deciding={decideRequest.isPending}
               onDecide={(approve, text) =>
@@ -561,7 +564,7 @@ export default function MemberDetailModal({
                             >
                               {statusValue}
                             </span>
-                            {isLocked && (
+                            {!readOnly && isLocked && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -696,7 +699,7 @@ export default function MemberDetailModal({
                         <td className={styles.valueCell}>
                           <div className={styles.inlineGroup}>
                             <span>{loginId}</span>
-                            {isOffline && !isDeleted && (
+                            {!readOnly && isOffline && !isDeleted && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -1020,7 +1023,7 @@ export default function MemberDetailModal({
 
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
-            {!isDeleted && (
+            {!readOnly && !isDeleted && (
               <AppTooltip variant="default" description={deleteBlockedReason}>
                 {/* A disabled button fires no mouse events: the wrapper keeps the tooltip working */}
                 <span className={styles.deleteTrigger}>
@@ -1037,9 +1040,9 @@ export default function MemberDetailModal({
             )}
             <div className={styles.footerRight}>
               <ActionButton action="cancel" className={styles.btnCancel} onClick={onClose}>
-                Cancel
+                {readOnly ? t('messages.dialog.close') : 'Cancel'}
               </ActionButton>
-              {!isDeleted && (
+              {!readOnly && !isDeleted && (
                 <ActionButton
                   intent="primary"
                   appearance="filled"

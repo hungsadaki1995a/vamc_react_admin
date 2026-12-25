@@ -1864,33 +1864,153 @@
       "confirm": "Confirm",
       "signingComplete": "Signing Complete"
     },
-    "inbox": {
+    "management": {
       "title": "Approval Management",
-      "kinds": {
+      "results": "Results",
+      "noResults": "No results found.",
+      "deleted": "Deleted",
+      "filter": {
         "all": "All",
-        "member": "Member",
-        "sale": "Sale",
-        "purchase": "Purchase",
-        "consulting": "Consulting",
-        "other": "Other"
+        "mineOnly": "My approvals only",
+        "mineOnlyHint": "Only your pending approvals can be listed for now."
       },
-      "allProcesses": "All processes",
-      "processOption": "{{kind}} · {{stage}}",
-      "memberSignup": "Member · Sign-up",
-      "memberLoss": "Member · Disqualification",
-      "memberRestore": "Member · Restoration",
-      "auctionNotice": "Other · Auction notice publication",
-      "process": "Approval Process",
-      "processKind": "Process kind",
-      "kind": "Kind",
-      "target": "Target",
-      "requestedBy": "Requested By",
-      "requestedAt": "Requested At",
-      "assignedAt": "Assigned At",
-      "actions": "Actions",
-      "info": "Info",
-      "open": "Open",
-      "total": "Total ({{n}})"
+      "status": {
+        "INPROGRESS": "In Approval",
+        "REJECTED": "Rejected",
+        "COMPLETED": "Approved"
+      },
+      "columns": {
+        "no": "No",
+        "approvalNo": "Approval No.",
+        "status": "Approval Status",
+        "document": "Approval Document",
+        "business": "Business Type",
+        "requestDate": "Request Date",
+        "staff": "Staff in Charge",
+        "approver": "Approver",
+        "approvalDate": "Approval Date",
+        "subject": "Subject"
+      },
+      "businessTypes": {
+        "member": "Member",
+        "npl": "NPL Information",
+        "purchase": "Debt Purchase Brokerage",
+        "sale": "Debt Sale Brokerage",
+        "consulting": "Consulting",
+        "auction": "Online Auction"
+      },
+      "documents": {
+        "PROC_MBR_LOSS": "Member Deletion",
+        "PROC_MBR_RSTR": "Member Restoration",
+        "PROC_NPL_DEL": "NPL Deletion",
+        "PROC_CLTR_DEL": "Collateral Deletion",
+        "PROC_DSPSL_MDT_RCPT": "Debt Sale Brokerage Application Receipt",
+        "PROC_DSPSL_MDT_CTRT": "Debt Sale Brokerage Draft Contract",
+        "PROC_DSPSL_MDT_END": "Debt Sale Brokerage Draft Termination Confirmation",
+        "PROC_DSPSL_MDT_ANX": "Debt Sale Brokerage Extension Annex",
+        "PROC_PUR_MDT_RCPT": "Debt Purchase Brokerage Application Receipt",
+        "PROC_PUR_MDT_CTRT": "Debt Purchase Brokerage Draft Contract",
+        "PROC_PUR_MDT_END": "Debt Purchase Brokerage Draft Termination Confirmation",
+        "PROC_CNSLT_RCPT": "Consulting Application Receipt",
+        "PROC_CNSLT_CTRT": "Consulting Draft Contract",
+        "PROC_CNSLT_END": "Consulting Draft Termination Confirmation",
+        "PROC_CNSLT_RPTP": "Consulting Report",
+        "PROC_AUCTN_PBANC": "Auction Notice"
+      },
+      "shortDocuments": {
+        "memberDeletion": "Member Deletion",
+        "memberRestoration": "Member Restoration",
+        "nplDeletion": "NPL Deletion",
+        "collateralDeletion": "Collateral Deletion",
+        "applicationReceipt": "Application Receipt",
+        "draftContract": "Draft Contract",
+        "extensionAnnex": "Extension Annex",
+        "draftTermination": "Draft Termination Confirmation",
+        "consultingReport": "Consulting Report",
+        "auctionNotice": "Auction Notice"
+      },
+      "popup": {
+        "approval": "{{name}} Approval",
+        "information": "{{name}} Approval Information",
+        "details": "Approval Details",
+        "reasonPlaceholder": "Enter the rejection reason."
+      },
+      "steps": {
+        "approvalRequest": "Approval Request",
+        "approveReject": "Approve / Reject",
+        "completed": "Completed",
+        "requestDeletion": "Request Deletion",
+        "delete": "Delete",
+        "requestRestoration": "Request Restoration",
+        "restore": "Restore"
+      },
+      "fields": {
+        "staff": "Staff in Charge",
+        "approver": "Approver",
+        "status": "Approval Status",
+        "requestDate": "Request Date",
+        "round": "Approval Round",
+        "previousReason": "{{round}} Rejection Reason",
+        "approvalDate": "Approval Date",
+        "rejectionDate": "Rejection Date",
+        "rejectionReason": "Rejection Reason",
+        "type": "Type",
+        "memberType": "Member Type",
+        "memberCode": "Member Code",
+        "memberName": "Member Name",
+        "statusChange": "Status Change",
+        "deletionReason": "Deletion Reason",
+        "approvalDocument": "Approval Document",
+        "targetCode": "Target Code",
+        "applicationNo": "Application No.",
+        "applicantMemberCode": "Applicant Member Code",
+        "nplCode": "NPL Code",
+        "applicationAmount": "Application Amount",
+        "askingPrice": "Asking Price",
+        "desiredPurchasePrice": "Desired Purchase Price",
+        "consultingType": "Consulting Type",
+        "contractNo": "Contract No.",
+        "counterparty": "Counterparty",
+        "brokerageFee": "Brokerage Fee",
+        "consultingFee": "Consulting Fee",
+        "contractType": "Contract Type",
+        "noticeNo": "Notice No.",
+        "collateralCode": "Collateral Code",
+        "noticeType": "Notice Type",
+        "startingPrice": "Starting Price",
+        "auctionDateTime": "Auction Date and Time"
+      },
+      "noticeTypes": {
+        "new": "New",
+        "repeat": "Re-notice"
+      },
+      "notices": {
+        "memberDeletion": "Once approved, the customer can no longer log in, and sign-up information is kept for 1 year and then destroyed.",
+        "memberRestoration": "Once approved, the member is restored to the status before deletion and a restoration notice is sent to the customer.",
+        "deletion": "Once approved, the status changes to Deleted and it is hidden from user screens.",
+        "application": "Once approved, a contract is created.",
+        "draftContract": "Once approved, a contract signing request email is sent to the contracting party.",
+        "extensionAnnex": "Once approved, a signing request email is sent to the contracting party.",
+        "draftTermination": "Once approved, a termination confirmation signing request email is sent to the contracting party.",
+        "consultingReport": "Once approved, if a balance remains, a payment request email is sent to the contracting party.",
+        "auctionNotice": "Once approved, an auction number is created and the notice can be posted."
+      },
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "cancelRejection": "Cancel Rejection",
+        "view": "View"
+      },
+      "auction": {
+        "title": "Auction Registration Details",
+        "name": "Auction Name",
+        "method": "Auction Method",
+        "biddingType": "Bidding Type",
+        "appraisedValue": "Appraised Value",
+        "minimumBid": "Minimum Bid Price",
+        "depositRate": "Deposit Rate",
+        "noticePeriod": "Notice Period"
+      }
     }
   },
   "zalo": {

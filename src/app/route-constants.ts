@@ -9,6 +9,7 @@ export const PUBLIC_ROUTES = {
  * Menu codes not listed here have no mapped route yet and will not navigate the URL.
  */
 export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
+  '/approval-management': ['A10000000'],
   '/members': ['A03010000', 'A03000000', 'members', 'member.list', 'MemberList'],
   '/npl-info/cic-data': ['A04010000'],
   '/npl-info/management': ['A04020000'],

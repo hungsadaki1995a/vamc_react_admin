@@ -1864,33 +1864,153 @@
       "confirm": "Xác nhận",
       "signingComplete": "Hoàn tất ký"
     },
-    "inbox": {
+    "management": {
       "title": "Quản lý phê duyệt",
-      "kinds": {
+      "results": "Kết quả",
+      "noResults": "Không tìm thấy kết quả.",
+      "deleted": "Đã xóa",
+      "filter": {
         "all": "Tất cả",
-        "member": "Hội viên",
-        "sale": "Bán",
-        "purchase": "Mua",
-        "consulting": "Tư vấn",
-        "other": "Khác"
+        "mineOnly": "Chỉ phê duyệt của tôi",
+        "mineOnlyHint": "Hiện chỉ liệt kê được các mục đang chờ bạn phê duyệt."
       },
-      "allProcesses": "Tất cả quy trình",
-      "processOption": "{{kind}} · {{stage}}",
-      "memberSignup": "Hội viên · Đăng ký",
-      "memberLoss": "Hội viên · Mất tư cách",
-      "memberRestore": "Hội viên · Khôi phục tư cách",
-      "auctionNotice": "Khác · Công bố thông báo đấu giá",
-      "process": "Quy trình phê duyệt",
-      "processKind": "Loại quy trình",
-      "kind": "Loại",
-      "target": "Đối tượng",
-      "requestedBy": "Người yêu cầu",
-      "requestedAt": "Thời điểm yêu cầu",
-      "assignedAt": "Thời điểm giao",
-      "actions": "Thao tác",
-      "info": "Thông tin",
-      "open": "Mở",
-      "total": "Tổng ({{n}})"
+      "status": {
+        "INPROGRESS": "Đang phê duyệt",
+        "REJECTED": "Bị từ chối",
+        "COMPLETED": "Đã phê duyệt"
+      },
+      "columns": {
+        "no": "STT",
+        "approvalNo": "Số phê duyệt",
+        "status": "Trạng thái phê duyệt",
+        "document": "Văn bản phê duyệt",
+        "business": "Loại nghiệp vụ",
+        "requestDate": "Ngày đề nghị",
+        "staff": "Cán bộ phụ trách",
+        "approver": "Người phê duyệt",
+        "approvalDate": "Ngày phê duyệt",
+        "subject": "Đối tượng"
+      },
+      "businessTypes": {
+        "member": "Hội viên",
+        "npl": "Thông tin NPL",
+        "purchase": "Môi giới mua nợ",
+        "sale": "Môi giới bán nợ",
+        "consulting": "Tư vấn",
+        "auction": "Đấu giá trực tuyến"
+      },
+      "documents": {
+        "PROC_MBR_LOSS": "Xóa hội viên",
+        "PROC_MBR_RSTR": "Khôi phục hội viên",
+        "PROC_NPL_DEL": "Xóa NPL",
+        "PROC_CLTR_DEL": "Xóa tài sản bảo đảm",
+        "PROC_DSPSL_MDT_RCPT": "Tiếp nhận yêu cầu môi giới bán nợ",
+        "PROC_DSPSL_MDT_CTRT": "Dự thảo hợp đồng môi giới bán nợ",
+        "PROC_DSPSL_MDT_END": "Dự thảo xác nhận chấm dứt môi giới bán nợ",
+        "PROC_DSPSL_MDT_ANX": "Phụ lục gia hạn môi giới bán nợ",
+        "PROC_PUR_MDT_RCPT": "Tiếp nhận yêu cầu môi giới mua nợ",
+        "PROC_PUR_MDT_CTRT": "Dự thảo hợp đồng môi giới mua nợ",
+        "PROC_PUR_MDT_END": "Dự thảo xác nhận chấm dứt môi giới mua nợ",
+        "PROC_CNSLT_RCPT": "Tiếp nhận yêu cầu tư vấn",
+        "PROC_CNSLT_CTRT": "Dự thảo hợp đồng tư vấn",
+        "PROC_CNSLT_END": "Dự thảo xác nhận chấm dứt tư vấn",
+        "PROC_CNSLT_RPTP": "Báo cáo tư vấn",
+        "PROC_AUCTN_PBANC": "Thông báo đấu giá"
+      },
+      "shortDocuments": {
+        "memberDeletion": "Xóa hội viên",
+        "memberRestoration": "Khôi phục hội viên",
+        "nplDeletion": "Xóa NPL",
+        "collateralDeletion": "Xóa tài sản bảo đảm",
+        "applicationReceipt": "Tiếp nhận yêu cầu",
+        "draftContract": "Dự thảo hợp đồng",
+        "extensionAnnex": "Phụ lục gia hạn",
+        "draftTermination": "Dự thảo xác nhận chấm dứt",
+        "consultingReport": "Báo cáo tư vấn",
+        "auctionNotice": "Thông báo đấu giá"
+      },
+      "popup": {
+        "approval": "Phê duyệt {{name}}",
+        "information": "Thông tin phê duyệt {{name}}",
+        "details": "Nội dung phê duyệt",
+        "reasonPlaceholder": "Nhập lý do từ chối."
+      },
+      "steps": {
+        "approvalRequest": "Đề nghị phê duyệt",
+        "approveReject": "Phê duyệt / Từ chối",
+        "completed": "Hoàn thành",
+        "requestDeletion": "Đề nghị xóa",
+        "delete": "Xóa",
+        "requestRestoration": "Đề nghị khôi phục",
+        "restore": "Khôi phục"
+      },
+      "fields": {
+        "staff": "Cán bộ phụ trách",
+        "approver": "Người phê duyệt",
+        "status": "Trạng thái phê duyệt",
+        "requestDate": "Ngày đề nghị",
+        "round": "Lần phê duyệt",
+        "previousReason": "Lý do từ chối lần {{round}}",
+        "approvalDate": "Ngày phê duyệt",
+        "rejectionDate": "Ngày từ chối",
+        "rejectionReason": "Lý do từ chối",
+        "type": "Loại",
+        "memberType": "Loại hội viên",
+        "memberCode": "Mã hội viên",
+        "memberName": "Tên hội viên",
+        "statusChange": "Thay đổi trạng thái",
+        "deletionReason": "Lý do xóa",
+        "approvalDocument": "Văn bản phê duyệt",
+        "targetCode": "Mã đối tượng",
+        "applicationNo": "Số yêu cầu",
+        "applicantMemberCode": "Mã hội viên đề nghị",
+        "nplCode": "Mã NPL",
+        "applicationAmount": "Số tiền đề nghị",
+        "askingPrice": "Giá chào bán",
+        "desiredPurchasePrice": "Giá mua mong muốn",
+        "consultingType": "Loại tư vấn",
+        "contractNo": "Số hợp đồng",
+        "counterparty": "Bên đối tác",
+        "brokerageFee": "Phí môi giới",
+        "consultingFee": "Phí tư vấn",
+        "contractType": "Loại hợp đồng",
+        "noticeNo": "Số thông báo",
+        "collateralCode": "Mã tài sản bảo đảm",
+        "noticeType": "Loại thông báo",
+        "startingPrice": "Giá khởi điểm",
+        "auctionDateTime": "Thời gian đấu giá"
+      },
+      "noticeTypes": {
+        "new": "Đăng mới",
+        "repeat": "Đăng lại"
+      },
+      "notices": {
+        "memberDeletion": "Sau khi phê duyệt, khách hàng không thể đăng nhập nữa; thông tin đăng ký được lưu 1 năm rồi hủy.",
+        "memberRestoration": "Sau khi phê duyệt, hội viên được khôi phục về trạng thái trước khi xóa và khách hàng được gửi thông báo khôi phục.",
+        "deletion": "Sau khi phê duyệt, trạng thái chuyển thành Đã xóa và đối tượng được ẩn khỏi màn hình người dùng.",
+        "application": "Sau khi phê duyệt, hợp đồng được tạo.",
+        "draftContract": "Sau khi phê duyệt, email đề nghị ký hợp đồng được gửi đến bên ký kết.",
+        "extensionAnnex": "Sau khi phê duyệt, email đề nghị ký được gửi đến bên ký kết.",
+        "draftTermination": "Sau khi phê duyệt, email đề nghị ký xác nhận chấm dứt được gửi đến bên ký kết.",
+        "consultingReport": "Sau khi phê duyệt, nếu còn số dư phải thanh toán, email đề nghị thanh toán được gửi đến bên ký kết.",
+        "auctionNotice": "Sau khi phê duyệt, số đấu giá được tạo và có thể đăng thông báo."
+      },
+      "actions": {
+        "approve": "Phê duyệt",
+        "reject": "Từ chối",
+        "cancelRejection": "Hủy từ chối",
+        "view": "Xem"
+      },
+      "auction": {
+        "title": "Chi tiết đăng ký đấu giá",
+        "name": "Tên cuộc đấu giá",
+        "method": "Phương thức đấu giá",
+        "biddingType": "Hình thức trả giá",
+        "appraisedValue": "Giá thẩm định",
+        "minimumBid": "Giá trả tối thiểu",
+        "depositRate": "Tỷ lệ tiền đặt trước",
+        "noticePeriod": "Thời gian thông báo"
+      }
     }
   },
   "zalo": {

@@ -61,6 +61,8 @@ export interface ApprovalTargetSummary {
 
 export interface ApprovalDetail {
   atrzHstryId: string;
+  /** APR-YY-NNNN; omitted for sessions without one (only trade sessions are numbered). */
+  atrzNo?: string;
   atrzProcCd: string;
   atrzProcNm?: string;
   /** SRVC_APLY, SRVC_CTRT, CTRT_END, MBR, … */
@@ -80,6 +82,8 @@ export interface ApprovalDetail {
 
 export interface ApprovalInboxItem {
   atrzHstryId: string;
+  /** APR-YY-NNNN; omitted for sessions without one (only trade sessions are numbered). */
+  atrzNo?: string;
   atrzProcCd: string;
   atrzProcNm?: string;
   atrzTrgtSeCd?: string;
@@ -234,7 +238,8 @@ export async function getApprovalCandidates(search: ApprovalCandidateSearch) {
       return { ...response, success: false, data: [] };
     }
     candidates.push(...data.content);
-    if (page >= (data.totalPages ?? 1) || !data.content.length) return { ...response, data: candidates };
+    if (page >= (data.totalPages ?? 1) || !data.content.length)
+      return { ...response, data: candidates };
   }
 }
 

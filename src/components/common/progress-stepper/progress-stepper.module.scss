@@ -95,6 +95,16 @@
   }
 }
 
+.navy {
+  .lineActive {
+    background: var(--color-navy-200, #d1d1e0);
+  }
+
+  .stepCompleted .circle {
+    background: var(--color-navy-700, #3b3b59);
+  }
+}
+
 /* ── Responsive (nice to have — desktop stays the default) ──────────────── */
 @include bp.tablet {
   /* Many steps: scroll sideways instead of overflowing the container. */

@@ -16,6 +16,15 @@ export interface AuctionItem {
   bndNm?: string;
   cltrAstCd?: string;
   cltrAstNm?: string;
+  /** Registration details, on the detail response. */
+  apprc?: number;
+  bgngPrc?: number;
+  lowstBidPrc?: number;
+  granteAmtRt?: number;
+  crncCd?: string;
+  pbancBgngDate?: string;
+  pbancEndDate?: string;
+  auctnBgngDt?: string;
 }
 
 export interface AuctionSearch {
