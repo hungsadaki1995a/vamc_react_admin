@@ -5,7 +5,7 @@ import TextInput from '@/components/inputs/TextInput';
 import type {
   BalanceTiming,
   BrokerageContract,
-  BrokerageKind,
+  ContractKind,
   DayType,
 } from '@/api/trade/brokerage-contract-api';
 import type { YesNo } from '@/api/trade/trade-api';
@@ -36,7 +36,10 @@ const percent = (text: string) => {
 };
 const days = (text: string) => text.replace(/\D/g, '').slice(0, 3);
 
-/** Brokerage Fee section of Edit, step 1. */
+/**
+ * Fee section of Edit, step 1: "Brokerage Fee", or "Advisory Fee" of a consulting contract, whose amount is always
+ * fixed and whose balance follows the report.
+ */
 export default function BrokerageFeeFields({
   kind,
   detail: d,
@@ -45,8 +48,8 @@ export default function BrokerageFeeFields({
   disabled,
   onChange,
 }: {
-  kind: BrokerageKind;
-  detail: BrokerageContract;
+  kind: ContractKind;
+  detail: Pick<BrokerageContract, 'feeTerms' | 'crncCd'>;
   value: DraftForm;
   errors: DraftErrors;
   disabled: boolean;
@@ -58,7 +61,10 @@ export default function BrokerageFeeFields({
   const advance = hasAdvance(value);
   const timing = balanceTimingOf(value);
   const balance = balanceAmount(value);
-  const single = bc(kind === 'sale' ? 'schedule.fullAmount' : 'schedule.single');
+  const consulting = kind === 'consulting';
+  const single = bc(kind === 'purchase' ? 'schedule.single' : 'schedule.fullAmount');
+  const afterWork = consulting ? 'RPT' : 'SALE';
+  const afterWorkText = bc(consulting ? 'schedule.afterReport' : 'schedule.afterSale');
 
   const yesNo = (name: 'feeYn' | 'advance', label: string) => (
     <AppRadio.Group
@@ -123,15 +129,16 @@ export default function BrokerageFeeFields({
   );
 
   const balanceTiming = value.notFixed ? (
-    bc('schedule.afterSale')
+    afterWorkText
   ) : (
     <AppSelect<BalanceTiming>
-      className={styles.select}
+      // "After report completion" is longer than the other timings.
+      className={consulting ? styles.timingSelect : styles.select}
       aria-label={bc('schedule.paymentTiming')}
       disabled={disabled}
       value={timing}
       options={[
-        { value: 'SALE', label: bc('schedule.afterSale') },
+        { value: afterWork, label: afterWorkText },
         { value: 'EXEC', label: bc('schedule.afterExecution') },
       ]}
       onChange={(balanceTiming) => set({ balanceTiming })}
@@ -154,7 +161,7 @@ export default function BrokerageFeeFields({
 
   return (
     <section>
-      <h4>{bc('brokerageFee')}</h4>
+      <h4>{bc(consulting ? 'advisoryFee' : 'brokerageFee')}</h4>
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('fee.label')} required>
@@ -170,7 +177,7 @@ export default function BrokerageFeeFields({
                 aria-label={bc('fee.reason')}
                 maxLength={1000}
                 disabled={disabled}
-                placeholder={bc(`${kind}.reasonPlaceholder`)}
+                placeholder={bc(`${consulting ? 'sale' : kind}.reasonPlaceholder`)}
                 value={value.exemptReason}
                 onChange={(e) => set({ exemptReason: e.target.value })}
               />
@@ -181,13 +188,15 @@ export default function BrokerageFeeFields({
             <div className={form.row}>
               <Field label={bc('fee.amount')} error={errors.amount ?? errors.rate}>
                 <span className={styles.inline}>
-                  <AppCheckbox
-                    disabled={disabled}
-                    checked={value.notFixed}
-                    onChange={(e) => set({ notFixed: e.target.checked })}
-                  >
-                    {bc('fee.notFixed')}
-                  </AppCheckbox>
+                  {!consulting && (
+                    <AppCheckbox
+                      disabled={disabled}
+                      checked={value.notFixed}
+                      onChange={(e) => set({ notFixed: e.target.checked })}
+                    >
+                      {bc('fee.notFixed')}
+                    </AppCheckbox>
+                  )}
                   {value.notFixed ? (
                     <>
                       <span>{bc('fee.ofFinalPriceLabel')}</span>

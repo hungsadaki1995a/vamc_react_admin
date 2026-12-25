@@ -10,7 +10,7 @@ import { formatMoney } from '@/features/npl/npl-management/npl-utils';
 import { moneyText, text } from './application-display';
 import { bc } from './brokerage-contract-display';
 
-// Draft contract form (Edit, step 1) and the brokerage fee texts of the contract.
+// Draft contract form (Edit, step 1) and the fee texts of a contract; consulting uses the same fee block.
 
 export const NOTE_MAX = 2000;
 export const REASON_MAX = 1000;
@@ -40,7 +40,13 @@ export interface DraftForm {
 const typed = (value?: number | null) => (value == null ? '' : String(value));
 const numberOf = (value: string) => (value === '' ? undefined : Number(value));
 
-export function toDraftForm(d: BrokerageContract): DraftForm {
+/** What the draft and its fee read of a contract. */
+export type FeeSource = Pick<
+  BrokerageContract,
+  'ctrDocNum' | 'atrzEmpNo' | 'atrzEmpNm' | 'feeTerms'
+>;
+
+export function toDraftForm(d: FeeSource, defaultTiming: BalanceTiming = 'SALE'): DraftForm {
   const terms = d.feeTerms ?? {};
   return {
     docNo: d.ctrDocNum ?? '',
@@ -56,7 +62,7 @@ export function toDraftForm(d: BrokerageContract): DraftForm {
     advanceRate: typed(terms.prAmtRt),
     advanceDays: typed(terms.prAmtPayDayCnt ?? DEFAULT_DAYS),
     advanceDayType: terms.prAmtDaySeCd ?? 'BIZ',
-    balanceTiming: terms.balncPayTmCd ?? 'SALE',
+    balanceTiming: terms.balncPayTmCd ?? defaultTiming,
     balanceDays: typed(terms.balncPayDayCnt ?? DEFAULT_DAYS),
     balanceDayType: terms.balncDaySeCd ?? 'BIZ',
     note: terms.payTermNote ?? '',
@@ -117,7 +123,7 @@ export type DraftErrors = Partial<
 
 const required = (label: string) => text('messages.sys.fieldRequired', { label });
 
-export function validateDraft(form: DraftForm, d: BrokerageContract): DraftErrors {
+export function validateDraft(form: DraftForm, d: FeeSource): DraftErrors {
   const errors: DraftErrors = {};
   if (!form.docNo.trim()) errors.docNo = required(bc('documentNo'));
   if (!form.approver) errors.approver = required(bc('approver'));
@@ -147,7 +153,7 @@ export function validateDraft(form: DraftForm, d: BrokerageContract): DraftError
 }
 
 /** Body of [Save]: the fee block sent replaces the stored one. */
-export function toDraftRequest(form: DraftForm, d: BrokerageContract): SaveContractDraftRequest {
+export function toDraftRequest(form: DraftForm, d: FeeSource): SaveContractDraftRequest {
   const base = { ctrDocNum: form.docNo.trim(), atrzEmpNo: form.approver?.empNo };
   if (form.feeYn === 'N')
     return { ...base, feeYn: 'N', feeExmptRsn: form.exemptReason.trim() || undefined };
@@ -199,23 +205,32 @@ export interface ScheduleRow {
   timing: string;
 }
 
+const TIMING_EVENTS: Record<BalanceTiming, string> = {
+  SALE: 'schedule.ofSaleContract',
+  EXEC: 'schedule.ofExecution',
+  RPT: 'schedule.ofReport',
+};
+
 const timingText = (
   days: number | null | undefined,
   type: DayType | undefined,
-  timing: 'SALE' | 'EXEC',
+  timing: BalanceTiming,
 ) =>
   bc(`schedule.within${type === 'CAL' ? 'Calendar' : 'Business'}`, {
     days: days ?? DEFAULT_DAYS,
-    event: bc(timing === 'EXEC' ? 'schedule.ofExecution' : 'schedule.ofSaleContract'),
+    event: bc(TIMING_EVENTS[timing]),
   });
 
 /** Payment Schedule of the Details; no rows without a fee. */
-export function feeSchedule(terms?: FeeTerms | null): { rows: ScheduleRow[]; total?: string } {
+export function feeSchedule(
+  terms?: FeeTerms | null,
+  defaultTiming: BalanceTiming = 'SALE',
+): { rows: ScheduleRow[]; total?: string } {
   if (terms?.feeYn !== 'Y') return { rows: [] };
   const notFixed = terms.feeUnfxYn === 'Y';
   if (!notFixed && terms.feeAmt == null) return { rows: [] };
   const currency = terms.crncCd || 'VND';
-  const balanceTiming = notFixed ? 'SALE' : (terms.balncPayTmCd ?? 'SALE');
+  const balanceTiming = notFixed ? 'SALE' : (terms.balncPayTmCd ?? defaultTiming);
   const balanceWhen = timingText(terms.balncPayDayCnt, terms.balncDaySeCd, balanceTiming);
   if (terms.prAmtYn !== 'Y' || balanceTiming === 'EXEC') {
     return {

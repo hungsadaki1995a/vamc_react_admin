@@ -37,6 +37,9 @@ export const dateText = (value?: string) =>
   formatDateTime(value).split(' ')[0].replaceAll('/', '-');
 export const dmyText = (value?: string) => formatDmy(value).replaceAll('/', '-');
 
+/** Fee item name without its leading number ("1. Package Consulting"). */
+export const itemName = (name: string) => name.replace(/^\s*(?:\d+\s*[.)\-:]\s*|\d+\s+)/, '');
+
 export const moneyText = (value?: number | null, currency?: string) =>
   value == null ? '-' : [formatMoney(value, currency), currency].filter(Boolean).join(' ');
 

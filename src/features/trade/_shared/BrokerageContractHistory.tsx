@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import type { BrokerageKind } from '@/api/trade/brokerage-contract-api';
+import type { ContractKind } from '@/api/trade/brokerage-contract-api';
 import { ChangeHistoryPopup } from './ApplicationHistory';
 import { useBrokerageChanges } from './use-brokerage-contracts';
 
-/** Change history of a brokerage contract (VPA021800P01). */
+/** Change history of a contract (VPA021800P01). */
 export default function BrokerageContractHistory({
   kind,
   id,
   onClose,
 }: {
-  kind: BrokerageKind;
+  kind: ContractKind;
   id: string;
   onClose: () => void;
 }) {

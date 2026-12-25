@@ -5,7 +5,7 @@ import ApplicationContact from '../_shared/ApplicationContact';
 import { Field } from '../_shared/ApplicationFields';
 import { consulting, dmyText, memberTypeText } from '../_shared/application-display';
 import { useTradeApplication } from '../_shared/use-trade-applications';
-import { ConsultingTargets } from './ConsultingTargets';
+import { ConsultingTargets } from '../_shared/ConsultingTargets';
 import { feeText, itemName, typeText } from './consulting-display';
 import form from '../_shared/application-form.module.scss';
 import styles from '../_shared/application-parts.module.scss';

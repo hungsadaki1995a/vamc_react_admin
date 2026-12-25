@@ -59,6 +59,8 @@ const STATE_COLORS: Record<string, StatusBadgeColor> = {
   APPROVED: 'green',
   COMPLETED: 'green',
   PAID: 'green',
+  // Consulting: an additional consultation the member asked for.
+  RECEIVED: 'orange',
 };
 
 /** Badge of a document state; null for a code the design does not know. */
@@ -212,14 +214,16 @@ export function counterpartyNote(kind: BrokerageKind, member?: BrokerageMember) 
 }
 
 /** An organization is named by its own name, a person by the member name. */
-export const counterpartyName = (d: BrokerageContract, member?: BrokerageMember) =>
-  (member?.mbrTypeCd === 'O' && member.orgnzNm) || d.mbrNm || d.companyNm || '-';
+export const counterpartyName = (
+  d: Pick<BrokerageContract, 'mbrNm' | 'companyNm'>,
+  member?: BrokerageMember,
+) => (member?.mbrTypeCd === 'O' && member.orgnzNm) || d.mbrNm || d.companyNm || '-';
 
 /**
- * Parts of the Counterparty row after the name and member code: representative (organization), ID and phone
- * (individual) and the address.
+ * Parts of the Counterparty row after the name and member code: representative (organization) or ID, the address
+ * and the phone (individual; `withPhone` adds an organization's too).
  */
-export function counterpartyParts(member?: BrokerageMember): string[] {
+export function counterpartyParts(member?: BrokerageMember, withPhone = false): string[] {
   if (!member) return [];
   const organization = isOrganization(member);
   const representative = representativeOf(member);
@@ -231,7 +235,7 @@ export function counterpartyParts(member?: BrokerageMember): string[] {
         ? (member.corporate?.headOfficeAddress ?? member.currentAddress)
         : (member.currentAddress ?? member.permanentAddress),
     ),
-    organization ? '' : member.telno,
+    organization && !withPhone ? '' : member.telno,
   ].filter((part): part is string => !!part);
 }
 
@@ -258,23 +262,31 @@ export const CONTRACT_STEPS = [
   'BROKERAGE_COMPLETED',
 ] as const satisfies readonly ProgressCode[];
 
+/** Where the documents of a contract of any service stand. */
+export interface DocumentProgress {
+  documentCd?: string | null;
+  documentStatusCd?: string | null;
+  sgnRqstDt?: string;
+  executedCopy?: unknown;
+}
+
 /** Index (0–3) of the step the contract is at. */
-export const currentStepIndex = (d: BrokerageContract) =>
+export const currentStepIndex = (d: { currentStep?: number }) =>
   Math.min(Math.max(d.currentStep ?? 1, 1), 4) - 1;
 
 /** The draft was approved: the customer was asked to sign, or a later document is the current one. */
-export const isDraftApproved = (d: BrokerageContract) =>
+export const isDraftApproved = (d: DocumentProgress) =>
   !!d.sgnRqstDt ||
   !!d.executedCopy ||
   (d.documentCd !== 'DRAFT_CONTRACT' && d.documentCd !== 'TERMINATION');
 
-export function draftState(d: BrokerageContract): string {
+export function draftState(d: DocumentProgress): string {
   if (d.documentCd === 'DRAFT_CONTRACT') return d.documentStatusCd || 'NOT_STARTED';
   return isDraftApproved(d) ? 'APPROVED' : 'NOT_STARTED';
 }
 
 export function finalState(
-  d: BrokerageContract,
+  d: DocumentProgress,
 ): 'NOT_STARTED' | 'AWAITING_SIGNATURE' | 'COMPLETED' {
   if (d.executedCopy) return 'COMPLETED';
   return d.documentCd !== 'DRAFT_CONTRACT' && (d.documentCd === 'FINAL_CONTRACT' || d.sgnRqstDt)
@@ -362,11 +374,11 @@ export function approvalRoundText(item: ContractApprovalHistory, index: number, 
 }
 
 /** The line shown before the first request. */
-export const draftingRoundText = (staff?: string) =>
+export const draftingRoundText = (staff?: string, approver?: string) =>
   [
     bc('approval.round.first', { round: 1 }),
     bc('approval.staff', { name: staff || '-' }),
-    bc('approval.approver', { name: '-' }),
+    bc('approval.approver', { name: approver || '-' }),
     bc('states.IN_PROGRESS'),
     bc('approval.date', { date: '-' }),
   ].join(' / ');

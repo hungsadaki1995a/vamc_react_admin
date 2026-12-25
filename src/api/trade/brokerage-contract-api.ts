@@ -3,10 +3,11 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { TradeFile, TradeNpl, YesNo } from '@/api/trade/trade-api';
 
 // Debt Purchase / Sale Brokerage contracts (/api/v1/{purchase|sale}-brokerage-contracts), Figma v0.8:
-// VPA05020101 / VPA05020201 (list), …P01 (Edit), …P02 (Details). Consulting contracts are served by
-// `trade-api` / `trade-contract-api`.
+// VPA05020101 / VPA05020201 (list), …P01 (Edit), …P02 (Details). The calls on one contract that every service
+// shares also take 'consulting' (its own list and types are in `consulting-contract-api`).
 
 export type BrokerageKind = 'purchase' | 'sale';
+export type ContractKind = BrokerageKind | 'consulting';
 
 export type ProgressCode =
   | 'DRAFTING'
@@ -24,7 +25,8 @@ export type DocumentCode =
   | 'TERMINATION';
 
 export type DayType = 'BIZ' | 'CAL';
-export type BalanceTiming = 'SALE' | 'EXEC';
+/** After the sale contract (brokerage), after the report approval (consulting) or after the execution. */
+export type BalanceTiming = 'SALE' | 'EXEC' | 'RPT';
 
 /** Row of the contract list; names are masked by the server, dates are `ddMMyyyy`. */
 export interface BrokerageContractRow {
@@ -223,6 +225,11 @@ export interface SaveContractDraftRequest {
   balncPayDayCnt?: number;
   balncDaySeCd?: DayType;
   payTermNote?: string;
+  /** Consulting: contract date (yyyy-MM-dd), consultant and the account the fee is paid to. */
+  ctrtBgngDt?: string;
+  cnsltEmpNo?: string;
+  feeBnkNam?: string;
+  feeAccNum?: string;
 }
 
 export interface ExecutedCopyRequest {
@@ -232,8 +239,9 @@ export interface ExecutedCopyRequest {
   sgnAprvDt: string;
 }
 
-const base = (kind: BrokerageKind) => `/api/v1/${kind}-brokerage-contracts`;
-const contract = (kind: BrokerageKind, id: string) => `${base(kind)}/${encodeURIComponent(id)}`;
+const base = (kind: ContractKind) =>
+  kind === 'consulting' ? '/api/v1/consulting-contracts' : `/api/v1/${kind}-brokerage-contracts`;
+const contract = (kind: ContractKind, id: string) => `${base(kind)}/${encodeURIComponent(id)}`;
 
 export const getBrokerageContracts = (
   kind: BrokerageKind,
@@ -249,24 +257,24 @@ export const downloadBrokerageContractsExcel = (
 export const getBrokerageContract = (kind: BrokerageKind, id: string) =>
   apiGet<BrokerageContract>(contract(kind, id));
 
-export const getBrokerageContractMember = (kind: BrokerageKind, id: string) =>
+export const getBrokerageContractMember = (kind: ContractKind, id: string) =>
   apiGet<BrokerageMember>(`${contract(kind, id)}/member`);
 
-export const getBrokerageContractChanges = (kind: BrokerageKind, id: string, page: number) =>
+export const getBrokerageContractChanges = (kind: ContractKind, id: string, page: number) =>
   apiGet<PageResponse<ContractChange>>(`${contract(kind, id)}/change-histories`, {
     page,
     size: 10,
   });
 
 export const saveBrokerageContractDraft = (
-  kind: BrokerageKind,
+  kind: ContractKind,
   id: string,
   body: SaveContractDraftRequest,
 ) => apiPut<BrokerageContract>(contract(kind, id), body);
 
 /** Sends the draft (or the termination confirmation) to the approver stored with it; no body. */
 export const requestBrokerageApproval = (
-  kind: BrokerageKind,
+  kind: ContractKind,
   id: string,
   target: 'draft' | 'termination',
 ) =>
@@ -274,12 +282,20 @@ export const requestBrokerageApproval = (
     `${contract(kind, id)}/${target === 'draft' ? 'approval' : 'termination/approval'}`,
   );
 
-export const uploadExecutedCopy = (kind: BrokerageKind, id: string, body: ExecutedCopyRequest) =>
+export const uploadExecutedCopy = (kind: ContractKind, id: string, body: ExecutedCopyRequest) =>
   apiPost<unknown>(`${contract(kind, id)}/executed-copy`, body);
 
-export const discontinueBrokerageContract = (kind: BrokerageKind, id: string, reason: string) =>
+export const discontinueBrokerageContract = (kind: ContractKind, id: string, reason: string) =>
   apiPost<unknown>(`${contract(kind, id)}/discontinuation`, { reason });
 
-/** [Paid]; the payment date is today when left out. */
-export const confirmBrokerageFee = (kind: BrokerageKind, id: string, feeId: string) =>
-  apiPost<unknown>(`${contract(kind, id)}/fees/${encodeURIComponent(feeId)}/receipt`, {});
+/** [Paid]; the payment date (yyyy-MM-dd) is today when left out. */
+export const confirmBrokerageFee = (
+  kind: ContractKind,
+  id: string,
+  feeId: string,
+  paidDt?: string,
+) =>
+  apiPost<unknown>(
+    `${contract(kind, id)}/fees/${encodeURIComponent(feeId)}/receipt`,
+    paidDt ? { paidDt } : {},
+  );

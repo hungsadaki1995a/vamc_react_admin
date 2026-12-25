@@ -221,10 +221,13 @@ export function SubTitle({
 export function CounterpartyText({
   detail: d,
   member,
+  withPhone,
   onMember,
 }: {
-  detail: BrokerageContract;
+  detail: Pick<BrokerageContract, 'mbrNo' | 'mbrNm' | 'companyNm'>;
   member?: BrokerageMember;
+  /** Also shows the phone of an organization. */
+  withPhone?: boolean;
   onMember: () => void;
 }) {
   const type = member?.mbrTypeCd === 'O' ? '' : memberTypeText(member?.mbrTypeCd);
@@ -244,7 +247,7 @@ export function CounterpartyText({
             </>
           )}
         </>,
-        ...counterpartyParts(member),
+        ...counterpartyParts(member, withPhone),
       ]}
     />
   );
@@ -336,7 +339,10 @@ export function LaterStep({
   onPreview,
   onDownload,
 }: {
-  detail: BrokerageContract;
+  detail: Pick<
+    BrokerageContract,
+    'saleResult' | 'feePayments' | 'feeTerms' | 'crncCd' | 'termination'
+  >;
   index: 1 | 2 | 3;
   /** Given in Edit to whoever may confirm a payment. */
   onPaid?: (feeId: string) => void;
