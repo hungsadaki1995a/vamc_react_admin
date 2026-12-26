@@ -16,6 +16,7 @@
     "e2e": "node e2e/run.mjs",
     "e2e:report": "node e2e/run.mjs report",
     "test:e2e": "playwright test",
+    "test:rules": "playwright test --config tests --output node_modules/.tmp/rules",
     "preview": "vite preview",
     "openapi": "openapi-typescript",
     "api:generate": "openapi-ts && pnpm run api:generate:types",

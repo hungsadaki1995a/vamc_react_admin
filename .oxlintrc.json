@@ -20,11 +20,14 @@
     "eslint/no-unused-vars": [
       "error",
       {
+        "vars": "all",
+        "args": "all",
         "argsIgnorePattern": "^_",
-        "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
+        "caughtErrors": "all",
+        "ignoreRestSiblings": true
       }
     ],
+    "eslint/no-debugger": "error",
     "typescript/no-explicit-any": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
@@ -35,5 +38,35 @@
       }
     ],
     "react/no-danger": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts", "src/**/*.tsx"],
+      "rules": {
+        "eslint/no-console": "error",
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-restricted-types": [
+          "error",
+          { "types": { "React.FC": "Declare component props on the function parameter." } }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**/*.ts", "src/features/**/*.tsx"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["default", "FC"],
+                "message": "Use named React imports and declare props on the function parameter."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

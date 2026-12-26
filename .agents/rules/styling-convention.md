@@ -1,7 +1,3 @@
----
-trigger: always_on
----
-
 # Styling Conventions
 
 Follow these rules for all styling in this React project to keep component logic clean, readable, and maintainable.

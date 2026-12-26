@@ -296,10 +296,8 @@ if (menu) openTab(menu, { feeId }); // params arrive as tab.params
 ## Before you finish
 
 ```bash
-npx tsc -b      # must pass
-pnpm lint       # 0 errors
-pnpm e2e        # E2E on every screen (local backend on :7200, e2e/.env.e2e) — see e2e/README.md
-pnpm e2e -g "A06010300"   # or only the screen you changed, by menu code
+pnpm check                                      # typecheck, lint, format
+pnpm e2e --project chromium -g "A09010300"       # Fee Management, by menu code
 ```
 
 Check manually in the browser (`pnpm dev`, backend running): list, search/reset, paging, register, edit, delete, read-only role.

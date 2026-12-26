@@ -166,9 +166,9 @@ src/
 corepack enable          # pnpm version comes from package.json "packageManager"
 pnpm install
 pnpm dev                 # Vite dev server on :3000 (strictPort — fails if 3000 is taken)
-pnpm build               # tsc -b && vite build → dist/
-pnpm lint                # ESLint (src/api/generated is ignored)
-npx tsc -b               # type check only (--noEmit is a no-op: tsconfig.json is a solution file)
+pnpm build               # pnpm typecheck && vite build → dist/
+pnpm lint                # Oxlint with type information
+pnpm typecheck           # tsrs -b (tsconfig.json is a solution file)
 pnpm api:generate        # regenerate src/api/generated + src/api/swagger.ts from the backend OpenAPI
 ```
 

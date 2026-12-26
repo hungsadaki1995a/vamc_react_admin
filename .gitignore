@@ -47,7 +47,13 @@ CLAUDE.md
 # pnpm is the only package manager — installing with npm creates two lockfiles and diverges versions
 package-lock.json
 yarn.lock
-.agents
+
+# Share the project workflows and keep other agent state local.
+/.agents/*
+!/.agents/rules/
+!/.agents/skills/
+!/.agents/templates/
+
 admin-system-operation
 # Playwright artefacts (login state contains tokens)
 e2e/.auth/

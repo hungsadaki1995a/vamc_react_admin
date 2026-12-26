@@ -1,7 +1,3 @@
----
-trigger: always_on
----
-
 # Coding Conventions
 
 Follow these conventions across the project (React 19 + TypeScript strict + Vite, Ant Design 6, TanStack Query 5, Zustand 5). Naming is in `naming-convention.md`, styling in `styling-convention.md`.
@@ -37,7 +33,8 @@ src/api/<domain>/<resource>-api.ts           HTTP calls + request/response types
   ```ts
   const FEE_KEYS = {
     all: ['system', 'fees'] as const,
-    list: (search: FeeSearch, query: PageQuery) => ['system', 'fees', 'list', search, query] as const,
+    list: (search: FeeSearch, query: PageQuery) =>
+      ['system', 'fees', 'list', search, query] as const,
     detail: (feeId: string | null) => ['system', 'fees', 'detail', feeId] as const,
   };
   ```
@@ -46,7 +43,7 @@ src/api/<domain>/<resource>-api.ts           HTTP calls + request/response types
 ## 4. Components
 
 - Function components only; screens and components use `export default function Name()`. Shared folders expose a barrel (`components/common/index.ts`, `components/inputs/index.ts`) that also re-exports the props types.
-- Props: `interface XxxProps`, destructured in the signature. No `React.FC`, no `import React`.
+- Props: `interface XxxProps`, destructured in the signature.
 - Reuse existing building blocks before writing new ones:
   - list screens in `system`: `SysPage`, `SysTitleBar`, `SysFilterPanel`/`SysFilterItem`, `SysTable`, `SysPager`, … from `@/components/common/sys-ui/SysListUi` and `@/components/common/sys-ui/SysFormUi`;
   - list screens in other domains (member, content, npl, trade, auction): `SysPageHeader` + `SysPagination` from `@/components/common/sys-ui/SystemUi` with `DataTable` / `Popup`, plus the domain's `_shared/` boards (`PostBoard`, `TradeApplicationBoard`, …);
@@ -72,14 +69,11 @@ src/api/<domain>/<resource>-api.ts           HTTP calls + request/response types
 - Trade (`features/trade`), approval (`features/approval`) and the Zalo screens (`features/system/zalo-*`) are fully localized with `useTranslation()`: labels under the `trade.*` / `approval.*` / `zalo.*` namespaces of the locale files, messages under `messages.trade.*` / `messages.approval.*` / `messages.zalo.*`. Code → label maps are locale groups read with `codeLabel('<group>', code)` (`lib/i18n/code-label.ts`); server-provided names (status / code names) are shown as sent. Both locale files keep the same keys in the same order.
 - Other admin business screens currently use the English texts of the screen design; keep them in constants (`sys-messages.ts`, `*-constants.ts`) rather than scattering literals when the same text is reused.
 
-## 7. TypeScript and general
+## 7. Module boundaries and comments
 
-- `strict` is on, plus `noUnusedLocals` / `noUnusedParameters` / `verbatimModuleSyntax`: use `import type { … }` for type-only imports. No `any`; narrow `unknown` instead.
 - Import across top-level folders with the `@/` alias (`@/hooks/...`, `@/api/...`); use relative paths only inside a feature/domain (`./use-fees`, `../_shared/...`).
 - Import order: external packages → `@/…` → relative → stylesheet last.
-- No `console.*` in committed code.
-- Comments and JSDoc in English, short, explaining *why* or the spec reference (screen ID, message code). Do not narrate the code.
-- Before finishing: `pnpm typecheck` (`tsrs -b`, `tsconfig.json` is a solution file) and `pnpm lint` (`oxlint --type-aware`) must pass with no errors.
+- Comments and JSDoc in English, short, explaining _why_ or the spec reference (screen ID, message code). Do not narrate the code.
 
 ## Known deviations (do not copy)
 
