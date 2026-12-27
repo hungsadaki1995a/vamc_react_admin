@@ -72,10 +72,13 @@ export function useTabRouteSync() {
       }
 
       // Server or dynamic menu: traverse tree to find the rail-level ancestor
-      const railKey =
-        findTopLevelMenuKey(allMenus, key) ??
-        findTopLevelMenuKey(useMenuStore.getState().serverMenus, key);
-      setActiveRailKey(railKey ?? staticTopKey);
+      const serverMenus = useMenuStore.getState().serverMenus;
+      const railKey = findTopLevelMenuKey(allMenus, key) ?? findTopLevelMenuKey(serverMenus, key);
+      const topServerItem = railKey ? serverMenus.find((m) => m.key === railKey) : null;
+      if (topServerItem && (!topServerItem.children || topServerItem.children.length === 0)) {
+        closeFlyout();
+      }
+      setActiveRailKey(railKey);
     },
     [allMenus, setSelectedKey, setActiveRailKey, closeFlyout],
   );

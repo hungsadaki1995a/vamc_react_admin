@@ -19,12 +19,15 @@ import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { useDetailHandoff } from '@/hooks/use-detail-handoff';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { useAuthStore } from '@/stores/auth-store';
 import type {
   BrokerageContractRow as Row,
   BrokerageKind,
+  DocumentCode,
 } from '@/api/trade/brokerage-contract-api';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { common, consulting, dmyText, moneyText } from './application-display';
@@ -87,6 +90,18 @@ export default function BrokerageContractBoard({
   const list = usePagedList<ContractFilter>(createContractFilter, {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: CONTRACT_DEFAULT_SORT,
+  });
+  const me = useAuthStore((s) => s.user);
+  useHomeFilterHandoff((params) => {
+    const document = (typeof params.documentCd === 'string' ? params.documentCd : '') as
+      | DocumentCode
+      | '';
+    const staff = params.assignedToMe ? (me?.usrNm ?? '') : '';
+    list.search({
+      ...createContractFilter(),
+      document,
+      staff,
+    });
   });
   const search = toContractSearch(list.applied);
   const sort = toContractSort(list.sort);

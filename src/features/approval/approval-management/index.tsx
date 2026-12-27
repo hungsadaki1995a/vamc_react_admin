@@ -18,6 +18,7 @@ import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { SortState } from '@/hooks/use-paged-list';
@@ -95,6 +96,21 @@ export default function ApprovalManagement() {
   const list = usePagedList<ApprovalFilter>(INITIAL_FILTER, {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
+  });
+  useHomeFilterHandoff((params) => {
+    const status = (
+      typeof params.status === 'string' ? params.status : 'INPROGRESS'
+    ) as StatusFilter;
+    const business = (typeof params.business === 'string' ? params.business : '') as
+      | BusinessType
+      | '';
+    const mineOnly = Boolean(params.mineOnly);
+    list.search({
+      ...INITIAL_FILTER,
+      status,
+      business,
+      mineOnly,
+    });
   });
   const { rows: items, isFetching, refetch } = useApprovalList();
   const [selected, setSelected] = useState<ApprovalListItem | null>(null);

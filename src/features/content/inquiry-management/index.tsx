@@ -23,6 +23,7 @@ import {
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
 import { API_DATE_DMY, SYS_DATE_FORMAT } from '@/config/sys-constants';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { InquiryItem } from './inquiry.types';
@@ -168,6 +169,14 @@ export default function InquiryManagement() {
   const { t } = useTranslation();
   const { alert } = useSysDialogs();
   const list = usePagedList<InquiryFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
+  useHomeFilterHandoff((params) => {
+    const answerStatus =
+      typeof params.answerStatus === 'string' ? params.answerStatus : 'UNANSWERED';
+    list.search({
+      ...INITIAL_FILTER,
+      answerStatus,
+    });
+  });
   const typeCodes = useCommonCodes('INQRY_SE_CD');
   const typeOptions = [{ value: ALL, label: 'All' }, ...typeCodes];
   const params = toParams(list.applied);
