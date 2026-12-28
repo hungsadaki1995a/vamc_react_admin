@@ -16,6 +16,7 @@ import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
 import {
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
+  BIDDER_PARTICIPATION_RESULT,
   BIDDER_QUALIFICATION,
   moneyText,
 } from '../_shared/auction-constants';
@@ -76,6 +77,22 @@ export default function BidderDetailPopup({
     });
   };
 
+  const submitEntry = (input: Omit<BidderActionVariables, 'bdrNo' | 'action'>) => {
+    if (!entry) return;
+    const variables = { bdrNo, action: entry, ...input };
+    if (entry !== 'WITHDRAW') {
+      void run(variables);
+      return;
+    }
+    confirm({
+      content: AUCTION_MESSAGES.confirmWithdraw,
+      okText: 'Withdraw',
+      cancelText: SYS_DIALOG_LABELS.cancel,
+      danger: true,
+      onOk: () => run(variables),
+    });
+  };
+
   const button = (action: BidderAction) =>
     canRunBidderAction(bidder, action, canWrite) && (
       <SysButton
@@ -111,15 +128,30 @@ export default function BidderDetailPopup({
                 { label: 'Member Name', value: bidder.aplcntNm || '-', sub: bidder.mbrNo },
                 { label: 'Application Date', value: formatSysDateTime(bidder.dcmntAplyDt) },
                 { label: 'Deposit', value: moneyText(bidder.grnteAmt, currency) },
+                { label: 'Participation Fee', value: moneyText(bidder.ptcpFeeAmt, currency) },
               ]}
             />
 
-            <SysFormSection title="Participation Application">
+            <SysFormSection
+              title="Participation Application"
+              actions={
+                <div className={styles.rowActions}>
+                  {button('IDENTITY_CONFIRM')}
+                  {button('IDENTITY_CANCEL')}
+                </div>
+              }
+            >
               <SysFieldGrid columns={2} labelWidth={160}>
                 <SysField label="Member No.">{bidder.mbrNo || '-'}</SysField>
                 <SysField label="Member Name">{bidder.aplcntNm || '-'}</SysField>
                 <SysField label="Phone">{bidder.aplcntTelno || '-'}</SysField>
                 <SysField label="E-mail">{bidder.aplcntEmlAddr || '-'}</SysField>
+                <SysField label="Identity Check">
+                  {bidder.idntyCnfmDt ? 'Completed' : 'Not Checked'}
+                </SysField>
+                <SysField label="Identity Check Date">
+                  {formatSysDateTime(bidder.idntyCnfmDt)}
+                </SysField>
               </SysFieldGrid>
             </SysFormSection>
 
@@ -130,6 +162,9 @@ export default function BidderDetailPopup({
                   {button('RECEIPT_CONFIRM')}
                   {button('RECEIPT_CANCEL')}
                   {button('DEPOSIT_CONFIRM')}
+                  {button('FEE_CONFIRM')}
+                  {button('FEE_CANCEL')}
+                  {button('WITHDRAW')}
                   {button('DISQUALIFY')}
                   {button('APPROVE')}
                 </div>
@@ -148,10 +183,33 @@ export default function BidderDetailPopup({
                 <SysField label="Deposit Payment Date">
                   {formatSysDateTime(bidder.grntePayDt)}
                 </SysField>
+                <SysField label="Participation Fee">
+                  {bidder.ptcpFeeAmt ? (
+                    <CodeBadge
+                      specs={BIDDER_DEPOSIT_STATUS}
+                      code={bidder.ptcpFeePayDt ? 'PA' : 'UN'}
+                    />
+                  ) : (
+                    '-'
+                  )}
+                </SysField>
+                <SysField label="Fee Payment Date">
+                  {formatSysDateTime(bidder.ptcpFeePayDt)}
+                </SysField>
                 <SysField label="Status">
                   <CodeBadge specs={BIDDER_QUALIFICATION} code={bidder.qlfcSttsCd} />
                 </SysField>
                 <SysField label="Approval Date">{formatSysDateTime(bidder.aprvDt)}</SysField>
+                {bidder.qlfcSttsCd === 'WD' && (
+                  <>
+                    <SysField label="Withdrawal Request Date" span="full">
+                      {formatSysDateTime(bidder.wthdrRqstDt, { dateOnly: true })}
+                    </SysField>
+                    <SysField label="Withdrawal Reason" span="full">
+                      <span className={styles.multiline}>{bidder.wthdrRsn || '-'}</span>
+                    </SysField>
+                  </>
+                )}
                 {bidder.qlfcSttsCd === 'DQ' && (
                   <>
                     <SysField label="Rejection Reason">
@@ -173,6 +231,12 @@ export default function BidderDetailPopup({
               }
             >
               <SysFieldGrid columns={2} labelWidth={160}>
+                <SysField label="Participation Result">
+                  <CodeBadge specs={BIDDER_PARTICIPATION_RESULT} code={bidder.ptcpRsltCd} />
+                </SysField>
+                <SysField label="Refund Deadline">
+                  {formatSysDateTime(bidder.grnteRfndDueDt, { dateOnly: true })}
+                </SysField>
                 <SysField label="Number of Bids">{bidder.bidCount ?? 0}</SysField>
                 <SysField label="Deposit Amount">{moneyText(bidder.grnteAmt, currency)}</SysField>
                 <SysField label="Processing Type">
@@ -196,7 +260,7 @@ export default function BidderDetailPopup({
           defaultAmount={depositDue}
           currency={currency}
           submitting={bidderAction.isPending}
-          onSubmit={(input) => void run({ bdrNo, action: entry, ...input })}
+          onSubmit={submitEntry}
           onClose={() => setEntry(null)}
         />
       )}

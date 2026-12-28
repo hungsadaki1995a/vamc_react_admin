@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import Popup from '@/components/common/popup/Popup';
+import AppDatePicker from '@/components/inputs/AppDatePicker';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextArea from '@/components/inputs/TextArea';
 import type { BidderAction } from '@/api/auction/auction-api';
+import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { formatAmount } from '@/utils/system-utils';
 import {
   BIDDER_ACTION_SPECS,
@@ -11,7 +15,7 @@ import {
 } from './bidder-actions';
 import styles from '../_shared/auction.module.scss';
 
-// Entry popup of the bidder actions that need a reason (forfeit, refund, reject) or the deposit amount.
+// Entry popup of the bidder actions that need a reason (forfeit, refund, reject, withdraw) or the deposit amount.
 
 const amountFormatter = (v?: number | string) =>
   v === undefined || v === null || v === '' ? '' : formatAmount(Number(v));
@@ -24,7 +28,7 @@ export interface BidderActionPopupProps {
   defaultAmount?: number;
   currency?: string;
   submitting: boolean;
-  onSubmit: (input: { reason?: string; grnteAmt?: number }) => void;
+  onSubmit: (input: { reason?: string; grnteAmt?: number; wthdrRqstDt?: string }) => void;
   onClose: () => void;
 }
 
@@ -40,7 +44,9 @@ export default function BidderActionPopup({
   const spec = BIDDER_ACTION_SPECS[action];
   const [reason, setReason] = useState('');
   const [amount, setAmount] = useState<number | null>(defaultAmount ?? null);
+  const [requestDate, setRequestDate] = useState<Dayjs>(() => dayjs());
   const [error, setError] = useState('');
+  const withdrawal = spec.input === 'withdrawal';
 
   const handleSubmit = () => {
     const message = validateBidderActionInput(spec.input, reason, amount);
@@ -48,7 +54,11 @@ export default function BidderActionPopup({
       setError(message);
       return;
     }
-    onSubmit({ reason: reason.trim() || undefined, grnteAmt: amount ?? undefined });
+    onSubmit({
+      reason: reason.trim() || undefined,
+      grnteAmt: amount ?? undefined,
+      wthdrRqstDt: withdrawal ? requestDate.format('YYYY-MM-DD') : undefined,
+    });
   };
 
   return (
@@ -63,6 +73,21 @@ export default function BidderActionPopup({
       confirmDanger={spec.danger}
       confirmLoading={submitting}
     >
+      {withdrawal && (
+        <div className={styles.field}>
+          <label className={`${styles.fieldLabel} ${styles.required}`}>
+            Withdrawal Request Date
+          </label>
+          <AppDatePicker
+            className={styles.fill}
+            format={SYS_DATE_FORMAT}
+            allowClear={false}
+            value={requestDate}
+            maxDate={dayjs()}
+            onChange={(date) => date && setRequestDate(date)}
+          />
+        </div>
+      )}
       {spec.input === 'amount' ? (
         <div className={styles.field}>
           <label className={styles.fieldLabel}>Deposit Amount</label>
@@ -90,12 +115,12 @@ export default function BidderActionPopup({
         <div className={styles.field}>
           <label
             className={
-              spec.input === 'reason'
+              spec.input === 'reason' || withdrawal
                 ? `${styles.fieldLabel} ${styles.required}`
                 : styles.fieldLabel
             }
           >
-            Reason
+            {withdrawal ? 'Withdrawal Reason' : 'Reason'}
           </label>
           <TextArea
             rows={4}

@@ -4,8 +4,11 @@ import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 // What each bidder action needs from the staff before it is sent (BidderController). The server decides which
 // actions a bidder allows (`availableActions`); this file only describes how the popup asks for them.
 
-/** `confirm` = yes/no dialog, `reason` = mandatory reason, `optionalReason`, `amount` = deposit amount (optional). */
-export type BidderActionInput = 'confirm' | 'reason' | 'optionalReason' | 'amount';
+/**
+ * `confirm` = yes/no dialog, `reason` = mandatory reason, `optionalReason`, `amount` = deposit amount (optional),
+ * `withdrawal` = request date and mandatory reason.
+ */
+export type BidderActionInput = 'confirm' | 'reason' | 'optionalReason' | 'amount' | 'withdrawal';
 
 export interface BidderActionSpec {
   label: string;
@@ -18,6 +21,27 @@ export interface BidderActionSpec {
 export const BIDDER_REASON_MAX = 1000;
 
 export const BIDDER_ACTION_SPECS: Record<BidderAction, BidderActionSpec> = {
+  IDENTITY_CONFIRM: {
+    label: 'Confirm Identity',
+    input: 'confirm',
+    confirmText: AUCTION_MESSAGES.confirmIdentity,
+  },
+  IDENTITY_CANCEL: {
+    label: 'Cancel Identity Check',
+    input: 'confirm',
+    confirmText: AUCTION_MESSAGES.confirmCancelIdentity,
+  },
+  FEE_CONFIRM: {
+    label: 'Confirm Participation Fee',
+    input: 'confirm',
+    confirmText: AUCTION_MESSAGES.confirmFee,
+  },
+  FEE_CANCEL: {
+    label: 'Cancel Participation Fee',
+    input: 'confirm',
+    confirmText: AUCTION_MESSAGES.confirmCancelFee,
+  },
+  WITHDRAW: { label: 'Withdraw Participation', input: 'withdrawal', danger: true },
   RECEIPT_CONFIRM: {
     label: 'Confirm Documents',
     input: 'confirm',
@@ -61,8 +85,10 @@ export function validateBidderActionInput(
   amount: number | null,
 ): string | undefined {
   const text = reason.trim();
-  if (input === 'reason' && !text) return AUCTION_MESSAGES.reasonRequired;
-  if ((input === 'reason' || input === 'optionalReason') && text.length > BIDDER_REASON_MAX) {
+  if ((input === 'reason' || input === 'withdrawal') && !text) {
+    return AUCTION_MESSAGES.reasonRequired;
+  }
+  if (input !== 'confirm' && input !== 'amount' && text.length > BIDDER_REASON_MAX) {
     return AUCTION_MESSAGES.maxLength(BIDDER_REASON_MAX);
   }
   if (input === 'amount' && amount !== null && amount < 0)

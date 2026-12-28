@@ -572,7 +572,16 @@
       "confirmReceipt": "Confirm the document submission of bidder {{bdrNo}}?",
       "confirmCancelReceipt": "Cancel the document submission of bidder {{bdrNo}}?",
       "confirmApproveBidder": "Approve the participation of bidder {{bdrNo}}?",
-      "confirmDeleteBidder": "Delete bidder {{bdrNo}}?"
+      "confirmDeleteBidder": "Delete bidder {{bdrNo}}?",
+      "confirmIdentity": "Mark the identity of bidder {{bdrNo}} as checked?",
+      "confirmCancelIdentity": "Cancel the identity check of bidder {{bdrNo}}?",
+      "confirmFee": "Confirm the participation fee payment of bidder {{bdrNo}}?",
+      "confirmCancelFee": "Cancel the participation fee payment of bidder {{bdrNo}}?",
+      "confirmWithdraw": "Withdraw this participation? The deposit will be classified as Refund Pending.",
+      "confirmReenter": "Let bidder {{bdrNo}} enter the Bidding Room again? The deposit will no longer be forfeited.",
+      "removalReasonRequired": "Removal Reason is required.",
+      "awardResponseStarted": "Bidding has ended. Waiting for the award response of the highest bidder.",
+      "deadlineAfterAuction": "Application Deadline must not be later than Auction Start."
     },
     "npl": {
       "lotLocked": "The composition of a LOT with NPLs in disclosure or sale completed cannot be changed.",

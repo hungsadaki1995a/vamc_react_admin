@@ -48,6 +48,13 @@ function bidderColumns(currency: string): TableColumnsType<BidderItem> {
       render: (v?: string) => <DateTimeText value={v} />,
     },
     {
+      title: 'Identity Check',
+      dataIndex: 'idntyCnfmDt',
+      width: 120,
+      align: 'center',
+      render: (v?: string) => (v ? 'Completed' : '-'),
+    },
+    {
       title: 'Document Submission',
       dataIndex: 'dcmntRcptSttsCd',
       width: 150,
@@ -60,6 +67,14 @@ function bidderColumns(currency: string): TableColumnsType<BidderItem> {
       width: 160,
       align: 'right',
       render: (v?: number) => <span className={styles.amount}>{moneyText(v, currency)}</span>,
+    },
+    {
+      title: 'Participation Fee',
+      dataIndex: 'ptcpFeePayDt',
+      width: 140,
+      align: 'center',
+      render: (v: string | undefined, row) =>
+        row.ptcpFeeAmt ? <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={v ? 'PA' : 'UN'} /> : '-',
     },
     {
       title: 'Status',
@@ -122,6 +137,9 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
           </SysField>
           <SysField label="Notice End">
             {formatSysDateTime(auction.pbancEndDate, { dateOnly: true })}
+          </SysField>
+          <SysField label="Application Deadline" span="full">
+            {formatSysDateTime(auction.aplyEndDt)}
           </SysField>
           <SysField label="Auction Start">{formatSysDateTime(auction.auctnBgngDt)}</SysField>
           <SysField label="Auction End">{formatSysDateTime(auction.auctnEndDt)}</SysField>

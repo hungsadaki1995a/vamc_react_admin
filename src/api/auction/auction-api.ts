@@ -1,5 +1,6 @@
 import { apiDelete, apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { openAttachment } from '@/api/common/attachment-api';
 
 // Online Auction Management API — AuctionController (/api/v1/auctions), BidderController (/api/v1/bidders),
 // LiveAuctionController (/api/v1/live-auctions); screens VPA06050101 (Auction Registration), VPA06050201
@@ -66,12 +67,15 @@ export interface AuctionItem {
   lowstBidUntprc?: number;
   /** Deposit rate, percent of the minimum bid price. */
   granteAmtRt?: number;
+  /** Participation fee, 0 = none. */
+  ptcpFeeAmt?: number;
   crncCd?: string;
   /** YYYY-MM-DD. */
   pbancBgngDate?: string;
   /** YYYY-MM-DD. */
   pbancEndDate?: string;
-  /** YYYY-MM-DDTHH:mm:ss, Vietnam time. */
+  /** Application deadline; empty = none. YYYY-MM-DDTHH:mm:ss, Vietnam time. */
+  aplyEndDt?: string;
   auctnBgngDt?: string;
   auctnEndDt?: string;
   /** Actual start / end of the live session. */
@@ -134,11 +138,15 @@ export interface AuctionRequest {
   lowstBidUntprc?: number;
   /** 0–100, two decimals. */
   granteAmtRt?: number;
+  /** Participation fee, 0 = none; left out = the stored fee stays. */
+  ptcpFeeAmt?: number;
   /** ISO 4217, default VND. */
   crncCd?: string;
   /** YYYY-MM-DD. */
   pbancBgngDate?: string;
   pbancEndDate?: string;
+  /** YYYY-MM-DDTHH:mm:ss, not after the auction start; left out = no deadline. */
+  aplyEndDt?: string;
   /** YYYY-MM-DDTHH:mm:ss. */
   auctnBgngDt: string;
   auctnEndDt: string;
@@ -205,9 +213,16 @@ export const requestAuctionApproval = (auctnNo: string, approverEmpNo: string) =
 export type BidderDocumentStatus = 'NR' | 'RC';
 /** GRAMT_PRCS_SE_CD: UN unpaid, PA paid, RF refunded, FF forfeited. */
 export type BidderDepositStatus = 'UN' | 'PA' | 'RF' | 'FF';
-/** QLFC_STTS_CD: AP applied, AV approved, DQ disqualified. */
-export type BidderQualification = 'AP' | 'AV' | 'DQ';
+/** QLFC_STTS_CD: AP applied, AV approved, DQ disqualified, WD withdrawn. */
+export type BidderQualification = 'AP' | 'AV' | 'DQ' | 'WD';
+/** PTCP_RSLT_CD: AB absent, FR forced removal, BW bid withdrawn, AD award declined. */
+export type BidderParticipationResult = 'AB' | 'FR' | 'BW' | 'AD';
 export type BidderAction =
+  | 'IDENTITY_CONFIRM'
+  | 'IDENTITY_CANCEL'
+  | 'FEE_CONFIRM'
+  | 'FEE_CANCEL'
+  | 'WITHDRAW'
   | 'RECEIPT_CONFIRM'
   | 'RECEIPT_CANCEL'
   | 'DEPOSIT_CONFIRM'
@@ -216,6 +231,8 @@ export type BidderAction =
   | 'APPROVE'
   | 'DISQUALIFY'
   | 'DELETE';
+/** Actions of the live session, run through LiveAuctionController. */
+export type LiveBidderAction = 'REMOVE' | 'RE_ENTER';
 
 /** One participation application. Name, phone and e-mail are masked by the server. */
 export interface BidderItem {
@@ -233,12 +250,26 @@ export interface BidderItem {
   grntePayDt?: string;
   grntePrcsDt?: string;
   grntePrcsRsn?: string;
+  /** Identity checked at; empty = not checked. */
+  idntyCnfmDt?: string;
+  /** Participation fee to pay; empty or 0 = none. */
+  ptcpFeeAmt?: number;
+  /** Participation fee confirmed at; empty = not paid. */
+  ptcpFeePayDt?: string;
+  /** YYYY-MM-DD. */
+  wthdrRqstDt?: string;
+  wthdrRsn?: string;
+  /** Last day to refund the deposit of a withdrawn bidder, YYYY-MM-DD. */
+  grnteRfndDueDt?: string;
+  /** Empty = none of them. */
+  ptcpRsltCd?: BidderParticipationResult;
+  ptcpRsltDt?: string;
   qlfcSttsCd?: BidderQualification;
   aprvDt?: string;
   dqRsn?: string;
   dqDt?: string;
   bidCount?: number;
-  availableActions?: BidderAction[];
+  availableActions?: (BidderAction | LiveBidderAction)[];
 }
 
 /** Auction board shared by Bidder Management and Live Auction Management. */
@@ -276,6 +307,24 @@ export const confirmBidderDocuments = (bdrNo: string) =>
 export const cancelBidderDocuments = (bdrNo: string) =>
   apiPost<BidderItem>(`${bidder(bdrNo)}/document-receipt/cancel`, {});
 
+/** The staff checked the identity outside the system. */
+export const confirmBidderIdentity = (bdrNo: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/identity-check/confirm`, {});
+
+export const cancelBidderIdentity = (bdrNo: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/identity-check/cancel`, {});
+
+/** Participation fee paid; only for an auction with a fee. */
+export const confirmBidderFee = (bdrNo: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/participation-fee/confirm`, {});
+
+export const cancelBidderFee = (bdrNo: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/participation-fee/cancel`, {});
+
+/** AP / AV → WD until the application deadline; the reason is mandatory (≤ 1000). */
+export const withdrawBidder = (bdrNo: string, reason: string, wthdrRqstDt?: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/withdraw`, { wthdrRqstDt, reason });
+
 /** Deposit paid (UN → PA); without an amount the server uses minimum bid price × deposit rate. */
 export const confirmBidderDeposit = (bdrNo: string, grnteAmt?: number) =>
   apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/confirm`, { grnteAmt });
@@ -288,7 +337,7 @@ export const forfeitBidderDeposit = (bdrNo: string, reason: string) =>
 export const refundBidderDeposit = (bdrNo: string, reason?: string) =>
   apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/refund`, { reason });
 
-/** Participation approved (AP → AV); needs documents received and deposit paid. */
+/** Participation approved (AP → AV); needs identity, documents, deposit and participation fee. */
 export const approveBidder = (bdrNo: string) => apiPost<BidderItem>(`${bidder(bdrNo)}/approve`, {});
 
 /** Participation refused (AP / AV → DQ); the reason is mandatory (≤ 1000). */
@@ -300,6 +349,8 @@ export const deleteBidder = (bdrNo: string) => apiDelete<void>(bidder(bdrNo));
 
 // ── Live Auction Management (LiveAuctionController) ──────────────────────────
 
+/** AUCTN_PHS_CD while in progress: RG bidding, AR award response (2 min), RB resumed bidding (3 min). */
+export type AuctionPhase = 'RG' | 'AR' | 'RB';
 export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND' | 'CERTIFICATE' | 'RECORD';
 
 /** One valid bid. The bidder name is masked. */
@@ -331,6 +382,15 @@ export interface LiveAuctionSummary {
   auctnEndDt?: string;
   actlBgngDt?: string;
   actlEndDt?: string;
+  auctnPhsCd?: AuctionPhase;
+  /** End of the phase, for the countdown. */
+  phsEndDt?: string;
+  /** Auctioneer, certificate number and auction rules printed in the auction minutes. */
+  auctnrNm?: string;
+  auctnrLcnsNo?: string;
+  auctnRuleNo?: string;
+  /** HB highest bid, DR draw. */
+  awrdMthCd?: string;
   /** Winning price. */
   scsbdAmt?: number;
   winnerBdrNo?: string;
@@ -386,9 +446,33 @@ export const getLiveAuctionSnapshot = (auctnNo: string, lastBidNo: number) =>
 export const startLiveAuction = (auctnNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/start`, {});
 
-/** IP → AW / FL once the scheduled end is reached; cannot be undone. */
+/** Ends the bidding once the scheduled end is reached: award response, draw or failed. */
 export const closeLiveAuction = (auctnNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/close`, {});
+
+/** Bidding only (not during the award response); the deposit is forfeited and the bids are cancelled. */
+export const removeLiveBidder = (auctnNo: string, bdrNo: string, reason: string) =>
+  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/remove`, {
+    reason,
+  });
+
+/** Lets a removed bidder in again; the deposit is held again, the bids stay cancelled. */
+export const reenterLiveBidder = (auctnNo: string, bdrNo: string) =>
+  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/re-enter`, {});
+
+/** Body of PUT /minutes-info; each value ≤ 100, empty = cleared. */
+export interface AuctionMinutesInfo {
+  auctnrNm?: string;
+  auctnrLcnsNo?: string;
+  auctnRuleNo?: string;
+}
+
+/** Until the auction ends: the minutes are made once, at the award. */
+export const updateAuctionMinutesInfo = (auctnNo: string, info: AuctionMinutesInfo) =>
+  apiPut<LiveAuctionSummary>(`${live(auctnNo)}/minutes-info`, info);
+
+/** Opens the auction minutes (15-ĐDG, PDF) in a new tab; awarded auctions only. */
+export const openAuctionMinutes = (auctnNo: string) => openAttachment(`${live(auctnNo)}/minutes`);
 
 /** AN / IP / PS → CN: ends the auction and cancels its bids; it is held again through a re-notice. */
 export const suspendAuction = (auctnNo: string) =>

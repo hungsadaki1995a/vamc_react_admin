@@ -71,4 +71,22 @@ export const AUCTION_MESSAGES = {
   confirmApproveBidder: (bdrNo: string) =>
     i18n.t('messages.auction.confirmApproveBidder', { bdrNo }),
   confirmDeleteBidder: (bdrNo: string) => i18n.t('messages.auction.confirmDeleteBidder', { bdrNo }),
+  confirmIdentity: (bdrNo: string) => i18n.t('messages.auction.confirmIdentity', { bdrNo }),
+  confirmCancelIdentity: (bdrNo: string) =>
+    i18n.t('messages.auction.confirmCancelIdentity', { bdrNo }),
+  confirmFee: (bdrNo: string) => i18n.t('messages.auction.confirmFee', { bdrNo }),
+  confirmCancelFee: (bdrNo: string) => i18n.t('messages.auction.confirmCancelFee', { bdrNo }),
+  get confirmWithdraw() {
+    return i18n.t('messages.auction.confirmWithdraw');
+  },
+  confirmReenter: (bdrNo: string) => i18n.t('messages.auction.confirmReenter', { bdrNo }),
+  get removalReasonRequired() {
+    return i18n.t('messages.auction.removalReasonRequired');
+  },
+  get awardResponseStarted() {
+    return i18n.t('messages.auction.awardResponseStarted');
+  },
+  get deadlineAfterAuction() {
+    return i18n.t('messages.auction.deadlineAfterAuction');
+  },
 };

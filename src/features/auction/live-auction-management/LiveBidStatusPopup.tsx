@@ -10,6 +10,7 @@ import type { AuctionBid } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { CodeBadge, InfoCards } from '../_shared/AuctionParts';
 import {
+  AUCTION_PHASE_LABELS,
   AUCTION_STATUS,
   auctionStatusOf,
   countdownText,
@@ -70,7 +71,10 @@ export default function LiveBidStatusPopup({
   const serverNow = summary?.serverTime
     ? now + (dayjs(summary.serverTime).valueOf() - dataUpdatedAt)
     : now;
-  const remainingMs = summary?.auctnEndDt ? dayjs(summary.auctnEndDt).valueOf() - serverNow : 0;
+  // The award response and the resumption have their own end.
+  const endDt = summary?.phsEndDt ?? summary?.auctnEndDt;
+  const phase = AUCTION_PHASE_LABELS[summary?.auctnPhsCd ?? ''];
+  const remainingMs = endDt ? dayjs(endDt).valueOf() - serverNow : 0;
   const canSuspend = Boolean(summary?.availableActions?.includes('SUSPEND'));
 
   const handleSuspend = () =>
@@ -138,7 +142,7 @@ export default function LiveBidStatusPopup({
                   value: `Bidding ${summary.participatingCount ?? 0} / Participation Confirmed ${summary.registeredCount ?? 0}`,
                 },
                 {
-                  label: `Auction End (${formatSysDateTime(summary.auctnEndDt)})`,
+                  label: live && phase ? phase : `Auction End (${formatSysDateTime(endDt)})`,
                   value: live ? countdownText(remainingMs) : '-',
                   tone: live && remainingMs < 60_000 ? 'danger' : undefined,
                 },

@@ -221,9 +221,8 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
           <SysField label="Appraised Value">{moneyText(auction.apprc, currency)}</SysField>
           <SysField label="Deposit Rate (%)">{auction.granteAmtRt ?? '-'}</SysField>
           <SysField label="Deposit Amount">{moneyText(deposit, currency)}</SysField>
-          <SysField label="Bid Increment" span="full">
-            {moneyText(auction.lowstBidUntprc, currency)}
-          </SysField>
+          <SysField label="Participation Fee">{moneyText(auction.ptcpFeeAmt, currency)}</SysField>
+          <SysField label="Bid Increment">{moneyText(auction.lowstBidUntprc, currency)}</SysField>
         </SysFieldGrid>
       </SysFormSection>
 
@@ -234,6 +233,9 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
           </SysField>
           <SysField label="Notice End">
             {formatSysDateTime(auction.pbancEndDate, { dateOnly: true })}
+          </SysField>
+          <SysField label="Application Deadline" span="full">
+            {formatSysDateTime(auction.aplyEndDt)}
           </SysField>
           <SysField label="Auction Start">{formatSysDateTime(auction.auctnBgngDt)}</SysField>
           <SysField label="Auction End">{formatSysDateTime(auction.auctnEndDt)}</SysField>

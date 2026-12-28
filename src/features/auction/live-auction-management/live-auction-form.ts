@@ -1,4 +1,4 @@
-import type { AuctionBid } from '@/api/auction/auction-api';
+import type { AuctionBid, LiveAuctionSummary } from '@/api/auction/auction-api';
 
 // Pure helpers of the live auction popups.
 
@@ -19,6 +19,11 @@ export function mergeBids(
   const added = incoming.filter((bid) => !seen.has(bid.bidNo));
   if (!added.length) return current;
   return [...current, ...added].sort((a, b) => b.bidNo - a.bidNo).slice(0, limit);
+}
+
+/** Bids were cancelled since the previous poll: the total grew by less than the new bids. */
+export function isLogOutdated(previous: LiveAuctionSummary, next: LiveAuctionSummary): boolean {
+  return (next.totalBids ?? 0) < (previous.totalBids ?? 0) + (next.newBids?.length ?? 0);
 }
 
 /** Highest `bidNo` of the log (0 when empty): the cursor of the next snapshot. */

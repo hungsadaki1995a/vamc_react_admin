@@ -83,6 +83,21 @@ export const BIDDER_QUALIFICATION: Record<string, CodeBadgeSpec> = {
   AP: { label: 'Pending Approval', color: 'gray' },
   AV: { label: 'Participation Confirmed', color: 'green' },
   DQ: { label: 'Not Approved', color: 'red' },
+  WD: { label: 'Participation Withdrawn', color: 'orange' },
+};
+
+/** PTCP_RSLT_CD. */
+export const BIDDER_PARTICIPATION_RESULT: Record<string, CodeBadgeSpec> = {
+  AB: { label: 'Absent', color: 'gray' },
+  FR: { label: 'Forced Removal', color: 'red' },
+  BW: { label: 'Bid Withdrawn', color: 'orange' },
+  AD: { label: 'Award Declined', color: 'orange' },
+};
+
+/** Phases after the regular bidding (AUCTN_PHS_CD), shown under the auction status. */
+export const AUCTION_PHASE_LABELS: Record<string, string> = {
+  AR: 'Awaiting Award Response',
+  RB: '3-minute resumption',
 };
 
 /** Search criteria of the lists; the first one is the default. */
@@ -157,6 +172,11 @@ export function auctionResultOf(auctnSttsCd?: string | null): string | undefined
     default:
       return undefined;
   }
+}
+
+/** The auctioneer and the rules can be entered until the auction ends. */
+export function isMinutesInfoOpen(auctnSttsCd?: string | null): boolean {
+  return auctnSttsCd === 'AN' || isLiveStatus(auctnSttsCd);
 }
 
 /** The live session is running or paused: the monitor keeps polling. */

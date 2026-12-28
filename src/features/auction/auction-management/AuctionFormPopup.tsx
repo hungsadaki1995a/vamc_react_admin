@@ -47,7 +47,7 @@ import { useAuction, useAuctionCollaterals, useLoadAuction, useSaveAuction } fro
 import styles from '../_shared/auction.module.scss';
 
 // Auction Register / Edit popup (VPA060501P01). Only the fields the backend stores are shown: the design's
-// Participation Fee, Application Deadline, attachments and Notice Posting block have no API yet.
+// attachments and Notice Posting block have no API yet.
 
 const NPL_CODE = /^KN\d{8}$/;
 const TIME_PICKER = { format: 'HH:mm', minuteStep: 15 } as const;
@@ -166,7 +166,7 @@ function AuctionForm({
     }
   };
 
-  const dateTimeField = (field: 'auctnBgngDt' | 'auctnEndDt') => (
+  const dateTimeField = (field: 'aplyEndDt' | 'auctnBgngDt' | 'auctnEndDt') => (
     <AppDatePicker
       className={styles.fill}
       showTime={TIME_PICKER}
@@ -185,7 +185,7 @@ function AuctionForm({
       onChange={(date: Dayjs | null) => patch(field, { [field]: date })}
     />
   );
-  const amountField = (field: 'apprc' | 'lowstBidPrc' | 'lowstBidUntprc') => (
+  const amountField = (field: 'apprc' | 'lowstBidPrc' | 'lowstBidUntprc' | 'ptcpFeeAmt') => (
     <Spinbox
       className={styles.amountInput}
       min={0}
@@ -383,6 +383,17 @@ function AuctionForm({
               <span className={styles.unit}>{currency}</span>
             </div>
           </SysField>
+          <SysField
+            label="Participation Fee"
+            span="full"
+            error={errors.ptcpFeeAmt}
+            hint="Empty or 0 = no participation fee"
+          >
+            <div className={styles.inline}>
+              {amountField('ptcpFeeAmt')}
+              <span className={styles.unit}>{currency}</span>
+            </div>
+          </SysField>
           <SysField label="Bid Increment" span="full" error={errors.lowstBidUntprc}>
             <div className={styles.inline}>
               {amountField('lowstBidUntprc')}
@@ -414,6 +425,9 @@ function AuctionForm({
           </SysField>
           <SysField label="Notice End" error={errors.pbancEndDate}>
             {dateField('pbancEndDate')}
+          </SysField>
+          <SysField label="Application Deadline" span="full" error={errors.aplyEndDt}>
+            {dateTimeField('aplyEndDt')}
           </SysField>
           <SysField label="Auction Start" required error={errors.auctnBgngDt}>
             {dateTimeField('auctnBgngDt')}

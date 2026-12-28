@@ -17,7 +17,7 @@ import type { AuctionDocumentKind } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Record and Winning Bid Certificate: the server returns the data (not a file), shown here as a
-// printable document. The official forms of the design (15-ĐDG minutes) are not issued by the backend yet.
+// printable document. The auction minutes (15-ĐDG) are a PDF of the server, opened from the detail popup.
 
 const TITLES: Record<AuctionDocumentKind, string> = {
   record: 'Auction Record',

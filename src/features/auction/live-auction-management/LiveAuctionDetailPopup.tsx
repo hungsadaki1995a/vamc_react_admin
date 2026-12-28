@@ -13,24 +13,35 @@ import type { AuctionItem, LiveAuctionAction } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
 import {
+  AUCTION_PHASE_LABELS,
   AUCTION_RESULT,
   AUCTION_STATUS,
   auctionResultOf,
   auctionStatusOf,
   auctionTargetText,
+  isLiveStatus,
+  isMinutesInfoOpen,
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionDocumentPopup from './AuctionDocumentPopup';
 import LiveBidStatusPopup from './LiveBidStatusPopup';
-import { useCloseLiveAuction, useLiveAuction, useStartLiveAuction } from './use-live-auctions';
+import LiveParticipants from './LiveParticipants';
+import MinutesInfoPopup from './MinutesInfoPopup';
+import {
+  useCloseLiveAuction,
+  useLiveAuction,
+  useOpenAuctionMinutes,
+  useStartLiveAuction,
+} from './use-live-auctions';
 import type { AuctionDocumentKind } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management Detail popup (VPA060503P01): schedule, live figures, result and the session controls
-// the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status.
+// the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status,
+// [Forced Removal] / [Re-entry] in the participant list.
 
-type SubPopup = 'monitor' | AuctionDocumentKind | null;
+type SubPopup = 'monitor' | 'minutesInfo' | AuctionDocumentKind | null;
 
 export interface LiveAuctionDetailPopupProps {
   /** Row of the board: static auction data (collateral, staff, currency). */
@@ -50,6 +61,7 @@ export default function LiveAuctionDetailPopup({
   const { data: summary, isFetching, isError } = useLiveAuction(auctnNo);
   const startLiveAuction = useStartLiveAuction();
   const closeLiveAuction = useCloseLiveAuction();
+  const openMinutes = useOpenAuctionMinutes();
   const [subPopup, setSubPopup] = useState<SubPopup>(null);
 
   const currency = auction.crncCd ?? 'VND';
@@ -65,9 +77,18 @@ export default function LiveAuctionDetailPopup({
       danger: action === 'close',
       onOk: async () => {
         try {
-          if (action === 'start') await startLiveAuction.mutateAsync(auctnNo);
-          else await closeLiveAuction.mutateAsync(auctnNo);
-          toast.success(action === 'start' ? AUCTION_MESSAGES.started : AUCTION_MESSAGES.closed);
+          if (action === 'start') {
+            await startLiveAuction.mutateAsync(auctnNo);
+            toast.success(AUCTION_MESSAGES.started);
+            return;
+          }
+          const { data } = await closeLiveAuction.mutateAsync(auctnNo);
+          // With a highest bid the auction goes on with the award response.
+          toast.success(
+            data?.auctnPhsCd === 'AR' && isLiveStatus(data.auctnSttsCd)
+              ? AUCTION_MESSAGES.awardResponseStarted
+              : AUCTION_MESSAGES.closed,
+          );
         } catch (error) {
           toast.error(errorMessage(error));
         }
@@ -122,6 +143,9 @@ export default function LiveAuctionDetailPopup({
                   value: (
                     <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary.auctnSttsCd)} />
                   ),
+                  sub:
+                    isLiveStatus(summary.auctnSttsCd) &&
+                    AUCTION_PHASE_LABELS[summary.auctnPhsCd ?? ''],
                 },
                 {
                   label: 'Auction Name',
@@ -178,12 +202,44 @@ export default function LiveAuctionDetailPopup({
               </SysFieldGrid>
             </SysFormSection>
 
+            <LiveParticipants
+              auctnNo={auctnNo}
+              auctnSttsCd={summary.auctnSttsCd}
+              canWrite={canWrite}
+            />
+
+            <SysFormSection
+              title="Auction Minutes Information"
+              actions={
+                canWrite &&
+                isMinutesInfoOpen(summary.auctnSttsCd) && (
+                  <SysButton onClick={() => setSubPopup('minutesInfo')}>Edit</SysButton>
+                )
+              }
+            >
+              <SysFieldGrid columns={2} labelWidth={170}>
+                <SysField label="Auctioneer">{summary.auctnrNm || '-'}</SysField>
+                <SysField label="License No.">{summary.auctnrLcnsNo || '-'}</SysField>
+                <SysField label="Auction Rules" span="full">
+                  {summary.auctnRuleNo || '-'}
+                </SysField>
+              </SysFieldGrid>
+            </SysFormSection>
+
             <SysFormSection
               title="Auction Result"
               actions={
                 <div className={styles.rowActions}>
                   {can('RECORD') && (
                     <SysButton onClick={() => setSubPopup('record')}>View Auction Record</SysButton>
+                  )}
+                  {can('CERTIFICATE') && (
+                    <SysButton
+                      loading={openMinutes.isPending}
+                      onClick={() => openMinutes.mutate(auctnNo)}
+                    >
+                      View Auction Minutes
+                    </SysButton>
                   )}
                   {can('CERTIFICATE') && (
                     <SysButton onClick={() => setSubPopup('certificate')}>
@@ -196,6 +252,7 @@ export default function LiveAuctionDetailPopup({
               <SysFieldGrid columns={2} labelWidth={170}>
                 <SysField label="Auction Result">
                   <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(summary.auctnSttsCd)} />
+                  {summary.awrdMthCd === 'DR' && ' Draw'}
                 </SysField>
                 <SysField label="Winning Price">{moneyText(summary.scsbdAmt, currency)}</SysField>
                 <SysField label="Winning Bidder">{summary.winnerNm || '-'}</SysField>
@@ -216,6 +273,17 @@ export default function LiveAuctionDetailPopup({
           auctnNo={auctnNo}
           currency={currency}
           canWrite={canWrite}
+          onClose={() => setSubPopup(null)}
+        />
+      )}
+      {subPopup === 'minutesInfo' && summary && (
+        <MinutesInfoPopup
+          auctnNo={auctnNo}
+          info={{
+            auctnrNm: summary.auctnrNm,
+            auctnrLcnsNo: summary.auctnrLcnsNo,
+            auctnRuleNo: summary.auctnRuleNo,
+          }}
           onClose={() => setSubPopup(null)}
         />
       )}

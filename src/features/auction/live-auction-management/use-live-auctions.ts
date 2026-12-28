@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
-import { useApiAction } from '@/hooks/use-api-action';
+import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import {
   closeLiveAuction,
   getAuctionRecord,
+  getBiddersByAuction,
   getLiveAuction,
   getLiveAuctionBids,
   getLiveAuctionSnapshot,
   getLiveAuctions,
   getWinningBidCertificate,
+  openAuctionMinutes,
+  reenterLiveBidder,
+  removeLiveBidder,
   startLiveAuction,
   suspendAuction,
+  updateAuctionMinutesInfo,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBid,
   AuctionBoardSearch,
   AuctionItem,
+  AuctionMinutesInfo,
   AuctionResult,
+  BidderItem,
   LiveAuctionSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { isLiveStatus } from '../_shared/auction-constants';
-import { BID_LOG_LIMIT, lastBidNoOf, mergeBids } from './live-auction-form';
+import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auction-form';
 
 // Data hooks of Live Auction Management — the screen never calls the API itself.
 
@@ -36,6 +43,8 @@ const LIVE_KEYS = {
   list: (search: AuctionBoardSearch, query: PageQuery) =>
     ['auction', 'live-auctions', 'list', search, query] as const,
   detail: (auctnNo: string) => ['auction', 'live-auctions', 'detail', auctnNo] as const,
+  participants: (auctnNo: string, query: PageQuery) =>
+    ['auction', 'live-auctions', 'participants', auctnNo, query] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
   result: (kind: AuctionDocumentKind, auctnNo: string) =>
     ['auction', 'live-auctions', kind, auctnNo] as const,
@@ -64,6 +73,23 @@ export function useLiveAuction(auctnNo: string) {
   });
 }
 
+/** Confirmed bidders with the actions they allow; reloads by itself while the session runs. */
+export function useLiveParticipants(
+  auctnNo: string,
+  auctnSttsCd: string | undefined,
+  query: PageQuery,
+) {
+  return useApiQuery<PageResponse<BidderItem>>(
+    LIVE_KEYS.participants(auctnNo, query),
+    () => getBiddersByAuction(auctnNo, { qlfcSttsCd: 'AV' }, query),
+    {
+      gcTime: 0,
+      placeholderData: keepPreviousData,
+      refetchInterval: pollInterval(auctnSttsCd) && WAITING_POLL_MS,
+    },
+  );
+}
+
 export interface LiveMonitorState {
   summary: LiveAuctionSummary;
   /** Newest first, at most `BID_LOG_LIMIT` rows. */
@@ -82,15 +108,19 @@ export function useLiveMonitor(auctnNo: string) {
     key,
     async () => {
       const previous = queryClient.getQueryData<LiveMonitorState>(key);
-      let bids = previous?.bids ?? [];
-      if (!previous) {
+      const loadNewest = async () => {
         const firstPage = await getLiveAuctionBids(auctnNo, { page: 1, size: 100 });
-        bids = mergeBids([], firstPage.data?.content, BID_LOG_LIMIT);
-      }
+        return mergeBids([], firstPage.data?.content, BID_LOG_LIMIT);
+      };
+      let bids = previous?.bids ?? (await loadNewest());
       const snapshot = await getLiveAuctionSnapshot(auctnNo, lastBidNoOf(bids));
       const summary = snapshot.data;
       // A suspension cancels every bid: the log must agree with the totals of the summary.
       if (summary?.auctnSttsCd === 'CN') bids = [];
+      // A forced removal, a withdrawal or a declined award cancels bids the log already shows.
+      else if (previous && summary && isLogOutdated(previous.summary, summary)) {
+        bids = await loadNewest();
+      }
       return {
         ...snapshot,
         data: summary ? { summary, bids: mergeBids(bids, summary.newBids, BID_LOG_LIMIT) } : null,
@@ -109,6 +139,30 @@ export function useStartLiveAuction() {
 
 export function useCloseLiveAuction() {
   return useApiAction(closeLiveAuction, { invalidate: [LIVE_KEYS.domain] });
+}
+
+export function useRemoveBidder(auctnNo: string) {
+  return useApiAction(
+    ({ bdrNo, reason }: { bdrNo: string; reason: string }) =>
+      removeLiveBidder(auctnNo, bdrNo, reason),
+    { invalidate: [LIVE_KEYS.domain] },
+  );
+}
+
+export function useReenterBidder(auctnNo: string) {
+  return useApiAction((bdrNo: string) => reenterLiveBidder(auctnNo, bdrNo), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useSaveMinutesInfo(auctnNo: string) {
+  return useApiAction((info: AuctionMinutesInfo) => updateAuctionMinutesInfo(auctnNo, info), {
+    invalidate: [LIVE_KEYS.detail(auctnNo)],
+  });
+}
+
+export function useOpenAuctionMinutes() {
+  return useApiDownload(openAuctionMinutes);
 }
 
 export function useSuspendAuction() {

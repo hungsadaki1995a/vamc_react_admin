@@ -572,7 +572,16 @@
       "confirmReceipt": "Xác nhận đã nhận hồ sơ của người tham gia {{bdrNo}}?",
       "confirmCancelReceipt": "Hủy xác nhận hồ sơ của người tham gia {{bdrNo}}?",
       "confirmApproveBidder": "Phê duyệt tham gia cho người tham gia {{bdrNo}}?",
-      "confirmDeleteBidder": "Xóa người tham gia {{bdrNo}}?"
+      "confirmDeleteBidder": "Xóa người tham gia {{bdrNo}}?",
+      "confirmIdentity": "Đánh dấu đã kiểm tra danh tính người tham gia {{bdrNo}}?",
+      "confirmCancelIdentity": "Hủy kết quả kiểm tra danh tính của người tham gia {{bdrNo}}?",
+      "confirmFee": "Xác nhận người tham gia {{bdrNo}} đã nộp phí tham gia?",
+      "confirmCancelFee": "Hủy xác nhận nộp phí tham gia của người tham gia {{bdrNo}}?",
+      "confirmWithdraw": "Rút đơn tham gia này? Tiền đặt trước sẽ chuyển sang trạng thái chờ hoàn trả.",
+      "confirmReenter": "Cho người tham gia {{bdrNo}} vào lại phòng đấu giá? Tiền đặt trước sẽ không còn bị tịch thu.",
+      "removalReasonRequired": "Vui lòng nhập lý do buộc rời phòng.",
+      "awardResponseStarted": "Đã kết thúc trả giá. Đang chờ người trả giá cao nhất xác nhận kết quả.",
+      "deadlineAfterAuction": "Hạn đăng ký không được sau thời điểm bắt đầu đấu giá."
     },
     "npl": {
       "lotLocked": "Không thể thay đổi thành phần của lô có khoản nợ đang công bố hoặc đã bán xong.",

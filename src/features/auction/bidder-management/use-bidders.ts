@@ -4,8 +4,12 @@ import { useApiAction } from '@/hooks/use-api-action';
 import {
   approveBidder,
   cancelBidderDocuments,
+  cancelBidderFee,
+  cancelBidderIdentity,
   confirmBidderDeposit,
   confirmBidderDocuments,
+  confirmBidderFee,
+  confirmBidderIdentity,
   deleteBidder,
   forfeitBidderDeposit,
   getBidder,
@@ -13,6 +17,7 @@ import {
   getBiddersByAuction,
   refundBidderDeposit,
   rejectBidder,
+  withdrawBidder,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBoardSearch,
@@ -64,10 +69,12 @@ export function useBidder(bdrNo: string | null) {
 export interface BidderActionVariables {
   bdrNo: string;
   action: BidderAction;
-  /** Forfeit / reject (mandatory) and refund (optional). */
+  /** Forfeit / reject / withdraw (mandatory) and refund (optional). */
   reason?: string;
   /** Confirm deposit; empty = minimum bid price × deposit rate on the server. */
   grnteAmt?: number;
+  /** Withdraw: day the bidder asked, YYYY-MM-DD. */
+  wthdrRqstDt?: string;
 }
 
 function runBidderAction({
@@ -75,8 +82,19 @@ function runBidderAction({
   action,
   reason,
   grnteAmt,
+  wthdrRqstDt,
 }: BidderActionVariables): Promise<ApiResponse<BidderItem | void>> {
   switch (action) {
+    case 'IDENTITY_CONFIRM':
+      return confirmBidderIdentity(bdrNo);
+    case 'IDENTITY_CANCEL':
+      return cancelBidderIdentity(bdrNo);
+    case 'FEE_CONFIRM':
+      return confirmBidderFee(bdrNo);
+    case 'FEE_CANCEL':
+      return cancelBidderFee(bdrNo);
+    case 'WITHDRAW':
+      return withdrawBidder(bdrNo, reason ?? '', wthdrRqstDt);
     case 'RECEIPT_CONFIRM':
       return confirmBidderDocuments(bdrNo);
     case 'RECEIPT_CANCEL':

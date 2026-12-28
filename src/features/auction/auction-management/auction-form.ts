@@ -34,9 +34,11 @@ export interface AuctionFormState {
   lowstBidPrc: number | null;
   lowstBidUntprc: number | null;
   granteAmtRt: number | null;
+  ptcpFeeAmt: number | null;
   crncCd: string;
   pbancBgngDate: Dayjs | null;
   pbancEndDate: Dayjs | null;
+  aplyEndDt: Dayjs | null;
   auctnBgngDt: Dayjs | null;
   auctnEndDt: Dayjs | null;
   infoRlsUrlAddr: string;
@@ -80,9 +82,11 @@ export function emptyAuctionForm(picNm = ''): AuctionFormState {
     lowstBidPrc: null,
     lowstBidUntprc: null,
     granteAmtRt: null,
+    ptcpFeeAmt: null,
     crncCd: 'VND',
     pbancBgngDate: null,
     pbancEndDate: null,
+    aplyEndDt: null,
     auctnBgngDt: null,
     auctnEndDt: null,
     infoRlsUrlAddr: '',
@@ -113,9 +117,11 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
     lowstBidPrc: auction.lowstBidPrc ?? null,
     lowstBidUntprc: auction.lowstBidUntprc ?? null,
     granteAmtRt: auction.granteAmtRt ?? null,
+    ptcpFeeAmt: auction.ptcpFeeAmt ?? null,
     crncCd: auction.crncCd ?? 'VND',
     pbancBgngDate: toDayjs(auction.pbancBgngDate),
     pbancEndDate: toDayjs(auction.pbancEndDate),
+    aplyEndDt: toDayjs(auction.aplyEndDt),
     auctnBgngDt: toDayjs(auction.auctnBgngDt),
     auctnEndDt: toDayjs(auction.auctnEndDt),
     infoRlsUrlAddr: auction.infoRlsUrlAddr ?? '',
@@ -135,6 +141,7 @@ export function toRenoticeForm(previous: AuctionItem, picNm: string): AuctionFor
     picNm: picNm || form.picNm,
     pbancBgngDate: null,
     pbancEndDate: null,
+    aplyEndDt: null,
     auctnBgngDt: null,
     auctnEndDt: null,
   };
@@ -197,15 +204,27 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
   if (values.granteAmtRt !== null && (values.granteAmtRt < 0 || values.granteAmtRt > 100)) {
     put('granteAmtRt', AUCTION_MESSAGES.depositRateRange);
   }
+  if (values.ptcpFeeAmt !== null) {
+    put('ptcpFeeAmt', values.ptcpFeeAmt < 0 ? AUCTION_MESSAGES.nonNegativeAmount : undefined);
+    put(
+      'ptcpFeeAmt',
+      values.ptcpFeeAmt >= AUCTION_FORM_LIMITS.amountMax
+        ? AUCTION_MESSAGES.amountTooLarge
+        : undefined,
+    );
+  }
   if (values.crncCd.trim() && !CURRENCY.test(values.crncCd.trim())) {
     put('crncCd', AUCTION_MESSAGES.currencyInvalid);
   }
 
-  const { pbancBgngDate, pbancEndDate, auctnBgngDt, auctnEndDt } = values;
+  const { pbancBgngDate, pbancEndDate, aplyEndDt, auctnBgngDt, auctnEndDt } = values;
   put('auctnBgngDt', auctnBgngDt ? undefined : required);
   put('auctnEndDt', auctnEndDt ? undefined : required);
   if (auctnBgngDt && auctnEndDt && !auctnBgngDt.isBefore(auctnEndDt, 'minute')) {
     put('auctnEndDt', AUCTION_MESSAGES.auctionPeriodInvalid);
+  }
+  if (aplyEndDt && auctnBgngDt && aplyEndDt.isAfter(auctnBgngDt, 'minute')) {
+    put('aplyEndDt', AUCTION_MESSAGES.deadlineAfterAuction);
   }
   if (pbancBgngDate && pbancEndDate && pbancBgngDate.isAfter(pbancEndDate, 'day')) {
     put('pbancEndDate', AUCTION_MESSAGES.noticePeriodInvalid);
@@ -240,9 +259,12 @@ export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
     lowstBidPrc: values.lowstBidPrc as number,
     lowstBidUntprc: values.lowstBidUntprc ?? undefined,
     granteAmtRt: values.granteAmtRt ?? undefined,
+    // The server keeps the stored fee when it is left out, so an emptied fee is sent as 0.
+    ptcpFeeAmt: values.ptcpFeeAmt ?? 0,
     crncCd: text(values.crncCd) ?? 'VND',
     pbancBgngDate: values.pbancBgngDate?.format(API_DATE),
     pbancEndDate: values.pbancEndDate?.format(API_DATE),
+    aplyEndDt: values.aplyEndDt?.second(0).format(API_DATE_TIME),
     auctnBgngDt: (values.auctnBgngDt as Dayjs).second(0).format(API_DATE_TIME),
     auctnEndDt: (values.auctnEndDt as Dayjs).second(0).format(API_DATE_TIME),
     infoRlsUrlAddr: text(values.infoRlsUrlAddr),
