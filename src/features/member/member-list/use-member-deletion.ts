@@ -13,7 +13,7 @@ import type { ApprovalCandidate } from '@/api/member/member-approval-api';
 // Data hooks of member deletion and restoration requests (VPA030100P03).
 
 /** A request or decision changes the member row and its detail, which `use-members.ts` caches under these keys. */
-const AFTER_CHANGE = [['members'], ['memberDetail'], ['member', 'approval']];
+const AFTER_CHANGE = [['members'], ['memberDetail'], ['member', 'approval'], ['approval', 'inbox']];
 
 /** Deletion request (2026-11-23); the member stays until the approver approves. */
 export function useRequestMemberDeletion() {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
@@ -18,11 +18,13 @@ import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { useTabContext } from '@/contexts/tab-context';
 import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { SortState } from '@/hooks/use-paged-list';
 import { useAuthStore } from '@/stores/auth-store';
+import { useTabStore } from '@/stores/tab-store';
 import { rowNumber } from '@/utils/system-utils';
 import { BUSINESS_TYPES, approvalDate, maskListName } from './approval-documents';
 import type { BusinessType } from './approval-documents';
@@ -113,6 +115,17 @@ export default function ApprovalManagement() {
     });
   });
   const { rows: items, isFetching, refetch } = useApprovalList();
+  const tabCtx = useTabContext();
+  const activeTabKey = useTabStore((s) => s.activeTabKey);
+  const isActiveTab = !tabCtx || activeTabKey === tabCtx.tab.key;
+  const wasActiveRef = useRef(isActiveTab);
+  // Tabs stay mounted while hidden; refetch whenever the user returns to Approval Management.
+  useEffect(() => {
+    if (isActiveTab && !wasActiveRef.current) {
+      void refetch();
+    }
+    wasActiveRef.current = isActiveTab;
+  }, [isActiveTab, refetch]);
   const [selected, setSelected] = useState<ApprovalListItem | null>(null);
   const [view, setView] = useState<ApprovalView | null>(null);
 
@@ -122,8 +135,9 @@ export default function ApprovalManagement() {
       ...entry,
       approvalNo: item.atrzNo || '-',
       status: t('approval.management.status.INPROGRESS'),
-      // Business Type has its own column, so the document is named without it.
-      documentName: t(`approval.management.shortDocuments.${entry.document}`),
+      documentName: t(`approval.management.documents.${item.atrzProcCd}` as never, {
+        defaultValue: t(`approval.management.shortDocuments.${entry.document}`),
+      }) as unknown as string,
       businessName: t(`approval.management.businessTypes.${business}`),
       requestDate: approvalDate(item.requestedAt),
       staff: maskListName(item.requesterEmpNm || item.requesterEmpNo),
@@ -231,7 +245,7 @@ export default function ApprovalManagement() {
     <SysPage fill>
       <SysTitleBar title={title} breadcrumb={[title, title]} />
 
-      <SysFilterPanel flat className={listStyles.filterPanel}>
+      <SysFilterPanel columns={3} className={listStyles.filterPanel}>
         <SysFilterItem label={t('approval.management.columns.status')}>
           <AppSelect<StatusFilter>
             aria-label={t('approval.management.columns.status')}
@@ -278,11 +292,7 @@ export default function ApprovalManagement() {
             onChange={(value) => list.setDraft({ business: value })}
           />
         </SysFilterItem>
-        <SysFilterItem
-          label={t('approval.management.columns.approver')}
-          span={2}
-          hint={t('approval.management.filter.mineOnlyHint')}
-        >
+        <SysFilterItem label={t('approval.management.columns.approver')} span={2}>
           {/* TODO(schema): the list holds only the employee's own items for now, so ticking changes nothing. */}
           <AppCheckbox
             checked={list.draft.mineOnly}
