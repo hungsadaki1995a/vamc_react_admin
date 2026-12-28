@@ -76,6 +76,90 @@
   color: var(--color-text-secondary, #64748b);
 }
 
+/* ── Step cards ────────────────────────────────────────────────────────── */
+.steps {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border, #e2e5eb);
+  border-radius: 8px;
+  background: var(--color-bg-container, #fff);
+  color: var(--color-text-primary, #1f2329);
+  font: inherit;
+  text-align: left;
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--color-primary, #1d4ed8);
+  }
+}
+
+.stepTitle {
+  font-weight: 700;
+}
+
+.stepItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Keeps the character counter inside its row. */
+.counted {
+  margin-bottom: 20px;
+}
+
+/* ── Files ─────────────────────────────────────────────────────────────── */
+.files {
+  width: 100%;
+}
+
+.fileList {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files .fileList {
+  margin-top: 8px;
+}
+
+.fileRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+
+  button {
+    display: inline-flex;
+    flex: none;
+    padding: 4px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ── Form helpers ──────────────────────────────────────────────────────── */
 .inline {
   display: flex;

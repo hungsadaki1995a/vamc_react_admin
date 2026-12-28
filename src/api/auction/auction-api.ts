@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n';
+import { apiClient } from '@/lib/api/client';
 import { apiDelete, apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { openAttachment } from '@/api/common/attachment-api';
@@ -29,8 +31,56 @@ export type AuctionApprovalStatus = 'DR' | 'RQ' | 'AP' | 'RJ';
 export type AuctionType = 'EN' | 'SL' | 'DT' | 'RE';
 /** GNB general, PXB proxy. */
 export type AuctionBidType = 'GNB' | 'PXB';
+/** Notice status: OPEN = displayed and the notice start is reached, CLOSED = the auction ended. */
+export type NoticeStatus = 'DRAFT' | 'OPEN' | 'CLOSED';
 /** What the signed-in employee may do with the notice approval. */
 export type AuctionApprovalAction = 'REQUEST' | 'APPROVE' | 'REJECT';
+
+// ── Files of the auction popups (AuctionFileController) ──────────────────────
+
+/** A stored file of an auction or a bidder. */
+export interface AuctionFile {
+  fileUnqId: string;
+  fileSeq: number;
+  /** `<uuid>_<original>`. */
+  fileNm: string;
+  fileSz?: number;
+  downloadUrl?: string;
+  previewUrl?: string;
+}
+
+export type AuctionFileKind = 'THUMBNAIL' | 'DOCUMENT' | 'BIDDER';
+
+/** File changes sent with the save of a popup; left out = the files stay. */
+export interface FileChangeRequest {
+  /** Group answered by `uploadAuctionFiles`. */
+  addedFileUnqId?: string;
+  removedFileSeqs?: number[];
+}
+
+/** Uploads files into a new draft group, used once a save sends its id. */
+export async function uploadAuctionFiles(kind: AuctionFileKind, files: File[]): Promise<string> {
+  const body = new FormData();
+  files.forEach((file) => body.append('files', file));
+  const { data } = await apiClient.post<{ data?: { fileUnqId: string } }>(
+    '/api/v1/auction-files',
+    body,
+    { params: { kind } },
+  );
+  if (!data.data) throw new Error(i18n.t('messages.api.uploadNoFileGroup'));
+  return data.data.fileUnqId;
+}
+
+/** The original part of a stored name. */
+export function auctionFileName(file: Pick<AuctionFile, 'fileNm'>): string {
+  return file.fileNm.replace(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}_/i, '');
+}
+
+export const downloadAuctionFile = (file: AuctionFile) =>
+  apiDownload(
+    `/api/v1/attachments/${file.fileUnqId}/${file.fileSeq}/download`,
+    auctionFileName(file),
+  );
 
 // ── Auction Registration (AuctionController) ─────────────────────────────────
 
@@ -50,8 +100,13 @@ export interface AuctionItem {
   auctnSttsCd?: AuctionStatus;
   pbancSttsCd?: AuctionApprovalStatus;
   picNm?: string;
-  /** Shown on the user site. */
+  noticeSttsCd?: NoticeStatus;
+  /** Shown on the user site from the notice start. */
   expsrYn?: YesNo;
+  /** Pre-display check: posted on the National Asset Auction Portal. */
+  prtlPstgCnfmYn?: YesNo;
+  /** Pre-display check: the Auction Rules and Notice are attached. */
+  auctnDcmntCnfmYn?: YesNo;
   /** Posted on the user main page. */
   mainPstgYn?: YesNo;
   bndCd?: string;
@@ -72,6 +127,8 @@ export interface AuctionItem {
   crncCd?: string;
   /** YYYY-MM-DD. */
   pbancBgngDate?: string;
+  /** Notice start, YYYY-MM-DDTHH:mm:ss. */
+  pbancBgngDt?: string;
   /** YYYY-MM-DD. */
   pbancEndDate?: string;
   /** Application deadline; empty = none. YYYY-MM-DDTHH:mm:ss, Vietnam time. */
@@ -81,7 +138,12 @@ export interface AuctionItem {
   /** Actual start / end of the live session. */
   actlBgngDt?: string;
   actlEndDt?: string;
+  /** Image address of the auctions registered before the thumbnail file. */
   infoRlsUrlAddr?: string;
+  /** Detail only. */
+  thumbnailFiles?: AuctionFile[];
+  /** Auction Rules and Notice; detail only. */
+  documentFiles?: AuctionFile[];
   /** Detail only. */
   infoRlsCn?: string;
   /** Reason of the suspension. */
@@ -89,9 +151,13 @@ export interface AuctionItem {
   /** Approval session of the notice; empty before the first request. */
   atrzHstryId?: string;
   approverEmpNo?: string;
+  /** Members who applied / with Participation Confirmed. */
   bidderCount?: number;
+  confirmedCount?: number;
   /** Detail only. */
   editable?: boolean;
+  /** Approved and not ended: Additional Information and Notice Posting can be edited. */
+  postingEditable?: boolean;
   deletable?: boolean;
   approvalActions?: AuctionApprovalAction[];
   crtDt?: string;
@@ -102,7 +168,15 @@ export interface AuctionItem {
 
 export type AuctionSearchType = 'AUCTN_NM' | 'AUCTN_NO' | 'NTC_NO';
 
-export interface AuctionSearch {
+/** Notice filters shared by the three lists. */
+export interface NoticeSearch {
+  noticeSttsCd?: string;
+  /** Notice start on or after / auction end on or before, YYYY-MM-DD. */
+  noticeFromDate?: string;
+  noticeToDate?: string;
+}
+
+export interface AuctionSearch extends NoticeSearch {
   /** Auction start from / to (inclusive), YYYY-MM-DD. */
   auctnFromDate?: string;
   auctnToDate?: string;
@@ -125,7 +199,6 @@ export interface AuctionRequest {
   auctnBidType?: AuctionBidType;
   /** ≤ 100. */
   picNm?: string;
-  expsrYn?: YesNo;
   mainPstgYn?: YesNo;
   /** KN + 8 digits. */
   bndCd: string;
@@ -142,18 +215,52 @@ export interface AuctionRequest {
   ptcpFeeAmt?: number;
   /** ISO 4217, default VND. */
   crncCd?: string;
-  /** YYYY-MM-DD. */
-  pbancBgngDate?: string;
+  /** YYYY-MM-DDTHH:mm:ss. */
+  pbancBgngDt: string;
   pbancEndDate?: string;
-  /** YYYY-MM-DDTHH:mm:ss, not after the auction start; left out = no deadline. */
-  aplyEndDt?: string;
+  /** YYYY-MM-DDTHH:mm:ss, after the notice start, at least 3 business days before the auction start date. */
+  aplyEndDt: string;
   /** YYYY-MM-DDTHH:mm:ss. */
   auctnBgngDt: string;
+  /** At least 15 minutes after the start. */
   auctnEndDt: string;
-  /** http(s) URL, ≤ 2000. */
-  infoRlsUrlAddr?: string;
   /** ≤ 20000. */
   infoRlsCn?: string;
+  thumbnail?: FileChangeRequest;
+  documents?: FileChangeRequest;
+}
+
+/** Edit of an approved auction: Additional Information and Notice Posting. */
+export interface AuctionPostingRequest {
+  prtlPstgCnfmYn: YesNo;
+  /** Y needs an attached document. */
+  auctnDcmntCnfmYn: YesNo;
+  /** Y needs both checks. */
+  expsrYn: YesNo;
+  /** Left out = cleared. */
+  infoRlsCn?: string;
+  thumbnail?: FileChangeRequest;
+  documents?: FileChangeRequest;
+}
+
+export type CollateralSearchType = 'CLTR_AST_CD' | 'CLTR_AST_NM';
+
+/** Row of the Collateral Search popup (GET /auctions/lookups/collateral-search). */
+export interface CollateralSearchItem {
+  cltrAstCd: string;
+  cltrAstNm?: string;
+  cltrAstEngNm?: string;
+  /** Linked NPLs; one of them is registered with the auction. */
+  bndCds?: string[];
+  selectable: boolean;
+  /** Why it cannot be selected. */
+  blockRsnCd?: 'LOCKED' | 'NO_NPL';
+}
+
+export interface CollateralSearch {
+  searchType?: CollateralSearchType;
+  /** Partial match. */
+  keyword?: string;
 }
 
 /** Collateral linked to an NPL (GET /auctions/lookups/collaterals). */
@@ -169,7 +276,18 @@ export const AUCTION_ERRORS = {
   collateralNotLinked: 'AUC005',
   nplHasOpenAuction: 'AUC006',
   renoticeNotAllowed: 'AUC012',
+  collateralLocked: 'AUC016',
 } as const;
+
+/** Schedule errors (E02, E03, E04), shown in a dialog. */
+export const AUCTION_SCHEDULE_ERRORS = {
+  deadlineBeforeNotice: 'AUC013',
+  deadlineTooLate: 'AUC014',
+  auctionTooShort: 'AUC015',
+} as const;
+
+/** Display Y after the application deadline (E05), shown in a dialog. */
+export const AUCTION_DISPLAY_LATE_ERROR = 'AUC021';
 
 /** Approval process of the auction notice; the approver holds step 2. */
 export const AUCTION_APPROVAL_PROCESS = 'PROC_AUCTN_PBANC';
@@ -187,6 +305,9 @@ export const createAuction = (request: AuctionRequest) => apiPost<AuctionItem>(A
 export const updateAuction = (auctnNo: string, request: AuctionRequest) =>
   apiPut<AuctionItem>(auction(auctnNo), request);
 
+export const updateAuctionPosting = (auctnNo: string, request: AuctionPostingRequest) =>
+  apiPut<AuctionItem>(`${auction(auctnNo)}/notice-posting`, request);
+
 /** All or nothing: only ready auctions without bidders whose approval is not requested / rejected. */
 export const deleteAuctions = (auctnNos: string[]) => apiDelete<number>(AUCTIONS, { auctnNos });
 
@@ -196,6 +317,13 @@ export const downloadAuctionsExcel = (search: AuctionSearch) =>
 
 export const getAuctionCollaterals = (bndCd: string) =>
   apiGet<AuctionCollateral[]>(`${AUCTIONS}/lookups/collaterals`, { bndCd }, []);
+
+/** Every collateral by code; `selectable` is false for the locked ones. */
+export const searchAuctionCollaterals = (search: CollateralSearch, query: PageQuery) =>
+  apiGet<PageResponse<CollateralSearchItem>>(`${AUCTIONS}/lookups/collateral-search`, {
+    ...search,
+    ...query,
+  });
 
 export type RenoticeSearch = Pick<AuctionSearch, 'searchType' | 'keyword'>;
 
@@ -211,34 +339,25 @@ export const requestAuctionApproval = (auctnNo: string, approverEmpNo: string) =
 
 /** DCMNT_RCPT_STTS_CD: NR not received, RC received. */
 export type BidderDocumentStatus = 'NR' | 'RC';
-/** GRAMT_PRCS_SE_CD: UN unpaid, PA paid, RF refunded, FF forfeited. */
-export type BidderDepositStatus = 'UN' | 'PA' | 'RF' | 'FF';
-/** QLFC_STTS_CD: AP applied, AV approved, DQ disqualified, WD withdrawn. */
+/** Deposit processing: RP refund pending, RF refund completed, FF forfeited, CV contract deposit conversion. */
+export type DepositProcessing = 'RP' | 'RF' | 'FF' | 'CV';
+/** GRAMT_PRCS_SE_CD: UN unpaid, PA paid, then the processing. */
+export type BidderDepositStatus = 'UN' | 'PA' | DepositProcessing;
+/** QLFC_STTS_CD: AP applied, AV approved, DQ not approved, WD withdrawn. */
 export type BidderQualification = 'AP' | 'AV' | 'DQ' | 'WD';
 /** PTCP_RSLT_CD: AB absent, FR forced removal, BW bid withdrawn, AD award declined. */
 export type BidderParticipationResult = 'AB' | 'FR' | 'BW' | 'AD';
-export type BidderAction =
-  | 'IDENTITY_CONFIRM'
-  | 'IDENTITY_CANCEL'
-  | 'FEE_CONFIRM'
-  | 'FEE_CANCEL'
-  | 'WITHDRAW'
-  | 'RECEIPT_CONFIRM'
-  | 'RECEIPT_CANCEL'
-  | 'DEPOSIT_CONFIRM'
-  | 'DEPOSIT_FORFEIT'
-  | 'DEPOSIT_REFUND'
-  | 'APPROVE'
-  | 'DISQUALIFY'
-  | 'DELETE';
+/** EDIT_APPROVAL: steps 1 and 2; CHANGE_PROCESSING: step 3. The server also lists its single-step actions. */
+export type BidderAction = 'EDIT_APPROVAL' | 'WITHDRAW' | 'CHANGE_PROCESSING' | 'DEPOSIT_REFUND';
 /** Actions of the live session, run through LiveAuctionController. */
 export type LiveBidderAction = 'REMOVE' | 'RE_ENTER';
 
-/** One participation application. Name, phone and e-mail are masked by the server. */
+/** One participation application. */
 export interface BidderItem {
   bdrNo: string;
   auctnNo: string;
   mbrNo?: string;
+  lgnId?: string;
   aplcntNm?: string;
   aplcntTelno?: string;
   aplcntEmlAddr?: string;
@@ -246,10 +365,14 @@ export interface BidderItem {
   dcmntRcptSttsCd?: BidderDocumentStatus;
   dcmntRcptDt?: string;
   gramtPrcsSeCd?: BidderDepositStatus;
+  /** Empty = the deposit is only held or not paid. */
+  dpstPrcsCd?: DepositProcessing;
   grnteAmt?: number;
   grntePayDt?: string;
   grntePrcsDt?: string;
   grntePrcsRsn?: string;
+  /** The deposit waits for [Refund Completed]. */
+  refundPending?: boolean;
   /** Identity checked at; empty = not checked. */
   idntyCnfmDt?: string;
   /** Participation fee to pay; empty or 0 = none. */
@@ -259,7 +382,7 @@ export interface BidderItem {
   /** YYYY-MM-DD. */
   wthdrRqstDt?: string;
   wthdrRsn?: string;
-  /** Last day to refund the deposit of a withdrawn bidder, YYYY-MM-DD. */
+  /** Last day to refund a deposit that became Refund Pending, YYYY-MM-DD. */
   grnteRfndDueDt?: string;
   /** Empty = none of them. */
   ptcpRsltCd?: BidderParticipationResult;
@@ -269,11 +392,36 @@ export interface BidderItem {
   dqRsn?: string;
   dqDt?: string;
   bidCount?: number;
+  /** Detail only: Submitted Documents, entered the Bidding Room, highest valid bid, won the auction. */
+  documentFiles?: AuctionFile[];
+  entered?: boolean;
+  highestBid?: number;
+  winner?: boolean;
+  auctnSttsCd?: AuctionStatus;
   availableActions?: (BidderAction | LiveBidderAction)[];
 }
 
+export type BidderSearchType = 'APLCNT_NM' | 'BDR_NO' | 'LGN_ID';
+
+export interface BidderSearch {
+  qlfcSttsCd?: string;
+  /** Field matched by `keyword`. */
+  searchType?: BidderSearchType;
+  /** Partial match. */
+  keyword?: string;
+}
+
+/** Bidder Status Summary of one auction. */
+export interface BidderStatusSummary {
+  appliedCount: number;
+  pendingCount: number;
+  confirmedCount: number;
+  notApprovedCount: number;
+  withdrawnCount: number;
+}
+
 /** Auction board shared by Bidder Management and Live Auction Management. */
-export interface AuctionBoardSearch {
+export interface AuctionBoardSearch extends NoticeSearch {
   /** Default on the server: every status after the notice is posted. */
   auctnSttsCds?: string[];
   /** Field matched by `keyword`. */
@@ -288,64 +436,42 @@ const bidder = (bdrNo: string) => `${BIDDERS}/${encodeURIComponent(bdrNo)}`;
 export const getBidderAuctions = (search: AuctionBoardSearch, query: PageQuery) =>
   apiGet<PageResponse<AuctionItem>>(`${BIDDERS}/auctions`, { ...search, ...query });
 
-export const getBiddersByAuction = (
-  auctnNo: string,
-  search: { qlfcSttsCd?: string },
-  query: PageQuery,
-) =>
+export const getBiddersByAuction = (auctnNo: string, search: BidderSearch, query: PageQuery) =>
   apiGet<PageResponse<BidderItem>>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/bidders`, {
     ...search,
     ...query,
   });
 
+export const getBidderSummary = (auctnNo: string) =>
+  apiGet<BidderStatusSummary>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/summary`);
+
+/** All or nothing: every bidder must be Refund Pending. Answers the number refunded. */
+export const refundBidderDeposits = (auctnNo: string, bdrNos: string[]) =>
+  apiPost<number>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/deposits/refund`, { bdrNos });
+
 export const getBidder = (bdrNo: string) => apiGet<BidderItem>(bidder(bdrNo));
 
-/** Documents received (NR → RC) while the notice is open. */
-export const confirmBidderDocuments = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/document-receipt/confirm`, {});
+/** Input of the Bidder Detail popup, saved at once; a field left out is unchanged. */
+export interface BidderSaveRequest {
+  identityChecked?: boolean;
+  /** true needs a file in Submitted Documents. */
+  documentSubmitted?: boolean;
+  depositPaid?: boolean;
+  feePaid?: boolean;
+  documents?: FileChangeRequest;
+  /** Until the application deadline; reason ≤ 1000. */
+  withdrawal?: { wthdrRqstDt?: string; reason: string };
+  /** Once the auction has ended, to another type; reason ≤ 1000. */
+  depositChange?: { dpstPrcsCd: DepositProcessing; reason: string };
+}
 
-export const cancelBidderDocuments = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/document-receipt/cancel`, {});
+/** The status follows the items: all completed = Participation Confirmed. */
+export const saveBidder = (bdrNo: string, request: BidderSaveRequest) =>
+  apiPut<BidderItem>(bidder(bdrNo), request);
 
-/** The staff checked the identity outside the system. */
-export const confirmBidderIdentity = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/identity-check/confirm`, {});
-
-export const cancelBidderIdentity = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/identity-check/cancel`, {});
-
-/** Participation fee paid; only for an auction with a fee. */
-export const confirmBidderFee = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/participation-fee/confirm`, {});
-
-export const cancelBidderFee = (bdrNo: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/participation-fee/cancel`, {});
-
-/** AP / AV → WD until the application deadline; the reason is mandatory (≤ 1000). */
-export const withdrawBidder = (bdrNo: string, reason: string, wthdrRqstDt?: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/withdraw`, { wthdrRqstDt, reason });
-
-/** Deposit paid (UN → PA); without an amount the server uses minimum bid price × deposit rate. */
-export const confirmBidderDeposit = (bdrNo: string, grnteAmt?: number) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/confirm`, { grnteAmt });
-
-/** Deposit forfeited (PA → FF); the reason is mandatory (≤ 1000). */
-export const forfeitBidderDeposit = (bdrNo: string, reason: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/forfeit`, { reason });
-
-/** Deposit refunded (PA → RF). */
-export const refundBidderDeposit = (bdrNo: string, reason?: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/refund`, { reason });
-
-/** Participation approved (AP → AV); needs identity, documents, deposit and participation fee. */
-export const approveBidder = (bdrNo: string) => apiPost<BidderItem>(`${bidder(bdrNo)}/approve`, {});
-
-/** Participation refused (AP / AV → DQ); the reason is mandatory (≤ 1000). */
-export const rejectBidder = (bdrNo: string, reason: string) =>
-  apiPost<BidderItem>(`${bidder(bdrNo)}/reject`, { reason });
-
-/** Removes an application that holds no deposit and placed no bid. */
-export const deleteBidder = (bdrNo: string) => apiDelete<void>(bidder(bdrNo));
+/** Deposit refunded (Refund Pending → Refund Completed) on `rfndCmptnDate`, YYYY-MM-DD. */
+export const refundBidderDeposit = (bdrNo: string, rfndCmptnDate: string) =>
+  apiPost<BidderItem>(`${bidder(bdrNo)}/deposit/refund`, { rfndCmptnDate });
 
 // ── Live Auction Management (LiveAuctionController) ──────────────────────────
 
@@ -353,7 +479,7 @@ export const deleteBidder = (bdrNo: string) => apiDelete<void>(bidder(bdrNo));
 export type AuctionPhase = 'RG' | 'AR' | 'RB';
 export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND' | 'CERTIFICATE' | 'RECORD';
 
-/** One valid bid. The bidder name is masked. */
+/** One valid bid. */
 export interface AuctionBid {
   seq?: number;
   bidNo: number;
@@ -394,7 +520,6 @@ export interface LiveAuctionSummary {
   /** Winning price. */
   scsbdAmt?: number;
   winnerBdrNo?: string;
-  /** Masked. */
   winnerNm?: string;
   availableActions?: LiveAuctionAction[];
   /** Server clock, for the countdown. */

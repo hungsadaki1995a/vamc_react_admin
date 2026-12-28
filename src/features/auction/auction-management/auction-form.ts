@@ -3,10 +3,10 @@ import type { Dayjs } from 'dayjs';
 import type {
   AuctionBidType,
   AuctionItem,
+  AuctionPostingRequest,
   AuctionRequest,
   AuctionType,
 } from '@/api/auction/auction-api';
-import { SYS_MESSAGES } from '@/config/sys-messages';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 
 // Form state of the Auction Register / Edit popup (VPA060501P01) and its validation, which mirrors the
@@ -24,34 +24,40 @@ export interface AuctionFormState {
   auctnType: AuctionType | '';
   auctnBidType: AuctionBidType;
   picNm: string;
-  expsrYn: 'Y' | 'N';
   mainPstgYn: 'Y' | 'N';
   bndCd: string;
-  /** Display only. */
-  bndNm: string;
+  /** NPLs of the picked collateral; the choice is shown when there is more than one. */
+  bndCds: string[];
   cltrAstCd: string;
+  /** Display only. */
+  cltrAstNm: string;
+  cltrAstEngNm: string;
   apprc: number | null;
   lowstBidPrc: number | null;
   lowstBidUntprc: number | null;
   granteAmtRt: number | null;
   ptcpFeeAmt: number | null;
   crncCd: string;
-  pbancBgngDate: Dayjs | null;
-  pbancEndDate: Dayjs | null;
+  pbancBgngDt: Dayjs | null;
   aplyEndDt: Dayjs | null;
   auctnBgngDt: Dayjs | null;
   auctnEndDt: Dayjs | null;
-  infoRlsUrlAddr: string;
   infoRlsCn: string;
+  /** Notice Posting, editable once approved. */
+  prtlPstgCnfmYn: 'Y' | 'N';
+  auctnDcmntCnfmYn: 'Y' | 'N';
+  expsrYn: 'Y' | 'N';
 }
 
-export type AuctionFormField = Exclude<keyof AuctionFormState, 'bndNm' | 'renotice'>;
+export type AuctionFormField = Exclude<
+  keyof AuctionFormState,
+  'bndCds' | 'cltrAstNm' | 'cltrAstEngNm' | 'renotice'
+>;
 export type AuctionFormErrors = Partial<Record<AuctionFormField, string>>;
 
 export const AUCTION_FORM_LIMITS = {
   auctnNm: 500,
   picNm: 100,
-  infoRlsUrlAddr: 2000,
   infoRlsCn: 20000,
   /** 20 integer digits (DECIMAL(22,2)). */
   amountMax: 1e20,
@@ -60,10 +66,11 @@ export const AUCTION_FORM_LIMITS = {
 /** Bid increment presets of the design; each click adds the amount. */
 export const BID_INCREMENT_PRESETS = [1_000_000, 5_000_000, 10_000_000, 50_000_000];
 
-const NPL_CODE = /^KN\d{8}$/;
-const COLLATERAL_CODE = /^[A-Z0-9]{1,12}$/;
-const CURRENCY = /^[A-Z]{3}$/;
-const HTTP_URL = /^https?:\/\/\S+$/;
+/** Business days between the application deadline and the auction start date (E03). */
+const DEADLINE_BUSINESS_DAYS = 3;
+const DEADLINE_HOUR = 17;
+/** Shortest auction (E04). */
+const MIN_AUCTION_MINUTES = 15;
 
 export function emptyAuctionForm(picNm = ''): AuctionFormState {
   return {
@@ -73,24 +80,26 @@ export function emptyAuctionForm(picNm = ''): AuctionFormState {
     auctnType: 'EN',
     auctnBidType: 'GNB',
     picNm,
-    expsrYn: 'Y',
     mainPstgYn: 'N',
     bndCd: '',
-    bndNm: '',
+    bndCds: [],
     cltrAstCd: '',
+    cltrAstNm: '',
+    cltrAstEngNm: '',
     apprc: null,
     lowstBidPrc: null,
     lowstBidUntprc: null,
     granteAmtRt: null,
     ptcpFeeAmt: null,
     crncCd: 'VND',
-    pbancBgngDate: null,
-    pbancEndDate: null,
+    pbancBgngDt: null,
     aplyEndDt: null,
     auctnBgngDt: null,
     auctnEndDt: null,
-    infoRlsUrlAddr: '',
     infoRlsCn: '',
+    prtlPstgCnfmYn: 'N',
+    auctnDcmntCnfmYn: 'N',
+    expsrYn: 'N',
   };
 }
 
@@ -108,24 +117,26 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
     auctnType: (auction.auctnType as AuctionType | undefined) ?? '',
     auctnBidType: auction.auctnBidType === 'PXB' ? 'PXB' : 'GNB',
     picNm: auction.picNm ?? '',
-    expsrYn: auction.expsrYn === 'N' ? 'N' : 'Y',
     mainPstgYn: auction.mainPstgYn === 'Y' ? 'Y' : 'N',
     bndCd: auction.bndCd ?? '',
-    bndNm: auction.bndNm ?? '',
+    bndCds: auction.bndCd ? [auction.bndCd] : [],
     cltrAstCd: auction.cltrAstCd ?? '',
+    cltrAstNm: auction.cltrAstNm ?? '',
+    cltrAstEngNm: '',
     apprc: auction.apprc ?? null,
     lowstBidPrc: auction.lowstBidPrc ?? null,
     lowstBidUntprc: auction.lowstBidUntprc ?? null,
     granteAmtRt: auction.granteAmtRt ?? null,
     ptcpFeeAmt: auction.ptcpFeeAmt ?? null,
     crncCd: auction.crncCd ?? 'VND',
-    pbancBgngDate: toDayjs(auction.pbancBgngDate),
-    pbancEndDate: toDayjs(auction.pbancEndDate),
+    pbancBgngDt: toDayjs(auction.pbancBgngDt ?? auction.pbancBgngDate),
     aplyEndDt: toDayjs(auction.aplyEndDt),
     auctnBgngDt: toDayjs(auction.auctnBgngDt),
     auctnEndDt: toDayjs(auction.auctnEndDt),
-    infoRlsUrlAddr: auction.infoRlsUrlAddr ?? '',
     infoRlsCn: auction.infoRlsCn ?? '',
+    prtlPstgCnfmYn: auction.prtlPstgCnfmYn === 'Y' ? 'Y' : 'N',
+    auctnDcmntCnfmYn: auction.auctnDcmntCnfmYn === 'Y' ? 'Y' : 'N',
+    expsrYn: auction.expsrYn === 'Y' ? 'Y' : 'N',
   };
 }
 
@@ -139,110 +150,95 @@ export function toRenoticeForm(previous: AuctionItem, picNm: string): AuctionFor
     renotice: true,
     prntAuctnNo: previous.auctnNo,
     picNm: picNm || form.picNm,
-    pbancBgngDate: null,
-    pbancEndDate: null,
+    pbancBgngDt: null,
     aplyEndDt: null,
     auctnBgngDt: null,
     auctnEndDt: null,
+    prtlPstgCnfmYn: 'N',
+    auctnDcmntCnfmYn: 'N',
+    expsrYn: 'N',
   };
+}
+
+/** The date `days` business days before `date`; `holidays` = public holidays as yyyyMMdd. */
+export function businessDaysBefore(date: Dayjs, days: number, holidays: string[]): Dayjs {
+  let result = date.startOf('day');
+  for (let left = days; left > 0;) {
+    result = result.subtract(1, 'day');
+    const weekend = result.day() === 0 || result.day() === 6;
+    if (!weekend && !holidays.includes(result.format('YYYYMMDD'))) left -= 1;
+  }
+  return result;
+}
+
+/** Default Application Deadline: 3 business days before the auction start date, 17:00. */
+export function defaultDeadline(auctnBgngDt: Dayjs, holidays: string[]): Dayjs {
+  return businessDaysBefore(auctnBgngDt, DEADLINE_BUSINESS_DAYS, holidays).hour(DEADLINE_HOUR);
+}
+
+/** Message of the first broken schedule rule (E02, E03, E04) of a form without missing fields. */
+export function scheduleErrorOf(values: AuctionFormState, holidays: string[]): string | undefined {
+  const { pbancBgngDt, aplyEndDt, auctnBgngDt, auctnEndDt } = values;
+  if (!pbancBgngDt || !aplyEndDt || !auctnBgngDt || !auctnEndDt) return undefined;
+  if (!aplyEndDt.isAfter(pbancBgngDt, 'minute')) return AUCTION_MESSAGES.deadlineBeforeNotice;
+  const latest = businessDaysBefore(auctnBgngDt, DEADLINE_BUSINESS_DAYS, holidays);
+  if (aplyEndDt.isAfter(latest, 'day')) return AUCTION_MESSAGES.deadlineTooLate;
+  const minutes = auctnEndDt.startOf('minute').diff(auctnBgngDt.startOf('minute'), 'minute');
+  return minutes < MIN_AUCTION_MINUTES ? AUCTION_MESSAGES.auctionTooShort : undefined;
 }
 
 function tooLong(value: string, max: number): string | undefined {
   return value.trim().length > max ? AUCTION_MESSAGES.maxLength(max) : undefined;
 }
 
-/** Field → message of every rule the form breaks; empty when it can be saved. */
+/** Message of a required amount: missing, out of range or undefined. */
+function amountError(label: string, value: number | null, zeroAllowed = false): string | undefined {
+  if (value === null) return AUCTION_MESSAGES.fieldRequired(label);
+  if (zeroAllowed ? value < 0 : value <= 0) {
+    return zeroAllowed ? AUCTION_MESSAGES.nonNegativeAmount : AUCTION_MESSAGES.positiveAmount;
+  }
+  return value >= AUCTION_FORM_LIMITS.amountMax ? AUCTION_MESSAGES.amountTooLarge : undefined;
+}
+
+/** Field → message of every rule the form breaks (E01); the schedule rules are in `scheduleErrorOf`. */
 export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors {
   const errors: AuctionFormErrors = {};
   const put = (field: AuctionFormField, message?: string) => {
     if (message && !errors[field]) errors[field] = message;
   };
-  const required = SYS_MESSAGES.required;
+  const required = (field: AuctionFormField, label: string) =>
+    put(field, values[field] ? undefined : AUCTION_MESSAGES.fieldRequired(label));
 
-  put('prntAuctnNo', values.renotice && !values.prntAuctnNo ? required : undefined);
-
+  if (values.renotice) required('prntAuctnNo', 'Previous Auction No.');
   put(
     'auctnNm',
-    values.auctnNm.trim() ? tooLong(values.auctnNm, AUCTION_FORM_LIMITS.auctnNm) : required,
+    values.auctnNm.trim() ? undefined : AUCTION_MESSAGES.fieldRequired('Auction Name'),
   );
-  put('auctnType', values.auctnType ? undefined : required);
+  put('auctnNm', tooLong(values.auctnNm, AUCTION_FORM_LIMITS.auctnNm));
+  required('picNm', 'Auction Staff in Charge');
   put('picNm', tooLong(values.picNm, AUCTION_FORM_LIMITS.picNm));
+  required('cltrAstCd', 'Collateral');
+  if (values.cltrAstCd) required('bndCd', 'NPL');
 
-  const bndCd = values.bndCd.trim();
-  put(
-    'bndCd',
-    !bndCd ? required : NPL_CODE.test(bndCd) ? undefined : AUCTION_MESSAGES.nplCodeInvalid,
-  );
-  if (values.cltrAstCd && !COLLATERAL_CODE.test(values.cltrAstCd)) put('cltrAstCd', required);
-
-  if (values.apprc !== null) {
-    put('apprc', values.apprc < 0 ? AUCTION_MESSAGES.nonNegativeAmount : undefined);
-    put(
-      'apprc',
-      values.apprc >= AUCTION_FORM_LIMITS.amountMax ? AUCTION_MESSAGES.amountTooLarge : undefined,
-    );
-  }
-  if (values.lowstBidPrc === null) put('lowstBidPrc', required);
-  else {
-    put('lowstBidPrc', values.lowstBidPrc <= 0 ? AUCTION_MESSAGES.positiveAmount : undefined);
-    put(
-      'lowstBidPrc',
-      values.lowstBidPrc >= AUCTION_FORM_LIMITS.amountMax
-        ? AUCTION_MESSAGES.amountTooLarge
-        : undefined,
-    );
-  }
-  if (values.lowstBidUntprc !== null) {
-    put('lowstBidUntprc', values.lowstBidUntprc <= 0 ? AUCTION_MESSAGES.positiveAmount : undefined);
-    put(
-      'lowstBidUntprc',
-      values.lowstBidUntprc >= AUCTION_FORM_LIMITS.amountMax
-        ? AUCTION_MESSAGES.amountTooLarge
-        : undefined,
-    );
-  }
-  if (values.granteAmtRt !== null && (values.granteAmtRt < 0 || values.granteAmtRt > 100)) {
+  put('lowstBidPrc', amountError('Starting Price', values.lowstBidPrc));
+  if (values.granteAmtRt === null) {
+    put('granteAmtRt', AUCTION_MESSAGES.fieldRequired('Deposit Rate'));
+  } else if (values.granteAmtRt < 0 || values.granteAmtRt > 100) {
     put('granteAmtRt', AUCTION_MESSAGES.depositRateRange);
   }
-  if (values.ptcpFeeAmt !== null) {
-    put('ptcpFeeAmt', values.ptcpFeeAmt < 0 ? AUCTION_MESSAGES.nonNegativeAmount : undefined);
-    put(
-      'ptcpFeeAmt',
-      values.ptcpFeeAmt >= AUCTION_FORM_LIMITS.amountMax
-        ? AUCTION_MESSAGES.amountTooLarge
-        : undefined,
-    );
-  }
-  if (values.crncCd.trim() && !CURRENCY.test(values.crncCd.trim())) {
-    put('crncCd', AUCTION_MESSAGES.currencyInvalid);
-  }
+  put('ptcpFeeAmt', amountError('Participation Fee', values.ptcpFeeAmt, true));
+  put('lowstBidUntprc', amountError('Bid Increment', values.lowstBidUntprc));
 
-  const { pbancBgngDate, pbancEndDate, aplyEndDt, auctnBgngDt, auctnEndDt } = values;
-  put('auctnBgngDt', auctnBgngDt ? undefined : required);
-  put('auctnEndDt', auctnEndDt ? undefined : required);
-  if (auctnBgngDt && auctnEndDt && !auctnBgngDt.isBefore(auctnEndDt, 'minute')) {
-    put('auctnEndDt', AUCTION_MESSAGES.auctionPeriodInvalid);
-  }
-  if (aplyEndDt && auctnBgngDt && aplyEndDt.isAfter(auctnBgngDt, 'minute')) {
-    put('aplyEndDt', AUCTION_MESSAGES.deadlineAfterAuction);
-  }
-  if (pbancBgngDate && pbancEndDate && pbancBgngDate.isAfter(pbancEndDate, 'day')) {
-    put('pbancEndDate', AUCTION_MESSAGES.noticePeriodInvalid);
-  }
-  if (pbancBgngDate && auctnBgngDt && pbancBgngDate.isAfter(auctnBgngDt, 'day')) {
-    put('pbancBgngDate', AUCTION_MESSAGES.noticeAfterAuction);
-  }
+  required('pbancBgngDt', 'Notice Start');
+  required('aplyEndDt', 'Application Deadline');
+  required('auctnBgngDt', 'Auction Start');
+  required('auctnEndDt', 'Auction End');
 
-  const url = values.infoRlsUrlAddr.trim();
-  if (url) {
-    put('infoRlsUrlAddr', tooLong(url, AUCTION_FORM_LIMITS.infoRlsUrlAddr));
-    put('infoRlsUrlAddr', HTTP_URL.test(url) ? undefined : AUCTION_MESSAGES.urlInvalid);
-  }
   put('infoRlsCn', tooLong(values.infoRlsCn, AUCTION_FORM_LIMITS.infoRlsCn));
   return errors;
 }
 
-/** Request body of a form that passed `validateAuctionForm`; blank optional fields are left out. */
+/** Request body of a form that passed the validation; blank optional fields are left out. */
 export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
   const text = (value: string) => value.trim() || undefined;
   return {
@@ -251,7 +247,6 @@ export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
     auctnType: values.auctnType as AuctionType,
     auctnBidType: values.auctnBidType,
     picNm: text(values.picNm),
-    expsrYn: values.expsrYn,
     mainPstgYn: values.mainPstgYn,
     bndCd: values.bndCd.trim(),
     cltrAstCd: values.cltrAstCd || undefined,
@@ -259,15 +254,44 @@ export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
     lowstBidPrc: values.lowstBidPrc as number,
     lowstBidUntprc: values.lowstBidUntprc ?? undefined,
     granteAmtRt: values.granteAmtRt ?? undefined,
-    // The server keeps the stored fee when it is left out, so an emptied fee is sent as 0.
     ptcpFeeAmt: values.ptcpFeeAmt ?? 0,
     crncCd: text(values.crncCd) ?? 'VND',
-    pbancBgngDate: values.pbancBgngDate?.format(API_DATE),
-    pbancEndDate: values.pbancEndDate?.format(API_DATE),
-    aplyEndDt: values.aplyEndDt?.second(0).format(API_DATE_TIME),
+    pbancBgngDt: (values.pbancBgngDt as Dayjs).second(0).format(API_DATE_TIME),
+    // The notice is shown until the auction ends.
+    pbancEndDate: (values.auctnEndDt as Dayjs).format(API_DATE),
+    aplyEndDt: (values.aplyEndDt as Dayjs).second(0).format(API_DATE_TIME),
     auctnBgngDt: (values.auctnBgngDt as Dayjs).second(0).format(API_DATE_TIME),
     auctnEndDt: (values.auctnEndDt as Dayjs).second(0).format(API_DATE_TIME),
-    infoRlsUrlAddr: text(values.infoRlsUrlAddr),
     infoRlsCn: text(values.infoRlsCn),
+  };
+}
+
+/** Edit of an approved auction. `documentCount` = Auction Rules and Notice files after the save. */
+export function validatePostingForm(
+  values: AuctionFormState,
+  documentCount: number,
+): AuctionFormErrors {
+  const errors: AuctionFormErrors = {};
+  const details = tooLong(values.infoRlsCn, AUCTION_FORM_LIMITS.infoRlsCn);
+  if (details) errors.infoRlsCn = details;
+  if (values.auctnDcmntCnfmYn === 'Y' && documentCount === 0) {
+    errors.auctnDcmntCnfmYn = AUCTION_MESSAGES.documentsMissing;
+  }
+  return errors;
+}
+
+/** Display Y is offered after both pre-display checks. */
+export function isPreDisplayChecked(
+  values: Partial<Pick<AuctionFormState, 'prtlPstgCnfmYn' | 'auctnDcmntCnfmYn'>>,
+): boolean {
+  return values.prtlPstgCnfmYn === 'Y' && values.auctnDcmntCnfmYn === 'Y';
+}
+
+export function toPostingRequest(values: AuctionFormState): AuctionPostingRequest {
+  return {
+    prtlPstgCnfmYn: values.prtlPstgCnfmYn,
+    auctnDcmntCnfmYn: values.auctnDcmntCnfmYn,
+    expsrYn: values.expsrYn,
+    infoRlsCn: values.infoRlsCn.trim() || undefined,
   };
 }

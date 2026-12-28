@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { ConfigProvider } from 'antd';
 import type { Dayjs } from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
+import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -14,42 +16,63 @@ import {
   SysFormModal,
   SysFormSection,
 } from '@/components/common/sys-ui/SysFormUi';
-import { SYS_DATETIME_FORMAT, SYS_DATE_FORMAT } from '@/config/sys-constants';
+import { SYS_DATETIME_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
-import { NplSearchPopup } from '@/features/trade/_shared/TradeLookupPopups';
+import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
+import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useNotify } from '@/hooks/use-notify';
+import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { useAuthStore } from '@/stores/auth-store';
-import { AUCTION_ERRORS } from '@/api/auction/auction-api';
-import type { AuctionItem } from '@/api/auction/auction-api';
-import { errorMessage, formatAmount } from '@/utils/system-utils';
 import {
-  AUCTION_BID_TYPE_OPTIONS,
-  AUCTION_TYPE_OPTIONS,
-  NOTICE_TYPE_OPTIONS,
-  YES_NO_OPTIONS,
-  depositAmountOf,
-} from '../_shared/auction-constants';
+  AUCTION_DISPLAY_LATE_ERROR,
+  AUCTION_ERRORS,
+  AUCTION_SCHEDULE_ERRORS,
+} from '@/api/auction/auction-api';
+import type { AuctionItem } from '@/api/auction/auction-api';
+import { apiErrorCode, errorMessage, formatAmount } from '@/utils/system-utils';
+import { NOTICE_TYPE_OPTIONS, YES_NO_OPTIONS, depositAmountOf } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import { AuctionFileField } from '../_shared/AuctionFiles';
+import { EMPTY_FILE_DRAFT, fileCount } from '../_shared/file-draft';
 import {
   AUCTION_FORM_LIMITS,
   BID_INCREMENT_PRESETS,
+  defaultDeadline,
   emptyAuctionForm,
+  isPreDisplayChecked,
+  scheduleErrorOf,
   toAuctionForm,
   toAuctionRequest,
+  toPostingRequest,
   toRenoticeForm,
   validateAuctionForm,
+  validatePostingForm,
 } from './auction-form';
 import type { AuctionFormField, AuctionFormState } from './auction-form';
+import AuctionStepCards from './AuctionStepCards';
 import AuctionSummaryCard from './AuctionSummaryCard';
+import CollateralSearchPopup from './CollateralSearchPopup';
 import RenoticeSearchPopup from './RenoticeSearchPopup';
-import { useAuction, useAuctionCollaterals, useLoadAuction, useSaveAuction } from './use-auctions';
+import {
+  useAuction,
+  useAuctionCollaterals,
+  useLoadAuction,
+  useSaveAuction,
+  useSaveAuctionPosting,
+} from './use-auctions';
+import type { AuctionFileDrafts } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
-// Auction Register / Edit popup (VPA060501P01). Only the fields the backend stores are shown: the design's
-// attachments and Notice Posting block have no API yet.
+// Auction Register / Edit popup (VPA060501P01). Once approved, only Additional Information and Notice Posting
+// can be edited; before that Notice Posting is inactive.
 
-const NPL_CODE = /^KN\d{8}$/;
+/** Public holidays, one code (yyyyMMdd) per day. */
+const HOLIDAY_GROUP = 'PBLC_HLDY_DMY';
+const DIALOG_ERROR_CODES: string[] = [
+  ...Object.values(AUCTION_SCHEDULE_ERRORS),
+  AUCTION_DISPLAY_LATE_ERROR,
+];
 const TIME_PICKER = { format: 'HH:mm', minuteStep: 15 } as const;
 
 const amountFormatter = (v?: number | string) =>
@@ -89,39 +112,52 @@ function AuctionForm({
   onSaved: (auctnNo: string) => void;
 }) {
   const { toast } = useNotify();
+  const { alert } = useSysDialogs();
+  const holidays = useCommonCodes(HOLIDAY_GROUP).map((code) => code.value);
   const me = useAuthStore((s) => s.user);
   const { errors, setError, clearError, clearAll, applyApiError } =
     useFieldErrors<AuctionFormField>();
   const saveAuction = useSaveAuction();
+  const savePosting = useSaveAuctionPosting();
   const [values, setValues] = useState<AuctionFormState>(() =>
     auction ? toAuctionForm(auction) : emptyAuctionForm(me?.usrNm ?? ''),
   );
+  const [files, setFiles] = useState<AuctionFileDrafts>({
+    thumbnail: EMPTY_FILE_DRAFT,
+    documents: EMPTY_FILE_DRAFT,
+  });
   const loadAuction = useLoadAuction();
-  const [lookup, setLookup] = useState<'npl' | 'renotice' | null>(null);
+  const [lookup, setLookup] = useState<'staff' | 'collateral' | 'renotice' | null>(null);
 
-  const nplCode = NPL_CODE.test(values.bndCd) ? values.bndCd : null;
-  const { data: collaterals = [], isFetching: collateralsLoading } = useAuctionCollaterals(nplCode);
-  const collateralOptions = collaterals.map((c) => ({
-    value: c.cltrAstCd,
-    label: [c.cltrAstCd, c.cltrAstNm, c.cltrAstEngNm].filter(Boolean).join(' · '),
-  }));
-  // Keeps the saved collateral selectable while the lookup loads.
-  if (values.cltrAstCd && !collateralOptions.some((o) => o.value === values.cltrAstCd)) {
-    collateralOptions.push({
-      value: values.cltrAstCd,
-      label: [values.cltrAstCd, auction?.cltrAstNm].filter(Boolean).join(' · '),
-    });
-  }
+  // The saved auction has no English name: it is read from the collaterals of its NPL.
+  const { data: collaterals = [] } = useAuctionCollaterals(values.bndCd || null);
+  const linked = collaterals.find((c) => c.cltrAstCd === values.cltrAstCd);
+  const collateralEngNm = values.cltrAstEngNm || linked?.cltrAstEngNm || '';
 
-  const editable = !auction || auction.editable !== false;
+  /** Approved: the auction information is locked. */
+  const posting = Boolean(auction?.postingEditable);
+  const editable = posting || !auction || auction.editable !== false;
+  const checked = isPreDisplayChecked(values);
   const depositAmount = depositAmountOf(values.lowstBidPrc, values.granteAmtRt);
-  const currency = values.crncCd.trim() || 'VND';
+  const currency = values.crncCd || 'VND';
   /** The server accepts a re-notice only for the same NPL and collateral. */
   const targetLocked = values.renotice && values.prntAuctnNo !== '';
 
   const patch = (field: AuctionFormField, next: Partial<AuctionFormState>) => {
     clearError(field);
     setValues((prev) => ({ ...prev, ...next }));
+  };
+
+  /** The deadline follows the auction start until it is set by hand. */
+  const changeStart = (auctnBgngDt: Dayjs | null) => {
+    const { auctnBgngDt: previous, aplyEndDt } = values;
+    const untouched =
+      !aplyEndDt || (previous && aplyEndDt.isSame(defaultDeadline(previous, holidays), 'minute'));
+    if (auctnBgngDt && untouched) clearError('aplyEndDt');
+    patch('auctnBgngDt', {
+      auctnBgngDt,
+      aplyEndDt: auctnBgngDt && untouched ? defaultDeadline(auctnBgngDt, holidays) : aplyEndDt,
+    });
   };
 
   /** Back to a new notice: the link to the previous auction is dropped, the copied values stay. */
@@ -139,53 +175,74 @@ function AuctionForm({
     }
   };
 
+  /** Unchecking a pre-display check turns Display back to N. */
+  const changeCheck = (field: 'prtlPstgCnfmYn' | 'auctnDcmntCnfmYn', on: boolean) => {
+    const next = { [field]: on ? 'Y' : 'N' } as Partial<AuctionFormState>;
+    patch(field, on ? next : { ...next, expsrYn: 'N' });
+  };
+
+  const save = () =>
+    posting && auction
+      ? savePosting.mutateAsync({
+          auctnNo: auction.auctnNo,
+          request: toPostingRequest(values),
+          files,
+        })
+      : saveAuction.mutateAsync({
+          auctnNo: auction?.auctnNo ?? null,
+          request: toAuctionRequest(values),
+          files,
+        });
+
   const handleSubmit = async () => {
-    const invalid = validateAuctionForm(values);
+    const invalid = posting
+      ? validatePostingForm(values, fileCount(auction?.documentFiles, files.documents))
+      : validateAuctionForm(values);
     clearAll();
     const fields = Object.keys(invalid) as AuctionFormField[];
     if (fields.length > 0) {
       fields.forEach((field) => setError(field, invalid[field] as string));
       return;
     }
+    const scheduleError = posting ? undefined : scheduleErrorOf(values, holidays);
+    if (scheduleError) {
+      alert(scheduleError);
+      return;
+    }
     try {
-      const response = await saveAuction.mutateAsync({
-        auctnNo: auction?.auctnNo ?? null,
-        request: toAuctionRequest(values),
-      });
+      const response = await save();
       toast.success(auction ? SYS_MESSAGES.updated : SYS_MESSAGES.registered);
       onSaved(response.data?.auctnNo ?? auction?.auctnNo ?? '');
     } catch (error) {
       const message = errorMessage(error);
+      if (DIALOG_ERROR_CODES.includes(apiErrorCode(error) ?? '')) {
+        alert(message);
+        return;
+      }
       const handled = applyApiError(error, {
-        [AUCTION_ERRORS.unknownNpl]: ['bndCd', message],
-        [AUCTION_ERRORS.nplHasOpenAuction]: ['bndCd', message],
+        [AUCTION_ERRORS.unknownNpl]: ['cltrAstCd', message],
+        [AUCTION_ERRORS.nplHasOpenAuction]: ['cltrAstCd', message],
         [AUCTION_ERRORS.renoticeNotAllowed]: ['prntAuctnNo', message],
         [AUCTION_ERRORS.collateralNotLinked]: ['cltrAstCd', message],
+        [AUCTION_ERRORS.collateralLocked]: ['cltrAstCd', message],
       });
       if (!handled) toast.error(message);
     }
   };
 
-  const dateTimeField = (field: 'aplyEndDt' | 'auctnBgngDt' | 'auctnEndDt') => (
+  const dateTimeField = (field: 'pbancBgngDt' | 'aplyEndDt' | 'auctnBgngDt' | 'auctnEndDt') => (
     <AppDatePicker
       className={styles.fill}
       showTime={TIME_PICKER}
       format={SYS_DATETIME_FORMAT}
       value={values[field]}
       status={errors[field] ? 'error' : undefined}
-      onChange={(date: Dayjs | null) => patch(field, { [field]: date })}
+      onChange={(date: Dayjs | null) =>
+        field === 'auctnBgngDt' ? changeStart(date) : patch(field, { [field]: date })
+      }
     />
   );
-  const dateField = (field: 'pbancBgngDate' | 'pbancEndDate') => (
-    <AppDatePicker
-      className={styles.fill}
-      format={SYS_DATE_FORMAT}
-      value={values[field]}
-      status={errors[field] ? 'error' : undefined}
-      onChange={(date: Dayjs | null) => patch(field, { [field]: date })}
-    />
-  );
-  const amountField = (field: 'apprc' | 'lowstBidPrc' | 'lowstBidUntprc' | 'ptcpFeeAmt') => (
+  const amountField = (field: 'lowstBidPrc' | 'lowstBidUntprc' | 'ptcpFeeAmt') => (
     <Spinbox
       className={styles.amountInput}
       min={0}
@@ -206,265 +263,236 @@ function AuctionForm({
       onCancel={onClose}
       onSubmit={editable ? () => void handleSubmit() : undefined}
       submitText="Save"
-      submitting={saveAuction.isPending}
+      submitting={saveAuction.isPending || savePosting.isPending}
     >
       {!editable && (
         <div className={styles.warning}>
-          This auction can no longer be edited (approval in progress or already posted).
+          This auction can no longer be edited (approval in progress or auction ended).
         </div>
       )}
 
       <AuctionSummaryCard auction={auction} />
+      <AuctionStepCards auction={auction} />
 
-      <SysFormSection title="Basic Information">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Type" required>
-            <AppRadio.Group
-              value={values.renotice}
-              options={NOTICE_TYPE_OPTIONS}
-              onChange={(e) => changeType(Boolean(e.target.value))}
-            />
-          </SysField>
-          <SysField
-            label="Previous Auction No."
-            required={values.renotice}
-            error={errors.prntAuctnNo}
-          >
-            <div className={styles.inline}>
-              <TextInput
-                className={styles.inlineGrow}
-                readOnly
-                disabled={!values.renotice}
-                placeholder={values.renotice ? 'Search the previous auction' : '-'}
-                value={values.prntAuctnNo}
-                status={errors.prntAuctnNo ? 'error' : undefined}
+      <ConfigProvider componentDisabled={posting}>
+        <SysFormSection title="Basic Information">
+          <SysFieldGrid columns={2} labelWidth={150}>
+            <SysField label="Type" required>
+              <AppRadio.Group
+                value={values.renotice}
+                options={NOTICE_TYPE_OPTIONS}
+                onChange={(e) => changeType(Boolean(e.target.value))}
               />
-              <ActionButton
-                action="search"
-                intent="quaternary"
-                appearance="outlined"
-                disabled={!values.renotice}
-                onClick={() => setLookup('renotice')}
-              >
-                Search
-              </ActionButton>
-            </div>
-          </SysField>
-          <SysField label="Auction Method" required error={errors.auctnType}>
-            <AppSelect
-              className={styles.fill}
-              value={values.auctnType || undefined}
-              options={AUCTION_TYPE_OPTIONS}
-              status={errors.auctnType ? 'error' : undefined}
-              onChange={(v) =>
-                patch('auctnType', { auctnType: (v ?? '') as AuctionFormState['auctnType'] })
-              }
-            />
-          </SysField>
-          <SysField label="Bid Type">
-            <AppRadio.Group
-              value={values.auctnBidType}
-              options={AUCTION_BID_TYPE_OPTIONS}
-              onChange={(e) =>
-                patch('auctnBidType', {
-                  auctnBidType: e.target.value as AuctionFormState['auctnBidType'],
-                })
-              }
-            />
-          </SysField>
-          <SysField label="Auction Name" required span="full" error={errors.auctnNm}>
-            <TextInput
-              value={values.auctnNm}
-              maxLength={AUCTION_FORM_LIMITS.auctnNm}
-              status={errors.auctnNm ? 'error' : undefined}
-              onChange={(e) => patch('auctnNm', { auctnNm: e.target.value })}
-            />
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
-
-      <SysFormSection title="Auction Information">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Auction Staff in Charge" error={errors.picNm}>
-            <TextInput
-              value={values.picNm}
-              maxLength={AUCTION_FORM_LIMITS.picNm}
-              status={errors.picNm ? 'error' : undefined}
-              onChange={(e) => patch('picNm', { picNm: e.target.value })}
-            />
-          </SysField>
-          <SysField label="NPL" required error={errors.bndCd}>
-            <div className={styles.inline}>
-              <TextInput
-                className={styles.inlineGrow}
-                readOnly
-                placeholder="Search an NPL"
-                value={[values.bndCd, values.bndNm].filter(Boolean).join(' · ')}
-                status={errors.bndCd ? 'error' : undefined}
-              />
-              <ActionButton
-                action="search"
-                intent="quaternary"
-                appearance="outlined"
-                disabled={targetLocked}
-                onClick={() => setLookup('npl')}
-              >
-                Search
-              </ActionButton>
-            </div>
-          </SysField>
-          <SysField
-            label="Collateral"
-            span="full"
-            error={errors.cltrAstCd}
-            hint={
-              targetLocked
-                ? 'A re-notice keeps the NPL and the collateral of the previous auction.'
-                : nplCode
-                  ? undefined
-                  : 'Select the NPL first: only its collaterals can be registered.'
-            }
-          >
-            <AppSelect
-              className={styles.fill}
-              allowClear
-              placeholder="Register a collateral"
-              disabled={!nplCode || targetLocked}
-              loading={collateralsLoading}
-              value={values.cltrAstCd || undefined}
-              options={collateralOptions}
-              status={errors.cltrAstCd ? 'error' : undefined}
-              onChange={(v) => patch('cltrAstCd', { cltrAstCd: v ? String(v) : '' })}
-            />
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
-
-      <SysFormSection title="Amount, Bid Conditions">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Starting Price" required error={errors.lowstBidPrc ?? errors.crncCd}>
-            <div className={styles.inline}>
-              {amountField('lowstBidPrc')}
-              <TextInput
-                className={styles.currencyInput}
-                aria-label="Currency"
-                maxLength={3}
-                value={values.crncCd}
-                status={errors.crncCd ? 'error' : undefined}
-                onChange={(e) => patch('crncCd', { crncCd: e.target.value.toUpperCase() })}
-              />
-            </div>
-          </SysField>
-          <SysField label="Appraised Value" error={errors.apprc}>
-            <div className={styles.inline}>
-              {amountField('apprc')}
-              <span className={styles.unit}>{currency}</span>
-            </div>
-          </SysField>
-          <SysField label="Deposit Rate (%)" error={errors.granteAmtRt}>
-            <Spinbox
-              className={styles.amountInput}
-              min={0}
-              max={100}
-              precision={2}
-              value={values.granteAmtRt}
-              status={errors.granteAmtRt ? 'error' : undefined}
-              onChange={(v) => patch('granteAmtRt', { granteAmtRt: v ?? null })}
-            />
-          </SysField>
-          <SysField label="Deposit Amount" hint="Starting Price × Deposit Rate">
-            <div className={styles.inline}>
-              <TextInput
-                className={styles.inlineGrow}
-                variant="sum"
-                readOnly
-                value={depositAmount === undefined ? '' : formatAmount(depositAmount)}
-              />
-              <span className={styles.unit}>{currency}</span>
-            </div>
-          </SysField>
-          <SysField
-            label="Participation Fee"
-            span="full"
-            error={errors.ptcpFeeAmt}
-            hint="Empty or 0 = no participation fee"
-          >
-            <div className={styles.inline}>
-              {amountField('ptcpFeeAmt')}
-              <span className={styles.unit}>{currency}</span>
-            </div>
-          </SysField>
-          <SysField label="Bid Increment" span="full" error={errors.lowstBidUntprc}>
-            <div className={styles.inline}>
-              {amountField('lowstBidUntprc')}
-              <span className={styles.unit}>{currency}</span>
-              {BID_INCREMENT_PRESETS.map((amount) => (
+            </SysField>
+            <SysField
+              label="Previous Auction No."
+              required={values.renotice}
+              error={errors.prntAuctnNo}
+            >
+              <div className={styles.inline}>
+                <TextInput
+                  className={styles.inlineGrow}
+                  readOnly
+                  disabled={posting || !values.renotice}
+                  placeholder={values.renotice ? 'Search the previous auction' : '-'}
+                  value={values.prntAuctnNo}
+                  status={errors.prntAuctnNo ? 'error' : undefined}
+                />
                 <ActionButton
-                  key={amount}
-                  size="small"
+                  action="search"
                   intent="quaternary"
                   appearance="outlined"
-                  onClick={() =>
-                    patch('lowstBidUntprc', {
-                      lowstBidUntprc: (values.lowstBidUntprc ?? 0) + amount,
-                    })
-                  }
+                  disabled={posting || !values.renotice}
+                  onClick={() => setLookup('renotice')}
                 >
-                  +{formatAmount(amount)}
+                  Search
                 </ActionButton>
-              ))}
-            </div>
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+              </div>
+            </SysField>
+            <SysField label="Auction Name" required span="full" error={errors.auctnNm}>
+              <TextInput
+                value={values.auctnNm}
+                maxLength={AUCTION_FORM_LIMITS.auctnNm}
+                status={errors.auctnNm ? 'error' : undefined}
+                onChange={(e) => patch('auctnNm', { auctnNm: e.target.value })}
+              />
+            </SysField>
+          </SysFieldGrid>
+        </SysFormSection>
 
-      <SysFormSection title="Auction Schedule">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Notice Start" error={errors.pbancBgngDate}>
-            {dateField('pbancBgngDate')}
-          </SysField>
-          <SysField label="Notice End" error={errors.pbancEndDate}>
-            {dateField('pbancEndDate')}
-          </SysField>
-          <SysField label="Application Deadline" span="full" error={errors.aplyEndDt}>
-            {dateTimeField('aplyEndDt')}
-          </SysField>
-          <SysField label="Auction Start" required error={errors.auctnBgngDt}>
-            {dateTimeField('auctnBgngDt')}
-          </SysField>
-          <SysField label="Auction End" required error={errors.auctnEndDt}>
-            {dateTimeField('auctnEndDt')}
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+        <SysFormSection title="Auction Information">
+          <SysFieldGrid columns={2} labelWidth={150}>
+            <SysField label="Auction Staff in Charge" required error={errors.picNm}>
+              <div className={styles.inline}>
+                <TextInput
+                  className={styles.inlineGrow}
+                  readOnly
+                  value={values.picNm}
+                  status={errors.picNm ? 'error' : undefined}
+                />
+                <ActionButton
+                  action="search"
+                  intent="quaternary"
+                  appearance="outlined"
+                  onClick={() => setLookup('staff')}
+                >
+                  Search
+                </ActionButton>
+              </div>
+            </SysField>
+            <SysField
+              label="Collateral Registration"
+              required
+              error={errors.cltrAstCd}
+              hint={
+                targetLocked
+                  ? 'A re-notice keeps the collateral of the previous auction.'
+                  : undefined
+              }
+            >
+              <ActionButton
+                action="search"
+                intent="quaternary"
+                appearance="outlined"
+                disabled={posting || targetLocked}
+                onClick={() => setLookup('collateral')}
+              >
+                Search
+              </ActionButton>
+            </SysField>
+            <SysField label="Collateral Code">
+              <TextInput readOnly placeholder="-" value={values.cltrAstCd} />
+            </SysField>
+            <SysField label="Collateral (VN)">
+              <TextInput readOnly placeholder="-" value={values.cltrAstNm} />
+            </SysField>
+            <SysField label="Collateral (EN)">
+              <TextInput readOnly placeholder="-" value={collateralEngNm} />
+            </SysField>
+            {values.bndCds.length > 1 && (
+              <SysField
+                label="NPL"
+                required
+                error={errors.bndCd}
+                hint="The collateral secures several NPLs."
+              >
+                <AppSelect
+                  className={styles.fill}
+                  value={values.bndCd || undefined}
+                  options={values.bndCds.map((code) => ({ value: code, label: code }))}
+                  status={errors.bndCd ? 'error' : undefined}
+                  onChange={(v) => patch('bndCd', { bndCd: String(v ?? '') })}
+                />
+              </SysField>
+            )}
+          </SysFieldGrid>
+        </SysFormSection>
+
+        <SysFormSection title="Amount, Bid Conditions">
+          <SysFieldGrid columns={2} labelWidth={150}>
+            <SysField label="Starting Price" required span="full" error={errors.lowstBidPrc}>
+              <div className={styles.inline}>
+                {amountField('lowstBidPrc')}
+                <span className={styles.unit}>{currency}</span>
+              </div>
+            </SysField>
+            <SysField label="Deposit Rate (%)" required error={errors.granteAmtRt}>
+              <Spinbox
+                className={styles.amountInput}
+                min={0}
+                max={100}
+                precision={2}
+                value={values.granteAmtRt}
+                status={errors.granteAmtRt ? 'error' : undefined}
+                onChange={(v) => patch('granteAmtRt', { granteAmtRt: v ?? null })}
+              />
+            </SysField>
+            <SysField label="Deposit Amount" hint="Starting Price × Deposit Rate">
+              <div className={styles.inline}>
+                <TextInput
+                  className={styles.inlineGrow}
+                  variant="sum"
+                  readOnly
+                  value={depositAmount === undefined ? '' : formatAmount(depositAmount)}
+                />
+                <span className={styles.unit}>{currency}</span>
+              </div>
+            </SysField>
+            <SysField
+              label="Participation Fee"
+              required
+              span="full"
+              error={errors.ptcpFeeAmt}
+              hint="0 = no participation fee"
+            >
+              <div className={styles.inline}>
+                {amountField('ptcpFeeAmt')}
+                <span className={styles.unit}>{currency}</span>
+              </div>
+            </SysField>
+            <SysField label="Bid Increment" required span="full" error={errors.lowstBidUntprc}>
+              <div className={styles.inline}>
+                {amountField('lowstBidUntprc')}
+                <span className={styles.unit}>{currency}</span>
+                {BID_INCREMENT_PRESETS.map((amount) => (
+                  <ActionButton
+                    key={amount}
+                    size="small"
+                    intent="quaternary"
+                    appearance="outlined"
+                    onClick={() =>
+                      patch('lowstBidUntprc', {
+                        lowstBidUntprc: (values.lowstBidUntprc ?? 0) + amount,
+                      })
+                    }
+                  >
+                    +{formatAmount(amount)}
+                  </ActionButton>
+                ))}
+              </div>
+            </SysField>
+          </SysFieldGrid>
+        </SysFormSection>
+
+        <SysFormSection title="Auction Schedule">
+          <SysFieldGrid columns={2} labelWidth={150}>
+            <SysField label="Notice Start" required error={errors.pbancBgngDt}>
+              {dateTimeField('pbancBgngDt')}
+            </SysField>
+            <SysField label="Application Deadline" required error={errors.aplyEndDt}>
+              {dateTimeField('aplyEndDt')}
+            </SysField>
+            <SysField label="Auction Start" required error={errors.auctnBgngDt}>
+              {dateTimeField('auctnBgngDt')}
+            </SysField>
+            <SysField label="Auction End" required error={errors.auctnEndDt}>
+              {dateTimeField('auctnEndDt')}
+            </SysField>
+          </SysFieldGrid>
+        </SysFormSection>
+      </ConfigProvider>
 
       <SysFormSection title="Additional Information">
         <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Display">
-            <AppRadio.Group
-              value={values.expsrYn}
-              options={YES_NO_OPTIONS}
-              onChange={(e) => patch('expsrYn', { expsrYn: e.target.value as 'Y' | 'N' })}
+          <SysField label="Register Thumbnail" span="full" hint={AUCTION_MESSAGES.thumbnailHint}>
+            <AuctionFileField
+              kind="THUMBNAIL"
+              files={auction?.thumbnailFiles}
+              draft={files.thumbnail}
+              onChange={(thumbnail) => setFiles((prev) => ({ ...prev, thumbnail }))}
             />
           </SysField>
-          <SysField label="Main Page Posting">
-            <AppRadio.Group
-              value={values.mainPstgYn}
-              options={YES_NO_OPTIONS}
-              onChange={(e) => patch('mainPstgYn', { mainPstgYn: e.target.value as 'Y' | 'N' })}
-            />
-          </SysField>
-          <SysField label="Information URL" span="full" error={errors.infoRlsUrlAddr}>
-            <TextInput
-              placeholder="https://"
-              value={values.infoRlsUrlAddr}
-              maxLength={AUCTION_FORM_LIMITS.infoRlsUrlAddr}
-              status={errors.infoRlsUrlAddr ? 'error' : undefined}
-              onChange={(e) => patch('infoRlsUrlAddr', { infoRlsUrlAddr: e.target.value })}
+          <SysField label="Auction Rules, Notice" span="full">
+            <AuctionFileField
+              kind="DOCUMENT"
+              files={auction?.documentFiles}
+              draft={files.documents}
+              onChange={(documents) => setFiles((prev) => ({ ...prev, documents }))}
             />
           </SysField>
           <SysField label="Details" span="full" error={errors.infoRlsCn}>
             <TextArea
+              className={styles.counted}
               rows={6}
               showCount
               maxLength={AUCTION_FORM_LIMITS.infoRlsCn}
@@ -476,6 +504,43 @@ function AuctionForm({
         </SysFieldGrid>
       </SysFormSection>
 
+      <ConfigProvider componentDisabled={!posting}>
+        <SysFormSection title="Notice Posting">
+          <SysFieldGrid columns={2} labelWidth={150}>
+            <SysField label="Portal Posting" required>
+              <AppCheckbox
+                checked={values.prtlPstgCnfmYn === 'Y'}
+                onChange={(e) => changeCheck('prtlPstgCnfmYn', e.target.checked)}
+              >
+                {AUCTION_MESSAGES.postedOnPortal}
+              </AppCheckbox>
+            </SysField>
+            <SysField label="Auction Documents" required error={errors.auctnDcmntCnfmYn}>
+              <AppCheckbox
+                checked={values.auctnDcmntCnfmYn === 'Y'}
+                onChange={(e) => changeCheck('auctnDcmntCnfmYn', e.target.checked)}
+              >
+                {AUCTION_MESSAGES.documentsAttached}
+              </AppCheckbox>
+            </SysField>
+            <SysField
+              label="Display"
+              required
+              span="full"
+              hint={checked ? undefined : AUCTION_MESSAGES.displayNotChecked}
+            >
+              <AppRadio.Group
+                value={values.expsrYn}
+                options={YES_NO_OPTIONS.map((option) =>
+                  option.value === 'Y' && !checked ? { ...option, disabled: true } : option,
+                )}
+                onChange={(e) => patch('expsrYn', { expsrYn: e.target.value as 'Y' | 'N' })}
+              />
+            </SysField>
+          </SysFieldGrid>
+        </SysFormSection>
+      </ConfigProvider>
+
       {lookup === 'renotice' && (
         <RenoticeSearchPopup
           loading={loadAuction.isPending}
@@ -483,19 +548,29 @@ function AuctionForm({
           onSelect={(previous) => void selectPrevious(previous)}
         />
       )}
-      {lookup === 'npl' && (
-        <NplSearchPopup
-          mode="npl"
+      {lookup === 'staff' && (
+        <EmployeeSearchPopup
+          source={{ type: 'employees' }}
+          title="Staff in Charge Search"
+          onSelect={(staff) => {
+            patch('picNm', { picNm: staff.empNm });
+            setLookup(null);
+          }}
           onClose={() => setLookup(null)}
-          onSelect={(target) => {
-            if (target.type !== 'npl') return;
-            const [, ...nameParts] = target.label.split(' · ');
-            // Collaterals belong to one NPL: a new NPL clears the chosen collateral.
-            clearError('cltrAstCd');
-            patch('bndCd', {
-              bndCd: target.bndCd,
-              bndNm: nameParts.join(' · '),
-              cltrAstCd: target.bndCd === values.bndCd ? values.cltrAstCd : '',
+        />
+      )}
+      {lookup === 'collateral' && (
+        <CollateralSearchPopup
+          onClose={() => setLookup(null)}
+          onSelect={(collateral) => {
+            const bndCds = collateral.bndCds ?? [];
+            clearError('bndCd');
+            patch('cltrAstCd', {
+              cltrAstCd: collateral.cltrAstCd,
+              cltrAstNm: collateral.cltrAstNm ?? '',
+              cltrAstEngNm: collateral.cltrAstEngNm ?? '',
+              bndCds,
+              bndCd: bndCds.length === 1 ? bndCds[0] : '',
             });
             setLookup(null);
           }}

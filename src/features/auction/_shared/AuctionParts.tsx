@@ -2,8 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import type { AuctionSearchType } from '@/api/auction/auction-api';
-import type { CodeBadgeSpec, SearchTypeOption } from './auction-constants';
+import type { CodeBadgeSpec } from './auction-constants';
 import styles from './auction.module.scss';
 
 // Small display blocks shared by the auction popups.
@@ -28,25 +27,25 @@ export function CodeBadge({
   );
 }
 
-interface AuctionSearchFieldProps {
-  options: SearchTypeOption[];
-  searchType: AuctionSearchType;
+interface AuctionSearchFieldProps<T extends string> {
+  options: { value: T; label: string }[];
+  searchType: T;
   keyword: string;
-  onChange: (next: { searchType?: AuctionSearchType; keyword?: string }) => void;
+  onChange: (next: { searchType?: T; keyword?: string }) => void;
   onSearch: () => void;
 }
 
 /** Search criteria select + search term. */
-export function AuctionSearchField({
+export function AuctionSearchField<T extends string>({
   options,
   searchType,
   keyword,
   onChange,
   onSearch,
-}: AuctionSearchFieldProps) {
+}: AuctionSearchFieldProps<T>) {
   return (
     <div className={styles.searchBy}>
-      <AppSelect<AuctionSearchType>
+      <AppSelect<T>
         className={styles.searchBySelect}
         value={searchType}
         options={options}

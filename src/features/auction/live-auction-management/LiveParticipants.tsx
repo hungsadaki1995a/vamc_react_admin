@@ -8,7 +8,11 @@ import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BidderItem } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
 import { CodeBadge } from '../_shared/AuctionParts';
-import { BIDDER_DEPOSIT_STATUS, BIDDER_PARTICIPATION_RESULT } from '../_shared/auction-constants';
+import {
+  BIDDER_DEPOSIT_STATUS,
+  BIDDER_PARTICIPATION_RESULT,
+  DEPOSIT_PROCESSING,
+} from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import ForcedRemovalPopup from './ForcedRemovalPopup';
 import { useLiveParticipants, useReenterBidder } from './use-live-auctions';
@@ -79,7 +83,12 @@ export default function LiveParticipants({
       dataIndex: 'gramtPrcsSeCd',
       width: 120,
       align: 'center',
-      render: (v?: string) => <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={v} />,
+      render: (v: string | undefined, row) =>
+        row.dpstPrcsCd ? (
+          <CodeBadge specs={DEPOSIT_PROCESSING} code={row.dpstPrcsCd} />
+        ) : (
+          <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={v} />
+        ),
     },
     {
       title: 'Forced Removal',
