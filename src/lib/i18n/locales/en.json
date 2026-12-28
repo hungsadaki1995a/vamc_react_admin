@@ -756,6 +756,41 @@
       }
     }
   },
+  "content": {
+    "overview": {
+      "title": "Overview Management",
+      "contentManagement": "Content Management",
+      "aboutVamc": "About VAMC Management",
+      "bodyVn": "Body (VN)",
+      "bodyEn": "Body (EN)"
+    },
+    "editor": {
+      "formatting": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "heading": "Heading",
+      "bulletList": "Bullet list",
+      "orderedList": "Numbered list",
+      "taskList": "Checklist",
+      "alignLeft": "Align left",
+      "alignCenter": "Align center",
+      "alignRight": "Align right",
+      "link": "Link",
+      "image": "Image",
+      "table": "Table",
+      "codeBlock": "Code block",
+      "quote": "Quote",
+      "horizontalRule": "Horizontal rule",
+      "video": "Video",
+      "undo": "Undo",
+      "redo": "Redo",
+      "linkUrl": "Link URL",
+      "imageUrl": "Image URL",
+      "youtubeUrl": "YouTube URL"
+    }
+  },
   "trade": {
     "common": {
       "all": "All",
