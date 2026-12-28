@@ -18,9 +18,12 @@ export default function AuctionNoticeViewPopup({
   const percent = (value?: number) => (value === undefined ? '-' : `${value}%`);
 
   const fields: [string, React.ReactNode][] = [
-    [t('approval.management.fields.noticeNo'), auction?.auctnNo ?? auctnNo],
+    [t('approval.management.fields.noticeNo'), auction?.ntcNo ?? auction?.auctnNo ?? auctnNo],
     [t('approval.management.auction.name'), auction?.auctnNm],
-    [t('approval.management.fields.noticeType'), auction?.auctnCycl],
+    [
+      t('approval.management.fields.noticeType'),
+      auction && t(`approval.management.noticeTypes.${auction.prntAuctnNo ? 'repeat' : 'new'}`),
+    ],
     [t('approval.management.auction.method'), auction?.auctnType],
     [t('approval.management.auction.biddingType'), auction?.auctnBidType],
     [t('approval.management.fields.nplCode'), auction?.bndCd],

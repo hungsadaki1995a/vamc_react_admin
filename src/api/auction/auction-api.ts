@@ -35,10 +35,13 @@ export type AuctionApprovalAction = 'REQUEST' | 'APPROVE' | 'REJECT';
 
 /** Latest cycle of one auction. Empty fields are omitted by the server. */
 export interface AuctionItem {
-  /** AUC-YYYY-NNNNN. */
+  /** AUC-YY-SSSS-NN, issued at the approval; holds the notice number until then. */
   auctnNo: string;
+  /** NTC-YY-SSSS, issued on the first save. Empty for auctions of the old numbering. */
+  ntcNo?: string;
+  /** NN of the auction number: 1 for a new notice, +1 for each re-notice. */
   auctnCycl?: number;
-  /** Auction this cycle was reposted from. */
+  /** Re-notice: the auction it repeats. */
   prntAuctnNo?: string;
   auctnNm: string;
   auctnType?: AuctionType;
@@ -77,7 +80,7 @@ export interface AuctionItem {
   infoRlsUrlAddr?: string;
   /** Detail only. */
   infoRlsCn?: string;
-  /** Reason of the suspension that reposted the auction. */
+  /** Reason of the suspension. */
   itrpRsn?: string;
   /** Approval session of the notice; empty before the first request. */
   atrzHstryId?: string;
@@ -93,19 +96,25 @@ export interface AuctionItem {
   mdfcnByNm?: string;
 }
 
+export type AuctionSearchType = 'AUCTN_NM' | 'AUCTN_NO' | 'NTC_NO';
+
 export interface AuctionSearch {
   /** Auction start from / to (inclusive), YYYY-MM-DD. */
   auctnFromDate?: string;
   auctnToDate?: string;
-  auctnSttsCd?: string;
+  auctnSttsCds?: string[];
   pbancSttsCd?: string;
   auctnType?: string;
-  /** Auction number or name, partial match (≤ 100). */
+  /** Field matched by `keyword`. */
+  searchType?: AuctionSearchType;
+  /** Partial match (≤ 100). */
   keyword?: string;
 }
 
 /** Body of register / edit (AuctionRequest). */
 export interface AuctionRequest {
+  /** Re-notice only: the failed, suspended or defaulted auction it repeats (same NPL and collateral). */
+  prntAuctnNo?: string;
   /** ≤ 500. */
   auctnNm: string;
   auctnType: AuctionType;
@@ -151,6 +160,7 @@ export const AUCTION_ERRORS = {
   unknownNpl: 'AUC004',
   collateralNotLinked: 'AUC005',
   nplHasOpenAuction: 'AUC006',
+  renoticeNotAllowed: 'AUC012',
 } as const;
 
 /** Approval process of the auction notice; the approver holds step 2. */
@@ -178,6 +188,12 @@ export const downloadAuctionsExcel = (search: AuctionSearch) =>
 
 export const getAuctionCollaterals = (bndCd: string) =>
   apiGet<AuctionCollateral[]>(`${AUCTIONS}/lookups/collaterals`, { bndCd }, []);
+
+export type RenoticeSearch = Pick<AuctionSearch, 'searchType' | 'keyword'>;
+
+/** Auctions a re-notice may repeat: ended without a sale and not repeated yet. */
+export const getRenoticeCandidates = (search: RenoticeSearch, query: PageQuery) =>
+  apiGet<PageResponse<AuctionItem>>(`${AUCTIONS}/lookups/renotice`, { ...search, ...query });
 
 /** Sends the notice to the approver (ready auction, approval not requested / rejected). */
 export const requestAuctionApproval = (auctnNo: string, approverEmpNo: string) =>
@@ -229,7 +245,9 @@ export interface BidderItem {
 export interface AuctionBoardSearch {
   /** Default on the server: every status after the notice is posted. */
   auctnSttsCds?: string[];
-  /** Auction number or name, partial match. */
+  /** Field matched by `keyword`. */
+  searchType?: AuctionSearchType;
+  /** Partial match (≤ 100). */
   keyword?: string;
 }
 
@@ -282,7 +300,7 @@ export const deleteBidder = (bdrNo: string) => apiDelete<void>(bidder(bdrNo));
 
 // ── Live Auction Management (LiveAuctionController) ──────────────────────────
 
-export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND_REPOST' | 'CERTIFICATE' | 'RECORD';
+export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND' | 'CERTIFICATE' | 'RECORD';
 
 /** One valid bid. The bidder name is masked. */
 export interface AuctionBid {
@@ -299,6 +317,7 @@ export interface AuctionBid {
 /** Live state of one auction (cards of the monitor). */
 export interface LiveAuctionSummary {
   auctnNo: string;
+  ntcNo?: string;
   auctnCycl?: number;
   auctnNm?: string;
   auctnSttsCd?: AuctionStatus;
@@ -322,15 +341,6 @@ export interface LiveAuctionSummary {
   serverTime?: string;
   /** Snapshot only: valid bids after `lastBidNo`, oldest first (≤ 100). */
   newBids?: AuctionBid[];
-}
-
-/** Body of suspend and repost: both dates or neither (then the schedule is kept). */
-export interface AuctionRepostRequest {
-  /** Suspension reason, ≤ 4000. */
-  itrpRsn: string;
-  /** YYYY-MM-DDTHH:mm:ss. */
-  auctnBgngDt?: string;
-  auctnEndDt?: string;
 }
 
 /** Data of the auction record and the winning bid certificate. */
@@ -380,9 +390,9 @@ export const startLiveAuction = (auctnNo: string) =>
 export const closeLiveAuction = (auctnNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/close`, {});
 
-/** Cancels the running cycle and opens a new announced one. */
-export const suspendAndRepostAuction = (auctnNo: string, request: AuctionRepostRequest) =>
-  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/suspend-repost`, request);
+/** AN / IP / PS → CN: ends the auction and cancels its bids; it is held again through a re-notice. */
+export const suspendAuction = (auctnNo: string) =>
+  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/suspend`, {});
 
 /** Awarded auctions only. */
 export const getWinningBidCertificate = (auctnNo: string) =>

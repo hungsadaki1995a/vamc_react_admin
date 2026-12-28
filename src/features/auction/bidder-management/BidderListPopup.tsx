@@ -17,6 +17,7 @@ import {
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
   BIDDER_QUALIFICATION_OPTIONS,
+  auctionStatusOf,
   depositAmountOf,
   moneyText,
 } from '../_shared/auction-constants';
@@ -105,10 +106,13 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
         <SysFieldGrid columns={2} labelWidth={170}>
           <SysField label="Auction Staff in Charge">{auction.picNm || '-'}</SysField>
           <SysField label="Auction Status">
-            <CodeBadge specs={AUCTION_STATUS} code={auction.auctnSttsCd} />
+            <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(auction.auctnSttsCd)} />
           </SysField>
+          <SysField label="Notice No.">{auction.ntcNo || '-'}</SysField>
           <SysField label="Auction No.">{auction.auctnNo}</SysField>
-          <SysField label="Auction Name">{auction.auctnNm}</SysField>
+          <SysField label="Auction Name" span="full">
+            {auction.auctnNm}
+          </SysField>
         </SysFieldGrid>
       </SysFormSection>
       <SysFormSection title="Auction Schedule">

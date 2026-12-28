@@ -26,6 +26,7 @@ import { errorMessage, formatAmount } from '@/utils/system-utils';
 import {
   AUCTION_BID_TYPE_OPTIONS,
   AUCTION_TYPE_OPTIONS,
+  NOTICE_TYPE_OPTIONS,
   YES_NO_OPTIONS,
   depositAmountOf,
 } from '../_shared/auction-constants';
@@ -36,14 +37,17 @@ import {
   emptyAuctionForm,
   toAuctionForm,
   toAuctionRequest,
+  toRenoticeForm,
   validateAuctionForm,
 } from './auction-form';
 import type { AuctionFormField, AuctionFormState } from './auction-form';
-import { useAuction, useAuctionCollaterals, useSaveAuction } from './use-auctions';
+import AuctionSummaryCard from './AuctionSummaryCard';
+import RenoticeSearchPopup from './RenoticeSearchPopup';
+import { useAuction, useAuctionCollaterals, useLoadAuction, useSaveAuction } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Register / Edit popup (VPA060501P01). Only the fields the backend stores are shown: the design's
-// Notice No., Participation Fee, Application Deadline, attachments and Notice Posting block have no API yet.
+// Participation Fee, Application Deadline, attachments and Notice Posting block have no API yet.
 
 const NPL_CODE = /^KN\d{8}$/;
 const TIME_PICKER = { format: 'HH:mm', minuteStep: 15 } as const;
@@ -92,7 +96,8 @@ function AuctionForm({
   const [values, setValues] = useState<AuctionFormState>(() =>
     auction ? toAuctionForm(auction) : emptyAuctionForm(me?.usrNm ?? ''),
   );
-  const [searchingNpl, setSearchingNpl] = useState(false);
+  const loadAuction = useLoadAuction();
+  const [lookup, setLookup] = useState<'npl' | 'renotice' | null>(null);
 
   const nplCode = NPL_CODE.test(values.bndCd) ? values.bndCd : null;
   const { data: collaterals = [], isFetching: collateralsLoading } = useAuctionCollaterals(nplCode);
@@ -111,10 +116,27 @@ function AuctionForm({
   const editable = !auction || auction.editable !== false;
   const depositAmount = depositAmountOf(values.lowstBidPrc, values.granteAmtRt);
   const currency = values.crncCd.trim() || 'VND';
+  /** The server accepts a re-notice only for the same NPL and collateral. */
+  const targetLocked = values.renotice && values.prntAuctnNo !== '';
 
   const patch = (field: AuctionFormField, next: Partial<AuctionFormState>) => {
     clearError(field);
     setValues((prev) => ({ ...prev, ...next }));
+  };
+
+  /** Back to a new notice: the link to the previous auction is dropped, the copied values stay. */
+  const changeType = (renotice: boolean) =>
+    patch('prntAuctnNo', { renotice, prntAuctnNo: renotice ? values.prntAuctnNo : '' });
+
+  const selectPrevious = async (previous: AuctionItem) => {
+    try {
+      const { data } = await loadAuction.mutateAsync(previous.auctnNo);
+      clearAll();
+      setValues((prev) => toRenoticeForm(data ?? previous, prev.picNm));
+      setLookup(null);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
 
   const handleSubmit = async () => {
@@ -137,6 +159,7 @@ function AuctionForm({
       const handled = applyApiError(error, {
         [AUCTION_ERRORS.unknownNpl]: ['bndCd', message],
         [AUCTION_ERRORS.nplHasOpenAuction]: ['bndCd', message],
+        [AUCTION_ERRORS.renoticeNotAllowed]: ['prntAuctnNo', message],
         [AUCTION_ERRORS.collateralNotLinked]: ['cltrAstCd', message],
       });
       if (!handled) toast.error(message);
@@ -191,8 +214,42 @@ function AuctionForm({
         </div>
       )}
 
+      <AuctionSummaryCard auction={auction} />
+
       <SysFormSection title="Basic Information">
-        <SysFieldGrid columns={2}>
+        <SysFieldGrid columns={2} labelWidth={150}>
+          <SysField label="Type" required>
+            <AppRadio.Group
+              value={values.renotice}
+              options={NOTICE_TYPE_OPTIONS}
+              onChange={(e) => changeType(Boolean(e.target.value))}
+            />
+          </SysField>
+          <SysField
+            label="Previous Auction No."
+            required={values.renotice}
+            error={errors.prntAuctnNo}
+          >
+            <div className={styles.inline}>
+              <TextInput
+                className={styles.inlineGrow}
+                readOnly
+                disabled={!values.renotice}
+                placeholder={values.renotice ? 'Search the previous auction' : '-'}
+                value={values.prntAuctnNo}
+                status={errors.prntAuctnNo ? 'error' : undefined}
+              />
+              <ActionButton
+                action="search"
+                intent="quaternary"
+                appearance="outlined"
+                disabled={!values.renotice}
+                onClick={() => setLookup('renotice')}
+              >
+                Search
+              </ActionButton>
+            </div>
+          </SysField>
           <SysField label="Auction Method" required error={errors.auctnType}>
             <AppSelect
               className={styles.fill}
@@ -249,7 +306,8 @@ function AuctionForm({
                 action="search"
                 intent="quaternary"
                 appearance="outlined"
-                onClick={() => setSearchingNpl(true)}
+                disabled={targetLocked}
+                onClick={() => setLookup('npl')}
               >
                 Search
               </ActionButton>
@@ -260,14 +318,18 @@ function AuctionForm({
             span="full"
             error={errors.cltrAstCd}
             hint={
-              nplCode ? undefined : 'Select the NPL first: only its collaterals can be registered.'
+              targetLocked
+                ? 'A re-notice keeps the NPL and the collateral of the previous auction.'
+                : nplCode
+                  ? undefined
+                  : 'Select the NPL first: only its collaterals can be registered.'
             }
           >
             <AppSelect
               className={styles.fill}
               allowClear
               placeholder="Register a collateral"
-              disabled={!nplCode}
+              disabled={!nplCode || targetLocked}
               loading={collateralsLoading}
               value={values.cltrAstCd || undefined}
               options={collateralOptions}
@@ -400,10 +462,17 @@ function AuctionForm({
         </SysFieldGrid>
       </SysFormSection>
 
-      {searchingNpl && (
+      {lookup === 'renotice' && (
+        <RenoticeSearchPopup
+          loading={loadAuction.isPending}
+          onClose={() => setLookup(null)}
+          onSelect={(previous) => void selectPrevious(previous)}
+        />
+      )}
+      {lookup === 'npl' && (
         <NplSearchPopup
           mode="npl"
-          onClose={() => setSearchingNpl(false)}
+          onClose={() => setLookup(null)}
           onSelect={(target) => {
             if (target.type !== 'npl') return;
             const [, ...nameParts] = target.label.split(' · ');
@@ -414,7 +483,7 @@ function AuctionForm({
               bndNm: nameParts.join(' · '),
               cltrAstCd: target.bndCd === values.bndCd ? values.cltrAstCd : '',
             });
-            setSearchingNpl(false);
+            setLookup(null);
           }}
         />
       )}

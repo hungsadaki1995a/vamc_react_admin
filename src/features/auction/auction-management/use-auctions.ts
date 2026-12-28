@@ -9,6 +9,7 @@ import {
   getAuction,
   getAuctionCollaterals,
   getAuctions,
+  getRenoticeCandidates,
   requestAuctionApproval,
   updateAuction,
 } from '@/api/auction/auction-api';
@@ -17,6 +18,7 @@ import type {
   AuctionItem,
   AuctionRequest,
   AuctionSearch,
+  RenoticeSearch,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
@@ -29,6 +31,8 @@ const AUCTION_KEYS = {
   list: (search: AuctionSearch, query: PageQuery) =>
     ['auction', 'auctions', 'list', search, query] as const,
   detail: (auctnNo: string | null) => ['auction', 'auctions', 'detail', auctnNo] as const,
+  renotice: (search: RenoticeSearch, query: PageQuery) =>
+    ['auction', 'auctions', 'renotice', search, query] as const,
   collaterals: (bndCd: string | null) => ['auction', 'auctions', 'collaterals', bndCd] as const,
 };
 
@@ -57,6 +61,20 @@ export function useAuctionCollaterals(bndCd: string | null) {
     () => getAuctionCollaterals(bndCd as string),
     { enabled: bndCd !== null, staleTime: 60 * 1000 },
   );
+}
+
+/** Auctions a re-notice may repeat. */
+export function useRenoticeCandidates(search: RenoticeSearch, query: PageQuery) {
+  return useApiQuery<PageResponse<AuctionItem>>(
+    AUCTION_KEYS.renotice(search, query),
+    () => getRenoticeCandidates(search, query),
+    { placeholderData: keepPreviousData },
+  );
+}
+
+/** Loads the auction picked for a re-notice, whose details the list leaves out. */
+export function useLoadAuction() {
+  return useApiAction(getAuction);
 }
 
 export interface SaveAuctionVariables {

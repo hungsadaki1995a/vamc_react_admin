@@ -15,20 +15,23 @@ import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionItem } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
-import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
+import { CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_APPROVAL_STATUS,
   AUCTION_BID_TYPE_LABELS,
-  AUCTION_STATUS,
   AUCTION_TYPE_LABELS,
+  auctionNoText,
   auctionTargetText,
   codeText,
   depositAmountOf,
+  hasNoAuctionNo,
   moneyText,
+  noticeTypeText,
   nplText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionApprovalRequestPopup from './AuctionApprovalRequestPopup';
+import AuctionSummaryCard from './AuctionSummaryCard';
 import { useAuction, useDeleteAuctions, useRefreshAuctions } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
@@ -76,7 +79,8 @@ export default function AuctionDetailPopup({
   const actions = auction?.approvalActions ?? [];
   const approvalDetails = auction
     ? [
-        { label: 'Auction No.', value: auction.auctnNo },
+        { label: 'Notice No.', value: auction.ntcNo || '-' },
+        { label: 'Auction No.', value: auctionNoText(auction) },
         { label: 'Auction Name', value: auction.auctnNm },
         { label: 'Starting Price', value: moneyText(auction.lowstBidPrc, auction.crncCd) },
       ]
@@ -153,7 +157,7 @@ export default function AuctionDetailPopup({
       {auction?.atrzHstryId && subPopup === 'info' && (
         <ApprovalInfoPopup
           atrzHstryId={auction.atrzHstryId}
-          target={auction.auctnNo}
+          target={auction.ntcNo ?? auction.auctnNo}
           details={approvalDetails}
           onClose={() => setSubPopup(null)}
         />
@@ -162,7 +166,7 @@ export default function AuctionDetailPopup({
         <ApprovalDecisionPopup
           atrzHstryId={auction.atrzHstryId}
           mode={subPopup}
-          target={auction.auctnNo}
+          target={auction.ntcNo ?? auction.auctnNo}
           details={approvalDetails}
           onClose={() => setSubPopup(null)}
           onDone={refreshAuctions}
@@ -178,27 +182,7 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
   const deposit = depositAmountOf(auction.lowstBidPrc, auction.granteAmtRt);
   return (
     <>
-      <AuctionSummary
-        items={[
-          {
-            label: 'Auction No.',
-            value: auction.auctnNo,
-            sub: <CodeBadge specs={AUCTION_STATUS} code={auction.auctnSttsCd} />,
-          },
-          { label: 'Auction Name', value: auction.auctnNm, sub: auctionTargetText(auction) },
-          {
-            label: 'Starting Price',
-            value: moneyText(auction.lowstBidPrc, currency),
-            sub: deposit === undefined ? undefined : `Deposit ${moneyText(deposit, currency)}`,
-          },
-          {
-            label: 'Auction Date',
-            value: formatSysDateTime(auction.auctnBgngDt),
-            sub: `~ ${formatSysDateTime(auction.auctnEndDt)}`,
-          },
-          { label: 'Staff in Charge', value: auction.picNm || '-' },
-        ]}
-      />
+      <AuctionSummaryCard auction={auction} />
 
       <SysFormSection title="Basic Information">
         <SysFieldGrid columns={2} labelWidth={150}>
@@ -208,8 +192,12 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
           <SysField label="Bid Type">
             {codeText(AUCTION_BID_TYPE_LABELS, auction.auctnBidType)}
           </SysField>
-          <SysField label="Auction Round">{auction.auctnCycl ?? '-'}</SysField>
+          <SysField label="Type">{noticeTypeText(auction)}</SysField>
+          <SysField label="Auction Round">
+            {hasNoAuctionNo(auction) ? '-' : (auction.auctnCycl ?? '-')}
+          </SysField>
           <SysField label="Previous Auction No.">{auction.prntAuctnNo || '-'}</SysField>
+          <SysField label="Notice No.">{auction.ntcNo || '-'}</SysField>
           {auction.itrpRsn && (
             <SysField label="Suspension Reason" span="full">
               <span className={styles.multiline}>{auction.itrpRsn}</span>

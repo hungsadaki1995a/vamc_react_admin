@@ -12,6 +12,8 @@ interface ConfirmOptions {
   okText: string;
   /** Red action button (delete-type confirmations). */
   danger?: boolean;
+  /** Replaces the default [Close] button text. */
+  cancelText?: string;
   /** May return a promise — the dialog shows a spinner until it settles. */
   onOk: () => void | Promise<void>;
 }
@@ -21,11 +23,11 @@ export function useSysDialogs() {
 
   /** C0x confirmation, e.g. confirm({ content: 'Delete this user?', okText: 'Delete', danger: true, onOk }). */
   const confirm = useCallback(
-    ({ content, okText, danger = false, onOk }: ConfirmOptions) => {
+    ({ content, okText, danger = false, cancelText, onOk }: ConfirmOptions) => {
       dialog.confirm({
         content,
         okText,
-        cancelText: SYS_DIALOG_LABELS.close,
+        cancelText: cancelText ?? SYS_DIALOG_LABELS.close,
         okButtonProps: danger ? { danger: true } : undefined,
         onOk,
       });

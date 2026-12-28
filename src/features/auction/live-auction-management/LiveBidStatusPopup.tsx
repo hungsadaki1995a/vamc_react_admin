@@ -1,25 +1,27 @@
-import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { SysButton, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
+import { useNotify } from '@/hooks/use-notify';
+import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionBid } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { CodeBadge, InfoCards } from '../_shared/AuctionParts';
 import {
   AUCTION_STATUS,
+  auctionStatusOf,
   countdownText,
   isLiveStatus,
   moneyText,
 } from '../_shared/auction-constants';
-import SuspendRepostPopup from './SuspendRepostPopup';
-import { useLiveMonitor, useNow } from './use-live-auctions';
+import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import { useLiveMonitor, useNow, useSuspendAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Bid Status popup (VPA060503P03): figures and bid log of a running auction, refreshed by polling the
-// snapshot. [Extend] of the design has no API; [Suspend Auction] cancels the round and reposts it.
+// snapshot. [Extend] of the design has no API; [Suspend Auction] ends the auction and cancels its bids.
 
 function bidColumns(currency: string): TableColumnsType<AuctionBid> {
   return [
@@ -58,7 +60,9 @@ export default function LiveBidStatusPopup({
 }: LiveBidStatusPopupProps) {
   const { data, isFetching, error, dataUpdatedAt } = useLiveMonitor(auctnNo);
   const now = useNow();
-  const [suspending, setSuspending] = useState(false);
+  const { toast } = useNotify();
+  const { confirm, alert } = useSysDialogs();
+  const suspendAuction = useSuspendAuction();
 
   const summary = data?.summary;
   const live = isLiveStatus(summary?.auctnSttsCd);
@@ -67,7 +71,23 @@ export default function LiveBidStatusPopup({
     ? now + (dayjs(summary.serverTime).valueOf() - dataUpdatedAt)
     : now;
   const remainingMs = summary?.auctnEndDt ? dayjs(summary.auctnEndDt).valueOf() - serverNow : 0;
-  const canSuspend = canWrite && Boolean(summary?.availableActions?.includes('SUSPEND_REPOST'));
+  const canSuspend = Boolean(summary?.availableActions?.includes('SUSPEND'));
+
+  const handleSuspend = () =>
+    confirm({
+      content: AUCTION_MESSAGES.confirmSuspend,
+      okText: 'Suspend Auction',
+      cancelText: SYS_DIALOG_LABELS.cancel,
+      danger: true,
+      onOk: async () => {
+        try {
+          await suspendAuction.mutateAsync(auctnNo);
+          toast.success(AUCTION_MESSAGES.suspended);
+        } catch (e) {
+          alert(errorMessage(e));
+        }
+      },
+    });
 
   return (
     <Popup
@@ -77,8 +97,8 @@ export default function LiveBidStatusPopup({
       onCancel={onClose}
       footer={
         <div className={styles.rowActions}>
-          {canSuspend && (
-            <SysButton look="danger" onClick={() => setSuspending(true)}>
+          {canWrite && (
+            <SysButton look="danger" disabled={!canSuspend} onClick={handleSuspend}>
               Suspend Auction
             </SysButton>
           )}
@@ -97,7 +117,8 @@ export default function LiveBidStatusPopup({
               <span>
                 [{summary.auctnNo}] {summary.auctnNm}
               </span>
-              <CodeBadge specs={AUCTION_STATUS} code={summary.auctnSttsCd} />
+              {summary.ntcNo && <span className={styles.muted}>Notice No. {summary.ntcNo}</span>}
+              <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary.auctnSttsCd)} />
               <span className={styles.monitorState}>
                 {live ? 'Updated automatically' : 'Automatic update stopped'}
                 {error ? ` · ${errorMessage(error)}` : ''}
@@ -143,19 +164,6 @@ export default function LiveBidStatusPopup({
           </>
         )}
       </LoadingSpinner>
-
-      {suspending && summary && (
-        <SuspendRepostPopup
-          auctnNo={auctnNo}
-          auctnBgngDt={summary.auctnBgngDt}
-          auctnEndDt={summary.auctnEndDt}
-          onClose={() => setSuspending(false)}
-          onDone={() => {
-            setSuspending(false);
-            onClose();
-          }}
-        />
-      )}
     </Popup>
   );
 }

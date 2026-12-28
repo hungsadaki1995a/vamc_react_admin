@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import StatusBadge from '@/components/common/badge/StatusBadge';
-import type { CodeBadgeSpec } from './auction-constants';
+import AppSelect from '@/components/inputs/AppSelect';
+import TextInput from '@/components/inputs/TextInput';
+import type { AuctionSearchType } from '@/api/auction/auction-api';
+import type { CodeBadgeSpec, SearchTypeOption } from './auction-constants';
 import styles from './auction.module.scss';
 
 // Small display blocks shared by the auction popups.
@@ -22,6 +25,43 @@ export function CodeBadge({
     <StatusBadge color={spec.color} variant={spec.variant ?? 'outlined'}>
       {spec.label}
     </StatusBadge>
+  );
+}
+
+interface AuctionSearchFieldProps {
+  options: SearchTypeOption[];
+  searchType: AuctionSearchType;
+  keyword: string;
+  onChange: (next: { searchType?: AuctionSearchType; keyword?: string }) => void;
+  onSearch: () => void;
+}
+
+/** Search criteria select + search term. */
+export function AuctionSearchField({
+  options,
+  searchType,
+  keyword,
+  onChange,
+  onSearch,
+}: AuctionSearchFieldProps) {
+  return (
+    <div className={styles.searchBy}>
+      <AppSelect<AuctionSearchType>
+        className={styles.searchBySelect}
+        value={searchType}
+        options={options}
+        onChange={(v) => onChange({ searchType: v })}
+      />
+      <TextInput
+        className={styles.searchByInput}
+        placeholder="Enter search term"
+        allowClear
+        maxLength={100}
+        value={keyword}
+        onChange={(e) => onChange({ keyword: e.target.value })}
+        onPressEnter={onSearch}
+      />
+    </div>
   );
 }
 

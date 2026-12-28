@@ -1,5 +1,5 @@
 import type { StatusBadgeColor, StatusBadgeVariant } from '@/components/common/badge/StatusBadge';
-import type { AuctionItem } from '@/api/auction/auction-api';
+import type { AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
 
 // Code → label / badge maps and small pure helpers shared by the three Online Auction Management screens.
 // Labels are the English texts of the screen design (v0.8) and of the code master (AUCTN_STTS_CD, …).
@@ -9,26 +9,31 @@ export const AUCTION_BREADCRUMB = ['Auction Management', 'Online Auction Managem
 /** List size of the auction boards. */
 export const AUCTION_PAGE_SIZE = 20;
 
+export interface SearchTypeOption {
+  value: AuctionSearchType;
+  label: string;
+}
+
 export interface CodeBadgeSpec {
   label: string;
   color: StatusBadgeColor;
   variant?: StatusBadgeVariant;
 }
 
-/** AUCTN_STTS_CD. */
+/** Auction status of the design; each one groups several AUCTN_STTS_CD (`auctionStatusOf`). */
 export const AUCTION_STATUS: Record<string, CodeBadgeSpec> = {
-  RD: { label: 'Ready', color: 'gray' },
-  AN: { label: 'Announced', color: 'gray', variant: 'filled' },
-  IP: { label: 'In Progress', color: 'blue', variant: 'filled' },
-  PS: { label: 'Paused', color: 'orange' },
-  CL: { label: 'Closed', color: 'orange', variant: 'filled' },
-  AW: { label: 'Awarded', color: 'green', variant: 'filled' },
-  WP: { label: 'Awaiting Payment', color: 'violet' },
-  ST: { label: 'Settled', color: 'navy', variant: 'filled' },
-  DF: { label: 'Defaulted', color: 'red' },
-  FL: { label: 'Failed', color: 'orange' },
-  PR: { label: 'Pending Re-auction', color: 'gray' },
-  CN: { label: 'Cancelled', color: 'navy' },
+  AWAITING: { label: 'Awaiting Auction', color: 'gray', variant: 'filled' },
+  IN_PROGRESS: { label: 'Auction in Progress', color: 'blue', variant: 'filled' },
+  ENDED: { label: 'Auction Ended', color: 'orange', variant: 'filled' },
+  COMPLETED: { label: 'Auction Completed', color: 'green', variant: 'filled' },
+};
+
+/** Not listed: RD and PR, which come before the auction number is issued. */
+const AUCTION_STATUS_CODES: Record<string, string[]> = {
+  AWAITING: ['AN'],
+  IN_PROGRESS: ['IP', 'PS'],
+  ENDED: ['AW', 'WP', 'FL', 'DF', 'CN', 'CL'],
+  COMPLETED: ['ST'],
 };
 
 /** AUCTN_PBANC_STTS_CD — approval of the notice. Not requested shows "-" in lists (design). */
@@ -80,6 +85,23 @@ export const BIDDER_QUALIFICATION: Record<string, CodeBadgeSpec> = {
   DQ: { label: 'Not Approved', color: 'red' },
 };
 
+/** Search criteria of the lists; the first one is the default. */
+export const AUCTION_SEARCH_TYPE_OPTIONS: SearchTypeOption[] = [
+  { value: 'AUCTN_NM', label: 'Auction Name' },
+  { value: 'AUCTN_NO', label: 'Auction No.' },
+  { value: 'NTC_NO', label: 'Notice No.' },
+];
+/** Search criteria of the Auction Search popup; the first one is the default. */
+export const RENOTICE_SEARCH_TYPE_OPTIONS: SearchTypeOption[] = [
+  { value: 'AUCTN_NO', label: 'Auction No.' },
+  { value: 'AUCTN_NM', label: 'Auction Name' },
+];
+
+export const NOTICE_TYPE_OPTIONS = [
+  { value: false, label: 'New Notice' },
+  { value: true, label: 'Re-notice' },
+];
+
 const ALL_OPTION = { value: '', label: 'All' };
 
 function toOptions(specs: Record<string, { label: string } | string>) {
@@ -90,11 +112,6 @@ function toOptions(specs: Record<string, { label: string } | string>) {
 }
 
 export const AUCTION_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(AUCTION_STATUS)];
-/** Statuses of the bidder / live boards (after the notice is posted); the server default when none is sent. */
-export const BOARD_STATUS_OPTIONS = [
-  ALL_OPTION,
-  ...toOptions(AUCTION_STATUS).filter((o) => !['RD', 'PR', 'CN'].includes(o.value)),
-];
 export const AUCTION_APPROVAL_OPTIONS = [ALL_OPTION, ...toOptions(AUCTION_APPROVAL_STATUS)];
 export const AUCTION_TYPE_OPTIONS = toOptions(AUCTION_TYPE_LABELS);
 export const AUCTION_TYPE_FILTER_OPTIONS = [ALL_OPTION, ...AUCTION_TYPE_OPTIONS];
@@ -111,6 +128,18 @@ export function codeText(labels: Record<string, { label: string } | string>, cod
   const spec = labels[code];
   if (!spec) return code;
   return typeof spec === 'string' ? spec : spec.label;
+}
+
+/** Status key of `AUCTION_STATUS`, or undefined before the auction number is issued. */
+export function auctionStatusOf(auctnSttsCd?: string | null): string | undefined {
+  return Object.keys(AUCTION_STATUS_CODES).find((key) =>
+    AUCTION_STATUS_CODES[key].includes(auctnSttsCd ?? ''),
+  );
+}
+
+/** Codes to search for a status key; undefined = every status. */
+export function auctionStatusCodes(status: string): string[] | undefined {
+  return AUCTION_STATUS_CODES[status];
 }
 
 /** Result key of `AUCTION_RESULT`, or undefined while the auction has no result yet. */
@@ -133,6 +162,23 @@ export function auctionResultOf(auctnSttsCd?: string | null): string | undefined
 /** The live session is running or paused: the monitor keeps polling. */
 export function isLiveStatus(auctnSttsCd?: string | null): boolean {
   return auctnSttsCd === 'IP' || auctnSttsCd === 'PS';
+}
+
+type AuctionNumbers = Pick<AuctionItem, 'auctnNo' | 'ntcNo'>;
+
+/** The notice is not approved yet: `auctnNo` still holds the notice number. */
+export function hasNoAuctionNo(auction: AuctionNumbers): boolean {
+  return auction.auctnNo === auction.ntcNo;
+}
+
+/** Auction number, `-` until the approval issues it. */
+export function auctionNoText(auction: AuctionNumbers): string {
+  return hasNoAuctionNo(auction) ? '-' : auction.auctnNo;
+}
+
+/** Notice type of the design: a re-notice repeats an earlier auction. */
+export function noticeTypeText(auction: Pick<AuctionItem, 'prntAuctnNo'>): string {
+  return auction.prntAuctnNo ? 'Re-notice' : 'New Notice';
 }
 
 /** "Collateral name (code)", falling back to the NPL when the auction has no collateral. */

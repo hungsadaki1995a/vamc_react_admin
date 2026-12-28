@@ -17,6 +17,9 @@ export const API_DATE_TIME = 'YYYY-MM-DDTHH:mm:ss';
 
 /** Field keys are the request field names, so 400 field messages land under the same inputs. */
 export interface AuctionFormState {
+  /** Type: re-notice (repeats `prntAuctnNo`) or new notice. Display only. */
+  renotice: boolean;
+  prntAuctnNo: string;
   auctnNm: string;
   auctnType: AuctionType | '';
   auctnBidType: AuctionBidType;
@@ -40,7 +43,7 @@ export interface AuctionFormState {
   infoRlsCn: string;
 }
 
-export type AuctionFormField = Exclude<keyof AuctionFormState, 'bndNm'>;
+export type AuctionFormField = Exclude<keyof AuctionFormState, 'bndNm' | 'renotice'>;
 export type AuctionFormErrors = Partial<Record<AuctionFormField, string>>;
 
 export const AUCTION_FORM_LIMITS = {
@@ -62,6 +65,8 @@ const HTTP_URL = /^https?:\/\/\S+$/;
 
 export function emptyAuctionForm(picNm = ''): AuctionFormState {
   return {
+    renotice: false,
+    prntAuctnNo: '',
     auctnNm: '',
     auctnType: 'EN',
     auctnBidType: 'GNB',
@@ -93,6 +98,8 @@ function toDayjs(value?: string): Dayjs | null {
 
 export function toAuctionForm(auction: AuctionItem): AuctionFormState {
   return {
+    renotice: Boolean(auction.prntAuctnNo),
+    prntAuctnNo: auction.prntAuctnNo ?? '',
     auctnNm: auction.auctnNm ?? '',
     auctnType: (auction.auctnType as AuctionType | undefined) ?? '',
     auctnBidType: auction.auctnBidType === 'PXB' ? 'PXB' : 'GNB',
@@ -116,6 +123,23 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
   };
 }
 
+/**
+ * Form of a re-notice: the previous auction without its schedule. The staff in charge already entered is kept.
+ */
+export function toRenoticeForm(previous: AuctionItem, picNm: string): AuctionFormState {
+  const form = toAuctionForm(previous);
+  return {
+    ...form,
+    renotice: true,
+    prntAuctnNo: previous.auctnNo,
+    picNm: picNm || form.picNm,
+    pbancBgngDate: null,
+    pbancEndDate: null,
+    auctnBgngDt: null,
+    auctnEndDt: null,
+  };
+}
+
 function tooLong(value: string, max: number): string | undefined {
   return value.trim().length > max ? AUCTION_MESSAGES.maxLength(max) : undefined;
 }
@@ -127,6 +151,8 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
     if (message && !errors[field]) errors[field] = message;
   };
   const required = SYS_MESSAGES.required;
+
+  put('prntAuctnNo', values.renotice && !values.prntAuctnNo ? required : undefined);
 
   put(
     'auctnNm',
@@ -201,6 +227,7 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
 export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
   const text = (value: string) => value.trim() || undefined;
   return {
+    prntAuctnNo: values.renotice ? values.prntAuctnNo : undefined,
     auctnNm: values.auctnNm.trim(),
     auctnType: values.auctnType as AuctionType,
     auctnBidType: values.auctnBidType,

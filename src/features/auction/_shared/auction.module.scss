@@ -21,6 +21,22 @@
   width: 100%;
 }
 
+/* ── Search criteria select + term ─────────────────────────────────────── */
+.searchBy {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.searchBySelect {
+  flex: 0 0 150px;
+}
+
+.searchByInput {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ── Summary header of the detail popups ───────────────────────────────── */
 .summary {
   display: grid;

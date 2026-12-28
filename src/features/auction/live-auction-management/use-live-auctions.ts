@@ -11,13 +11,12 @@ import {
   getLiveAuctions,
   getWinningBidCertificate,
   startLiveAuction,
-  suspendAndRepostAuction,
+  suspendAuction,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBid,
   AuctionBoardSearch,
   AuctionItem,
-  AuctionRepostRequest,
   AuctionResult,
   LiveAuctionSummary,
 } from '@/api/auction/auction-api';
@@ -90,8 +89,8 @@ export function useLiveMonitor(auctnNo: string) {
       }
       const snapshot = await getLiveAuctionSnapshot(auctnNo, lastBidNoOf(bids));
       const summary = snapshot.data;
-      // A reposted auction starts a new cycle: its log does not continue the cancelled one.
-      if (summary && previous && summary.auctnCycl !== previous.summary.auctnCycl) bids = [];
+      // A suspension cancels every bid: the log must agree with the totals of the summary.
+      if (summary?.auctnSttsCd === 'CN') bids = [];
       return {
         ...snapshot,
         data: summary ? { summary, bids: mergeBids(bids, summary.newBids, BID_LOG_LIMIT) } : null,
@@ -112,12 +111,8 @@ export function useCloseLiveAuction() {
   return useApiAction(closeLiveAuction, { invalidate: [LIVE_KEYS.domain] });
 }
 
-export function useSuspendAndRepostAuction() {
-  return useApiAction(
-    ({ auctnNo, request }: { auctnNo: string; request: AuctionRepostRequest }) =>
-      suspendAndRepostAuction(auctnNo, request),
-    { invalidate: [LIVE_KEYS.domain] },
-  );
+export function useSuspendAuction() {
+  return useApiAction(suspendAuction, { invalidate: [LIVE_KEYS.domain] });
 }
 
 export type AuctionDocumentKind = 'record' | 'certificate';

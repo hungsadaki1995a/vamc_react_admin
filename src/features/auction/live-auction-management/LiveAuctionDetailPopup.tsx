@@ -16,21 +16,21 @@ import {
   AUCTION_RESULT,
   AUCTION_STATUS,
   auctionResultOf,
+  auctionStatusOf,
   auctionTargetText,
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionDocumentPopup from './AuctionDocumentPopup';
 import LiveBidStatusPopup from './LiveBidStatusPopup';
-import SuspendRepostPopup from './SuspendRepostPopup';
 import { useCloseLiveAuction, useLiveAuction, useStartLiveAuction } from './use-live-auctions';
 import type { AuctionDocumentKind } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management Detail popup (VPA060503P01): schedule, live figures, result and the session controls
-// the server offers (`availableActions`: START, CLOSE, SUSPEND_REPOST, RECORD, CERTIFICATE).
+// the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status.
 
-type SubPopup = 'monitor' | 'suspend' | AuctionDocumentKind | null;
+type SubPopup = 'monitor' | AuctionDocumentKind | null;
 
 export interface LiveAuctionDetailPopupProps {
   /** Row of the board: static auction data (collateral, staff, currency). */
@@ -80,14 +80,6 @@ export default function LiveAuctionDetailPopup({
       title="Live Auction Management Detail"
       width={1100}
       onCancel={onClose}
-      leftActions={
-        canWrite &&
-        can('SUSPEND_REPOST') && (
-          <SysButton look="danger" onClick={() => setSubPopup('suspend')}>
-            Suspend Auction
-          </SysButton>
-        )
-      }
       extraActions={
         canWrite && (
           <>
@@ -123,7 +115,13 @@ export default function LiveAuctionDetailPopup({
                 {
                   label: 'Auction No.',
                   value: summary.auctnNo,
-                  sub: <CodeBadge specs={AUCTION_STATUS} code={summary.auctnSttsCd} />,
+                  sub: summary.ntcNo && `Notice No. ${summary.ntcNo}`,
+                },
+                {
+                  label: 'Auction Status',
+                  value: (
+                    <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary.auctnSttsCd)} />
+                  ),
                 },
                 {
                   label: 'Auction Name',
@@ -202,6 +200,11 @@ export default function LiveAuctionDetailPopup({
                 <SysField label="Winning Price">{moneyText(summary.scsbdAmt, currency)}</SysField>
                 <SysField label="Winning Bidder">{summary.winnerNm || '-'}</SysField>
                 <SysField label="Winning Bidder No.">{summary.winnerBdrNo || '-'}</SysField>
+                {auction.itrpRsn && (
+                  <SysField label="Suspension Reason" span="full">
+                    <span className={styles.multiline}>{auction.itrpRsn}</span>
+                  </SysField>
+                )}
               </SysFieldGrid>
             </SysFormSection>
           </>
@@ -214,15 +217,6 @@ export default function LiveAuctionDetailPopup({
           currency={currency}
           canWrite={canWrite}
           onClose={() => setSubPopup(null)}
-        />
-      )}
-      {subPopup === 'suspend' && (
-        <SuspendRepostPopup
-          auctnNo={auctnNo}
-          auctnBgngDt={summary?.auctnBgngDt}
-          auctnEndDt={summary?.auctnEndDt}
-          onClose={() => setSubPopup(null)}
-          onDone={() => setSubPopup(null)}
         />
       )}
       {(subPopup === 'record' || subPopup === 'certificate') && (

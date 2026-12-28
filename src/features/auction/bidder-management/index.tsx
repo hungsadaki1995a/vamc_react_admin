@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
-import TextInput from '@/components/inputs/TextInput';
 import {
   DateTimeText,
   SysFilterItem,
@@ -15,15 +14,18 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
-import type { AuctionBoardSearch, AuctionItem } from '@/api/auction/auction-api';
-import { CodeBadge } from '../_shared/AuctionParts';
+import type { AuctionBoardSearch, AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
+import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_BREADCRUMB,
   AUCTION_PAGE_SIZE,
   AUCTION_RESULT,
+  AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
-  BOARD_STATUS_OPTIONS,
+  AUCTION_STATUS_OPTIONS,
   auctionResultOf,
+  auctionStatusCodes,
+  auctionStatusOf,
 } from '../_shared/auction-constants';
 import BidderListPopup from './BidderListPopup';
 import { useBidderAuctions } from './use-bidders';
@@ -33,15 +35,17 @@ import { useBidderAuctions } from './use-bidders';
 const TITLE = 'Bidder Management';
 
 interface BoardFilter {
-  auctnSttsCd: string;
+  status: string;
+  searchType: AuctionSearchType;
   keyword: string;
 }
 
-const INITIAL_FILTER: BoardFilter = { auctnSttsCd: '', keyword: '' };
+const INITIAL_FILTER: BoardFilter = { status: '', searchType: 'AUCTN_NM', keyword: '' };
 
 function toSearch(filter: BoardFilter): AuctionBoardSearch {
   return {
-    auctnSttsCds: filter.auctnSttsCd ? [filter.auctnSttsCd] : undefined,
+    auctnSttsCds: auctionStatusCodes(filter.status),
+    searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
   };
 }
@@ -53,7 +57,7 @@ const columns: TableColumnsType<AuctionItem> = [
     width: 150,
     align: 'center',
     sorter: true,
-    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={v} />,
+    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
   },
   {
     title: 'Auction Result',
@@ -63,6 +67,13 @@ const columns: TableColumnsType<AuctionItem> = [
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
+  },
+  {
+    title: 'Notice No.',
+    dataIndex: 'ntcNo',
+    width: 130,
+    align: 'center',
+    render: (v?: string) => v || '-',
   },
   { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center', sorter: true },
   { title: 'Auction Name', dataIndex: 'auctnNm', sorter: true },
@@ -123,19 +134,18 @@ export default function BidderManagement() {
       <SysFilterPanel columns={4}>
         <SysFilterItem label="Auction Status">
           <AppSelect
-            value={list.draft.auctnSttsCd}
-            options={BOARD_STATUS_OPTIONS}
-            onChange={(v) => list.setDraft({ auctnSttsCd: String(v ?? '') })}
+            value={list.draft.status}
+            options={AUCTION_STATUS_OPTIONS}
+            onChange={(v) => list.setDraft({ status: String(v ?? '') })}
           />
         </SysFilterItem>
         <SysFilterItem label="Search" span={2}>
-          <TextInput
-            placeholder="Auction No. or Auction Name"
-            allowClear
-            maxLength={100}
-            value={list.draft.keyword}
-            onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={handleSearch}
+          <AuctionSearchField
+            options={AUCTION_SEARCH_TYPE_OPTIONS}
+            searchType={list.draft.searchType}
+            keyword={list.draft.keyword}
+            onChange={list.setDraft}
+            onSearch={handleSearch}
           />
         </SysFilterItem>
       </SysFilterPanel>

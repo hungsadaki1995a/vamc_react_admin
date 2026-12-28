@@ -424,14 +424,13 @@ function AuctionDetails({ row, onView, showNotice }: DetailProps) {
   const field = useField();
   const auctnNo = row.item.atrzTrgtId;
   const { data: auction } = useAuction(auctnNo ?? null);
-  const cycle = auction?.auctnCycl;
 
   return (
     <Section
       notice="auctionNotice"
       showNotice={showNotice}
       cells={[
-        { label: field('noticeNo'), value: auctnNo },
+        { label: field('noticeNo'), value: auction?.ntcNo ?? auctnNo },
         {
           label: field('approvalDocument'),
           value: (
@@ -453,7 +452,9 @@ function AuctionDetails({ row, onView, showNotice }: DetailProps) {
         },
         {
           label: field('noticeType'),
-          value: cycle && t(`approval.management.noticeTypes.${cycle > 1 ? 'repeat' : 'new'}`),
+          value:
+            auction &&
+            t(`approval.management.noticeTypes.${auction.prntAuctnNo ? 'repeat' : 'new'}`),
         },
         { label: field('startingPrice'), value: moneyText(auction?.bgngPrc, auction?.crncCd) },
         { label: field('auctionDateTime'), value: dateTimeText(auction?.auctnBgngDt) },

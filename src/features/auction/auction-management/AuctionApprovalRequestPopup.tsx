@@ -59,7 +59,7 @@ export default function AuctionApprovalRequestPopup({
       <ApprovalSummary
         rows={[
           { label: 'Approval Stage', value: 'Auction Notice Posting' },
-          { label: 'Auction No.', value: auction.auctnNo },
+          { label: 'Notice No.', value: auction.ntcNo ?? auction.auctnNo },
           { label: 'Auction Name', value: auction.auctnNm },
           { label: 'NPL', value: nplText(auction) },
           { label: 'Collateral', value: auctionTargetText(auction) },

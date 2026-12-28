@@ -10,6 +10,9 @@ export const AUCTION_MESSAGES = {
   confirmDeleteOne: (auctnNo: string) => i18n.t('messages.auction.confirmDeleteOne', { auctnNo }),
   confirmStartLive: (auctnNo: string) => i18n.t('messages.auction.confirmStartLive', { auctnNo }),
   confirmCloseLive: (auctnNo: string) => i18n.t('messages.auction.confirmCloseLive', { auctnNo }),
+  get confirmSuspend() {
+    return i18n.t('messages.auction.confirmSuspend');
+  },
   get loadFailed() {
     return i18n.t('messages.auction.loadFailed');
   },
@@ -25,8 +28,8 @@ export const AUCTION_MESSAGES = {
   get closed() {
     return i18n.t('messages.auction.closed');
   },
-  get reposted() {
-    return i18n.t('messages.auction.reposted');
+  get suspended() {
+    return i18n.t('messages.auction.suspended');
   },
   get reasonRequired() {
     return i18n.t('messages.auction.reasonRequired');
@@ -61,9 +64,6 @@ export const AUCTION_MESSAGES = {
   },
   get noticeAfterAuction() {
     return i18n.t('messages.auction.noticeAfterAuction');
-  },
-  get repostScheduleBoth() {
-    return i18n.t('messages.auction.repostScheduleBoth');
   },
   confirmReceipt: (bdrNo: string) => i18n.t('messages.auction.confirmReceipt', { bdrNo }),
   confirmCancelReceipt: (bdrNo: string) =>

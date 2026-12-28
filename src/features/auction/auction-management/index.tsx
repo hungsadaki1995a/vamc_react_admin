@@ -3,7 +3,6 @@ import type { TableColumnsType } from 'antd';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import type { AppRangeValue } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
-import TextInput from '@/components/inputs/TextInput';
 import {
   DateTimeText,
   SysButton,
@@ -23,19 +22,23 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import type { AuctionItem, AuctionSearch } from '@/api/auction/auction-api';
+import type { AuctionItem, AuctionSearch, AuctionSearchType } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
-import { CodeBadge } from '../_shared/AuctionParts';
+import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_APPROVAL_OPTIONS,
   AUCTION_APPROVAL_STATUS,
   AUCTION_BREADCRUMB,
   AUCTION_PAGE_SIZE,
   AUCTION_RESULT,
+  AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
   AUCTION_STATUS_OPTIONS,
   AUCTION_TYPE_FILTER_OPTIONS,
+  auctionNoText,
   auctionResultOf,
+  auctionStatusCodes,
+  auctionStatusOf,
   auctionTargetText,
   moneyText,
   nplText,
@@ -53,17 +56,19 @@ const TITLE = 'Auction Registration Management';
 
 interface AuctionFilter {
   period: AppRangeValue;
-  auctnSttsCd: string;
+  status: string;
   pbancSttsCd: string;
   auctnType: string;
+  searchType: AuctionSearchType;
   keyword: string;
 }
 
 const INITIAL_FILTER: AuctionFilter = {
   period: null,
-  auctnSttsCd: '',
+  status: '',
   pbancSttsCd: '',
   auctnType: '',
+  searchType: 'AUCTN_NM',
   keyword: '',
 };
 
@@ -71,9 +76,10 @@ function toSearch(filter: AuctionFilter): AuctionSearch {
   return {
     auctnFromDate: filter.period?.[0]?.format(API_DATE),
     auctnToDate: filter.period?.[1]?.format(API_DATE),
-    auctnSttsCd: filter.auctnSttsCd || undefined,
+    auctnSttsCds: auctionStatusCodes(filter.status),
     pbancSttsCd: filter.pbancSttsCd || undefined,
     auctnType: filter.auctnType || undefined,
+    searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
   };
 }
@@ -94,7 +100,7 @@ const columns: TableColumnsType<AuctionItem> = [
     width: 150,
     align: 'center',
     sorter: true,
-    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={v} />,
+    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
   },
   {
     title: 'Auction Result',
@@ -105,7 +111,21 @@ const columns: TableColumnsType<AuctionItem> = [
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
   },
-  { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center', sorter: true },
+  {
+    title: 'Notice No.',
+    dataIndex: 'ntcNo',
+    width: 130,
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: 'Auction No.',
+    dataIndex: 'auctnNo',
+    width: 150,
+    align: 'center',
+    sorter: true,
+    render: (_v, row) => auctionNoText(row),
+  },
   { title: 'Auction Name', dataIndex: 'auctnNm', width: 280, sorter: true },
   { title: 'NPL', key: 'npl', width: 220, render: (_v, row) => nplText(row) },
   {
@@ -226,9 +246,9 @@ export default function AuctionManagement() {
         </SysFilterItem>
         <SysFilterItem label="Auction Status">
           <AppSelect
-            value={list.draft.auctnSttsCd}
+            value={list.draft.status}
             options={AUCTION_STATUS_OPTIONS}
-            onChange={(v) => list.setDraft({ auctnSttsCd: String(v ?? '') })}
+            onChange={(v) => list.setDraft({ status: String(v ?? '') })}
           />
         </SysFilterItem>
         <SysFilterItem label="Approval Status">
@@ -246,13 +266,12 @@ export default function AuctionManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label="Search" span={2}>
-          <TextInput
-            placeholder="Auction No. or Auction Name"
-            allowClear
-            maxLength={100}
-            value={list.draft.keyword}
-            onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={handleSearch}
+          <AuctionSearchField
+            options={AUCTION_SEARCH_TYPE_OPTIONS}
+            searchType={list.draft.searchType}
+            keyword={list.draft.keyword}
+            onChange={list.setDraft}
+            onSearch={handleSearch}
           />
         </SysFilterItem>
       </SysFilterPanel>
