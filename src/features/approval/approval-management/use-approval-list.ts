@@ -53,7 +53,11 @@ export interface ApprovalListItem extends ApprovalDocument {
 /** Approval requests of the design that wait for the signed-in employee as approver. */
 export function useApprovalList() {
   const me = useAuthStore((s) => s.user);
-  const inbox = useApiQuery<ApprovalInboxItem[]>([...APPROVAL_KEYS.inbox, 'all'], getWholeInbox);
+  const inbox = useApiQuery<ApprovalInboxItem[]>([...APPROVAL_KEYS.inbox, 'all'], getWholeInbox, {
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+  });
 
   // Earlier steps (receiver, officer) also sit in the inbox; they are not approval requests yet.
   const listed = (inbox.data ?? []).flatMap((item) => {
@@ -69,6 +73,8 @@ export function useApprovalList() {
     queries: members.map(({ item }) => ({
       queryKey: APPROVAL_KEYS.detail(item.atrzHstryId),
       queryFn: () => readDetail(item.atrzHstryId),
+      staleTime: 0,
+      refetchOnMount: 'always' as const,
     })),
   });
   const memberNames = new Map(

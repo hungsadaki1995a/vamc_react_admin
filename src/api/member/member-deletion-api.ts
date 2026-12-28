@@ -1,6 +1,6 @@
 import i18n from '@/lib/i18n';
-import { apiGet, apiPost } from '@/api/common/api-utils';
-import type { ApprovalCandidate } from '@/api/member/member-approval-api';
+import { apiPost } from '@/api/common/api-utils';
+import { getApprovalCandidates } from '@/api/common/approval-api';
 
 // Member deletion and restoration API — MemberApprovalController (`/api/v1/members/{mbrNo}/deletion-request`,
 // `/restoration-request`) and ApprovalController (`/api/v1/approvals/{atrzHstryId}/approve|reject`), guard menu
@@ -80,7 +80,7 @@ export const rejectMemberRequest = (atrzHstryId: string, rjctRsn: string) =>
   apiPost<unknown>(`${approvalSession(atrzHstryId)}/reject`, { confirmed: true, rjctRsn });
 
 const approvers = (atrzProcCd: string, stpNo: number) => () =>
-  apiGet<ApprovalCandidate[]>('/api/v1/approvals/candidates', { atrzProcCd, stpNo }, []);
+  getApprovalCandidates({ atrzProcCd, stpNo });
 
 /** Employees who can approve a deletion (roles of step 2 of the deletion process). */
 export const getDeletionApprovers = approvers(
