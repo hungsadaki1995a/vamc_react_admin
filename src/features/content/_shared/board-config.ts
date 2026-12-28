@@ -1,3 +1,4 @@
+import i18n from '@/lib/i18n';
 import type { BoardPath, FileBoard } from '@/api/contents/post-api';
 import type { SortState } from '@/hooks/use-paged-list';
 
@@ -30,6 +31,8 @@ export type BoardConfig = {
   title: string;
   /** Singular noun of the popup title: "Register <itemName>" / "Edit <itemName>". */
   itemName: string;
+  /** Boards that use the title field for a position or a partner name. */
+  titleLabel?: string;
   /** Breadcrumb items between "Content Management" and the title. */
   parents?: readonly string[];
   category: CategoryMode;
@@ -62,10 +65,11 @@ export type BoardConfig = {
   hideSummary?: boolean;
   /** No "Provide English" / Title (EN) / Content (EN) rows (legal documents). */
   noEnglish?: boolean;
-  /** Free tag column / field with this label (document number, section key, partner type…). */
+  /** Tag column / field with this label (document number, section key, partner type…). */
   tag?: {
     label: string;
     requestKey: 'docNumber' | 'tag' | 'sectionKey';
+    options?: CategoryOption[];
     createOnly?: boolean;
     required?: boolean;
     /** Shown before the title (list column) and first in the popup status rows (Notice). */
@@ -97,6 +101,7 @@ const NPL = {
 const ABOUT = {
   board: 'about',
   fileBoard: 'ABOUT',
+  flatFilter: true,
   parents: ['VAMC Introduction Management'],
 } as const;
 
@@ -248,6 +253,9 @@ export const BOARDS = {
     id: 'leadership',
     title: 'Leadership Management',
     itemName: 'Leader',
+    get titleLabel() {
+      return i18n.t('messages.content.about.position');
+    },
     category: {
       kind: 'options',
       label: 'Section',
@@ -262,7 +270,19 @@ export const BOARDS = {
     image: true,
     summary: true,
     person: true,
-    tag: { label: 'Tag', requestKey: 'tag' },
+    tag: {
+      get label() {
+        return i18n.t('messages.content.about.gender');
+      },
+      requestKey: 'tag',
+      required: true,
+      get options() {
+        return [
+          { value: 'M', label: i18n.t('messages.content.about.male') },
+          { value: 'F', label: i18n.t('messages.content.about.female') },
+        ];
+      },
+    },
   },
   /** A07100600 — partner section of the About board */
   partners: {
@@ -270,11 +290,26 @@ export const BOARDS = {
     id: 'partners',
     title: 'Partners Management',
     itemName: 'Partner',
+    get titleLabel() {
+      return i18n.t('messages.content.about.partnerName');
+    },
     category: { kind: 'fixed', value: 'PRTN' },
     categoryKey: 'section',
     statusMode: 'body',
     image: true,
-    tag: { label: 'Partner Type', requestKey: 'tag' },
+    tag: {
+      get label() {
+        return i18n.t('messages.content.about.partnerType');
+      },
+      requestKey: 'tag',
+      required: true,
+      get options() {
+        return [
+          { value: 'DOMESTIC', label: i18n.t('messages.content.about.domestic') },
+          { value: 'FOREIGN', label: i18n.t('messages.content.about.foreign') },
+        ];
+      },
+    },
   },
   /** A07110000 */
   serviceGuide: {

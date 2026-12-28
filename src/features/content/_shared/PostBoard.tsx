@@ -96,6 +96,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   const dialogs = useSysDialogs();
   const { canWrite } = useMenuPermission();
   const { category } = config;
+  const tagOptions = config.tag?.options;
 
   // ── Category options ──────────────────────────────────────────────────────
   const codeOptions = useCommonCodes(category.kind === 'codes' ? category.groupCd : null);
@@ -256,7 +257,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: text,
   };
   const titleColumn: Column = {
-    title: 'Title',
+    title: config.titleLabel ?? 'Title',
     key: 'title',
     dataIndex: 'title',
     sorter: true,
@@ -424,7 +425,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
                 dataIndex: 'tag',
                 width: 150,
                 ellipsis: true,
-                render: text,
+                render: (value?: string) =>
+                  tagOptions?.find((option) => option.value === value)?.label ?? text(value),
               },
             ] as TableColumnsType<PostRow>)
           : []),
@@ -516,7 +518,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
             {rangePicker(filter.period, (period) => setDraft({ period }))}
           </SysFilterItem>
         )}
-        <SysFilterItem label={config.legal ? 'Keyword' : 'Title'}>
+        <SysFilterItem label={config.titleLabel ?? (config.legal ? 'Keyword' : 'Title')}>
           <TextInput
             placeholder={config.legal ? 'Enter number/symbol or document name' : undefined}
             value={filter.keyword}
@@ -577,6 +579,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           config={config}
           pstNo={modalPstNo}
           canWrite={canWrite}
+          initialCategory={config.person ? applied.category : undefined}
           categoryOptions={categoryOptions}
           categoryLabel={categoryLabel}
           legalOptions={legalOptions}
