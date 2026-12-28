@@ -1,5 +1,10 @@
 import type { StatusBadgeColor, StatusBadgeVariant } from '@/components/common/badge/StatusBadge';
-import type { AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
+import type {
+  AuctionItem,
+  AuctionSearchType,
+  BidderItem,
+  BidderSearchType,
+} from '@/api/auction/auction-api';
 
 // Code → label / badge maps and small pure helpers shared by the three Online Auction Management screens.
 // Labels are the English texts of the screen design (v0.8) and of the code master (AUCTN_STTS_CD, …).
@@ -36,6 +41,13 @@ const AUCTION_STATUS_CODES: Record<string, string[]> = {
   COMPLETED: ['ST'],
 };
 
+/** Notice status (`noticeSttsCd`). */
+export const NOTICE_STATUS: Record<string, CodeBadgeSpec> = {
+  DRAFT: { label: 'Draft', color: 'gray' },
+  OPEN: { label: 'Open for Application', color: 'blue' },
+  CLOSED: { label: 'Notice Closed', color: 'navy' },
+};
+
 /** AUCTN_PBANC_STTS_CD — approval of the notice. Not requested shows "-" in lists (design). */
 export const AUCTION_APPROVAL_STATUS: Record<string, CodeBadgeSpec> = {
   DR: { label: 'Not Requested', color: 'gray' },
@@ -51,17 +63,10 @@ export const AUCTION_RESULT: Record<string, CodeBadgeSpec> = {
   SUSPENDED: { label: 'Suspended', color: 'navy', variant: 'filled' },
 };
 
-/** AUCTN_TYPE. */
-export const AUCTION_TYPE_LABELS: Record<string, string> = {
-  EN: 'English Auction',
-  SL: 'Sealed Bid',
-  DT: 'Dutch Auction',
-  RE: 'Re-auction',
-};
-
-export const AUCTION_BID_TYPE_LABELS: Record<string, string> = {
-  GNB: 'General',
-  PXB: 'Proxy',
+/** Why the Collateral Search popup blocks a row. */
+export const COLLATERAL_BLOCK_REASONS: Record<string, string> = {
+  LOCKED: 'Sold, or a linked NPL is in a LOT, in brokerage or sold.',
+  NO_NPL: 'No NPL is linked to this collateral.',
 };
 
 /** DCMNT_RCPT_STTS_CD. */
@@ -74,8 +79,14 @@ export const BIDDER_DOCUMENT_STATUS: Record<string, CodeBadgeSpec> = {
 export const BIDDER_DEPOSIT_STATUS: Record<string, CodeBadgeSpec> = {
   UN: { label: 'Not Paid', color: 'gray' },
   PA: { label: 'Paid', color: 'green' },
-  RF: { label: 'Refunded', color: 'blue' },
+};
+
+/** Deposit processing (`dpstPrcsCd`). */
+export const DEPOSIT_PROCESSING: Record<string, CodeBadgeSpec> = {
+  RP: { label: 'Refund Pending', color: 'orange' },
+  RF: { label: 'Refund Completed', color: 'blue' },
   FF: { label: 'Forfeited', color: 'red' },
+  CV: { label: 'Contract Deposit Conversion', color: 'green' },
 };
 
 /** QLFC_STTS_CD. */
@@ -92,6 +103,12 @@ export const BIDDER_PARTICIPATION_RESULT: Record<string, CodeBadgeSpec> = {
   FR: { label: 'Forced Removal', color: 'red' },
   BW: { label: 'Bid Withdrawn', color: 'orange' },
   AD: { label: 'Award Declined', color: 'orange' },
+};
+
+/** Completed / not completed mark of the step cards and the pre-display check. */
+export const STEP_STATUS: Record<string, CodeBadgeSpec> = {
+  Y: { label: 'Completed', color: 'green' },
+  N: { label: 'Not completed', color: 'gray' },
 };
 
 /** Phases after the regular bidding (AUCTN_PHS_CD), shown under the auction status. */
@@ -112,6 +129,13 @@ export const RENOTICE_SEARCH_TYPE_OPTIONS: SearchTypeOption[] = [
   { value: 'AUCTN_NM', label: 'Auction Name' },
 ];
 
+/** Search criteria of the bidder list; the first one is the default. */
+export const BIDDER_SEARCH_TYPE_OPTIONS: { value: BidderSearchType; label: string }[] = [
+  { value: 'APLCNT_NM', label: 'Member Name' },
+  { value: 'BDR_NO', label: 'Bidder No.' },
+  { value: 'LGN_ID', label: 'Login ID' },
+];
+
 export const NOTICE_TYPE_OPTIONS = [
   { value: false, label: 'New Notice' },
   { value: true, label: 'Re-notice' },
@@ -127,22 +151,25 @@ function toOptions(specs: Record<string, { label: string } | string>) {
 }
 
 export const AUCTION_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(AUCTION_STATUS)];
-export const AUCTION_APPROVAL_OPTIONS = [ALL_OPTION, ...toOptions(AUCTION_APPROVAL_STATUS)];
-export const AUCTION_TYPE_OPTIONS = toOptions(AUCTION_TYPE_LABELS);
-export const AUCTION_TYPE_FILTER_OPTIONS = [ALL_OPTION, ...AUCTION_TYPE_OPTIONS];
-export const AUCTION_BID_TYPE_OPTIONS = toOptions(AUCTION_BID_TYPE_LABELS);
-export const BIDDER_QUALIFICATION_OPTIONS = [ALL_OPTION, ...toOptions(BIDDER_QUALIFICATION)];
+export const NOTICE_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(NOTICE_STATUS)];
+/** Design: Not Requested is not a search condition. */
+export const AUCTION_APPROVAL_OPTIONS = [
+  ALL_OPTION,
+  ...toOptions(AUCTION_APPROVAL_STATUS).filter(({ value }) => value !== 'DR'),
+];
+/** Types a deposit can be changed to. */
+export const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(
+  ({ value }) => value !== 'RF',
+);
 export const YES_NO_OPTIONS = [
   { value: 'Y', label: 'Y' },
   { value: 'N', label: 'N' },
 ];
 
 /** Label of a code, the code itself when unknown, `-` when empty. */
-export function codeText(labels: Record<string, { label: string } | string>, code?: string | null) {
+export function codeText(labels: Record<string, { label: string }>, code?: string | null) {
   if (!code) return '-';
-  const spec = labels[code];
-  if (!spec) return code;
-  return typeof spec === 'string' ? spec : spec.label;
+  return labels[code]?.label ?? code;
 }
 
 /** Status key of `AUCTION_STATUS`, or undefined before the auction number is issued. */
@@ -155,6 +182,38 @@ export function auctionStatusOf(auctnSttsCd?: string | null): string | undefined
 /** Codes to search for a status key; undefined = every status. */
 export function auctionStatusCodes(status: string): string[] | undefined {
   return AUCTION_STATUS_CODES[status];
+}
+
+/** Payment key of `BIDDER_DEPOSIT_STATUS`: a deposit refunded or forfeited later was paid. */
+export function depositPaymentOf(gramtPrcsSeCd?: string | null): string {
+  return !gramtPrcsSeCd || gramtPrcsSeCd === 'UN' ? 'UN' : 'PA';
+}
+
+/** Result of one bidder in the auction, `-` while there is none. */
+export function bidderResultText(bidder: BidderItem): string {
+  if (bidder.qlfcSttsCd === 'WD' || bidder.qlfcSttsCd === 'DQ') {
+    return codeText(BIDDER_QUALIFICATION, bidder.qlfcSttsCd);
+  }
+  if (bidder.ptcpRsltCd) return codeText(BIDDER_PARTICIPATION_RESULT, bidder.ptcpRsltCd);
+  const result = auctionResultOf(bidder.auctnSttsCd);
+  if (result !== 'WON') return codeText(AUCTION_RESULT, result);
+  return bidder.winner ? 'Won' : 'Lost';
+}
+
+/** Why the deposit is processed that way: the reason entered, or the result it follows from. */
+export function depositReasonText(bidder: BidderItem): string {
+  if (bidder.grntePrcsRsn) return bidder.grntePrcsRsn;
+  if (!bidder.dpstPrcsCd) return '-';
+  return bidder.qlfcSttsCd === 'WD'
+    ? 'Participation Withdrawal before the Application Deadline'
+    : bidderResultText(bidder);
+}
+
+/** "Participation Confirmed / Applied". */
+export function bidderCountText(
+  auction: Pick<AuctionItem, 'bidderCount' | 'confirmedCount'>,
+): string {
+  return `${auction.confirmedCount ?? 0} / ${auction.bidderCount ?? 0}`;
 }
 
 /** Result key of `AUCTION_RESULT`, or undefined while the auction has no result yet. */
@@ -172,6 +231,12 @@ export function auctionResultOf(auctnSttsCd?: string | null): string | undefined
     default:
       return undefined;
   }
+}
+
+/** The session is over, with or without a winner. */
+export function isAuctionEnded(auctnSttsCd?: string | null): boolean {
+  const status = auctionStatusOf(auctnSttsCd);
+  return status === 'ENDED' || status === 'COMPLETED';
 }
 
 /** The auctioneer and the rules can be entered until the auction ends. */

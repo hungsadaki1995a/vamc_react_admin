@@ -11,16 +11,23 @@ import {
   getAuctions,
   getRenoticeCandidates,
   requestAuctionApproval,
+  searchAuctionCollaterals,
   updateAuction,
+  updateAuctionPosting,
 } from '@/api/auction/auction-api';
 import type {
   AuctionCollateral,
   AuctionItem,
+  AuctionPostingRequest,
   AuctionRequest,
   AuctionSearch,
+  CollateralSearch,
+  CollateralSearchItem,
   RenoticeSearch,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { commitFileDraft } from '../_shared/file-draft';
+import type { FileDraft } from '../_shared/file-draft';
 
 // Data hooks of Auction Registration Management — the screen never calls the API itself.
 
@@ -33,6 +40,8 @@ const AUCTION_KEYS = {
   detail: (auctnNo: string | null) => ['auction', 'auctions', 'detail', auctnNo] as const,
   renotice: (search: RenoticeSearch, query: PageQuery) =>
     ['auction', 'auctions', 'renotice', search, query] as const,
+  collateralSearch: (search: CollateralSearch, query: PageQuery) =>
+    ['auction', 'auctions', 'collateral-search', search, query] as const,
   collaterals: (bndCd: string | null) => ['auction', 'auctions', 'collaterals', bndCd] as const,
 };
 
@@ -63,6 +72,15 @@ export function useAuctionCollaterals(bndCd: string | null) {
   );
 }
 
+/** Every collateral, with the ones that cannot be selected. */
+export function useCollateralSearch(search: CollateralSearch, query: PageQuery) {
+  return useApiQuery<PageResponse<CollateralSearchItem>>(
+    AUCTION_KEYS.collateralSearch(search, query),
+    () => searchAuctionCollaterals(search, query),
+    { placeholderData: keepPreviousData },
+  );
+}
+
 /** Auctions a re-notice may repeat. */
 export function useRenoticeCandidates(search: RenoticeSearch, query: PageQuery) {
   return useApiQuery<PageResponse<AuctionItem>>(
@@ -81,12 +99,44 @@ export interface SaveAuctionVariables {
   /** null = register. */
   auctnNo: string | null;
   request: AuctionRequest;
+  files: AuctionFileDrafts;
+}
+
+export interface AuctionFileDrafts {
+  thumbnail: FileDraft;
+  documents: FileDraft;
+}
+
+/** The picked files go up first; the save then links them to the auction. */
+async function commitFiles({ thumbnail, documents }: AuctionFileDrafts) {
+  return {
+    thumbnail: await commitFileDraft('THUMBNAIL', thumbnail),
+    documents: await commitFileDraft('DOCUMENT', documents),
+  };
 }
 
 export function useSaveAuction() {
   return useApiAction(
-    ({ auctnNo, request }: SaveAuctionVariables) =>
-      auctnNo === null ? createAuction(request) : updateAuction(auctnNo, request),
+    async ({ auctnNo, request, files }: SaveAuctionVariables) => {
+      const body = { ...request, ...(await commitFiles(files)) };
+      return auctnNo === null ? createAuction(body) : updateAuction(auctnNo, body);
+    },
+    { invalidate: [AUCTION_DOMAIN_KEY] },
+  );
+}
+
+/** Additional Information and Notice Posting of an approved auction. */
+export function useSaveAuctionPosting() {
+  return useApiAction(
+    async ({
+      auctnNo,
+      request,
+      files,
+    }: {
+      auctnNo: string;
+      request: AuctionPostingRequest;
+      files: AuctionFileDrafts;
+    }) => updateAuctionPosting(auctnNo, { ...request, ...(await commitFiles(files)) }),
     { invalidate: [AUCTION_DOMAIN_KEY] },
   );
 }

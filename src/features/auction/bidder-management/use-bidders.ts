@@ -2,31 +2,25 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
 import {
-  approveBidder,
-  cancelBidderDocuments,
-  cancelBidderFee,
-  cancelBidderIdentity,
-  confirmBidderDeposit,
-  confirmBidderDocuments,
-  confirmBidderFee,
-  confirmBidderIdentity,
-  deleteBidder,
-  forfeitBidderDeposit,
   getBidder,
   getBidderAuctions,
+  getBidderSummary,
   getBiddersByAuction,
   refundBidderDeposit,
-  rejectBidder,
-  withdrawBidder,
+  refundBidderDeposits,
+  saveBidder,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBoardSearch,
   AuctionItem,
-  BidderAction,
   BidderItem,
+  BidderSaveRequest,
+  BidderSearch,
+  BidderStatusSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
-import type { ApiResponse } from '@/lib/api/types';
+import { commitFileDraft } from '../_shared/file-draft';
+import type { FileDraft } from '../_shared/file-draft';
 
 // Data hooks of Bidder Management — the screen never calls the API itself.
 
@@ -35,8 +29,9 @@ const BIDDER_KEYS = {
   domain: ['auction'] as const,
   auctions: (search: AuctionBoardSearch, query: PageQuery) =>
     ['auction', 'bidder-auctions', 'list', search, query] as const,
-  list: (auctnNo: string, qlfcSttsCd: string, query: PageQuery) =>
-    ['auction', 'bidders', 'list', auctnNo, qlfcSttsCd, query] as const,
+  list: (auctnNo: string, search: BidderSearch, query: PageQuery) =>
+    ['auction', 'bidders', 'list', auctnNo, search, query] as const,
+  summary: (auctnNo: string) => ['auction', 'bidders', 'summary', auctnNo] as const,
   detail: (bdrNo: string | null) => ['auction', 'bidders', 'detail', bdrNo] as const,
 };
 
@@ -49,12 +44,19 @@ export function useBidderAuctions(search: AuctionBoardSearch, query: PageQuery) 
   );
 }
 
-/** Paged bidders of one auction, optionally of one qualification status. */
-export function useBidders(auctnNo: string, qlfcSttsCd: string, query: PageQuery) {
+/** Paged bidders of one auction. */
+export function useBidders(auctnNo: string, search: BidderSearch, query: PageQuery) {
   return useApiQuery<PageResponse<BidderItem>>(
-    BIDDER_KEYS.list(auctnNo, qlfcSttsCd, query),
-    () => getBiddersByAuction(auctnNo, { qlfcSttsCd: qlfcSttsCd || undefined }, query),
+    BIDDER_KEYS.list(auctnNo, search, query),
+    () => getBiddersByAuction(auctnNo, search, query),
     { placeholderData: keepPreviousData },
+  );
+}
+
+/** Number of bidders per status. */
+export function useBidderSummary(auctnNo: string) {
+  return useApiQuery<BidderStatusSummary>(BIDDER_KEYS.summary(auctnNo), () =>
+    getBidderSummary(auctnNo),
   );
 }
 
@@ -66,55 +68,36 @@ export function useBidder(bdrNo: string | null) {
   });
 }
 
-export interface BidderActionVariables {
+export interface SaveBidderVariables {
   bdrNo: string;
-  action: BidderAction;
-  /** Forfeit / reject / withdraw (mandatory) and refund (optional). */
-  reason?: string;
-  /** Confirm deposit; empty = minimum bid price × deposit rate on the server. */
-  grnteAmt?: number;
-  /** Withdraw: day the bidder asked, YYYY-MM-DD. */
-  wthdrRqstDt?: string;
+  request: BidderSaveRequest;
+  /** Changes of Submitted Documents: the picked files are uploaded first. */
+  documents: FileDraft;
 }
 
-function runBidderAction({
-  bdrNo,
-  action,
-  reason,
-  grnteAmt,
-  wthdrRqstDt,
-}: BidderActionVariables): Promise<ApiResponse<BidderItem | void>> {
-  switch (action) {
-    case 'IDENTITY_CONFIRM':
-      return confirmBidderIdentity(bdrNo);
-    case 'IDENTITY_CANCEL':
-      return cancelBidderIdentity(bdrNo);
-    case 'FEE_CONFIRM':
-      return confirmBidderFee(bdrNo);
-    case 'FEE_CANCEL':
-      return cancelBidderFee(bdrNo);
-    case 'WITHDRAW':
-      return withdrawBidder(bdrNo, reason ?? '', wthdrRqstDt);
-    case 'RECEIPT_CONFIRM':
-      return confirmBidderDocuments(bdrNo);
-    case 'RECEIPT_CANCEL':
-      return cancelBidderDocuments(bdrNo);
-    case 'DEPOSIT_CONFIRM':
-      return confirmBidderDeposit(bdrNo, grnteAmt);
-    case 'DEPOSIT_FORFEIT':
-      return forfeitBidderDeposit(bdrNo, reason ?? '');
-    case 'DEPOSIT_REFUND':
-      return refundBidderDeposit(bdrNo, reason || undefined);
-    case 'APPROVE':
-      return approveBidder(bdrNo);
-    case 'DISQUALIFY':
-      return rejectBidder(bdrNo, reason ?? '');
-    case 'DELETE':
-      return deleteBidder(bdrNo);
-  }
+/** [Save] of the Bidder Detail popup; the lists and the open detail reload afterwards. */
+export function useSaveBidder() {
+  return useApiAction(
+    async ({ bdrNo, request, documents }: SaveBidderVariables) =>
+      saveBidder(bdrNo, { ...request, documents: await commitFileDraft('BIDDER', documents) }),
+    { invalidate: [BIDDER_KEYS.domain] },
+  );
 }
 
-/** One mutation for every bidder action; the lists and the open detail reload afterwards. */
-export function useBidderAction() {
-  return useApiAction(runBidderAction, { invalidate: [BIDDER_KEYS.domain] });
+/** [Refund Completed] of one bidder. */
+export function useRefundDeposit() {
+  return useApiAction(
+    ({ bdrNo, rfndCmptnDate }: { bdrNo: string; rfndCmptnDate: string }) =>
+      refundBidderDeposit(bdrNo, rfndCmptnDate),
+    { invalidate: [BIDDER_KEYS.domain] },
+  );
+}
+
+/** [Refund Completed] of the selected bidders, all or nothing. */
+export function useRefundDeposits() {
+  return useApiAction(
+    ({ auctnNo, bdrNos }: { auctnNo: string; bdrNos: string[] }) =>
+      refundBidderDeposits(auctnNo, bdrNos),
+    { invalidate: [BIDDER_KEYS.domain] },
+  );
 }

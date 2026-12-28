@@ -29,6 +29,9 @@ import {
   auctionTargetText,
   moneyText,
 } from '../_shared/auction-constants';
+import NoticeFilterItems from '../_shared/NoticeFilterItems';
+import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
+import type { NoticeFilter } from '../_shared/notice-filter';
 import LiveAuctionDetailPopup from './LiveAuctionDetailPopup';
 import { useLiveAuctions } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
@@ -37,16 +40,22 @@ import styles from '../_shared/auction.module.scss';
 
 const TITLE = 'Live Auction Management';
 
-interface BoardFilter {
+interface BoardFilter extends NoticeFilter {
   status: string;
   searchType: AuctionSearchType;
   keyword: string;
 }
 
-const INITIAL_FILTER: BoardFilter = { status: '', searchType: 'AUCTN_NM', keyword: '' };
+const INITIAL_FILTER: BoardFilter = {
+  ...INITIAL_NOTICE_FILTER,
+  status: '',
+  searchType: 'AUCTN_NM',
+  keyword: '',
+};
 
 function toSearch(filter: BoardFilter): AuctionBoardSearch {
   return {
+    ...toNoticeSearch(filter),
     auctnSttsCds: auctionStatusCodes(filter.status),
     searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
@@ -136,6 +145,7 @@ export default function LiveAuctionManagement() {
     <SysPage>
       <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
       <SysFilterPanel columns={4}>
+        <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
         <SysFilterItem label="Auction Status">
           <AppSelect
             value={list.draft.status}

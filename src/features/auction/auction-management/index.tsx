@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
-import { AppRangePicker } from '@/components/inputs/AppDatePicker';
-import type { AppRangeValue } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import {
   DateTimeText,
@@ -16,14 +14,9 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_DATE_FORMAT } from '@/config/sys-constants';
-import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
-import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionItem, AuctionSearch, AuctionSearchType } from '@/api/auction/auction-api';
-import { errorMessage } from '@/utils/system-utils';
 import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_APPROVAL_OPTIONS,
@@ -33,58 +26,55 @@ import {
   AUCTION_RESULT,
   AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
-  AUCTION_STATUS_OPTIONS,
-  AUCTION_TYPE_FILTER_OPTIONS,
+  NOTICE_STATUS,
   auctionNoText,
   auctionResultOf,
-  auctionStatusCodes,
   auctionStatusOf,
   auctionTargetText,
   moneyText,
-  nplText,
 } from '../_shared/auction-constants';
-import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import NoticeFilterItems from '../_shared/NoticeFilterItems';
+import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
+import type { NoticeFilter } from '../_shared/notice-filter';
 import AuctionDetailPopup from './AuctionDetailPopup';
 import AuctionFormPopup from './AuctionFormPopup';
-import { API_DATE } from './auction-form';
-import { useAuctions, useDeleteAuctions, useDownloadAuctionsExcel } from './use-auctions';
+import { useAuctions, useDownloadAuctionsExcel } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Registration Management - List (VPA06050101).
 
 const TITLE = 'Auction Registration Management';
 
-interface AuctionFilter {
-  period: AppRangeValue;
-  status: string;
+interface AuctionFilter extends NoticeFilter {
   pbancSttsCd: string;
-  auctnType: string;
   searchType: AuctionSearchType;
   keyword: string;
 }
 
 const INITIAL_FILTER: AuctionFilter = {
-  period: null,
-  status: '',
+  ...INITIAL_NOTICE_FILTER,
   pbancSttsCd: '',
-  auctnType: '',
   searchType: 'AUCTN_NM',
   keyword: '',
 };
 
 function toSearch(filter: AuctionFilter): AuctionSearch {
   return {
-    auctnFromDate: filter.period?.[0]?.format(API_DATE),
-    auctnToDate: filter.period?.[1]?.format(API_DATE),
-    auctnSttsCds: auctionStatusCodes(filter.status),
+    ...toNoticeSearch(filter),
     pbancSttsCd: filter.pbancSttsCd || undefined,
-    auctnType: filter.auctnType || undefined,
     searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
   };
 }
 
 const columns: TableColumnsType<AuctionItem> = [
+  {
+    title: 'Notice Status',
+    dataIndex: 'noticeSttsCd',
+    width: 170,
+    align: 'center',
+    render: (v?: string) => <CodeBadge specs={NOTICE_STATUS} code={v} />,
+  },
   {
     title: 'Approval',
     dataIndex: 'pbancSttsCd',
@@ -127,7 +117,6 @@ const columns: TableColumnsType<AuctionItem> = [
     render: (_v, row) => auctionNoText(row),
   },
   { title: 'Auction Name', dataIndex: 'auctnNm', width: 280, sorter: true },
-  { title: 'NPL', key: 'npl', width: 220, render: (_v, row) => nplText(row) },
   {
     title: 'Collateral',
     key: 'collateral',
@@ -146,17 +135,17 @@ const columns: TableColumnsType<AuctionItem> = [
   },
   {
     title: 'Notice Start',
-    dataIndex: 'pbancBgngDate',
-    width: 120,
+    dataIndex: 'pbancBgngDt',
+    width: 150,
     align: 'center',
-    render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Notice End',
-    dataIndex: 'pbancEndDate',
-    width: 120,
+    title: 'Application Deadline',
+    dataIndex: 'aplyEndDt',
+    width: 160,
     align: 'center',
-    render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    render: (v?: string) => <DateTimeText value={v} />,
   },
   {
     title: 'Auction Start',
@@ -190,79 +179,31 @@ type ModalState =
   | null;
 
 export default function AuctionManagement() {
-  const { toast } = useNotify();
-  const { confirm, alert } = useSysDialogs();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<AuctionFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
   const search = toSearch(list.applied);
   const { data, isFetching, refetch } = useAuctions(search, list.pageQuery);
-  const deleteAuctions = useDeleteAuctions();
   const excel = useDownloadAuctionsExcel();
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [modal, setModal] = useState<ModalState>(null);
 
   const total = data?.totalElements ?? 0;
   const handleSearch = () => {
-    setSelectedKeys([]);
     if (!list.search()) void refetch();
   };
   const handleReset = () => {
-    setSelectedKeys([]);
     if (!list.reset()) void refetch();
-  };
-
-  const handleDelete = () => {
-    if (!selectedKeys.length) {
-      alert(AUCTION_MESSAGES.selectAtLeastOne);
-      return;
-    }
-    confirm({
-      content: AUCTION_MESSAGES.confirmDelete(selectedKeys.length),
-      okText: SYS_DIALOG_LABELS.delete,
-      danger: true,
-      onOk: async () => {
-        try {
-          await deleteAuctions.mutateAsync(selectedKeys);
-          toast.success(SYS_MESSAGES.deleted);
-          setSelectedKeys([]);
-        } catch (error) {
-          toast.error(errorMessage(error));
-        }
-      },
-    });
   };
 
   return (
     <SysPage>
       <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
       <SysFilterPanel columns={4}>
-        <SysFilterItem label="Auction Start" span={2}>
-          <AppRangePicker
-            className={styles.rangePicker}
-            format={SYS_DATE_FORMAT}
-            value={list.draft.period}
-            onChange={(period) => list.setDraft({ period })}
-          />
-        </SysFilterItem>
-        <SysFilterItem label="Auction Status">
-          <AppSelect
-            value={list.draft.status}
-            options={AUCTION_STATUS_OPTIONS}
-            onChange={(v) => list.setDraft({ status: String(v ?? '') })}
-          />
-        </SysFilterItem>
+        <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
         <SysFilterItem label="Approval Status">
           <AppSelect
             value={list.draft.pbancSttsCd}
             options={AUCTION_APPROVAL_OPTIONS}
             onChange={(v) => list.setDraft({ pbancSttsCd: String(v ?? '') })}
-          />
-        </SysFilterItem>
-        <SysFilterItem label="Auction Method">
-          <AppSelect
-            value={list.draft.auctnType}
-            options={AUCTION_TYPE_FILTER_OPTIONS}
-            onChange={(v) => list.setDraft({ auctnType: String(v ?? '') })}
           />
         </SysFilterItem>
         <SysFilterItem label="Search" span={2}>
@@ -280,15 +221,6 @@ export default function AuctionManagement() {
         total={total}
         actions={
           <>
-            {canWrite && (
-              <SysButton
-                disabled={!selectedKeys.length}
-                loading={deleteAuctions.isPending}
-                onClick={handleDelete}
-              >
-                Delete
-              </SysButton>
-            )}
             <SysExcelButton
               disabled={total === 0}
               loading={excel.isPending}
@@ -313,23 +245,12 @@ export default function AuctionManagement() {
         sort={list.sort}
         onSortChange={list.setSort}
         onRowClick={(row) => setModal({ mode: 'detail', auctnNo: row.auctnNo })}
-        rowSelection={
-          canWrite
-            ? {
-                selectedRowKeys: selectedKeys,
-                onChange: (keys) => setSelectedKeys(keys.map(String)),
-              }
-            : undefined
-        }
       />
       <SysPager
         page={list.page}
         pageSize={AUCTION_PAGE_SIZE}
         total={total}
-        onChange={(page) => {
-          setSelectedKeys([]);
-          list.setPage(page);
-        }}
+        onChange={list.setPage}
       />
 
       {modal?.mode === 'detail' && (

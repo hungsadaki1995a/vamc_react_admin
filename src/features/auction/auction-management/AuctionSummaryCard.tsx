@@ -3,9 +3,8 @@ import { formatSysDateTime } from '@/utils/system-utils';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_RESULT,
-  AUCTION_STATUS,
+  NOTICE_STATUS,
   auctionResultOf,
-  auctionStatusOf,
   auctionTargetText,
   depositAmountOf,
   moneyText,
@@ -25,12 +24,13 @@ export default function AuctionSummaryCard({ auction }: { auction?: AuctionItem 
         {
           label: 'Auction No.',
           value: auction?.auctnNo ?? 'Created after approval',
-          sub: auction && noticeTypeText(auction),
-        },
-        {
-          label: 'Auction Status',
-          value: <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(auction?.auctnSttsCd)} />,
-          sub: result && <CodeBadge specs={AUCTION_RESULT} code={result} />,
+          sub: (
+            <>
+              <CodeBadge specs={NOTICE_STATUS} code={auction?.noticeSttsCd ?? 'DRAFT'} />{' '}
+              {result && <CodeBadge specs={AUCTION_RESULT} code={result} />}{' '}
+              {auction ? noticeTypeText(auction) : 'New Notice'}
+            </>
+          ),
         },
         {
           label: 'Auction Name',

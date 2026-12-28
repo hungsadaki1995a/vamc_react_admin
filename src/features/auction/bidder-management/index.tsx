@@ -23,10 +23,15 @@ import {
   AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
   AUCTION_STATUS_OPTIONS,
+  NOTICE_STATUS,
   auctionResultOf,
   auctionStatusCodes,
   auctionStatusOf,
+  bidderCountText,
 } from '../_shared/auction-constants';
+import NoticeFilterItems from '../_shared/NoticeFilterItems';
+import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
+import type { NoticeFilter } from '../_shared/notice-filter';
 import BidderListPopup from './BidderListPopup';
 import { useBidderAuctions } from './use-bidders';
 
@@ -34,16 +39,22 @@ import { useBidderAuctions } from './use-bidders';
 
 const TITLE = 'Bidder Management';
 
-interface BoardFilter {
+interface BoardFilter extends NoticeFilter {
   status: string;
   searchType: AuctionSearchType;
   keyword: string;
 }
 
-const INITIAL_FILTER: BoardFilter = { status: '', searchType: 'AUCTN_NM', keyword: '' };
+const INITIAL_FILTER: BoardFilter = {
+  ...INITIAL_NOTICE_FILTER,
+  status: '',
+  searchType: 'AUCTN_NM',
+  keyword: '',
+};
 
 function toSearch(filter: BoardFilter): AuctionBoardSearch {
   return {
+    ...toNoticeSearch(filter),
     auctnSttsCds: auctionStatusCodes(filter.status),
     searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
@@ -51,6 +62,13 @@ function toSearch(filter: BoardFilter): AuctionBoardSearch {
 }
 
 const columns: TableColumnsType<AuctionItem> = [
+  {
+    title: 'Notice Status',
+    dataIndex: 'noticeSttsCd',
+    width: 170,
+    align: 'center',
+    render: (v?: string) => <CodeBadge specs={NOTICE_STATUS} code={v} />,
+  },
   {
     title: 'Auction Status',
     dataIndex: 'auctnSttsCd',
@@ -82,21 +100,21 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'bidderCount',
     width: 150,
     align: 'center',
-    render: (v?: number) => v ?? 0,
+    render: (_v, row) => bidderCountText(row),
   },
   {
     title: 'Notice Start',
-    dataIndex: 'pbancBgngDate',
-    width: 120,
+    dataIndex: 'pbancBgngDt',
+    width: 150,
     align: 'center',
-    render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Notice End',
-    dataIndex: 'pbancEndDate',
-    width: 120,
+    title: 'Application Deadline',
+    dataIndex: 'aplyEndDt',
+    width: 160,
     align: 'center',
-    render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    render: (v?: string) => <DateTimeText value={v} />,
   },
   {
     title: 'Auction Start',
@@ -132,6 +150,7 @@ export default function BidderManagement() {
     <SysPage>
       <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
       <SysFilterPanel columns={4}>
+        <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
         <SysFilterItem label="Auction Status">
           <AppSelect
             value={list.draft.status}
