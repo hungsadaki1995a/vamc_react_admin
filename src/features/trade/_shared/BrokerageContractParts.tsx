@@ -29,6 +29,7 @@ import {
   summaryPrice,
 } from './brokerage-contract-display';
 import type { ScheduleRow } from './brokerage-contract-form';
+import { isStepReached, stepLines, stepPhase } from './sale-contract-display';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
@@ -90,7 +91,11 @@ export function ContractSummary({
   onStaff?: () => void;
 }) {
   const price = summaryPrice(kind, d);
-  const days = kind === 'sale' && !isMasterAnnex(d.ctrtSeCd) ? remainingBadge(d) : null;
+  // "D-n" within 30 days of the end date, "D+n" after it.
+  const days =
+    kind === 'sale' && !isMasterAnnex(d.ctrtSeCd) && (d.remainingDays ?? 31) <= 30
+      ? remainingBadge(d)
+      : null;
   const note = counterpartyNote(kind, member);
   return (
     <div className={form.summary}>
@@ -124,7 +129,9 @@ export function ContractSummary({
         <strong>{periodText(kind, d)}</strong>
         {days && (
           <div className={form.badges}>
-            <StatusBadge color={days.color}>{days.text}</StatusBadge>
+            <StatusBadge color={(d.remainingDays ?? 0) < 0 ? 'gray' : days.color}>
+              {days.text}
+            </StatusBadge>
           </div>
         )}
       </div>
@@ -158,16 +165,30 @@ export function ContractStepper({
   onSelect: (index: number) => void;
 }) {
   const current = currentStepIndex(d);
+  const sale = kind === 'sale';
+  /** Purchase: only the step the contract is at shows where its documents stand. */
+  const purchaseLines = (index: number) =>
+    stepDocuments(kind, d, index).map((document) => ({
+      key: document.code,
+      label: documentText(document.code),
+      state: index === current && document.state !== 'NOT_STARTED' ? document.state : null,
+    }));
   return (
     <ol className={form.stepper}>
       {CONTRACT_STEPS.map((step, index) => {
-        const phase: Phase = index < current ? 'completed' : index === current ? 'current' : 'next';
+        const phase: Phase = sale
+          ? stepPhase(d, index)
+          : index < current
+            ? 'completed'
+            : index === current
+              ? 'current'
+              : 'next';
         return (
           <li key={step} data-phase={phase}>
             <button
               type="button"
               className={parts.stepButton}
-              disabled={index > current}
+              disabled={sale ? !isStepReached(d, index) : index > current}
               aria-current={index === current ? 'step' : undefined}
               onClick={() => onSelect(index)}
             >
@@ -176,15 +197,11 @@ export function ContractStepper({
                 <strong>{progressText(step)}</strong>
               </span>
               <span className={styles.docs}>
-                {stepDocuments(kind, d, index).map((document) => {
-                  // Only the step the contract is at shows where its documents stand.
-                  const state =
-                    index === current && document.state !== 'NOT_STARTED'
-                      ? documentState(document.state)
-                      : null;
+                {(sale ? stepLines(d, index) : purchaseLines(index)).map((line) => {
+                  const state = documentState(line.state);
                   return (
-                    <span key={document.code} className={styles.docRow}>
-                      <span>{documentText(document.code)}</span>
+                    <span key={line.key} className={styles.docRow}>
+                      <span>{line.label}</span>
                       {state && <StatusBadge color={state.color}>{state.text}</StatusBadge>}
                     </span>
                   );
@@ -202,16 +219,20 @@ export function ContractStepper({
 export function SubTitle({
   number,
   title,
+  badge,
   children,
 }: {
   number: number;
   title: string;
+  /** Label next to the title, e.g. "D-25". */
+  badge?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className={styles.subTitle}>
       <span className={styles.subNumber}>{number}</span>
       <h4>{title}</h4>
+      {badge}
       {children && <span className={styles.subActions}>{children}</span>}
     </div>
   );

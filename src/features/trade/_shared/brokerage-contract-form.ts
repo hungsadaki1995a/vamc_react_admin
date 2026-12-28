@@ -123,9 +123,14 @@ export type DraftErrors = Partial<
 
 const required = (label: string) => text('messages.sys.fieldRequired', { label });
 
-export function validateDraft(form: DraftForm, d: FeeSource): DraftErrors {
+export function validateDraft(
+  form: DraftForm,
+  d: FeeSource,
+  /** An extension annex has no document number of its own. */
+  withDocumentNo = true,
+): DraftErrors {
   const errors: DraftErrors = {};
-  if (!form.docNo.trim()) errors.docNo = required(bc('documentNo'));
+  if (withDocumentNo && !form.docNo.trim()) errors.docNo = required(bc('documentNo'));
   if (!form.approver) errors.approver = required(bc('approver'));
   if (form.feeYn === 'N') return errors;
 
@@ -211,27 +216,26 @@ const TIMING_EVENTS: Record<BalanceTiming, string> = {
   RPT: 'schedule.ofReport',
 };
 
-const timingText = (
-  days: number | null | undefined,
-  type: DayType | undefined,
-  timing: BalanceTiming,
-) =>
+const timingText = (days: number | null | undefined, type: DayType | undefined, event: string) =>
   bc(`schedule.within${type === 'CAL' ? 'Calendar' : 'Business'}`, {
     days: days ?? DEFAULT_DAYS,
-    event: bc(TIMING_EVENTS[timing]),
+    event: bc(event),
   });
 
 /** Payment Schedule of the Details; no rows without a fee. */
 export function feeSchedule(
   terms?: FeeTerms | null,
   defaultTiming: BalanceTiming = 'SALE',
+  /** What "execution" is called: an extension annex counts from its own. */
+  executionEvent = TIMING_EVENTS.EXEC,
 ): { rows: ScheduleRow[]; total?: string } {
+  const events = { ...TIMING_EVENTS, EXEC: executionEvent };
   if (terms?.feeYn !== 'Y') return { rows: [] };
   const notFixed = terms.feeUnfxYn === 'Y';
   if (!notFixed && terms.feeAmt == null) return { rows: [] };
   const currency = terms.crncCd || 'VND';
   const balanceTiming = notFixed ? 'SALE' : (terms.balncPayTmCd ?? defaultTiming);
-  const balanceWhen = timingText(terms.balncPayDayCnt, terms.balncDaySeCd, balanceTiming);
+  const balanceWhen = timingText(terms.balncPayDayCnt, terms.balncDaySeCd, events[balanceTiming]);
   if (terms.prAmtYn !== 'Y' || balanceTiming === 'EXEC') {
     return {
       rows: [
@@ -253,7 +257,7 @@ export function feeSchedule(
         key: 'advance',
         type: bc('schedule.advance'),
         amount: `${moneyText(advance, currency)}${share}`,
-        timing: timingText(terms.prAmtPayDayCnt, terms.prAmtDaySeCd, 'EXEC'),
+        timing: timingText(terms.prAmtPayDayCnt, terms.prAmtDaySeCd, events.EXEC),
       },
       {
         key: 'balance',

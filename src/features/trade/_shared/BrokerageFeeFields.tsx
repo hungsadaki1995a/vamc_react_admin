@@ -242,7 +242,9 @@ export default function BrokerageFeeFields({
                 </span>
                 {isBelowMinimum(value, minimum) && (
                   <span className={styles.warning}>
-                    {bc('fee.belowMinimum', { amount: moneyText(minimum, currency) })}
+                    {kind === 'sale'
+                      ? bc('fee.belowMinimumSale')
+                      : bc('fee.belowMinimum', { amount: moneyText(minimum, currency) })}
                   </span>
                 )}
               </Field>

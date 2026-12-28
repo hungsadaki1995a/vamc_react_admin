@@ -17,6 +17,7 @@ import {
   isMasterAnnex,
   periodRuleText,
   priceLabel,
+  summaryPrice,
   targetLines,
 } from './brokerage-contract-display';
 import { feeSchedule, feeText } from './brokerage-contract-form';
@@ -24,8 +25,15 @@ import { printElement } from './brokerage-contract-print';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// View Contract (VPA050203P03): the contract terms as entered, to read or to print. The official contract form is
-// rendered by the report server, which this application has no viewer for; the sheet says so.
+// View Contract (VPA050203P03): the contract terms or the termination confirmation as entered, to read or to print.
+// The official form is rendered by the report server, which this application has no viewer for; the sheet says so.
+
+export interface TerminationSheet {
+  reason: string;
+  /** DD-MM-YYYY */
+  endDate: string;
+  discontinuation?: string;
+}
 
 export default function BrokerageContractView({
   kind,
@@ -33,6 +41,7 @@ export default function BrokerageContractView({
   member,
   terms,
   documentNo,
+  termination,
   print,
   onClose,
 }: {
@@ -42,13 +51,15 @@ export default function BrokerageContractView({
   /** The stored fee terms, or the ones being typed in Edit. */
   terms?: FeeTerms | null;
   documentNo?: string;
+  /** Given: the sheet is the termination confirmation of the contract, not the contract. */
+  termination?: TerminationSheet;
   /** Opened by [Print]: the print dialog follows at once. */
   print?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const sheet = useRef<HTMLDivElement>(null);
-  const heading = bc(`${kind}.contractHeading`);
+  const heading = termination ? bc('termination.heading') : bc(`${kind}.contractHeading`);
   const schedule = feeSchedule(terms);
 
   const printSheet = () => {
@@ -69,7 +80,7 @@ export default function BrokerageContractView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [print]);
 
-  const rows: [string, React.ReactNode][] = [
+  const contractRows: [string, React.ReactNode][] = [
     [bc('contractNo'), d.srvcCtrtNo || '-'],
     [bc('documentNo'), documentNo || '-'],
     ...(isMasterAnnex(d.ctrtSeCd)
@@ -114,6 +125,24 @@ export default function BrokerageContractView({
       ? []
       : ([[bc('contractPeriod'), periodRuleText(kind)]] as [string, React.ReactNode][])),
   ];
+
+  // A confirmation names the contract it closes, why and as of when; the terms stay with the contract.
+  const rows: [string, React.ReactNode][] = termination
+    ? [
+        ...contractRows.filter(([label]) =>
+          [bc('contractNo'), bc('documentNo'), bc('counterparty'), bc('targets')].includes(label),
+        ),
+        [summaryPrice(kind, d).note, summaryPrice(kind, d).value] as [string, React.ReactNode],
+        [bc('termination.reason'), termination.reason],
+        ...(termination.discontinuation
+          ? ([[bc('discontinue.reason'), termination.discontinuation]] as [
+              string,
+              React.ReactNode,
+            ][])
+          : []),
+        [bc('termination.endDate'), termination.endDate] as [string, React.ReactNode],
+      ]
+    : contractRows;
 
   return (
     <Popup

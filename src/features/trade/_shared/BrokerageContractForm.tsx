@@ -21,10 +21,9 @@ import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
 import { memberItemFor } from '@/features/member/member-list/use-members';
 import { isSameQuery } from '@/utils/query-utils';
 import { errorMessage } from '@/utils/system-utils';
-import { CollapsibleBlock, Field, LimitedTextArea, PickInput } from './ApplicationFields';
-import { common, moneyText, text } from './application-display';
+import { CollapsibleBlock, Field, PickInput } from './ApplicationFields';
+import { common, moneyText } from './application-display';
 import {
-  ContractBadges,
   ContractStepper,
   ContractSummary,
   CounterpartyText,
@@ -34,6 +33,7 @@ import {
 import BrokerageContractHistory from './BrokerageContractHistory';
 import BrokerageContractView from './BrokerageContractView';
 import BrokerageFeeFields from './BrokerageFeeFields';
+import DiscontinueRows from './DiscontinueRows';
 import ExecutedCopySection from './ExecutedCopySection';
 import {
   CONTRACT_STEPS,
@@ -50,16 +50,18 @@ import {
   progressText,
   targetLines,
 } from './brokerage-contract-display';
-import { REASON_MAX, toDraftForm, toDraftRequest, validateDraft } from './brokerage-contract-form';
+import { toDraftForm, toDraftRequest, validateDraft } from './brokerage-contract-form';
 import type { DraftErrors, DraftForm } from './brokerage-contract-form';
+import { isExpired } from './sale-contract-display';
+import SaleContractEdit from './SaleContractEdit';
 import {
   useBrokerageContract,
   useBrokerageMember,
   useConfirmBrokerageFee,
-  useDiscontinueContract,
   useSaveContractDraft,
 } from './use-brokerage-contracts';
 import { useContractFiles } from './use-contract-files';
+import { useDiscontinuation } from './use-discontinuation';
 import { useStepBlocks } from './use-step-blocks';
 import { useContractApprovalHistories } from './use-trade-contract-actions';
 import form from './application-form.module.scss';
@@ -70,12 +72,13 @@ import styles from './brokerage-contract.module.scss';
 // policies 5029:170653 / 5029:179025): the draft contract with its fee, the fully executed copy and the
 // discontinuation. Steps 2–4 show what the server holds.
 
-/** Block the list action button lands on. */
-export type ContractFocus = 'draft' | 'final' | 'sale' | 'fee' | 'termination';
+/** Block the list action button lands on; `annex` is the extension annex of a sale contract. */
+export type ContractFocus = 'draft' | 'final' | 'annex' | 'sale' | 'fee' | 'termination';
 
 const FOCUS_STEP: Record<ContractFocus, number> = {
   draft: 0,
   final: 0,
+  annex: 1,
   sale: 1,
   fee: 2,
   termination: 3,
@@ -110,7 +113,17 @@ export default function BrokerageContractForm(props: Props) {
       </Popup>
     );
   }
-  return <Edit key={props.id} detail={detail} {...props} />;
+  // A sale contract past its draft step has its own screen per step.
+  const afterDraft =
+    props.kind === 'sale' &&
+    (currentStepIndex(detail) > 0 ||
+      detail.progressLabelCd === 'DISCONTINUED' ||
+      isExpired(detail));
+  return afterDraft ? (
+    <SaleContractEdit key={props.id} detail={detail} {...props} />
+  ) : (
+    <Edit key={props.id} detail={detail} {...props} />
+  );
 }
 
 type SubPopup = 'history' | 'member' | 'approver' | 'preview' | 'print';
@@ -129,15 +142,12 @@ function Edit({
   const member = useBrokerageMember(kind, id).data ?? undefined;
   const histories = useContractApprovalHistories(TRADE_CONTRACT_KIND[kind], id).data ?? [];
   const save = useSaveContractDraft();
-  const discontinue = useDiscontinueContract();
+  const discontinuation = useDiscontinuation(kind, id);
   const pay = useConfirmBrokerageFee();
   const files = useContractFiles();
 
   const [values, setValues] = useState<DraftForm>(() => toDraftForm(d));
   const [errors, setErrors] = useState<DraftErrors>({});
-  const [discontinuing, setDiscontinuing] = useState(false);
-  const [reason, setReason] = useState('');
-  const [reasonError, setReasonError] = useState('');
   const [sub, setSub] = useState<SubPopup | null>(null);
   const close = () => setSub(null);
 
@@ -148,7 +158,6 @@ function Edit({
   const editable = can('UPDATE_DRAFT') && !inApproval;
   const canUpload = can('UPLOAD_EXECUTED_COPY') || can('REPLACE_EXECUTED_COPY');
   const approved = draftState(d) === 'APPROVED';
-  const discontinued = d.progressLabelCd === 'DISCONTINUED';
 
   const current = currentStepIndex(d);
   const last = Math.max(current, focus ? FOCUS_STEP[focus] : 0);
@@ -185,23 +194,9 @@ function Edit({
   };
 
   const handleSave = async () => {
-    if (discontinuing) {
-      if (!reason.trim()) {
-        setReasonError(text('messages.sys.fieldRequired', { label: bc('discontinue.reason') }));
-        return;
-      }
+    if (discontinuation.open) {
       // Discontinuing ends the contract: an unfinished draft is not saved with it.
-      const unsaved = editable && !isSameQuery(values, toDraftForm(d));
-      dialog.confirm({
-        content: bc(unsaved ? 'messages.confirmDiscontinueUnsaved' : 'messages.confirmDiscontinue'),
-        onOk: async () => {
-          const done = await run(
-            () => discontinue.mutateAsync({ kind, id, reason: reason.trim() }),
-            bc('messages.discontinued'),
-          );
-          if (done) onClose();
-        },
-      });
+      discontinuation.submit(editable && !isSameQuery(values, toDraftForm(d)), onClose);
       return;
     }
     const next = validateDraft(values, d);
@@ -230,8 +225,8 @@ function Edit({
       <ActionButton
         intent="primary"
         appearance="filled"
-        loading={save.isPending || discontinue.isPending}
-        disabled={!editable && !discontinuing}
+        loading={save.isPending || discontinuation.pending}
+        disabled={!editable && !discontinuation.open}
         onClick={() => void handleSave()}
       >
         {t('common.save')}
@@ -320,55 +315,12 @@ function Edit({
           <ContractSummary kind={kind} detail={d} member={member} />
           <ContractStepper kind={kind} detail={d} onSelect={blocks.goTo} />
 
-          <div className={form.table}>
-            <div className={form.row}>
-              <Field label={bc('progressStatus')}>
-                <div className={styles.statusRow}>
-                  <span className={styles.badges}>
-                    <ContractBadges kind={kind} detail={d} />
-                  </span>
-                  {can('DISCONTINUE') && (
-                    <ActionButton
-                      intent={discontinuing ? 'secondary' : 'danger'}
-                      appearance="outlined"
-                      onClick={() => {
-                        setDiscontinuing((value) => !value);
-                        setReason('');
-                        setReasonError('');
-                      }}
-                    >
-                      {bc(discontinuing ? 'discontinue.cancel' : 'discontinue.button')}
-                    </ActionButton>
-                  )}
-                </div>
-              </Field>
-            </div>
-            {discontinuing && (
-              <div className={form.row}>
-                <Field label={bc('discontinue.reason')} required error={reasonError}>
-                  <LimitedTextArea
-                    label={bc('discontinue.reason')}
-                    value={reason}
-                    max={REASON_MAX}
-                    rows={5}
-                    placeholder={bc('discontinue.placeholder')}
-                    invalid={!!reasonError}
-                    onChange={(value) => {
-                      setReason(value);
-                      setReasonError('');
-                    }}
-                  />
-                </Field>
-              </div>
-            )}
-            {discontinued && (
-              <div className={form.row}>
-                <Field label={bc('discontinue.reason')}>
-                  <div className={parts.pre}>{d.discontinuation?.reason || '-'}</div>
-                </Field>
-              </div>
-            )}
-          </div>
+          <DiscontinueRows
+            kind={kind}
+            detail={d}
+            allowed={can('DISCONTINUE')}
+            discontinuation={discontinuation}
+          />
 
           {last === 0
             ? draftAndFinal

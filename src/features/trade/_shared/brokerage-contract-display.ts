@@ -59,6 +59,8 @@ const STATE_COLORS: Record<string, StatusBadgeColor> = {
   APPROVED: 'green',
   COMPLETED: 'green',
   PAID: 'green',
+  // Sale: a contract without a fee skips the payment step.
+  SKIPPED: 'gray',
   // Consulting: an additional consultation the member asked for.
   RECEIVED: 'orange',
 };
@@ -181,16 +183,17 @@ export function periodText(kind: BrokerageKind, d: BrokerageContract) {
 export const periodRuleText = (kind: BrokerageKind) =>
   bc(kind === 'sale' ? 'period.oneYearFromExecution' : 'period.fromExecution');
 
+/** "extended once" / "extended 2 times". */
+export const extendedText = (count: number) =>
+  count === 1 ? bc('extendedOnce') : bc('extendedTimes', { count });
+
 /** The amount of the summary card and what it is. */
 export function summaryPrice(kind: BrokerageKind, d: BrokerageContract) {
   const registered = d.purchasePriceLabelCd === 'FINAL' || d.rltrPrc != null;
   const amount = d.purchasePrice ?? (registered ? d.rltrPrc : d.prpPrc);
-  const note = [
-    registered ? bc('finalPrice') : priceLabel(kind),
-    !registered && !!d.extensionCount && bc('extendedTimes', { count: d.extensionCount }),
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const label = registered ? bc('finalPrice') : priceLabel(kind);
+  const note =
+    !registered && d.extensionCount ? `${label} (${extendedText(d.extensionCount)})` : label;
   return { value: moneyText(amount, d.crncCd), note };
 }
 
@@ -351,9 +354,19 @@ export function approvalRounds(histories: ContractApprovalHistory[], processCd: 
   return rounds.sort((a, b) => (a.requestedAt ?? '').localeCompare(b.requestedAt ?? ''));
 }
 
-/** "1st / Staff in Charge X / Approver Y / In Approval (requested 10-09-2026)". */
-export function approvalRoundText(item: ContractApprovalHistory, index: number, staff?: string) {
-  const round = index + 1;
+/** "1st", "2nd", … */
+export const roundText = (round: number) => bc(`approval.round.${ordinalKey(round)}`, { round });
+
+/**
+ * "1st / Staff in Charge X / Approver Y / In Approval (requested 10-09-2026)". A rejection reason closes the line
+ * unless the screen shows it on its own row (`withComment` false).
+ */
+export function approvalRoundText(
+  item: ContractApprovalHistory,
+  index: number,
+  staff?: string,
+  withComment = true,
+) {
   const status =
     item.atrzSttsCd === 'COMPLETED'
       ? [bc('states.APPROVED'), bc('approval.date', { date: dateText(item.decidedAt) })]
@@ -363,11 +376,11 @@ export function approvalRoundText(item: ContractApprovalHistory, index: number, 
             `${bc('states.IN_APPROVAL')} (${bc('approval.requested', { date: dateText(item.requestedAt) })})`,
           ];
   return [
-    bc(`approval.round.${ordinalKey(round)}`, { round }),
+    roundText(index + 1),
     bc('approval.staff', { name: staff || '-' }),
     bc('approval.approver', { name: item.approverEmpNm || '-' }),
     ...status,
-    item.atrzSttsCd === 'REJECTED' && item.comment,
+    withComment && item.atrzSttsCd === 'REJECTED' && item.comment,
   ]
     .filter(Boolean)
     .join(' / ');

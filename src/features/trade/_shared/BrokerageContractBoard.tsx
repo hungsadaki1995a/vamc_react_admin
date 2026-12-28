@@ -144,8 +144,8 @@ export default function BrokerageContractBoard({
       setRequest(row);
       return;
     }
-    // Writing an extension annex has no screen yet: its contract is shown.
-    const focus = row.documentCd === 'EXTENSION_ANNEX' ? undefined : ACTION_FOCUS[row.actionCd!];
+    // An extension annex is written and signed on the contract it extends.
+    const focus = row.documentCd === 'EXTENSION_ANNEX' ? 'annex' : ACTION_FOCUS[row.actionCd!];
     if (focus) setForm({ id: row.srvcCtrtCd, focus });
     else setDetailId(row.srvcCtrtCd);
   };
@@ -380,7 +380,7 @@ export default function BrokerageContractBoard({
           id={detailId}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
-          onEdit={() => setForm({ id: detailId })}
+          onEdit={(focus) => setForm({ id: detailId, focus })}
         />
       )}
       {/* Closing Edit goes back to what was behind it: the details, or the list. */}

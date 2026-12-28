@@ -143,6 +143,8 @@ export interface TradeNpl {
   ovdIntAmt?: number;
   /** Disclosure status: BF, ON (listed), SP, SC. */
   expsrSttsCd?: string;
+  /** Listing start date (ddMMyyyy); empty until the NPL is first disclosed. */
+  expsrBgngDmy?: string;
   cltrAstCnt?: number;
   bndCd?: string;
   bndNm?: string;

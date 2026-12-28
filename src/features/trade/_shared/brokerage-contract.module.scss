@@ -91,6 +91,17 @@ $blue: var(--color-blue-600, #005be2);
   color: $text-faint;
 }
 
+/* Sale steps 2–4: the reason an approval was rejected; how a fee was calculated. */
+.rejection {
+  color: var(--color-red-600, #d92d20);
+}
+
+.feeNote {
+  font-size: 11px;
+  line-height: 16px;
+  color: $text-sub;
+}
+
 .inline {
   display: flex;
   flex-wrap: wrap;
@@ -197,6 +208,17 @@ $blue: var(--color-blue-600, #005be2);
   color: $text;
 }
 
+/* "Fee Terms" and "Approval" within the section of an extension annex. */
+.subGroup {
+  margin-top: 12px;
+}
+
+/* Extension period of an annex: a fixed width, its previous period next to it. */
+.periodBox {
+  width: 220px;
+  max-width: 100%;
+}
+
 .warning {
   font-size: 12px;
   line-height: 16px;
@@ -220,6 +242,10 @@ $blue: var(--color-blue-600, #005be2);
   > :first-child {
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  > :not(:first-child) {
+    flex: none;
   }
 }
 
