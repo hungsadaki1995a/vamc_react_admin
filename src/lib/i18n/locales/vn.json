@@ -233,6 +233,18 @@
         "bodyVnRequired": "Nội dung (VN) là bắt buộc."
       },
       "orgChart": {
+        "title": "Quản lý sơ đồ tổ chức",
+        "contentManagement": "Quản lý nội dung",
+        "aboutManagement": "Quản lý giới thiệu VAMC",
+        "chartImage": "Ảnh sơ đồ ({{lang}})",
+        "body": "Nội dung ({{lang}})",
+        "preview": "Xem trước",
+        "upload": "Tải tệp lên",
+        "remove": "Gỡ {{label}}",
+        "dropImage": "Kéo thả ảnh vào đây.",
+        "noImage": "Chưa có ảnh.",
+        "imageNotFound": "Không tìm thấy ảnh sơ đồ tổ chức.",
+        "reuploadImage": "Không tìm thấy ảnh sơ đồ tổ chức. Vui lòng tải lại ảnh lên và lưu thay đổi.",
         "loadFailed": "Không thể tải sơ đồ tổ chức.",
         "invalidImage": "Chỉ có thể tải lên tệp PNG, JPG, JPEG dung lượng tối đa 10MB.",
         "imageVnRequired": "Hình ảnh sơ đồ tổ chức (VN) là bắt buộc.",
