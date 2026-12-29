@@ -13,7 +13,9 @@ import AuctionNoticeViewPopup from './AuctionNoticeViewPopup';
 /** Business detail opened from Approval Management. */
 export type ApprovalView =
   | { type: 'member' | 'npl' | 'collateral' | 'auction'; id: string }
-  | { type: 'application' | 'contract'; kind: TradeAppKind; id: string };
+  | { type: 'application'; kind: TradeAppKind; id: string }
+  /** `termination`: the termination record instead of the contract. */
+  | { type: 'contract'; kind: TradeAppKind; id: string; termination?: boolean };
 
 const nothing = () => {};
 
@@ -64,9 +66,14 @@ export default function ApprovalTargetViewer({
       );
     case 'contract':
       return view.kind === 'consulting' ? (
-        <ConsultingListView id={view.id} onClose={onClose} />
+        <ConsultingListView id={view.id} termination={view.termination} onClose={onClose} />
       ) : (
-        <BrokerageListView kind={view.kind} id={view.id} onClose={onClose} />
+        <BrokerageListView
+          kind={view.kind}
+          id={view.id}
+          termination={view.termination}
+          onClose={onClose}
+        />
       );
   }
 }

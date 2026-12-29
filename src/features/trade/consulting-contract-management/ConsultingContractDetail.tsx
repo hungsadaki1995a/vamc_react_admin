@@ -37,11 +37,7 @@ import {
   finalState,
 } from '../_shared/brokerage-contract-display';
 import { feeSchedule, feeText } from '../_shared/brokerage-contract-form';
-import {
-  discontinuationText,
-  terminationReasonCode,
-  terminationReasonText,
-} from '../_shared/sale-contract-display';
+import { storedTermination } from '../_shared/sale-contract-display';
 import { TerminationBlock } from '../_shared/SaleContractBlocks';
 import {
   useBrokerageMember,
@@ -533,10 +529,7 @@ function Details({
           detail={d}
           member={member}
           application={application}
-          termination={{
-            reason: terminationReasonText(terminationReasonCode(d)),
-            discontinuation: discontinued ? discontinuationText(d) : undefined,
-          }}
+          termination={storedTermination(d)}
           print={sub === 'terminationPrint'}
           onClose={close}
         />

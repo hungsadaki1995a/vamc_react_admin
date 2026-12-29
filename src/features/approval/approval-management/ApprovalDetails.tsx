@@ -329,7 +329,14 @@ function BrokerageContractDetails({ row, session, onView, showNotice }: DetailPr
         <ViewDocument
           name={t(`approval.management.shortDocuments.${row.document}`)}
           disabled={!id}
-          onView={() => onView({ type: 'contract', kind, id: id as string })}
+          onView={() =>
+            onView({
+              type: 'contract',
+              kind,
+              id: id as string,
+              termination: row.document === 'draftTermination',
+            })
+          }
         />
       ),
     },
@@ -391,7 +398,12 @@ function ConsultingContractDetails({ row, session, onView, showNotice }: DetailP
                         name: file.fileNm ?? 'consulting-report',
                       }),
                     )
-                  : onView({ type: 'contract', kind: 'consulting', id: id as string })
+                  : onView({
+                      type: 'contract',
+                      kind: 'consulting',
+                      id: id as string,
+                      termination: row.document === 'draftTermination',
+                    })
               }
             />
           ),
