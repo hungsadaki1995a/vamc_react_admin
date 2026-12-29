@@ -1,32 +1,28 @@
 import { useState } from 'react';
-import dayjs from 'dayjs';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { useAuthStore } from '@/stores/auth-store';
+import { SYS_MESSAGES } from '@/config/sys-messages';
+import { useNotify } from '@/hooks/use-notify';
+import { errorMessage } from '@/utils/system-utils';
 import ExcelFileField from '../_shared/ExcelFileField';
-import type { BulkUpload } from './cic-mock-data';
+import { useUploadCicFile } from './use-cic-data';
 
 // Upload File (VPA040100P01): one original Excel (.xlsx) received from CIC, as is. The file content is not checked
 // here: the batch validates it and converts it into the Integrated Form.
 
-interface CicUploadModalProps {
-  onClose: () => void;
-  /** No API yet: the file is added to the list as Not Run. */
-  onRegistered: (upload: BulkUpload) => void;
-}
-
-export default function CicUploadModal({ onClose, onRegistered }: CicUploadModalProps) {
-  const userId = useAuthStore((s) => s.user?.usrId);
+export default function CicUploadModal({ onClose }: { onClose: () => void }) {
+  const { toast } = useNotify();
   const [file, setFile] = useState<File | null>(null);
+  const upload = useUploadCicFile();
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!file) return;
-    onRegistered({
-      id: `upload-${Date.now()}`,
-      uploadedAt: dayjs().toISOString(),
-      fileName: file.name,
-      result: 'NOT_RUN',
-      uploadedBy: userId ?? '-',
-    });
+    try {
+      await upload.mutateAsync(file);
+      onClose();
+      toast.success(SYS_MESSAGES.registered);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
 
   return (
@@ -38,13 +34,15 @@ export default function CicUploadModal({ onClose, onRegistered }: CicUploadModal
       submitText="Register"
       cancelText="Close"
       submitDisabled={!file}
-      onSubmit={handleRegister}
+      submitting={upload.isPending}
+      onSubmit={() => void handleRegister()}
       onCancel={onClose}
     >
       <ExcelFileField
         file={file}
         fileType="CIC Template (.xlsx)"
         hint="1 Excel file (.xlsx) received from CIC"
+        disabled={upload.isPending}
         onPick={setFile}
       />
     </SysFormModal>

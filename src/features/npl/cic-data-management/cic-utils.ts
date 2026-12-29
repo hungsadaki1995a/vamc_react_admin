@@ -24,7 +24,7 @@ export const CIC_LABEL_WIDTH = 210;
 
 /** Counts in the design's number format: 1.250. */
 export function formatCount(value?: number): string {
-  return value === undefined ? '-' : value.toLocaleString('vi-VN');
+  return value == null ? '-' : value.toLocaleString('vi-VN');
 }
 
 /** `-` for an empty value (items without value, extra columns not in CIC). */

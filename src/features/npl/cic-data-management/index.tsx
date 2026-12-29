@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ContentTabs } from '@/components/common';
 import { SysNotAvailable, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
@@ -7,8 +7,7 @@ import BulkRegistrationTab from './BulkRegistrationTab';
 import CicRecordTab from './CicRecordTab';
 import { COLLATERAL_SHEET, DEBT_SHEET } from './cic-fields';
 import type { CicRecord } from './cic-fields';
-import { MOCK_COLLATERALS, MOCK_DEBTS, MOCK_UPLOADS } from './cic-mock-data';
-import type { BulkUpload } from './cic-mock-data';
+import { MOCK_COLLATERALS, MOCK_DEBTS } from './cic-mock-data';
 import { CIC_BREADCRUMB, CIC_TITLE } from './cic-utils';
 
 // CIC Data Management (menu A04010000): Bulk Registration (VPA04010002), Debt / Collateral Asset (VPA04010001).
@@ -27,19 +26,8 @@ export default function CicDataManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const [tab, setTab] = useState<TabKey>('bulk');
-  const [uploads, setUploads] = useState<BulkUpload[]>(MOCK_UPLOADS);
   const [debts, setDebts] = useState<CicRecord[]>(MOCK_DEBTS);
   const [collaterals, setCollaterals] = useState<CicRecord[]>(MOCK_COLLATERALS);
-
-  /** "Last applied" of the Debt / Collateral Asset tabs: the latest applied batch. */
-  const lastAppliedAt = useMemo(
-    () =>
-      uploads.reduce<string | undefined>((latest, upload) => {
-        if (!upload.appliedAt) return latest;
-        return !latest || upload.appliedAt > latest ? upload.appliedAt : latest;
-      }, undefined),
-    [uploads],
-  );
 
   return (
     <SysPage fill>
@@ -48,20 +36,13 @@ export default function CicDataManagement() {
         {t('messages.npl.cicDummyNotice')}
       </SysNotAvailable>
       <ContentTabs<TabKey> items={TABS} activeKey={tab} onChange={setTab} ariaLabel={CIC_TITLE} />
-      {tab === 'bulk' && (
-        <BulkRegistrationTab
-          uploads={uploads}
-          canWrite={canWrite}
-          onUploaded={(upload) => setUploads((current) => [upload, ...current])}
-        />
-      )}
+      {tab === 'bulk' && <BulkRegistrationTab canWrite={canWrite} />}
       {tab === 'debt' && (
         <CicRecordTab
           key="debt"
           config={DEBT_SHEET}
           records={debts}
           onChange={setDebts}
-          lastAppliedAt={lastAppliedAt}
           canWrite={canWrite}
         />
       )}
@@ -71,7 +52,6 @@ export default function CicDataManagement() {
           config={COLLATERAL_SHEET}
           records={collaterals}
           onChange={setCollaterals}
-          lastAppliedAt={lastAppliedAt}
           canWrite={canWrite}
         />
       )}

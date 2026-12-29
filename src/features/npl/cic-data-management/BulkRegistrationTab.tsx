@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
@@ -6,7 +6,6 @@ import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import {
-  DateTimeText,
   StatusBadge,
   SysExcelButton,
   SysFilterItem,
@@ -17,17 +16,19 @@ import {
   SysTable,
 } from '@/components/common/sys-ui/SysListUi';
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
-import { SYS_CODE_PAGE_SIZE, SYS_DATE_FORMAT } from '@/config/sys-constants';
-import { formatSysDateTime, lastDaysRange } from '@/utils/system-utils';
+import { ALL, SYS_CODE_PAGE_SIZE, SYS_DATE_FORMAT } from '@/config/sys-constants';
+import { usePagedList } from '@/hooks/use-paged-list';
+import { lastDaysRange } from '@/utils/system-utils';
+import type { CicBatchResult, CicUpload, CicUploadSearch } from '@/api/npl/cic-api';
 import CicFailureModal from './CicFailureModal';
 import CicUploadModal from './CicUploadModal';
-import type { BatchResult, BulkUpload } from './cic-mock-data';
-import { downloadSheet, formatCount } from './cic-utils';
+import { formatCount, orDash } from './cic-utils';
+import { useCicUploads, useDownloadCicUploads } from './use-cic-data';
 import styles from './cic-data-management.module.scss';
 
 // Bulk Registration tab (VPA04010002): batch results of the uploaded CIC source Excel files.
 
-type ResultFilter = BatchResult | 'ALL';
+type ResultFilter = CicBatchResult | typeof ALL;
 
 interface BulkFilter {
   period: [Dayjs | null, Dayjs | null] | null;
@@ -35,156 +36,97 @@ interface BulkFilter {
   fileName: string;
 }
 
-const RESULT_LABELS: Record<BatchResult, { label: string; tone: BadgeTone }> = {
-  NOT_RUN: { label: 'Not Run', tone: 'blue' },
-  SUCCESS: { label: 'Success', tone: 'green' },
-  PARTIAL_FAILURE: { label: 'Partial Failure', tone: 'red' },
-  FAILURE: { label: 'Failure', tone: 'red' },
+const RESULTS: Record<CicBatchResult, { label: string; tone: BadgeTone }> = {
+  NR: { label: 'Not Run', tone: 'blue' },
+  SC: { label: 'Success', tone: 'green' },
+  PF: { label: 'Partial Failure', tone: 'red' },
+  FL: { label: 'Failure', tone: 'red' },
 };
 
 const RESULT_OPTIONS: { value: ResultFilter; label: string }[] = [
-  { value: 'ALL', label: 'All' },
-  ...(Object.keys(RESULT_LABELS) as BatchResult[]).map((value) => ({
+  { value: ALL, label: 'All' },
+  ...(Object.keys(RESULTS) as CicBatchResult[]).map((value) => ({
     value,
-    label: RESULT_LABELS[value].label,
+    label: RESULTS[value].label,
   })),
 ];
 
+/** Latest Upload Time first. */
+const DEFAULT_SORT = { sortBy: 'uploadDt', sortDirection: 'DESC' } as const;
+const API_DATE = 'YYYY-MM-DD';
+
 /** Upload Time: the last 30 days including today. */
-function initialFilter(): BulkFilter {
-  return { period: lastDaysRange(30), result: 'ALL', fileName: '' };
-}
+const initialFilter = (): BulkFilter => ({ period: lastDaysRange(30), result: ALL, fileName: '' });
 
-function matches(upload: BulkUpload, filter: BulkFilter): boolean {
-  const [from, to] = filter.period ?? [null, null];
-  const uploaded = new Date(upload.uploadedAt);
-  if (from && uploaded < from.startOf('day').toDate()) return false;
-  if (to && uploaded > to.endOf('day').toDate()) return false;
-  if (filter.result !== 'ALL' && upload.result !== filter.result) return false;
-  const keyword = filter.fileName.trim().toLowerCase();
-  return !keyword || upload.fileName.toLowerCase().includes(keyword);
-}
+const toSearch = ({ period, result, fileName }: BulkFilter): CicUploadSearch => ({
+  fromDt: period?.[0]?.format(API_DATE),
+  toDt: period?.[1]?.format(API_DATE),
+  batchResult: result === ALL ? undefined : result,
+  fileName: fileName.trim(),
+});
 
-const compareNumber = (a?: number, b?: number) => (a ?? -1) - (b ?? -1);
-const compareText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');
-
-interface BulkRegistrationTabProps {
-  uploads: BulkUpload[];
-  canWrite: boolean;
-  onUploaded: (upload: BulkUpload) => void;
-}
-
-export default function BulkRegistrationTab({
-  uploads,
-  canWrite,
-  onUploaded,
-}: BulkRegistrationTabProps) {
-  const [draft, setDraft] = useState<BulkFilter>(initialFilter);
-  const [applied, setApplied] = useState<BulkFilter>(draft);
-  const [page, setPage] = useState(1);
+export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean }) {
+  const list = usePagedList<BulkFilter>(initialFilter, {
+    pageSize: SYS_CODE_PAGE_SIZE,
+    defaultSort: DEFAULT_SORT,
+  });
+  const search = toSearch(list.applied);
+  const { data, isFetching, refetch } = useCicUploads(search, list.pageQuery);
+  const downloadExcel = useDownloadCicUploads();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [failureTarget, setFailureTarget] = useState<BulkUpload | null>(null);
-  const [downloading, setDownloading] = useState(false);
+  const [failureTarget, setFailureTarget] = useState<CicUpload | null>(null);
 
-  // Latest Upload Time first.
-  const rows = useMemo(
-    () =>
-      uploads
-        .filter((upload) => matches(upload, applied))
-        .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)),
-    [uploads, applied],
-  );
-  const pageRows = rows.slice((page - 1) * SYS_CODE_PAGE_SIZE, page * SYS_CODE_PAGE_SIZE);
+  const total = data?.totalElements ?? 0;
 
-  const search = (next: BulkFilter) => {
-    setApplied(next);
-    setPage(1);
+  const handleSearch = () => {
+    if (!list.search()) void refetch();
   };
-
   const handleReset = () => {
-    const next = initialFilter();
-    setDraft(next);
-    search(next);
+    if (!list.reset()) void refetch();
   };
 
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      await downloadSheet(
-        'cic_bulk_registration',
-        [
-          'Upload Time',
-          'File Name',
-          'Batch Result',
-          'Total Count',
-          'Success',
-          'Failure',
-          'Applied Time',
-          'Uploaded By',
-        ],
-        rows.map((upload) => [
-          formatSysDateTime(upload.uploadedAt),
-          upload.fileName,
-          RESULT_LABELS[upload.result].label,
-          formatCount(upload.totalCount),
-          formatCount(upload.successCount),
-          formatCount(upload.failureCount),
-          formatSysDateTime(upload.appliedAt),
-          upload.uploadedBy,
-        ]),
-      );
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const columns: TableColumnsType<BulkUpload> = [
+  const columns: TableColumnsType<CicUpload> = [
     {
       title: 'Upload Time',
-      dataIndex: 'uploadedAt',
+      dataIndex: 'uploadDt',
       width: 150,
       align: 'center',
-      sorter: (a, b) => compareText(a.uploadedAt, b.uploadedAt),
-      render: (value: string) => <DateTimeText value={value} />,
+      sorter: true,
+      render: orDash,
     },
-    {
-      title: 'File Name',
-      dataIndex: 'fileName',
-      ellipsis: true,
-      sorter: (a, b) => compareText(a.fileName, b.fileName),
-    },
+    { title: 'File Name', dataIndex: 'orgnlFileNm', ellipsis: true, sorter: true, render: orDash },
     {
       title: 'Batch Result',
-      dataIndex: 'result',
+      dataIndex: 'cicBtchRsltCd',
       width: 110,
       align: 'center',
-      sorter: (a, b) => compareText(RESULT_LABELS[a.result].label, RESULT_LABELS[b.result].label),
-      render: (value: BatchResult) => (
-        <StatusBadge tone={RESULT_LABELS[value].tone}>{RESULT_LABELS[value].label}</StatusBadge>
+      sorter: true,
+      render: (value: CicBatchResult) => (
+        <StatusBadge tone={RESULTS[value].tone}>{RESULTS[value].label}</StatusBadge>
       ),
     },
     {
       title: 'Total Count',
-      dataIndex: 'totalCount',
+      dataIndex: 'totNocs',
       width: 106,
       align: 'right',
-      sorter: (a, b) => compareNumber(a.totalCount, b.totalCount),
-      render: (value?: number) => formatCount(value),
+      sorter: true,
+      render: formatCount,
     },
     {
       title: 'Success',
-      dataIndex: 'successCount',
+      dataIndex: 'scsNocs',
       width: 100,
       align: 'right',
-      sorter: (a, b) => compareNumber(a.successCount, b.successCount),
-      render: (value?: number) => formatCount(value),
+      sorter: true,
+      render: formatCount,
     },
     {
       title: 'Failure',
-      dataIndex: 'failureCount',
+      dataIndex: 'failNocs',
       width: 100,
       align: 'right',
-      sorter: (a, b) => compareNumber(a.failureCount, b.failureCount),
+      sorter: true,
       // 0 in gray, 1 or more in red: opens Failure Details (VPA040100P04).
       render: (value: number | undefined, upload) => {
         if (value === undefined) return '-';
@@ -205,18 +147,19 @@ export default function BulkRegistrationTab({
     },
     {
       title: 'Applied Time',
-      dataIndex: 'appliedAt',
+      dataIndex: 'aplyDt',
       width: 150,
       align: 'center',
-      sorter: (a, b) => compareText(a.appliedAt, b.appliedAt),
-      render: (value?: string) => <DateTimeText value={value} />,
+      sorter: true,
+      render: orDash,
     },
     {
       title: 'Uploaded By',
-      dataIndex: 'uploadedBy',
+      dataIndex: 'crtBy',
       width: 120,
       align: 'center',
-      sorter: (a, b) => compareText(a.uploadedBy, b.uploadedBy),
+      sorter: true,
+      render: orDash,
     },
   ];
 
@@ -226,34 +169,32 @@ export default function BulkRegistrationTab({
         <SysFilterItem label="Upload Time">
           <AppRangePicker
             className={styles.rangePicker}
-            value={draft.period}
+            value={list.draft.period}
             format={SYS_DATE_FORMAT}
             placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
-            onChange={(period) => setDraft((current) => ({ ...current, period }))}
+            onChange={(period) => list.setDraft({ period })}
           />
         </SysFilterItem>
         <SysFilterItem label="Batch Result">
           <AppSelect<ResultFilter>
-            value={draft.result}
+            value={list.draft.result}
             options={RESULT_OPTIONS}
-            onChange={(result) => setDraft((current) => ({ ...current, result }))}
+            onChange={(result) => list.setDraft({ result })}
           />
         </SysFilterItem>
         <SysFilterItem label="File Name">
           <TextInput
-            value={draft.fileName}
+            value={list.draft.fileName}
             allowClear
             maxLength={100}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, fileName: event.target.value }))
-            }
-            onPressEnter={() => search(draft)}
+            onChange={(event) => list.setDraft({ fileName: event.target.value })}
+            onPressEnter={handleSearch}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={handleReset} onSearch={() => search(draft)} />
+      <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />
       <SysSectionHeader
-        total={rows.length}
+        total={total}
         actions={
           <>
             {canWrite && (
@@ -262,38 +203,33 @@ export default function BulkRegistrationTab({
               </ActionButton>
             )}
             <SysExcelButton
-              onClick={() => void handleDownload()}
-              loading={downloading}
-              disabled={rows.length === 0}
+              onClick={() => downloadExcel.mutate({ ...search, ...list.sort })}
+              loading={downloadExcel.isPending}
+              disabled={total === 0}
             />
           </>
         }
       />
       <div className={styles.listBody}>
-        <SysTable<BulkUpload>
+        <SysTable<CicUpload>
           fill
           tableLayout="fixed"
-          rowKey="id"
+          rowKey="cicUpldId"
           columns={columns}
-          dataSource={pageRows}
+          dataSource={data?.content ?? []}
+          loading={isFetching}
+          sort={list.sort}
+          onSortChange={list.setSort}
         />
         <SysPager
-          page={page}
+          page={list.page}
           pageSize={SYS_CODE_PAGE_SIZE}
-          total={rows.length}
-          onChange={setPage}
+          total={total}
+          onChange={list.setPage}
         />
       </div>
 
-      {uploadOpen && (
-        <CicUploadModal
-          onClose={() => setUploadOpen(false)}
-          onRegistered={(upload) => {
-            onUploaded(upload);
-            setUploadOpen(false);
-          }}
-        />
-      )}
+      {uploadOpen && <CicUploadModal onClose={() => setUploadOpen(false)} />}
       {failureTarget && (
         <CicFailureModal upload={failureTarget} onClose={() => setFailureTarget(null)} />
       )}
