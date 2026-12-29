@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type { StackedBarPoint } from '../statistics.types';
@@ -20,6 +21,7 @@ interface TooltipState {
 
 /** Stacked vertical bar chart for System Statistics Monthly view (VPA08010001). */
 export default function StackedBarChart({ title, points }: StackedBarChartProps) {
+  const { t } = useTranslation();
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
     left: 0,
@@ -32,21 +34,21 @@ export default function StackedBarChart({ title, points }: StackedBarChartProps)
       labels: points.map((p) => p.axisLabel),
       datasets: [
         {
-          label: 'Individual',
+          label: t('statistics.legends.individual'),
           data: points.map((p) => p.individual),
           backgroundColor: STATS_COLORS.blue,
           borderRadius: 0,
           barThickness: points.length > 20 ? 12 : 26,
         },
         {
-          label: 'Foreigner',
+          label: t('statistics.legends.foreigner'),
           data: points.map((p) => p.foreigner),
           backgroundColor: STATS_COLORS.green,
           borderRadius: 0,
           barThickness: points.length > 20 ? 12 : 26,
         },
         {
-          label: 'Organization',
+          label: t('statistics.legends.organization'),
           data: points.map((p) => p.organization),
           backgroundColor: STATS_COLORS.orange,
           borderRadius: 0,
@@ -54,7 +56,7 @@ export default function StackedBarChart({ title, points }: StackedBarChartProps)
         },
       ],
     }),
-    [points],
+    [points, t],
   );
 
   const totalLabelsPlugin = useMemo<Plugin<'bar'>>(
@@ -172,28 +174,28 @@ export default function StackedBarChart({ title, points }: StackedBarChartProps)
             <div className={styles.tooltipRow}>
               <span className={styles.tooltipLabel}>
                 <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-                Individual
+                {t('statistics.legends.individual')}
               </span>
               <span className={styles.tooltipValue}>{formatNumber(tooltip.point.individual)}</span>
             </div>
             <div className={styles.tooltipRow}>
               <span className={styles.tooltipLabel}>
                 <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} />
-                Foreigner
+                {t('statistics.legends.foreigner')}
               </span>
               <span className={styles.tooltipValue}>{formatNumber(tooltip.point.foreigner)}</span>
             </div>
             <div className={styles.tooltipRow}>
               <span className={styles.tooltipLabel}>
                 <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-                Organization
+                {t('statistics.legends.organization')}
               </span>
               <span className={styles.tooltipValue}>
                 {formatNumber(tooltip.point.organization)}
               </span>
             </div>
             <div className={styles.tooltipTotalRow}>
-              <span>Total</span>
+              <span>{t('statistics.legends.total')}</span>
               <span>{formatNumber(tooltipTotal)}</span>
             </div>
           </div>
@@ -202,15 +204,15 @@ export default function StackedBarChart({ title, points }: StackedBarChartProps)
       <div className={styles.legendRow}>
         <span className={styles.legendItem}>
           <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-          Individual
+          {t('statistics.legends.individual')}
         </span>
         <span className={styles.legendItem}>
           <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} />
-          Foreigner
+          {t('statistics.legends.foreigner')}
         </span>
         <span className={styles.legendItem}>
           <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-          Organization
+          {t('statistics.legends.organization')}
         </span>
       </div>
     </section>

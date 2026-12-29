@@ -2726,5 +2726,98 @@
         "live": "Live mode. A failed token refresh or 3 rejected webhook calls in 10 minutes e-mails the system administrators."
       }
     }
+  },
+  "statistics": {
+    "breadcrumbRoot": "Statistics",
+    "period": "Period",
+    "viewBy": "View By",
+    "search": "Search",
+    "downloadExcel": "Download Excel",
+    "asOf": "As of: {{date}} 24:00",
+    "maxRangeWarning": "The search period can be up to 5 years.",
+    "presets": {
+      "7d": "Last 7 Days",
+      "1m": "1 Month",
+      "6m": "6 Months",
+      "1y": "1 Year"
+    },
+    "viewByOptions": {
+      "institution": "By Credit Institution",
+      "province": "By Province / City",
+      "district": "By District"
+    },
+    "granularity": {
+      "daily": "Daily",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "screens": {
+      "system": "System Statistics",
+      "nplInfo": "NPL Info Statistics",
+      "collateral": "Collateral Statistics",
+      "value": "Value Statistics",
+      "platformUsage": "Platform Usage Status"
+    },
+    "charts": {
+      "userRegistrations": "{{unit}} User Registrations",
+      "postedSoldNpls": "{{unit}} Posted and Sold NPLs",
+      "postedSoldCollateral": "{{unit}} Posted and Sold Collateral",
+      "valueTrend": "{{unit}} Total NPL Amount, Sold / Processed NPL Total",
+      "countByItem": "Count by Item",
+      "amountByValueItem": "Amount by Value Item",
+      "top10Usage": "Top 10 by NPL and Collateral Count",
+      "postedNpls": "Posted NPLs",
+      "soldNpls": "Sold NPLs",
+      "postedCollateral": "Posted Collateral",
+      "soldCollateral": "Sold Collateral",
+      "totalNplAmount": "Total NPL Amount",
+      "soldProcessedNplTotal": "Sold / Processed NPL Total",
+      "unitBillionVnd": "Unit: billion VND",
+      "billionVndParen": "(billion VND)",
+      "billionVnd": "billion VND"
+    },
+    "tables": {
+      "systemStatus": "System Status",
+      "statusByItem": "Status by Item",
+      "amountByItem": "Amount by Item",
+      "statusByInstitution": "Status by Credit Institution",
+      "statusByProvince": "Status by Province / City",
+      "statusByDistrict": "Status by District",
+      "specialBondsRatio": "Platform Posting Ratio of Special Bonds",
+      "onlineAuction": "Online Auction"
+    },
+    "columns": {
+      "type": "Type",
+      "item": "Item",
+      "count": "Count",
+      "amountVnd": "Amount (VND)",
+      "institution": "Credit Institution",
+      "province": "Province / City",
+      "district": "District",
+      "nplCount": "NPL Count",
+      "outstandingPrincipalVnd": "Outstanding Principal (VND)",
+      "collateralCount": "Collateral Count",
+      "appraisedCollateralValueVnd": "Appraised Collateral Value (VND)",
+      "vamcAssetNpls": "VAMC Asset NPLs",
+      "ofWhichListed": "Of Which Listed",
+      "ratio": "Ratio",
+      "notices": "Notices",
+      "won": "Won",
+      "failedDiscontinued": "Failed, Discontinued"
+    },
+    "legends": {
+      "individual": "Individual",
+      "foreigner": "Foreigner",
+      "organization": "Organization",
+      "total": "Total",
+      "unapproved": "Unapproved",
+      "countApproved": "Count (Approved)",
+      "amount": "Amount",
+      "npl": "NPL",
+      "collateral": "Collateral"
+    }
+  },
+  "dashboard": {
+    "noAggregatedStats": "No aggregated statistics."
   }
 }
