@@ -77,6 +77,10 @@ export interface ApprovalDetail {
   /** Readable number of the target (falls back to the key on the server). */
   atrzTrgtNo?: string;
   target?: ApprovalTargetSummary;
+  /** 1 + the requests of the same document rejected since it was last approved. */
+  atrzRound?: number;
+  /** Rejection reason of the previous round. */
+  prevRjctRsnCn?: string;
   steps?: ApprovalStep[];
 }
 
