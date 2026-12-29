@@ -134,7 +134,6 @@
     "initialPassword": {
       "subtitle": "Đây là lần đăng nhập đầu tiên của bạn. Vui lòng đổi mật khẩu để tiếp tục.",
       "newPasswordRequired": "Vui lòng nhập mật khẩu mới.",
-      "newPasswordRule": "8–20 ký tự bao gồm chữ cái, số và ký tự đặc biệt ($@!%*#?&).",
       "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu mới.",
       "passwordMismatch": "Mật khẩu không khớp."
     }

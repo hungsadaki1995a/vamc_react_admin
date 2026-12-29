@@ -5,11 +5,10 @@ import Popup from '@/components/common/popup/Popup';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
+import { PASSWORD_POLICY_REGEX } from '../password-policy';
 import { useChangePassword } from './use-change-password';
 
 // Change Password popup (VPA01000001) — PUT /api/auth/password (RSA-OAEP encrypted).
-
-const PASSWORD_POLICY_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,72}$/;
 
 interface FormValues {
   currentPassword: string;
@@ -129,7 +128,7 @@ export default function ChangePasswordModal({
             { required: true, message: t('auth.initialPassword.newPasswordRequired') },
             {
               pattern: PASSWORD_POLICY_REGEX,
-              message: t('auth.initialPassword.newPasswordRule'),
+              message: t('auth.findPassword.newPasswordRule'),
             },
             ({ getFieldValue }) => ({
               validator(_, value: string) {

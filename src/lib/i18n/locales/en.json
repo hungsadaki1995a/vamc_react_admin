@@ -134,7 +134,6 @@
     "initialPassword": {
       "subtitle": "This is your first login. Please change your password to continue.",
       "newPasswordRequired": "Please enter a new password.",
-      "newPasswordRule": "8–20 characters including letters, numbers, and special characters ($@!%*#?&).",
       "confirmPasswordRequired": "Please confirm your new password.",
       "passwordMismatch": "Passwords do not match."
     }
