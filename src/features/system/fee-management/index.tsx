@@ -177,7 +177,7 @@ export default function FeeManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label={t('system.registrationPeriod')}>
+        <SysFilterItem label={t('system.registrationPeriod')} span={2}>
           <AppRangePicker
             className={styles.rangePicker}
             value={list.draft.period}

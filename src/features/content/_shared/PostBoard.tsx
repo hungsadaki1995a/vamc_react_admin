@@ -464,6 +464,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     </SysFilterItem>
   );
 
+  // The flat panel shrinks both dates into one column; elsewhere they need two.
+  const periodSpan = config.flatFilter ? 1 : 2;
   const rangePicker = (value: DateRange, onChange: (range: DateRange) => void) => (
     <AppRangePicker
       className={
@@ -517,11 +519,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         {config.legal && legalSelect(t('content.group'), 'lawGroup', legalOptions?.groups)}
         {config.legal && legalSelect(t('content.field'), 'lawField', legalOptions?.fields)}
         {config.legal ? (
-          <SysFilterItem label={t('content.issueDate')}>
+          <SysFilterItem label={t('content.issueDate')} span={periodSpan}>
             {rangePicker(filter.issuePeriod, (issuePeriod) => setDraft({ issuePeriod }))}
           </SysFilterItem>
         ) : (
-          <SysFilterItem label={t('content.creationPeriod')}>
+          <SysFilterItem label={t('content.creationPeriod')} span={periodSpan}>
             {rangePicker(filter.period, (period) => setDraft({ period }))}
           </SysFilterItem>
         )}

@@ -237,7 +237,7 @@ export default function InquiryManagement() {
             onChange={(category) => list.setDraft({ category: String(category) })}
           />
         </SysFilterItem>
-        <SysFilterItem label={t('content.inquiryPeriod')}>
+        <SysFilterItem label={t('content.inquiryPeriod')} span={2}>
           <AppRangePicker
             className={styles.period}
             value={list.draft.period}
