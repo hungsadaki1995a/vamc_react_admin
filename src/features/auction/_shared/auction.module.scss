@@ -9,9 +9,8 @@
   white-space: nowrap;
 }
 
-.cancelledAmount {
-  @extend .amount;
-  color: var(--color-text-secondary, #64748b);
+// A withdrawn or removed bid: the whole row is struck through.
+.cancelledRow td {
   text-decoration: line-through;
 }
 
