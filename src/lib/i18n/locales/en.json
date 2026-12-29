@@ -2239,12 +2239,14 @@
       "auction": {
         "title": "Auction Registration Details",
         "name": "Auction Name",
-        "method": "Auction Method",
-        "biddingType": "Bidding Type",
-        "appraisedValue": "Appraised Value",
-        "minimumBid": "Minimum Bid Price",
         "depositRate": "Deposit Rate",
-        "noticePeriod": "Notice Period"
+        "depositAmount": "Deposit Amount",
+        "participationFee": "Participation Fee",
+        "bidIncrement": "Bid Increment",
+        "noticeStart": "Notice Start",
+        "applicationDeadline": "Application Deadline",
+        "documents": "Auction Rules, Notice",
+        "details": "Details"
       }
     }
   },

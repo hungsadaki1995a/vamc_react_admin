@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
+import { AuctionFileList } from '@/features/auction/_shared/AuctionFiles';
+import { depositAmountOf } from '@/features/auction/_shared/auction-constants';
 import { useAuction } from '@/features/auction/auction-management/use-auctions';
 import { moneyText } from '@/features/trade/_shared/application-display';
-import { approvalDate, dateTimeText } from './approval-documents';
+import { dateTimeText } from './approval-documents';
+import styles from '@/features/auction/_shared/auction.module.scss';
 
 /** Auction registration details, read only ([View] of an Auction Notice approval). */
 export default function AuctionNoticeViewPopup({
@@ -15,7 +18,8 @@ export default function AuctionNoticeViewPopup({
 }) {
   const { t } = useTranslation();
   const { data: auction, isFetching } = useAuction(auctnNo);
-  const percent = (value?: number) => (value === undefined ? '-' : `${value}%`);
+  const price = auction?.lowstBidPrc;
+  const money = (value?: number) => moneyText(value, auction?.crncCd);
 
   const fields: [string, React.ReactNode][] = [
     [t('approval.management.fields.noticeNo'), auction?.ntcNo ?? auction?.auctnNo ?? auctnNo],
@@ -24,19 +28,28 @@ export default function AuctionNoticeViewPopup({
       t('approval.management.fields.noticeType'),
       auction && t(`approval.management.noticeTypes.${auction.prntAuctnNo ? 'repeat' : 'new'}`),
     ],
-    [t('approval.management.auction.method'), auction?.auctnType],
-    [t('approval.management.auction.biddingType'), auction?.auctnBidType],
     [t('approval.management.fields.nplCode'), auction?.bndCd],
     [t('approval.management.fields.collateralCode'), auction?.cltrAstCd],
-    [t('approval.management.auction.appraisedValue'), moneyText(auction?.apprc, auction?.crncCd)],
-    [t('approval.management.fields.startingPrice'), moneyText(auction?.bgngPrc, auction?.crncCd)],
-    [t('approval.management.auction.minimumBid'), moneyText(auction?.lowstBidPrc, auction?.crncCd)],
-    [t('approval.management.auction.depositRate'), percent(auction?.granteAmtRt)],
+    [t('approval.management.fields.startingPrice'), money(price)],
     [
-      t('approval.management.auction.noticePeriod'),
-      `${approvalDate(auction?.pbancBgngDate)} ~ ${approvalDate(auction?.pbancEndDate)}`,
+      t('approval.management.auction.depositRate'),
+      auction?.granteAmtRt == null ? '-' : `${auction.granteAmtRt}%`,
     ],
-    [t('approval.management.fields.auctionDateTime'), dateTimeText(auction?.auctnBgngDt)],
+    [
+      t('approval.management.auction.depositAmount'),
+      money(depositAmountOf(price, auction?.granteAmtRt)),
+    ],
+    [t('approval.management.auction.participationFee'), money(auction?.ptcpFeeAmt)],
+    [t('approval.management.auction.bidIncrement'), money(auction?.lowstBidUntprc)],
+    [
+      t('approval.management.auction.noticeStart'),
+      dateTimeText(auction?.pbancBgngDt ?? auction?.pbancBgngDate),
+    ],
+    [t('approval.management.auction.applicationDeadline'), dateTimeText(auction?.aplyEndDt)],
+    [
+      t('approval.management.fields.auctionDateTime'),
+      `${dateTimeText(auction?.auctnBgngDt)} ~ ${dateTimeText(auction?.auctnEndDt)}`,
+    ],
   ];
 
   return (
@@ -54,6 +67,12 @@ export default function AuctionNoticeViewPopup({
               {value ?? '-'}
             </SysField>
           ))}
+          <SysField label={t('approval.management.auction.documents')} span="full">
+            <AuctionFileList files={auction?.documentFiles} />
+          </SysField>
+          <SysField label={t('approval.management.auction.details')} span="full">
+            <span className={styles.multiline}>{auction?.infoRlsCn || '-'}</span>
+          </SysField>
         </SysFieldGrid>
       </LoadingSpinner>
     </SysFormModal>

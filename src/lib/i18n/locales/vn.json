@@ -2239,12 +2239,14 @@
       "auction": {
         "title": "Chi tiết đăng ký đấu giá",
         "name": "Tên cuộc đấu giá",
-        "method": "Phương thức đấu giá",
-        "biddingType": "Hình thức trả giá",
-        "appraisedValue": "Giá thẩm định",
-        "minimumBid": "Giá trả tối thiểu",
         "depositRate": "Tỷ lệ tiền đặt trước",
-        "noticePeriod": "Thời gian thông báo"
+        "depositAmount": "Tiền đặt trước",
+        "participationFee": "Phí tham gia",
+        "bidIncrement": "Bước giá",
+        "noticeStart": "Bắt đầu thông báo",
+        "applicationDeadline": "Hạn đăng ký",
+        "documents": "Quy chế đấu giá, thông báo",
+        "details": "Nội dung chi tiết"
       }
     }
   },
