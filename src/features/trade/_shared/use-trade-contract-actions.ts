@@ -10,6 +10,7 @@ import {
   receiveAdditionalConsultation,
   requestConsultingReportApproval,
   saveConsultingReport,
+  scheduleAdditionalConsultation,
   attachContractSignedScan,
   attachTerminationScan,
   completeContractTermination,
@@ -34,6 +35,7 @@ import {
   updateContractDraft,
 } from '@/api/trade/trade-contract-api';
 import type {
+  AdditionalConsultationSchedule,
   ContractApprovalHistory,
   CreateAnnexRequest,
   FeeReceiptRequest,
@@ -307,12 +309,14 @@ export function useAdditionalConsultationAction() {
       ctrtCd,
       adtnId,
       complete,
+      schedule,
       resultCn,
       files,
     }: {
       ctrtCd: string;
       adtnId: string;
       complete: boolean;
+      schedule?: AdditionalConsultationSchedule;
       resultCn?: string;
       files?: File[];
     }) => {
@@ -321,10 +325,25 @@ export function useAdditionalConsultationAction() {
         : undefined;
       const response = complete
         ? await completeAdditionalConsultation(ctrtCd, adtnId, resultCn ?? '', fileUnqId)
-        : await receiveAdditionalConsultation(ctrtCd, adtnId);
+        : await receiveAdditionalConsultation(ctrtCd, adtnId, schedule);
       if (!response.success) throw new Error(response.message);
       return response;
     },
+    { invalidate: AFTER_WRITE },
+  );
+}
+
+export function useScheduleAdditionalConsultation() {
+  return useApiAction(
+    ({
+      ctrtCd,
+      adtnId,
+      body,
+    }: {
+      ctrtCd: string;
+      adtnId: string;
+      body: AdditionalConsultationSchedule;
+    }) => scheduleAdditionalConsultation(ctrtCd, adtnId, body),
     { invalidate: AFTER_WRITE },
   );
 }

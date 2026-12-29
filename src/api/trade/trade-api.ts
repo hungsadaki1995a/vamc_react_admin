@@ -375,11 +375,18 @@ export interface TradeContractEnd {
   scanFiles?: TradeFile[];
 }
 
+export type ConsultationMethod = 'FACE' | 'ONLN';
+
 /** Follow-up consultation requested by the member (RQST → RCPT → CMPTN). */
 export interface TradeAdditionalConsultation {
   adtnId: string;
   rqstCn?: string;
   adtnSttsCd?: string;
+  ctcMthCd?: string;
+  /** Consultation method (`FACE` in person, `ONLN` online); null until scheduled. */
+  cnsMthCd?: ConsultationMethod | null;
+  /** Consultation date (`DDMMYYYY`); null until scheduled. */
+  cnsDmy?: string | null;
   rsltCn?: string;
   rsltFile?: string;
   rcptEmpNo?: string;

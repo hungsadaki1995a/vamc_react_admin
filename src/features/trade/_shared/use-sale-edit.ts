@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import type {
   BrokerageContract,
   BrokerageKind,
+  ContractKind,
   SaveContractDraftRequest,
   TerminationRequest,
 } from '@/api/trade/brokerage-contract-api';
@@ -12,6 +13,7 @@ import { bc } from './brokerage-contract-display';
 import { toDraftForm, toDraftRequest, validateDraft } from './brokerage-contract-form';
 import type { DraftErrors, DraftForm } from './brokerage-contract-form';
 import { isoDate, terminationReasonCode } from './sale-contract-display';
+import type { AnyContract } from './sale-contract-display';
 import type { SaleResultInput } from './use-sale-contract';
 
 // Form state of Edit, steps 2–4: the sale result and the termination confirmation (purchase and sale), and the
@@ -168,7 +170,7 @@ interface TerminationValues {
   approver: { empNo: string; empNm: string } | null;
 }
 
-export function useTerminationForm(d: BrokerageContract, kind: BrokerageKind) {
+export function useTerminationForm(d: AnyContract, kind: ContractKind) {
   const end = d.termination;
   /** A purchase contract takes no End Date: it ends on the approval date. */
   const dated = kind === 'sale';

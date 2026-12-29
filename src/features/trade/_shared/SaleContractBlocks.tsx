@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
-import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, ContractKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { Field } from './ApplicationFields';
@@ -24,6 +24,7 @@ import {
   terminationReasonCode,
   terminationReasonText,
 } from './sale-contract-display';
+import type { AnyContract } from './sale-contract-display';
 import {
   AnnexTable,
   FeeConfirmation,
@@ -221,8 +222,8 @@ export function TerminationBlock({
   onPreview,
   onDownload,
 }: FileProps & {
-  kind: BrokerageKind;
-  detail: BrokerageContract;
+  kind: ContractKind;
+  detail: AnyContract;
   histories: ContractApprovalHistory[];
   canWrite: boolean;
   onRequest: () => void;
@@ -233,7 +234,7 @@ export function TerminationBlock({
   const end = d.termination;
   const rounds = approvalRounds(histories, tradeProcessCode(kind, 'END'));
   const approved = isTerminationApproved(d);
-  const purchase = kind === 'purchase';
+  const purchase = kind !== 'sale';
   const inApproval = end?.docStatusCd === 'IN_APPROVAL';
   const actions = d.availableActions ?? [];
   const finalState = finalTerminationState(d);
