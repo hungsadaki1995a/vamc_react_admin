@@ -4308,6 +4308,18 @@ export type UpdateMemberRequest = {
      */
     prmntDaddr?: string;
     /**
+     * Place of origin province code, individual members only; omit to keep it
+     */
+    orgnlMctpvCd?: string;
+    /**
+     * Place of origin district / ward code
+     */
+    orgnlDistCd?: string;
+    /**
+     * Place of origin detailed address
+     */
+    orgnlDaddr?: string;
+    /**
      * Document upload session (POST /api/v1/member-document-sessions); needed only when a document is replaced
      */
     regSessionId?: string;
@@ -4874,6 +4886,10 @@ export type MemberDetailResponse = {
      * Current residential address
      */
     currentAddress?: MemberAddressDto;
+    /**
+     * Place of origin, individual members only
+     */
+    originAddress?: MemberAddressDto;
     /**
      * Corporate organization information (for type O)
      */

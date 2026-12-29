@@ -816,17 +816,14 @@ export default function MemberDetailModal({
                         </>
                       )
                     ) : isPassport ? (
-                      <AddressTable title="Place of Origin" address={apiDetail?.permanentAddress} />
+                      <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
                     ) : (
                       <>
                         <AddressTable
                           title="Place of Residence"
                           address={apiDetail?.currentAddress}
                         />
-                        <AddressTable
-                          title="Place of Origin"
-                          address={apiDetail?.permanentAddress}
-                        />
+                        <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
                       </>
                     )}
                   </div>
