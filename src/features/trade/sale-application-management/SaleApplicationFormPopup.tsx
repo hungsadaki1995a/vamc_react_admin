@@ -13,6 +13,7 @@ import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
+import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { FULL_MEMBER_GRADE } from '@/api/member/member-lookup-api';
@@ -34,6 +35,8 @@ import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import ApplicationHistory from '../_shared/ApplicationHistory';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
+import { feeAmountText } from '../_shared/application-display';
+import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
 import ApplicationFormPopup from './ApplicationFormPopup';
 import SaleApprovalRequest from './SaleApprovalRequest';
@@ -66,7 +69,6 @@ import styles from '../_shared/application-form.module.scss';
 // Register / Edit Debt Sale Brokerage Application (VPA050102P01, Figma 5029:155519, policies 5029:156325).
 // TODO: the server now also offers contact changes and a new NPL link for stored offline applications, and the approval
 // round. This popup does not use them yet, so Edit shows contact and NPLs read only.
-// TODO(schema): debtor name, overdue interest, appraised value and legal status show "-" until returned.
 
 const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
 const MAX_TEXT = 1000;
@@ -236,6 +238,7 @@ function LinkedNplCard({ npl, single }: { npl: LinkedNpl; single: boolean }) {
   const { t } = useTranslation();
   const openNpl = useOpenDetail(NPL_MENU);
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
+  const legalStatuses = useCommonCodes('CLTR_AST_LGL_STTS_CD');
   return (
     <div className={styles.nplCard}>
       <div className={styles.nplHead}>
@@ -309,7 +312,10 @@ function LinkedNplCard({ npl, single }: { npl: LinkedNpl; single: boolean }) {
                 <span className={styles.sub}>
                   {t('trade.saleApplication.detail.details.legalStatus')}
                 </span>{' '}
-                -
+                {c.legalStatusText ||
+                  legalStatuses.find(({ value }) => value === c.legalStatusCd)?.label ||
+                  c.legalStatusCd ||
+                  '-'}
               </span>
             </div>
           );
@@ -408,6 +414,19 @@ export default function SaleApplicationFormPopup({
   const comparable = !linked?.currency || linked.currency === crncCd;
   const principal = comparable ? linked?.principal : undefined;
   const sale = computeSaleInfo(principal === undefined ? [] : [{ prnBlnc: principal }], amount);
+  // The fee of the stored price comes with the application; another price asks the server once typing stops.
+  const storedFee =
+    detail && amount === detail.prpDsplPrc && crncCd === (detail.crncCd || 'VND')
+      ? detail.feeEstimate
+      : undefined;
+  const settled = useSettled(amount);
+  const estimate = useFeeEstimate('sale', storedFee ? undefined : settled, crncCd);
+  const feeText =
+    amount === undefined || !linked
+      ? '-'
+      : !storedFee && (settled !== amount || estimate.isFetching)
+        ? '…'
+        : feeAmountText(storedFee ?? estimate.data);
   const priceExceeds = principal !== undefined && amount !== undefined && amount > principal;
   const priceError =
     errors.price ?? (priceExceeds ? t('messages.trade.askingPriceExceeds') : undefined);
@@ -1258,11 +1277,7 @@ export default function SaleApplicationFormPopup({
             <div className={`${styles.table} ${styles.feeTable}`}>
               <div className={styles.row}>
                 <Field label={t('trade.saleApplication.detail.details.estimatedFee')}>
-                  <span>
-                    {sale.estimatedFee === undefined || !linked
-                      ? '-'
-                      : `${formatMoney(sale.estimatedFee, crncCd)} ${crncCd}`}
-                  </span>
+                  <span>{feeText}</span>
                   <span className={styles.feeNote}>
                     ⓘ {t('trade.saleApplication.detail.details.feeNote')}
                   </span>

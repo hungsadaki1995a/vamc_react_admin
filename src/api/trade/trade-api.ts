@@ -662,9 +662,12 @@ export interface ConsultingFee {
 }
 export const consultingFeeEstimate = (feeMngId: string, crncCd: string) =>
   apiGet<ConsultingFee>(`${applications('consulting')}/fee-estimate`, { feeMngId, crncCd });
-/** Purchase: desired purchase price × rate, not below the minimum; no data when no fee item applies. */
-export const purchaseFeeEstimate = (prpDsplPrc: number, crncCd: string) =>
-  apiGet<ConsultingFee>(`${applications('purchase')}/fee-estimate`, { prpDsplPrc, crncCd });
+/** Fee of a desired price by the fee item in use (rate with its minimum, or fixed); no data when no item applies. */
+export const brokerageFeeEstimate = (
+  kind: 'purchase' | 'sale',
+  prpDsplPrc: number,
+  crncCd: string,
+) => apiGet<ConsultingFee>(`${applications(kind)}/fee-estimate`, { prpDsplPrc, crncCd });
 const application = (kind: TradeAppKind, id: string) =>
   `${applications(kind)}/${encodeURIComponent(id)}`;
 

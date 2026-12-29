@@ -69,7 +69,7 @@ import {
   targetBody,
 } from './purchase-display';
 import type { Currency } from './purchase-display';
-import { usePurchaseFeeEstimate, useSettled } from './use-purchase';
+import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
 import form from '../_shared/application-form.module.scss';
 import parts from '../_shared/application-parts.module.scss';
 import styles from './purchase.module.scss';
@@ -140,7 +140,8 @@ export default function PurchaseFormPopup({
   const priceStored = isEdit && amount === d.prpDsplPrc && crncCd === (d.crncCd || 'VND');
   // The fee of the stored price comes with the application; another price asks the server once typing stops.
   const settled = useSettled(amount);
-  const estimate = usePurchaseFeeEstimate(
+  const estimate = useFeeEstimate(
+    'purchase',
     priceStored && d.feeEstimate ? undefined : settled,
     crncCd,
   );
