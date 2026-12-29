@@ -6,8 +6,6 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import BulkRegistrationTab from './BulkRegistrationTab';
 import CicRecordTab from './CicRecordTab';
 import { COLLATERAL_SHEET, DEBT_SHEET } from './cic-fields';
-import type { CicRecord } from './cic-fields';
-import { MOCK_COLLATERALS, MOCK_DEBTS } from './cic-mock-data';
 import { CIC_BREADCRUMB, CIC_TITLE } from './cic-utils';
 
 // CIC Data Management (menu A04010000): Bulk Registration (VPA04010002), Debt / Collateral Asset (VPA04010001).
@@ -26,8 +24,6 @@ export default function CicDataManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const [tab, setTab] = useState<TabKey>('bulk');
-  const [debts, setDebts] = useState<CicRecord[]>(MOCK_DEBTS);
-  const [collaterals, setCollaterals] = useState<CicRecord[]>(MOCK_COLLATERALS);
 
   return (
     <SysPage fill>
@@ -37,23 +33,9 @@ export default function CicDataManagement() {
       </SysNotAvailable>
       <ContentTabs<TabKey> items={TABS} activeKey={tab} onChange={setTab} ariaLabel={CIC_TITLE} />
       {tab === 'bulk' && <BulkRegistrationTab canWrite={canWrite} />}
-      {tab === 'debt' && (
-        <CicRecordTab
-          key="debt"
-          config={DEBT_SHEET}
-          records={debts}
-          onChange={setDebts}
-          canWrite={canWrite}
-        />
-      )}
+      {tab === 'debt' && <CicRecordTab key="debt" config={DEBT_SHEET} canWrite={canWrite} />}
       {tab === 'collateral' && (
-        <CicRecordTab
-          key="collateral"
-          config={COLLATERAL_SHEET}
-          records={collaterals}
-          onChange={setCollaterals}
-          canWrite={canWrite}
-        />
+        <CicRecordTab key="collateral" config={COLLATERAL_SHEET} canWrite={canWrite} />
       )}
     </SysPage>
   );
