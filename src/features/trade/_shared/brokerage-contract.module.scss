@@ -195,7 +195,8 @@ $blue: var(--color-blue-600, #005be2);
   max-width: 100%;
 }
 
-.readonlyBox {
+.readonlyBox,
+.fileBox {
   box-sizing: border-box;
   width: 100%;
   min-height: 32px;
@@ -206,6 +207,10 @@ $blue: var(--color-blue-600, #005be2);
   font-size: 12px;
   line-height: 16px;
   color: $text;
+}
+
+.fileBox {
+  background: var(--color-white, #fff);
 }
 
 /* "Fee Terms" and "Approval" within the section of an extension annex. */

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
@@ -6,6 +6,7 @@ import { CheckCircleOutlined, InfoCircleOutlined, LockOutlined } from '@ant-desi
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
+import { useNotify } from '@/hooks/use-notify';
 import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import { Field } from './ApplicationFields';
@@ -25,7 +26,9 @@ import {
   rejectionText,
 } from './sale-contract-display';
 import type { FeeRow } from './sale-contract-display';
+import { COPY_EXTENSIONS, isAttachable } from './use-executed-copy';
 import type { ContractAnnex } from './use-sale-contract';
+import type { SaleResultFormState } from './use-sale-edit';
 import form from './application-form.module.scss';
 import styles from './brokerage-contract.module.scss';
 
@@ -101,6 +104,74 @@ export function SaleResultTable({
         </div>
       )}
     </div>
+  );
+}
+
+/** Sale Contract of a sale result in Edit: the chosen or stored file, and [Choose File]. */
+export function SaleContractFileField({
+  detail: d,
+  resultForm,
+  editable,
+  inputLike,
+  onPreview,
+}: {
+  detail: BrokerageContract;
+  resultForm: Pick<SaleResultFormState, 'file' | 'choose'>;
+  editable: boolean;
+  /** The purchase design draws the file name in a white box, like an input. */
+  inputLike?: boolean;
+  onPreview: (url: string) => void;
+}) {
+  const { dialog } = useNotify();
+  const input = useRef<HTMLInputElement>(null);
+  const { file } = resultForm;
+  const stored = d.saleResult?.tradeContractFile;
+  const fileName = file?.name ?? stored?.fileNm ?? stored?.fileUnqId;
+
+  const choose = (chosen?: File) => {
+    if (!chosen) return;
+    if (!isAttachable(chosen))
+      dialog.warning({ content: bc('errors.fileTypePopup'), okCancel: false });
+    else resultForm.choose(chosen);
+  };
+
+  return (
+    <Field label={bc('saleResult.file')}>
+      <div className={styles.pickRow}>
+        <div className={inputLike ? styles.fileBox : styles.readonlyBox}>
+          {!file && stored?.previewUrl ? (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => onPreview(stored.previewUrl!)}
+            >
+              {fileName}
+            </button>
+          ) : (
+            (fileName ?? '-')
+          )}
+        </div>
+        <ActionButton
+          intent="quaternary"
+          appearance="outlined"
+          disabled={!editable}
+          onClick={() => input.current?.click()}
+        >
+          {bc('chooseFile')}
+        </ActionButton>
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={COPY_EXTENSIONS.map((extension) => `.${extension}`).join(',')}
+          aria-label={bc('saleResult.file')}
+          onChange={(e) => {
+            choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </div>
+    </Field>
   );
 }
 
@@ -211,6 +282,7 @@ export function FeeConfirmation({
   rows,
   withNotes,
   boxed,
+  purchase,
   onPaid,
 }: {
   number: number;
@@ -221,6 +293,8 @@ export function FeeConfirmation({
   /** "Payment confirmed" / "No fee, …" above the table. */
   withNotes?: boolean;
   boxed?: boolean;
+  /** Purchase Edit: "No" in a box with the reason under it, and a dark [Paid]. */
+  purchase?: boolean;
   onPaid?: (row: FeeRow, paidDate: string) => void;
 }) {
   const [dates, setDates] = useState<Record<string, Dayjs | null>>({});
@@ -249,7 +323,7 @@ export function FeeConfirmation({
           onChange={(value) => setDates((prev) => ({ ...prev, [row.feeId]: value }))}
         />
         <ActionButton
-          intent="quaternary"
+          intent={purchase ? 'secondary' : 'quaternary'}
           appearance="outlined"
           disabled={!date}
           onClick={() => onPaid(row, date!.format('YYYY-MM-DD'))}
@@ -268,17 +342,24 @@ export function FeeConfirmation({
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('brokerageFee')}>
-            <div className={boxed ? styles.readonlyBox : undefined}>
-              <span className={styles.inline}>
-                {summary.main}
-                {summary.faint && <span className={styles.faint}>{summary.faint}</span>}
-              </span>
-              {summary.notes.map((note) => (
-                <div key={note} className={styles.feeNote}>
-                  {note}
-                </div>
-              ))}
-            </div>
+            {purchase && skipped ? (
+              <>
+                <div className={styles.readonlyBox}>{summary.main}</div>
+                {summary.faint && <div className={styles.feeNote}>{summary.faint}</div>}
+              </>
+            ) : (
+              <div className={boxed ? styles.readonlyBox : undefined}>
+                <span className={styles.inline}>
+                  {summary.main}
+                  {summary.faint && <span className={styles.faint}>{summary.faint}</span>}
+                </span>
+                {summary.notes.map((note) => (
+                  <div key={note} className={styles.feeNote}>
+                    {note}
+                  </div>
+                ))}
+              </div>
+            )}
           </Field>
         </div>
         {!skipped && rows.length > 0 && (
