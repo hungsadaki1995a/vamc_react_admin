@@ -2865,5 +2865,91 @@
       "npl": "NPL",
       "collateral": "Collateral"
     }
+  },
+  "member": {
+    "title": "Member Management",
+    "activeTitle": "Active Member Management",
+    "all": "All",
+    "enterKeyword": "Enter keyword",
+    "searchResults": "Search Results",
+    "total": "Total",
+    "excelDownload": "Excel Download",
+    "new": "New",
+    "filters": {
+      "approvalPeriod": "Approval Period",
+      "memberGrade": "Member Grade",
+      "memberType": "Member Type",
+      "search": "Search",
+      "status": "Status",
+      "membership": "Membership"
+    },
+    "grades": {
+      "Temporary": "Temporary Member",
+      "General": "General Member",
+      "Full": "Full Member",
+      "Deleted": "Deleted Members",
+      "short": {
+        "Temporary": "Temporary",
+        "General": "General",
+        "Full": "Full",
+        "Deleted": "Deleted"
+      }
+    },
+    "types": {
+      "General": "Individual",
+      "Foreigner": "Foreigner",
+      "Organization": "Organization"
+    },
+    "statuses": {
+      "Pending Approval": "Pending Approval",
+      "Supplement Requested": "Supplement Requested",
+      "Rejected": "Rejected",
+      "Active": "Active",
+      "Locked": "Locked",
+      "Suspended": "Suspended",
+      "Deleted": "Deleted",
+      "Cancelled": "Cancelled"
+    },
+    "memberships": {
+      "Paid": "Paid",
+      "Exempt": "Exempt",
+      "None": "None"
+    },
+    "searchFields": {
+      "MBR_NO": "Member Code",
+      "SGDN_MBR_NO": "SGDN Member Code",
+      "LGN_ID": "Login ID",
+      "MBR_NM": "Member Name",
+      "TELNO": "Phone Number",
+      "EML_ADDR": "Email Address",
+      "ORGNZ_NM": "Company Name",
+      "MST_NO": "Enterprise Code"
+    },
+    "columns": {
+      "no": "No",
+      "memberGrade": "Member Grade",
+      "status": "Status",
+      "memberCode": "Member Code",
+      "sgdnMemberCode": "SGDN Member Code",
+      "loginId": "Login ID",
+      "memberName": "Member Name",
+      "memberType": "Member Type",
+      "companyName": "Company Name",
+      "signUpChannel": "Sign-up Channel",
+      "deletedDate": "Deleted Date",
+      "retentionEndDate": "Retention End Date",
+      "membership": "Membership",
+      "membershipExpiryDate": "Membership Expiry Date",
+      "approvalDate": "Approval Date",
+      "paymentDeadline": "Payment Deadline",
+      "phone": "Phone Number",
+      "email": "Email Address",
+      "staffInCharge": "Staff in Charge"
+    },
+    "tooltips": {
+      "updateStatus": "Click to update status",
+      "viewDetails": "Click to view member details",
+      "paymentDeadline": "Deadline of an application in Pending Approval: sign-up or re-application date + 15 days. General members have none."
+    }
   }
 }
