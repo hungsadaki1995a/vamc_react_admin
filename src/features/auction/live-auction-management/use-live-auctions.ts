@@ -16,13 +16,11 @@ import {
   removeLiveBidder,
   startLiveAuction,
   suspendAuction,
-  updateAuctionMinutesInfo,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBid,
   AuctionBoardSearch,
   AuctionItem,
-  AuctionMinutesInfo,
   AuctionResult,
   BidderItem,
   LiveAuctionSummary,
@@ -158,12 +156,6 @@ export function useRemoveBidder(auctnNo: string) {
 export function useReenterBidder(auctnNo: string) {
   return useApiAction((bdrNo: string) => reenterLiveBidder(auctnNo, bdrNo), {
     invalidate: [LIVE_KEYS.domain],
-  });
-}
-
-export function useSaveMinutesInfo(auctnNo: string) {
-  return useApiAction((info: AuctionMinutesInfo) => updateAuctionMinutesInfo(auctnNo, info), {
-    invalidate: [LIVE_KEYS.detail(auctnNo)],
   });
 }
 

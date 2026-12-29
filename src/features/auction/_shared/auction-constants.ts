@@ -239,11 +239,6 @@ export function isAuctionEnded(auctnSttsCd?: string | null): boolean {
   return status === 'ENDED' || status === 'COMPLETED';
 }
 
-/** The auctioneer and the rules can be entered until the auction ends. */
-export function isMinutesInfoOpen(auctnSttsCd?: string | null): boolean {
-  return auctnSttsCd === 'AN' || isLiveStatus(auctnSttsCd);
-}
-
 /** The live session is running or paused: the monitor keeps polling. */
 export function isLiveStatus(auctnSttsCd?: string | null): boolean {
   return auctnSttsCd === 'IP' || auctnSttsCd === 'PS';

@@ -515,10 +515,6 @@ export interface LiveAuctionSummary {
   auctnPhsCd?: AuctionPhase;
   /** End of the phase, for the countdown. */
   phsEndDt?: string;
-  /** Auctioneer, certificate number and auction rules printed in the auction minutes. */
-  auctnrNm?: string;
-  auctnrLcnsNo?: string;
-  auctnRuleNo?: string;
   /** HB highest bid, DR draw. */
   awrdMthCd?: string;
   /** Winning price. */
@@ -588,17 +584,6 @@ export const removeLiveBidder = (auctnNo: string, bdrNo: string, reason: string)
 /** Lets a removed bidder in again; the deposit is held again, the bids stay cancelled. */
 export const reenterLiveBidder = (auctnNo: string, bdrNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/re-enter`, {});
-
-/** Body of PUT /minutes-info; each value ≤ 100, empty = cleared. */
-export interface AuctionMinutesInfo {
-  auctnrNm?: string;
-  auctnrLcnsNo?: string;
-  auctnRuleNo?: string;
-}
-
-/** Until the auction ends: the minutes are made once, at the award. */
-export const updateAuctionMinutesInfo = (auctnNo: string, info: AuctionMinutesInfo) =>
-  apiPut<LiveAuctionSummary>(`${live(auctnNo)}/minutes-info`, info);
 
 /** Opens the auction minutes (15-ĐDG, PDF) in a new tab; awarded auctions only. */
 export const openAuctionMinutes = (auctnNo: string) => openAttachment(`${live(auctnNo)}/minutes`);

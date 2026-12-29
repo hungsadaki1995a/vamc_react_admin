@@ -20,14 +20,12 @@ import {
   auctionStatusOf,
   auctionTargetText,
   isLiveStatus,
-  isMinutesInfoOpen,
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionDocumentPopup from './AuctionDocumentPopup';
 import LiveBidStatusPopup from './LiveBidStatusPopup';
 import LiveParticipants from './LiveParticipants';
-import MinutesInfoPopup from './MinutesInfoPopup';
 import {
   useCloseLiveAuction,
   useLiveAuction,
@@ -41,7 +39,7 @@ import styles from '../_shared/auction.module.scss';
 // the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status,
 // [Forced Removal] / [Re-entry] in the participant list.
 
-type SubPopup = 'monitor' | 'minutesInfo' | AuctionDocumentKind | null;
+type SubPopup = 'monitor' | AuctionDocumentKind | null;
 
 export interface LiveAuctionDetailPopupProps {
   /** Row of the board: static auction data (collateral, staff, currency). */
@@ -209,24 +207,6 @@ export default function LiveAuctionDetailPopup({
             />
 
             <SysFormSection
-              title="Auction Minutes Information"
-              actions={
-                canWrite &&
-                isMinutesInfoOpen(summary.auctnSttsCd) && (
-                  <SysButton onClick={() => setSubPopup('minutesInfo')}>Edit</SysButton>
-                )
-              }
-            >
-              <SysFieldGrid columns={2} labelWidth={170}>
-                <SysField label="Auctioneer">{summary.auctnrNm || '-'}</SysField>
-                <SysField label="License No.">{summary.auctnrLcnsNo || '-'}</SysField>
-                <SysField label="Auction Rules" span="full">
-                  {summary.auctnRuleNo || '-'}
-                </SysField>
-              </SysFieldGrid>
-            </SysFormSection>
-
-            <SysFormSection
               title="Auction Result"
               actions={
                 <div className={styles.rowActions}>
@@ -273,17 +253,6 @@ export default function LiveAuctionDetailPopup({
           auctnNo={auctnNo}
           currency={currency}
           canWrite={canWrite}
-          onClose={() => setSubPopup(null)}
-        />
-      )}
-      {subPopup === 'minutesInfo' && summary && (
-        <MinutesInfoPopup
-          auctnNo={auctnNo}
-          info={{
-            auctnrNm: summary.auctnrNm,
-            auctnrLcnsNo: summary.auctnrLcnsNo,
-            auctnRuleNo: summary.auctnRuleNo,
-          }}
           onClose={() => setSubPopup(null)}
         />
       )}
