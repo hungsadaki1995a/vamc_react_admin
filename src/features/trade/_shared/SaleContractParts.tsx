@@ -224,7 +224,8 @@ export function FeeConfirmation({
   onPaid?: (row: FeeRow, paidDate: string) => void;
 }) {
   const [dates, setDates] = useState<Record<string, Dayjs | null>>({});
-  const skipped = isFeeSkipped(d);
+  // Without a fee of its own the contract still lists the fees of its extension annexes.
+  const skipped = isFeeSkipped(d) && rows.length === 0;
   const summary = feeSummary(
     d,
     annexes.map((annex) => annex.detail),

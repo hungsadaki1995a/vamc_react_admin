@@ -29,7 +29,10 @@ type Contract = BrokerageContract;
 const isDiscontinued = (d: Contract) => d.progressLabelCd === 'DISCONTINUED';
 const saleRegistered = (d: Contract) => !!d.saleResult?.registered;
 export const isFeeSkipped = (d: Contract) => !!d.feePayments?.skipped || d.feeTerms?.feeYn === 'N';
-const isFeeDone = (d: Contract) => isFeeSkipped(d) || !!d.feePayments?.allPaid;
+/** A contract without a fee can still wait for the fee of an extension annex: the server then says not all paid. */
+const isExtensionFeeOpen = (d: Contract) => isFeeSkipped(d) && d.feePayments?.allPaid === false;
+const isFeeDone = (d: Contract) =>
+  (isFeeSkipped(d) && !isExtensionFeeOpen(d)) || !!d.feePayments?.allPaid;
 
 /** Past the end date with no annex being prepared: only the termination confirmation is left. */
 export const isExpired = (d: Contract) =>
@@ -116,13 +119,15 @@ export function stepLines(kind: BrokerageKind, d: Contract, index: number): Step
     return lines;
   }
   if (index === 2) {
-    const state = isFeeSkipped(d)
-      ? 'SKIPPED'
-      : d.feePayments?.allPaid
-        ? 'PAID'
-        : d.feePayments?.items?.length
-          ? 'UNPAID'
-          : 'NOT_STARTED';
+    const state = isExtensionFeeOpen(d)
+      ? 'UNPAID'
+      : isFeeSkipped(d)
+        ? 'SKIPPED'
+        : d.feePayments?.allPaid
+          ? 'PAID'
+          : d.feePayments?.items?.length
+            ? 'UNPAID'
+            : 'NOT_STARTED';
     return [line('FEE', state)];
   }
   return [line('TERMINATION', d.termination?.docStatusCd || 'NOT_STARTED')];
@@ -371,13 +376,6 @@ const withVat = (amount: number, terms: FeeTerms, currency: string) =>
 /** Brokerage Fee row of the fee confirmation. */
 export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
   const terms = d.feeTerms;
-  if (isFeeSkipped(d))
-    return {
-      main: bc('fee.no'),
-      faint: terms?.feeExmptRsn,
-      notes: [],
-    };
-
   const executed = annexes.filter((annex) => annexState(annex) === 'COMPLETED');
   const extensions = executed.flatMap((annex, index) =>
     annex.feeTerms?.feeYn === 'Y'
@@ -386,6 +384,13 @@ export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
         ]
       : [],
   );
+
+  if (isFeeSkipped(d))
+    return {
+      main: bc('fee.no'),
+      faint: terms?.feeExmptRsn,
+      notes: extensions,
+    };
 
   if (terms?.feeUnfxYn !== 'Y') return { main: feeText(terms), notes: extensions };
 
