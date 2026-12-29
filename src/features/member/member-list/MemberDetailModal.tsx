@@ -7,6 +7,7 @@ import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import TextArea from '@/components/inputs/TextArea';
 import dayjs from 'dayjs';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { errorMessage } from '@/utils/system-utils';
 import { buildFeeHistoryRows } from './member-fee-history';
@@ -22,6 +23,7 @@ import { DELETION_BLOCK_REASONS } from '@/api/member/member-deletion-api';
 import type { MemberItem, MemberStatus } from './member.types';
 import {
   useMemberDetail,
+  useMemberSuspension,
   useUnlockMember,
   useResendTempPassword,
   useOpenAttachment,
@@ -239,9 +241,13 @@ export default function MemberDetailModal({
   readOnly = false,
 }: MemberDetailModalProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
+  const { toast, dialog } = useNotify();
+  const { canWrite } = useMenuPermission();
 
   // Sub-modals state
+  const [suspendModalOpen, setSuspendModalOpen] = useState(false);
+  const [suspendReason, setSuspendReason] = useState('');
+  const suspension = useMemberSuspension();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleteApprover, setDeleteApprover] = useState<string | undefined>();
@@ -307,6 +313,9 @@ export default function MemberDetailModal({
       : 'expired';
   const isLocked = statusValue === 'Locked';
   const isRejected = statusValue === 'Rejected';
+  const memberSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
+  const isSuspended = !isDeleted && memberSttsCd === 'B';
+  const canSuspend = !readOnly && canWrite && statusValue === 'Active' && memberSttsCd === 'S';
 
   const signUpChannel = member.signUpChannel || '-';
   const isOffline = signUpChannel === 'Offline';
@@ -378,6 +387,38 @@ export default function MemberDetailModal({
       },
     });
   };
+
+  const handleSubmitSuspend = async () => {
+    const reason = suspendReason.trim();
+    if (!reason) {
+      toast.error(t('messages.member.detail.suspensionReasonRequired'));
+      return;
+    }
+    try {
+      await suspension.mutateAsync({ mbrNo, reason });
+      toast.success(t('messages.member.detail.suspended'));
+      setSuspendModalOpen(false);
+      // The popup shows the list row it was opened with: close it so the refreshed list shows the new status
+      onClose();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  const handleUnsuspend = () =>
+    dialog.confirm({
+      title: t('member.suspension.unsuspend'),
+      content: t('messages.member.detail.unsuspendConfirm'),
+      onOk: async () => {
+        try {
+          await suspension.mutateAsync({ mbrNo });
+          toast.success(t('messages.member.detail.unsuspended'));
+          onClose();
+        } catch (error) {
+          toast.error(errorMessage(error));
+        }
+      },
+    });
 
   const handleResendTempPassword = () => {
     resendPassword(mbrNo, {
@@ -574,6 +615,28 @@ export default function MemberDetailModal({
                                 Unlock
                               </button>
                             )}
+                            {canSuspend && (
+                              <button
+                                type="button"
+                                className={styles.inlineActionBtn}
+                                onClick={() => {
+                                  setSuspendReason('');
+                                  setSuspendModalOpen(true);
+                                }}
+                              >
+                                {t('member.suspension.suspend')}
+                              </button>
+                            )}
+                            {!readOnly && canWrite && isSuspended && (
+                              <button
+                                type="button"
+                                className={styles.inlineActionBtn}
+                                disabled={suspension.isPending}
+                                onClick={handleUnsuspend}
+                              >
+                                {t('member.suspension.unsuspend')}
+                              </button>
+                            )}
                           </div>
                         </td>
                         <td className={styles.labelCell}>Sign-up Channel</td>
@@ -594,6 +657,32 @@ export default function MemberDetailModal({
                             {rejectionReason}
                           </td>
                         </tr>
+                      )}
+                      {isSuspended && (
+                        <>
+                          <tr>
+                            <td className={styles.labelCell}>
+                              {t('member.suspension.suspendedDate')}
+                            </td>
+                            <td className={styles.valueCell}>
+                              {apiDetail?.basic?.sspnDt
+                                ? dayjs(apiDetail.basic.sspnDt).format('DD-MM-YYYY HH:mm')
+                                : '-'}
+                            </td>
+                            <td className={styles.labelCell}>
+                              {t('member.suspension.processedBy')}
+                            </td>
+                            <td className={styles.valueCell} colSpan={3}>
+                              {apiDetail?.basic?.sspnEmpNm || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className={styles.labelCell}>{t('member.suspension.reason')}</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {apiDetail?.basic?.sspnRsn || '-'}
+                            </td>
+                          </tr>
+                        </>
                       )}
                       {hasPaymentDeadline && (
                         <tr>
@@ -1051,6 +1140,33 @@ export default function MemberDetailModal({
               )}
             </div>
           </div>
+        </div>
+      </Popup>
+
+      {/* Suspend Member (VPA030100P04): applies at once, without approval */}
+      <Popup
+        open={suspendModalOpen}
+        title={t('member.suspension.title')}
+        onCancel={() => setSuspendModalOpen(false)}
+        onConfirm={handleSubmitSuspend}
+        confirmText={t('member.suspension.suspend')}
+        confirmLoading={suspension.isPending}
+        confirmDanger
+        footerAlign="right"
+      >
+        <div className="flex flex-col gap-3">
+          <div>
+            <div className="mb-1 font-medium">{t('member.suspension.reason')} *</div>
+            <TextArea
+              rows={3}
+              maxLength={500}
+              showCount
+              placeholder={t('member.suspension.reasonPlaceholder')}
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+            />
+          </div>
+          <div className={styles.deleteNotice}>{t('messages.member.detail.suspendNotice')}</div>
         </div>
       </Popup>
 

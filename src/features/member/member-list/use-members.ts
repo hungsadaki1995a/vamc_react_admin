@@ -8,7 +8,9 @@ import {
   getMember,
   createMember,
   updateMember,
+  suspend,
   unlock,
+  unsuspend,
   resendTemporaryPassword,
   getActiveProvinces,
   getActiveDistrictsByProvince,
@@ -512,6 +514,24 @@ export function useUnlockMember() {
       return res.data;
     },
     onSuccess: (_data, mbrNo) => {
+      queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+    },
+  });
+}
+
+/** Suspends an active member (`PUT /api/v1/members/{mbrNo}/suspend`) or reactivates it (`.../unsuspend`). */
+export function useMemberSuspension() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    /** `reason` = suspend, without it = unsuspend. */
+    mutationFn: async ({ mbrNo, reason }: { mbrNo: string; reason?: string }) => {
+      const res = reason
+        ? await suspend({ path: { mbrNo }, body: { reason }, throwOnError: true })
+        : await unsuspend({ path: { mbrNo }, throwOnError: true });
+      return res.data;
+    },
+    onSuccess: (_data, { mbrNo }) => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
       queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
     },

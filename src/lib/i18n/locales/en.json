@@ -361,7 +361,12 @@
           "MBR018": "The payment deadline has not passed yet",
           "REQUEST_PENDING": "A request is waiting for approval",
           "E09": "An application, contract or bid is in progress"
-        }
+        },
+        "suspensionReasonRequired": "Suspension Reason is required.",
+        "suspendNotice": "The member is signed out at once and cannot log in until unsuspended. Applications, contracts and bids in progress are kept.",
+        "suspended": "The member was suspended.",
+        "unsuspendConfirm": "Unsuspend this member? The member can log in again at once.",
+        "unsuspended": "The member was unsuspended."
       },
       "form": {
         "periodOverlap": "E06: This overlaps an existing membership period. Please check the start date.",
@@ -3025,6 +3030,15 @@
       "updateStatus": "Click to update status",
       "viewDetails": "Click to view member details",
       "paymentDeadline": "Deadline of an application in Pending Approval: sign-up or re-application date + 15 days. General members have none."
+    },
+    "suspension": {
+      "title": "Suspend Member",
+      "suspend": "Suspend",
+      "unsuspend": "Unsuspend",
+      "reason": "Suspension Reason",
+      "reasonPlaceholder": "Enter suspension reason (up to 500 characters)",
+      "suspendedDate": "Suspended Date",
+      "processedBy": "Processed By"
     }
   }
 }

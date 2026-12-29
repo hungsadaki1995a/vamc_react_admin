@@ -361,7 +361,12 @@
           "MBR018": "Chưa quá hạn thanh toán",
           "REQUEST_PENDING": "Đang có yêu cầu chờ phê duyệt",
           "E09": "Đang có hồ sơ, hợp đồng hoặc lượt đấu giá đang xử lý"
-        }
+        },
+        "suspensionReasonRequired": "Lý do tạm ngưng là bắt buộc.",
+        "suspendNotice": "Thành viên bị đăng xuất ngay và không thể đăng nhập cho đến khi gỡ tạm ngưng. Hồ sơ, hợp đồng và lượt đấu giá đang xử lý vẫn được giữ.",
+        "suspended": "Đã tạm ngưng thành viên.",
+        "unsuspendConfirm": "Gỡ tạm ngưng thành viên này? Thành viên có thể đăng nhập lại ngay.",
+        "unsuspended": "Đã gỡ tạm ngưng thành viên."
       },
       "form": {
         "periodOverlap": "E06: Thời hạn này trùng với thời hạn thành viên hiện có. Vui lòng kiểm tra ngày bắt đầu.",
@@ -3025,6 +3030,15 @@
       "updateStatus": "Bấm để cập nhật trạng thái",
       "viewDetails": "Bấm để xem chi tiết thành viên",
       "paymentDeadline": "Hạn của hồ sơ đang Chờ phê duyệt: ngày đăng ký hoặc nộp lại + 15 ngày. Thành viên thường không có hạn này."
+    },
+    "suspension": {
+      "title": "Tạm ngưng thành viên",
+      "suspend": "Tạm ngưng",
+      "unsuspend": "Gỡ tạm ngưng",
+      "reason": "Lý do tạm ngưng",
+      "reasonPlaceholder": "Nhập lý do tạm ngưng (tối đa 500 ký tự)",
+      "suspendedDate": "Thời điểm tạm ngưng",
+      "processedBy": "Người xử lý"
     }
   }
 }
