@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
+import type { ApprovalListSearch } from '@/api/common/approval-api';
 import StatusBadge from '@/components/common/badge/StatusBadge';
+import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import {
   SysFilterItem,
   SysFilterPanel,
@@ -23,7 +25,6 @@ import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { SortState } from '@/hooks/use-paged-list';
-import { useAuthStore } from '@/stores/auth-store';
 import { useTabStore } from '@/stores/tab-store';
 import { rowNumber } from '@/utils/system-utils';
 import { BUSINESS_TYPES, approvalDate, maskListName } from './approval-documents';
@@ -37,8 +38,6 @@ import listStyles from '@/features/trade/_shared/application-list.module.scss';
 import styles from './approval-management.module.scss';
 
 // Approval Management (VPA10000001, menu A10000000). Route: /approval-management.
-// The list holds the requests waiting for the signed-in employee; see use-approval-list.ts for what the backend
-// cannot list yet.
 
 type StatusFilter = 'ALL' | 'INPROGRESS' | 'REJECTED' | 'COMPLETED';
 
@@ -58,13 +57,26 @@ const INITIAL_FILTER: ApprovalFilter = {
   mineOnly: false,
 };
 
-const DEFAULT_SORT: SortState = { sortBy: 'requestDate', sortDirection: 'DESC' };
+const DEFAULT_SORT: SortState = { sortBy: 'requestedAt', sortDirection: 'DESC' };
+
+const SORT_FIELD_MAP: Record<string, string> = {
+  approvalNo: 'atrzNo',
+  status: 'atrzSttsCd',
+  documentName: 'documentNm',
+  businessName: 'businessType',
+  requestDate: 'requestedAt',
+  staff: 'requesterEmpNm',
+  approver: 'approverEmpNm',
+  decisionDate: 'decidedAt',
+  subject: 'subject',
+};
 
 interface Row extends ApprovalListItem {
   approvalNo: string;
-  status: string;
-  documentName: string;
-  businessName: string;
+  statusText: string;
+  statusColor: StatusBadgeColor;
+  documentText: string;
+  businessText: string;
   requestDate: string;
   staff: string;
   approver: string;
@@ -72,41 +84,53 @@ interface Row extends ApprovalListItem {
   subjectText: string;
 }
 
-/** `DD-MM-YYYY` → `YYYYMMDD`, comparable as text. */
-const dayKey = (date: string) => date.split('-').reverse().join('');
+function statusBadgeColor(status: string): StatusBadgeColor {
+  if (status === 'COMPLETED') return 'green';
+  if (status === 'REJECTED') return 'red';
+  return 'gray';
+}
 
-type TextColumn =
-  | 'approvalNo'
-  | 'status'
-  | 'documentName'
-  | 'businessName'
-  | 'staff'
-  | 'approver'
-  | 'decisionDate';
-
-function sortValue(row: Row, key: string): string {
-  if (key === 'requestDate') return row.item.requestedAt ?? '';
-  if (key === 'subject') return row.subjectText;
-  return row[key as TextColumn];
+function toSearch(filter: ApprovalFilter): ApprovalListSearch {
+  const [start, end] = filter.period ?? [];
+  const keyword = filter.document.trim();
+  return {
+    atrzSttsCd: filter.status === 'ALL' ? undefined : filter.status,
+    requestedFrom: start ? start.format('YYYY-MM-DD') : undefined,
+    requestedTo: end ? end.format('YYYY-MM-DD') : undefined,
+    documentKeyword: keyword || undefined,
+    businessType: filter.business ? filter.business.toUpperCase() : undefined,
+    myApprovalsOnly: filter.mineOnly ? true : undefined,
+  };
 }
 
 export default function ApprovalManagement() {
   const { t } = useTranslation();
   const { toast } = useNotify();
-  const me = useAuthStore((s) => s.user);
-  const canDecide = useCanDecide();
+  const canDecideByMenu = useCanDecide();
   const list = usePagedList<ApprovalFilter>(INITIAL_FILTER, {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
   });
+
   useHomeFilterHandoff((params) => {
+    const rawStatus = params.atrzSttsCd ?? params.status;
     const status = (
-      typeof params.status === 'string' ? params.status : 'INPROGRESS'
+      typeof rawStatus === 'string' &&
+      (rawStatus === 'ALL' ||
+        rawStatus === 'INPROGRESS' ||
+        rawStatus === 'REJECTED' ||
+        rawStatus === 'COMPLETED')
+        ? rawStatus
+        : 'INPROGRESS'
     ) as StatusFilter;
-    const business = (typeof params.business === 'string' ? params.business : '') as
-      | BusinessType
-      | '';
-    const mineOnly = Boolean(params.mineOnly);
+    const rawBusiness = params.businessType ?? params.business;
+    const normalizedBusiness = typeof rawBusiness === 'string' ? rawBusiness.toLowerCase() : '';
+    const business = (
+      BUSINESS_TYPES.includes(normalizedBusiness as BusinessType) ? normalizedBusiness : ''
+    ) as BusinessType | '';
+    const rawMine = params.myApprovalsOnly ?? params.mineOnly;
+    const mineOnly = rawMine === true || rawMine === 'true';
+
     list.search({
       ...INITIAL_FILTER,
       status,
@@ -114,7 +138,19 @@ export default function ApprovalManagement() {
       mineOnly,
     });
   });
-  const { rows: items, isFetching, refetch } = useApprovalList();
+
+  const search = useMemo(() => toSearch(list.applied), [list.applied]);
+  const pageQuery = useMemo(
+    () => ({
+      ...list.pageQuery,
+      sortBy: list.pageQuery.sortBy
+        ? (SORT_FIELD_MAP[list.pageQuery.sortBy] ?? list.pageQuery.sortBy)
+        : undefined,
+    }),
+    [list.pageQuery],
+  );
+
+  const { rows: items, total, page, isFetching, refetch } = useApprovalList(search, pageQuery);
   const tabCtx = useTabContext();
   const activeTabKey = useTabStore((s) => s.activeTabKey);
   const isActiveTab = !tabCtx || activeTabKey === tabCtx.tab.key;
@@ -126,54 +162,37 @@ export default function ApprovalManagement() {
     }
     wasActiveRef.current = isActiveTab;
   }, [isActiveTab, refetch]);
+
   const [selected, setSelected] = useState<ApprovalListItem | null>(null);
   const [view, setView] = useState<ApprovalView | null>(null);
 
   const rows: Row[] = items.map((entry) => {
     const { item, business, subject } = entry;
+    const statusText =
+      entry.statusLabel ||
+      (t(`approval.management.status.${entry.status}` as never, {
+        defaultValue: entry.status,
+      }) as unknown as string);
+    const documentText =
+      entry.documentName ||
+      (t(`approval.management.documents.${item.atrzProcCd}` as never, {
+        defaultValue: t(`approval.management.shortDocuments.${entry.document}`),
+      }) as unknown as string);
+    const businessText = entry.businessName || t(`approval.management.businessTypes.${business}`);
     return {
       ...entry,
       approvalNo: item.atrzNo || '-',
-      status: t('approval.management.status.INPROGRESS'),
-      documentName: t(`approval.management.documents.${item.atrzProcCd}` as never, {
-        defaultValue: t(`approval.management.shortDocuments.${entry.document}`),
-      }) as unknown as string,
-      businessName: t(`approval.management.businessTypes.${business}`),
+      statusText,
+      statusColor: statusBadgeColor(entry.status),
+      documentText,
+      businessText,
       requestDate: approvalDate(item.requestedAt),
       staff: maskListName(item.requesterEmpNm || item.requesterEmpNo),
       approver: maskListName(entry.approverName || entry.approverEmpNo),
-      // Decided sessions leave the inbox.
-      decisionDate: '-',
+      decisionDate: entry.decidedAt ? approvalDate(entry.decidedAt) : '-',
       subjectText: business === 'member' ? maskListName(subject) : subject || '-',
     };
   });
-
-  const { status, period, business, mineOnly } = list.applied;
-  const keyword = list.applied.document.trim().toLocaleLowerCase();
-  const from = period?.[0]?.format('YYYYMMDD');
-  const to = period?.[1]?.format('YYYYMMDD');
-  const filtered = rows.filter((row) => {
-    const requested = dayKey(row.requestDate);
-    return (
-      (status === 'ALL' || status === 'INPROGRESS') &&
-      (!business || row.business === business) &&
-      (!mineOnly || row.approverEmpNo === me?.usrId) &&
-      (!keyword || row.documentName.toLocaleLowerCase().includes(keyword)) &&
-      (!from || requested >= from) &&
-      (!to || requested <= to)
-    );
-  });
-  const { sort } = list;
-  if (sort) {
-    const direction = sort.sortDirection === 'ASC' ? 1 : -1;
-    filtered.sort(
-      (a, b) => direction * sortValue(a, sort.sortBy).localeCompare(sortValue(b, sort.sortBy)),
-    );
-  }
-  const total = filtered.length;
-  // Deciding the last row of the last page leaves the page number past the end.
-  const page = Math.min(list.page, Math.max(1, Math.ceil(total / SYS_PAGE_SIZE)));
-  const pageRows = filtered.slice((page - 1) * SYS_PAGE_SIZE, page * SYS_PAGE_SIZE);
 
   const handleSearch = () => {
     const [start, end] = list.draft.period ?? [];
@@ -181,8 +200,7 @@ export default function ApprovalManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
-    list.search();
-    void refetch();
+    if (!list.search()) void refetch();
   };
 
   const openSubject = (row: Row) => {
@@ -204,10 +222,11 @@ export default function ApprovalManagement() {
 
   const column = (
     title: string,
-    key: keyof Row,
+    key: string,
+    dataIndex: keyof Row,
     width: number,
     align: 'left' | 'center' = 'center',
-  ) => ({ title, key, dataIndex: key, width, align, sorter: true });
+  ) => ({ title, key, dataIndex, width, align, sorter: true });
 
   const columns: TableColumnsType<Row> = [
     {
@@ -217,29 +236,26 @@ export default function ApprovalManagement() {
       align: 'center',
       render: (_v, _r, index) => rowNumber(total, page, SYS_PAGE_SIZE, index),
     },
-    column(t('approval.management.columns.approvalNo'), 'approvalNo', 140),
+    column(t('approval.management.columns.approvalNo'), 'approvalNo', 'approvalNo', 140),
     {
-      ...column(t('approval.management.columns.status'), 'status', 130),
-      render: (value: string) => <StatusBadge color="gray">{value}</StatusBadge>,
+      ...column(t('approval.management.columns.status'), 'status', 'statusText', 130),
+      render: (value: string, row: Row) => (
+        <StatusBadge color={row.statusColor}>{value}</StatusBadge>
+      ),
     },
-    column(t('approval.management.columns.document'), 'documentName', 360, 'left'),
-    column(t('approval.management.columns.business'), 'businessName', 200),
-    column(t('approval.management.columns.requestDate'), 'requestDate', 130),
-    column(t('approval.management.columns.staff'), 'staff', 130, 'left'),
-    column(t('approval.management.columns.approver'), 'approver', 120, 'left'),
-    column(t('approval.management.columns.approvalDate'), 'decisionDate', 130),
+    column(t('approval.management.columns.document'), 'documentName', 'documentText', 360, 'left'),
+    column(t('approval.management.columns.business'), 'businessName', 'businessText', 200),
+    column(t('approval.management.columns.requestDate'), 'requestDate', 'requestDate', 130),
+    column(t('approval.management.columns.staff'), 'staff', 'staff', 130, 'left'),
+    column(t('approval.management.columns.approver'), 'approver', 'approver', 120, 'left'),
+    column(t('approval.management.columns.approvalDate'), 'decisionDate', 'decisionDate', 130),
     {
-      ...column(t('approval.management.columns.subject'), 'subject', 150, 'left'),
+      ...column(t('approval.management.columns.subject'), 'subject', 'subjectText', 150, 'left'),
       render: (_v: unknown, row: Row) => openSubject(row),
     },
   ];
 
   const title = t('approval.management.title');
-  const notAvailable = (value: StatusFilter) => ({
-    value,
-    label: t(`approval.management.status.${value}` as never) as unknown as string,
-    disabled: true,
-  });
 
   return (
     <SysPage fill>
@@ -253,9 +269,8 @@ export default function ApprovalManagement() {
             options={[
               { value: 'ALL', label: t('approval.management.filter.all') },
               { value: 'INPROGRESS', label: t('approval.management.status.INPROGRESS') },
-              // TODO(schema): decided sessions cannot be listed.
-              notAvailable('REJECTED'),
-              notAvailable('COMPLETED'),
+              { value: 'REJECTED', label: t('approval.management.status.REJECTED') },
+              { value: 'COMPLETED', label: t('approval.management.status.COMPLETED') },
             ]}
             onChange={(value) => list.setDraft({ status: value })}
           />
@@ -293,7 +308,6 @@ export default function ApprovalManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label={t('approval.management.columns.approver')} span={2}>
-          {/* TODO(schema): the list holds only the employee's own items for now, so ticking changes nothing. */}
           <AppCheckbox
             checked={list.draft.mineOnly}
             onChange={(e) => list.setDraft({ mineOnly: e.target.checked })}
@@ -305,8 +319,7 @@ export default function ApprovalManagement() {
 
       <SysSearchActions
         onReset={() => {
-          list.reset();
-          void refetch();
+          if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}
         loading={isFetching}
@@ -319,7 +332,7 @@ export default function ApprovalManagement() {
           fill
           rowKey={(row) => row.item.atrzHstryId}
           columns={columns}
-          dataSource={pageRows}
+          dataSource={rows}
           loading={isFetching}
           sort={list.sort}
           onSortChange={list.setSort}
@@ -333,7 +346,7 @@ export default function ApprovalManagement() {
         <ApprovalPopup
           key={selected.item.atrzHstryId}
           row={selected}
-          canDecide={canDecide(selected.item.menuCd)}
+          canDecide={selected.approvable ?? canDecideByMenu(selected.item.menuCd)}
           onClose={() => setSelected(null)}
         />
       )}
