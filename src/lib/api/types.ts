@@ -55,6 +55,7 @@ export interface UserInfo {
   dpCd?: string;
   usrCCd?: string;
   phnNo?: string;
+  jbpsNm?: string;
 }
 
 // POST /api/auth/login request body
@@ -71,7 +72,7 @@ export interface LoginResponse {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
-  mustChangePassword?: boolean;
+  requirePasswordChange?: boolean;
 }
 
 // POST /api/auth/refresh response — httpOnly cookie rotation handled by backend
@@ -105,7 +106,7 @@ export interface MyProjectResponseDto {
   roles: ProjectRoleDto[];
 }
 
-// GET /users/me response
+// GET /api/auth/me mapped user profile
 export interface MeResponse {
   usrId: string;
   usrNm: string;
@@ -113,5 +114,7 @@ export interface MeResponse {
   dpCd?: string;
   usrCCd?: string;
   phnNo?: string;
+  jbpsNm?: string;
+  requirePasswordChange?: boolean;
   roles: string[];
 }

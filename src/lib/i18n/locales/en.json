@@ -1537,7 +1537,8 @@
         "contractHeading": "Brokerage Contract for NPL and Collateral Purchase",
         "reasonPlaceholder": "For example, member discount",
         "terminationHeading": "Termination Confirmation of the Debt Purchase Brokerage Contract",
-        "confirmDiscontinue": "Discontinue this contract? It will be closed with a termination confirmation (early termination)."
+        "confirmDiscontinue": "Discontinue this contract? It will be closed with a termination confirmation (early termination).",
+        "confirmRegister": "Register the sale result? The status will change to Sale Completed and a fee payment request will be sent to the customer."
       },
       "sale": {
         "title": "Debt Sale Brokerage Contract Management",
@@ -1618,7 +1619,6 @@
       "approver": "Approver",
       "chooseFile": "Choose File",
       "download": "Download",
-      "entryNotAvailable": "Entry for this step is not available on this screen yet.",
       "period": {
         "executionDate": "Execution date",
         "untilSettlement": "until settlement",
@@ -2725,6 +2725,55 @@
         "demo": "Demo mode: nothing reaches Zalo, every send gets a MOCK-… id. Switch to Live on the server (ZALO_ENABLED) once VAMC provides the OA, the app and the ZNS contract.",
         "live": "Live mode. A failed token refresh or 3 rejected webhook calls in 10 minutes e-mails the system administrators."
       }
+    }
+  },
+  "dashboard": {
+    "title": "Home",
+    "asOf": "As of : {{time}}",
+    "retrieved": "Retrieved : {{time}}",
+    "last6Months": "Last 6 Months",
+    "asOfDate": "As of Date",
+    "noAggregatedStats": "No aggregated statistics.",
+    "loadError": "Failed to load dashboard data.",
+    "retry": "Retry",
+    "total": "Total",
+    "count": "Count",
+    "units": {
+      "members": "members",
+      "npls": "NPLs",
+      "billionVnd": "billion VND"
+    },
+    "memberTypes": {
+      "individual": "Individual",
+      "foreigner": "Foreigner",
+      "organization": "Organization"
+    },
+    "registrations": {
+      "title": "Monthly User Registrations"
+    },
+    "nplTrend": {
+      "title": "Monthly Posted and Sold NPLs",
+      "posted": "Posted NPLs",
+      "sold": "Sold NPLs"
+    },
+    "nplByItem": {
+      "title": "NPL Info Count by Item"
+    },
+    "topInstitutions": {
+      "title": "Top 5 Credit Institutions by NPL Count"
+    },
+    "pendingTasks": {
+      "title": "My Pending Tasks"
+    },
+    "roles": {
+      "STAFF_IN_CHARGE": "Staff in Charge",
+      "APPROVER": "Approver",
+      "UNASSIGNED": "Unassigned"
+    },
+    "links": {
+      "systemStats": "System Statistics",
+      "nplInfoStats": "NPL Info Statistics",
+      "platformUsage": "Platform Usage Status"
     }
   },
   "member": {

@@ -86,7 +86,7 @@ export const useRequestBrokerageApproval = () =>
 
 /**
  * Uploads a newly chosen file, then registers the executed copy (without one the stored file is kept).
- * `termination`: the signed termination confirmation of a sale contract.
+ * `termination`: the signed termination confirmation of a brokerage contract.
  */
 export const useUploadExecutedCopy = () =>
   useApiTask(
@@ -108,7 +108,7 @@ export const useUploadExecutedCopy = () =>
         : fileUnqId!;
       const request = { ...body, fileUnqId: group };
       const response = termination
-        ? await uploadTerminationCopy(id, request)
+        ? await uploadTerminationCopy(kind, id, request)
         : await uploadExecutedCopy(kind, id, request);
       if (!response.success) throw new Error(response.message);
       return response;
