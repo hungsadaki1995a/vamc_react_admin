@@ -1534,8 +1534,10 @@
         "title": "Debt Purchase Brokerage Contract Management",
         "detailTitle": "Debt Purchase Brokerage Contract Details",
         "editTitle": "Edit Debt Purchase Brokerage Contract",
-        "contractHeading": "Debt Purchase Brokerage Contract",
-        "reasonPlaceholder": "For example, member discount"
+        "contractHeading": "Brokerage Contract for NPL and Collateral Purchase",
+        "reasonPlaceholder": "For example, member discount",
+        "terminationHeading": "Termination Confirmation of the Debt Purchase Brokerage Contract",
+        "confirmDiscontinue": "Discontinue this contract? It will be closed with a termination confirmation (early termination)."
       },
       "sale": {
         "title": "Debt Sale Brokerage Contract Management",
@@ -1544,8 +1546,7 @@
         "contractHeading": "Debt Sale Brokerage Contract",
         "reasonPlaceholder": "For example, extension annex, member discount",
         "confirmDiscontinue": "Discontinue this contract? It will be closed with the Step 4 termination confirmation (early termination). A listed NPL will be unlisted.",
-        "unsavedChangesLost": "Your other changes will not be saved.",
-        "discontinueAction": "Discontinue"
+        "terminationHeading": "Termination Confirmation of the Debt Sale Brokerage Contract"
       },
       "progress": {
         "drafting": "Drafting Contract",
@@ -1675,7 +1676,7 @@
         "vatExcluded": "VAT excluded",
         "estimated": "Estimated Fee {{amount}}",
         "belowMinimum": "The amount is lower than the minimum fee ({{amount}}) in Fee Management. You can still save.",
-        "belowMinimumSale": "The amount is below the minimum fee. Please check the contract terms.",
+        "belowMinimumCheck": "The amount is below the minimum fee. Please check the contract terms.",
         "extensionType": "Extension Fee {{no}}",
         "extension": "+ Extension fee {{no}} {{amount}}",
         "formula": "Final sale price × {{rate}}% (minimum fee applies if lower)",
@@ -1766,7 +1767,6 @@
         "documentNo": "Confirmation No.",
         "draftTitle": "Draft Termination Confirmation (System Approval)",
         "finalTitle": "Final Termination Confirmation (Wet-ink Approval)",
-        "heading": "Termination Confirmation of the Debt Sale Brokerage Contract",
         "reason": "Termination Reason",
         "selectReason": "Select",
         "endDate": "End Date",
@@ -1781,7 +1781,9 @@
         "cancel": "Cancel Discontinuation",
         "reason": "Discontinuation Reason",
         "placeholder": "Enter the discontinuation reason (maximum 1000 characters)",
-        "by": "discontinued {{who}}"
+        "by": "discontinued {{who}}",
+        "unsavedChangesLost": "Your other changes will not be saved.",
+        "action": "Discontinue"
       },
       "view": {
         "title": "View Contract",
@@ -1798,7 +1800,8 @@
         "fileNotAllowed": "Attach a PDF, JPG or PNG file of up to 10MB.",
         "signatoryRequired": "Select the signatory.",
         "approvalDateRequired": "Enter the approval date.",
-        "fileTypePopup": "Only PDF, JPG and PNG files up to 10MB can be attached."
+        "fileTypePopup": "Only PDF, JPG and PNG files up to 10MB can be attached.",
+        "executedCopyRequired": "The fully executed copy is required."
       },
       "messages": {
         "requested": "Approval requested.",
@@ -1809,18 +1812,68 @@
         "discontinued": "Contract discontinued.",
         "confirmPaid": "Confirm that this fee has been paid?",
         "paid": "Payment confirmed.",
-        "confirmPaidSale": "Mark the fee as paid?",
+        "confirmFeePaid": "Mark the fee as paid?",
         "confirmUploadCompleted": "Upload the executed copy? The status will change to Completed.",
         "confirmUploadClosed": "Upload the executed copy? The contract will be closed.",
         "confirmRegister": "Register the sale result? The status will change to Sale Completed, the NPL listing status to Sold, and a fee payment request will be sent to the customer.",
         "registered": "Sale result registered.",
-        "annexCreated": "Extension annex created."
+        "annexCreated": "Extension annex created.",
+        "confirmUploadProgress": "Upload the executed copy? The progress status will change to Brokerage in Progress."
       },
       "confirm": {
         "upload": "Upload",
         "register": "Register"
       },
-      "advisoryFee": "Advisory Fee"
+      "advisoryFee": "Advisory Fee",
+      "sheet": {
+        "title": "Contract",
+        "formNo": "(Mẫu 16)",
+        "information": "Contract Information",
+        "contractDate": "Contract Date",
+        "partyA": "Party A (Client)",
+        "partyB": "Party B (Broker)",
+        "fullName": "Full Name",
+        "idCardNo": "ID Card No.",
+        "name": "Name",
+        "registrationNo": "Business Registration No.",
+        "representative": "Representative",
+        "address": "Address",
+        "contact": "Phone / Email",
+        "institution": "Institution",
+        "taxCode": "Tax Code",
+        "representativePosition": "Representative / Position",
+        "vamcName": "VAMC Loan Transaction Platform (Platform Branch)",
+        "vamcAddress": "Số 22 Hàng Vôi, phường Lý Thái Tổ, quận Hoàn Kiếm, Hà Nội",
+        "vamcRepresentative": "Nguyễn Văn Long / Deputy Branch Director",
+        "subject": "Brokerage Subject (Article 1)",
+        "borrower": "Borrower",
+        "principal": "Total Principal",
+        "interest": "Total Interest and Other Charges",
+        "claim": "Total Claim (provisional)",
+        "collateral": "Collateral",
+        "collateralContractNo": "Collateral Contract No. {{no}}",
+        "securityScope": "Scope of Security (maximum principal)",
+        "notarization": "Collateral Contract Notarization",
+        "offeredPrice": "Purchase Price Offered by Party A",
+        "periodArticle": "Contract Period (Article 2)",
+        "periodSettled": "settled when the purchase contract is signed and the fee is paid",
+        "feeArticle": "Brokerage Fee (Article 3)",
+        "fixed": "fixed",
+        "deadline": "Payment Deadline",
+        "method": "Payment Method",
+        "bankTransfer": "Bank Transfer",
+        "payment": {
+          "advance": "Advance",
+          "balance": "Balance",
+          "single": "Single payment"
+        },
+        "clauses": "Contract Clauses",
+        "clauseNo": "Article 4 onwards",
+        "clauseText": "Mẫu 16 clauses apply",
+        "partyASign": "Party A:",
+        "partyBSign": "Party B Representative:",
+        "seal": "(Seal)"
+      }
     },
     "consultingContract": {
       "detailTitle": "Consulting Contract Details",

@@ -208,12 +208,20 @@ export interface BrokerageMember {
   mbrNm?: string;
   mbrTypeCd?: string;
   telno?: string;
+  emlAddr?: string;
   orgnzNm?: string;
+  /** Business registration number of an organization. */
+  orgnzBrno?: string;
   rprsvNm?: string;
-  identity?: { uiiSeNm?: string; uiiNo?: string } | null;
+  identity?: {
+    uiiSeNm?: string;
+    uiiNo?: string;
+    uiiIssuInstNm?: string;
+    uiiIssuDt?: string;
+  } | null;
   currentAddress?: MemberAddress | null;
   permanentAddress?: MemberAddress | null;
-  corporate?: { headOfficeAddress?: MemberAddress | null } | null;
+  corporate?: { orgnzBrno?: string; headOfficeAddress?: MemberAddress | null } | null;
   legalRepresentative?: { fullNm?: string } | null;
 }
 

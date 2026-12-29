@@ -68,12 +68,13 @@ export function useCollateralAsset(cltrAstCd: string | null) {
 }
 
 /** Category > Type > Sub-type > Detail Type. */
-export function useCollateralTypeTree(): CollateralTypeNode[] {
+export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
   const { data } = useApiQuery<CollateralTypeNode[]>(
     ['npl', 'collateral-type-tree'],
     getCollateralTypeTree,
     {
       staleTime: CODE_STALE_MS,
+      enabled,
     },
   );
   return data ?? NO_NODES;

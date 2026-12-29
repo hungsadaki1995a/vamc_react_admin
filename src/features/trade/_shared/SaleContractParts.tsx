@@ -6,7 +6,7 @@ import { CheckCircleOutlined, InfoCircleOutlined, LockOutlined } from '@ant-desi
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
-import type { BrokerageContract } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import { Field } from './ApplicationFields';
 import { moneyText } from './application-display';
@@ -29,7 +29,8 @@ import type { ContractAnnex } from './use-sale-contract';
 import form from './application-form.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// Sections of the sale brokerage steps 2–4 that Details and Edit both draw (design 5029:182628 … 5029:180531).
+// Sections of the brokerage steps 2–4 that sale Details and Edit both draw (design 5029:182628 … 5029:180531);
+// purchase Details uses the same sale result and fee tables (design 5029:167868 … 5029:173103).
 
 const NOTE_ICONS = {
   locked: <LockOutlined />,
@@ -58,32 +59,45 @@ export function RejectionRow({ text }: { text: string | null }) {
   );
 }
 
+/** A purchase contract has a handover date in place of the buyer. */
 export function SaleResultTable({
+  kind,
   detail: d,
   onPreview,
   onDownload,
 }: {
+  kind: BrokerageKind;
   detail: BrokerageContract;
   onPreview: (url: string) => void;
   onDownload: (url: string, name: string) => void;
 }) {
   const result = d.saleResult;
+  const purchase = kind === 'purchase';
+  const file = (
+    <Field label={bc('saleResult.file')}>
+      <ContractFile
+        file={result?.tradeContractFile}
+        onPreview={onPreview}
+        onDownload={onDownload}
+      />
+    </Field>
+  );
   return (
     <div className={form.table}>
       <div className={form.row}>
         <Field label={bc('finalPrice')}>{moneyText(result?.rltrPrc, d.crncCd)}</Field>
         <Field label={bc('saleResult.contractDate')}>{anyDate(result?.trdCnclsDt)}</Field>
       </div>
-      {(result?.buyerNm || result?.tradeContractFile) && (
+      {purchase && (
+        <div className={form.row}>
+          <Field label={bc('saleResult.deliveryDate')}>{anyDate(result?.dlvrCmptnDt)}</Field>
+        </div>
+      )}
+      {purchase && result?.tradeContractFile && <div className={form.row}>{file}</div>}
+      {!purchase && (result?.buyerNm || result?.tradeContractFile) && (
         <div className={form.row}>
           <Field label={bc('saleResult.buyer')}>{result.buyerNm || '-'}</Field>
-          <Field label={bc('saleResult.file')}>
-            <ContractFile
-              file={result.tradeContractFile}
-              onPreview={onPreview}
-              onDownload={onDownload}
-            />
-          </Field>
+          {file}
         </div>
       )}
     </div>

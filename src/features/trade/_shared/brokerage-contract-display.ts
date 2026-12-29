@@ -202,11 +202,19 @@ export function summaryPrice(kind: BrokerageKind, d: BrokerageContract) {
 const address = (value?: BrokerageMember['currentAddress']) =>
   value ? [value.daddr, value.distNm, value.mctpvNm].filter(Boolean).join(', ') : '';
 
-const isOrganization = (member?: BrokerageMember) =>
+export const isOrganization = (member?: BrokerageMember) =>
   !!member && (member.mbrTypeCd === 'O' || !!member.corporate?.headOfficeAddress);
 
 export const representativeOf = (member?: BrokerageMember) =>
   member?.legalRepresentative?.fullNm || member?.rprsvNm || '';
+
+/** The head office of an organization, the current address of a person. */
+export const memberAddress = (member?: BrokerageMember) =>
+  address(
+    isOrganization(member)
+      ? (member?.corporate?.headOfficeAddress ?? member?.currentAddress)
+      : (member?.currentAddress ?? member?.permanentAddress),
+  );
 
 /** Second line of the Counterparty card: the representative (sale) or the member type. */
 export function counterpartyNote(kind: BrokerageKind, member?: BrokerageMember) {
@@ -233,11 +241,7 @@ export function counterpartyParts(member?: BrokerageMember, withPhone = false): 
   const identity = [member.identity?.uiiSeNm, member.identity?.uiiNo].filter(Boolean).join(' ');
   return [
     organization ? representative && bc('representativeName', { name: representative }) : identity,
-    address(
-      organization
-        ? (member.corporate?.headOfficeAddress ?? member.currentAddress)
-        : (member.currentAddress ?? member.permanentAddress),
-    ),
+    memberAddress(member),
     organization && !withPhone ? '' : member.telno,
   ].filter((part): part is string => !!part);
 }
@@ -297,50 +301,6 @@ export function finalState(
     : 'NOT_STARTED';
 }
 
-function feeState(d: BrokerageContract): string | null {
-  if (d.feePayments?.skipped || d.feeTerms?.feeYn === 'N') return null;
-  if (d.feePayments?.allPaid) return 'PAID';
-  return d.feePayments?.items?.length ? 'UNPAID' : 'NOT_STARTED';
-}
-
-export interface StepDocument {
-  code: DocumentCode;
-  state: string | null;
-}
-
-/** Documents listed on a stepper card with their state. */
-export function stepDocuments(
-  kind: BrokerageKind,
-  d: BrokerageContract,
-  index: number,
-): StepDocument[] {
-  switch (index) {
-    case 0:
-      return [
-        { code: 'DRAFT_CONTRACT', state: draftState(d) },
-        { code: 'FINAL_CONTRACT', state: finalState(d) },
-      ];
-    case 1: {
-      const sale: StepDocument = {
-        code: 'SALE_RESULT',
-        state: d.saleResult?.registered ? 'COMPLETED' : 'NOT_STARTED',
-      };
-      if (kind === 'purchase') return [sale];
-      return [
-        sale,
-        {
-          code: 'EXTENSION_ANNEX',
-          state: d.documentCd === 'EXTENSION_ANNEX' ? (d.documentStatusCd ?? null) : null,
-        },
-      ];
-    }
-    case 2:
-      return [{ code: 'FEE', state: feeState(d) }];
-    default:
-      return [{ code: 'TERMINATION', state: d.termination?.docStatusCd || 'NOT_STARTED' }];
-  }
-}
-
 // ── Approval history ─────────────────────────────────────────────────────────
 
 const ordinalKey = (round: number) => {
@@ -386,12 +346,29 @@ export function approvalRoundText(
     .join(' / ');
 }
 
-/** The line shown before the first request. */
-export const draftingRoundText = (staff?: string, approver?: string) =>
+/** The line of a round not requested yet. */
+export const draftingRoundText = (staff?: string, approver?: string, round = 1) =>
   [
-    bc('approval.round.first', { round: 1 }),
+    roundText(round),
     bc('approval.staff', { name: staff || '-' }),
     bc('approval.approver', { name: approver || '-' }),
     bc('states.IN_PROGRESS'),
     bc('approval.date', { date: '-' }),
   ].join(' / ');
+
+/**
+ * Approval History lines of a screen that shows the rejection reason on its own row. `redrafting` (purchase, design
+ * 5029:172841): after a rejection the rejected round is left to that row and the next one is listed instead.
+ */
+export function historyLines(
+  rounds: ContractApprovalHistory[],
+  staff?: string,
+  redrafting = false,
+) {
+  const next = redrafting && rounds.at(-1)?.atrzSttsCd === 'REJECTED';
+  const lines = (next ? rounds.slice(0, -1) : rounds).map((item, index) =>
+    approvalRoundText(item, index, staff, false),
+  );
+  if (next) lines.push(draftingRoundText(staff, undefined, rounds.length + 1));
+  return lines;
+}

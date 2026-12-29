@@ -224,7 +224,7 @@ export default function SaleContractEdit({
 
   const onPaid = (row: FeeRow, paidDt: string) =>
     dialog.confirm({
-      content: bc('messages.confirmPaidSale'),
+      content: bc('messages.confirmFeePaid'),
       okText: bc('actions.PAID'),
       onOk: async () => {
         await run(
