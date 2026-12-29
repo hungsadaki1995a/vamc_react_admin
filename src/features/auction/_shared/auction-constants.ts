@@ -105,6 +105,13 @@ export const BIDDER_PARTICIPATION_RESULT: Record<string, CodeBadgeSpec> = {
   AD: { label: 'Award Declined', color: 'orange' },
 };
 
+/** CNCL_SE_CD of a bid, shown after its price in the bid log. */
+export const BID_CANCEL_LABELS: Record<string, string> = {
+  BW: 'Withdrawn',
+  FR: 'Forced Removal',
+  AD: 'Award Declined',
+};
+
 /** Completed / not completed mark of the step cards and the pre-display check. */
 export const STEP_STATUS: Record<string, CodeBadgeSpec> = {
   Y: { label: 'Completed', color: 'green' },

@@ -12,7 +12,7 @@ import { CodeBadge, InfoCards } from '../_shared/AuctionParts';
 import {
   AUCTION_PHASE_LABELS,
   AUCTION_STATUS,
-  BIDDER_PARTICIPATION_RESULT,
+  BID_CANCEL_LABELS,
   auctionStatusOf,
   countdownText,
   isLiveStatus,
@@ -39,23 +39,17 @@ function bidColumns(currency: string): TableColumnsType<AuctionBid> {
     {
       title: 'Bidder',
       dataIndex: 'bidderNm',
-      render: (v: string | undefined, bid) => (
-        <>
-          {v || '-'}{' '}
-          {bid.cnclYn === 'Y' && (
-            <CodeBadge specs={BIDDER_PARTICIPATION_RESULT} code={bid.cnclSeCd} />
-          )}
-        </>
-      ),
+      render: (v?: string) => v || '-',
     },
     {
       title: 'Bid Price',
       dataIndex: 'bidAmt',
-      width: 200,
+      width: 260,
       align: 'right',
       render: (v: number | undefined, bid) => (
-        <span className={bid.cnclYn === 'Y' ? styles.cancelledAmount : styles.amount}>
+        <span className={styles.amount}>
           {moneyText(v, currency)}
+          {bid.cnclYn === 'Y' && ` ${BID_CANCEL_LABELS[bid.cnclSeCd ?? ''] ?? 'Cancelled'}`}
         </span>
       ),
     },
@@ -179,6 +173,7 @@ export default function LiveBidStatusPopup({
               rowKey="bidNo"
               columns={bidColumns(currency)}
               dataSource={data.bids}
+              rowClassName={(bid) => (bid.cnclYn === 'Y' ? styles.cancelledRow : '')}
               scroll={{ y: 360 }}
             />
           </>
