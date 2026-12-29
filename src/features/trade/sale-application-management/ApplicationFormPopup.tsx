@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -10,6 +10,7 @@ import type {
   TradePrintNpl,
 } from '@/api/trade/trade-api';
 import { common, moneyText, targetText } from '../_shared/application-display';
+import { printElement } from '../_shared/brokerage-contract-print';
 import { useTradeApplicationReport } from '../_shared/use-trade-applications';
 import { formatAskingPrice, formatDateDash } from './sale-application-utils';
 import styles from './application-form-popup.module.scss';
@@ -120,11 +121,16 @@ export default function ApplicationFormPopup({ srvcAplyId, onClose }: Applicatio
   const detail = report?.data;
   const form = (key: string) => common(`applicationForm.${key}`);
   const values = buildFieldValues(detail);
+  const sheet = useRef<HTMLDivElement>(null);
+  const printSheet = () => {
+    if (sheet.current)
+      void printElement(sheet.current, `${form('heading')} ${detail?.srvcAplyNo ?? ''}`.trim());
+  };
 
   const footer = (
     <div className="flex justify-end gap-2">
       {detail && (
-        <ActionButton intent="primary" appearance="outlined" onClick={() => window.print()}>
+        <ActionButton intent="primary" appearance="outlined" onClick={printSheet}>
           {t('trade.common.print')}
         </ActionButton>
       )}
@@ -145,33 +151,35 @@ export default function ApplicationFormPopup({ srvcAplyId, onClose }: Applicatio
       footer={footer}
     >
       <LoadingSpinner spinning={isFetching && !detail}>
-        <h2 className={styles.heading}>
-          {form('heading')} <span>(Mẫu 4)</span>
-        </h2>
-        {Object.entries(SECTIONS).map(([section, rows]) => (
-          <section key={section} className={styles.section}>
-            <h3>{form(`sections.${section}`)}</h3>
-            <dl className={styles.table}>
-              {rows.map((row) => (
-                <Fragment key={row}>
-                  <dt>{form(`fields.${row}`)}</dt>
-                  <dd>
-                    <div>
-                      {linesOf(values[row]).map((line) => (
-                        <div key={line}>{line}</div>
-                      ))}
-                    </div>
-                  </dd>
-                </Fragment>
-              ))}
-            </dl>
-          </section>
-        ))}
-        <p className={styles.signature}>
-          <strong>{form('signature')}</strong>
-          <span className={styles.signatureLine} />
-          <span>{form('seal')}</span>
-        </p>
+        <div ref={sheet}>
+          <h2 className={styles.heading}>
+            {form('heading')} <span>(Mẫu 4)</span>
+          </h2>
+          {Object.entries(SECTIONS).map(([section, rows]) => (
+            <section key={section} className={styles.section}>
+              <h3>{form(`sections.${section}`)}</h3>
+              <dl className={styles.table}>
+                {rows.map((row) => (
+                  <Fragment key={row}>
+                    <dt>{form(`fields.${row}`)}</dt>
+                    <dd>
+                      <div>
+                        {linesOf(values[row]).map((line) => (
+                          <div key={line}>{line}</div>
+                        ))}
+                      </div>
+                    </dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </section>
+          ))}
+          <p className={styles.signature}>
+            <strong>{form('signature')}</strong>
+            <span className={styles.signatureLine} />
+            <span>{form('seal')}</span>
+          </p>
+        </div>
       </LoadingSpinner>
     </Popup>
   );
