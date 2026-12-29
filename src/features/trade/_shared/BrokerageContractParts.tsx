@@ -8,7 +8,6 @@ import type {
 } from '@/api/trade/brokerage-contract-api';
 import type { TradeFile } from '@/api/trade/trade-api';
 import { StepCircle, Field } from './ApplicationFields';
-import type { Phase } from './ApplicationFields';
 import { common, dateText, dmyText, memberTypeText, moneyText } from './application-display';
 import {
   CONTRACT_STEPS,
@@ -20,16 +19,14 @@ import {
   counterpartyParts,
   currentStepIndex,
   documentState,
-  documentText,
   isMasterAnnex,
   periodText,
   progressText,
   remainingBadge,
-  stepDocuments,
   summaryPrice,
 } from './brokerage-contract-display';
 import type { ScheduleRow } from './brokerage-contract-form';
-import { isStepReached, stepLines, stepPhase } from './sale-contract-display';
+import { contractPhase, isStepReached, stepLines } from './sale-contract-display';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
@@ -165,30 +162,16 @@ export function ContractStepper({
   onSelect: (index: number) => void;
 }) {
   const current = currentStepIndex(d);
-  const sale = kind === 'sale';
-  /** Purchase: only the step the contract is at shows where its documents stand. */
-  const purchaseLines = (index: number) =>
-    stepDocuments(kind, d, index).map((document) => ({
-      key: document.code,
-      label: documentText(document.code),
-      state: index === current && document.state !== 'NOT_STARTED' ? document.state : null,
-    }));
   return (
     <ol className={form.stepper}>
       {CONTRACT_STEPS.map((step, index) => {
-        const phase: Phase = sale
-          ? stepPhase(d, index)
-          : index < current
-            ? 'completed'
-            : index === current
-              ? 'current'
-              : 'next';
+        const phase = contractPhase(kind, d, index);
         return (
           <li key={step} data-phase={phase}>
             <button
               type="button"
               className={parts.stepButton}
-              disabled={sale ? !isStepReached(d, index) : index > current}
+              disabled={!isStepReached(d, index)}
               aria-current={index === current ? 'step' : undefined}
               onClick={() => onSelect(index)}
             >
@@ -197,7 +180,7 @@ export function ContractStepper({
                 <strong>{progressText(step)}</strong>
               </span>
               <span className={styles.docs}>
-                {(sale ? stepLines(d, index) : purchaseLines(index)).map((line) => {
+                {stepLines(kind, d, index).map((line) => {
                   const state = documentState(line.state);
                   return (
                     <span key={line.key} className={styles.docRow}>

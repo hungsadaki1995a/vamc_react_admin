@@ -22,6 +22,7 @@ import { memberItemFor } from '@/features/member/member-list/use-members';
 import { isSameQuery } from '@/utils/query-utils';
 import { errorMessage } from '@/utils/system-utils';
 import { CollapsibleBlock, Field, PickInput } from './ApplicationFields';
+import type { Phase } from './ApplicationFields';
 import { common, moneyText } from './application-display';
 import {
   ContractStepper,
@@ -52,7 +53,7 @@ import {
 } from './brokerage-contract-display';
 import { toDraftForm, toDraftRequest, validateDraft } from './brokerage-contract-form';
 import type { DraftErrors, DraftForm } from './brokerage-contract-form';
-import { isExpired } from './sale-contract-display';
+import { contractPhase, isExpired, isStepReached } from './sale-contract-display';
 import SaleContractEdit from './SaleContractEdit';
 import {
   useBrokerageContract,
@@ -177,6 +178,18 @@ function Edit({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const discontinued = d.progressLabelCd === 'DISCONTINUED';
+  /** A discontinued contract shows the steps it went through, as Details does. */
+  const reachedStep = (index: number) => (discontinued ? isStepReached(d, index) : index <= last);
+  const phaseOf = (index: number): Phase => {
+    if (discontinued) {
+      const phase = contractPhase(kind, d, index);
+      return reachedStep(index) || phase === 'stopped' ? phase : 'disabled';
+    }
+    if (index > last) return 'disabled';
+    return index < current ? 'completed' : 'current';
+  };
+
   const change = (next: DraftForm) => {
     setValues(next);
     setErrors({});
@@ -211,7 +224,8 @@ function Edit({
 
   const onPaid = (feeId: string) =>
     dialog.confirm({
-      content: bc('messages.confirmPaid'),
+      content: bc('messages.confirmFeePaid'),
+      okText: bc('actions.PAID'),
       onOk: async () => {
         await run(() => pay.mutateAsync({ kind, id, feeId }), bc('messages.paid'));
       },
@@ -330,8 +344,8 @@ function Edit({
                   blockRef={blocks.keepRef(index)}
                   number={index + 1}
                   title={progressText(step)}
-                  phase={index > last ? 'disabled' : index < current ? 'completed' : 'current'}
-                  disabled={index > last}
+                  phase={phaseOf(index)}
+                  disabled={!reachedStep(index)}
                   open={blocks.isOpen(index)}
                   onToggle={() => blocks.toggle(index)}
                 >

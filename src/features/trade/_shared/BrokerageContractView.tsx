@@ -8,6 +8,7 @@ import type {
   BrokerageMember,
   FeeTerms,
 } from '@/api/trade/brokerage-contract-api';
+import { useCollateralTypeTree } from '@/features/npl/collateral-asset-management/use-collateral-assets';
 import { moneyText } from './application-display';
 import { Slashed } from './BrokerageContractParts';
 import {
@@ -22,16 +23,18 @@ import {
 } from './brokerage-contract-display';
 import { feeSchedule, feeText } from './brokerage-contract-form';
 import { printElement } from './brokerage-contract-print';
+import PurchaseContractSheet from './PurchaseContractSheet';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // View Contract (VPA050203P03): the contract terms or the termination confirmation as entered, to read or to print.
-// The official form is rendered by the report server, which this application has no viewer for; the sheet says so.
+// A purchase contract is laid out as its Mẫu 16 form. The official forms are rendered by the report server, which
+// this application has no viewer for; the sheet says so.
 
 export interface TerminationSheet {
   reason: string;
-  /** DD-MM-YYYY */
-  endDate: string;
+  /** DD-MM-YYYY; a sale contract only. */
+  endDate?: string;
   discontinuation?: string;
 }
 
@@ -59,8 +62,10 @@ export default function BrokerageContractView({
 }) {
   const { t } = useTranslation();
   const sheet = useRef<HTMLDivElement>(null);
-  const heading = termination ? bc('termination.heading') : bc(`${kind}.contractHeading`);
+  const heading = bc(`${kind}.${termination ? 'terminationHeading' : 'contractHeading'}`);
   const schedule = feeSchedule(terms);
+  const form16 = kind === 'purchase' && !termination;
+  const collateralTypes = useCollateralTypeTree(form16);
 
   const printSheet = () => {
     if (sheet.current) void printElement(sheet.current, `${heading} ${d.srvcCtrtNo ?? ''}`.trim());
@@ -69,16 +74,18 @@ export default function BrokerageContractView({
   const printed = useRef(false);
   useEffect(() => {
     if (!print || printed.current) return;
-    printed.current = true;
-    // After the popup has put the sheet on the page.
-    const timer = window.setTimeout(printSheet, 200);
-    return () => {
-      window.clearTimeout(timer);
-      printed.current = false;
-    };
-    // Once per opening; the sheet's content does not change while it is open.
+    // After the popup has put the sheet on the page; a Mẫu 16 waits a moment for the collateral type names.
+    const timer = window.setTimeout(
+      () => {
+        printed.current = true;
+        printSheet();
+      },
+      form16 && !collateralTypes.length ? 1500 : 200,
+    );
+    return () => window.clearTimeout(timer);
+    // Once per opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [print]);
+  }, [print, collateralTypes]);
 
   const contractRows: [string, React.ReactNode][] = [
     [bc('contractNo'), d.srvcCtrtNo || '-'],
@@ -140,44 +147,63 @@ export default function BrokerageContractView({
               React.ReactNode,
             ][])
           : []),
-        [bc('termination.endDate'), termination.endDate] as [string, React.ReactNode],
+        ...(termination.endDate
+          ? ([[bc('termination.endDate'), termination.endDate]] as [string, React.ReactNode][])
+          : []),
       ]
     : contractRows;
 
   return (
     <Popup
       open
-      width={900}
-      title={bc('view.title')}
+      width={form16 ? 700 : 900}
+      title={bc(form16 ? 'sheet.title' : 'view.title')}
       onCancel={onClose}
       footer={
         <div className={parts.footer}>
           <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
             {t('messages.dialog.close')}
           </ActionButton>
-          <ActionButton intent="primary" appearance="filled" onClick={printSheet}>
-            {t('trade.common.print')}
-          </ActionButton>
+          {!form16 && (
+            <ActionButton intent="primary" appearance="filled" onClick={printSheet}>
+              {t('trade.common.print')}
+            </ActionButton>
+          )}
         </div>
       }
     >
-      <div className={styles.sheet} ref={sheet}>
-        <h2>{heading}</h2>
+      <div className={form16 ? `${styles.sheet} ${styles.form16}` : styles.sheet} ref={sheet}>
+        <h2>
+          {heading}
+          {form16 && <span> {bc('sheet.formNo')}</span>}
+        </h2>
         <div className={styles.centered}>{bc('view.notOfficial')}</div>
-        <table>
-          <tbody>
-            {rows.map(([label, value]) => (
-              <tr key={label}>
-                <th>{label}</th>
-                <td>{value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className={styles.signatures}>
-          <span>{bc('view.vamc')}</span>
-          <span>{bc('counterparty')}</span>
-        </div>
+        {form16 ? (
+          <PurchaseContractSheet
+            detail={d}
+            member={member}
+            terms={terms}
+            documentNo={documentNo}
+            collateralTypes={collateralTypes}
+          />
+        ) : (
+          <>
+            <table>
+              <tbody>
+                {rows.map(([label, value]) => (
+                  <tr key={label}>
+                    <th>{label}</th>
+                    <td>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className={styles.signatures}>
+              <span>{bc('view.vamc')}</span>
+              <span>{bc('counterparty')}</span>
+            </div>
+          </>
+        )}
       </div>
     </Popup>
   );

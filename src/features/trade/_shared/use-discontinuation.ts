@@ -37,24 +37,13 @@ export function useDiscontinuation(kind: BrokerageKind, id: string) {
         setError(text('messages.sys.fieldRequired', { label: bc('discontinue.reason') }));
         return;
       }
-      // A sale contract has its own wording (it has a listed NPL) and a red [Discontinue].
-      const confirmation =
-        kind === 'sale'
-          ? {
-              content: [bc('sale.confirmDiscontinue'), unsaved && bc('sale.unsavedChangesLost')]
-                .filter(Boolean)
-                .join(' '),
-              okText: bc('sale.discontinueAction'),
-              cancelText: t('messages.dialog.cancel'),
-              okType: 'danger' as const,
-            }
-          : {
-              content: bc(
-                unsaved ? 'messages.confirmDiscontinueUnsaved' : 'messages.confirmDiscontinue',
-              ),
-            };
       dialog.confirm({
-        ...confirmation,
+        content: [bc(`${kind}.confirmDiscontinue`), unsaved && bc('discontinue.unsavedChangesLost')]
+          .filter(Boolean)
+          .join(' '),
+        okText: bc('discontinue.action'),
+        cancelText: t('messages.dialog.cancel'),
+        okType: 'danger',
         onOk: async () => {
           try {
             await mutation.mutateAsync({ kind, id, reason: reason.trim() });

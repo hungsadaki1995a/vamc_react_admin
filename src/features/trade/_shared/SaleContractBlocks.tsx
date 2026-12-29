@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
-import type { BrokerageContract } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { Field } from './ApplicationFields';
 import { ContractFile, SubTitle } from './BrokerageContractParts';
-import { approvalRoundText, approvalRounds, bc, documentState } from './brokerage-contract-display';
+import { approvalRounds, bc, documentState, historyLines } from './brokerage-contract-display';
 import {
   anyDate,
   annexState,
@@ -36,12 +36,39 @@ import type { ContractAnnex } from './use-sale-contract';
 import form from './application-form.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// Steps 2–4 of Debt Sale Brokerage Contract Details (design 5029:175004 … 5029:181102). Read only apart from the
-// approval requests of the extension annex and of the termination confirmation.
+// Steps 2–4 of the brokerage contract Details popups (sale design 5029:175004 … 5029:181102, purchase design
+// 5029:167868 … 5029:172340). Read only apart from the approval requests of the extension annex and of the
+// termination confirmation.
 
 interface FileProps {
   onPreview: (url: string) => void;
   onDownload: (url: string, name: string) => void;
+}
+
+/** Step 2 of a purchase contract: the sale result, then the fee paid after execution. */
+export function PurchaseProgressBlock({
+  detail: d,
+  onPreview,
+  onDownload,
+}: FileProps & { detail: BrokerageContract }) {
+  const afterExecution = feeRows(d, []).filter((row) => row.afterExecution);
+  return (
+    <>
+      <section>
+        <SubTitle number={1} title={bc('saleResult.title')} />
+        <SaleResultTable kind="purchase" detail={d} onPreview={onPreview} onDownload={onDownload} />
+      </section>
+      {afterExecution.length > 0 && (
+        <FeeConfirmation
+          number={2}
+          title={bc('fee.confirmationAfterExecution')}
+          detail={d}
+          annexes={[]}
+          rows={afterExecution}
+        />
+      )}
+    </>
+  );
 }
 
 /** Step 2: extension annex, sale result, listing and the fee paid after execution, numbered as shown. */
@@ -119,7 +146,7 @@ export function SaleProgressBlock({
   const saleSection = (number: number) => (
     <section>
       <SubTitle number={number} title={bc('saleResult.title')} />
-      <SaleResultTable detail={d} onPreview={onPreview} onDownload={onDownload} />
+      <SaleResultTable kind="sale" detail={d} onPreview={onPreview} onDownload={onDownload} />
     </section>
   );
   const listingSection = (number: number) => (
@@ -158,7 +185,7 @@ export function SaleProgressBlock({
 }
 
 /** Step 3: the fee and its installments. */
-export function SaleFeeBlock({
+export function FeeBlock({
   detail: d,
   annexes,
 }: {
@@ -181,7 +208,8 @@ export function SaleFeeBlock({
 }
 
 /** Step 4: the termination confirmation, draft first until it is approved, then the final one first. */
-export function SaleTerminationBlock({
+export function TerminationBlock({
+  kind,
   detail: d,
   histories,
   canWrite,
@@ -190,6 +218,7 @@ export function SaleTerminationBlock({
   onPreview,
   onDownload,
 }: FileProps & {
+  kind: BrokerageKind;
   detail: BrokerageContract;
   histories: ContractApprovalHistory[];
   canWrite: boolean;
@@ -199,8 +228,9 @@ export function SaleTerminationBlock({
 }) {
   const { t } = useTranslation();
   const end = d.termination;
-  const rounds = approvalRounds(histories, tradeProcessCode('sale', 'END'));
+  const rounds = approvalRounds(histories, tradeProcessCode(kind, 'END'));
   const approved = isTerminationApproved(d);
+  const purchase = kind === 'purchase';
   const inApproval = end?.docStatusCd === 'IN_APPROVAL';
   const actions = d.availableActions ?? [];
   const finalState = finalTerminationState(d);
@@ -241,7 +271,8 @@ export function SaleTerminationBlock({
         )}
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
-      {approved && (
+      {/* A closed purchase contract drops the note on the confirmation (design 5029:173103). */}
+      {approved && !(purchase && finalState === 'COMPLETED') && (
         <Note icon="done">
           {bc('draft.lockedApproved', { date: approvedOn(rounds, end?.sgnRqstDt) })}
         </Note>
@@ -261,10 +292,8 @@ export function SaleTerminationBlock({
           <Field label={bc('approval.history')}>
             {rounds.length === 0
               ? terminationDraftingText(d)
-              : rounds.map((item, index) => (
-                  <div key={item.atrzHstryId}>
-                    {approvalRoundText(item, index, d.tkcgEmpNm, false)}
-                  </div>
+              : historyLines(rounds, d.tkcgEmpNm, purchase && !approved).map((line) => (
+                  <div key={line}>{line}</div>
                 ))}
           </Field>
         </div>
