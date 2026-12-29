@@ -738,7 +738,7 @@ export default function PurchaseFormPopup({
       </Popup>
 
       {sub === 'history' && d && (
-        <ApplicationHistory kind="purchase" id={d.srvcAplyId} onClose={() => setSub(null)} />
+        <ApplicationHistory kind="purchase" detail={d} onClose={() => setSub(null)} />
       )}
       {sub === 'view' && d && <ViewPurchaseApplication detail={d} onClose={() => setSub(null)} />}
       {sub === 'member' && (

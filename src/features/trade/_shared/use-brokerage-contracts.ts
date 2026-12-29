@@ -14,6 +14,7 @@ import {
   requestBrokerageApproval,
   saveBrokerageContractDraft,
   uploadExecutedCopy,
+  uploadTerminationCopy,
 } from '@/api/trade/brokerage-contract-api';
 import type {
   BrokerageContractSearch,
@@ -63,8 +64,10 @@ export const useBrokerageMember = (kind: ContractKind, id: string) =>
   useApiQuery([...KEY, kind, 'member', id], () => getBrokerageContractMember(kind, id));
 
 export const useBrokerageChanges = (kind: ContractKind, id: string, page: number) =>
-  useApiQuery([...KEY, kind, 'changes', id, page], () =>
-    getBrokerageContractChanges(kind, id, page),
+  useApiQuery(
+    [...KEY, kind, 'changes', id, page],
+    () => getBrokerageContractChanges(kind, id, page),
+    { placeholderData: keepPreviousData },
   );
 
 export const useSaveContractDraft = () =>
@@ -81,7 +84,10 @@ export const useRequestBrokerageApproval = () =>
     { invalidate: AFTER_WRITE },
   );
 
-/** Uploads a newly chosen file, then registers the executed copy (without one the stored file is kept). */
+/**
+ * Uploads a newly chosen file, then registers the executed copy (without one the stored file is kept).
+ * `termination`: the signed termination confirmation of a sale contract.
+ */
 export const useUploadExecutedCopy = () =>
   useApiTask(
     async ({
@@ -89,13 +95,21 @@ export const useUploadExecutedCopy = () =>
       id,
       file,
       fileUnqId,
+      termination,
       ...body
     }: Target &
-      Omit<ExecutedCopyRequest, 'fileUnqId'> & { file: File | null; fileUnqId?: string }) => {
+      Omit<ExecutedCopyRequest, 'fileUnqId'> & {
+        file: File | null;
+        fileUnqId?: string;
+        termination?: boolean;
+      }) => {
       const group = file
         ? (await uploadTradeFiles(kind, 'contract', [file])).fileUnqId
         : fileUnqId!;
-      const response = await uploadExecutedCopy(kind, id, { ...body, fileUnqId: group });
+      const request = { ...body, fileUnqId: group };
+      const response = termination
+        ? await uploadTerminationCopy(id, request)
+        : await uploadExecutedCopy(kind, id, request);
       if (!response.success) throw new Error(response.message);
       return response;
     },

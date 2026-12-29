@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { App } from 'antd';
 import type { ModalFuncProps } from 'antd';
+import i18n from '@/lib/i18n';
 import { useLabelStore } from '@/stores/label-store';
 import { useDialogStore, type DialogType } from '@/stores/dialog-store';
 import { createToast } from '@/components/common/feedback/toast';
@@ -28,7 +29,7 @@ type NotifyArg = string | NotifyOptions;
 
 // Dialog OK/Cancel buttons — use shared component labels directly.
 // Previously MESSAGE.SCRIPT.BTN_* was never registered in DB, so the
-// 'OK'/'CANCEL' fallback below appeared in every language.
+// fallbacks appeared in every language. Without a label, Cancel now uses the app's own translation.
 const OK_KEY = 'COMPONENT.VIEW.BTN_ok';
 const CANCEL_KEY = 'COMPONENT.VIEW.BTN_cancel';
 
@@ -104,7 +105,11 @@ export function useNotify() {
   const openDialog = useCallback(
     (type: DialogType, options: ModalFuncProps) => {
       const defaultOkText = withFallback(t(OK_KEY), OK_KEY, 'OK');
-      const defaultCancel = withFallback(t(CANCEL_KEY), CANCEL_KEY, 'CANCEL');
+      const defaultCancel = withFallback(
+        t(CANCEL_KEY),
+        CANCEL_KEY,
+        i18n.t('messages.dialog.cancel'),
+      );
       const maskClosable =
         typeof options.mask === 'object' && options.mask !== null
           ? options.mask.closable
@@ -120,6 +125,7 @@ export function useNotify() {
         cancelText: options.cancelText ?? defaultCancel,
         okCancel: options.okCancel,
         okDisabled: options.okButtonProps?.disabled,
+        okDanger: options.okType === 'danger',
         maskClosable,
         onOk: options.onOk,
         onCancel: options.onCancel,
@@ -137,6 +143,7 @@ export function useNotify() {
             ...(next.okButtonProps !== undefined
               ? { okDisabled: next.okButtonProps.disabled }
               : {}),
+            ...(next.okType !== undefined ? { okDanger: next.okType === 'danger' } : {}),
           }),
       };
     },

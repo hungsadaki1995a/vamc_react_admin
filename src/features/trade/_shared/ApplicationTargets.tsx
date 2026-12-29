@@ -139,7 +139,10 @@ export function LinkedTargets({
         <div className={styles.card}>
           <div className={styles.lotHead}>
             <StatusBadge color="blue">{targetText('lot')}</StatusBadge>
-            <span className={styles.code}>{lot.bndLotNo || lot.bndLotId || '-'}</span>
+            {/* NPL Details of one of its NPLs shows the whole LOT. */}
+            <RecordLink kind="npl" id={npls[0]?.bndCd} className={styles.code}>
+              {lot.bndLotNo || lot.bndLotId || '-'}
+            </RecordLink>
             <span>{lot.bndLotNm}</span>
             <span className={styles.sub}>
               {targetText(count === 1 ? 'countNpl' : 'countNpls', { count })}

@@ -19,7 +19,6 @@ import { FULL_MEMBER_GRADE } from '@/api/member/member-lookup-api';
 import { RECEIPT_OFFICER_STEP, approverStepOf } from '@/api/common/approval-api';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail, TradeDocument } from '@/api/trade/trade-api';
-import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import OcrAutoFill from '@/features/npl/_shared/OcrAutoFill';
 import {
@@ -32,12 +31,12 @@ import { useAuthStore } from '@/stores/auth-store';
 import { errorMessage } from '@/utils/system-utils';
 import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
 import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
+import ApplicationHistory from '../_shared/ApplicationHistory';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
-import { useRequestTradeApplicationApproval } from '../_shared/use-trade-applications';
 import ApplicationFormPopup from './ApplicationFormPopup';
-import SaleApplicationHistoryPopup from './SaleApplicationHistoryPopup';
+import SaleApprovalRequest from './SaleApprovalRequest';
 import {
   changedSaleFields,
   decideDocuments,
@@ -65,12 +64,14 @@ import {
 import styles from '../_shared/application-form.module.scss';
 
 // Register / Edit Debt Sale Brokerage Application (VPA050102P01, Figma 5029:155519, policies 5029:156325).
-// TODO(schema): the server has no field for the approver chosen here, the approval round, contact changes and a new
-// NPL link of a stored application, so Edit shows contact and NPLs read only and the approver only pre-fills
-// [Request Approval]. Debtor name, overdue interest, appraised value and legal status show "-" until returned.
+// TODO: the server now also offers contact changes and a new NPL link for stored offline applications, and the approval
+// round. This popup does not use them yet, so Edit shows contact and NPLs read only.
+// TODO(schema): debtor name, overdue interest, appraised value and legal status show "-" until returned.
 
 const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
 const MAX_TEXT = 1000;
+/** Longest Master Agreement No. the server accepts (`baseCtrtNo`). */
+const MAX_AGREEMENT_NO = 50;
 /** Members offered by the Member Code search. */
 const FULL_MEMBERS = { mbrGrdCds: [FULL_MEMBER_GRADE] };
 const STEPS = ['receipt', 'documentCheck', 'acceptanceApproval', 'accepted'] as const;
@@ -349,12 +350,11 @@ export default function SaleApplicationFormPopup({
   const edit = useEditSaleApplication();
   const upload = useUploadFormScans();
   const cancelApplication = useCancelApplication();
-  const requestApproval = useRequestTradeApplicationApproval();
 
   const [ctrtKndCd, setCtrtKndCd] = useState<ContractKind>(
     detail?.ctrtKndCd === 'BASE_ANX' ? 'BASE_ANX' : 'MDT',
   );
-  const [baseCtrtCd, setBaseCtrtCd] = useState(detail?.baseCtrtCd ?? '');
+  const [baseCtrtNo, setBaseCtrtNo] = useState(detail?.baseCtrtNo ?? detail?.baseCtrtCd ?? '');
   const [discontinuing, setDiscontinuing] = useState(false);
   const [reason, setReason] = useState('');
   const [received, setReceived] = useState<ReadonlySet<string>>(() =>
@@ -363,7 +363,7 @@ export default function SaleApplicationFormPopup({
   const [note, setNote] = useState(detail?.msngDcmntCn ?? '');
   const approverStep = detail?.steps?.find((step) => step.stpNm === '1ST_ATRZ');
   const [staff, setStaff] = useState(personOf(detail?.tkcgEmpNo, detail?.tkcgEmpNm));
-  const [approver, setApprover] = useState(personOf(approverStep?.empNo, approverStep?.empNm));
+  const [approver, setApprover] = useState(personOf(detail?.approverEmpNo, detail?.approverEmpNm));
   const [mbrNo, setMbrNo] = useState<string | null>(detail?.mbrNo ?? null);
   const [crncCd, setCrncCd] = useState<SaleCurrency>(detail?.crncCd === 'USD' ? 'USD' : 'VND');
   const [target, setTarget] = useState<NplTarget | null>(null);
@@ -442,7 +442,7 @@ export default function SaleApplicationFormPopup({
   const title = t(`trade.saleApplication.form.${isEdit ? 'editTitle' : 'registerTitle'}`);
 
   // ── Changes against the stored application ─────────────────────────────────
-  const formValues = { ctrtKndCd, baseCtrtCd, crncCd, price };
+  const formValues = { ctrtKndCd, baseCtrtNo, crncCd, price, approverEmpNo: approver?.no };
   const changes = detail
     ? {
         body: changedSaleFields(detail, { ...formValues, scanFileId }),
@@ -467,7 +467,7 @@ export default function SaleApplicationFormPopup({
     if (isEdit ? !linked : !target) next.target = t('messages.trade.saleNplLinkRequired');
     // Values the employee cannot change must not block the document check or the staff change.
     if (canUpdate) {
-      if (ctrtKndCd === 'BASE_ANX' && !baseCtrtCd.trim())
+      if (ctrtKndCd === 'BASE_ANX' && !baseCtrtNo.trim())
         next.baseCtrt = t('messages.sys.fieldRequired', {
           label: t('trade.saleApplication.detail.masterAgreementNo'),
         });
@@ -500,10 +500,11 @@ export default function SaleApplicationFormPopup({
         ...(target?.type === 'npl' ? { bndCd: target.bndCd } : {}),
         ...(target?.type === 'lot' ? { bndLotId: target.bndLotId } : {}),
         ctrtKndCd,
-        ...(ctrtKndCd === 'BASE_ANX' ? { baseCtrtCd: baseCtrtCd.trim() } : {}),
+        ...(ctrtKndCd === 'BASE_ANX' ? { baseCtrtNo: baseCtrtNo.trim() } : {}),
         crncCd,
         prpDsplPrc: amount,
         scanFileId: scans,
+        approverEmpNo: approver?.no,
         ...(staff
           ? { aplySttsCd: 'PRCS' as const, tkcgEmpNo: staff.no }
           : { aplySttsCd: 'RCPT' as const }),
@@ -875,11 +876,12 @@ export default function SaleApplicationFormPopup({
                     <TextInput
                       aria-label={t('trade.saleApplication.detail.masterAgreementNo')}
                       placeholder={t('trade.saleApplication.form.masterAgreementPlaceholder')}
+                      maxLength={MAX_AGREEMENT_NO}
                       disabled={!canUpdate || ctrtKndCd !== 'BASE_ANX'}
                       status={errors.baseCtrt ? 'error' : undefined}
-                      value={ctrtKndCd === 'BASE_ANX' ? baseCtrtCd : ''}
+                      value={ctrtKndCd === 'BASE_ANX' ? baseCtrtNo : ''}
                       onChange={(e) => {
-                        setBaseCtrtCd(e.target.value);
+                        setBaseCtrtNo(e.target.value);
                         clearError('baseCtrt');
                       }}
                     />
@@ -996,13 +998,12 @@ export default function SaleApplicationFormPopup({
                   label={t('trade.saleApplication.detail.approver')}
                   placeholder={t('trade.saleApplication.form.selectApprover')}
                   value={approver?.name}
+                  disabled={!canUpdate}
                   clearLabel={clearLabel}
                   onOpen={() => setSub('approver')}
-                  onClear={() => setApprover(null)}
+                  // The server keeps the stored approver when none is sent.
+                  onClear={detail?.approverEmpNo ? undefined : () => setApprover(null)}
                 />
-                {isEdit && approver && approver.no !== approverStep?.empNo && (
-                  <div className={styles.hint}>{t('messages.trade.approverNotStored')}</div>
-                )}
               </Field>
             </div>
             {isEdit && (
@@ -1271,11 +1272,8 @@ export default function SaleApplicationFormPopup({
         </div>
       </Popup>
 
-      {sub === 'history' && (
-        <SaleApplicationHistoryPopup
-          histories={detail?.histories ?? []}
-          onClose={() => setSub(null)}
-        />
+      {sub === 'history' && detail && (
+        <ApplicationHistory kind="sale" detail={detail} onClose={() => setSub(null)} />
       )}
       {sub === 'form' && detail && (
         <ApplicationFormPopup srvcAplyId={detail.srvcAplyId} onClose={() => setSub(null)} />
@@ -1324,28 +1322,7 @@ export default function SaleApplicationFormPopup({
         />
       )}
       {sub === 'request' && detail && (
-        <ApprovalRequestPopup
-          atrzProcCd={RECEIPT_PROCESS}
-          atrzHstryId={detail.atrzHstryId}
-          defaultApproverEmpNo={approver?.no}
-          details={[
-            { label: t('trade.common.applicationNo'), value: applicationNo(detail) },
-            {
-              label: t('trade.common.member'),
-              value: `${applicant || '-'} (${detail.mbrNo ?? '-'})`,
-            },
-          ]}
-          onSubmit={async (body) => {
-            const response = await requestApproval.mutateAsync({
-              kind: 'sale',
-              id: detail.srvcAplyId,
-              body,
-            });
-            toast.success(response.message || t('messages.approval.requested'));
-            onSaved();
-          }}
-          onClose={() => setSub(null)}
-        />
+        <SaleApprovalRequest detail={detail} onClose={() => setSub(null)} onSent={onSaved} />
       )}
     </>
   );

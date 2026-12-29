@@ -19,12 +19,15 @@ import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { useDetailHandoff } from '@/hooks/use-detail-handoff';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { useAuthStore } from '@/stores/auth-store';
 import type {
   BrokerageContractRow as Row,
   BrokerageKind,
+  DocumentCode,
 } from '@/api/trade/brokerage-contract-api';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { common, consulting, dmyText, moneyText } from './application-display';
@@ -88,6 +91,18 @@ export default function BrokerageContractBoard({
     pageSize: SYS_PAGE_SIZE,
     defaultSort: CONTRACT_DEFAULT_SORT,
   });
+  const me = useAuthStore((s) => s.user);
+  useHomeFilterHandoff((params) => {
+    const document = (typeof params.documentCd === 'string' ? params.documentCd : '') as
+      | DocumentCode
+      | '';
+    const staff = params.assignedToMe ? (me?.usrNm ?? '') : '';
+    list.search({
+      ...createContractFilter(),
+      document,
+      staff,
+    });
+  });
   const search = toContractSearch(list.applied);
   const sort = toContractSort(list.sort);
   const { data, isFetching, refetch } = useBrokerageContracts(kind, search, {
@@ -129,8 +144,8 @@ export default function BrokerageContractBoard({
       setRequest(row);
       return;
     }
-    // Writing an extension annex has no screen yet: its contract is shown.
-    const focus = row.documentCd === 'EXTENSION_ANNEX' ? undefined : ACTION_FOCUS[row.actionCd!];
+    // An extension annex is written and signed on the contract it extends.
+    const focus = row.documentCd === 'EXTENSION_ANNEX' ? 'annex' : ACTION_FOCUS[row.actionCd!];
     if (focus) setForm({ id: row.srvcCtrtCd, focus });
     else setDetailId(row.srvcCtrtCd);
   };
@@ -365,7 +380,7 @@ export default function BrokerageContractBoard({
           id={detailId}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
-          onEdit={() => setForm({ id: detailId })}
+          onEdit={(focus) => setForm({ id: detailId, focus })}
         />
       )}
       {/* Closing Edit goes back to what was behind it: the details, or the list. */}

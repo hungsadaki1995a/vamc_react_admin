@@ -20,8 +20,8 @@ import { maskPersonName } from '@/features/trade/sale-application-management/sal
 import { useAuction } from '@/features/auction/auction-management/use-auctions';
 import type { ApprovalView } from './ApprovalTargetViewer';
 import { dateTimeText } from './approval-documents';
-import InfoGrid from './InfoGrid';
-import type { InfoCell } from './InfoGrid';
+import InfoGrid from '../_shared/InfoGrid';
+import type { InfoCell } from '../_shared/InfoGrid';
 import type { ApprovalListItem } from './use-approval-list';
 import styles from './approval-popup.module.scss';
 

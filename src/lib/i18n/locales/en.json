@@ -665,7 +665,6 @@
       "documentsNotSaved": "The document check was not saved: check every required document or enter a supplement request.",
       "registeredDocumentsFailed": "The application was registered, but the document check was not saved: {{reason}}",
       "partlySaved": "Some changes were saved, but not all: {{reason}}",
-      "approverNotStored": "The approver is used when you click [Request Approval]. It is not stored on save.",
       "saveBeforeApproval": "Save your changes before requesting approval.",
       "saleOcrUnavailable": "Automatic recognition is not available yet. The document will be attached to the application on save. Please enter the values manually.",
       "nplNotRegisteredHint": "Only NPLs already registered in the system can be selected. An NPL that is not registered yet cannot be entered here (pending VAMC answer N2): register it in NPL Management first.",
@@ -733,7 +732,6 @@
       "approved": "Approved.",
       "rejected": "Rejected.",
       "loadFailed": "Could not load the approval information.",
-      "confirmRequest": "I confirm that I send this approval request.",
       "confirmApprove": "I confirm my approval of this request.",
       "confirmReject": "I confirm that I return this request with the reason above.",
       "reasonRequired": "Enter the rejection reason.",
@@ -1024,14 +1022,11 @@
         "attachedDocuments": "Attached Documents",
         "pendingFile": "attached on save"
       },
-      "formPopupTitle": "Application Form",
-      "generatedAt": "Generated At",
       "submittedFiles": "Attached Original / Scanned Documents",
-      "noAttachedFiles": "No attached scanned documents.",
       "detail": {
         "title": "Debt Sale Brokerage Application Details",
         "viewHistory": "View History",
-        "historyTitle": "Application Change History",
+        "historyTitle": "Change History",
         "noHistory": "No history.",
         "notYetAccepted": "Not Yet Accepted",
         "receiptDate": "Receipt Date",
@@ -1061,7 +1056,8 @@
         "stepStatus": {
           "received": "Received",
           "notReceived": "Not Received",
-          "discontinued": "Discontinued"
+          "discontinued": "Discontinued",
+          "created": "Created"
         },
         "approvalStates": {
           "notRequested": "Not Requested",
@@ -1118,7 +1114,42 @@
           "discountRate": "Discount Rate",
           "estimatedFee": "Estimated Fee",
           "feeNote": "The actual fee is based on the final transaction price."
-        }
+        },
+        "requestedOn": "Requested {{date}}",
+        "createdContract": "Created Contract"
+      },
+      "applicationForm": {
+        "heading": "Request for Brokerage of NPL and Collateral Sale",
+        "sections": {
+          "document": "Document Information",
+          "applicant": "Applicant",
+          "request": "Debt Sale Brokerage Request",
+          "balance": "NPL Balance (VND)",
+          "collateral": "Collateral Overview",
+          "price": "Asking Price"
+        },
+        "fields": {
+          "applicationNo": "Application No.",
+          "applicationDate": "Application Date",
+          "name": "Individual/Organization Name",
+          "contactAddress": "Contact Address",
+          "phoneFax": "Phone / Fax",
+          "memberNo": "Member No.",
+          "counterpartyBank": "Counterparty Bank",
+          "npl": "NPL",
+          "balanceDate": "Balance Date",
+          "principalBalance": "Outstanding Principal Balance",
+          "ledgerPrincipal": "On-ledger / Off-ledger Principal",
+          "interestAndCharges": "Total Interest and Other Charges",
+          "unusedProvision": "Unused Loan Loss Provision",
+          "collateral": "Collateral",
+          "assetFeatures": "Asset Features / Legal Status",
+          "collateralValue": "Collateral Value (at loan / latest)",
+          "securityScope": "Scope of Security / Status",
+          "askingPrice": "Asking Price"
+        },
+        "signature": "Customer (Debtor/Creditor) Representative:",
+        "seal": "(Seal)"
       },
       "checklist": {
         "APLY_FORM": "Signed Debt Sale Brokerage Request",
@@ -1478,7 +1509,7 @@
         "name": "NPL Name / LOT Name"
       },
       "history": {
-        "date": "Changed At",
+        "date": "Date & Time",
         "field": "Item",
         "before": "Before",
         "after": "After",
@@ -1544,7 +1575,10 @@
         "detailTitle": "Debt Sale Brokerage Contract Details",
         "editTitle": "Edit Debt Sale Brokerage Contract",
         "contractHeading": "Debt Sale Brokerage Contract",
-        "reasonPlaceholder": "For example, extension annex, member discount"
+        "reasonPlaceholder": "For example, extension annex, member discount",
+        "confirmDiscontinue": "Discontinue this contract? It will be closed with the Step 4 termination confirmation (early termination). A listed NPL will be unlisted.",
+        "unsavedChangesLost": "Your other changes will not be saved.",
+        "discontinueAction": "Discontinue"
       },
       "progress": {
         "drafting": "Drafting Contract",
@@ -1571,6 +1605,7 @@
         "APPROVED": "Approved",
         "COMPLETED": "Completed",
         "PAID": "Paid",
+        "SKIPPED": "Skipped",
         "RECEIVED": "Received"
       },
       "actions": {
@@ -1600,6 +1635,7 @@
       "desiredPurchasePrice": "Desired Purchase Price",
       "askingPrice": "Asking Price",
       "finalPrice": "Final Price",
+      "extendedOnce": "extended once",
       "extendedTimes": "extended {{count}} times",
       "representativeName": "Representative {{name}}",
       "targets": "Target NPLs / Collateral",
@@ -1626,7 +1662,8 @@
       "draft": {
         "title": "Draft Brokerage Contract (System Approval)",
         "annexTitle": "Draft Master Agreement Annex (System Approval)",
-        "locked": "Cannot be edited while in approval"
+        "locked": "Cannot be edited while in approval",
+        "lockedApproved": "Cannot be edited, draft approved ({{date}})"
       },
       "final": {
         "title": "Final Contract (Wet-ink Approval)",
@@ -1636,7 +1673,8 @@
         "fileHint": "PDF, JPG or PNG, up to 10MB",
         "signatory": "Signatory",
         "staffSearch": "Staff Search",
-        "approvalDate": "Approval Date"
+        "approvalDate": "Approval Date",
+        "requested": "Requested {{date}}"
       },
       "approval": {
         "title": "Approval",
@@ -1651,7 +1689,9 @@
         "staff": "Staff in Charge {{name}}",
         "approver": "Approver {{name}}",
         "date": "Approval Date {{date}}",
-        "requested": "requested {{date}}"
+        "requested": "requested {{date}}",
+        "rejected": "{{round}} rejected {{date}} ({{name}})",
+        "rejectionReason": "Rejection Reason"
       },
       "fee": {
         "label": "Fee",
@@ -1667,7 +1707,16 @@
         "vatIncluded": "VAT included",
         "vatExcluded": "VAT excluded",
         "estimated": "Estimated Fee {{amount}}",
-        "belowMinimum": "The amount is lower than the minimum fee ({{amount}}) in Fee Management. You can still save."
+        "belowMinimum": "The amount is lower than the minimum fee ({{amount}}) in Fee Management. You can still save.",
+        "belowMinimumSale": "The amount is below the minimum fee. Please check the contract terms.",
+        "extensionType": "Extension Fee {{no}}",
+        "extension": "+ Extension fee {{no}} {{amount}}",
+        "formula": "Final sale price × {{rate}}% (minimum fee applies if lower)",
+        "confirmation": "Fee Payment Confirmation",
+        "confirmationAfterExecution": "Fee Payment Confirmation (after execution)",
+        "paymentConfirmation": "Payment Confirmation",
+        "confirmed": "Payment confirmed",
+        "skippedNote": "No fee, payment confirmation skipped"
       },
       "schedule": {
         "type": "Type",
@@ -1694,26 +1743,78 @@
         "ofExecution": "execution",
         "ofSaleContract": "signing the sale contract",
         "afterReport": "After report completion",
-        "ofReport": "report completion"
+        "ofReport": "report completion",
+        "ofAnnexExecution": "annex execution"
       },
       "payment": {
         "dueDate": "Due Date",
-        "status": "Payment Status"
+        "status": "Payment Status",
+        "deadline": "Payment Deadline",
+        "date": "Payment Date"
       },
       "saleResult": {
+        "title": "Sale Result",
         "buyer": "Buyer",
         "contractDate": "Sale Contract Date",
         "deliveryDate": "Handover Date",
-        "file": "Sale Contract"
+        "file": "Sale Contract",
+        "feeCalculation": "Fee Calculation",
+        "registeredNote": "Sale result registered ({{date}}), NPL listing status Sold"
+      },
+      "listing": {
+        "title": "Listing Information",
+        "status": "Listing Status",
+        "startDate": "Listing Start Date",
+        "sold": "Sold"
+      },
+      "annex": {
+        "title": "Extension Annex (System + Wet-ink Approval)",
+        "round": "Round",
+        "changedTerms": "Changed Terms",
+        "period": "Extension Period",
+        "approval": "Approval",
+        "executedCopy": "Executed Copy",
+        "status": "Status",
+        "salePrice": "Sale price {{amount}}",
+        "extensionFee": "Extension fee {{amount}}",
+        "completedOn": "Completed {{date}}",
+        "completedNote": "A completed annex cannot be edited",
+        "next": "Next Extension",
+        "nextFrom": "Can be drafted from {{date}}",
+        "information": "Information",
+        "expired": "The period has expired and cannot be extended. To continue, start a new contract (new application)",
+        "previousPrice": "Previous: {{amount}}",
+        "previousPeriod": "Previous {{period}}",
+        "enterAfterApproval": "Enter after annex approval",
+        "uploadFile": "Upload File",
+        "feeTerms": "Fee Terms",
+        "feeSummary": "Fee Summary",
+        "noFeeSummary": "No fee, payment step skipped",
+        "paymentAmount": "Payment Amount",
+        "timingDeadline": "Payment Timing, Deadline",
+        "afterExecution": "After annex execution",
+        "totalFee": "Total fee {{amount}}"
       },
       "termination": {
-        "documentNo": "Confirmation No."
+        "documentNo": "Confirmation No.",
+        "draftTitle": "Draft Termination Confirmation (System Approval)",
+        "finalTitle": "Final Termination Confirmation (Wet-ink Approval)",
+        "heading": "Termination Confirmation of the Debt Sale Brokerage Contract",
+        "reason": "Termination Reason",
+        "selectReason": "Select",
+        "endDate": "End Date",
+        "reasons": {
+          "CMPL": "Fulfilled",
+          "CNCL": "Early Termination",
+          "EXPR": "Expired"
+        }
       },
       "discontinue": {
         "button": "Discontinue Contract",
         "cancel": "Cancel Discontinuation",
         "reason": "Discontinuation Reason",
-        "placeholder": "Enter the discontinuation reason (maximum 1000 characters)"
+        "placeholder": "Enter the discontinuation reason (maximum 1000 characters)",
+        "by": "discontinued {{who}}"
       },
       "view": {
         "title": "View Contract",
@@ -1729,7 +1830,8 @@
         "fileRequired": "Attach the fully executed copy.",
         "fileNotAllowed": "Attach a PDF, JPG or PNG file of up to 10MB.",
         "signatoryRequired": "Select the signatory.",
-        "approvalDateRequired": "Enter the approval date."
+        "approvalDateRequired": "Enter the approval date.",
+        "fileTypePopup": "Only PDF, JPG and PNG files up to 10MB can be attached."
       },
       "messages": {
         "requested": "Approval requested.",
@@ -1739,7 +1841,17 @@
         "confirmDiscontinueUnsaved": "Do you want to discontinue this contract? This cannot be undone, and your other changes will not be saved.",
         "discontinued": "Contract discontinued.",
         "confirmPaid": "Confirm that this fee has been paid?",
-        "paid": "Payment confirmed."
+        "paid": "Payment confirmed.",
+        "confirmPaidSale": "Mark the fee as paid?",
+        "confirmUploadCompleted": "Upload the executed copy? The status will change to Completed.",
+        "confirmUploadClosed": "Upload the executed copy? The contract will be closed.",
+        "confirmRegister": "Register the sale result? The status will change to Sale Completed, the NPL listing status to Sold, and a fee payment request will be sent to the customer.",
+        "registered": "Sale result registered.",
+        "annexCreated": "Extension annex created."
+      },
+      "confirm": {
+        "upload": "Upload",
+        "register": "Register"
       },
       "advisoryFee": "Advisory Fee"
     },
@@ -1884,10 +1996,20 @@
       "officerSearch": "Officer Search"
     },
     "request": {
-      "title": "Request {{stage}}",
-      "submit": "Submit",
+      "title": "{{document}} Approval Request",
+      "submit": "Request Approval",
       "selectApprover": "Select the approver",
-      "approverSearch": "Approver Search"
+      "approverSearch": "Approver Search",
+      "documents": {
+        "RCPT": "Application Acceptance",
+        "CTRT": "Draft Contract",
+        "SIGN": "Signing",
+        "ANX": "Extension Annex",
+        "END": "Draft Termination Confirmation",
+        "END_SIGN": "Termination Signing",
+        "RPTP": "Consulting Report",
+        "OTHER": "Document"
+      }
     },
     "decision": {
       "approve": "Approve",

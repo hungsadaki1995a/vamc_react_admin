@@ -98,10 +98,11 @@ export function decideDocuments(
 
 export interface SaleFormValues {
   ctrtKndCd: ContractKind;
-  baseCtrtCd: string;
+  baseCtrtNo: string;
   crncCd: SaleCurrency;
   /** Plain number as text, '' = empty. */
   price: string;
+  approverEmpNo?: string;
   scanFileId?: string;
 }
 
@@ -111,17 +112,20 @@ export function changedSaleFields(
   values: SaleFormValues,
 ): SaveTradeApplicationRequest {
   const body: SaveTradeApplicationRequest = {};
-  const base = values.baseCtrtCd.trim();
+  const base = values.baseCtrtNo.trim();
   if (
     values.ctrtKndCd !== (stored.ctrtKndCd ?? 'MDT') ||
-    (values.ctrtKndCd === 'BASE_ANX' && base !== (stored.baseCtrtCd ?? ''))
+    (values.ctrtKndCd === 'BASE_ANX' && base !== (stored.baseCtrtNo ?? stored.baseCtrtCd ?? ''))
   ) {
     body.ctrtKndCd = values.ctrtKndCd;
-    if (values.ctrtKndCd === 'BASE_ANX') body.baseCtrtCd = base;
+    if (values.ctrtKndCd === 'BASE_ANX') body.baseCtrtNo = base;
   }
   if (values.crncCd !== (stored.crncCd ?? 'VND')) body.crncCd = values.crncCd;
   if (values.price !== '' && Number(values.price) !== stored.prpDsplPrc) {
     body.prpDsplPrc = Number(values.price);
+  }
+  if (values.approverEmpNo && values.approverEmpNo !== stored.approverEmpNo) {
+    body.approverEmpNo = values.approverEmpNo;
   }
   if (values.scanFileId && values.scanFileId !== stored.esntlDcmntScnFile) {
     body.scanFileId = values.scanFileId;

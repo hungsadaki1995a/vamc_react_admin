@@ -1,6 +1,7 @@
 import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { TradeFile, TradeNpl, YesNo } from '@/api/trade/trade-api';
+import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 
 // Debt Purchase / Sale Brokerage contracts (/api/v1/{purchase|sale}-brokerage-contracts), Figma v0.8:
 // VPA05020101 / VPA05020201 (list), …P01 (Edit), …P02 (Details). The calls on one contract that every service
@@ -111,18 +112,36 @@ export interface SaleResult {
   buyerNm?: string;
   tradeContractFile?: TradeFile | null;
   registered?: boolean;
+  registeredAt?: string;
+  /** The values can still be changed: in progress and, once registered, the fee not collected in full. */
+  editable?: boolean;
 }
 
 export interface ContractTermination {
   terminationDocNo?: string;
+  /** CMPL fulfilled, CNCL early termination, EXPR expired. */
   endRsnCd?: string;
   docStatusCd?: string;
   atrzEmpNo?: string;
   atrzEmpNm?: string;
+  sgnRqstDt?: string;
+  sgntrEmpNo?: string;
   sgntrEmpNm?: string;
   sgnAprvDt?: string;
   executedCopy?: TradeFile | null;
+  /** End Date typed on the draft of a sale contract. */
   endDmy?: string;
+  /** False when discontinued before the final contract: the draft approval closes the contract. */
+  finalBlockShown?: boolean;
+  fulfilledAllowed?: boolean;
+}
+
+/** Annex listed on its contract; the rest is read from the annex itself (it is a contract of its own). */
+export interface ContractAnnexRow {
+  srvcCtrtCd: string;
+  anxPrpsCd?: string;
+  ctrtSttsCd?: string;
+  extensionNo?: number | null;
 }
 
 export interface BrokerageContract {
@@ -165,10 +184,21 @@ export interface BrokerageContract {
     skipped?: boolean;
     allPaid?: boolean;
     items?: ContractFeeInstallment[];
+    total?: { feeAmt?: number | null } | null;
   } | null;
   saleResult?: SaleResult | null;
   termination?: ContractTermination | null;
-  discontinuation?: { reason?: string; discontinuedDt?: string } | null;
+  discontinuation?: { reason?: string; discontinuedDt?: string; discontinuedByNm?: string } | null;
+  /** Sale brokerage: [Extension Annex] can be created now; why not, and from when. */
+  extensionAvailable?: boolean;
+  extensionBlockedCd?: string | null;
+  extensionOpenDt?: string | null;
+  /** An extension annex: which one it is, and the terms before it. */
+  extensionNo?: number | null;
+  anxPrpsCd?: string;
+  bfrPrpPrc?: number | null;
+  bfrCtrtEndDmy?: string;
+  annexes?: ContractAnnexRow[];
   openAtrzHstryId?: string;
   availableActions?: string[];
 }
@@ -209,6 +239,8 @@ export interface ContractChange {
 export interface SaveContractDraftRequest {
   ctrDocNum?: string;
   atrzEmpNo?: string;
+  /** Changed sale price of an extension annex. */
+  prpPrc?: number;
   feeYn?: YesNo;
   feeExmptRsn?: string;
   feeMngId?: string;
@@ -263,7 +295,7 @@ export const getBrokerageContractMember = (kind: ContractKind, id: string) =>
 export const getBrokerageContractChanges = (kind: ContractKind, id: string, page: number) =>
   apiGet<PageResponse<ContractChange>>(`${contract(kind, id)}/change-histories`, {
     page,
-    size: 10,
+    size: SYS_PAGE_SIZE,
   });
 
 export const saveBrokerageContractDraft = (
@@ -287,6 +319,42 @@ export const uploadExecutedCopy = (kind: ContractKind, id: string, body: Execute
 
 export const discontinueBrokerageContract = (kind: ContractKind, id: string, reason: string) =>
   apiPost<unknown>(`${contract(kind, id)}/discontinuation`, { reason });
+
+// ── Sale brokerage only: sale result, extension annex, termination confirmation ─
+
+export interface SaleResultRequest {
+  rltrPrc?: number;
+  /** yyyy-MM-dd */
+  trdCnclsDt?: string;
+  buyerNm?: string;
+  /** File group of the sale contract; [Save] removes the stored file when left out. */
+  trdCtrtFileUnqId?: string;
+}
+
+/** [Save] of the sale result: stores the values, changes no status. */
+export const saveSaleResult = (id: string, body: SaleResultRequest) =>
+  apiPut<BrokerageContract>(`${contract('sale', id)}/sale-result`, body);
+
+/** [Register Sale Result]: Sale Completed, NPLs sold, the fee request mailed. */
+export const registerSaleResult = (id: string, body: SaleResultRequest) =>
+  apiPost<BrokerageContract>(`${contract('sale', id)}/sale-result/registration`, body);
+
+/** [Extension Annex]: the annex is then edited like a contract, under its own code. */
+export const createExtensionAnnex = (id: string) =>
+  apiPost<{ srvcCtrtCd: string }>(`${contract('sale', id)}/annexes`, {});
+
+export interface TerminationRequest {
+  endRsnCd?: string;
+  atrzEmpNo?: string;
+  /** yyyy-MM-dd */
+  endDt?: string;
+}
+
+export const saveTermination = (id: string, body: TerminationRequest) =>
+  apiPut<BrokerageContract>(`${contract('sale', id)}/termination`, body);
+
+export const uploadTerminationCopy = (id: string, body: ExecutedCopyRequest) =>
+  apiPost<unknown>(`${contract('sale', id)}/termination/executed-copy`, body);
 
 /** [Paid]; the payment date (yyyy-MM-dd) is today when left out. */
 export const confirmBrokerageFee = (

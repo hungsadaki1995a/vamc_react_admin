@@ -14,6 +14,7 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { AuctionItem, AuctionSearch, AuctionSearchType } from '@/api/auction/auction-api';
@@ -181,6 +182,13 @@ type ModalState =
 export default function AuctionManagement() {
   const { canWrite } = useMenuPermission();
   const list = usePagedList<AuctionFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
+  // Pre-filter handed off from Admin Home My Pending Tasks (VPA01000001).
+  useHomeFilterHandoff((params) => {
+    list.search({
+      ...INITIAL_FILTER,
+      pbancSttsCd: typeof params.pbancSttsCd === 'string' ? params.pbancSttsCd : '',
+    });
+  });
   const search = toSearch(list.applied);
   const { data, isFetching, refetch } = useAuctions(search, list.pageQuery);
   const excel = useDownloadAuctionsExcel();

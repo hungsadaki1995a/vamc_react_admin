@@ -9,6 +9,7 @@ export const PUBLIC_ROUTES = {
  * Menu codes not listed here have no mapped route yet and will not navigate the URL.
  */
 export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
+  '/home': ['A01000000', 'dashboard', 'Dashboard'],
   '/approval-management': ['A10000000'],
   '/members': ['A03010000', 'A03000000', 'members', 'member.list', 'MemberList'],
   '/npl-info/cic-data': ['A04010000'],
@@ -24,6 +25,9 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/contract/purchase-brokerage-contract': ['A05020100'],
   '/contract/sale-brokerage-contract': ['A05020200'],
   '/contract/consulting-contract': ['A05020300'],
+  '/auction/registration': ['A06010000', 'auction-management', 'AuctionManagement'],
+  '/auction/bidders': ['A06020000', 'bidder-management', 'BidderManagement'],
+  '/auction/live': ['A06030000', 'live-auction-management', 'LiveAuctionManagement'],
   '/content/notice': ['A07010000'],
   '/content/news/list': ['A07020100'],
   '/content/news/media': ['A07020200'],

@@ -28,6 +28,7 @@ import {
   SubTitle,
 } from './BrokerageContractParts';
 import BrokerageContractView from './BrokerageContractView';
+import type { ContractFocus } from './BrokerageContractForm';
 import BrokerageContractHistory from './BrokerageContractHistory';
 import {
   CONTRACT_STEPS,
@@ -44,15 +45,30 @@ import {
   periodRuleText,
   priceLabel,
   progressText,
+  remainingBadge,
   targetLines,
 } from './brokerage-contract-display';
 import { feeSchedule, feeText } from './brokerage-contract-form';
+import {
+  anyDate,
+  approvedOn,
+  discontinuationText,
+  isExpired,
+  isStepReached,
+  rejectionText,
+  stepPhase,
+  terminationReasonCode,
+  terminationReasonText,
+} from './sale-contract-display';
+import { SaleFeeBlock, SaleProgressBlock, SaleTerminationBlock } from './SaleContractBlocks';
+import { Note, RejectionRow } from './SaleContractParts';
 import {
   useBrokerageContract,
   useBrokerageMember,
   useRequestBrokerageApproval,
 } from './use-brokerage-contracts';
 import { useContractFiles } from './use-contract-files';
+import { useContractAnnexes } from './use-sale-contract';
 import { useStepBlocks } from './use-step-blocks';
 import {
   useChangeContractOfficer,
@@ -62,8 +78,9 @@ import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// Debt Purchase / Sale Brokerage Contract Details (VPA050201P02 / VPA050202P02, Figma 5029:168240 / 5029:177548,
-// policies 5029:168659 / 5029:177956). Read only apart from the approval request and the approver's decision;
+// Debt Purchase / Sale Brokerage Contract Details (VPA050201P02 / VPA050202P02, Figma 5029:168240 and
+// 5029:182628 … 5029:181102, policies 5029:168659 / 5029:177956). Read only apart from the approval requests and,
+// on a purchase contract, the approver's decision (a sale contract is decided on the Approval Management page);
 // [Edit] hands over to Edit (…P01).
 
 interface Props {
@@ -71,7 +88,8 @@ interface Props {
   id: string;
   canWrite: boolean;
   onClose: () => void;
-  onEdit: () => void;
+  /** `focus`: the block Edit opens on. */
+  onEdit: (focus?: ContractFocus) => void;
 }
 
 export default function BrokerageContractDetail(props: Props) {
@@ -106,7 +124,9 @@ type SubPopup =
   | 'approve'
   | 'reject'
   | 'preview'
-  | 'print';
+  | 'print'
+  | 'terminationPreview'
+  | 'terminationPrint';
 
 function Details({
   kind,
@@ -119,19 +139,25 @@ function Details({
   const { t } = useTranslation();
   const { toast } = useNotify();
   const title = bc(`${kind}.detailTitle`);
+  const sale = kind === 'sale';
   const member = useBrokerageMember(kind, id).data ?? undefined;
   const histories = useContractApprovalHistories(TRADE_CONTRACT_KIND[kind], id).data ?? [];
+  const { annexes, loading: loadingAnnexes } = useContractAnnexes(d);
   const request = useRequestBrokerageApproval();
   const changeOfficer = useChangeContractOfficer();
   const files = useContractFiles();
   const current = currentStepIndex(d);
-  const blocks = useStepBlocks(current);
+  const discontinued = d.progressLabelCd === 'DISCONTINUED';
+  /** Past its end date: the termination confirmation is open next to the current step. */
+  const expired = sale && isExpired(d);
+  const blocks = useStepBlocks(sale && discontinued ? 3 : current, expired ? 3 : undefined);
   const [sub, setSub] = useState<SubPopup | null>(null);
+  /** The extension annex whose approval is being requested. */
+  const [annexRequest, setAnnexRequest] = useState<BrokerageContract | null>(null);
   const close = () => setSub(null);
 
   const actions = d.availableActions ?? [];
   const annex = isMasterAnnex(d.ctrtSeCd);
-  const discontinued = d.progressLabelCd === 'DISCONTINUED';
   const writing = d.documentCd === 'DRAFT_CONTRACT';
   const inApproval = writing && d.documentStatusCd === 'IN_APPROVAL';
   const draft = documentState(draftState(d));
@@ -140,13 +166,17 @@ function Details({
   const final = documentState(signing)!;
   const schedule = feeSchedule(d.feeTerms);
   const rounds = approvalRounds(histories, tradeProcessCode(kind, 'CTRT'));
-  const sessionId = d.openAtrzHstryId;
+  // The session [Approve] / [Reject] act on here; none on a sale contract.
+  const decisionId = !sale && actions.includes('DECIDE') ? d.openAtrzHstryId : undefined;
   const termination = d.termination;
+  // A discontinued sale contract still has its termination confirmation to write.
   const canEdit =
     canWrite &&
-    !discontinued &&
+    (sale || !discontinued) &&
     d.progressLabelCd !== 'BROKERAGE_COMPLETED' &&
-    (!d.availableActions || actions.some((action) => action !== 'DECIDE'));
+    (!d.availableActions ||
+      actions.some((action) => action !== 'DECIDE' && (!sale || action !== 'CHANGE_OFFICER')));
+  const days = sale && current === 1 && (d.remainingDays ?? 31) <= 30 ? remainingBadge(d) : null;
 
   /** The request carries no body: it uses what was saved in Edit. */
   const requestDraft = () => {
@@ -155,10 +185,21 @@ function Details({
     else setSub('draft');
   };
 
-  const send = async (target: 'draft' | 'termination') => {
-    await request.mutateAsync({ kind, id, target });
+  const requestAnnex = (target: BrokerageContract) => {
+    if (!target.atrzEmpNo) toast.error(bc('errors.saveApproverFirst'));
+    else setAnnexRequest(target);
+  };
+
+  const requestTermination = () => {
+    if (!termination?.atrzEmpNo) toast.error(bc('errors.saveApproverFirst'));
+    else setSub('termination');
+  };
+
+  const send = async (target: 'draft' | 'termination', contractId = id) => {
+    await request.mutateAsync({ kind, id: contractId, target });
     toast.success(bc('messages.requested'));
     close();
+    setAnnexRequest(null);
   };
 
   const onOfficer = async (empNo: string) => {
@@ -171,20 +212,26 @@ function Details({
     }
   };
 
-  const block = (index: number, children: ReactNode) => (
-    <CollapsibleBlock
-      key={index}
-      blockRef={blocks.keepRef(index)}
-      number={index + 1}
-      title={progressText(CONTRACT_STEPS[index])}
-      phase={index > current ? 'disabled' : index < current ? 'completed' : 'current'}
-      disabled={index > current}
-      open={blocks.isOpen(index)}
-      onToggle={() => blocks.toggle(index)}
-    >
-      {children}
-    </CollapsibleBlock>
-  );
+  const block = (index: number, children: ReactNode, badge?: ReactNode, action?: ReactNode) => {
+    const reached = sale ? isStepReached(d, index) : index <= current;
+    const purchasePhase = index > current ? 'disabled' : index < current ? 'completed' : 'current';
+    return (
+      <CollapsibleBlock
+        key={index}
+        blockRef={blocks.keepRef(index)}
+        number={index + 1}
+        title={progressText(CONTRACT_STEPS[index])}
+        phase={sale ? (reached ? stepPhase(d, index) : 'disabled') : purchasePhase}
+        disabled={!reached}
+        badge={badge}
+        action={action}
+        open={blocks.isOpen(index)}
+        onToggle={() => blocks.toggle(index)}
+      >
+        {children}
+      </CollapsibleBlock>
+    );
+  };
 
   const printButtons = (
     <>
@@ -202,7 +249,7 @@ function Details({
       <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
         {t('messages.dialog.close')}
       </ActionButton>
-      {actions.includes('DECIDE') && sessionId && (
+      {decisionId && (
         <>
           <ActionButton intent="danger" appearance="outlined" onClick={() => setSub('reject')}>
             {t('trade.common.reject')}
@@ -213,7 +260,7 @@ function Details({
         </>
       )}
       {canEdit && (
-        <ActionButton intent="primary" appearance="filled" onClick={onEdit}>
+        <ActionButton intent="primary" appearance="filled" onClick={() => onEdit()}>
           {t('common.edit')}
         </ActionButton>
       )}
@@ -225,6 +272,165 @@ function Details({
     { label: bc('counterparty'), value: counterpartyName(d, member) },
     { label: priceLabel(kind), value: moneyText(d.prpPrc, d.crncCd) },
   ];
+
+  const draftSection = (number: number) => (
+    <section>
+      <SubTitle number={number} title={bc(annex ? 'draft.annexTitle' : 'draft.title')}>
+        {printButtons}
+        {canWrite && writing && !discontinued && (
+          <ActionButton
+            intent="secondary"
+            appearance="outlined"
+            disabled={inApproval || !actions.includes('REQUEST_DRAFT_APPROVAL')}
+            onClick={requestDraft}
+          >
+            {t('trade.common.requestApproval')}
+          </ActionButton>
+        )}
+      </SubTitle>
+      {inApproval && (
+        <div className={styles.lockNote}>
+          <LockOutlined /> {bc('draft.locked')}
+        </div>
+      )}
+      {sale && approved && (
+        <Note icon="done">
+          {bc('draft.lockedApproved', { date: approvedOn(rounds, d.sgnRqstDt) })}
+        </Note>
+      )}
+      <div className={form.table}>
+        <div className={form.row}>
+          <Field label={bc('counterparty')}>
+            <CounterpartyText detail={d} member={member} onMember={() => setSub('member')} />
+          </Field>
+        </div>
+        <div className={form.row}>
+          <Field label={bc('targets')}>
+            {targetLines(kind, d).length
+              ? targetLines(kind, d).map((line) => <div key={line}>{line}</div>)
+              : '-'}
+          </Field>
+        </div>
+        <div className={form.row}>
+          <Field label={priceLabel(kind)}>{moneyText(d.prpPrc, d.crncCd)}</Field>
+        </div>
+        {annex && (
+          <div className={form.row}>
+            <Field label={bc('masterAgreementNo')}>{d.baseCtrtNo || '-'}</Field>
+          </div>
+        )}
+        <div className={form.row}>
+          <Field label={bc('brokerageFee')}>
+            <span className={styles.inline}>
+              {feeText(d.feeTerms)}
+              {d.feeTerms?.feeYn === 'Y' && d.feeTerms.feeUnfxYn === 'Y' && (
+                <span className={styles.faint}>{bc('fee.notYetFixed')}</span>
+              )}
+              {d.feeTerms?.feeYn === 'N' && (
+                <span className={styles.faint}>{d.feeTerms.feeExmptRsn}</span>
+              )}
+            </span>
+          </Field>
+        </div>
+        {schedule.rows.length > 0 && (
+          <div className={form.row}>
+            <Field label={bc('paymentSchedule')}>
+              <FeeScheduleTable {...schedule} />
+            </Field>
+          </div>
+        )}
+        {d.feeTerms?.feeYn === 'Y' && d.feeTerms.payTermNote && (
+          <div className={form.row}>
+            <Field label={bc('paymentNote')}>
+              <div className={parts.pre}>{d.feeTerms.payTermNote}</div>
+            </Field>
+          </div>
+        )}
+        {!annex && (
+          <div className={form.row}>
+            <Field label={bc('contractPeriod')}>{periodRuleText(kind)}</Field>
+          </div>
+        )}
+        <div className={form.row}>
+          <Field label={bc('approval.history')}>
+            {rounds.length === 0 && !writing ? (
+              '-'
+            ) : rounds.length === 0 ? (
+              <span className={styles.inline}>
+                {draftingRoundText(d.tkcgEmpNm)}
+                {draft?.code === 'REJECTED' && (
+                  <StatusBadge color={draft.color}>{draft.text}</StatusBadge>
+                )}
+              </span>
+            ) : (
+              rounds.map((item, index) => (
+                <div key={item.atrzHstryId}>
+                  {approvalRoundText(item, index, d.tkcgEmpNm, !sale)}
+                </div>
+              ))
+            )}
+          </Field>
+        </div>
+        {sale && <RejectionRow text={rejectionText(rounds)} />}
+      </div>
+    </section>
+  );
+
+  const finalSection = (number: number) => (
+    <section>
+      <SubTitle number={number} title={bc('final.title')}>
+        {approved && printButtons}
+      </SubTitle>
+      <div className={form.table}>
+        <div className={form.row}>
+          <Field label={bc('status')}>
+            <span className={styles.inline}>
+              <StatusBadge color={final.color}>{final.text}</StatusBadge>
+              {!approved && <span className={styles.faint}>{bc('final.afterDraft')}</span>}
+              {signing === 'AWAITING_SIGNATURE' && d.sgnRqstDt && (
+                <span className={styles.faint}>
+                  {bc(sale ? 'final.requested' : 'approval.requested', {
+                    date: dateText(d.sgnRqstDt),
+                  })}
+                </span>
+              )}
+            </span>
+          </Field>
+        </div>
+        <div className={form.row}>
+          <Field label={bc('final.executedCopy')}>
+            <ContractFile
+              file={d.executedCopy}
+              onPreview={files.preview}
+              onDownload={files.download}
+            />
+          </Field>
+          <Field label={bc('final.signatory')}>{d.sgntrEmpNm || '-'}</Field>
+        </div>
+        <div className={form.row}>
+          <Field label={bc('final.approvalDate')}>{dateText(d.sgnAprvDt)}</Field>
+        </div>
+      </div>
+    </section>
+  );
+
+  // A sale contract puts the signed contract first once the draft is approved.
+  const signedFirst = sale && approved;
+  const stepOne = signedFirst ? (
+    <>
+      {finalSection(1)}
+      {draftSection(2)}
+    </>
+  ) : (
+    <>
+      {draftSection(1)}
+      {finalSection(2)}
+    </>
+  );
+
+  const laterStep = (index: 1 | 2 | 3) => (
+    <LaterStep detail={d} index={index} onPreview={files.preview} onDownload={files.download} />
+  );
 
   return (
     <>
@@ -258,7 +464,7 @@ function Details({
           />
           <ContractStepper kind={kind} detail={d} onSelect={blocks.goTo} />
 
-          {discontinued && (
+          {discontinued && !sale && (
             <div className={form.table}>
               <div className={form.row}>
                 <Field label={common('detail.discontinuationReason')}>
@@ -268,190 +474,75 @@ function Details({
             </div>
           )}
 
-          {block(
-            0,
-            <>
-              <section>
-                <SubTitle number={1} title={bc(annex ? 'draft.annexTitle' : 'draft.title')}>
-                  {printButtons}
-                  {canWrite && writing && !discontinued && (
-                    <ActionButton
-                      intent="secondary"
-                      appearance="outlined"
-                      disabled={inApproval || !actions.includes('REQUEST_DRAFT_APPROVAL')}
-                      onClick={requestDraft}
-                    >
-                      {t('trade.common.requestApproval')}
-                    </ActionButton>
-                  )}
-                </SubTitle>
-                {inApproval && (
-                  <div className={styles.lockNote}>
-                    <LockOutlined /> {bc('draft.locked')}
-                  </div>
-                )}
-                <div className={form.table}>
-                  <div className={form.row}>
-                    <Field label={bc('counterparty')}>
-                      <CounterpartyText
-                        detail={d}
-                        member={member}
-                        onMember={() => setSub('member')}
-                      />
-                    </Field>
-                  </div>
-                  <div className={form.row}>
-                    <Field label={bc('targets')}>
-                      {targetLines(kind, d).length
-                        ? targetLines(kind, d).map((line) => <div key={line}>{line}</div>)
-                        : '-'}
-                    </Field>
-                  </div>
-                  <div className={form.row}>
-                    <Field label={priceLabel(kind)}>{moneyText(d.prpPrc, d.crncCd)}</Field>
-                  </div>
-                  {annex && (
-                    <div className={form.row}>
-                      <Field label={bc('masterAgreementNo')}>{d.baseCtrtNo || '-'}</Field>
-                    </div>
-                  )}
-                  <div className={form.row}>
-                    <Field label={bc('brokerageFee')}>
-                      <span className={styles.inline}>
-                        {feeText(d.feeTerms)}
-                        {d.feeTerms?.feeYn === 'Y' && d.feeTerms.feeUnfxYn === 'Y' && (
-                          <span className={styles.faint}>{bc('fee.notYetFixed')}</span>
-                        )}
-                        {d.feeTerms?.feeYn === 'N' && (
-                          <span className={styles.faint}>{d.feeTerms.feeExmptRsn}</span>
-                        )}
-                      </span>
-                    </Field>
-                  </div>
-                  {schedule.rows.length > 0 && (
-                    <div className={form.row}>
-                      <Field label={bc('paymentSchedule')}>
-                        <FeeScheduleTable {...schedule} />
-                      </Field>
-                    </div>
-                  )}
-                  {d.feeTerms?.feeYn === 'Y' && d.feeTerms.payTermNote && (
-                    <div className={form.row}>
-                      <Field label={bc('paymentNote')}>
-                        <div className={parts.pre}>{d.feeTerms.payTermNote}</div>
-                      </Field>
-                    </div>
-                  )}
-                  {!annex && (
-                    <div className={form.row}>
-                      <Field label={bc('contractPeriod')}>{periodRuleText(kind)}</Field>
-                    </div>
-                  )}
-                  <div className={form.row}>
-                    <Field label={bc('approval.history')}>
-                      {rounds.length === 0 && !writing ? (
-                        '-'
-                      ) : rounds.length === 0 ? (
-                        <span className={styles.inline}>
-                          {draftingRoundText(d.tkcgEmpNm)}
-                          {draft?.code === 'REJECTED' && (
-                            <StatusBadge color={draft.color}>{draft.text}</StatusBadge>
-                          )}
-                        </span>
-                      ) : (
-                        rounds.map((item, index) => (
-                          <div key={item.atrzHstryId}>
-                            {approvalRoundText(item, index, d.tkcgEmpNm)}
-                          </div>
-                        ))
-                      )}
-                    </Field>
-                  </div>
-                </div>
-              </section>
-
-              <section>
-                <SubTitle number={2} title={bc('final.title')}>
-                  {approved && printButtons}
-                </SubTitle>
-                <div className={form.table}>
-                  <div className={form.row}>
-                    <Field label={bc('status')}>
-                      <span className={styles.inline}>
-                        <StatusBadge color={final.color}>{final.text}</StatusBadge>
-                        {!approved && (
-                          <span className={styles.faint}>{bc('final.afterDraft')}</span>
-                        )}
-                        {signing === 'AWAITING_SIGNATURE' && d.sgnRqstDt && (
-                          <span className={styles.faint}>
-                            {bc('approval.requested', { date: dateText(d.sgnRqstDt) })}
-                          </span>
-                        )}
-                      </span>
-                    </Field>
-                  </div>
-                  <div className={form.row}>
-                    <Field label={bc('final.executedCopy')}>
-                      <ContractFile
-                        file={d.executedCopy}
-                        onPreview={files.preview}
-                        onDownload={files.download}
-                      />
-                    </Field>
-                    <Field label={bc('final.signatory')}>{d.sgntrEmpNm || '-'}</Field>
-                  </div>
-                  <div className={form.row}>
-                    <Field label={bc('final.approvalDate')}>{dateText(d.sgnAprvDt)}</Field>
-                  </div>
-                </div>
-              </section>
-            </>,
-          )}
-
+          {block(0, stepOne)}
           {block(
             1,
-            <LaterStep
-              detail={d}
-              index={1}
-              onPreview={files.preview}
-              onDownload={files.download}
-            />,
-          )}
-          {block(
-            2,
-            <LaterStep
-              detail={d}
-              index={2}
-              onPreview={files.preview}
-              onDownload={files.download}
-            />,
-          )}
-          {block(
-            3,
-            <section>
-              {canWrite && actions.includes('REQUEST_TERMINATION_APPROVAL') && (
-                <div className={styles.inline}>
-                  <ActionButton
-                    intent="secondary"
-                    appearance="outlined"
-                    onClick={() => setSub('termination')}
-                  >
-                    {t('trade.common.requestApproval')}
-                  </ActionButton>
-                </div>
-              )}
-              <LaterStep
+            sale ? (
+              <SaleProgressBlock
                 detail={d}
-                index={3}
+                annexes={annexes}
+                loading={loadingAnnexes}
+                canWrite={canWrite}
+                onRequestAnnex={requestAnnex}
                 onPreview={files.preview}
                 onDownload={files.download}
               />
-            </section>,
+            ) : (
+              laterStep(1)
+            ),
+            days && <StatusBadge color={days.color}>{days.text}</StatusBadge>,
+            sale && canWrite && d.extensionAvailable && actions.includes('CREATE_ANNEX') && (
+              <ActionButton
+                intent="quaternary"
+                appearance="outlined"
+                onClick={() => onEdit('annex')}
+              >
+                {bc('documents.EXTENSION_ANNEX')}
+              </ActionButton>
+            ),
+          )}
+          {block(2, sale ? <SaleFeeBlock detail={d} annexes={annexes} /> : laterStep(2))}
+          {block(
+            3,
+            sale ? (
+              <SaleTerminationBlock
+                detail={d}
+                histories={histories}
+                canWrite={canWrite}
+                onRequest={requestTermination}
+                onSheet={(print) => setSub(print ? 'terminationPrint' : 'terminationPreview')}
+                onPreview={files.preview}
+                onDownload={files.download}
+              />
+            ) : (
+              <section>
+                {canWrite && actions.includes('REQUEST_TERMINATION_APPROVAL') && (
+                  <div className={styles.inline}>
+                    <ActionButton
+                      intent="secondary"
+                      appearance="outlined"
+                      onClick={() => setSub('termination')}
+                    >
+                      {t('trade.common.requestApproval')}
+                    </ActionButton>
+                  </div>
+                )}
+                {laterStep(3)}
+              </section>
+            ),
           )}
         </div>
       </Popup>
 
-      {sub === 'history' && <BrokerageContractHistory kind={kind} id={id} onClose={close} />}
+      {sub === 'history' && (
+        <BrokerageContractHistory
+          kind={kind}
+          id={id}
+          number={d.srvcCtrtNo || d.srvcCtrtCd}
+          status={d.progressLabelCd ? progressText(d.progressLabelCd) : '-'}
+          onClose={close}
+        />
+      )}
       {sub === 'member' && d.mbrNo && (
         <MemberDetailModal visible member={memberItemFor(d.mbrNo, d.mbrNm)} onClose={close} />
       )}
@@ -463,6 +554,21 @@ function Details({
           terms={d.feeTerms}
           documentNo={d.ctrDocNum}
           print={sub === 'print'}
+          onClose={close}
+        />
+      )}
+      {(sub === 'terminationPreview' || sub === 'terminationPrint') && (
+        <BrokerageContractView
+          kind={kind}
+          detail={d}
+          member={member}
+          documentNo={d.ctrDocNum}
+          termination={{
+            reason: terminationReasonText(terminationReasonCode(d)),
+            endDate: anyDate(termination?.endDmy),
+            discontinuation: discontinued ? discontinuationText(d) : undefined,
+          }}
+          print={sub === 'terminationPrint'}
           onClose={close}
         />
       )}
@@ -484,9 +590,26 @@ function Details({
           atrzProcCd={tradeProcessCode(kind, 'CTRT')}
           storedApprover={{ empNo: d.atrzEmpNo, name: d.atrzEmpNm || d.atrzEmpNo }}
           details={targetDetails}
-          hideComment
           onSubmit={() => send('draft')}
           onClose={close}
+        />
+      )}
+      {annexRequest?.atrzEmpNo && (
+        <ApprovalRequestPopup
+          atrzProcCd={tradeProcessCode(kind, 'ANX')}
+          storedApprover={{
+            empNo: annexRequest.atrzEmpNo,
+            name: annexRequest.atrzEmpNm || annexRequest.atrzEmpNo,
+          }}
+          details={[
+            ...targetDetails.slice(0, 2),
+            {
+              label: bc('salePrice'),
+              value: moneyText(annexRequest.prpPrc, annexRequest.crncCd),
+            },
+          ]}
+          onSubmit={() => send('draft', annexRequest.srvcCtrtCd)}
+          onClose={() => setAnnexRequest(null)}
         />
       )}
       {sub === 'termination' && termination?.atrzEmpNo && (
@@ -497,14 +620,13 @@ function Details({
             name: termination.atrzEmpNm || termination.atrzEmpNo,
           }}
           details={targetDetails}
-          hideComment
           onSubmit={() => send('termination')}
           onClose={close}
         />
       )}
-      {(sub === 'approve' || sub === 'reject') && sessionId && (
+      {(sub === 'approve' || sub === 'reject') && decisionId && (
         <ApprovalDecisionPopup
-          atrzHstryId={sessionId}
+          atrzHstryId={decisionId}
           mode={sub}
           details={targetDetails}
           target={d.srvcCtrtNo}

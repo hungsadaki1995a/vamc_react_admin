@@ -501,7 +501,15 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
         </div>
       </Popup>
 
-      {sub === 'history' && <BrokerageContractHistory kind="consulting" id={id} onClose={close} />}
+      {sub === 'history' && (
+        <BrokerageContractHistory
+          kind="consulting"
+          id={id}
+          number={d.srvcCtrtNo || d.srvcCtrtCd}
+          status={d.progressLabelCd ? progressText(d.progressLabelCd) : '-'}
+          onClose={close}
+        />
+      )}
       {sub === 'member' && d.mbrNo && (
         <MemberDetailModal visible member={memberItemFor(d.mbrNo, d.mbrNm)} onClose={close} />
       )}
