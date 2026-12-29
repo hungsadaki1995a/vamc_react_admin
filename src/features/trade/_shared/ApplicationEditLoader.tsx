@@ -25,7 +25,7 @@ export default function ApplicationEditLoader({
   children: (detail: TradeApplicationDetail) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const { data, isFetching, isFetchedAfterMount, isError } = useTradeApplication(kind, id);
+  const { data, isFetching, isFetchedAfterMount, isError } = useTradeApplication(kind, id, true);
   const [detail, setDetail] = useState<typeof data>();
   const clear = data?.aplyPathCd === 'MANL' && (data.availableActions?.includes('UPDATE') ?? true);
   const editForm = useApplicationEditForm(kind, id, clear);
