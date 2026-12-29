@@ -28,17 +28,10 @@ export const NPL_STATUS: Record<string, string> = {
   [SOLD]: 'Sale Completed',
 };
 
-/** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
+/** NPL_AST_SE_CD: labels come from the code group. */
 export const VAMC_ASSET = 'V';
 /** Not offered in the Asset Category filter. */
 export const MEMBER_REGISTERED = 'M';
-const ASSET_CATEGORY: Record<string, string> = {
-  [VAMC_ASSET]: 'VAMC Asset',
-  P: 'Brokerage',
-  D: 'DATC',
-};
-
-export const assetCategory = (code?: string) => (code ? (ASSET_CATEGORY[code] ?? code) : '-');
 
 export type DisclosureStatus = 'before' | 'open' | 'suspended' | 'sold';
 
@@ -172,7 +165,7 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
   const contracts = (npl.relatedContracts ?? []).flatMap(({ srvcCtrtNo }) => srvcCtrtNo || []);
   return {
     nplCd: npl.bndCd,
-    category: npl.nplAstSeCd ? assetCategory(npl.nplAstSeCd) : undefined,
+    category: label('category', npl.nplAstSeCd),
     nplNm: npl.bndNm,
     nplEngNm: npl.bndEngNm,
     nplStatus: npl.bndSttsCd ? (NPL_STATUS[npl.bndSttsCd] ?? npl.bndSttsCd) : undefined,
