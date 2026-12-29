@@ -30,6 +30,9 @@ const STEPS = {
   default: ['approvalRequest', 'approveReject', 'completed'],
 } as const;
 
+/** `n` for locales that write "Lần 1", `ordinal` (`1st`) for English. */
+const roundParams = (n: number) => ({ n, ordinal: ordinal(n) });
+
 export default function ApprovalPopup({
   row,
   canDecide,
@@ -91,13 +94,13 @@ export default function ApprovalPopup({
     },
     {
       label: t('approval.management.fields.round'),
-      value: round && ordinal(round),
+      value: round && t('approval.management.fields.roundValue', roundParams(round)),
       full: !previousReason,
     },
   ];
   if (round && previousReason) {
     info.push({
-      label: t('approval.management.fields.previousReason', { round: ordinal(round - 1) }),
+      label: t('approval.management.fields.previousReason', roundParams(round - 1)),
       value: previousReason,
     });
   }

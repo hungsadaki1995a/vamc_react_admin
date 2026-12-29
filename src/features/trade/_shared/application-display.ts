@@ -217,11 +217,21 @@ const CONTACT_FIELDS: Record<string, () => string> = {
   telNo: () => targetText('phone'),
 };
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_RANGE = /^(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})$/;
+
+function formatHistoryDate(raw: string): string {
+  const trimmed = raw.trim();
+  if (ISO_DATE.test(trimmed)) return dateText(trimmed);
+  const range = ISO_DATE_RANGE.exec(trimmed);
+  return range ? `${dateText(range[1])} ~ ${dateText(range[2])}` : raw;
+}
+
 /** Before / After of a history row: the server's name, else its value with status and field codes in words. */
 export function changeValueText(row: ApplicationChange, side: 'bfr' | 'aft') {
   const name = side === 'bfr' ? row.bfrNm : row.aftNm;
   const value = side === 'bfr' ? row.bfrVal : row.aftVal;
-  if (name) return name;
+  if (name) return formatHistoryDate(name);
   if (!value) return '-';
   if (row.chgItemCd === 'APLY_STTS' && Object.hasOwn(STATUSES, value)) {
     return statusText(value as DisplayStatus);
@@ -232,5 +242,5 @@ export function changeValueText(row: ApplicationChange, side: 'bfr' | 'aft') {
       .map((field) => CONTACT_FIELDS[field]?.() ?? field)
       .join(', ');
   }
-  return value;
+  return formatHistoryDate(value);
 }

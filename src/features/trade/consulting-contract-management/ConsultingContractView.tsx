@@ -7,6 +7,7 @@ import type { BrokerageMember } from '@/api/trade/brokerage-contract-api';
 import type { ConsultingContract } from '@/api/trade/consulting-contract-api';
 import type { TradeApplicationDetail } from '@/api/trade/trade-api';
 import { dmyText } from '../_shared/application-display';
+import type { TerminationSheet } from '../_shared/BrokerageContractView';
 import { Slashed } from '../_shared/BrokerageContractParts';
 import { bc, counterpartyName, counterpartyParts } from '../_shared/brokerage-contract-display';
 import { feeSchedule, feeText } from '../_shared/brokerage-contract-form';
@@ -22,19 +23,22 @@ export default function ConsultingContractView({
   detail: d,
   member,
   application,
+  termination,
   print,
   onClose,
 }: {
   detail: ConsultingContract;
   member?: BrokerageMember;
   application?: TradeApplicationDetail;
+  /** Given: the sheet is the termination confirmation of the contract, not the contract. */
+  termination?: TerminationSheet;
   /** Opened by [Print]: the print dialog follows at once. */
   print?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const sheet = useRef<HTMLDivElement>(null);
-  const heading = cc('contractHeading');
+  const heading = cc(termination ? 'terminationHeading' : 'contractHeading');
   const schedule = feeSchedule(d.feeTerms, 'RPT');
 
   const printSheet = () => {
@@ -55,7 +59,7 @@ export default function ConsultingContractView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [print]);
 
-  const rows: [string, ReactNode][] = [
+  const contractRows: [string, ReactNode][] = [
     [bc('contractNo'), d.srvcCtrtNo || '-'],
     [bc('documentNo'), d.ctrDocNum || '-'],
     [cc('contractDate'), dmyText(d.ctrtBgngDmy)],
@@ -103,6 +107,27 @@ export default function ConsultingContractView({
         ] as [string, ReactNode][])
       : []),
   ];
+
+  const terminationDocNo =
+    d.termination?.terminationDocNo || (d.ctrDocNum ? `${d.ctrDocNum}-TL` : '-');
+  const rows: [string, ReactNode][] = termination
+    ? [
+        [bc('contractNo'), d.srvcCtrtNo || '-'],
+        [bc('termination.documentNo'), terminationDocNo],
+        ...contractRows.filter(([label]) =>
+          [
+            cc('contractDate'),
+            bc('counterparty'),
+            cc('subjectAndScope'),
+            cc('advisoryFeeArticle'),
+          ].includes(label),
+        ),
+        [bc('termination.reason'), termination.reason],
+        ...(termination.discontinuation
+          ? ([[bc('discontinue.reason'), termination.discontinuation]] as [string, ReactNode][])
+          : []),
+      ]
+    : contractRows;
 
   return (
     <Popup

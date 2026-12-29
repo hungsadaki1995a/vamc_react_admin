@@ -10,6 +10,7 @@ import {
 import type {
   BrokerageContract,
   BrokerageKind,
+  ContractKind,
   TerminationRequest,
 } from '@/api/trade/brokerage-contract-api';
 import { TRADE_CONTRACT_KIND } from '@/api/trade/trade-api';
@@ -109,7 +110,7 @@ export const useCreateExtensionAnnex = () =>
 
 export const useSaveTermination = () =>
   useApiAction(
-    ({ kind, id, body }: { kind: BrokerageKind; id: string; body: TerminationRequest }) =>
+    ({ kind, id, body }: { kind: ContractKind; id: string; body: TerminationRequest }) =>
       saveTermination(kind, id, body),
     { invalidate: AFTER_WRITE },
   );

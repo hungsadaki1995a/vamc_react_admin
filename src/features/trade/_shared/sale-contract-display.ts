@@ -25,8 +25,13 @@ import { feeText } from './brokerage-contract-form';
 // stand, the fee lines and the approval texts.
 
 type Contract = BrokerageContract;
+/** Common shape of a brokerage or consulting contract, for shared termination helpers. */
+export type AnyContract = Omit<BrokerageContract, 'progressLabelCd' | 'documentCd'> & {
+  progressLabelCd?: string | null;
+  documentCd?: string | null;
+};
 
-const isDiscontinued = (d: Contract) => d.progressLabelCd === 'DISCONTINUED';
+const isDiscontinued = (d: AnyContract) => d.progressLabelCd === 'DISCONTINUED';
 const saleRegistered = (d: Contract) => !!d.saleResult?.registered;
 export const isFeeSkipped = (d: Contract) => !!d.feePayments?.skipped || d.feeTerms?.feeYn === 'N';
 /** A contract without a fee can still wait for the fee of an extension annex: the server then says not all paid. */
@@ -35,7 +40,7 @@ const isFeeDone = (d: Contract) =>
   (isFeeSkipped(d) && !isExtensionFeeOpen(d)) || !!d.feePayments?.allPaid;
 
 /** Past the end date with no annex being prepared: only the termination confirmation is left. */
-export const isExpired = (d: Contract) =>
+export const isExpired = (d: AnyContract) =>
   d.progressLabelCd === 'IN_PROGRESS' &&
   !isMasterAnnex(d.ctrtSeCd) &&
   d.documentCd !== 'EXTENSION_ANNEX' &&
@@ -214,12 +219,12 @@ export function saleFeeDeadline(d: Contract, contractDate: string) {
 
 // ── Termination confirmation ─────────────────────────────────────────────────
 
-export const isTerminationApproved = (d: Contract) =>
+export const isTerminationApproved = (d: AnyContract) =>
   !!d.termination?.executedCopy ||
   !!d.termination?.sgnRqstDt ||
   ['APPROVED', 'AWAITING_SIGNATURE', 'COMPLETED'].includes(d.termination?.docStatusCd ?? '');
 
-export const finalTerminationState = (d: Contract) =>
+export const finalTerminationState = (d: AnyContract) =>
   d.termination?.executedCopy || d.termination?.docStatusCd === 'COMPLETED'
     ? 'COMPLETED'
     : isTerminationApproved(d)
@@ -234,7 +239,7 @@ export const approvedOn = (rounds: ContractApprovalHistory[], signatureRequested
   );
 
 /** Approval History of a termination confirmation before its first request. */
-export function terminationDraftingText(d: Contract) {
+export function terminationDraftingText(d: AnyContract) {
   const staff = d.tkcgEmpNm;
   if ((d.termination?.docStatusCd || 'NOT_STARTED') !== 'NOT_STARTED')
     return draftingRoundText(staff, d.termination?.atrzEmpNm);
@@ -247,14 +252,14 @@ export function terminationDraftingText(d: Contract) {
 }
 
 /** Reason of the confirmation; a discontinued or expired contract has it before the first save. */
-export const terminationReasonCode = (d: Contract) =>
+export const terminationReasonCode = (d: AnyContract) =>
   d.termination?.endRsnCd || (isDiscontinued(d) ? 'CNCL' : isExpired(d) ? 'EXPR' : '');
 
 export const terminationReasonText = (code: string) =>
   ['CMPL', 'CNCL', 'EXPR'].includes(code) ? bc(`termination.reasons.${code}`) : '-';
 
 /** "Customer request (discontinued 20-10-2026, Name)". */
-export function discontinuationText(d: Contract) {
+export function discontinuationText(d: AnyContract) {
   const info = d.discontinuation;
   if (!info?.reason) return '-';
   const who = [dateText(info.discontinuedDt), info.discontinuedByNm]

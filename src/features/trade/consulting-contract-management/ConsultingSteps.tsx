@@ -1,26 +1,35 @@
 import { useRef, useState } from 'react';
 import type { TableColumnsType } from 'antd';
+import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
+import AppDatePicker from '@/components/inputs/AppDatePicker';
+import AppRadio from '@/components/inputs/AppRadio';
 import { useNotify } from '@/hooks/use-notify';
 import { approverStepOf } from '@/api/common/approval-api';
 import type { ConsultingContract } from '@/api/trade/consulting-contract-api';
-import type { TradeAdditionalConsultation, TradeFile } from '@/api/trade/trade-api';
+import type {
+  ConsultationMethod,
+  TradeAdditionalConsultation,
+  TradeFile,
+} from '@/api/trade/trade-api';
 import { CONSULTING_REPORT_PROCESS } from '@/api/trade/trade-contract-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import { codeLabel } from '@/lib/i18n/code-label';
-import { formatDateTime } from '@/utils/date-format';
+import { dmyToDayjs, formatDateTime } from '@/utils/date-format';
 import { errorMessage } from '@/utils/system-utils';
 import { Field, LimitedTextArea, PickInput } from '../_shared/ApplicationFields';
-import { dateText } from '../_shared/application-display';
+import { dateText, dmyText } from '../_shared/application-display';
 import { ContractFile, SubTitle } from '../_shared/BrokerageContractParts';
 import { bc, documentState } from '../_shared/brokerage-contract-display';
 import {
   useAdditionalConsultationAction,
   useSaveConsultingReport,
+  useScheduleAdditionalConsultation,
 } from '../_shared/use-trade-contract-actions';
 import { cc, followUpState, payments, reportState } from './consulting-contract-display';
 import { PaymentTable } from './ConsultingContractParts';
@@ -31,7 +40,8 @@ import styles from '../_shared/brokerage-contract.module.scss';
 // Steps 2 and 3 of a consulting contract: the consulting report with the fee that follows it, and the follow-up
 // consultations the member asks for. Their frames are not part of the design set; the layout follows Step 1.
 
-const SUMMARY_MAX = 4000;
+const SUMMARY_MAX = 2000;
+const ANSWER_MAX = 4000;
 const REPORT_MAX_SIZE = 10 * 1024 * 1024;
 
 interface Files {
@@ -275,7 +285,20 @@ export function ReportForm({ detail: d, ...files }: { detail: ConsultingContract
   );
 }
 
-/** Follow-up requests of the member; with `actions` they can be accepted and answered. */
+type ScheduleState = {
+  row: TradeAdditionalConsultation;
+  mode: 'receive' | 'schedule';
+};
+
+function scheduleSummary(row: TradeAdditionalConsultation): string {
+  const method = row.cnsMthCd
+    ? codeLabel('trade.report.consultationMethods', row.cnsMthCd, '')
+    : '';
+  const date = row.cnsDmy ? dmyText(row.cnsDmy) : '';
+  return [method, date !== '-' ? date : ''].filter(Boolean).join(' · ') || '-';
+}
+
+/** Follow-up requests of the member; with `actions` they can be accepted, scheduled and answered. */
 export function FollowUps({
   detail: d,
   actions = [],
@@ -287,13 +310,23 @@ export function FollowUps({
   onPreview: (url: string) => void;
 }) {
   const { t } = useTranslation();
-  const { toast, dialog } = useNotify();
+  const { toast } = useNotify();
   const consultation = useAdditionalConsultationAction();
+  const updateSchedule = useScheduleAdditionalConsultation();
   const input = useRef<HTMLInputElement>(null);
+  const [scheduling, setScheduling] = useState<ScheduleState | null>(null);
+  const [method, setMethod] = useState<ConsultationMethod>('FACE');
+  const [scheduleDate, setScheduleDate] = useState<Dayjs | null>(null);
   const [answering, setAnswering] = useState<TradeAdditionalConsultation | null>(null);
   const [answer, setAnswer] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const rows = d.additionalConsultations ?? [];
+
+  const openSchedule = (next: ScheduleState | null) => {
+    setScheduling(next);
+    setMethod(next?.row.cnsMthCd ?? 'FACE');
+    setScheduleDate(next ? dmyToDayjs(next.row.cnsDmy) : null);
+  };
 
   const openAnswer = (row: TradeAdditionalConsultation | null) => {
     setAnswering(row);
@@ -301,22 +334,34 @@ export function FollowUps({
     setFile(null);
   };
 
-  const accept = (row: TradeAdditionalConsultation) =>
-    dialog.confirm({
-      content: cc('messages.confirmAccept'),
-      onOk: async () => {
-        try {
-          await consultation.mutateAsync({
-            ctrtCd: d.srvcCtrtCd,
-            adtnId: row.adtnId,
-            complete: false,
-          });
-          toast.success(t('messages.trade.additionalReceived'));
-        } catch (error) {
-          toast.error(errorMessage(error));
-        }
-      },
-    });
+  const submitSchedule = async () => {
+    if (!scheduling || !scheduleDate) return;
+    const body = {
+      cnsMthCd: method,
+      cnsDt: scheduleDate.format('YYYY-MM-DD'),
+    };
+    try {
+      if (scheduling.mode === 'receive') {
+        await consultation.mutateAsync({
+          ctrtCd: d.srvcCtrtCd,
+          adtnId: scheduling.row.adtnId,
+          complete: false,
+          schedule: body,
+        });
+        toast.success(t('messages.trade.additionalReceived'));
+      } else {
+        await updateSchedule.mutateAsync({
+          ctrtCd: d.srvcCtrtCd,
+          adtnId: scheduling.row.adtnId,
+          body,
+        });
+        toast.success(t('messages.trade.additionalScheduled'));
+      }
+      openSchedule(null);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
 
   const send = async () => {
     try {
@@ -346,6 +391,13 @@ export function FollowUps({
       title: t('trade.report.request'),
       dataIndex: 'rqstCn',
       render: (value?: string) => <div className={parts.pre}>{value || '-'}</div>,
+    },
+    {
+      title: t('trade.report.schedule'),
+      key: 'schedule',
+      width: 180,
+      align: 'center',
+      render: (_, row) => scheduleSummary(row),
     },
     {
       title: t('trade.common.status'),
@@ -382,7 +434,7 @@ export function FollowUps({
     columns.push({
       title: t('trade.common.action'),
       key: 'action',
-      width: 160,
+      width: 220,
       align: 'center',
       render: (_, row) => {
         if (receivable && row.adtnSttsCd === 'RQST') {
@@ -391,28 +443,42 @@ export function FollowUps({
               size="small"
               intent="quaternary"
               appearance="outlined"
-              onClick={() => accept(row)}
+              onClick={() => openSchedule({ row, mode: 'receive' })}
             >
               {cc('actions.ACCEPT_CONSULTATION')}
             </ActionButton>
           );
         }
-        if (answerable && row.adtnSttsCd === 'RCPT') {
+        if (row.adtnSttsCd === 'RCPT') {
           return (
-            <ActionButton
-              size="small"
-              intent="secondary"
-              appearance="outlined"
-              onClick={() => openAnswer(row)}
-            >
-              {t('trade.report.answer')}
-            </ActionButton>
+            <span className={styles.inline}>
+              <ActionButton
+                size="small"
+                intent="quaternary"
+                appearance="outlined"
+                onClick={() => openSchedule({ row, mode: 'schedule' })}
+              >
+                {t('trade.report.scheduleAction')}
+              </ActionButton>
+              {answerable && (
+                <ActionButton
+                  size="small"
+                  intent="secondary"
+                  appearance="outlined"
+                  onClick={() => openAnswer(row)}
+                >
+                  {t('trade.report.answer')}
+                </ActionButton>
+              )}
+            </span>
           );
         }
         return '-';
       },
     });
   }
+
+  const schedulePending = consultation.isPending || updateSchedule.isPending;
 
   return (
     <section>
@@ -423,6 +489,53 @@ export function FollowUps({
         dataSource={rows}
         pagination={false}
       />
+
+      {scheduling && (
+        <Popup
+          open
+          width={600}
+          title={t('trade.report.scheduleTitle')}
+          footerAlign="right"
+          onCancel={() => openSchedule(null)}
+          cancelText={t('messages.dialog.cancel')}
+          confirmText={
+            scheduling.mode === 'receive'
+              ? cc('actions.ACCEPT_CONSULTATION')
+              : t('trade.report.saveSchedule')
+          }
+          confirmLoading={schedulePending}
+          confirmDisabled={!scheduleDate}
+          onConfirm={() => void submitSchedule()}
+        >
+          <div className={form.content}>
+            <div className={styles.readonlyBox}>{scheduling.row.rqstCn}</div>
+            <div className={form.table}>
+              <div className={form.row}>
+                <Field label={t('trade.report.consultationMethod')} required>
+                  <AppRadio.Group
+                    value={method}
+                    onChange={(e) => setMethod(e.target.value as ConsultationMethod)}
+                  >
+                    <AppRadio value="FACE">{t('trade.report.consultationMethods.FACE')}</AppRadio>
+                    <AppRadio value="ONLN">{t('trade.report.consultationMethods.ONLN')}</AppRadio>
+                  </AppRadio.Group>
+                </Field>
+              </div>
+              <div className={form.row}>
+                <Field label={t('trade.report.consultationDate')} required>
+                  <AppDatePicker
+                    format="DD-MM-YYYY"
+                    placeholder="DD-MM-YYYY"
+                    value={scheduleDate}
+                    disabledDate={(current) => current.isBefore(dayjs().startOf('day'), 'day')}
+                    onChange={(next) => setScheduleDate(next)}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+        </Popup>
+      )}
 
       {answering && (
         <Popup
@@ -442,7 +555,7 @@ export function FollowUps({
             <LimitedTextArea
               label={t('trade.report.answer')}
               value={answer}
-              max={SUMMARY_MAX}
+              max={ANSWER_MAX}
               rows={5}
               placeholder={t('trade.report.answerPlaceholder')}
               onChange={setAnswer}
