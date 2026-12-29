@@ -125,6 +125,33 @@ export interface ApprovalInboxSearch {
   atrzProcCd?: string;
 }
 
+/** Query filters for GET /api/v1/approvals (Approval Management, VPA10000001). */
+export interface ApprovalListSearch {
+  atrzSttsCd?: 'INPROGRESS' | 'COMPLETED' | 'REJECTED';
+  /** YYYY-MM-DD */
+  requestedFrom?: string;
+  /** YYYY-MM-DD */
+  requestedTo?: string;
+  documentKeyword?: string;
+  /** MEMBER | NPL | PURCHASE | SALE | CONSULTING | AUCTION */
+  businessType?: string;
+  myApprovalsOnly?: boolean;
+}
+
+/** Row returned by GET /api/v1/approvals. */
+export interface ApprovalListRow extends ApprovalInboxItem {
+  atrzSttsCd?: ApprovalSessionStatus;
+  atrzSttsNm?: string;
+  documentNm?: string;
+  businessType?: string;
+  businessTypeNm?: string;
+  approverEmpNo?: string;
+  approverEmpNm?: string;
+  decidedAt?: string;
+  subject?: string;
+  approvable?: boolean;
+}
+
 export interface ApprovalCandidate {
   empNo: string;
   empNm: string;
@@ -211,6 +238,10 @@ export const APPROVAL_STEP_LABELS: Record<string, string> = {
 
 const BASE = '/api/v1/approvals';
 const session = (atrzHstryId: string) => `${BASE}/${encodeURIComponent(atrzHstryId)}`;
+
+/** All approval sessions visible in Approval Management (VPA10000001), server-filtered and paginated. */
+export const getApprovals = (search: ApprovalListSearch, query: PageQuery) =>
+  apiGet<PageResponse<ApprovalListRow>>(BASE, { ...search, ...query });
 
 /** Sessions whose current step is assigned to the signed-in employee, newest first. */
 export const getApprovalInbox = (search: ApprovalInboxSearch, query: PageQuery) =>
