@@ -107,6 +107,8 @@ export default function ZaloTemplateManagement() {
   const [modal, setModal] = useState<ModalState>(null);
   const [selectedCd, setSelectedCd] = useState<string | null>(null);
   const dirty = useRef(false);
+  /** Part of the detail key: the same row stays selected after a discard, so the form must be mounted again. */
+  const [discards, setDiscards] = useState(0);
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
   // The design always shows a template: the picked row, else the first row of the page.
@@ -118,6 +120,7 @@ export default function ZaloTemplateManagement() {
   /** Leaving unsaved edits of the detail panel asks first. */
   const leaveDetail = (proceed: () => void) =>
     guardDiscard(dirty.current, () => {
+      if (dirty.current) setDiscards((n) => n + 1);
       dirty.current = false;
       proceed();
     });
@@ -245,7 +248,7 @@ export default function ZaloTemplateManagement() {
         }
         right={
           <ZaloTemplateDetail
-            key={selected?.tplCd ?? 'none'}
+            key={`${selected?.tplCd ?? 'none'}:${discards}`}
             template={selected}
             canWrite={canWrite}
             onCopy={(template) => setModal({ source: template })}
