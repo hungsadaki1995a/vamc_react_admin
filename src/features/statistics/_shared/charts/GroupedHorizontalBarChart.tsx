@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type { Top10UsageRow } from '../statistics.types';
@@ -13,6 +14,7 @@ interface GroupedHorizontalBarChartProps {
 
 /** Grouped 2-bar horizontal chart for Platform Usage Status Top 10 (VPA08050001). */
 export default function GroupedHorizontalBarChart({ title, rows }: GroupedHorizontalBarChartProps) {
+  const { t } = useTranslation();
   const maxVal = useMemo(
     () => Math.max(...rows.flatMap((r) => [r.nplCount, r.collateralCount]), 1),
     [rows],
@@ -23,7 +25,7 @@ export default function GroupedHorizontalBarChart({ title, rows }: GroupedHorizo
       labels: rows.map((r) => r.name),
       datasets: [
         {
-          label: 'NPL',
+          label: t('statistics.legends.npl'),
           data: rows.map((r) => r.nplCount),
           backgroundColor: STATS_COLORS.blue,
           borderRadius: 3,
@@ -32,7 +34,7 @@ export default function GroupedHorizontalBarChart({ title, rows }: GroupedHorizo
           barPercentage: 0.78,
         },
         {
-          label: 'Collateral',
+          label: t('statistics.legends.collateral'),
           data: rows.map((r) => r.collateralCount),
           backgroundColor: STATS_COLORS.orange,
           borderRadius: 3,
@@ -42,7 +44,7 @@ export default function GroupedHorizontalBarChart({ title, rows }: GroupedHorizo
         },
       ],
     }),
-    [rows],
+    [rows, t],
   );
 
   const tipLabelsPlugin = useMemo<Plugin<'bar'>>(
@@ -117,11 +119,11 @@ export default function GroupedHorizontalBarChart({ title, rows }: GroupedHorizo
       <div className={styles.legendRow}>
         <span className={styles.legendItem}>
           <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-          NPL Count
+          {t('statistics.columns.nplCount')}
         </span>
         <span className={styles.legendItem}>
           <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-          Collateral Count
+          {t('statistics.columns.collateralCount')}
         </span>
       </div>
     </section>

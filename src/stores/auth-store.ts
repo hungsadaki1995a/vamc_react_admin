@@ -15,11 +15,13 @@ interface AuthState {
 
   user: UserInfo | null;
   roles: string[];
+  requirePasswordChange: boolean;
 }
 
 interface AuthActions {
   setAuth: (accessToken: string, me: MeResponse) => void;
   setAccessToken: (token: string) => void;
+  setRequirePasswordChange: (required: boolean) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
   hasRole: (role: string) => boolean;
@@ -63,6 +65,7 @@ export const useAuthStore = create<AuthStore>()(
       isLoading: initialAuth.isLoading,
       user: initialAuth.user,
       roles: initialAuth.roles,
+      requirePasswordChange: false,
 
       // Actions
 
@@ -80,8 +83,10 @@ export const useAuthStore = create<AuthStore>()(
             dpCd: me.dpCd,
             usrCCd: me.usrCCd,
             phnNo: me.phnNo,
+            jbpsNm: me.jbpsNm,
           },
           roles: me.roles,
+          requirePasswordChange: me.requirePasswordChange ?? false,
         });
       },
 
@@ -89,6 +94,10 @@ export const useAuthStore = create<AuthStore>()(
       setAccessToken: (token: string) => {
         setStoredToken(token);
         set({ accessToken: token, isAuthenticated: true });
+      },
+
+      setRequirePasswordChange: (required: boolean) => {
+        set({ requirePasswordChange: required });
       },
 
       logout: () => {
@@ -99,6 +108,7 @@ export const useAuthStore = create<AuthStore>()(
           isLoading: false,
           user: null,
           roles: [],
+          requirePasswordChange: false,
         });
       },
 
@@ -123,6 +133,7 @@ export const useAuthStore = create<AuthStore>()(
               dpCd: state.user.dpCd,
               usrCCd: state.user.usrCCd,
               phnNo: state.user.phnNo,
+              jbpsNm: state.user.jbpsNm,
             }
           : null,
         roles: state.roles,

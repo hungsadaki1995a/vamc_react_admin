@@ -7,6 +7,7 @@ import 'dayjs/locale/en';
 import { useLocaleStore } from '@/stores/locale-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { useComcdStore } from '@/stores/common-code-store';
+import { useLabelStore } from '@/stores/label-store';
 import { useMenuStore } from '@/stores/menu-store';
 import { toIsoLangTag } from '@/utils/locale-storage';
 import i18n from '@/lib/i18n';
@@ -31,7 +32,8 @@ export function useAppSync() {
     // unnecessary silent refresh (/api/auth/refresh) that also fails with 401 on the login page.
     // Safe to guard here because loadMenuForProject is already called on login and restoreSession.
     if (useAuthStore.getState().accessToken) {
-      useMenuStore.getState().loadMenuForProject();
+      void useMenuStore.getState().loadMenuForProject();
+      void useLabelStore.getState().loadLabels();
     }
   }, [locale]);
 

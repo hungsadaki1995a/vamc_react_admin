@@ -1,94 +1,157 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ValueStatusItemDto } from '@/api/statistics/statistics-api';
+import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import StatsFilterBar from '../_shared/StatsFilterBar';
 import StatsPageHeader from '../_shared/StatsPageHeader';
 import StatsTable from '../_shared/StatsTable';
 import DualLineChart from '../_shared/charts/DualLineChart';
 import HorizontalBarChart from '../_shared/charts/HorizontalBarChart';
-import { exportStatsExcel } from '../_shared/statistics-excel';
 import { useStatisticsFilterStore } from '../_shared/statistics-filter-store';
+import type { DualLinePoint, StatsTableColumn, ValueBarGroup } from '../_shared/statistics.types';
 import {
-  MOCK_VALUE_BAR_GROUPS,
-  MOCK_VALUE_TABLE_ROWS,
-  getMockValueTrend,
-  type ValueItemRow,
-} from '../_shared/statistics-mock';
-import type { StatsTableColumn } from '../_shared/statistics.types';
-import { formatNumber, granularityPrefix, resolveGranularity } from '../_shared/statistics-utils';
+  chartUnitToGranularity,
+  formatNumber,
+  formatSeriesPeriod,
+  resolveGranularity,
+} from '../_shared/statistics-utils';
+import {
+  useDownloadValueStatisticsExcel,
+  useSyncStatisticsPeriod,
+  useValueStatistics,
+} from '../_shared/use-statistics';
 import styles from '../_shared/statistics.module.scss';
 
-const VALUE_TABLE_COLUMNS: StatsTableColumn<ValueItemRow>[] = [
-  { key: 'type', title: 'Type', align: 'left', render: (r) => r.type },
-  { key: 'item', title: 'Item', align: 'left', render: (r) => r.item },
-  {
-    key: 'amountVnd',
-    title: 'Amount (VND)',
-    align: 'right',
-    render: (r) => formatNumber(r.amountVnd),
-  },
-];
+const BILLION = 1_000_000_000;
+
+const toBillion = (vnd: number) => Math.round((vnd / BILLION) * 10) / 10;
 
 /** Value Statistics - List (VPA08040001). */
 export default function ValueStatisticsPage() {
+  const { t } = useTranslation();
   const draft = useStatisticsFilterStore((s) => s.draft);
   const applied = useStatisticsFilterStore((s) => s.applied);
   const setDraft = useStatisticsFilterStore((s) => s.setDraft);
   const applySearch = useStatisticsFilterStore((s) => s.applySearch);
 
-  const granularity = useMemo(
+  const query = useMemo(
+    () => ({ fromDt: applied.startDate, toDt: applied.endDate }),
+    [applied.startDate, applied.endDate],
+  );
+  const { data, isFetching, refetch } = useValueStatistics(query);
+  const downloadExcel = useDownloadValueStatisticsExcel();
+  useSyncStatisticsPeriod(data?.period);
+
+  const fallbackGranularity = useMemo(
     () => resolveGranularity(applied.startDate, applied.endDate),
     [applied.startDate, applied.endDate],
   );
+  const granularity = chartUnitToGranularity(data?.period?.chartUnit, fallbackGranularity);
 
-  const trendPoints = useMemo(
-    () => getMockValueTrend(applied.startDate, applied.endDate, granularity),
-    [applied.startDate, applied.endDate, granularity],
+  const trendPoints = useMemo<DualLinePoint[]>(
+    () =>
+      (data?.series ?? []).map((pt) => {
+        const { axisLabel, tooltipPeriod } = formatSeriesPeriod(pt.period, granularity);
+        return {
+          axisLabel,
+          tooltipPeriod,
+          primary: toBillion(pt.totalNplAmt ?? 0),
+          secondary: toBillion(pt.soldProcessedNplAmt ?? 0),
+        };
+      }),
+    [data?.series, granularity],
   );
 
-  const handleDownloadExcel = () => {
-    exportStatsExcel(`value-statistics_${applied.startDate}_${applied.endDate}`, [
+  const tableRows = useMemo(() => data?.items ?? [], [data?.items]);
+
+  const barGroups = useMemo<ValueBarGroup[]>(() => {
+    const groups = new Map<string, ValueBarGroup>();
+    for (const item of tableRows) {
+      let group = groups.get(item.groupCd);
+      if (!group) {
+        group = { groupTitle: item.groupNm, items: [] };
+        groups.set(item.groupCd, group);
+      }
+      group.items.push({
+        label: item.itemNm,
+        value: toBillion(item.amount ?? 0),
+      });
+    }
+    return Array.from(groups.values());
+  }, [tableRows]);
+
+  const columns = useMemo<StatsTableColumn<ValueStatusItemDto>[]>(
+    () => [
+      { key: 'type', title: t('statistics.columns.type'), align: 'left', render: (r) => r.groupNm },
+      { key: 'item', title: t('statistics.columns.item'), align: 'left', render: (r) => r.itemNm },
       {
-        name: 'Amount by Item',
-        headers: ['Type', 'Item', 'Amount (VND)'],
-        rows: MOCK_VALUE_TABLE_ROWS.map((r) => [r.type, r.item, r.amountVnd]),
+        key: 'amountVnd',
+        title: t('statistics.columns.amountVnd'),
+        align: 'right',
+        render: (r) => formatNumber(r.amount),
       },
-    ]);
+    ],
+    [t],
+  );
+
+  const unitLabel = t(`statistics.granularity.${granularity}` as never) as unknown as string;
+  const asOfDate = data?.period?.asOfDt || applied.endDate;
+
+  const handleSearch = () => {
+    applySearch();
+    void refetch();
+  };
+
+  const handleDownloadExcel = () => {
+    downloadExcel.mutate(query);
   };
 
   return (
     <div className={styles.page}>
-      <StatsPageHeader title="Value Statistics" />
+      <StatsPageHeader title={t('statistics.screens.value')} />
 
       <StatsFilterBar
         draft={draft}
-        appliedEndDate={applied.endDate}
+        appliedEndDate={asOfDate}
+        dataStartDate={data?.period?.dataStartDt}
         onDraftChange={setDraft}
-        onSearch={applySearch}
+        onSearch={handleSearch}
         onDownloadExcel={handleDownloadExcel}
       />
 
-      <div className={styles.twoColGrid}>
-        <DualLineChart
-          title={`${granularityPrefix(granularity)} Total NPL Amount, Sold / Processed NPL Total`}
-          subtitle="Unit: tỷ VND"
-          primaryLabel="Total NPL Amount"
-          secondaryLabel="Sold / Processed NPL Total"
-          unitSuffix="tỷ VND"
-          points={trendPoints}
-        />
-        <HorizontalBarChart
-          title="Amount by Value Item"
-          subtitle="(tỷ VND)"
-          groups={MOCK_VALUE_BAR_GROUPS}
-          unitSuffix="tỷ VND"
-        />
-      </div>
+      <LoadingSpinner spinning={isFetching && !data}>
+        {data && !data.period?.aggregated ? (
+          <section className={styles.card}>
+            <p className={styles.cardSubtitle}>{t('dashboard.noAggregatedStats')}</p>
+          </section>
+        ) : (
+          <>
+            <div className={styles.twoColGrid}>
+              <DualLineChart
+                title={t('statistics.charts.valueTrend', { unit: unitLabel })}
+                subtitle={t('statistics.charts.unitBillionVnd')}
+                primaryLabel={t('statistics.charts.totalNplAmount')}
+                secondaryLabel={t('statistics.charts.soldProcessedNplTotal')}
+                unitSuffix={t('statistics.charts.billionVnd')}
+                points={trendPoints}
+              />
+              <HorizontalBarChart
+                title={t('statistics.charts.amountByValueItem')}
+                subtitle={t('statistics.charts.billionVndParen')}
+                groups={barGroups}
+                unitSuffix={t('statistics.charts.billionVnd')}
+              />
+            </div>
 
-      <StatsTable
-        title="Amount by Item"
-        columns={VALUE_TABLE_COLUMNS}
-        rows={MOCK_VALUE_TABLE_ROWS}
-        rowKey={(r) => `${r.type}-${r.item}`}
-      />
+            <StatsTable
+              title={t('statistics.tables.amountByItem')}
+              columns={columns}
+              rows={tableRows}
+              rowKey={(r) => `${r.groupCd}-${r.itemCd}`}
+            />
+          </>
+        )}
+      </LoadingSpinner>
     </div>
   );
 }

@@ -1,6 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import type { DashboardAggregationState, DashboardKpiItem } from '@/api/dashboard/dashboard-api';
 import { formatDashboardCount } from './dashboard-utils';
 import styles from './dashboard.module.scss';
+
+const UNIT_KEY_BY_ID: Record<DashboardKpiItem['id'], string> = {
+  totalMembers: 'dashboard.units.members',
+  fullMembers: 'dashboard.units.members',
+  postedNpls: 'dashboard.units.npls',
+  totalNplAmount: 'dashboard.units.billionVnd',
+};
 
 interface HomeKpiCardsProps {
   items: DashboardKpiItem[];
@@ -21,12 +29,14 @@ export default function HomeKpiCards({
   canAccessStats,
   onOpenStats,
 }: HomeKpiCardsProps) {
+  const { t } = useTranslation();
   const isBeforeAggregation = aggregationState === 'before_aggregation';
 
   return (
     <section className={styles.kpiGrid} aria-label="Status Figures">
       {items.map((item) => {
-        const hasPermission = canAccessStats(item.targetMenuCode, item.targetComponentKey);
+        const hasPermission =
+          item.accessible && canAccessStats(item.targetMenuCode, item.targetComponentKey);
         const formatted = formatKpiValue(item.value, aggregationState);
         const showUnit = !isBeforeAggregation && item.value !== null;
 
@@ -42,7 +52,15 @@ export default function HomeKpiCards({
             </div>
             <div className={styles.kpiValueRow}>
               <span className={styles.kpiValue}>{formatted}</span>
-              {showUnit && <span className={styles.kpiUnit}>{item.unit}</span>}
+              {showUnit && (
+                <span className={styles.kpiUnit}>
+                  {
+                    t(UNIT_KEY_BY_ID[item.id] as never, {
+                      defaultValue: item.unit,
+                    }) as unknown as string
+                  }
+                </span>
+              )}
             </div>
           </>
         );

@@ -17,7 +17,10 @@ export function getYesterday(): Dayjs {
   return dayjs().subtract(1, 'day').startOf('day');
 }
 
-export function getPresetRange(preset: QuickRangePreset): PeriodFilter {
+export function getPresetRange(
+  preset: QuickRangePreset,
+  dataStartDate?: string | null,
+): PeriodFilter {
   const end = getYesterday();
   let start: Dayjs;
 
@@ -36,9 +39,12 @@ export function getPresetRange(preset: QuickRangePreset): PeriodFilter {
       break;
   }
 
-  const minDate = dayjs(DATA_START_DATE);
-  if (start.isBefore(minDate)) {
+  const minDate = dayjs(dataStartDate || DATA_START_DATE);
+  if (minDate.isValid() && start.isBefore(minDate)) {
     start = minDate;
+  }
+  if (start.isAfter(end)) {
+    start = end;
   }
 
   return {
@@ -82,6 +88,32 @@ export function granularityPrefix(granularity: ChartGranularity): string {
   return 'Yearly';
 }
 
+/** Maps API `period.chartUnit` (`DAY` | `MONTH` | `YEAR`) to local ChartGranularity. */
+export function chartUnitToGranularity(
+  chartUnit: string | null | undefined,
+  fallback: ChartGranularity,
+): ChartGranularity {
+  if (chartUnit === 'DAY') return 'daily';
+  if (chartUnit === 'MONTH') return 'monthly';
+  if (chartUnit === 'YEAR') return 'yearly';
+  return fallback;
+}
+
+/** Formats an API series period string (`yyyy-MM-dd`, `yyyy-MM`, or `yyyy`) for axis and tooltip. */
+export function formatSeriesPeriod(
+  period: string,
+  granularity: ChartGranularity,
+): { axisLabel: string; tooltipPeriod: string } {
+  const parts = period.split('-');
+  if (granularity === 'daily' && parts.length === 3) {
+    return { axisLabel: parts[2], tooltipPeriod: `${parts[2]}-${parts[1]}-${parts[0]}` };
+  }
+  if (granularity === 'monthly' && parts.length >= 2) {
+    return { axisLabel: parts[1], tooltipPeriod: `${parts[1]}-${parts[0]}` };
+  }
+  return { axisLabel: parts[0] || period, tooltipPeriod: parts[0] || period };
+}
+
 export function formatDisplayDate(isoDate: string): string {
   const parsed = dayjs(isoDate);
   return parsed.isValid() ? parsed.format('DD-MM-YYYY') : '';
@@ -97,58 +129,4 @@ export function formatNumber(value: number): string {
 
 export function formatPercent(value: number): string {
   return `${value.toFixed(1)} %`;
-}
-
-export function buildTimeBuckets(
-  startDate: string,
-  endDate: string,
-  granularity: ChartGranularity,
-): { axisLabel: string; tooltipPeriod: string }[] {
-  const start = dayjs(startDate);
-  const end = dayjs(endDate);
-  const buckets: { axisLabel: string; tooltipPeriod: string }[] = [];
-
-  if (granularity === 'daily') {
-    let cur = start;
-    while (!cur.isAfter(end)) {
-      buckets.push({
-        axisLabel: cur.format('DD'),
-        tooltipPeriod: cur.format('DD-MM-YYYY'),
-      });
-      cur = cur.add(1, 'day');
-    }
-    return buckets;
-  }
-
-  if (granularity === 'monthly') {
-    const diffDays = end.diff(start, 'day') + 1;
-    let cur = start.startOf('month');
-    const lastMonth = end.startOf('month');
-
-    // A 1-year range starting mid-month (e.g. 25-12-2025 ~ 24-12-2026) would otherwise emit 13 months
-    // with duplicate start/end month labels ("12 ... 12"). Anchor to 12 distinct months instead.
-    if (diffDays <= 366 && lastMonth.diff(cur, 'month') >= 12) {
-      cur = lastMonth.subtract(11, 'month');
-    }
-
-    while (!cur.isAfter(lastMonth)) {
-      buckets.push({
-        axisLabel: cur.format('MM'),
-        tooltipPeriod: cur.format('MM-YYYY'),
-      });
-      cur = cur.add(1, 'month');
-    }
-    return buckets;
-  }
-
-  let curYear = start.year();
-  const endYear = end.year();
-  while (curYear <= endYear) {
-    buckets.push({
-      axisLabel: String(curYear),
-      tooltipPeriod: String(curYear),
-    });
-    curYear += 1;
-  }
-  return buckets;
 }
