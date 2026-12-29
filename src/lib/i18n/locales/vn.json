@@ -2223,7 +2223,8 @@
         "extensionAnnex": "Sau khi phê duyệt, email đề nghị ký được gửi đến bên ký kết.",
         "draftTermination": "Sau khi phê duyệt, email đề nghị ký biên bản thanh lý được gửi đến bên ký kết.",
         "consultingReport": "Sau khi phê duyệt, nếu còn số dư phải thanh toán, email đề nghị thanh toán được gửi đến bên ký kết.",
-        "auctionNotice": "Sau khi phê duyệt, số đấu giá được tạo và có thể đăng thông báo."
+        "auctionNotice": "Sau khi phê duyệt, số đấu giá được tạo và có thể đăng thông báo.",
+        "draftTerminationUnsigned": "Sau khi phê duyệt, hợp đồng được đóng."
       },
       "actions": {
         "approve": "Phê duyệt",

@@ -2223,7 +2223,8 @@
         "extensionAnnex": "Once approved, a signing request email is sent to the contracting party.",
         "draftTermination": "Once approved, a termination confirmation signing request email is sent to the contracting party.",
         "consultingReport": "Once approved, if a balance remains, a payment request email is sent to the contracting party.",
-        "auctionNotice": "Once approved, an auction number is created and the notice can be posted."
+        "auctionNotice": "Once approved, an auction number is created and the notice can be posted.",
+        "draftTerminationUnsigned": "After approval, the contract is closed."
       },
       "actions": {
         "approve": "Approve",
