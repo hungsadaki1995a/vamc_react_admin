@@ -1,7 +1,12 @@
 import { apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { ApprovalRequestBody } from '@/api/common/approval-api';
 import type { Fee } from '@/api/system/fee-api';
-import type { TradeContractDetail, TradeContractKind, YesNo } from '@/api/trade/trade-api';
+import type {
+  ConsultationMethod,
+  TradeContractDetail,
+  TradeContractKind,
+  YesNo,
+} from '@/api/trade/trade-api';
 
 // Trade contract write API — AbstractTradeContractController and Sale / Purchase / ConsultingContractController
 // (/api/v1/{sale-brokerage|purchase-brokerage|consulting}-contracts/{ctrtCd}). Popups VPA050201P01 / 050202P01 /
@@ -54,6 +59,7 @@ export interface CreateAnnexRequest {
 /** One approval session of the contract (draft, signature, annex, termination). */
 export interface ContractApprovalHistory {
   atrzHstryId: string;
+  atrzNo?: string;
   atrzProcCd?: string;
   atrzTrgtSeCd?: string;
   /** INPROGRESS, COMPLETED, REJECTED. */
@@ -234,22 +240,49 @@ const consulting = (ctrtCd: string) => contract('consulting-contracts', ctrtCd);
 export const assignConsultant = (ctrtCd: string, cnsltEmpNo: string) =>
   apiPut<unknown>(`${consulting(ctrtCd)}/consultant`, { cnsltEmpNo });
 
-/** P1: save the report draft (file group scope `contract` + summary ≤ 4000). */
-export const saveConsultingReport = (ctrtCd: string, fileUnqId: string, summary: string) =>
-  apiPut<unknown>(`${consulting(ctrtCd)}/report`, { fileUnqId, summary });
+/** P1: save the report draft (file group scope `contract` + summary ≤ 2000). */
+export const saveConsultingReport = (
+  ctrtCd: string,
+  fileUnqId: string,
+  summary: string,
+  atrzEmpNo?: string,
+) => apiPut<unknown>(`${consulting(ctrtCd)}/report`, { fileUnqId, summary, atrzEmpNo });
 
-/** P2: report approval request (PROC_CNSLT_RPTP). */
-export const requestConsultingReportApproval = (ctrtCd: string, body: ApprovalRequestBody) =>
+/** P2: report approval request (PROC_CNSLT_RPTP), sent to the approver saved with the report. */
+export const requestConsultingReportApproval = (ctrtCd: string, body?: ApprovalRequestBody) =>
   apiPost<unknown>(`${consulting(ctrtCd)}/report/approval`, body);
 
 /** P6: complete the approved report; issues the remaining fee (published at once when nothing is left: OPEN). */
 export const completeConsultingReport = (ctrtCd: string) =>
   apiPost<unknown>(`${consulting(ctrtCd)}/report/completion`);
 
-/** A4: receive a follow-up consultation request of the member. */
-export const receiveAdditionalConsultation = (ctrtCd: string, adtnId: string) =>
+export interface AdditionalConsultationSchedule {
+  /** `FACE` in person, `ONLN` online (COM_CD CNS_MTH_CD). */
+  cnsMthCd?: ConsultationMethod;
+  /** Consultation date (`yyyy-MM-dd`, today or later). */
+  cnsDt?: string;
+}
+
+/** A4: receive a follow-up consultation request of the member, optionally scheduling method and date. */
+export const receiveAdditionalConsultation = (
+  ctrtCd: string,
+  adtnId: string,
+  body?: AdditionalConsultationSchedule,
+) =>
   apiPost<unknown>(
     `${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/receipt`,
+    body,
+  );
+
+/** Set or update the consultation method and date while the consultation is received (`RCPT`). */
+export const scheduleAdditionalConsultation = (
+  ctrtCd: string,
+  adtnId: string,
+  body: AdditionalConsultationSchedule,
+) =>
+  apiPut<unknown>(
+    `${consulting(ctrtCd)}/additional-consultations/${encodeURIComponent(adtnId)}/schedule`,
+    body,
   );
 
 /** A6: answer it (result ≤ 4000, optional file). */

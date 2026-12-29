@@ -9,6 +9,7 @@ import DataTable from '@/components/common/table/DataTable';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useNotify } from '@/hooks/use-notify';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { AuctionItem, AuctionSearch } from '@/api/auction/auction-api';
@@ -43,6 +44,24 @@ export default function AuctionManagement() {
   const [filterCollapsed, setFilterCollapsed] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [detailId, setDetailId] = useState<string | null>(null);
+
+  // Apply pre-filter conditions handed off from Admin Home My Pending Tasks (VPA01000001).
+  useHomeFilterHandoff((params) => {
+    const nextTaskCd = typeof params.taskCd === 'string' ? params.taskCd : undefined;
+    const nextAuctn = typeof params.auctnSttsCd === 'string' ? params.auctnSttsCd : '';
+    const nextPbanc = typeof params.pbancSttsCd === 'string' ? params.pbancSttsCd : '';
+    setPeriod(null);
+    setAuctnSttsCd(nextAuctn);
+    setPbancSttsCd(nextPbanc);
+    setAuctnType('');
+    setKeyword('');
+    setApplied({
+      auctnSttsCd: nextAuctn || undefined,
+      pbancSttsCd: nextPbanc || undefined,
+      taskCd: nextTaskCd,
+    });
+    setPage(1);
+  });
 
   const { data, isFetching, refetch } = useAuctions(applied, page, PAGE_SIZE);
   const { data: detail } = useAuction(detailId);

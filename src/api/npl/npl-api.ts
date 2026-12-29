@@ -100,6 +100,8 @@ export interface NplDetail extends NplItem {
     reason?: string;
   } | null;
   delYn?: 'Y' | 'N';
+  /** Deletion reason, once deleted. */
+  delRsn?: string;
   pblntEndDmy?: string;
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
   /** Null for a single NPL. */
@@ -395,8 +397,15 @@ export interface CollateralAssetDetail {
   characteristics?: CollateralCharacteristic[];
   linkedNpls?: CollateralLinkedNpl[];
   delYn?: string;
+  /** Deletion reason, once deleted. */
+  delRsn?: string;
   /** Set while a deletion request waits for approval. */
-  deletionRequest?: { atrzHstryId?: string; approverNm?: string; requestedAt?: string } | null;
+  deletionRequest?: {
+    atrzHstryId?: string;
+    approverNm?: string;
+    requestedAt?: string;
+    reason?: string;
+  } | null;
   crtDt?: string;
   crtByNm?: string;
   crtSrcCd?: string;
@@ -600,15 +609,14 @@ export interface SaveDebtorRequest {
   cptl?: number;
   crncCd?: string;
   /**
-   * TODO(api): SaveDebtorRequest does not list the items below yet (only the detail returns them). Named as the detail
-   * names them, dates ddMMyyyy.
+   * TODO(api): SaveDebtorRequest matches OpenAPI for dates (fndDt / rprIssDt in yyyy-MM-dd).
    */
   telNum?: string;
-  fndDmy?: string;
+  fndDt?: string;
   empCnt?: number;
   rprNam?: string;
   rprIdn?: string;
-  rprIssDmy?: string;
+  rprIssDt?: string;
   rprIssNam?: string;
   /** Related Files group. */
   atchFile?: string;

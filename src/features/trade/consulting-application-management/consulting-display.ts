@@ -1,41 +1,21 @@
-import { formatAmount } from '@/utils/system-utils';
-import type { ConsultingFee, TradeApplicationDetail } from '@/api/trade/trade-api';
+import type { ConsultingFee } from '@/api/trade/trade-api';
+import { consulting, itemName, moneyText } from '../_shared/application-display';
 
-export const memberTypes: Record<string, string> = {
-  P: 'Individual',
-  O: 'Organization',
-  F: 'Foreigner',
-};
-export const itemName = (name: string) => name.replace(/^\s*(?:\d+\s*[.)\-:]\s*|\d+\s+)/, '');
-export function feeText(f?: ConsultingFee) {
-  if (!f) return '-';
-  if (f.feeRt != null)
-    return (
-      f.feeRt +
-      '%' +
-      (f.feeMinAmt != null
-        ? ' (minimum ' + formatAmount(f.feeMinAmt) + ' ' + (f.feeMinAmtCrncCd || '') + ')'
-        : '')
-    );
-  const amount = f.estmtdFeeAmt ?? f.fxdFeeAmt;
-  return amount == null ? '-' : formatAmount(amount) + ' ' + (f.fxdFeeCrncCd || f.crncCd || '');
-}
+// Texts only Consulting Application shows; the rest is in `_shared/application-display`.
 
-export function approvalLabel(d: TradeApplicationDetail) {
-  const stage = d.approvalStage;
-  const status =
-    stage === 'REJECTED'
-      ? 'Rejected'
-      : stage === 'IN_APPROVAL'
-        ? 'In Approval'
-        : stage === 'APPROVED'
-          ? 'Approved'
-          : '-';
-  const n = d.atrzRound;
-  if (status === '-' || !n) return status;
-  const suffix =
-    n % 100 >= 11 && n % 100 <= 13
-      ? 'th'
-      : (({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th');
-  return status + ' (' + n + suffix + ')';
+export const typeText = (code?: string, name?: string) =>
+  code === 'SALE' || code === 'PUR' ? consulting(`types.${code}`) : name || '-';
+
+export { itemName };
+
+export function feeText(fee?: ConsultingFee) {
+  if (!fee) return '-';
+  if (fee.feeRt != null)
+    return fee.feeMinAmt == null
+      ? consulting('fee.rate', { rate: fee.feeRt })
+      : consulting('fee.rateWithMinimum', {
+          rate: fee.feeRt,
+          amount: moneyText(fee.feeMinAmt, fee.feeMinAmtCrncCd || 'VND'),
+        });
+  return moneyText(fee.estmtdFeeAmt ?? fee.fxdFeeAmt, fee.fxdFeeCrncCd || fee.crncCd);
 }

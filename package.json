@@ -100,11 +100,11 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
-      "oxlint --type-aware --fix --no-error-on-unmatched-pattern",
-      "oxfmt --no-error-on-unmatched-pattern"
+      "node node_modules/oxlint/bin/oxlint --type-aware --fix --no-error-on-unmatched-pattern",
+      "node node_modules/oxfmt/bin/oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.{json,jsonc,css,scss,md}": [
-      "oxfmt --no-error-on-unmatched-pattern"
+      "node node_modules/oxfmt/bin/oxfmt --no-error-on-unmatched-pattern"
     ]
   },
   "engines": {

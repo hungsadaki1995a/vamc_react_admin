@@ -1,20 +1,26 @@
+import type { Dayjs } from 'dayjs';
 import type { TradeApplicationSearch } from '@/api/trade/trade-api';
-import type { StatusBadgeColor } from '@/components/common/badge/StatusBadge';
+import {
+  createInitialFilter as createApplicationFilter,
+  toApplicationSearch,
+} from '../_shared/application-filters';
+import type { ApplicationFilter } from '../_shared/application-filters';
 
-export const allApplications: TradeApplicationSearch = { displayStatuses: ['ALL'] };
-export const steps = [
-  ['Application Receipt', 'Application', 'Application Form'],
-  ['Document Check', 'Required Documents Check', 'Required Documents'],
-  ['Acceptance Approval', 'Acceptance Approval', 'Acceptance Approval'],
-  ['Accepted', 'Contract Created', 'Contract Created'],
-];
-export const consultingTypes = { SALE: 'Sale', PUR: 'Purchase' };
-export const channels = { WEB: 'Online', MANL: 'Offline' };
-export const labels = {
-  RECEIVED: ['Received', 'gray'],
-  ADDITIONAL_INFO_REQUIRED: ['Additional Information Required', 'orange'],
-  DOCUMENTS_COMPLETE: ['Documents Complete', 'blue'],
-  PENDING_APPROVAL: ['Pending Approval', 'green'],
-  ACCEPTED: ['Accepted', 'navy'],
-  DISCONTINUED: ['Discontinued', 'red'],
-} as const satisfies Record<string, readonly [string, StatusBadgeColor]>;
+// Search conditions of the Consulting Application list (VPA05010301): the common ones and the consulting type.
+
+export type ConsultingType = 'SALE' | 'PUR';
+export const CONSULTING_TYPES: ConsultingType[] = ['SALE', 'PUR'];
+
+export interface ConsultingFilter extends ApplicationFilter {
+  type: ConsultingType | '';
+}
+
+export const createInitialFilter = (now?: Dayjs): ConsultingFilter => ({
+  ...createApplicationFilter(now),
+  type: '',
+});
+
+export const toConsultingSearch = (filter: ConsultingFilter): TradeApplicationSearch => ({
+  ...toApplicationSearch(filter),
+  cnsltTyCds: filter.type ? [filter.type] : undefined,
+});

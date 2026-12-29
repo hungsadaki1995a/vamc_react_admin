@@ -61,6 +61,8 @@ export interface ApprovalTargetSummary {
 
 export interface ApprovalDetail {
   atrzHstryId: string;
+  /** APR-YY-NNNN; omitted for sessions without one (only trade sessions are numbered). */
+  atrzNo?: string;
   atrzProcCd: string;
   atrzProcNm?: string;
   /** SRVC_APLY, SRVC_CTRT, CTRT_END, MBR, … */
@@ -80,6 +82,8 @@ export interface ApprovalDetail {
 
 export interface ApprovalInboxItem {
   atrzHstryId: string;
+  /** APR-YY-NNNN; omitted for sessions without one (only trade sessions are numbered). */
+  atrzNo?: string;
   atrzProcCd: string;
   atrzProcNm?: string;
   atrzTrgtSeCd?: string;
@@ -119,6 +123,33 @@ export interface ApprovalInboxSummary {
 export interface ApprovalInboxSearch {
   kind?: ApprovalInboxKind;
   atrzProcCd?: string;
+}
+
+/** Query filters for GET /api/v1/approvals (Approval Management, VPA10000001). */
+export interface ApprovalListSearch {
+  atrzSttsCd?: 'INPROGRESS' | 'COMPLETED' | 'REJECTED';
+  /** YYYY-MM-DD */
+  requestedFrom?: string;
+  /** YYYY-MM-DD */
+  requestedTo?: string;
+  documentKeyword?: string;
+  /** MEMBER | NPL | PURCHASE | SALE | CONSULTING | AUCTION */
+  businessType?: string;
+  myApprovalsOnly?: boolean;
+}
+
+/** Row returned by GET /api/v1/approvals. */
+export interface ApprovalListRow extends ApprovalInboxItem {
+  atrzSttsCd?: ApprovalSessionStatus;
+  atrzSttsNm?: string;
+  documentNm?: string;
+  businessType?: string;
+  businessTypeNm?: string;
+  approverEmpNo?: string;
+  approverEmpNm?: string;
+  decidedAt?: string;
+  subject?: string;
+  approvable?: boolean;
 }
 
 export interface ApprovalCandidate {
@@ -208,6 +239,10 @@ export const APPROVAL_STEP_LABELS: Record<string, string> = {
 const BASE = '/api/v1/approvals';
 const session = (atrzHstryId: string) => `${BASE}/${encodeURIComponent(atrzHstryId)}`;
 
+/** All approval sessions visible in Approval Management (VPA10000001), server-filtered and paginated. */
+export const getApprovals = (search: ApprovalListSearch, query: PageQuery) =>
+  apiGet<PageResponse<ApprovalListRow>>(BASE, { ...search, ...query });
+
 /** Sessions whose current step is assigned to the signed-in employee, newest first. */
 export const getApprovalInbox = (search: ApprovalInboxSearch, query: PageQuery) =>
   apiGet<PageResponse<ApprovalInboxItem>>(`${BASE}/inbox`, { ...search, ...query });
@@ -234,7 +269,8 @@ export async function getApprovalCandidates(search: ApprovalCandidateSearch) {
       return { ...response, success: false, data: [] };
     }
     candidates.push(...data.content);
-    if (page >= (data.totalPages ?? 1) || !data.content.length) return { ...response, data: candidates };
+    if (page >= (data.totalPages ?? 1) || !data.content.length)
+      return { ...response, data: candidates };
   }
 }
 

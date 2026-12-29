@@ -1,0 +1,73 @@
+// Approver Approval / Approval Information popup (VPA020200P01 / VPA020400P01).
+
+.popup.popup {
+  :global(.ant-modal-body) {
+    padding: 24px 32px 20px;
+  }
+
+  :global(.ant-modal-footer) {
+    padding: 0 32px 32px;
+    border-top: none;
+  }
+}
+
+.heading {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stepper {
+  max-width: 400px;
+  margin: 0 auto 24px;
+}
+
+.subheading {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-blue-600, #005be2);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.document {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.footerLeft {
+  margin-right: auto;
+}

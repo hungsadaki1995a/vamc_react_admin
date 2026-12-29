@@ -16,6 +16,15 @@ export interface AuctionItem {
   bndNm?: string;
   cltrAstCd?: string;
   cltrAstNm?: string;
+  /** Registration details, on the detail response. */
+  apprc?: number;
+  bgngPrc?: number;
+  lowstBidPrc?: number;
+  granteAmtRt?: number;
+  crncCd?: string;
+  pbancBgngDate?: string;
+  pbancEndDate?: string;
+  auctnBgngDt?: string;
 }
 
 export interface AuctionSearch {
@@ -25,6 +34,8 @@ export interface AuctionSearch {
   pbancSttsCd?: string;
   auctnType?: string;
   keyword?: string;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 export const getAuctions = (search: AuctionSearch, page: number, size: number) =>

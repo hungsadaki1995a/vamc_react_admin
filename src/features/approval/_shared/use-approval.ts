@@ -47,6 +47,8 @@ export function useApprovalDetail(atrzHstryId: string | null) {
     () => getApprovalDetail(atrzHstryId as string),
     {
       enabled: !!atrzHstryId,
+      staleTime: 0,
+      refetchOnMount: 'always',
     },
   );
 }

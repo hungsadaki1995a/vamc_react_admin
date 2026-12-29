@@ -32,6 +32,48 @@
   word-break: break-all;
 }
 
+/* Staff Approval Request popup (VPA020100P01). Doubled class: wins over the shared popup. */
+.request.request {
+  :global(.ant-modal-body) {
+    padding: 24px 32px 20px;
+  }
+
+  :global(.ant-modal-footer) {
+    padding: 0 32px 24px;
+    border-top: none;
+  }
+}
+
+.requestHeading {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+
+/* Three steps of 126px, centred. Two classes: wins over the stepper's own margin. */
+.request .requestSteps {
+  max-width: 378px;
+  margin: 0 auto 24px;
+}
+
+.requestPicker {
+  flex: 1;
+  min-width: 0;
+}
+
+.requestWarning {
+  margin-bottom: 12px;
+}
+
+.requestSubheading {
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
 .field {
   margin-bottom: 14px;
 }

@@ -15,6 +15,8 @@ export interface DialogEntry {
   cancelText?: ReactNode;
   okCancel?: boolean;
   okDisabled?: boolean;
+  /** Red action button. */
+  okDanger?: boolean;
   maskClosable?: boolean;
   onOk?: () => unknown | Promise<unknown>;
   onCancel?: () => unknown;

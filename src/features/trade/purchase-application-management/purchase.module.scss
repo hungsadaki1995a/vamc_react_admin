@@ -1,0 +1,42 @@
+/* Debt Purchase Brokerage Application popups (VPA050101P01 / P02): what they add to the shared look. */
+
+$text-sub: var(--color-gray-700, #6f7b95);
+$danger: var(--color-red-600, #e62e44);
+
+/* A purchase contract is still running on the same NPL / LOT. */
+.notice {
+  padding: 10px 12px;
+  border: 1px solid var(--color-red-200, #ffc2c9);
+  border-radius: 4px;
+  background: var(--color-red-50, #fff1f2);
+  font-size: 12px;
+  line-height: 16px;
+  color: $danger;
+}
+
+/* Province and district selects are 280px wide in this design. */
+.applicant {
+  --region-select-width: 280px;
+}
+
+.feeNote {
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-sub;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+}

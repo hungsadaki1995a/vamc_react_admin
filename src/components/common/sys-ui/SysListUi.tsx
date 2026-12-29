@@ -39,8 +39,9 @@ export function SysTitleBar({ title, breadcrumb }: SysTitleBarProps) {
       <h1 className={styles.title}>{title}</h1>
       <nav className={styles.breadcrumb} aria-label="breadcrumb">
         <HomeOutlined />
-        {breadcrumb.map((item) => (
-          <span key={item} className={styles.breadcrumbItem}>
+        {/* The same name may repeat in the path (menu group and screen). */}
+        {breadcrumb.map((item, index) => (
+          <span key={`${index}-${item}`} className={styles.breadcrumbItem}>
             <RightOutlined className={styles.breadcrumbSep} />
             {item}
           </span>

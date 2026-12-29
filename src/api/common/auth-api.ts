@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client';
+import { apiGet, apiPut } from '@/api/common/api-utils';
 import { encryptPassword } from '@/lib/crypto';
 import type { ApiResponse, LoginRequest, LoginResponse, RefreshResponse } from '@/lib/api/types';
 
@@ -66,4 +67,49 @@ export async function logout(): Promise<ApiResponse<null>> {
 export async function refreshToken(): Promise<ApiResponse<RefreshResponse>> {
   const { data } = await apiClient.post<RefreshResponse>('/api/auth/refresh', {});
   return { success: true, message: 'success', data };
+}
+
+/** Response body of GET /api/auth/me. */
+export interface AuthMeDto {
+  empNo: string;
+  empNm?: string;
+  empEmlAddr?: string;
+  empTelno?: string;
+  empMoblTelno?: string;
+  jbpsNm?: string;
+  requirePasswordChange?: boolean;
+  employee?: {
+    empNo?: string;
+    empNm?: string;
+    empEmlAddr?: string;
+    empTelno?: string;
+    empMoblTelno?: string;
+    jbpsNm?: string;
+  };
+  roles?: string[];
+}
+
+/** GET /api/auth/me — current signed-in employee profile, roles, and menu trees. */
+export const fetchAuthMe = () => apiGet<AuthMeDto>('/api/auth/me');
+
+/** PUT /api/auth/password — change own password (RSA-OAEP encrypted). */
+export async function changeAuthPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<ApiResponse<void>> {
+  let encCurrent = currentPassword;
+  let encNew = newPassword;
+  if (window.isSecureContext && window.crypto?.subtle) {
+    const publicKey = await fetchPublicKey();
+    if (publicKey) {
+      [encCurrent, encNew] = await Promise.all([
+        encryptPassword(publicKey, currentPassword),
+        encryptPassword(publicKey, newPassword),
+      ]);
+    }
+  }
+  return apiPut<void>('/api/auth/password', {
+    currentPassword: encCurrent,
+    newPassword: encNew,
+  });
 }

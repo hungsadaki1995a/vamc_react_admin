@@ -1,63 +1,95 @@
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
-import type { TableColumnsType } from 'antd';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
-import DataTable from '@/components/common/table/DataTable';
-import { useCommonCodes } from '@/hooks/use-common-codes';
-import { useNotify } from '@/hooks/use-notify';
 import { applicationNo } from '@/api/trade/trade-api';
-import type { TradeFile, TradeNpl } from '@/api/trade/trade-api';
-import { errorMessage, formatAmount } from '@/utils/system-utils';
-import { useOpenTradeFile } from '../_shared/use-trade-application-actions';
-import { useTradeApplicationReport } from '../_shared/use-trade-applications';
-import {
-  deriveSaleStatus,
-  formatAskingPrice,
-  formatDateDash,
-  maskPersonName,
-} from './sale-application-utils';
-import styles from './sale-application-management.module.scss';
+import type { TradeApplicationDetail } from '@/api/trade/trade-api';
+import { formatAmount } from '@/utils/system-utils';
+import { common, targetText } from '../_shared/application-display';
+import { useTradeApplication } from '../_shared/use-trade-applications';
+import { formatAskingPrice, formatDateDash } from './sale-application-utils';
+import styles from './application-form-popup.module.scss';
 
-// Application Form Popup (VPA020600P01): shows the submitted application form data from GET /reports/sale/applications/{id}
-// along with any attached original / scanned files.
+// View Application popup (VPA020600P01): the member's request laid out as the form "Mẫu 4".
 
-const nplColumns = (t: TFunction): TableColumnsType<TradeNpl> => [
-  {
-    title: t('trade.common.nplCode'),
-    dataIndex: 'bndCd',
-    width: 130,
-    render: (v?: string) => v || '-',
-  },
-  { title: t('trade.common.nplName'), dataIndex: 'bndNm', render: (v?: string) => v || '-' },
-  {
-    title: t('trade.common.creditor'),
-    dataIndex: 'crdtrNm',
-    width: 160,
-    render: (v?: string) => v || '-',
-  },
-  {
-    title: t('trade.application.popup.loanContract'),
-    dataIndex: 'loanCtrtNo',
-    width: 140,
-    render: (v?: string) => v || '-',
-  },
-  {
-    title: t('trade.common.principalBalance'),
-    dataIndex: 'prnBlnc',
-    width: 140,
-    align: 'right',
-    render: (v?: number) => formatAmount(v),
-  },
-  {
-    title: t('trade.common.appraisedValue'),
-    dataIndex: 'bndEvlAmt',
-    width: 140,
-    align: 'right',
-    render: (v?: number) => formatAmount(v),
-  },
-];
+/** Sections of the form and their rows, in the order of the document. */
+const SECTIONS = {
+  document: ['applicationNo', 'applicationDate'],
+  applicant: ['name', 'contactAddress', 'phoneFax', 'memberNo'],
+  request: ['counterpartyBank'],
+  balance: [
+    'npl',
+    'balanceDate',
+    'principalBalance',
+    'ledgerPrincipal',
+    'interestAndCharges',
+    'unusedProvision',
+  ],
+  collateral: ['collateral', 'assetFeatures', 'collateralValue', 'securityScope'],
+  price: ['askingPrice'],
+} as const;
+
+function buildFieldValues(detail?: TradeApplicationDetail): Record<string, string> {
+  if (!detail) return {};
+
+  const npls = detail.npls ?? [];
+  const collaterals = detail.collaterals ?? [];
+  const nplSummary =
+    detail.bndLotYn === 'Y' || detail.bndLotId
+      ? detail.bndLotNm || detail.bndLotId || '-'
+      : npls
+          .map((n) => (n.bndNm ? `${n.bndCd ?? ''} (${n.bndNm})`.trim() : n.bndCd))
+          .filter(Boolean)
+          .join(', ') ||
+        detail.bndCd ||
+        '-';
+
+  const principalSum = npls.some((n) => n.prnBlnc != null)
+    ? npls.reduce((acc, n) => acc + (n.prnBlnc ?? 0), 0)
+    : undefined;
+
+  const interestSum = npls.some((n) => n.ovdIntAmt != null)
+    ? npls.reduce((acc, n) => acc + (n.ovdIntAmt ?? 0), 0)
+    : undefined;
+
+  const collateralValue = collaterals.some((c) => c.rcntCltrWrthAmt != null)
+    ? collaterals.reduce((acc, c) => acc + (c.rcntCltrWrthAmt ?? 0), 0)
+    : npls.some((n) => n.bndEvlAmt != null)
+      ? npls.reduce((acc, n) => acc + (n.bndEvlAmt ?? 0), 0)
+      : undefined;
+
+  const collateralNames = collaterals
+    .map((c) => c.cltrAstNm || c.cltrAstCd)
+    .filter(Boolean)
+    .join(', ');
+
+  const assetFeatures = collaterals
+    .map((c) => c.astChrcCn)
+    .filter(Boolean)
+    .join('; ');
+
+  return {
+    applicationNo: applicationNo(detail) || '-',
+    applicationDate: formatDateDash(detail.srvcAplyDmy),
+    name: detail.mbrNm || '-',
+    contactAddress: '-',
+    phoneFax: '-',
+    memberNo: detail.mbrNo || '-',
+    counterpartyBank: npls[0]?.crdtrNm || '-',
+    npl: nplSummary,
+    balanceDate: '-',
+    principalBalance: principalSum != null ? formatAmount(principalSum) : '-',
+    ledgerPrincipal: '-',
+    interestAndCharges: interestSum != null ? formatAmount(interestSum) : '-',
+    unusedProvision: '-',
+    collateral: collateralNames || '-',
+    assetFeatures: assetFeatures || '-',
+    collateralValue: collateralValue != null ? formatAmount(collateralValue) : '-',
+    securityScope: '-',
+    askingPrice: formatAskingPrice(detail.prpDsplPrc, detail.crncCd),
+  };
+}
 
 export interface ApplicationFormPopupProps {
   srvcAplyId: string;
@@ -66,38 +98,18 @@ export interface ApplicationFormPopupProps {
 
 export default function ApplicationFormPopup({ srvcAplyId, onClose }: ApplicationFormPopupProps) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
-  const { data: report, isFetching, isError } = useTradeApplicationReport('sale', srvcAplyId);
-  const contractKinds = useCommonCodes('CTRT_KND_CD');
-  const openFile = useOpenTradeFile();
-
-  const detail = report?.data;
-  const files: TradeFile[] = detail?.files ?? [];
-  const nplSummary =
-    detail?.bndLotYn === 'Y' || detail?.bndLotId
-      ? detail?.bndLotNm || detail?.bndLotId || '-'
-      : (detail?.npls ?? [])
-          .map((n) => n.bndCd)
-          .filter(Boolean)
-          .join(', ') ||
-        detail?.bndCd ||
-        '-';
-  const status = detail ? deriveSaleStatus(detail) : null;
-  const channelKey = detail?.aplyPathCd === 'MANL' ? 'MANL' : 'WEB';
-
-  const handleOpenFile = (url: string) =>
-    openFile.mutate(url, {
-      onError: (error) => toast.error(errorMessage(error, t('messages.api.requestFailed'))),
-    });
+  const { data: detail, isFetching } = useTradeApplication('sale', srvcAplyId);
+  const form = (key: string) => common(`applicationForm.${key}`);
+  const values = buildFieldValues(detail);
 
   const footer = (
-    <div className={styles.popupFooter}>
+    <div className="flex justify-end gap-2">
       {detail && (
         <ActionButton intent="primary" appearance="outlined" onClick={() => window.print()}>
           {t('trade.common.print')}
         </ActionButton>
       )}
-      <ActionButton action="close" onClick={onClose}>
+      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
         {t('messages.dialog.close')}
       </ActionButton>
     </div>
@@ -106,114 +118,36 @@ export default function ApplicationFormPopup({ srvcAplyId, onClose }: Applicatio
   return (
     <Popup
       open
-      width={860}
-      title={
-        detail
-          ? `${t('trade.saleApplication.formPopupTitle')} — ${applicationNo(detail)}`
-          : t('trade.saleApplication.formPopupTitle')
-      }
+      width={700}
+      className={styles.popup}
+      title={targetText('viewApplication')}
+      footerAlign="right"
       onCancel={onClose}
       footer={footer}
     >
-      {!detail ? (
-        <LoadingSpinner spinning={isFetching}>
-          <div className={styles.popupLoading}>
-            {isError ? t('messages.api.requestFailed') : null}
-          </div>
-        </LoadingSpinner>
-      ) : (
-        <>
-          <section className={styles.popupSection}>
-            <div className={styles.popupSectionTitle}>{t('trade.common.application')}</div>
-            <div className={styles.infoGrid}>
-              <div className={styles.cellLabel}>{t('trade.common.applicationNo')}</div>
-              <div className={styles.cellValue}>{applicationNo(detail)}</div>
-              <div className={styles.cellLabel}>{t('trade.common.applicationStatus')}</div>
-              <div className={styles.cellValue}>
-                {status
-                  ? t(`trade.saleApplication.statuses.${status.key}`)
-                  : detail.srvcPrcsSttsNm || '-'}
-              </div>
-              <div className={styles.cellLabel}>{t('trade.common.applicationChannel')}</div>
-              <div className={styles.cellValue}>
-                {t(`trade.saleApplication.channels.${channelKey}`)}
-              </div>
-              <div className={styles.cellLabel}>{t('trade.application.board.applicationDate')}</div>
-              <div className={styles.cellValue}>{formatDateDash(detail.srvcAplyDmy)}</div>
-              <div className={styles.cellLabel}>{t('trade.common.memberCode')}</div>
-              <div className={styles.cellValue}>{detail.mbrNo || '-'}</div>
-              <div className={styles.cellLabel}>{t('trade.common.applicant')}</div>
-              <div className={styles.cellValue}>{maskPersonName(detail.mbrNm)}</div>
-              <div className={styles.cellLabel}>{t('trade.common.nplLotCode')}</div>
-              <div className={styles.cellValue}>{nplSummary}</div>
-              <div className={styles.cellLabel}>{t('trade.common.askingPrice')}</div>
-              <div className={styles.cellValue}>
-                {formatAskingPrice(detail.prpDsplPrc, detail.crncCd)}
-              </div>
-              <div className={styles.cellLabel}>{t('trade.common.contractKind')}</div>
-              <div className={styles.cellValue}>
-                {contractKinds.find((c) => c.value === detail.ctrtKndCd)?.label ??
-                  detail.ctrtKndCd ??
-                  '-'}
-              </div>
-              <div className={styles.cellLabel}>{t('trade.saleApplication.generatedAt')}</div>
-              <div className={styles.cellValue}>{report?.generatedAt || '-'}</div>
-            </div>
+      <LoadingSpinner spinning={isFetching && !detail}>
+        <h2 className={styles.heading}>
+          {form('heading')} <span>(Mẫu 4)</span>
+        </h2>
+        {Object.entries(SECTIONS).map(([section, rows]) => (
+          <section key={section} className={styles.section}>
+            <h3>{form(`sections.${section}`)}</h3>
+            <dl className={styles.table}>
+              {rows.map((row) => (
+                <Fragment key={row}>
+                  <dt>{form(`fields.${row}`)}</dt>
+                  <dd>{values[row] || '-'}</dd>
+                </Fragment>
+              ))}
+            </dl>
           </section>
-
-          {(detail.npls?.length ?? 0) > 0 && (
-            <section className={styles.popupSection}>
-              <div className={styles.popupSectionTitle}>{t('trade.common.npls')}</div>
-              <DataTable<TradeNpl>
-                rowKey={(r) => r.bndCd || r.loanCtrtNo || ''}
-                columns={nplColumns(t)}
-                dataSource={detail.npls}
-                pagination={false}
-              />
-            </section>
-          )}
-
-          <section className={styles.popupSection}>
-            <div className={styles.popupSectionTitle}>
-              {t('trade.saleApplication.submittedFiles')}
-            </div>
-            {files.length === 0 ? (
-              <div className={styles.emptyNotice}>{t('trade.saleApplication.noAttachedFiles')}</div>
-            ) : (
-              <ul className={styles.filesList}>
-                {files.map((file) => (
-                  <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.fileRow}>
-                    <span>{file.fileNm || file.fileUnqId}</span>
-                    {file.fileSz !== undefined && (
-                      <span className={styles.fileSize}>
-                        {formatAmount(Math.ceil(file.fileSz / 1024))} KB
-                      </span>
-                    )}
-                    {file.previewUrl && (
-                      <button
-                        type="button"
-                        className={styles.linkButton}
-                        onClick={() => handleOpenFile(file.previewUrl as string)}
-                      >
-                        {t('trade.common.preview')}
-                      </button>
-                    )}
-                    {file.downloadUrl && (
-                      <button
-                        type="button"
-                        className={styles.linkButton}
-                        onClick={() => handleOpenFile(file.downloadUrl as string)}
-                      >
-                        {t('trade.common.download')}
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+        ))}
+        <p className={styles.signature}>
+          <strong>{form('signature')}</strong>
+          <span className={styles.signatureLine} />
+          <span>{form('seal')}</span>
+        </p>
+      </LoadingSpinner>
     </Popup>
   );
 }

@@ -1,6 +1,7 @@
 import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { RECEIPT_OFFICER_STEP, getApprovalCandidates } from '@/api/common/approval-api';
+import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import type { ApprovalRequestBody, ApprovalStep } from '@/api/common/approval-api';
 
 // Trade API — AbstractTradeApplicationController (/api/v1/service-applications/{sale|purchase|consulting}) and
@@ -133,7 +134,17 @@ export interface TradeCollateral {
 
 export interface TradeNpl {
   dbtrNm?: string;
+  dbtrCd?: string;
+  dbtrCnt?: number;
+  /** Credit institution branch registered for the NPL. */
+  crdtrBrnchNm?: string;
+  bndLotNo?: string;
+  /** Actual overdue interest. */
+  ovdIntAmt?: number;
+  /** Disclosure status: BF, ON (listed), SP, SC. */
   expsrSttsCd?: string;
+  /** Listing start date (ddMMyyyy); empty until the NPL is first disclosed. */
+  expsrBgngDmy?: string;
   cltrAstCnt?: number;
   bndCd?: string;
   bndNm?: string;
@@ -206,7 +217,11 @@ export interface TradeApplicationDetail {
   feeMngId?: string;
   feeArtclNm?: string;
   feeEstimate?: ConsultingFee;
+  /** Asking price of the linked listing (purchase). */
+  askPrc?: number;
+  askCrncCd?: string;
   lot?: {
+    bndLotId?: string;
     bndLotNo?: string;
     bndLotNm?: string;
     nplCnt?: number;
@@ -237,6 +252,9 @@ export interface TradeApplicationDetail {
   srvcAplyDmy?: string;
   aplyPathCd?: string;
   ctrtKndCd?: string;
+  /** Master agreement number, free text (sale, BASE_ANX). */
+  baseCtrtNo?: string;
+  /** Older applications only; no longer accepted on save. */
   baseCtrtCd?: string;
   cnsltDmndSeCd?: string;
   cnsltDmndPrpsCn?: string;
@@ -357,11 +375,18 @@ export interface TradeContractEnd {
   scanFiles?: TradeFile[];
 }
 
+export type ConsultationMethod = 'FACE' | 'ONLN';
+
 /** Follow-up consultation requested by the member (RQST → RCPT → CMPTN). */
 export interface TradeAdditionalConsultation {
   adtnId: string;
   rqstCn?: string;
   adtnSttsCd?: string;
+  ctcMthCd?: string;
+  /** Consultation method (`FACE` in person, `ONLN` online); null until scheduled. */
+  cnsMthCd?: ConsultationMethod | null;
+  /** Consultation date (`DDMMYYYY`); null until scheduled. */
+  cnsDmy?: string | null;
   rsltCn?: string;
   rsltFile?: string;
   rcptEmpNo?: string;
@@ -466,6 +491,8 @@ export interface TradeApplicationSearch {
   /** TODO(schema): backend TradeApplicationSearchRequest currently supports `rcptEmpNo`, not `rcptEmpNm`. */
   rcptEmpNm?: string;
   tkcgEmpNo?: string;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 export interface TradeApplicationReport {
@@ -489,6 +516,8 @@ export interface TradeContractSearch {
   keyword?: string;
   tkcgEmpNo?: string;
   endingWithinDays?: number;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 /** CLTR_AST_LCLSF_CD of a typed consulting collateral. */
@@ -536,8 +565,9 @@ export interface SaveTradeApplicationRequest {
   /** Registered NPL, or `bndLotId`, never both (create only; optional for consulting). */
   bndCd?: string;
   bndLotId?: string;
-  /** Sale: MDT, BASE_ANX (+ baseCtrtCd). */
+  /** Sale: MDT, BASE_ANX (+ baseCtrtNo). */
   ctrtKndCd?: 'MDT' | 'BASE_ANX';
+  baseCtrtNo?: string;
   baseCtrtCd?: string;
   /** Consulting: CNSLT_DMND_SE_CD and the request (≤ 4000). */
   cnsltDmndSeCd?: string;
@@ -585,6 +615,9 @@ export interface ConsultingFee {
 }
 export const consultingFeeEstimate = (feeMngId: string, crncCd: string) =>
   apiGet<ConsultingFee>(`${applications('consulting')}/fee-estimate`, { feeMngId, crncCd });
+/** Purchase: desired purchase price × rate, not below the minimum; no data when no fee item applies. */
+export const purchaseFeeEstimate = (prpDsplPrc: number, crncCd: string) =>
+  apiGet<ConsultingFee>(`${applications('purchase')}/fee-estimate`, { prpDsplPrc, crncCd });
 const application = (kind: TradeAppKind, id: string) =>
   `${applications(kind)}/${encodeURIComponent(id)}`;
 
@@ -609,21 +642,36 @@ export const getTradeApplication = (kind: TradeAppKind, id: string) =>
 export const getTradeApplicationReport = (kind: TradeAppKind, id: string) =>
   apiGet<TradeApplicationReport>(`/api/v1/reports/${kind}/applications/${encodeURIComponent(id)}`);
 
-export const getConsultingEditForm = (id: string) =>
-  apiGet<TradeApplicationDetail>(`${application('consulting', id)}/edit-form`);
+/** The application with its contact values in clear, for editing (needs WRITE). */
+export const getApplicationEditForm = (kind: TradeAppKind, id: string) =>
+  apiGet<TradeApplicationDetail>(`${application(kind, id)}/edit-form`);
 
-export const getConsultingApprovalInfo = (id: string) =>
-  apiGet<{
-    srvcAplyNo?: string;
-    tkcgEmpNm?: string;
-    approverEmpNo?: string;
-    approverEmpNm?: string;
-    atrzRound?: number;
-    feeArtclNm?: string;
-    requestableYn: YesNo;
-  }>(`${application('consulting', id)}/approval-request`);
+/** What the approval request popup shows; the approver is the one stored on the application. */
+export interface ApplicationApprovalInfo {
+  srvcAplyNo?: string;
+  tkcgEmpNm?: string;
+  approverEmpNo?: string;
+  approverEmpNm?: string;
+  atrzRound?: number;
+  /** Consulting. */
+  feeArtclNm?: string;
+  /** Purchase. */
+  bndCd?: string;
+  bndLotNo?: string;
+  askPrc?: number;
+  prpDsplPrc?: number;
+  crncCd?: string;
+  requestableYn: YesNo;
+}
+export const getApplicationApprovalInfo = (kind: TradeAppKind, id: string) =>
+  apiGet<ApplicationApprovalInfo>(`${application(kind, id)}/approval-request`);
 
-export interface ConsultingTarget {
+/** Nationality of the applicant (member popup data of the application; needs READ on its menu only). */
+export const getApplicationMember = (kind: TradeAppKind, id: string) =>
+  apiGet<{ identity?: { ntnCd?: string } }>(`${application(kind, id)}/member`);
+
+/** NPL or LOT that can be linked to an application. */
+export interface ApplicationTarget {
   trgtTypeCd: 'NPL' | 'LOT';
   trgtCd: string;
   trgtNm?: string;
@@ -634,20 +682,25 @@ export interface ConsultingTarget {
   dbtrNm?: string;
   crncCd?: string;
   prnBlnc?: number;
+  /** Asking price of the listing. */
+  askPrc?: number;
 }
-export const getConsultingTargets = (
-  cnsltTyCd: 'SALE' | 'PUR',
-  keyword: string,
-  debtor: string,
-  page: number,
-) =>
-  apiGet<PageResponse<ConsultingTarget>>(`${applications('consulting')}/npl-targets`, {
-    cnsltTyCd,
-    keyword,
-    debtor,
-    page,
-    size: 10,
-  });
+export interface ApplicationTargetQuery {
+  /** NPL / LOT code or name, partial. */
+  keyword?: string;
+  /** Debtor code (partial) or name (exact). */
+  debtor?: string;
+  page?: number;
+  size?: number;
+  /** trgtTypeCd, trgtCd, trgtNm, dbtrCd or prnBlnc. */
+  sortBy?: string;
+  sortDirection?: string;
+}
+/** Purchase returns listed targets that are in no other transaction; consulting filters by `cnsltTyCd`. */
+export const getApplicationTargets = (
+  kind: TradeAppKind,
+  query: ApplicationTargetQuery & { cnsltTyCd?: 'SALE' | 'PUR' },
+) => apiGet<PageResponse<ApplicationTarget>>(`${applications(kind)}/npl-targets`, { ...query });
 
 export interface ApplicationChange {
   no?: number;
@@ -660,10 +713,10 @@ export interface ApplicationChange {
   aftNm?: string;
   chgByNm?: string;
 }
-export const getConsultingChanges = (id: string, page: number) =>
-  apiGet<PageResponse<ApplicationChange>>(`${application('consulting', id)}/change-histories`, {
+export const getApplicationChanges = (kind: TradeAppKind, id: string, page: number) =>
+  apiGet<PageResponse<ApplicationChange>>(`${application(kind, id)}/change-histories`, {
     page,
-    size: 10,
+    size: SYS_PAGE_SIZE,
   });
 
 /** M3–M7: manual registration of a paper application. */
@@ -706,7 +759,10 @@ export const checkTradeApplicationDocuments = (
 export const cancelTradeApplication = (kind: TradeAppKind, id: string, reason: string) =>
   apiPost<unknown>(`${application(kind, id)}/cancel`, { reason });
 
-/** I11-3: the officer asks for the receipt approval (DCOK; approver = `_RCPT` step 3). */
+/**
+ * I11-3: the officer asks for the receipt approval (DCOK). Purchase and consulting use the approver stored on the
+ * application, so their body holds the comment only.
+ */
 export const requestTradeApplicationApproval = (
   kind: TradeAppKind,
   id: string,
@@ -714,7 +770,7 @@ export const requestTradeApplicationApproval = (
 ) =>
   apiPost<unknown>(
     `${application(kind, id)}/approval`,
-    kind === 'consulting' ? { comment: body.comment } : body,
+    kind === 'sale' ? body : { comment: body.comment },
   );
 
 /** Employees selectable as officer in charge (`PROC_<prefix>_RCPT` step 2). */

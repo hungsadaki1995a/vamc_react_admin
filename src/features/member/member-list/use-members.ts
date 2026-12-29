@@ -61,6 +61,8 @@ export interface UseMembersParams {
   searchField?: MemberSearchField;
   searchText?: string;
   dateRange?: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
   searchNonce?: number;
 }
 
@@ -371,13 +373,17 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
 export function buildMemberQueryParams(
   params: UseMembersParams,
 ): NonNullable<GetMembersData['query']> {
-  return {
+  const base: Record<string, unknown> = {
     page: params.page ?? 1,
     size: params.pageSize ?? 20,
     sortBy: params.sortBy,
     sortDirection: params.sortDirection,
     ...buildMemberFilterParams(params),
   };
+  if (params.taskCd) {
+    base.taskCd = params.taskCd;
+  }
+  return base as NonNullable<GetMembersData['query']>;
 }
 
 // ── Custom Hook: useMembers ──────────────────────────────────────────────────
