@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type { HorizontalBarItem, ValueBarGroup } from '../statistics.types';
@@ -19,6 +20,8 @@ function HorizontalBarCanvas({
   unitSuffix = '',
   heightVariant = 'tall',
 }: HorizontalBarListProps) {
+  const { t } = useTranslation();
+  const unapprovedLabel = t('statistics.legends.unapproved');
   const maxVal = useMemo(
     () => Math.max(...items.map((i) => i.value + (i.splitValue ?? 0)), 1),
     [items],
@@ -28,7 +31,7 @@ function HorizontalBarCanvas({
     const datasets = [];
     if (hasSplitLegend) {
       datasets.push({
-        label: 'Unapproved',
+        label: unapprovedLabel,
         data: items.map((i) => i.splitValue ?? 0),
         backgroundColor: STATS_COLORS.orange,
         borderRadius: 0,
@@ -36,7 +39,9 @@ function HorizontalBarCanvas({
       });
     }
     datasets.push({
-      label: hasSplitLegend ? 'Count (Approved)' : 'Amount',
+      label: hasSplitLegend
+        ? t('statistics.legends.countApproved')
+        : t('statistics.legends.amount'),
       data: items.map((i) => i.value),
       backgroundColor: STATS_COLORS.blue,
       borderRadius: { topRight: 3, bottomRight: 3 },
@@ -46,7 +51,7 @@ function HorizontalBarCanvas({
       labels: items.map((i) => i.label),
       datasets,
     };
-  }, [items, hasSplitLegend]);
+  }, [items, hasSplitLegend, t, unapprovedLabel]);
 
   const rightLabelPlugin = useMemo<Plugin<'bar'>>(
     () => ({
@@ -110,7 +115,7 @@ function HorizontalBarCanvas({
           callbacks: {
             label: (ctx) => {
               const val = Number(ctx.raw ?? 0);
-              if (val === 0 && ctx.dataset.label === 'Unapproved') return '';
+              if (val === 0 && ctx.dataset.label === unapprovedLabel) return '';
               const suffix = unitSuffix ? ` ${unitSuffix}` : '';
               return ` ${ctx.dataset.label}: ${formatNumber(val)}${suffix}`;
             },
@@ -118,7 +123,7 @@ function HorizontalBarCanvas({
         },
       },
     }),
-    [maxVal, unitSuffix],
+    [maxVal, unitSuffix, unapprovedLabel],
   );
 
   const boxClass =
@@ -157,6 +162,7 @@ export default function HorizontalBarChart({
   showApprovalLegend = false,
   unitSuffix = '',
 }: HorizontalBarChartProps) {
+  const { t } = useTranslation();
   return (
     <section className={styles.card}>
       <div className={styles.cardHeader}>
@@ -189,11 +195,11 @@ export default function HorizontalBarChart({
         <div className={styles.legendRow}>
           <span className={styles.legendItem}>
             <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-            Count (Approved)
+            {t('statistics.legends.countApproved')}
           </span>
           <span className={styles.legendItem}>
             <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-            Unapproved
+            {t('statistics.legends.unapproved')}
           </span>
         </div>
       )}

@@ -33,17 +33,22 @@ import styles from './brokerage-contract.module.scss';
 
 // Building blocks shared by the brokerage contract Details and Edit popups.
 
-/** "A / B / C"; "-" without parts. */
-export function Slashed({ items }: { items: ReactNode[] }) {
+/** "A / B / C"; "-" without parts. `rounded`: the first part is an approval round, with no slash after it. */
+export function Slashed({ items, rounded }: { items: ReactNode[]; rounded?: boolean }) {
   const shown = items.filter(Boolean);
   if (shown.length === 0) return <>-</>;
   return (
-    <span className={styles.slashed}>
+    <span className={rounded ? `${styles.slashed} ${styles.rounded}` : styles.slashed}>
       {shown.map((item, index) => (
         <span key={index}>{item}</span>
       ))}
     </span>
   );
+}
+
+/** One line of Approval History; a sale contract sets the round apart (design 5430:122425). */
+export function HistoryLine({ text, sale }: { text: string; sale: boolean }) {
+  return sale ? <Slashed rounded items={text.split(' / ')} /> : <div>{text}</div>;
 }
 
 /** Progress status, plus the contract type of a sale contract. */
@@ -260,7 +265,7 @@ export function CounterpartyText({
 export function FeeScheduleTable({ rows, total }: { rows: ScheduleRow[]; total?: string }) {
   return (
     <div className={styles.schedule}>
-      <table>
+      <table className={styles.columns}>
         <thead>
           <tr>
             <th>{bc('schedule.type')}</th>

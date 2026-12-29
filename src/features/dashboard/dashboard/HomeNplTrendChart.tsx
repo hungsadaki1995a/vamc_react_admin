@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import type {
@@ -34,6 +35,7 @@ export default function HomeNplTrendChart({
   showMenuLink,
   onOpenNplStatistics,
 }: HomeNplTrendChartProps) {
+  const { t } = useTranslation();
   const lastIdx = points.length - 1;
 
   const data = useMemo<ChartData<'line'>>(
@@ -41,7 +43,7 @@ export default function HomeNplTrendChart({
       labels: points.map((p) => p.monthLabel),
       datasets: [
         {
-          label: 'Posted NPLs',
+          label: t('dashboard.nplTrend.posted'),
           data: points.map((p) => p.postedNpls),
           borderColor: CHART_COLORS.posted,
           backgroundColor: CHART_COLORS.posted,
@@ -54,7 +56,7 @@ export default function HomeNplTrendChart({
           pointBorderWidth: 1.5,
         },
         {
-          label: 'Sold NPLs',
+          label: t('dashboard.nplTrend.sold'),
           data: points.map((p) => p.soldNpls),
           borderColor: CHART_COLORS.sold,
           backgroundColor: CHART_COLORS.sold,
@@ -68,7 +70,7 @@ export default function HomeNplTrendChart({
         },
       ],
     }),
-    [points, lastIdx],
+    [points, lastIdx, t],
   );
 
   const lastValuePlugin = useMemo<Plugin<'line'>>(
@@ -144,12 +146,12 @@ export default function HomeNplTrendChart({
     <section className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
-          <h2 className={styles.cardTitle}>Monthly Posted and Sold NPLs</h2>
-          <span className={styles.cardSubtitle}>Last 6 Months</span>
+          <h2 className={styles.cardTitle}>{t('dashboard.nplTrend.title')}</h2>
+          <span className={styles.cardSubtitle}>{t('dashboard.last6Months')}</span>
         </div>
         {showMenuLink && (
           <button type="button" className={styles.menuLink} onClick={onOpenNplStatistics}>
-            NPL Info Statistics ›
+            {t('dashboard.links.nplInfoStats')} ›
           </button>
         )}
       </div>
@@ -158,17 +160,17 @@ export default function HomeNplTrendChart({
         <div className={styles.subLegendRow}>
           <span className={styles.legendItem}>
             <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-            Posted NPLs
+            {t('dashboard.nplTrend.posted')}
           </span>
           <span className={styles.legendItem}>
             <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-            Sold NPLs
+            {t('dashboard.nplTrend.sold')}
           </span>
         </div>
       )}
 
       {isEmpty ? (
-        <div className={styles.emptyChart}>No aggregated statistics.</div>
+        <div className={styles.emptyChart}>{t('dashboard.noAggregatedStats')}</div>
       ) : (
         <div className={styles.chartCanvasBoxCompact}>
           <Line

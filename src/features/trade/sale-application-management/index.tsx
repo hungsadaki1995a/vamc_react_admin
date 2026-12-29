@@ -125,7 +125,10 @@ export default function SaleApplicationManagement() {
     defaultSort: DEFAULT_SORT,
   });
   const me = useAuthStore((s) => s.user);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
   useHomeFilterHandoff((params) => {
+    const nextTaskCd = typeof params.taskCd === 'string' ? params.taskCd : undefined;
+    setTaskCd(nextTaskCd);
     const status = (
       typeof params.displayStatus === 'string' ? params.displayStatus : ''
     ) as StatusFilter;
@@ -138,7 +141,7 @@ export default function SaleApplicationManagement() {
       receiver,
     });
   });
-  const search = toSaleApplicationSearch(list.applied);
+  const search = { ...toSaleApplicationSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const { data, isFetching, refetch } = useTradeApplications(
     'sale',
     search,
@@ -186,10 +189,12 @@ export default function SaleApplicationManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
   const handleReset = () => {
+    setTaskCd(undefined);
     if (!list.reset()) void refetch();
   };
 

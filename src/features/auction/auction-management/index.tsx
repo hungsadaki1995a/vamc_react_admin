@@ -50,6 +50,8 @@ interface AuctionFilter extends NoticeFilter {
   pbancSttsCd: string;
   searchType: AuctionSearchType;
   keyword: string;
+  /** Pending task opened from Admin Home; not shown in the panel, cleared by [Search] / [Reset]. */
+  taskCd?: string;
 }
 
 const INITIAL_FILTER: AuctionFilter = {
@@ -65,6 +67,7 @@ function toSearch(filter: AuctionFilter): AuctionSearch {
     pbancSttsCd: filter.pbancSttsCd || undefined,
     searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
+    taskCd: filter.taskCd,
   };
 }
 
@@ -187,6 +190,7 @@ export default function AuctionManagement() {
     list.search({
       ...INITIAL_FILTER,
       pbancSttsCd: typeof params.pbancSttsCd === 'string' ? params.pbancSttsCd : '',
+      taskCd: typeof params.taskCd === 'string' ? params.taskCd : undefined,
     });
   });
   const search = toSearch(list.applied);
@@ -196,7 +200,7 @@ export default function AuctionManagement() {
 
   const total = data?.totalElements ?? 0;
   const handleSearch = () => {
-    if (!list.search()) void refetch();
+    if (!list.search({ taskCd: undefined })) void refetch();
   };
   const handleReset = () => {
     if (!list.reset()) void refetch();

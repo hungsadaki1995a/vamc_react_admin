@@ -1,29 +1,75 @@
-// Admin Home Dashboard API — DashboardController (/api/v1/dashboard/summary), screen VPA01000001.
-// Backend `/api/v1/dashboard/summary` is currently provisional (returns myApprovals, members, homePosting)
-// and Statistics endpoints (VPA08010001–VPA08050001) are not deployed yet.
-// Hybrid adapter: fetches live `/api/v1/dashboard/summary` and overlays the verified member task counters
-// onto the VPA01000001 v0.8 contract; falls back cleanly to mock data on network/permission errors.
+// Admin Home Dashboard API — DashboardController (/api/v1/dashboard/statistics, /api/v1/dashboard/tasks), screen VPA01000001.
 
+import dayjs from 'dayjs';
 import { apiGet } from '@/api/common/api-utils';
 import type { ApiResponse } from '@/lib/api/types';
-import { getMockDashboardHome } from '@/features/dashboard/dashboard/dashboard-mock';
 
 const BASE = '/api/v1/dashboard';
 
-/** Provisional response returned by GET /api/v1/dashboard/summary. */
-export interface DashboardSummaryProvisional {
-  myApprovals?: number;
-  members?: {
-    notReceived?: number;
-    supplementRequested?: number;
-    assignedToMe?: number;
-  } | null;
-  homePosting?: {
-    nplPosted?: number;
-    nplLive?: number;
-    collateralPosted?: number;
-    collateralLive?: number;
-  } | null;
+/** Raw card item returned by GET /api/v1/dashboard/statistics. */
+export interface DashboardStatCardDto {
+  cardCd: 'TOTAL_MEMBERS' | 'FULL_MEMBERS' | 'POSTED_NPLS' | 'TOTAL_NPL_AMOUNT' | string;
+  cardNm: string;
+  value: number | null;
+  menuCd: string;
+  accessible: boolean;
+}
+
+export interface DashboardMonthlyRegDto {
+  month: string; // YYYY-MM
+  individual: number;
+  foreigner: number;
+  organization: number;
+  total: number;
+}
+
+export interface DashboardMonthlyNplDto {
+  month: string; // YYYY-MM
+  posted: number;
+  sold: number;
+}
+
+export interface DashboardRankItemDto {
+  code: string;
+  name: string;
+  count: number;
+}
+
+export interface DashboardRankBlockDto {
+  menuCd: string;
+  accessible: boolean;
+  items: DashboardRankItemDto[];
+}
+
+/** Response body of GET /api/v1/dashboard/statistics. */
+export interface DashboardStatisticsDto {
+  aggregated: boolean;
+  asOfDt?: string | null; // YYYY-MM-DD
+  delayed?: boolean;
+  estimated?: boolean;
+  cards?: DashboardStatCardDto[];
+  monthlyRegistrations?: DashboardMonthlyRegDto[];
+  monthlyNpls?: DashboardMonthlyNplDto[];
+  nplItems?: DashboardRankBlockDto | null;
+  topInstitutions?: DashboardRankBlockDto | null;
+}
+
+/** Raw task item returned by GET /api/v1/dashboard/tasks. */
+export interface DashboardTaskItemDto {
+  roleCd: 'STAFF' | 'APPROVER' | 'UNASSIGNED' | string;
+  roleNm: string;
+  taskCd: string;
+  taskNm: string;
+  businessTypeNm?: string | null;
+  count: number;
+  menuCd: string;
+  listParams?: Record<string, string>;
+}
+
+/** Response body of GET /api/v1/dashboard/tasks. */
+export interface DashboardTasksDto {
+  retrievedAt?: string | null;
+  items?: DashboardTaskItemDto[];
 }
 
 /** Aggregation availability state for Blocks 1–8 (per VPA01000001 Exception States). */
@@ -40,6 +86,8 @@ export interface DashboardKpiItem {
   unit: string;
   targetMenuCode: DashboardStatsMenuCode;
   targetComponentKey: string;
+  /** Server-reported permission for the target statistics menu. */
+  accessible: boolean;
 }
 
 export interface MonthlyRegistrationPoint {
@@ -73,18 +121,20 @@ export type PendingTaskRole = 'STAFF_IN_CHARGE' | 'APPROVER' | 'UNASSIGNED';
 export interface PendingTaskItem {
   id: string;
   role: PendingTaskRole;
+  /** Localized role badge label from server. */
+  roleLabel?: string;
   /** Label shown on the Home chip. */
   label: string;
-  /** Canonical task name from the My Pending Task Items (All) specification table. */
+  /** Canonical task name for fallback tab title. */
   specTaskName: string;
-  /** Display condition from the specification table. */
+  /** Tooltip text. */
   displayCondition: string;
   count: number;
   /** IA menu code used for permission check and tab navigation. */
   targetMenuCode: string;
-  /** Fallback componentRegistry key when the server menu tree does not carry menuCode (e.g. dev mode). */
+  /** Fallback componentRegistry key when the server menu tree does not carry menuCode. */
   targetComponentKey: string;
-  /** Optional status filter parameters passed to the destination list tab. */
+  /** Filter parameters passed directly to the destination list tab. */
   targetParams?: Record<string, unknown>;
 }
 
@@ -97,46 +147,222 @@ export interface DashboardHomeData {
   monthlyPostedAndSoldNpls: MonthlyNplTrendPoint[];
   nplInfoCountByItem: HorizontalRankItem[];
   top5CreditInstitutions: HorizontalRankItem[];
+  systemStatsAccessible: boolean;
+  nplStatsAccessible: boolean;
+  platformUsageAccessible: boolean;
   /** Formatted "DD-MM-YYYY HH:MM" captured when the screen opens (no auto-refresh). */
   pendingTasksRetrievedAt: string;
   pendingTasks: PendingTaskItem[];
 }
 
-export const getDashboardSummaryProvisional = () =>
-  apiGet<DashboardSummaryProvisional>(`${BASE}/summary`);
+const CARD_META: Record<
+  string,
+  {
+    id: DashboardKpiItem['id'];
+    defaultLabel: string;
+    unit: string;
+    targetMenuCode: DashboardStatsMenuCode;
+    targetComponentKey: string;
+    divisor?: number;
+  }
+> = {
+  TOTAL_MEMBERS: {
+    id: 'totalMembers',
+    defaultLabel: 'Total Members',
+    unit: 'members',
+    targetMenuCode: 'A08010000',
+    targetComponentKey: 'SystemStatistics',
+  },
+  FULL_MEMBERS: {
+    id: 'fullMembers',
+    defaultLabel: 'Full Members',
+    unit: 'members',
+    targetMenuCode: 'A08010000',
+    targetComponentKey: 'SystemStatistics',
+  },
+  POSTED_NPLS: {
+    id: 'postedNpls',
+    defaultLabel: 'Posted NPLs',
+    unit: 'NPLs',
+    targetMenuCode: 'A08020000',
+    targetComponentKey: 'NplInfoStatistics',
+  },
+  TOTAL_NPL_AMOUNT: {
+    id: 'totalNplAmount',
+    defaultLabel: 'Total NPL Amount',
+    unit: 'tỷ VND',
+    targetMenuCode: 'A08040000',
+    targetComponentKey: 'ValueStatistics',
+    divisor: 1_000_000_000,
+  },
+};
+
+const CARD_ORDER = ['TOTAL_MEMBERS', 'FULL_MEMBERS', 'POSTED_NPLS', 'TOTAL_NPL_AMOUNT'] as const;
+
+const MENU_COMPONENT_FALLBACK: Record<string, string> = {
+  A03010000: 'MemberList',
+  A04020000: 'NplManagement',
+  A05010100: 'PurchaseApplicationManagement',
+  A05010200: 'SaleApplicationManagement',
+  A05010300: 'ConsultingApplicationManagement',
+  A05020100: 'PurchaseContractManagement',
+  A05020200: 'SaleContractManagement',
+  A05020300: 'ConsultingContractManagement',
+  A06010000: 'AuctionManagement',
+  A06020000: 'BidderManagement',
+  A06030000: 'LiveAuctionManagement',
+  A07030300: 'OnlineAuctionNoticeManagement',
+  A07040000: 'InquiryManagement',
+  A10000000: 'ApprovalManagement',
+};
+
+function formatAsOf(asOfDt?: string | null): string | null {
+  if (!asOfDt) return null;
+  const parsed = dayjs(asOfDt);
+  return parsed.isValid() ? `${parsed.format('DD-MM-YYYY')} 24:00` : `${asOfDt} 24:00`;
+}
+
+function formatMonthParts(month: string): { monthLabel: string; tooltipMonth: string } {
+  const [yyyy, mm] = month.split('-');
+  if (yyyy && mm) {
+    return { monthLabel: mm, tooltipMonth: `${mm}-${yyyy}` };
+  }
+  return { monthLabel: month, tooltipMonth: month };
+}
+
+function formatRetrievedAt(retrievedAt?: string | null): string {
+  if (!retrievedAt) return dayjs().format('DD-MM-YYYY HH:mm');
+  const parsed = dayjs(retrievedAt);
+  return parsed.isValid() ? parsed.format('DD-MM-YYYY HH:mm') : retrievedAt;
+}
+
+function mapRole(roleCd: string): PendingTaskRole {
+  if (roleCd === 'APPROVER') return 'APPROVER';
+  if (roleCd === 'UNASSIGNED') return 'UNASSIGNED';
+  return 'STAFF_IN_CHARGE';
+}
+
+export const getDashboardStatistics = () => apiGet<DashboardStatisticsDto>(`${BASE}/statistics`);
+
+export const getDashboardTasks = () => apiGet<DashboardTasksDto>(`${BASE}/tasks`);
 
 export const getDashboardHome = async (): Promise<ApiResponse<DashboardHomeData>> => {
-  const base = getMockDashboardHome();
+  const [statsRes, tasksRes] = await Promise.all([getDashboardStatistics(), getDashboardTasks()]);
 
-  try {
-    const res = await getDashboardSummaryProvisional();
-    if (res.success && res.data) {
-      const members = res.data.members;
-      const pendingTasks = base.pendingTasks.map((task) => {
-        if (task.id === 'sic-check-signup-docs') {
-          return { ...task, count: members ? (members.assignedToMe ?? 0) : 0 };
-        }
-        if (task.id === 'una-member-awaiting-staff') {
-          return { ...task, count: members ? (members.notReceived ?? 0) : 0 };
-        }
-        return task;
-      });
-
-      return {
-        success: true,
-        status: res.status,
-        message: res.message,
-        data: { ...base, pendingTasks },
-      };
-    }
-  } catch {
-    // Keep mock fallback when the provisional endpoint is unreachable or unauthorized.
+  if (!statsRes.success || !statsRes.data) {
+    return {
+      success: false,
+      status: statsRes.status,
+      message: statsRes.message || 'Failed to load dashboard statistics.',
+      data: null,
+    };
   }
+
+  const stats = statsRes.data;
+  const tasks = tasksRes.success && tasksRes.data ? tasksRes.data : null;
+
+  const aggregationState: DashboardAggregationState = !stats.aggregated
+    ? 'before_aggregation'
+    : stats.delayed
+      ? 'delayed'
+      : 'ready';
+
+  const cardByCode = new Map((stats.cards ?? []).map((card) => [card.cardCd, card]));
+  const kpis: DashboardKpiItem[] = CARD_ORDER.map((code) => {
+    const meta = CARD_META[code];
+    const dto = cardByCode.get(code);
+    const rawValue = stats.aggregated && dto?.value != null ? dto.value : null;
+    const value = rawValue !== null && meta.divisor ? rawValue / meta.divisor : rawValue;
+    return {
+      id: meta.id,
+      label: dto?.cardNm || meta.defaultLabel,
+      value,
+      unit: meta.unit,
+      targetMenuCode: (dto?.menuCd as DashboardStatsMenuCode) || meta.targetMenuCode,
+      targetComponentKey: meta.targetComponentKey,
+      accessible: dto?.accessible ?? false,
+    };
+  });
+
+  const monthlyUserRegistrations: MonthlyRegistrationPoint[] = stats.aggregated
+    ? (stats.monthlyRegistrations ?? []).map((pt) => {
+        const { monthLabel, tooltipMonth } = formatMonthParts(pt.month);
+        return {
+          monthLabel,
+          tooltipMonth,
+          individual: pt.individual ?? 0,
+          foreigner: pt.foreigner ?? 0,
+          organization: pt.organization ?? 0,
+        };
+      })
+    : [];
+
+  const monthlyPostedAndSoldNpls: MonthlyNplTrendPoint[] = stats.aggregated
+    ? (stats.monthlyNpls ?? []).map((pt) => {
+        const { monthLabel, tooltipMonth } = formatMonthParts(pt.month);
+        return {
+          monthLabel,
+          tooltipMonth,
+          postedNpls: pt.posted ?? 0,
+          soldNpls: pt.sold ?? 0,
+        };
+      })
+    : [];
+
+  const nplInfoCountByItem: HorizontalRankItem[] = stats.aggregated
+    ? (stats.nplItems?.items ?? []).map((item) => ({
+        id: item.code,
+        label: item.name,
+        count: item.count ?? 0,
+      }))
+    : [];
+
+  const top5CreditInstitutions: HorizontalRankItem[] = stats.aggregated
+    ? (stats.topInstitutions?.items ?? []).map((item) => ({
+        id: item.code,
+        label: item.name,
+        count: item.count ?? 0,
+      }))
+    : [];
+
+  const systemCard = cardByCode.get('TOTAL_MEMBERS') ?? cardByCode.get('FULL_MEMBERS');
+  const systemStatsAccessible = systemCard?.accessible ?? false;
+  const nplStatsAccessible = stats.nplItems?.accessible ?? false;
+  const platformUsageAccessible = stats.topInstitutions?.accessible ?? false;
+
+  const pendingTasks: PendingTaskItem[] = (tasks?.items ?? []).map((item, idx) => {
+    const label = item.businessTypeNm ? `${item.taskNm} (${item.businessTypeNm})` : item.taskNm;
+    return {
+      id: `${item.roleCd}-${item.taskCd}-${item.menuCd}-${idx}`,
+      role: mapRole(item.roleCd),
+      roleLabel: item.roleNm,
+      label,
+      specTaskName: item.taskNm,
+      displayCondition: label,
+      count: item.count ?? 0,
+      targetMenuCode: item.menuCd,
+      targetComponentKey: MENU_COMPONENT_FALLBACK[item.menuCd] ?? item.menuCd,
+      targetParams: item.listParams,
+    };
+  });
 
   return {
     success: true,
-    status: 200,
-    message: 'OK',
-    data: base,
+    status: statsRes.status ?? 200,
+    message: statsRes.message || 'OK',
+    data: {
+      aggregationState,
+      asOfTimestamp: stats.aggregated ? formatAsOf(stats.asOfDt) : null,
+      kpis,
+      monthlyUserRegistrations,
+      monthlyPostedAndSoldNpls,
+      nplInfoCountByItem,
+      top5CreditInstitutions,
+      systemStatsAccessible,
+      nplStatsAccessible,
+      platformUsageAccessible,
+      pendingTasksRetrievedAt: formatRetrievedAt(tasks?.retrievedAt),
+      pendingTasks,
+    },
   };
 };

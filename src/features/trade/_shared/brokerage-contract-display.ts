@@ -319,17 +319,20 @@ export const roundText = (round: number) => bc(`approval.round.${ordinalKey(roun
 
 /**
  * "1st / Staff in Charge X / Approver Y / In Approval (requested 10-09-2026)". A rejection reason closes the line
- * unless the screen shows it on its own row (`withComment` false).
+ * unless the screen shows it on its own row (`withComment` false). `dateOnly`: an approval shows its date without
+ * the "Approval Date" label.
  */
 export function approvalRoundText(
   item: ContractApprovalHistory,
   index: number,
   staff?: string,
   withComment = true,
+  dateOnly = false,
 ) {
+  const approvedOn = dateText(item.decidedAt);
   const status =
     item.atrzSttsCd === 'COMPLETED'
-      ? [bc('states.APPROVED'), bc('approval.date', { date: dateText(item.decidedAt) })]
+      ? [bc('states.APPROVED'), dateOnly ? approvedOn : bc('approval.date', { date: approvedOn })]
       : item.atrzSttsCd === 'REJECTED'
         ? [bc('states.REJECTED'), bc('approval.date', { date: dateText(item.decidedAt) })]
         : [
@@ -402,10 +405,11 @@ export function historyLines(
   rounds: ContractApprovalHistory[],
   staff?: string,
   redrafting = false,
+  dateOnly = false,
 ) {
   const next = redrafting && rounds.at(-1)?.atrzSttsCd === 'REJECTED';
   const lines = (next ? rounds.slice(0, -1) : rounds).map((item, index) =>
-    approvalRoundText(item, index, staff, false),
+    approvalRoundText(item, index, staff, false, dateOnly),
   );
   if (next) lines.push(draftingRoundText(staff, undefined, rounds.length + 1));
   return lines;

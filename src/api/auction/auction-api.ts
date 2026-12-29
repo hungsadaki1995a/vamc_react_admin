@@ -187,6 +187,8 @@ export interface AuctionSearch extends NoticeSearch {
   searchType?: AuctionSearchType;
   /** Partial match (≤ 100). */
   keyword?: string;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 /** Body of register / edit (AuctionRequest). */

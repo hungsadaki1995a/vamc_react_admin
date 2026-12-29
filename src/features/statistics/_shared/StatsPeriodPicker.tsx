@@ -10,6 +10,8 @@ const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 interface StatsPeriodPickerProps {
   startDate: string;
   endDate: string;
+  /** Earliest date with data returned by backend (`period.dataStartDt`). */
+  dataStartDate?: string | null;
   onChange: (startDate: string, endDate: string) => void;
 }
 
@@ -132,13 +134,17 @@ function MonthGrid({
 export default function StatsPeriodPicker({
   startDate,
   endDate,
+  dataStartDate,
   onChange,
 }: StatsPeriodPickerProps) {
   const [open, setOpen] = useState(false);
   const [startMonth, setStartMonth] = useState<Dayjs>(() => dayjs(startDate).startOf('month'));
   const [endMonth, setEndMonth] = useState<Dayjs>(() => dayjs(endDate).startOf('month'));
 
-  const minDate = useMemo(() => dayjs(DATA_START_DATE), []);
+  const minDate = useMemo(() => {
+    const parsed = dataStartDate ? dayjs(dataStartDate) : null;
+    return parsed?.isValid() ? parsed : dayjs(DATA_START_DATE);
+  }, [dataStartDate]);
   const maxDate = useMemo(() => getYesterday(), []);
   const startDay = useMemo(() => dayjs(startDate), [startDate]);
   const endDay = useMemo(() => dayjs(endDate), [endDate]);

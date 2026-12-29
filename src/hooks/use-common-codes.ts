@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useApiQuery } from '@/hooks/use-api-query';
+import { useLocaleStore } from '@/stores/locale-store';
 import { getCommonCodes } from '@/api/common/common-code-api';
 import type { CommonCode } from '@/api/common/common-code-api';
 
@@ -13,8 +14,9 @@ const NO_CODES: CommonCode[] = [];
 
 /** Select options of one COM_CD group (codes in use, server order). Pass null to skip. */
 export function useCommonCodes(groupCd: string | null): CodeSelectOption[] {
+  const locale = useLocaleStore((s) => s.locale);
   const { data: codes = NO_CODES } = useApiQuery<CommonCode[]>(
-    ['common-codes', groupCd],
+    ['common-codes', locale, groupCd],
     () => getCommonCodes(groupCd as string),
     { enabled: groupCd !== null, staleTime: 5 * 60 * 1000 },
   );

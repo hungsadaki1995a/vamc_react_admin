@@ -10,6 +10,7 @@ $border: var(--color-navy-200, #d1d1e0);
 $border-subtle: var(--color-navy-100, #eaeaf1);
 $surface: var(--color-navy-50, #f6f6f9);
 $text: var(--color-gray-900, #3a404a);
+$text-body: var(--color-gray-800, #545c6d);
 $text-sub: var(--color-gray-700, #6f7b95);
 $text-faint: var(--color-gray-500, #a8b2c8);
 $navy-dark: var(--color-navy-700, #3b3b59);
@@ -85,6 +86,11 @@ $blue: var(--color-blue-600, #005be2);
     content: '/';
     margin-right: 8px;
   }
+
+  /* An approval round, "1st  Staff in Charge … / Approver …": no slash after the round. */
+  &.rounded > span:nth-child(2)::before {
+    content: none;
+  }
 }
 
 .faint {
@@ -138,8 +144,28 @@ $blue: var(--color-blue-600, #005be2);
 
   th {
     background: $surface;
-    font-weight: 500;
-    color: $text-sub;
+    font-size: 12px;
+    font-weight: 400;
+    color: $text-body;
+  }
+
+  /* Type and Amount, then Deadline and Status of the payments; the last column takes the rest. */
+  .columns th {
+    &:first-child {
+      width: 140px;
+    }
+
+    &:nth-child(2) {
+      width: 200px;
+    }
+
+    &:nth-child(3):not(:last-child) {
+      width: 130px;
+    }
+
+    &:nth-child(4) {
+      width: 120px;
+    }
   }
 
   tr + tr td,
@@ -211,6 +237,19 @@ $blue: var(--color-blue-600, #005be2);
 
 .fileBox {
   background: var(--color-white, #fff);
+}
+
+/* A date nobody can change keeps the width of the date picker. */
+.readonlyBox.date,
+.fileBox.date {
+  width: 150px;
+}
+
+/* Sections that do not sit directly in a step block, spaced like those that do. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 /* "Fee Terms" and "Approval" within the section of an extension annex. */

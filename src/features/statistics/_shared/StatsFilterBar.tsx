@@ -1,25 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import { FileExcelOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
 import { useNotify } from '@/hooks/use-notify';
 import type { PeriodFilter, QuickRangePreset, ViewByMode } from './statistics.types';
-import {
-  QUICK_RANGE_OPTIONS,
-  formatAsOfTimestamp,
-  getPresetRange,
-  isRangeOverFiveYears,
-} from './statistics-utils';
+import { QUICK_RANGE_OPTIONS, getPresetRange, isRangeOverFiveYears } from './statistics-utils';
 import StatsPeriodPicker from './StatsPeriodPicker';
 import styles from './statistics.module.scss';
 
-const VIEW_BY_OPTIONS: { value: ViewByMode; label: string }[] = [
-  { value: 'institution', label: 'By Credit Institution' },
-  { value: 'province', label: 'By Province / City' },
-  { value: 'district', label: 'By District' },
-];
+const VIEW_BY_MODES: readonly ViewByMode[] = ['institution', 'province', 'district'];
 
 interface StatsFilterBarProps {
   draft: PeriodFilter;
   appliedEndDate: string;
+  /** Earliest date with data returned by backend (`period.dataStartDt`). */
+  dataStartDate?: string | null;
   onDraftChange: (next: PeriodFilter) => void;
   onSearch: () => void;
   onDownloadExcel: () => void;
@@ -32,16 +27,18 @@ interface StatsFilterBarProps {
 export default function StatsFilterBar({
   draft,
   appliedEndDate,
+  dataStartDate,
   onDraftChange,
   onSearch,
   onDownloadExcel,
   viewBy,
   onViewByChange,
 }: StatsFilterBarProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
 
   const handlePresetClick = (preset: QuickRangePreset) => {
-    onDraftChange(getPresetRange(preset));
+    onDraftChange(getPresetRange(preset, dataStartDate));
   };
 
   const handleManualRangeChange = (startDate: string, endDate: string) => {
@@ -50,24 +47,29 @@ export default function StatsFilterBar({
 
   const handleSearchClick = () => {
     if (isRangeOverFiveYears(draft.startDate, draft.endDate)) {
-      toast.warning('The search period can be up to 5 years.');
+      toast.warning(t('statistics.maxRangeWarning'));
       return;
     }
     onSearch();
   };
 
+  const formattedAsOfDate = dayjs(appliedEndDate).isValid()
+    ? dayjs(appliedEndDate).format('DD-MM-YYYY')
+    : appliedEndDate;
+
   return (
-    <section className={styles.filterCard} aria-label="Statistics search filter">
+    <section className={styles.filterCard} aria-label={t('statistics.period')}>
       <div className={styles.filterMainRow}>
         <div className={styles.filterLeft}>
-          <span className={styles.filterLabel}>Period</span>
+          <span className={styles.filterLabel}>{t('statistics.period')}</span>
           <StatsPeriodPicker
             startDate={draft.startDate}
             endDate={draft.endDate}
+            dataStartDate={dataStartDate}
             onChange={handleManualRangeChange}
           />
 
-          <div className={styles.presetGroup} role="group" aria-label="Quick period presets">
+          <div className={styles.presetGroup} role="group" aria-label={t('statistics.period')}>
             {QUICK_RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
@@ -80,25 +82,35 @@ export default function StatsFilterBar({
                   .join(' ')}
                 onClick={() => handlePresetClick(opt.key)}
               >
-                {opt.label}
+                {
+                  t(`statistics.presets.${opt.key}` as never, {
+                    defaultValue: opt.label,
+                  }) as unknown as string
+                }
               </button>
             ))}
           </div>
 
           {viewBy && onViewByChange && (
             <>
-              <span className={styles.filterLabel}>View By</span>
-              <div className={styles.radioGroup} role="radiogroup" aria-label="View By">
-                {VIEW_BY_OPTIONS.map((opt) => (
-                  <label key={opt.value} className={styles.radioOption}>
+              <span className={styles.filterLabel}>{t('statistics.viewBy')}</span>
+              <div
+                className={styles.radioGroup}
+                role="radiogroup"
+                aria-label={t('statistics.viewBy')}
+              >
+                {VIEW_BY_MODES.map((mode) => (
+                  <label key={mode} className={styles.radioOption}>
                     <input
                       type="radio"
                       name="stats-view-by"
-                      value={opt.value}
-                      checked={viewBy === opt.value}
-                      onChange={() => onViewByChange(opt.value)}
+                      value={mode}
+                      checked={viewBy === mode}
+                      onChange={() => onViewByChange(mode)}
                     />
-                    <span>{opt.label}</span>
+                    <span>
+                      {t(`statistics.viewByOptions.${mode}` as never) as unknown as string}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -106,15 +118,17 @@ export default function StatsFilterBar({
           )}
 
           <ActionButton action="search" onClick={handleSearchClick}>
-            Search
+            {t('statistics.search')}
           </ActionButton>
         </div>
 
         <div className={styles.filterRight}>
-          <span className={styles.asOfText}>{formatAsOfTimestamp(appliedEndDate)}</span>
+          <span className={styles.asOfText}>
+            {t('statistics.asOf', { date: formattedAsOfDate })}
+          </span>
           <button type="button" className={styles.excelBtn} onClick={onDownloadExcel}>
             <FileExcelOutlined className={styles.excelIcon} />
-            <span>Download Excel</span>
+            <span>{t('statistics.downloadExcel')}</span>
           </button>
         </div>
       </div>

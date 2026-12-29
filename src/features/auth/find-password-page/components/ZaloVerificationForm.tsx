@@ -46,6 +46,12 @@ function toE164Phone(countryCode: string, rawPhone: string): string {
   return `${countryCode}${digits}`;
 }
 
+function resolveTtlSeconds(expiresAt?: string): number {
+  if (!expiresAt) return CODE_TTL_SECONDS;
+  const diffSec = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
+  return Number.isFinite(diffSec) && diffSec > 0 ? diffSec : CODE_TTL_SECONDS;
+}
+
 function formatCountdown(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
@@ -110,7 +116,7 @@ export default function ZaloVerificationForm({
       setMaskedDestination(result?.destination ?? fullPhone);
       setCodeSent(true);
       setCodeVerified(false);
-      setSecondsLeft(CODE_TTL_SECONDS);
+      setSecondsLeft(resolveTtlSeconds(result?.expiresAt));
       message.success(t('auth.findPassword.codeSentMsg'));
     } catch (err) {
       const apiErr = ApiError.from(err);

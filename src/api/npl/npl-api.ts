@@ -609,15 +609,14 @@ export interface SaveDebtorRequest {
   cptl?: number;
   crncCd?: string;
   /**
-   * TODO(api): SaveDebtorRequest does not list the items below yet (only the detail returns them). Named as the detail
-   * names them, dates ddMMyyyy.
+   * TODO(api): SaveDebtorRequest matches OpenAPI for dates (fndDt / rprIssDt in yyyy-MM-dd).
    */
   telNum?: string;
-  fndDmy?: string;
+  fndDt?: string;
   empCnt?: number;
   rprNam?: string;
   rprIdn?: string;
-  rprIssDmy?: string;
+  rprIssDt?: string;
   rprIssNam?: string;
   /** Related Files group. */
   atchFile?: string;
