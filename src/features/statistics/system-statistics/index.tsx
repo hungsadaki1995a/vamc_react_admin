@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { SystemStatusItemDto } from '@/api/statistics/statistics-api';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import StatsFilterBar from '../_shared/StatsFilterBar';
+import StatsLoadError from '../_shared/StatsLoadError';
 import StatsPageHeader from '../_shared/StatsPageHeader';
 import StatsTable from '../_shared/StatsTable';
 import SingleLineChart from '../_shared/charts/SingleLineChart';
@@ -16,8 +17,8 @@ import {
   resolveGranularity,
 } from '../_shared/statistics-utils';
 import {
+  useDisplayedPeriod,
   useDownloadSystemStatisticsExcel,
-  useSyncStatisticsPeriod,
   useSystemStatistics,
 } from '../_shared/use-statistics';
 import styles from '../_shared/statistics.module.scss';
@@ -25,7 +26,6 @@ import styles from '../_shared/statistics.module.scss';
 /** System Statistics - List (VPA08010001). */
 export default function SystemStatisticsPage() {
   const { t } = useTranslation();
-  const draft = useStatisticsFilterStore((s) => s.draft);
   const applied = useStatisticsFilterStore((s) => s.applied);
   const setDraft = useStatisticsFilterStore((s) => s.setDraft);
   const applySearch = useStatisticsFilterStore((s) => s.applySearch);
@@ -34,9 +34,10 @@ export default function SystemStatisticsPage() {
     () => ({ fromDt: applied.startDate, toDt: applied.endDate }),
     [applied.startDate, applied.endDate],
   );
-  const { data, isFetching, refetch } = useSystemStatistics(query);
+  const { data, error, isError, isFetching, isPlaceholderData, refetch } =
+    useSystemStatistics(query);
   const downloadExcel = useDownloadSystemStatisticsExcel();
-  useSyncStatisticsPeriod(data?.period);
+  const period = useDisplayedPeriod(isPlaceholderData ? null : data?.period);
 
   const fallbackGranularity = useMemo(
     () => resolveGranularity(applied.startDate, applied.endDate),
@@ -93,16 +94,19 @@ export default function SystemStatisticsPage() {
       <StatsPageHeader title={t('statistics.screens.system')} />
 
       <StatsFilterBar
-        draft={draft}
+        draft={period}
         appliedEndDate={asOfDate}
         dataStartDate={data?.period?.dataStartDt}
+        minEndDate={data?.period?.minToDt}
         onDraftChange={setDraft}
         onSearch={handleSearch}
         onDownloadExcel={handleDownloadExcel}
       />
 
       <LoadingSpinner spinning={isFetching && !data}>
-        {data && !data.period?.aggregated ? (
+        {isError ? (
+          <StatsLoadError error={error} onRetry={() => void refetch()} />
+        ) : data && !data.period?.aggregated ? (
           <section className={styles.card}>
             <p className={styles.cardSubtitle}>{t('dashboard.noAggregatedStats')}</p>
           </section>

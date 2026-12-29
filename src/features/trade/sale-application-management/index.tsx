@@ -136,6 +136,8 @@ export default function SaleApplicationManagement() {
     const receiver = params.assignedToMe ? (me?.usrNm ?? '') : '';
     list.search({
       ...createInitialFilter(),
+      // The Home count has no period limit.
+      period: null,
       status,
       channel,
       receiver,
