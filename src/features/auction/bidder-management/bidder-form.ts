@@ -1,6 +1,11 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import type { BidderItem, BidderSaveRequest, DepositProcessing } from '@/api/auction/auction-api';
+import type {
+  BidderItem,
+  BidderSaveRequest,
+  DepositChangeReasonType,
+  DepositProcessing,
+} from '@/api/auction/auction-api';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { EMPTY_FILE_DRAFT, fileCount } from '../_shared/file-draft';
 import type { FileDraft } from '../_shared/file-draft';
@@ -19,7 +24,11 @@ export interface BidderForm {
   /** [Withdraw Participation]; null = collapsed. */
   withdrawal: { date: Dayjs; reason: string } | null;
   /** [Change Processing]; null = collapsed. */
-  change: { type: DepositProcessing | null; reason: string } | null;
+  change: {
+    type: DepositProcessing | null;
+    reasonType?: DepositChangeReasonType;
+    reason: string;
+  } | null;
   refundDate: Dayjs;
 }
 
@@ -87,7 +96,11 @@ export function toBidderRequest(bidder: BidderItem, form: BidderForm): BidderSav
         }
       : undefined,
     depositChange: form.change?.type
-      ? { dpstPrcsCd: form.change.type, reason: form.change.reason.trim() }
+      ? {
+          dpstPrcsCd: form.change.type,
+          chgRsnTyCd: form.change.reasonType,
+          reason: form.change.reason.trim(),
+        }
       : undefined,
   };
 }

@@ -16,7 +16,12 @@ import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import type { BidderAction, BidderItem, DepositProcessing } from '@/api/auction/auction-api';
+import type {
+  BidderAction,
+  BidderItem,
+  DepositChangeReasonType,
+  DepositProcessing,
+} from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { AuctionFileField, AuctionFileList } from '../_shared/AuctionFiles';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
@@ -26,6 +31,7 @@ import {
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
   DEPOSIT_CHANGE_OPTIONS,
+  DEPOSIT_CHANGE_REASON_OPTIONS,
   DEPOSIT_PROCESSING,
   STEP_STATUS,
   bidderResultText,
@@ -175,6 +181,9 @@ function BidderDetail({
     <CodeBadge specs={STEP_STATUS} code={completed ? 'Y' : 'N'} />
   );
   const paid = depositPaymentOf(bidder.gramtPrcsSeCd);
+  const changeProcessing = (values: Partial<NonNullable<BidderForm['change']>>) =>
+    patch({ change: { type: null, reason: '', ...form?.change, ...values } });
+
   const reasonArea = (value: string, invalid: boolean, onChange: (reason: string) => void) => (
     <TextArea
       className={styles.counted}
@@ -446,18 +455,22 @@ function BidderDetail({
                       ({ value }) => value !== bidder.dpstPrcsCd,
                     )}
                     onChange={(e) =>
-                      patch({
-                        change: {
-                          type: e.target.value as DepositProcessing,
-                          reason: processing.change?.reason ?? '',
-                        },
-                      })
+                      changeProcessing({ type: e.target.value as DepositProcessing })
+                    }
+                  />
+                </SysField>
+                <SysField label="Reason Type" span="full">
+                  <AppRadio.Group
+                    value={processing.change.reasonType}
+                    options={DEPOSIT_CHANGE_REASON_OPTIONS}
+                    onChange={(e) =>
+                      changeProcessing({ reasonType: e.target.value as DepositChangeReasonType })
                     }
                   />
                 </SysField>
                 <SysField label="Change Reason" required span="full" error={errors.changeReason}>
                   {reasonArea(processing.change.reason, Boolean(errors.changeReason), (reason) =>
-                    patch({ change: { type: processing.change?.type ?? null, reason } }),
+                    changeProcessing({ reason }),
                   )}
                 </SysField>
               </>

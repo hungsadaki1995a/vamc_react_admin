@@ -161,6 +161,11 @@ export const AUCTION_APPROVAL_OPTIONS = [
 export const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(
   ({ value }) => value !== 'RF',
 );
+/** The two exceptions that allow [Change Processing]. */
+export const DEPOSIT_CHANGE_REASON_OPTIONS = [
+  { value: 'FM', label: 'Force Majeure' },
+  { value: 'AE', label: 'Administrator Error' },
+];
 export const YES_NO_OPTIONS = [
   { value: 'Y', label: 'Y' },
   { value: 'N', label: 'N' },

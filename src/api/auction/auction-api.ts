@@ -456,6 +456,8 @@ export const refundBidderDeposits = (auctnNo: string, bdrNos: string[]) =>
 export const getBidder = (bdrNo: string) => apiGet<BidderItem>(bidder(bdrNo));
 
 /** Input of the Bidder Detail popup, saved at once; a field left out is unchanged. */
+export type DepositChangeReasonType = 'FM' | 'AE';
+
 export interface BidderSaveRequest {
   identityChecked?: boolean;
   /** true needs a file in Submitted Documents. */
@@ -466,7 +468,12 @@ export interface BidderSaveRequest {
   /** Until the application deadline; reason ≤ 1000. */
   withdrawal?: { wthdrRqstDt?: string; reason: string };
   /** Once the auction has ended, to another type; reason ≤ 1000. */
-  depositChange?: { dpstPrcsCd: DepositProcessing; reason: string };
+  /** `chgRsnTyCd`: FM force majeure, AE administrator error; the server puts its name in front of the reason. */
+  depositChange?: {
+    dpstPrcsCd: DepositProcessing;
+    reason: string;
+    chgRsnTyCd?: DepositChangeReasonType;
+  };
 }
 
 /** The status follows the items: all completed = Participation Confirmed. */
