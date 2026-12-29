@@ -1567,8 +1567,10 @@
         "title": "Quản lý hợp đồng môi giới mua nợ",
         "detailTitle": "Chi tiết hợp đồng môi giới mua nợ",
         "editTitle": "Chỉnh sửa hợp đồng môi giới mua nợ",
-        "contractHeading": "Hợp đồng môi giới mua nợ",
-        "reasonPlaceholder": "Ví dụ: giảm giá cho thành viên"
+        "contractHeading": "Hợp đồng môi giới mua khoản nợ xấu và tài sản bảo đảm",
+        "reasonPlaceholder": "Ví dụ: giảm giá cho hội viên",
+        "terminationHeading": "Biên bản thanh lý hợp đồng môi giới mua nợ",
+        "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng biên bản thanh lý (chấm dứt trước hạn)."
       },
       "sale": {
         "title": "Quản lý hợp đồng môi giới bán nợ",
@@ -1577,8 +1579,7 @@
         "contractHeading": "Hợp đồng môi giới bán nợ",
         "reasonPlaceholder": "Ví dụ: phụ lục gia hạn, giảm giá cho thành viên",
         "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng xác nhận chấm dứt ở Bước 4 (chấm dứt trước hạn). NPL đang đăng tin sẽ bị gỡ tin.",
-        "unsavedChangesLost": "Các thay đổi khác sẽ không được lưu.",
-        "discontinueAction": "Dừng"
+        "terminationHeading": "Biên bản thanh lý hợp đồng môi giới bán nợ"
       },
       "progress": {
         "drafting": "Soạn thảo hợp đồng",
@@ -1708,7 +1709,7 @@
         "vatExcluded": "Chưa gồm VAT",
         "estimated": "Phí dự kiến {{amount}}",
         "belowMinimum": "Số tiền thấp hơn mức phí tối thiểu ({{amount}}) trong Quản lý phí. Vẫn có thể lưu.",
-        "belowMinimumSale": "Số tiền thấp hơn mức phí tối thiểu. Vui lòng kiểm tra điều khoản hợp đồng.",
+        "belowMinimumCheck": "Số tiền thấp hơn mức phí tối thiểu. Vui lòng kiểm tra điều khoản hợp đồng.",
         "extensionType": "Phí gia hạn {{no}}",
         "extension": "+ Phí gia hạn {{no}} {{amount}}",
         "formula": "Giá bán cuối cùng × {{rate}}% (áp dụng mức phí tối thiểu nếu thấp hơn)",
@@ -1799,7 +1800,6 @@
         "documentNo": "Số biên bản",
         "draftTitle": "Dự thảo biên bản thanh lý (phê duyệt trên hệ thống)",
         "finalTitle": "Biên bản thanh lý chính thức (ký tay)",
-        "heading": "Biên bản thanh lý hợp đồng môi giới bán nợ",
         "reason": "Lý do thanh lý",
         "selectReason": "Chọn",
         "endDate": "Ngày kết thúc",
@@ -1814,7 +1814,9 @@
         "cancel": "Hủy dừng hợp đồng",
         "reason": "Lý do dừng",
         "placeholder": "Nhập lý do dừng (tối đa 1000 ký tự)",
-        "by": "dừng {{who}}"
+        "by": "dừng {{who}}",
+        "unsavedChangesLost": "Các thay đổi khác sẽ không được lưu.",
+        "action": "Dừng"
       },
       "view": {
         "title": "Xem hợp đồng",
@@ -1831,7 +1833,8 @@
         "fileNotAllowed": "Vui lòng đính kèm tệp PDF, JPG hoặc PNG tối đa 10MB.",
         "signatoryRequired": "Vui lòng chọn người ký.",
         "approvalDateRequired": "Vui lòng nhập ngày phê duyệt.",
-        "fileTypePopup": "Chỉ đính kèm được tệp PDF, JPG và PNG tối đa 10MB."
+        "fileTypePopup": "Chỉ đính kèm được tệp PDF, JPG và PNG tối đa 10MB.",
+        "executedCopyRequired": "Bắt buộc đính kèm bản ký đầy đủ."
       },
       "messages": {
         "requested": "Đã gửi yêu cầu phê duyệt.",
@@ -1842,18 +1845,68 @@
         "discontinued": "Đã dừng hợp đồng.",
         "confirmPaid": "Xác nhận khoản phí này đã được thanh toán?",
         "paid": "Đã xác nhận thanh toán.",
-        "confirmPaidSale": "Đánh dấu khoản phí là đã thanh toán?",
+        "confirmFeePaid": "Đánh dấu khoản phí là đã thanh toán?",
         "confirmUploadCompleted": "Tải lên bản đã ký? Trạng thái sẽ chuyển thành Hoàn thành.",
         "confirmUploadClosed": "Tải lên bản đã ký? Hợp đồng sẽ được đóng.",
         "confirmRegister": "Đăng ký kết quả mua bán? Trạng thái sẽ chuyển thành Đã mua bán xong, trạng thái đăng tin NPL thành Đã bán và yêu cầu thanh toán phí sẽ được gửi cho khách hàng.",
         "registered": "Đã đăng ký kết quả mua bán.",
-        "annexCreated": "Đã tạo phụ lục gia hạn."
+        "annexCreated": "Đã tạo phụ lục gia hạn.",
+        "confirmUploadProgress": "Tải lên bản đã ký? Trạng thái tiến độ sẽ chuyển sang Đang môi giới."
       },
       "confirm": {
         "upload": "Tải lên",
         "register": "Đăng ký"
       },
-      "advisoryFee": "Phí tư vấn"
+      "advisoryFee": "Phí tư vấn",
+      "sheet": {
+        "title": "Hợp đồng",
+        "formNo": "(Mẫu 16)",
+        "information": "Thông tin hợp đồng",
+        "contractDate": "Ngày ký hợp đồng",
+        "partyA": "Bên A (Khách hàng)",
+        "partyB": "Bên B (Bên môi giới)",
+        "fullName": "Họ và tên",
+        "idCardNo": "Số CCCD/CMND",
+        "name": "Tên",
+        "registrationNo": "Mã số doanh nghiệp",
+        "representative": "Người đại diện",
+        "address": "Địa chỉ",
+        "contact": "Điện thoại / Email",
+        "institution": "Đơn vị",
+        "taxCode": "Mã số thuế",
+        "representativePosition": "Người đại diện / Chức vụ",
+        "vamcName": "Sàn giao dịch nợ VAMC (Chi nhánh Sàn giao dịch)",
+        "vamcAddress": "Số 22 Hàng Vôi, phường Lý Thái Tổ, quận Hoàn Kiếm, Hà Nội",
+        "vamcRepresentative": "Nguyễn Văn Long / Phó Giám đốc Chi nhánh",
+        "subject": "Đối tượng môi giới (Điều 1)",
+        "borrower": "Bên vay",
+        "principal": "Tổng dư nợ gốc",
+        "interest": "Tổng lãi và các khoản phí khác",
+        "claim": "Tổng dư nợ (tạm tính)",
+        "collateral": "Tài sản bảo đảm",
+        "collateralContractNo": "Hợp đồng bảo đảm số {{no}}",
+        "securityScope": "Phạm vi bảo đảm (nợ gốc tối đa)",
+        "notarization": "Công chứng hợp đồng bảo đảm",
+        "offeredPrice": "Giá mua do Bên A đề nghị",
+        "periodArticle": "Thời hạn hợp đồng (Điều 2)",
+        "periodSettled": "thanh lý khi hợp đồng mua bán đã ký và phí đã được thanh toán",
+        "feeArticle": "Phí môi giới (Điều 3)",
+        "fixed": "cố định",
+        "deadline": "Hạn thanh toán",
+        "method": "Phương thức thanh toán",
+        "bankTransfer": "Chuyển khoản",
+        "payment": {
+          "advance": "Tạm ứng",
+          "balance": "Phần còn lại",
+          "single": "Thanh toán một lần"
+        },
+        "clauses": "Điều khoản hợp đồng",
+        "clauseNo": "Từ Điều 4",
+        "clauseText": "Áp dụng các điều khoản của Mẫu 16",
+        "partyASign": "Bên A:",
+        "partyBSign": "Đại diện Bên B:",
+        "seal": "(Đóng dấu)"
+      }
     },
     "consultingContract": {
       "detailTitle": "Chi tiết hợp đồng tư vấn",

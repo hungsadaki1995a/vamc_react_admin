@@ -1,10 +1,12 @@
 import dayjs from 'dayjs';
 import type {
   BrokerageContract,
+  BrokerageKind,
   ContractFeeInstallment,
   FeeTerms,
 } from '@/api/trade/brokerage-contract-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
+import type { Phase } from './ApplicationFields';
 import { dateText, dmyText, listingText, moneyText } from './application-display';
 import {
   bc,
@@ -18,8 +20,9 @@ import {
 } from './brokerage-contract-display';
 import { feeText } from './brokerage-contract-form';
 
-// Rules of the Debt Sale Brokerage Contract popups per state (VPA050202P01 / P02, Figma 5029:182628 …
-// 5029:180531): which steps are reached, where their documents stand, the fee lines and the approval texts.
+// Rules of the brokerage contract popups per state (sale VPA050202P01 / P02, Figma 5029:182628 … 5029:180531;
+// purchase Details VPA050201P02, Figma 5029:172841 … 5029:172340): which steps are reached, where their documents
+// stand, the fee lines and the approval texts.
 
 type Contract = BrokerageContract;
 
@@ -48,7 +51,17 @@ export function isStepReached(d: Contract, index: number): boolean {
   return index === 1 ? saleRegistered(d) : saleRegistered(d) && isFeeDone(d);
 }
 
-export function stepPhase(d: Contract, index: number): 'completed' | 'current' | 'next' {
+/** The step a discontinued contract stopped at: the first one it had not finished. */
+function stoppedStep(d: Contract) {
+  if (!isDiscontinued(d)) return null;
+  if (!d.executedCopy) return 0;
+  if (!saleRegistered(d)) return 1;
+  return isFeeDone(d) ? null : 2;
+}
+
+/** Circle and title of a step. A purchase contract marks in red where it was discontinued (design 5029:172340). */
+export function contractPhase(kind: BrokerageKind, d: Contract, index: number): Phase {
+  if (kind === 'purchase' && index === stoppedStep(d)) return 'stopped';
   const current = currentStepIndex(d);
   if (index === current) return 'current';
   return index < current && isStepReached(d, index) ? 'completed' : 'next';
@@ -61,7 +74,7 @@ export interface StepLine {
 }
 
 /** Documents of a stepper card with their state; a step not reached only names them. */
-export function stepLines(d: Contract, index: number): StepLine[] {
+export function stepLines(kind: BrokerageKind, d: Contract, index: number): StepLine[] {
   const reached = isStepReached(d, index);
   const line = (key: string, state: string | null | undefined): StepLine => ({
     key,
@@ -76,6 +89,9 @@ export function stepLines(d: Contract, index: number): StepLine[] {
       line('DRAFT_CONTRACT', started(draftState(d))),
       line('FINAL_CONTRACT', started(finalState(d))),
     ];
+  // A purchase contract has no extension annex: step 2 is its sale result alone.
+  if (index === 1 && kind === 'purchase')
+    return [line('SALE_RESULT', saleRegistered(d) ? 'COMPLETED' : 'NOT_STARTED')];
   if (index === 1) {
     const annex =
       d.documentCd === 'EXTENSION_ANNEX'

@@ -322,6 +322,54 @@ $blue: var(--color-blue-600, #005be2);
   }
 }
 
+/* Mẫu 16: grey label column, numbered parts and the two seal lines. */
+.form16 {
+  h2 {
+    font-weight: 700;
+  }
+
+  h2 span {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  th,
+  td {
+    border-color: #d5d8e0;
+  }
+
+  th {
+    width: 160px;
+    background: $surface;
+    font-weight: 400;
+    color: $text-sub;
+  }
+}
+
+.seals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 8px 8px 0;
+
+  span {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  i {
+    width: 112px;
+    border-bottom: 1px solid #000000;
+  }
+}
+
 .signatures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
