@@ -73,7 +73,7 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
     control,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<OverviewFormValues>({
     resolver: zodResolver(overviewSchema),
     defaultValues: {
@@ -154,7 +154,7 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
         <div className={styles.footer}>
           <SysButton
             look="primary"
-            disabled={save.isPending}
+            disabled={save.isPending || !isDirty}
             onClick={() => void handleSubmit(onValidSubmit)()}
           >
             {t('common.save')}
