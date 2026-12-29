@@ -6,7 +6,7 @@ import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, ContractKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { parseMoney } from '@/features/npl/npl-management/npl-utils';
@@ -36,6 +36,7 @@ import {
   saleFeeDeadline,
   terminationDraftingText,
 } from './sale-contract-display';
+import type { AnyContract } from './sale-contract-display';
 import { AnnexTable, Note, RejectionRow, SaleContractFileField } from './SaleContractParts';
 import { useExecutedCopy } from './use-executed-copy';
 import type { ContractAnnex } from './use-sale-contract';
@@ -379,9 +380,9 @@ export function TerminationDraftSection({
   onPickApprover,
   onPreview,
 }: {
-  kind: BrokerageKind;
+  kind: ContractKind;
   number: number;
-  detail: BrokerageContract;
+  detail: AnyContract;
   histories: ContractApprovalHistory[];
   terminationForm: TerminationFormState;
   editable: boolean;
@@ -512,9 +513,9 @@ export function TerminationFinalSection({
   canUpload,
   onPreview,
 }: {
-  kind: BrokerageKind;
+  kind: ContractKind;
   number: number;
-  detail: BrokerageContract;
+  detail: AnyContract;
   canUpload: boolean;
   onPreview: (url: string) => void;
 }) {

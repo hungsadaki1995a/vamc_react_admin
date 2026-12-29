@@ -182,7 +182,7 @@ export default function ConsultingReportTab({
             />
             <TextArea
               rows={4}
-              maxLength={4000}
+              maxLength={2000}
               showCount
               placeholder={t('trade.report.summaryPlaceholder')}
               value={summary}

@@ -63,8 +63,8 @@ export function useExecutedCopy(kind: ContractKind, d: ExecutedCopySource, termi
 
   /** What the upload changes; replacing a stored purchase copy moves no status. */
   const question = () => {
-    if (!brokerage) return 'messages.confirmUpload';
     if (termination) return 'messages.confirmUploadClosed';
+    if (!brokerage) return 'messages.confirmUpload';
     if (sale) return 'messages.confirmUploadCompleted';
     return stored ? 'messages.confirmUpload' : 'messages.confirmUploadProgress';
   };
