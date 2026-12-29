@@ -9,6 +9,12 @@
   white-space: nowrap;
 }
 
+.cancelledAmount {
+  @extend .amount;
+  color: var(--color-text-secondary, #64748b);
+  text-decoration: line-through;
+}
+
 .muted {
   color: var(--color-text-secondary, #64748b);
 }

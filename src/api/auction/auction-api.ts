@@ -500,6 +500,8 @@ export interface AuctionBid {
   bidAmt?: number;
   bidType?: string;
   cnclYn?: YesNo;
+  /** Why the bid was cancelled: BW withdrawn, FR forced removal, AD award declined. */
+  cnclSeCd?: string;
 }
 
 /** Live state of one auction (cards of the monitor). */
