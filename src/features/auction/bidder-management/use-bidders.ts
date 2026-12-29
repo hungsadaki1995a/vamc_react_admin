@@ -19,6 +19,7 @@ import type {
   BidderStatusSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { useOpenAuction } from '../_shared/use-open-auction';
 import { commitFileDraft } from '../_shared/file-draft';
 import type { FileDraft } from '../_shared/file-draft';
 
@@ -42,6 +43,11 @@ export function useBidderAuctions(search: AuctionBoardSearch, query: PageQuery) 
     () => getBidderAuctions(search, query),
     { placeholderData: keepPreviousData },
   );
+}
+
+/** Auction opened from the board; stays open when an action takes it out of the filtered list. */
+export function useOpenBidderAuction(rows: AuctionItem[] | undefined) {
+  return useOpenAuction('bidder', rows, getBidderAuctions);
 }
 
 /** Paged bidders of one auction. */

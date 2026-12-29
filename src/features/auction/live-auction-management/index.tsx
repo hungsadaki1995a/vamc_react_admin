@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import {
@@ -12,6 +11,7 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { AuctionBoardSearch, AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
@@ -33,7 +33,7 @@ import NoticeFilterItems from '../_shared/NoticeFilterItems';
 import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
 import type { NoticeFilter } from '../_shared/notice-filter';
 import LiveAuctionDetailPopup from './LiveAuctionDetailPopup';
-import { useLiveAuctions } from './use-live-auctions';
+import { useLiveAuctions, useOpenLiveAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management - List (VPA06050301): auctions whose notice was posted; a row opens the session.
@@ -44,6 +44,8 @@ interface BoardFilter extends NoticeFilter {
   status: string;
   searchType: AuctionSearchType;
   keyword: string;
+  /** Pending task opened from Admin Home; not shown in the panel, cleared by [Search] / [Reset]. */
+  taskCd?: string;
 }
 
 const INITIAL_FILTER: BoardFilter = {
@@ -59,6 +61,7 @@ function toSearch(filter: BoardFilter): AuctionBoardSearch {
     auctnSttsCds: auctionStatusCodes(filter.status),
     searchType: filter.searchType,
     keyword: filter.keyword.trim() || undefined,
+    taskCd: filter.taskCd,
   };
 }
 
@@ -131,14 +134,20 @@ export default function LiveAuctionManagement() {
   const { canWrite } = useMenuPermission();
   const list = usePagedList<BoardFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
   const { data, isFetching, refetch } = useLiveAuctions(toSearch(list.applied), list.pageQuery);
-  const [auctnNo, setAuctnNo] = useState<string | null>(null);
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
-  // Read from the list so the popup follows the reload after a session action.
-  const selected = auctnNo ? rows.find((row) => row.auctnNo === auctnNo) : undefined;
+  const { selected, open, close } = useOpenLiveAuction(data?.content);
+  // Pre-filter handed off from Admin Home My Pending Tasks (VPA01000001).
+  useHomeFilterHandoff((params) => {
+    close();
+    list.search({
+      ...INITIAL_FILTER,
+      taskCd: typeof params.taskCd === 'string' ? params.taskCd : undefined,
+    });
+  });
   const handleSearch = () => {
-    if (!list.search()) void refetch();
+    if (!list.search({ taskCd: undefined })) void refetch();
   };
 
   return (
@@ -179,7 +188,7 @@ export default function LiveAuctionManagement() {
         scroll={{ x: 'max-content' }}
         sort={list.sort}
         onSortChange={list.setSort}
-        onRowClick={(row) => setAuctnNo(row.auctnNo)}
+        onRowClick={open}
       />
       <SysPager
         page={list.page}
@@ -193,7 +202,7 @@ export default function LiveAuctionManagement() {
           key={selected.auctnNo}
           auction={selected}
           canWrite={canWrite}
-          onClose={() => setAuctnNo(null)}
+          onClose={close}
         />
       )}
     </SysPage>

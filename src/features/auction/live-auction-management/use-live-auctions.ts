@@ -28,6 +28,7 @@ import type {
   LiveAuctionSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { useOpenAuction } from '../_shared/use-open-auction';
 import { isLiveStatus } from '../_shared/auction-constants';
 import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auction-form';
 
@@ -63,6 +64,11 @@ export function useLiveAuctions(search: AuctionBoardSearch, query: PageQuery) {
     () => getLiveAuctions(search, query),
     { placeholderData: keepPreviousData },
   );
+}
+
+/** Auction opened from the board; stays open when an action takes it out of the filtered list. */
+export function useOpenLiveAuction(rows: AuctionItem[] | undefined) {
+  return useOpenAuction('live', rows, getLiveAuctions);
 }
 
 /** Live summary of one auction; reloads by itself until the session has ended. */
