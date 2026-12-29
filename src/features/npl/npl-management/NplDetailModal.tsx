@@ -122,6 +122,8 @@ export default function NplDetailModal({
   const failed = clicked.error ?? active.error;
   // [Edit] and [Request Deletion]: locked while a deletion request waits for approval, and once deleted.
   const locked = !npl || Boolean(npl.deletionRequest) || npl.delYn === 'Y';
+  // An auction locks [Edit]; once awarded it opens again to record the Sale Information.
+  const inAuction = npl?.inAuctnYn === 'Y' && npl.auctnAwrdYn !== 'Y';
 
   /** Closes the popup first: it would stay on top of the opened screen. */
   const follow = (open: (key: string) => void, key: string) => {
@@ -333,7 +335,7 @@ export default function NplDetailModal({
         width={NPL_POPUP_WIDTH}
         submitText="Edit"
         cancelText="Close"
-        submitDisabled={locked}
+        submitDisabled={locked || inAuction}
         onSubmit={canWrite ? () => npl && onEdit(npl) : undefined}
         onCancel={onClose}
         leftActions={

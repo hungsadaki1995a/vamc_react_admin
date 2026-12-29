@@ -101,6 +101,10 @@ export interface NplDetail extends NplItem {
     approverNm?: string;
     reason?: string;
   } | null;
+  /** Y while an auction locks the NPL: an edit answers 409 NPL014. */
+  inAuctnYn?: 'Y' | 'N';
+  /** Y once that auction is awarded: only a save with the Sale Information passes. */
+  auctnAwrdYn?: 'Y' | 'N';
   delYn?: 'Y' | 'N';
   /** Deletion reason, once deleted. */
   delRsn?: string;
