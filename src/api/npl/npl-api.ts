@@ -591,7 +591,9 @@ export interface DebtorSearch {
   fnstNm?: string;
 }
 
-/** The server overwrites the whole record. */
+/**
+ * The server overwrites the whole record, except telNum … rprIssNam: left out = kept, '' = cleared.
+ */
 export interface SaveDebtorRequest {
   dbtrTypeCd: string;
   dbtrNm: string;
@@ -619,7 +621,7 @@ export interface SaveDebtorRequest {
    */
   telNum?: string;
   fndDt?: string;
-  empCnt?: number;
+  empCnt?: number | '';
   rprNam?: string;
   rprIdn?: string;
   rprIssDt?: string;
