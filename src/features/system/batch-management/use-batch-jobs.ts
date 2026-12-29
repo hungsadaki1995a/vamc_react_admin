@@ -23,29 +23,41 @@ export const BATCH_KEYS = {
   all: ['system', 'batch'] as const,
   jobs: ['system', 'batch', 'jobs'] as const,
   jobLists: ['system', 'batch', 'jobs', 'list'] as const,
-  jobList: (search: BatchJobSearch, page: PageQuery) => ['system', 'batch', 'jobs', 'list', search, page] as const,
+  jobList: (search: BatchJobSearch, page: PageQuery) =>
+    ['system', 'batch', 'jobs', 'list', search, page] as const,
   jobDetails: ['system', 'batch', 'jobs', 'detail'] as const,
   job: (jobName: string) => ['system', 'batch', 'jobs', 'detail', jobName] as const,
   history: (jobName: string) => ['system', 'batch', 'history', jobName] as const,
-  historyPage: (jobName: string, page: PageQuery) => ['system', 'batch', 'history', jobName, page] as const,
+  historyPage: (jobName: string, page: PageQuery) =>
+    ['system', 'batch', 'history', jobName, page] as const,
 };
 
 /** Poll while a run is in progress (Run Now / Rerun start in the background). */
 const RUNNING_POLL_MS = 3000;
 
 export function useBatchJobs(search: BatchJobSearch, page: PageQuery) {
-  return useApiQuery<PageResponse<BatchJobItem>>(BATCH_KEYS.jobList(search, page), () => getBatchJobs(search, page), {
-    placeholderData: keepPreviousData,
-    refetchInterval: (query) =>
-      query.state.data?.content?.some((job) => job.lastBtchStts === 'RUNNING') ? RUNNING_POLL_MS : false,
-  });
+  return useApiQuery<PageResponse<BatchJobItem>>(
+    BATCH_KEYS.jobList(search, page),
+    () => getBatchJobs(search, page),
+    {
+      placeholderData: keepPreviousData,
+      refetchInterval: (query) =>
+        query.state.data?.content?.some((job) => job.lastBtchStts === 'RUNNING')
+          ? RUNNING_POLL_MS
+          : false,
+    },
+  );
 }
 
 /** One job's settings (Job Information of the history popup). */
 export function useBatchJob(jobName: string | null) {
-  return useApiQuery<BatchJobItem>(BATCH_KEYS.job(jobName ?? ''), () => getBatchJob(jobName as string), {
-    enabled: jobName !== null,
-  });
+  return useApiQuery<BatchJobItem>(
+    BATCH_KEYS.job(jobName ?? ''),
+    () => getBatchJob(jobName as string),
+    {
+      enabled: jobName !== null,
+    },
+  );
 }
 
 export function useBatchHistory(jobName: string | null, page: PageQuery) {
@@ -56,7 +68,9 @@ export function useBatchHistory(jobName: string | null, page: PageQuery) {
       enabled: jobName !== null,
       placeholderData: keepPreviousData,
       refetchInterval: (query) =>
-        query.state.data?.content?.some((row) => row.btchStts === 'RUNNING') ? RUNNING_POLL_MS : false,
+        query.state.data?.content?.some((row) => row.btchStts === 'RUNNING')
+          ? RUNNING_POLL_MS
+          : false,
     },
   );
 }
@@ -69,9 +83,12 @@ export function useCreateBatchJob() {
 }
 
 export function useUpdateBatchJob() {
-  return useApiAction(({ jobName, body }: { jobName: string; body: BatchJobSaveRequest }) => updateBatchJob(jobName, body), AFTER_SAVE);
+  return useApiAction(
+    ({ jobName, body }: { jobName: string; body: BatchJobSaveRequest }) =>
+      updateBatchJob(jobName, body),
+    AFTER_SAVE,
+  );
 }
-
 
 export function useDownloadBatchJobs() {
   return useApiDownload((search: BatchJobSearch) => downloadBatchJobsExcel(search));

@@ -30,7 +30,12 @@ import ZaloLinkStateBadge from './ZaloLinkStateBadge';
 import ZaloSimulateModal from './ZaloSimulateModal';
 import ZaloUserDetail from './ZaloUserDetail';
 import { accountText } from './zalo-user-constants';
-import { useDownloadZaloUsersExcel, useZaloStatus, useZaloUserSummary, useZaloUsers } from './use-zalo-users';
+import {
+  useDownloadZaloUsersExcel,
+  useZaloStatus,
+  useZaloUserSummary,
+  useZaloUsers,
+} from './use-zalo-users';
 import styles from './zalo-user-management.module.scss';
 
 // Zalo Users (menu A09050300): Zalo users who follow the OA and their account links. List on the left, User Details of
@@ -87,7 +92,12 @@ function buildColumns(t: TFunction, page: number, total: number): TableColumnsTy
       width: 110,
       render: (v?: string) => v || '-',
     },
-    { title: t('zalo.users.columns.account'), key: 'account', ellipsis: true, render: (_: unknown, row) => accountText(row) },
+    {
+      title: t('zalo.users.columns.account'),
+      key: 'account',
+      ellipsis: true,
+      render: (_: unknown, row) => accountText(row),
+    },
     {
       title: t('zalo.users.columns.followingShort'),
       dataIndex: 'flwYn',
@@ -143,9 +153,21 @@ export default function ZaloUserManagement() {
 
   const invites = summary ? `${summary.invitesToday.toLocaleString('en-US')}` : '-';
   const stats = [
-    { key: 'linked', label: t('zalo.users.summary.linked'), value: <strong>{summary?.linked ?? '-'}</strong> },
-    { key: 'pending', label: t('zalo.users.summary.pending'), value: <strong>{summary?.pending ?? '-'}</strong> },
-    { key: 'following', label: t('zalo.users.summary.following'), value: <strong>{summary?.following ?? '-'}</strong> },
+    {
+      key: 'linked',
+      label: t('zalo.users.summary.linked'),
+      value: <strong>{summary?.linked ?? '-'}</strong>,
+    },
+    {
+      key: 'pending',
+      label: t('zalo.users.summary.pending'),
+      value: <strong>{summary?.pending ?? '-'}</strong>,
+    },
+    {
+      key: 'following',
+      label: t('zalo.users.summary.following'),
+      value: <strong>{summary?.following ?? '-'}</strong>,
+    },
     {
       key: 'invites',
       label: t('zalo.users.summary.invitesToday'),
@@ -162,7 +184,11 @@ export default function ZaloUserManagement() {
     <SysPage>
       <SysTitleBar
         title={t('zalo.users.title')}
-        breadcrumb={[t('zalo.breadcrumb.root'), t('zalo.breadcrumb.notification'), t('zalo.users.title')]}
+        breadcrumb={[
+          t('zalo.breadcrumb.root'),
+          t('zalo.breadcrumb.notification'),
+          t('zalo.users.title'),
+        ]}
       />
       <ZaloStatCells items={stats} />
       <SysFilterPanel>
@@ -174,7 +200,11 @@ export default function ZaloUserManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.users.filter.following')}>
-          <AppSelect<YesNo | ''> value={list.draft.followYn} options={followOptions} onChange={(followYn) => list.setDraft({ followYn })} />
+          <AppSelect<YesNo | ''>
+            value={list.draft.followYn}
+            options={followOptions}
+            onChange={(followYn) => list.setDraft({ followYn })}
+          />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.users.filter.userType')}>
           <AppSelect<ZaloUserType | ''>
@@ -190,11 +220,21 @@ export default function ZaloUserManagement() {
             allowClear
             maxLength={100}
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
       <SysSplit
         ratio="minmax(0, 1fr) 440px"
         left={
@@ -203,9 +243,15 @@ export default function ZaloUserManagement() {
               total={total}
               actions={
                 <>
-                  <SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />
+                  <SysExcelButton
+                    loading={excel.isPending}
+                    onClick={() => excel.mutate(search)}
+                    disabled={total === 0}
+                  />
                   {canWrite && status?.mockMode && (
-                    <SysButton onClick={() => setModal({ type: 'simulate' })}>{t('zalo.users.buttons.simulate')}</SysButton>
+                    <SysButton onClick={() => setModal({ type: 'simulate' })}>
+                      {t('zalo.users.buttons.simulate')}
+                    </SysButton>
                   )}
                 </>
               }
@@ -228,7 +274,12 @@ export default function ZaloUserManagement() {
               selectedRowKey={selected?.zaloUserId}
               onRowClick={(row) => setSelectedId(row.zaloUserId)}
             />
-            <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
+            <SysPager
+              page={list.page}
+              pageSize={SYS_PAGE_SIZE}
+              total={total}
+              onChange={list.setPage}
+            />
           </div>
         }
         right={

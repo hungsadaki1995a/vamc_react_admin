@@ -8,16 +8,35 @@ import type { StaffKey } from './trade-setup';
 // UI helpers of the workflow specs: one browser context per staff account, menu paths, antd select picking.
 
 export const MENU = {
-  saleApplications: ['Transaction Management', 'Application Management', 'Sale Brokerage Application'],
-  purchaseApplications: ['Transaction Management', 'Application Management', 'Purchase Brokerage Application'],
-  consultingApplications: ['Transaction Management', 'Application Management', 'Consulting Application'],
-  saleContracts: ['Transaction Management', 'Contract Management', 'Sale Brokerage Contract Management'],
+  saleApplications: [
+    'Transaction Management',
+    'Application Management',
+    'Sale Brokerage Application',
+  ],
+  purchaseApplications: [
+    'Transaction Management',
+    'Application Management',
+    'Purchase Brokerage Application',
+  ],
+  consultingApplications: [
+    'Transaction Management',
+    'Application Management',
+    'Consulting Application',
+  ],
+  saleContracts: [
+    'Transaction Management',
+    'Contract Management',
+    'Sale Brokerage Contract Management',
+  ],
   approvals: ['Approval Management'],
 };
 
 /** New context signed in as `key` (session saved by workflow.setup.ts), on the admin shell. */
 export async function staffPage(browser: Browser, key: StaffKey): Promise<Page> {
-  const context = await browser.newContext({ storageState: storageStateOf(key), viewport: { width: 1600, height: 900 } });
+  const context = await browser.newContext({
+    storageState: storageStateOf(key),
+    viewport: { width: 1600, height: 900 },
+  });
   const page = await context.newPage();
   await forceEnglish(page);
   await page.goto('/');
@@ -33,9 +52,16 @@ export async function openScreen(page: Page, path: string[]): Promise<Locator> {
 }
 
 /** Opens an antd select inside `scope` and clicks the option whose text contains `text`. */
-export async function pickOption(page: Page, select: Locator, text: string | RegExp): Promise<void> {
+export async function pickOption(
+  page: Page,
+  select: Locator,
+  text: string | RegExp,
+): Promise<void> {
   await select.click();
-  const option = page.locator('.ant-select-dropdown:visible .ant-select-item-option').filter({ hasText: text }).first();
+  const option = page
+    .locator('.ant-select-dropdown:visible .ant-select-item-option')
+    .filter({ hasText: text })
+    .first();
   await expect(option).toBeVisible();
   // The dropdown of a select inside a stacked modal keeps animating its position; no stability wait.
   await option.click({ force: true });
@@ -55,7 +81,10 @@ export async function openApplication(page: Page, panel: Locator, id: string): P
   const link = panel.locator(`tr[data-row-key="${id}"] a`).first();
   await expect(link).toBeVisible();
   await link.click();
-  const modal = page.locator('.ant-modal-wrap').filter({ has: page.locator(`[data-record-key="${id}"]`) }).last();
+  const modal = page
+    .locator('.ant-modal-wrap')
+    .filter({ has: page.locator(`[data-record-key="${id}"]`) })
+    .last();
   await expect(modal.getByText('Documents', { exact: true })).toBeVisible();
   return modal;
 }
@@ -68,22 +97,36 @@ const PDF = Buffer.from(
 
 /** Uploads a sample PDF through the first file input inside `scope`. */
 export async function uploadSamplePdf(scope: Locator, name = 'e2e-scan.pdf'): Promise<void> {
-  await scope.locator('input[type="file"]').first().setInputFiles({ name, mimeType: 'application/pdf', buffer: PDF });
+  await scope
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name, mimeType: 'application/pdf', buffer: PDF });
 }
 
 export const CONTRACT_MENU = {
   sale: ['Transaction Management', 'Contract Management', 'Sale Brokerage Contract Management'],
-  purchase: ['Transaction Management', 'Contract Management', 'Purchase Brokerage Contract Management'],
+  purchase: [
+    'Transaction Management',
+    'Contract Management',
+    'Purchase Brokerage Contract Management',
+  ],
   consulting: ['Transaction Management', 'Contract Management', 'Consulting Contract Management'],
 };
 
 /** The contract popup, pinned by its record key (sub-popups stack on top of it). */
 export function contractPopup(page: Page, ctrtCd: string): Locator {
-  return page.locator('.ant-modal-wrap').filter({ has: page.locator(`[data-record-key="${ctrtCd}"]`) }).first();
+  return page
+    .locator('.ant-modal-wrap')
+    .filter({ has: page.locator(`[data-record-key="${ctrtCd}"]`) })
+    .first();
 }
 
 /** Opens a contract board, filters by the contract code and opens its popup. */
-export async function openContract(page: Page, kind: 'sale' | 'purchase' | 'consulting', ctrtCd: string): Promise<Locator> {
+export async function openContract(
+  page: Page,
+  kind: 'sale' | 'purchase' | 'consulting',
+  ctrtCd: string,
+): Promise<Locator> {
   const panel = await openScreen(page, CONTRACT_MENU[kind]);
   await panel.getByPlaceholder('Contract No. or keyword').fill(ctrtCd);
   await panel.getByPlaceholder('Contract No. or keyword').press('Enter');
@@ -103,7 +146,10 @@ export async function fillDate(scope: Locator, index: number, ddmmyyyy: string):
 
 /** Sub-popup on top, by title. */
 export function modalTitled(page: Page, title: string | RegExp): Locator {
-  return page.locator('.ant-modal-wrap').filter({ has: page.locator('.ant-modal-title', { hasText: title }) }).last();
+  return page
+    .locator('.ant-modal-wrap')
+    .filter({ has: page.locator('.ant-modal-title', { hasText: title }) })
+    .last();
 }
 
 /** Approval request popup: approver appr01, confirmation, submit; waits until it closes. */
@@ -117,7 +163,10 @@ export async function submitApprovalRequest(page: Page, title: string | RegExp):
 }
 
 /** Approve popup: tick and confirm (`Confirm`, or `Signing Complete` for signature steps). */
-export async function confirmApproval(page: Page, button: string | RegExp = /^(Confirm|Signing Complete)$/): Promise<void> {
+export async function confirmApproval(
+  page: Page,
+  button: string | RegExp = /^(Confirm|Signing Complete)$/,
+): Promise<void> {
   const approve = modalTitled(page, /^Approve$/);
   await expect(approve).toBeVisible();
   await approve.getByRole('checkbox').check();

@@ -76,7 +76,9 @@ export default function LabelTextPanel({
     if (defaultText === '') next[DEFAULT_LANG_CD] = SYS_MESSAGES.required;
     else {
       texts
-        .filter((item) => item.langCd !== DEFAULT_LANG_CD && !variablesMatch(defaultText, item.trslLtr))
+        .filter(
+          (item) => item.langCd !== DEFAULT_LANG_CD && !variablesMatch(defaultText, item.trslLtr),
+        )
         .forEach((item) => {
           next[item.langCd] = t('messages.system.label.variableMismatch');
         });
@@ -102,7 +104,8 @@ export default function LabelTextPanel({
       title: 'Language',
       dataIndex: 'langNm',
       width: '45%',
-      render: (value: string, row) => (row.langCd === DEFAULT_LANG_CD ? `${value} (default)` : value),
+      render: (value: string, row) =>
+        row.langCd === DEFAULT_LANG_CD ? `${value} (default)` : value,
     },
     {
       title: 'Text',
@@ -128,7 +131,9 @@ export default function LabelTextPanel({
             </div>
           )}
           {/* E01 sits under its own text box; other errors (variable mismatch) stay under the table. */}
-          {errors[row.langCd] === SYS_MESSAGES.required && <p className={styles.fieldError}>{SYS_MESSAGES.required}</p>}
+          {errors[row.langCd] === SYS_MESSAGES.required && (
+            <p className={styles.fieldError}>{SYS_MESSAGES.required}</p>
+          )}
         </>
       ),
     },
@@ -152,7 +157,12 @@ export default function LabelTextPanel({
         }
         primaryActions={
           canWrite && (
-            <SysButton look="navy" disabled={!selected || !dirty} loading={updateLabel.isPending} onClick={save}>
+            <SysButton
+              look="navy"
+              disabled={!selected || !dirty}
+              loading={updateLabel.isPending}
+              onClick={save}
+            >
               Save
             </SysButton>
           )
@@ -169,13 +179,17 @@ export default function LabelTextPanel({
           dataSource={selected ? rows : []}
           loading={loading}
           locale={{
-            emptyText: <span className={styles.emptyText}>{t('messages.system.label.emptyTextPanel')}</span>,
+            emptyText: (
+              <span className={styles.emptyText}>{t('messages.system.label.emptyTextPanel')}</span>
+            ),
           }}
           onRowClick={canWrite && selected ? (row) => setEditingLang(row.langCd) : undefined}
           selectedRowKey={editingLang}
         />
         {/* Same height as the list's pager slot, so both tables end on one line. */}
-        <div className={styles.pagerSlot}>{errorText && <p className={styles.panelError}>{errorText}</p>}</div>
+        <div className={styles.pagerSlot}>
+          {errorText && <p className={styles.panelError}>{errorText}</p>}
+        </div>
       </div>
     </>
   );

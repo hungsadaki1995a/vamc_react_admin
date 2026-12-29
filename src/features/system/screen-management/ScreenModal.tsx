@@ -13,7 +13,12 @@ import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import { POPUP_OPTIONS, SCREEN_TYPE_OPTIONS } from './screen-constants';
-import { useBusinessOptions, useCreateScreen, useDeleteScreen, useUpdateScreen } from './use-screens';
+import {
+  useBusinessOptions,
+  useCreateScreen,
+  useDeleteScreen,
+  useUpdateScreen,
+} from './use-screens';
 import styles from './screen-management.module.scss';
 
 // VPA090402P01 Screen Register / Edit.
@@ -22,7 +27,15 @@ import styles from './screen-management.module.scss';
 const SCREEN_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 const SCREEN_ID_DISALLOWED = /[^A-Za-z0-9_]/g;
 
-type Field = 'sysSeCd' | 'menuCd' | 'scrnId' | 'scrnNm' | 'cmpntPathNm' | 'lblCd' | 'popupYn' | 'scrnExpln';
+type Field =
+  | 'sysSeCd'
+  | 'menuCd'
+  | 'scrnId'
+  | 'scrnNm'
+  | 'cmpntPathNm'
+  | 'lblCd'
+  | 'popupYn'
+  | 'scrnExpln';
 
 interface ScreenModalProps {
   /** null = register. */
@@ -66,7 +79,8 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
   };
 
   const handleSubmit = async () => {
-    if (!checkRequired(values, ['sysSeCd', 'menuCd', 'scrnId', 'scrnNm', 'cmpntPathNm', 'popupYn'])) return;
+    if (!checkRequired(values, ['sysSeCd', 'menuCd', 'scrnId', 'scrnNm', 'cmpntPathNm', 'popupYn']))
+      return;
     if (isCreate && !SCREEN_ID_PATTERN.test(values.scrnId.trim())) {
       setError('scrnId', t('messages.system.screen.screenIdChars'));
       return;
@@ -86,7 +100,10 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
         await createScreen.mutateAsync(request);
         toast.success(SYS_MESSAGES.registered);
       } else {
-        await updateScreen.mutateAsync({ scrnId: item.scrnId, request: { ...request, scrnId: item.scrnId } });
+        await updateScreen.mutateAsync({
+          scrnId: item.scrnId,
+          request: { ...request, scrnId: item.scrnId },
+        });
         toast.success(SYS_MESSAGES.updated);
       }
       onClose();
@@ -114,7 +131,9 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
           toast.success(SYS_MESSAGES.deleted);
           onClose();
         } catch (e) {
-          toast.error(apiErrorCode(e) === 'SYS409' ? t('messages.system.screen.hasLabels') : errorMessage(e));
+          toast.error(
+            apiErrorCode(e) === 'SYS409' ? t('messages.system.screen.hasLabels') : errorMessage(e),
+          );
         }
       },
     });

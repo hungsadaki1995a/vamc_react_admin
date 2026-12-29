@@ -8,8 +8,20 @@ import { useNotify } from '@/hooks/use-notify';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { ZALO_ERRORS } from '@/api/system/zalo-api';
-import type { ZaloChangeHistory, ZaloSendMode, ZaloUser, ZaloUserMessage, ZaloUserType } from '@/api/system/zalo-api';
-import { DateTimeText, StatusBadge, SysButton, SysEmpty, SysTable } from '@/components/common/sys-ui/SysListUi';
+import type {
+  ZaloChangeHistory,
+  ZaloSendMode,
+  ZaloUser,
+  ZaloUserMessage,
+  ZaloUserType,
+} from '@/api/system/zalo-api';
+import {
+  DateTimeText,
+  StatusBadge,
+  SysButton,
+  SysEmpty,
+  SysTable,
+} from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
@@ -44,8 +56,20 @@ function buildHistoryColumns(t: TFunction): TableColumnsType<ZaloChangeHistory> 
       width: 130,
       render: (v: string) => <DateTimeText value={v} />,
     },
-    { title: t('zalo.users.history.columns.by'), dataIndex: 'chgBy', key: 'chgBy', align: 'center', width: 80, render: (v?: string) => actorText(v) },
-    { title: t('zalo.users.history.columns.event'), key: 'event', ellipsis: true, render: (_: unknown, row) => historyEventText(row) },
+    {
+      title: t('zalo.users.history.columns.by'),
+      dataIndex: 'chgBy',
+      key: 'chgBy',
+      align: 'center',
+      width: 80,
+      render: (v?: string) => actorText(v),
+    },
+    {
+      title: t('zalo.users.history.columns.event'),
+      key: 'event',
+      ellipsis: true,
+      render: (_: unknown, row) => historyEventText(row),
+    },
   ];
 }
 
@@ -59,7 +83,13 @@ function buildMessageColumns(t: TFunction): TableColumnsType<ZaloUserMessage> {
       width: 130,
       render: (v: string) => <DateTimeText value={v} />,
     },
-    { title: t('zalo.users.messages.columns.template'), dataIndex: 'tplCd', key: 'tplCd', ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: t('zalo.users.messages.columns.template'),
+      dataIndex: 'tplCd',
+      key: 'tplCd',
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: t('zalo.users.messages.columns.channel'),
       dataIndex: 'mode',
@@ -75,7 +105,9 @@ function buildMessageColumns(t: TFunction): TableColumnsType<ZaloUserMessage> {
       width: 80,
       render: (_: unknown, row) => (
         <span title={row.failRsn || undefined}>
-          <StatusBadge tone={row.success ? 'green' : 'red'}>{t(row.success ? 'zalo.common.success' : 'zalo.common.failed')}</StatusBadge>
+          <StatusBadge tone={row.success ? 'green' : 'red'}>
+            {t(row.success ? 'zalo.common.success' : 'zalo.common.failed')}
+          </StatusBadge>
         </span>
       ),
     },
@@ -96,11 +128,17 @@ export default function ZaloUserDetail({ zaloUserId, fallback, canWrite }: ZaloU
   const { confirm } = useSysDialogs();
   const [tab, setTab] = useState<TabKey>('general');
   const [testOpen, setTestOpen] = useState(false);
-  const [values, setValues] = useState<{ userTypeCd: ZaloUserType; userNo: string }>({ userTypeCd: 'MBR', userNo: '' });
+  const [values, setValues] = useState<{ userTypeCd: ZaloUserType; userNo: string }>({
+    userTypeCd: 'MBR',
+    userNo: '',
+  });
   const { errors, clearError, checkRequired, applyApiError } = useFieldErrors<FieldKey>();
   const { data: detail } = useZaloUser(zaloUserId);
   const { data: messages, isFetching: messagesLoading } = useZaloUserMessages(zaloUserId);
-  const { data: history, isFetching: historyLoading } = useZaloUserHistory(zaloUserId, tab === 'links');
+  const { data: history, isFetching: historyLoading } = useZaloUserHistory(
+    zaloUserId,
+    tab === 'links',
+  );
   const link = useLinkZaloUser();
   const unlink = useUnlinkZaloUser();
   const openSendHistory = useOpenZaloSendHistory();
@@ -116,17 +154,31 @@ export default function ZaloUserDetail({ zaloUserId, fallback, canWrite }: ZaloU
 
   const linked = user.linkStatus === 'LINKED';
   const at = (value?: string) => formatSysDateTime(value);
-  const followText = user.flwYn === 'Y' ? t('zalo.users.detail.followSince', { at: at(user.flwDt) }) : t('zalo.common.no');
-  const shareText = user.shareAgreYn === 'Y' ? t('zalo.users.detail.sharedPhone', { phone: user.telno || '-' }) : t('zalo.common.no');
+  const followText =
+    user.flwYn === 'Y'
+      ? t('zalo.users.detail.followSince', { at: at(user.flwDt) })
+      : t('zalo.common.no');
+  const shareText =
+    user.shareAgreYn === 'Y'
+      ? t('zalo.users.detail.sharedPhone', { phone: user.telno || '-' })
+      : t('zalo.common.no');
   const methodText =
     linked && user.linkMthdCd
-      ? t(user.linkMthdCd === 'AUTO' ? 'zalo.users.detail.methodAuto' : 'zalo.users.detail.methodManual', { at: at(user.linkDt) })
+      ? t(
+          user.linkMthdCd === 'AUTO'
+            ? 'zalo.users.detail.methodAuto'
+            : 'zalo.users.detail.methodManual',
+          { at: at(user.linkDt) },
+        )
       : '-';
 
   const handleLink = async () => {
     if (!checkRequired(values, ['userTypeCd', 'userNo'])) return;
     try {
-      await link.mutateAsync({ zaloUserId: user.zaloUserId, request: { userTypeCd: values.userTypeCd, userNo: values.userNo.trim() } });
+      await link.mutateAsync({
+        zaloUserId: user.zaloUserId,
+        request: { userTypeCd: values.userTypeCd, userNo: values.userNo.trim() },
+      });
       toast.success(t('messages.zalo.linked'));
       setValues({ userTypeCd: 'MBR', userNo: '' });
     } catch (error) {
@@ -157,7 +209,10 @@ export default function ZaloUserDetail({ zaloUserId, fallback, canWrite }: ZaloU
   const tabs = [
     { key: 'general' as const, label: t('zalo.users.tabs.general') },
     { key: 'links' as const, label: t('zalo.users.tabs.links') },
-    { key: 'messages' as const, label: t('zalo.users.tabs.messages', { count: messages?.length ?? 0 }) },
+    {
+      key: 'messages' as const,
+      label: t('zalo.users.tabs.messages', { count: messages?.length ?? 0 }),
+    },
   ];
 
   return (
@@ -181,7 +236,9 @@ export default function ZaloUserDetail({ zaloUserId, fallback, canWrite }: ZaloU
         tab === 'general' &&
         canWrite && (
           <>
-            <SysButton onClick={() => setTestOpen(true)}>{t('zalo.users.buttons.testMessage')}</SysButton>
+            <SysButton onClick={() => setTestOpen(true)}>
+              {t('zalo.users.buttons.testMessage')}
+            </SysButton>
             {!linked && (
               <SysButton look="navy" loading={link.isPending} onClick={() => void handleLink()}>
                 {t('zalo.users.buttons.link')}
@@ -218,7 +275,10 @@ export default function ZaloUserDetail({ zaloUserId, fallback, canWrite }: ZaloU
                       { value: 'EMP', label: t('zalo.userTypes.EMP') },
                     ]}
                     onChange={(e) => {
-                      setValues((prev) => ({ ...prev, userTypeCd: e.target.value as ZaloUserType }));
+                      setValues((prev) => ({
+                        ...prev,
+                        userTypeCd: e.target.value as ZaloUserType,
+                      }));
                       clearError('userTypeCd');
                     }}
                   />

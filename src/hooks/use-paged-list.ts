@@ -48,7 +48,10 @@ export function usePagedList<F>(
   const [page, setPage] = useState(1);
   const [sort, setSortState] = useState<SortState | undefined>(defaultSort);
 
-  const setDraft = useCallback((patch: Partial<F>) => setDraftState((prev) => ({ ...prev, ...patch })), []);
+  const setDraft = useCallback(
+    (patch: Partial<F>) => setDraftState((prev) => ({ ...prev, ...patch })),
+    [],
+  );
 
   const search = useCallback(
     (patch?: Partial<F>) => {

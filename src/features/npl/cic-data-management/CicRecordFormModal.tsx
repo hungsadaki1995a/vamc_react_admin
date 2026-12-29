@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import type { CicField, CicRecord, CicSheetConfig } from './cic-fields';
@@ -35,7 +40,13 @@ interface CicRecordFormModalProps {
   onClose: () => void;
 }
 
-export default function CicRecordFormModal({ config, record, records, onSaved, onClose }: CicRecordFormModalProps) {
+export default function CicRecordFormModal({
+  config,
+  record,
+  records,
+  onSaved,
+  onClose,
+}: CicRecordFormModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const editing = Boolean(record);
@@ -83,7 +94,9 @@ export default function CicRecordFormModal({ config, record, records, onSaved, o
       toast.success(SYS_MESSAGES.updated);
       return;
     }
-    const existing = records.find((candidate) => sameKey(candidate.values, saved, config.keyFields));
+    const existing = records.find((candidate) =>
+      sameKey(candidate.values, saved, config.keyFields),
+    );
     if (existing) {
       // C01: same key already registered → overwrite with the entered values.
       dialog.confirm({
@@ -104,7 +117,9 @@ export default function CicRecordFormModal({ config, record, records, onSaved, o
 
   const renderControl = (key: string, field: CicField) => {
     if (key === 'no') {
-      return <TextInput value={record ? String(record.no) : ''} placeholder="Auto-numbered" disabled />;
+      return (
+        <TextInput value={record ? String(record.no) : ''} placeholder="Auto-numbered" disabled />
+      );
     }
     const value = values[key] ?? '';
     const disabled = editing && config.keyFields.includes(key);
@@ -138,7 +153,12 @@ export default function CicRecordFormModal({ config, record, records, onSaved, o
         maxLength={TEXT_MAX}
         disabled={disabled}
         onChange={(event) =>
-          change(key, field.type === 'number' ? event.target.value.replace(NUMBER_DISALLOWED, '') : event.target.value)
+          change(
+            key,
+            field.type === 'number'
+              ? event.target.value.replace(NUMBER_DISALLOWED, '')
+              : event.target.value,
+          )
         }
       />
     );

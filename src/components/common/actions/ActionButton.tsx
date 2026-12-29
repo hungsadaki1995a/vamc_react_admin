@@ -1,17 +1,16 @@
 import { Button, type ButtonProps } from 'antd';
-import {
-  CloseOutlined,
-  DownloadOutlined,
-  SearchOutlined,
-  UploadOutlined,
-} from '@ant-design/icons';
+import { CloseOutlined, DownloadOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import type { CSSProperties } from 'react';
 import { excelFilled, refresh } from '@/assets/images';
 import styles from './action-button.module.scss';
 
 /** Design-system SVG drawn as a mask so it follows the button's text colour (hover / disabled). */
 const maskIcon = (src: string) => (
-  <span className={styles.maskIcon} style={{ '--icon-src': `url("${src}")` } as CSSProperties} aria-hidden="true" />
+  <span
+    className={styles.maskIcon}
+    style={{ '--icon-src': `url("${src}")` } as CSSProperties}
+    aria-hidden="true"
+  />
 );
 import type {
   ActionButtonAction,
@@ -85,7 +84,9 @@ export default function ActionButton({
   const resolvedIntent = intent ?? defaults?.intent ?? 'quaternary';
   // An explicit intent brings its own default appearance; otherwise the action's.
   const resolvedAppearance =
-    appearance ?? (intent ? undefined : defaults?.appearance) ?? resolveDefaultAppearance(resolvedIntent);
+    appearance ??
+    (intent ? undefined : defaults?.appearance) ??
+    resolveDefaultAppearance(resolvedIntent);
   const resolvedType =
     type ??
     (resolvedIntent === 'primary' && resolvedAppearance === 'filled'

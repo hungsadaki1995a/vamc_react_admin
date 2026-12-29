@@ -28,7 +28,14 @@ function buildTypeColumns(t: TFunction): TableColumnsType<ZaloTypeCost> {
       ellipsis: true,
       render: (v: ZaloTypeCost['zaloMsgTypeCd']) => `${priceTypeLabel(v)} · ${priceChannel(v)}`,
     },
-    { title: t('zalo.limits.cost.columns.sent'), dataIndex: 'sent', key: 'sent', align: 'right', width: 90, render: (v: number) => num(v) },
+    {
+      title: t('zalo.limits.cost.columns.sent'),
+      dataIndex: 'sent',
+      key: 'sent',
+      align: 'right',
+      width: 90,
+      render: (v: number) => num(v),
+    },
     {
       title: t('zalo.limits.cost.columns.price'),
       dataIndex: 'untprc',
@@ -37,7 +44,14 @@ function buildTypeColumns(t: TFunction): TableColumnsType<ZaloTypeCost> {
       width: 90,
       render: (v?: number | null) => num(v),
     },
-    { title: t('zalo.limits.cost.columns.amount'), dataIndex: 'amount', key: 'amount', align: 'right', width: 110, render: (v: number) => num(v) },
+    {
+      title: t('zalo.limits.cost.columns.amount'),
+      dataIndex: 'amount',
+      key: 'amount',
+      align: 'right',
+      width: 110,
+      render: (v: number) => num(v),
+    },
   ];
 }
 
@@ -50,8 +64,22 @@ function buildSenderColumns(t: TFunction): TableColumnsType<ZaloSenderCost> {
       ellipsis: true,
       render: (v: string) => (v === 'SYSTEM' ? t('zalo.limits.cost.systemSender') : actorText(v)),
     },
-    { title: t('zalo.limits.cost.columns.sent'), dataIndex: 'sent', key: 'sent', align: 'right', width: 90, render: (v: number) => num(v) },
-    { title: t('zalo.limits.cost.columns.amount'), dataIndex: 'amount', key: 'amount', align: 'right', width: 110, render: (v: number) => num(v) },
+    {
+      title: t('zalo.limits.cost.columns.sent'),
+      dataIndex: 'sent',
+      key: 'sent',
+      align: 'right',
+      width: 90,
+      render: (v: number) => num(v),
+    },
+    {
+      title: t('zalo.limits.cost.columns.amount'),
+      dataIndex: 'amount',
+      key: 'amount',
+      align: 'right',
+      width: 110,
+      render: (v: number) => num(v),
+    },
     {
       title: t('zalo.limits.cost.columns.share'),
       dataIndex: 'sharePct',
@@ -95,17 +123,28 @@ export default function ZaloCostSummary() {
             />
           </span>
         }
-        actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(monthParam)} />}
+        actions={
+          <SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(monthParam)} />
+        }
       />
       <SysFieldGrid columns={2} labelWidth={170}>
         <SysField label={t('zalo.limits.cost.budget', { code: data?.budgetLmtCd ?? '-' })}>
-          {budget === null ? t('zalo.limits.cost.noBudget') : <span><strong>{num(budget)}</strong> ₫</span>}
+          {budget === null ? (
+            t('zalo.limits.cost.noBudget')
+          ) : (
+            <span>
+              <strong>{num(budget)}</strong> ₫
+            </span>
+          )}
         </SysField>
         <SysField label={t('zalo.limits.cost.spent')}>
           <span className={styles.spentCell} data-level={usageLevel(pct)}>
             {budget !== null && (
               <span className={styles.usageTrack}>
-                <span className={styles.usageFill} style={{ '--usage-pct': `${pct}%` } as CSSProperties} />
+                <span
+                  className={styles.usageFill}
+                  style={{ '--usage-pct': `${pct}%` } as CSSProperties}
+                />
               </span>
             )}
             <span>

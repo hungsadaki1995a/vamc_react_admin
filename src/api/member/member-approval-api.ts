@@ -1,4 +1,5 @@
 import { apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { getApprovalCandidates } from '@/api/common/approval-api';
 
 // Member sign-up API — MemberApprovalController (`/api/v1/members/{mbrNo}/…`) and ApprovalController
 // (`/api/v1/approvals/…`), process PROC_MBR_JOIN, guard menu A03010000. Screens ADF1234 P08–P12.
@@ -14,7 +15,13 @@ export type ApprovalStage = 'NOT_RECEIVED' | 'REQUESTED' | 'IN_PROGRESS' | 'APPR
  * What the signed-in employee may do now. Step 1: RECEIVE, CHECK_DOCUMENTS, ASSIGN. Step 2: REQUEST (complete).
  * DECIDE only for an application received before 2026-11-22 that still waits for its approver.
  */
-export type ApprovalAction = 'RECEIVE' | 'CHECK_DOCUMENTS' | 'ASSIGN' | 'REQUEST' | 'DECIDE' | 'VIEW';
+export type ApprovalAction =
+  | 'RECEIVE'
+  | 'CHECK_DOCUMENTS'
+  | 'ASSIGN'
+  | 'REQUEST'
+  | 'DECIDE'
+  | 'VIEW';
 export type YesNo = 'Y' | 'N';
 
 export interface ApprovalActor {
@@ -75,7 +82,8 @@ const APPROVALS = '/api/v1/approvals';
 const member = (mbrNo: string) => `${MEMBERS}/${encodeURIComponent(mbrNo)}`;
 const session = (atrzHstryId: string) => `${APPROVALS}/${encodeURIComponent(atrzHstryId)}`;
 
-export const getMemberApprovalContext = (mbrNo: string) => apiGet<MemberApprovalContext>(`${member(mbrNo)}/approval`);
+export const getMemberApprovalContext = (mbrNo: string) =>
+  apiGet<MemberApprovalContext>(`${member(mbrNo)}/approval`);
 
 /**
  * Employees who can hold the given step of the member sign-up process. With `atrzHstryId` (a session in
@@ -83,14 +91,15 @@ export const getMemberApprovalContext = (mbrNo: string) => apiGet<MemberApproval
  * save, so editing the process mid-session does not shift the list.
  */
 export const getMemberApprovalCandidates = (stpNo: number, atrzHstryId?: string | null) =>
-  apiGet<ApprovalCandidate[]>(`${APPROVALS}/candidates`, {
+  getApprovalCandidates({
     atrzProcCd: MEMBER_JOIN_PROCESS,
     stpNo,
     ...(atrzHstryId ? { atrzHstryId } : {}),
   });
 
 /** Step 1: receive the application; the receiver holds step 1. */
-export const receiveMemberApplication = (mbrNo: string) => apiPost<unknown>(`${member(mbrNo)}/approvals/receive`);
+export const receiveMemberApplication = (mbrNo: string) =>
+  apiPost<unknown>(`${member(mbrNo)}/approvals/receive`);
 
 /** Original documents complete; posted by the officer at step 2 it also completes the sign-up (2026-11-23). */
 export const completeMemberDocuments = (mbrNo: string) =>

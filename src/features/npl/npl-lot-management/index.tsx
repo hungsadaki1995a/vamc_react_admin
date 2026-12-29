@@ -30,7 +30,12 @@ import LotFormModal from './LotFormModal';
 import LotUploadModal from './LotUploadModal';
 import { INITIAL_FILTER, LOT_KEYWORD_MAX, LOT_TITLE, toLotSearch } from './lot-utils';
 import type { LotFilter } from './lot-utils';
-import { useDownloadNplLotTemplate, useDownloadNplLotsExcel, useNplLot, useNplLots } from './use-npl-lots';
+import {
+  useDownloadNplLotTemplate,
+  useDownloadNplLotsExcel,
+  useNplLot,
+  useNplLots,
+} from './use-npl-lots';
 import styles from './npl-lot-management.module.scss';
 
 // NPL LOT Change Management (VPA04050001, menu A04050000): LOTs (left) + NPLs of the selected LOT (right).
@@ -62,8 +67,21 @@ const COLUMNS: TableColumnsType<NplLotItem> = [
       </button>
     ),
   },
-  { title: 'LOT Name', dataIndex: 'bndLotNm', sorter: true, ellipsis: true, render: (v?: string) => v || '-' },
-  { title: 'NPLs', dataIndex: 'nplCnt', sorter: true, width: 74, align: 'right', render: (v?: number) => v ?? 0 },
+  {
+    title: 'LOT Name',
+    dataIndex: 'bndLotNm',
+    sorter: true,
+    ellipsis: true,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: 'NPLs',
+    dataIndex: 'nplCnt',
+    sorter: true,
+    width: 74,
+    align: 'right',
+    render: (v?: number) => v ?? 0,
+  },
   {
     title: 'Total Outstanding Principal Sum',
     dataIndex: 'prnBlncSum',
@@ -85,7 +103,10 @@ const COLUMNS: TableColumnsType<NplLotItem> = [
 export default function NplLotManagement() {
   const { canWrite } = useMenuPermission();
   const { guardDiscard } = useSysDialogs();
-  const list = usePagedList<LotFilter>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE, defaultSort: DEFAULT_SORT });
+  const list = usePagedList<LotFilter>(INITIAL_FILTER, {
+    pageSize: SYS_CODE_PAGE_SIZE,
+    defaultSort: DEFAULT_SORT,
+  });
   const search = toLotSearch(list.applied);
   const { data, isFetching, refetch } = useNplLots(search, list.pageQuery);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -178,7 +199,10 @@ export default function NplLotManagement() {
                 primaryActions={
                   canWrite && (
                     <>
-                      <SysButton disabled={!lot.data} onClick={() => lot.data && setFormTarget(lot.data)}>
+                      <SysButton
+                        disabled={!lot.data}
+                        onClick={() => lot.data && setFormTarget(lot.data)}
+                      >
                         Edit
                       </SysButton>
                       <SysButton look="navy" onClick={() => setFormTarget('new')}>
@@ -203,7 +227,12 @@ export default function NplLotManagement() {
                 onRowClick={selectLot}
                 selectedRowKey={selectedId}
               />
-              <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+              <SysPager
+                page={list.page}
+                pageSize={SYS_CODE_PAGE_SIZE}
+                total={total}
+                onChange={list.setPage}
+              />
             </div>
           </>
         }
@@ -220,7 +249,10 @@ export default function NplLotManagement() {
       />
 
       {formTarget && (
-        <LotFormModal lot={formTarget === 'new' ? undefined : formTarget} onClose={() => setFormTarget(null)} />
+        <LotFormModal
+          lot={formTarget === 'new' ? undefined : formTarget}
+          onClose={() => setFormTarget(null)}
+        />
       )}
       {uploading && <LotUploadModal onClose={() => setUploading(false)} />}
     </SysPage>

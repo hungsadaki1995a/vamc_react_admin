@@ -12,8 +12,8 @@ import type { ApiResponse } from '@/lib/api/types';
 
 /** Single supported language entry (LANG_MNG) */
 export interface LangItem {
-  langCd:   string;
-  langNm:   string;
+  langCd: string;
+  langNm: string;
   sortSeq?: number;
 }
 

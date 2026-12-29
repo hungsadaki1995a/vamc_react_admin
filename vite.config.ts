@@ -1,15 +1,15 @@
-import { defineConfig, loadEnv } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import path from 'path';
 
 export default defineConfig(({ mode }) => {
   // Backend the dev server proxies `/api` to. Override per machine in `.env.local`
   // (e.g. VITE_API_PROXY_TARGET=http://localhost:7200 for the local admin backend).
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const proxyTarget = (env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8080').replace(/\/+$/, '')
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const proxyTarget = (env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8080').replace(/\/+$/, '');
   // Origin sent to the backend must be in its CORS allow-list, which names `localhost`.
-  const proxyOrigin = proxyTarget.replace('127.0.0.1', 'localhost')
+  const proxyOrigin = proxyTarget.replace('127.0.0.1', 'localhost');
 
   return {
     plugins: [react(), tailwindcss()],
@@ -50,7 +50,8 @@ export default defineConfig(({ mode }) => {
             // Heavy editors — loaded lazily via componentRegistry
             if (id.includes('@univerjs') || id.includes('univer')) return 'editor-univer';
             if (id.includes('@tiptap') || id.includes('prosemirror')) return 'editor-tiptap';
-            if (id.includes('@monaco-editor') || id.includes('monaco-editor')) return 'editor-monaco';
+            if (id.includes('@monaco-editor') || id.includes('monaco-editor'))
+              return 'editor-monaco';
 
             // Data-heavy libraries
             if (id.includes('xlsx')) return 'xlsx';
@@ -58,13 +59,25 @@ export default defineConfig(({ mode }) => {
             if (id.includes('chart.js') || id.includes('chartjs')) return 'chartjs';
 
             // Ant Design + rc-* + @rc-component/* components (large, split from main bundle)
-            if (id.includes('antd') || id.includes('@ant-design') || id.includes('/rc-') || id.includes('@rc-component')) return 'antd-vendor';
+            if (
+              id.includes('antd') ||
+              id.includes('@ant-design') ||
+              id.includes('/rc-') ||
+              id.includes('@rc-component')
+            )
+              return 'antd-vendor';
 
             // React core — must include react/ itself, not just react-dom
-            if (/[/\\]node_modules[/\\](react|react-dom|react-router(?:-dom)?|scheduler)[/\\]/.test(id)) return 'react-vendor';
+            if (
+              /[/\\]node_modules[/\\](react|react-dom|react-router(?:-dom)?|scheduler)[/\\]/.test(
+                id,
+              )
+            )
+              return 'react-vendor';
 
             // State & data fetching
-            if (id.includes('zustand') || id.includes('@tanstack') || id.includes('axios')) return 'state-vendor';
+            if (id.includes('zustand') || id.includes('@tanstack') || id.includes('axios'))
+              return 'state-vendor';
 
             // Remaining node_modules → vendor bundle
             return 'vendor';
@@ -72,5 +85,5 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-  }
-})
+  };
+});

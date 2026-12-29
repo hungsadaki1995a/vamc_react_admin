@@ -36,7 +36,8 @@ export default function ZaloTestSendModal({ tplCd, onClose }: ZaloTestSendModalP
       toast.success(sentMessage(response.data));
       onClose();
     } catch (failure) {
-      if (apiErrorCode(failure) === ZALO_ERRORS.invalidPhone) setError(t('messages.zalo.invalidPhone'));
+      if (apiErrorCode(failure) === ZALO_ERRORS.invalidPhone)
+        setError(t('messages.zalo.invalidPhone'));
       else if (isBlockedSend(failure)) alert(errorMessage(failure));
       else toast.error(errorMessage(failure));
     }

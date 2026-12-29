@@ -16,7 +16,11 @@ export const toSavedFile = (file: TradeFile): NplFile => ({
 
 let localSeq = 0;
 
-export const toLocalFile = (file: File): NplFile => ({ key: `local-${++localSeq}`, name: file.name, local: file });
+export const toLocalFile = (file: File): NplFile => ({
+  key: `local-${++localSeq}`,
+  name: file.name,
+  local: file,
+});
 
 /** Previews (new tab) or saves a picked file from the browser memory. */
 export function openLocalFile(file: File, save: boolean) {

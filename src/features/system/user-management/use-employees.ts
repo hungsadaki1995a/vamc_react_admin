@@ -23,7 +23,8 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 const EMPLOYEE_KEYS = {
   all: ['system', 'employees'] as const,
   lists: ['system', 'employees', 'list'] as const,
-  list: (search: EmployeeSearch, query: PageQuery) => ['system', 'employees', 'list', search, query] as const,
+  list: (search: EmployeeSearch, query: PageQuery) =>
+    ['system', 'employees', 'list', search, query] as const,
   details: ['system', 'employees', 'detail'] as const,
   detail: (empNo: string | null) => ['system', 'employees', 'detail', empNo] as const,
 };
@@ -33,18 +34,26 @@ const AFTER_SAVE = { invalidate: [EMPLOYEE_KEYS.lists], markStale: [EMPLOYEE_KEY
 
 /** Paged employee list (20 rows). */
 export function useEmployees(search: EmployeeSearch, query: PageQuery) {
-  return useApiQuery<PageResponse<Employee>>(EMPLOYEE_KEYS.list(search, query), () => getEmployees(search, query), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<Employee>>(
+    EMPLOYEE_KEYS.list(search, query),
+    () => getEmployees(search, query),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** Employee detail for the edit popup; skipped while `empNo` is null. */
 export function useEmployee(empNo: string | null) {
-  return useApiQuery<EmployeeDetail>(EMPLOYEE_KEYS.detail(empNo), () => getEmployee(empNo as string), {
-    enabled: empNo !== null,
-    gcTime: 0,
-    retry: false,
-  });
+  return useApiQuery<EmployeeDetail>(
+    EMPLOYEE_KEYS.detail(empNo),
+    () => getEmployee(empNo as string),
+    {
+      enabled: empNo !== null,
+      gcTime: 0,
+      retry: false,
+    },
+  );
 }
 
 export function useEmployeesExcel() {
@@ -61,7 +70,10 @@ export interface UpdateEmployeeVariables {
 }
 
 export function useUpdateEmployee() {
-  return useApiAction(({ empNo, request }: UpdateEmployeeVariables) => updateEmployee(empNo, request), AFTER_SAVE);
+  return useApiAction(
+    ({ empNo, request }: UpdateEmployeeVariables) => updateEmployee(empNo, request),
+    AFTER_SAVE,
+  );
 }
 
 export function useDeleteEmployee() {

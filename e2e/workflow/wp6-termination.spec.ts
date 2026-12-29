@@ -1,14 +1,33 @@
 import { expect, test } from '@playwright/test';
-import { api, CONTRACT_PATH, getContract, payOpenFees, prepareContractInProgress, shot } from '../support/trade-setup';
+import {
+  api,
+  CONTRACT_PATH,
+  getContract,
+  payOpenFees,
+  prepareContractInProgress,
+  shot,
+} from '../support/trade-setup';
 import type { TradeKind } from '../support/trade-setup';
-import { confirmApproval, modalTitled, openContract, staffPage, submitApprovalRequest, uploadSamplePdf } from '../support/workflow-ui';
+import {
+  confirmApproval,
+  modalTitled,
+  openContract,
+  staffPage,
+  submitApprovalRequest,
+  uploadSamplePdf,
+} from '../support/workflow-ui';
 import type { Browser, Locator, Page } from '@playwright/test';
 
 // WP6 acceptance: termination chain (register → approval → minutes → minutes signature → signed scan → close)
 // for a sold sale contract (CMPL → CMPTN), an unsold one (CMPL refused by the server guard, then CNCL → CNCLN)
 // and a consulting contract (no Expired reason; CNCL).
 
-async function terminationTab(browser: Browser, as: 'prcs01' | 'appr01', kind: TradeKind, ctrtCd: string): Promise<{ page: Page; popup: Locator }> {
+async function terminationTab(
+  browser: Browser,
+  as: 'prcs01' | 'appr01',
+  kind: TradeKind,
+  ctrtCd: string,
+): Promise<{ page: Page; popup: Locator }> {
   const page = await staffPage(browser, as);
   const popup = await openContract(page, kind, ctrtCd);
   await popup.getByRole('tab', { name: /^Termination/ }).click();
@@ -24,9 +43,17 @@ async function approveAs(browser: Browser, kind: TradeKind, ctrtCd: string): Pro
 }
 
 const endStatus = async (kind: TradeKind, ctrtCd: string) =>
-  ((await getContract(kind, ctrtCd)) as unknown as { terminations?: { endSttsCd?: string }[] }).terminations?.at(-1)?.endSttsCd;
+  (
+    (await getContract(kind, ctrtCd)) as unknown as { terminations?: { endSttsCd?: string }[] }
+  ).terminations?.at(-1)?.endSttsCd;
 
-async function register(page: Page, popup: Locator, reason: string, note?: string, refund = false): Promise<void> {
+async function register(
+  page: Page,
+  popup: Locator,
+  reason: string,
+  note?: string,
+  refund = false,
+): Promise<void> {
   await popup.getByRole('button', { name: 'Register Termination' }).click();
   const modal = modalTitled(page, 'Register Termination');
   await modal.getByText(reason, { exact: true }).click();
@@ -36,7 +63,12 @@ async function register(page: Page, popup: Locator, reason: string, note?: strin
 }
 
 /** From a registered termination to the closed contract, through the UI. */
-async function runChain(browser: Browser, kind: TradeKind, ctrtCd: string, final: 'CMPTN' | 'CNCLN'): Promise<void> {
+async function runChain(
+  browser: Browser,
+  kind: TradeKind,
+  ctrtCd: string,
+  final: 'CMPTN' | 'CNCLN',
+): Promise<void> {
   let { page, popup } = await terminationTab(browser, 'prcs01', kind, ctrtCd);
   await popup.getByRole('button', { name: 'Request Termination Approval' }).click();
   await submitApprovalRequest(page, 'Request Termination Approval');
@@ -70,7 +102,11 @@ test('W6-1 sale: completed termination after the sale and the fees', async ({ br
   test.info().annotations.push({ type: 'record', description: `sale CMPL ${ctrtCd}` });
   await payOpenFees('sale', ctrtCd);
   const today = new Date().toISOString().slice(0, 10);
-  await api('prcs01', 'POST', `${CONTRACT_PATH.sale}/${ctrtCd}/sale-completion`, { trdCnclsDt: today, rltrPrc: 900000000, finalFeeAmt: 100000000 });
+  await api('prcs01', 'POST', `${CONTRACT_PATH.sale}/${ctrtCd}/sale-completion`, {
+    trdCnclsDt: today,
+    rltrPrc: 900000000,
+    finalFeeAmt: 100000000,
+  });
   await payOpenFees('sale', ctrtCd);
 
   const { page, popup } = await terminationTab(browser, 'prcs01', 'sale', ctrtCd);
@@ -80,7 +116,9 @@ test('W6-1 sale: completed termination after the sale and the fees', async ({ br
   await runChain(browser, 'sale', ctrtCd, 'CMPTN');
 });
 
-test('W6-2 sale: Completed refused before the sale, then early termination with refund', async ({ browser }) => {
+test('W6-2 sale: Completed refused before the sale, then early termination with refund', async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   const ctrtCd = await prepareContractInProgress('sale');
   test.info().annotations.push({ type: 'record', description: `sale CNCL ${ctrtCd}` });
@@ -92,7 +130,13 @@ test('W6-2 sale: Completed refused before the sale, then early termination with 
   await modalTitled(page, 'Register Termination').getByRole('button', { name: 'Cancel' }).click();
   expect((await getContract('sale', ctrtCd)).ctrtSttsCd).toBe('PROGS');
 
-  await register(page, popup, 'Early termination', 'Customer ended the brokerage by agreement (e2e).', true);
+  await register(
+    page,
+    popup,
+    'Early termination',
+    'Customer ended the brokerage by agreement (e2e).',
+    true,
+  );
   await expect.poll(async () => (await getContract('sale', ctrtCd)).ctrtSttsCd).toBe('ENDING');
   await page.context().close();
   await runChain(browser, 'sale', ctrtCd, 'CNCLN');
@@ -107,8 +151,15 @@ test('W6-3 consulting: no Expired reason; early termination to the end', async (
   const modal = modalTitled(page, 'Register Termination');
   await expect(modal.getByText('Expired', { exact: true })).toHaveCount(0);
   await modal.getByRole('button', { name: 'Cancel' }).click();
-  await register(page, popup, 'Early termination', 'Consulting stopped at the customer request (e2e).');
-  await expect.poll(async () => (await getContract('consulting', ctrtCd)).ctrtSttsCd).toBe('ENDING');
+  await register(
+    page,
+    popup,
+    'Early termination',
+    'Consulting stopped at the customer request (e2e).',
+  );
+  await expect
+    .poll(async () => (await getContract('consulting', ctrtCd)).ctrtSttsCd)
+    .toBe('ENDING');
   await page.context().close();
   await runChain(browser, 'consulting', ctrtCd, 'CNCLN');
 });

@@ -69,7 +69,10 @@ export default function EmailVerificationForm() {
             control={form.control}
             rules={{ required: t('auth.findId.nameRequired') }}
             render={({ field, fieldState }) => (
-              <Form.Item validateStatus={fieldState.error ? 'error' : ''} help={fieldState.error?.message}>
+              <Form.Item
+                validateStatus={fieldState.error ? 'error' : ''}
+                help={fieldState.error?.message}
+              >
                 <TextInput
                   {...field}
                   id="findId_email_name"

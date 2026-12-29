@@ -8,7 +8,12 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
@@ -98,7 +103,11 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
 
   const [values, setValues] = useState<CollateralValues>(() => toValues(asset));
   const [branch, setBranch] = useState<BranchValue | null>(() =>
-    toBranch(asset?.fnstBrnchCd, { fnstCd: asset?.fnstCd, fnstNm: asset?.fnstNm, fnstBrnchNm: asset?.fnstBrnchNm }),
+    toBranch(asset?.fnstBrnchCd, {
+      fnstCd: asset?.fnstCd,
+      fnstNm: asset?.fnstNm,
+      fnstBrnchNm: asset?.fnstBrnchNm,
+    }),
   );
   const [jointBranch, setJointBranch] = useState<BranchValue | null>(() =>
     toBranch(asset?.jntBrnCd, { fnstBrnchNm: asset?.jntBrnNm }),
@@ -158,16 +167,24 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     t('messages.npl.cicRequired', { item: COLLATERAL_FIELDS[key].label });
   const fieldError = (key: CollateralFieldKey): string | undefined => {
     if (isRequired(key) && !values[key]?.trim()) return requiredMessage(key);
-    if (key === 'mnftrYr' && (isVehicle || isMachinery) && values.mnftrYr && !/^\d{4}$/.test(values.mnftrYr)) {
+    if (
+      key === 'mnftrYr' &&
+      (isVehicle || isMachinery) &&
+      values.mnftrYr &&
+      !/^\d{4}$/.test(values.mnftrYr)
+    ) {
       return t('messages.npl.cltrYear');
     }
     return undefined;
   };
-  const shownError = (key: CollateralFieldKey) => (checked ? (fieldError(key) ?? serverErrors[key]) : undefined);
+  const shownError = (key: CollateralFieldKey) =>
+    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
 
   const handleSubmit = async () => {
     setChecked(true);
-    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some((key) => fieldError(key));
+    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some((key) =>
+      fieldError(key),
+    );
     if (invalid || !branch || branch.fnstCd == null) return;
     stored.current ??= toStoredFiles(asset);
     try {
@@ -222,7 +239,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
-        return values.mctpvCd ? (districts.data ?? []).map((row) => ({ value: row.distCd, label: row.distNm })) : [];
+        return values.mctpvCd
+          ? (districts.data ?? []).map((row) => ({ value: row.distCd, label: row.distNm }))
+          : [];
       default:
         return [];
     }
@@ -234,7 +253,13 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
 
     if (key === 'cltrAstCd') return <TextInput value={value || 'Auto-numbered'} disabled />;
     if (key === 'lat' || key === 'lng') {
-      return <TextInput value={value} placeholder="Auto-filled when address location is checked" disabled />;
+      return (
+        <TextInput
+          value={value}
+          placeholder="Auto-filled when address location is checked"
+          disabled
+        />
+      );
     }
     if (field.type === 'select') {
       const options = selectOptions(key);
@@ -332,7 +357,12 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   );
 
   /** Branches come from Finance Code Management, so they are picked in Creditor Search instead of typed. */
-  const renderBranchInput = (value: string, target: BranchPicker, locked: boolean, onClear?: () => void) =>
+  const renderBranchInput = (
+    value: string,
+    target: BranchPicker,
+    locked: boolean,
+    onClear?: () => void,
+  ) =>
     locked ? (
       <TextInput value={value || '-'} disabled />
     ) : (
@@ -362,7 +392,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <OcrAutoFill
           confirmReplace={editing}
           unavailableMessage={t('messages.npl.cltrOcrUnavailable')}
-          onAttach={(added) => changeDocuments('legal', [...files.legal, ...added.map(toLocalFile)])}
+          onAttach={(added) =>
+            changeDocuments('legal', [...files.legal, ...added.map(toLocalFile)])
+          }
         />
 
         <SysFormSection title="Basic Information">
@@ -373,7 +405,11 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               required
               error={checked && branch?.fnstCd == null ? requiredMessage('branchCd') : undefined}
             >
-              {renderBranchInput(branch ? String(branch.fnstBrnchCd) : '', 'creditor', branchLocked)}
+              {renderBranchInput(
+                branch ? String(branch.fnstBrnchCd) : '',
+                'creditor',
+                branchLocked,
+              )}
             </SysField>
             <SysField label={COLLATERAL_FIELDS.branchNm.label}>
               {renderBranchInput(
@@ -395,7 +431,11 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               <SysField label="AI Estimated Price" span="full">
                 <div className={styles.aiPrice}>
                   <span>-</span>
-                  <SysButton onClick={() => dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })}>
+                  <SysButton
+                    onClick={() =>
+                      dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })
+                    }
+                  >
                     Calculate AI Estimated Price
                   </SysButton>
                 </div>
@@ -412,7 +452,14 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <SysFormSection title="Rights Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(
-              ['ownNam', 'ownTypCd', 'cltrAstLglSttsCd', 'cltrAstLglSttsEtcCn', 'notarYn', 'cltrRghtStngRegYn'],
+              [
+                'ownNam',
+                'ownTypCd',
+                'cltrAstLglSttsCd',
+                'cltrAstLglSttsEtcCn',
+                'notarYn',
+                'cltrRghtStngRegYn',
+              ],
               ['cltrAstLglSttsCd'],
             )}
             <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
@@ -428,20 +475,26 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 value={jointCustomer.number}
                 placeholder="Customer No."
                 maxLength={100}
-                onChange={(event) => setJointCustomer((current) => ({ ...current, number: event.target.value }))}
+                onChange={(event) =>
+                  setJointCustomer((current) => ({ ...current, number: event.target.value }))
+                }
               />
               <TextInput
                 value={jointCustomer.name}
                 placeholder="Customer Name"
                 maxLength={200}
-                onChange={(event) => setJointCustomer((current) => ({ ...current, name: event.target.value }))}
+                onChange={(event) =>
+                  setJointCustomer((current) => ({ ...current, name: event.target.value }))
+                }
               />
             </SysField>
           </SysFieldGrid>
         </SysFormSection>
 
         <SysFormSection title="Location">{renderGrid(LOCATION_FIELDS)}</SysFormSection>
-        {isVehicle && <SysFormSection title="Vehicle Information">{renderGrid(VEHICLE_FIELDS)}</SysFormSection>}
+        {isVehicle && (
+          <SysFormSection title="Vehicle Information">{renderGrid(VEHICLE_FIELDS)}</SysFormSection>
+        )}
         {isMachinery && (
           <SysFormSection title="Machinery/Equipment Information">
             {renderGrid(MACHINERY_FIELDS, ['mnftrNtnNm'])}
@@ -481,7 +534,10 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           <div className={styles.guide}>{t('messages.npl.cltrLinkGuide')}</div>
         </SysFormSection>
 
-        <MediaSection files={files.media} onChange={(media) => setFiles((current) => ({ ...current, media }))} />
+        <MediaSection
+          files={files.media}
+          onChange={(media) => setFiles((current) => ({ ...current, media }))}
+        />
         <NplFileSection
           title="Legal Documents"
           hint={t('messages.npl.cltrLegalGuide')}
@@ -492,7 +548,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
 
       {picking && (
         <CreditorSearchPopup
-          linkedBranchCd={String((picking === 'creditor' ? branch : jointBranch)?.fnstBrnchCd ?? '') || undefined}
+          linkedBranchCd={
+            String((picking === 'creditor' ? branch : jointBranch)?.fnstBrnchCd ?? '') || undefined
+          }
           onClose={() => setPicking(null)}
           onSelect={(picked) => {
             const next: BranchValue = {

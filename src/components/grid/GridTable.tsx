@@ -236,7 +236,10 @@ export default function GridTable<TData = any>({
         col.cellEditorParams &&
         typeof col.cellEditorParams !== 'function'
       ) {
-        const { cdDmnId, prefixOption } = col.cellEditorParams as { cdDmnId?: string; prefixOption?: string };
+        const { cdDmnId, prefixOption } = col.cellEditorParams as {
+          cdDmnId?: string;
+          prefixOption?: string;
+        };
         if (cdDmnId) {
           result = {
             ...result,
@@ -258,7 +261,8 @@ export default function GridTable<TData = any>({
           valueFormatter: (params) => {
             const v = params.value;
             if (v === null || v === undefined) return '';
-            if (typeof v === 'object') return 'label' in v ? String((v as Record<string, unknown>).label) : '';
+            if (typeof v === 'object')
+              return 'label' in v ? String((v as Record<string, unknown>).label) : '';
             return String(v);
           },
           valueParser: result.valueParser ?? ((params) => params.newValue),
@@ -266,7 +270,11 @@ export default function GridTable<TData = any>({
       }
 
       // YYYYMMDD date string column
-      if (typeof sampleVal === 'string' && /^\d{8}$/.test(sampleVal) && dayjs(sampleVal, 'YYYYMMDD', true).isValid()) {
+      if (
+        typeof sampleVal === 'string' &&
+        /^\d{8}$/.test(sampleVal) &&
+        dayjs(sampleVal, 'YYYYMMDD', true).isValid()
+      ) {
         return {
           ...result,
           valueFormatter: (params) => {
@@ -363,7 +371,9 @@ export default function GridTable<TData = any>({
   useEffect(() => {
     if (!ctxMenu) return;
     const close = () => setCtxMenu(null);
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
     document.addEventListener('mousedown', close);
     document.addEventListener('keydown', onKeyDown);
     return () => {
@@ -372,23 +382,28 @@ export default function GridTable<TData = any>({
     };
   }, [ctxMenu]);
 
-  const executeBuiltinAction = useCallback((itemName: string) => {
-    const api = gridRef.current?.api;
-    if (!api) return;
-    if (itemName === 'copy') {
-      const text = rowsToClipboardText(api, columnDefs);
-      if (text) navigator.clipboard.writeText(text);
-    } else if (itemName === 'copyWithHeaders') {
-      const focusedCell = api.getFocusedCell();
-      if (!focusedCell) return;
-      const rowNode = api.getDisplayedRowAtIndex(focusedCell.rowIndex);
-      if (!rowNode) return;
-      const cols = api.getAllDisplayedColumns() ?? [];
-      const header = cols.map((c) => c.getColDef().headerName ?? c.getColId()).join('\t');
-      const row = cols.map((c) => String(api.getCellValue({ rowNode, colKey: c }) ?? '')).join('\t');
-      navigator.clipboard.writeText(`${header}\n${row}`);
-    }
-  }, [columnDefs, gridRef]);
+  const executeBuiltinAction = useCallback(
+    (itemName: string) => {
+      const api = gridRef.current?.api;
+      if (!api) return;
+      if (itemName === 'copy') {
+        const text = rowsToClipboardText(api, columnDefs);
+        if (text) navigator.clipboard.writeText(text);
+      } else if (itemName === 'copyWithHeaders') {
+        const focusedCell = api.getFocusedCell();
+        if (!focusedCell) return;
+        const rowNode = api.getDisplayedRowAtIndex(focusedCell.rowIndex);
+        if (!rowNode) return;
+        const cols = api.getAllDisplayedColumns() ?? [];
+        const header = cols.map((c) => c.getColDef().headerName ?? c.getColId()).join('\t');
+        const row = cols
+          .map((c) => String(api.getCellValue({ rowNode, colKey: c }) ?? ''))
+          .join('\t');
+        navigator.clipboard.writeText(`${header}\n${row}`);
+      }
+    },
+    [columnDefs, gridRef],
+  );
 
   // ── clipboard: Ctrl+C (keydown) + paste event ──
   useEffect(() => {
@@ -426,7 +441,8 @@ export default function GridTable<TData = any>({
 
     // Ctrl+V: use `paste` event so clipboardData is available without Permissions API
     const handlePaste = (e: ClipboardEvent) => {
-      if (!container.contains(e.target as Node) && !container.contains(document.activeElement)) return;
+      if (!container.contains(e.target as Node) && !container.contains(document.activeElement))
+        return;
       const api = gridRef.current?.api;
       if (!api) return;
 
@@ -434,9 +450,7 @@ export default function GridTable<TData = any>({
       if (!focusedCell) return;
 
       // Block if no editable columns exist
-      const hasEditable = columnDefs.some(
-        (c) => editable || c.editable === true,
-      );
+      const hasEditable = columnDefs.some((c) => editable || c.editable === true);
       if (!hasEditable) return;
 
       const text = e.clipboardData?.getData('text/plain');
@@ -447,9 +461,7 @@ export default function GridTable<TData = any>({
 
       const parsed = parseClipboardText(text);
       const visibleCols = columnDefs.filter((c) => c.field && !c.hide);
-      const focusedColIdx = visibleCols.findIndex(
-        (c) => c.field === focusedCell.column.getColId(),
-      );
+      const focusedColIdx = visibleCols.findIndex((c) => c.field === focusedCell.column.getColId());
       if (focusedColIdx < 0) return;
 
       // If clipboard has as many (or more) columns as the grid, align from col 0.
@@ -495,169 +507,179 @@ export default function GridTable<TData = any>({
 
   return (
     <>
-    <div
-      ref={containerRef}
-      className={`${styles.root} w-full ${autoHeight ? '' : height === '100%' ? 'flex-1' : 'flex-none'} ${editable ? styles.editable : ''} ${className ?? ''}`}
-      style={autoHeight ? undefined : { height }}
-      tabIndex={-1}
-    >
-      <AgGridReact<TData>
-        ref={gridRef}
-        rowData={rowData}
-        columnDefs={processedColumnDefs}
-        defaultColDef={mergedDefaultColDef}
-        theme={lightTheme}
-        localeText={localeText}
-        getRowId={rowKey
-          ? (params) => typeof rowKey === 'function'
-            ? rowKey(params.data)
-            : String((params.data as Record<string, unknown>)[rowKey])
-          : undefined}
-        rowSelection={
-          rowSelection
-            ? {
-                mode: rowSelection,
-                checkboxes: checkboxSelection,
-                headerCheckbox: checkboxSelection && rowSelection === 'multiRow',
-                enableSelectionWithoutKeys: rowMultiSelectWithClick,
-              }
-            : onRowClick
-              ? { mode: 'singleRow', checkboxes: false, enableClickSelection: true }
-              : undefined
-        }
-        pagination={pagination}
-        paginationPageSize={pageSize}
-        paginationPageSizeSelector={paginationPageSizeSelector}
-        animateRows={false}
-        popupParent={document.body}
-        enableCellTextSelection={enableCellTextSelection}
-        domLayout={autoHeight ? 'autoHeight' : undefined}
-        rowHeight={rowHeight}
-        headerHeight={headerHeight}
-        context={context}
-        // ── row style/control
-        getRowClass={getRowClass}
-        getRowStyle={getRowStyle}
-        isRowSelectable={isRowSelectable}
-        suppressRowClickSelection={suppressRowClickSelection}
-        suppressCellFocus={suppressCellFocus ?? (onRowClick ? true : undefined)}
-        suppressMovableColumns={suppressMovableColumns}
-        suppressContextMenu={true}
-        stopEditingWhenCellsLoseFocus={true}
-        // ── search/filter
-        quickFilterText={quickFilterText}
-        // ── pinned rows
-        pinnedTopRowData={pinnedTopRowData}
-        pinnedBottomRowData={pinnedBottomRowData}
-        // ── cell spanning
-        enableCellSpan={enableCellSpan}
-        // ── external filter
-        isExternalFilterPresent={isExternalFilterPresent}
-        doesExternalFilterPass={doesExternalFilterPass}
-        // ── overlays
-        loading={loading}
-        noRowsOverlayComponent={NoRowsOverlay}
-        noRowsOverlayComponentParams={{ message: resolvedNoRowsMessage }}
-        // ── events: grid lifecycle
-        onGridReady={handleGridReady}
-        onRowDataUpdated={handleRowDataUpdated}
-        onFirstDataRendered={onFirstDataRendered}
-        onModelUpdated={onModelUpdated}
-        onBodyScrollEnd={onBodyScrollEnd}
-        // ── events: rows
-        onRowClicked={onRowClick ? handleRowClick : undefined}
-        onRowDoubleClicked={onRowDoubleClick ? handleRowDoubleClick : undefined}
-        onRowSelected={onRowSelected}
-        onSelectionChanged={onSelectionChanged ? handleSelectionChanged : undefined}
-        // ── events: cells
-        onCellClicked={onCellClicked}
-        onCellDoubleClicked={onCellDoubleClicked}
-        onCellValueChanged={onCellValueChanged}
-        onCellEditingStarted={onCellEditingStarted}
-        onCellEditingStopped={onCellEditingStopped}
-        onCellContextMenu={handleCellContextMenu}
-        preventDefaultOnContextMenu={!!getContextMenuItems && !suppressContextMenu}
-        onCellKeyDown={onCellKeyDown}
-        // ── events: grid state
-        onSortChanged={onSortChanged}
-        onFilterChanged={onFilterChanged}
-        onPaginationChanged={onPaginationChanged}
-        onColumnResized={onColumnResized}
-        onColumnMoved={onColumnMoved}
-        onColumnVisible={onColumnVisible}
-        // ── escape hatch
-        {...gridProps}
-      />
-    </div>
-    {ctxMenu && createPortal(
       <div
-        onMouseDown={(e) => e.stopPropagation()}
-        className="fixed z-[9999] bg-[var(--component-background,#fff)] border border-[var(--border-color,#e0e0e0)] rounded shadow-[0_4px_12px_rgba(0,0,0,0.15)] min-w-[160px] text-[13px] overflow-hidden"
-        style={{ top: ctxMenu.y, left: ctxMenu.x }}
+        ref={containerRef}
+        className={`${styles.root} w-full ${autoHeight ? '' : height === '100%' ? 'flex-1' : 'flex-none'} ${editable ? styles.editable : ''} ${className ?? ''}`}
+        style={autoHeight ? undefined : { height }}
+        tabIndex={-1}
       >
-        {ctxMenu.items.map((item, i) => {
-          if (item === 'separator') {
-            return <div key={i} className="h-px bg-[var(--border-color,#e0e0e0)] my-0.5" />;
+        <AgGridReact<TData>
+          ref={gridRef}
+          rowData={rowData}
+          columnDefs={processedColumnDefs}
+          defaultColDef={mergedDefaultColDef}
+          theme={lightTheme}
+          localeText={localeText}
+          getRowId={
+            rowKey
+              ? (params) =>
+                  typeof rowKey === 'function'
+                    ? rowKey(params.data)
+                    : String((params.data as Record<string, unknown>)[rowKey])
+              : undefined
           }
-          if (typeof item === 'string') {
-            // built-in string items: copy, copyWithHeaders
-            const labels: Record<string, string> = {
-              copy: 'Copy',
-              copyWithHeaders: 'Copy with Headers',
-              cut: 'Cut',
-              paste: 'Paste',
-              export: 'Export',
-              csvExport: 'CSV Export',
-            };
-            return (
-              <div
-                key={i}
-                className="px-3 py-1.5 cursor-pointer text-[var(--text-color,#000)] flex items-center gap-2 hover:bg-[var(--item-hover-bg,rgba(0,0,0,0.04))]"
-                onMouseDown={(e) => {
-                  e.stopPropagation();
-                  setCtxMenu(null);
-                  executeBuiltinAction(item);
-                }}
-              >
-                <span className="w-4" />
-                <span>{labels[item] ?? item}</span>
-              </div>
-            );
+          rowSelection={
+            rowSelection
+              ? {
+                  mode: rowSelection,
+                  checkboxes: checkboxSelection,
+                  headerCheckbox: checkboxSelection && rowSelection === 'multiRow',
+                  enableSelectionWithoutKeys: rowMultiSelectWithClick,
+                }
+              : onRowClick
+                ? { mode: 'singleRow', checkboxes: false, enableClickSelection: true }
+                : undefined
           }
-          // custom MenuItemDef
-          const disabled = item.disabled ?? false;
-          return (
-            <div
-              key={i}
-              className={`px-3 py-1.5 text-[var(--text-color,#000)] flex items-center gap-2 ${
-                disabled
-                  ? 'cursor-default opacity-45'
-                  : 'cursor-pointer hover:bg-[var(--item-hover-bg,rgba(0,0,0,0.04))]'
-              }`}
-              onMouseDown={(e) => {
-                if (disabled) return;
-                e.stopPropagation();
-                setCtxMenu(null);
-                item.action?.({ ...ctxMenu.params });
-              }}
-            >
-              {item.icon
-                ? <span
-                    className="w-4 flex items-center justify-center"
-                    // eslint-disable-next-line react/no-danger -- sanitized via DOMPurify (html+svg profile) below
-                    dangerouslySetInnerHTML={{
-                      __html: typeof item.icon === 'string'
-                        ? DOMPurify.sanitize(item.icon, { USE_PROFILES: { html: true, svg: true } })
-                        : '',
-                    }} />
-                : <span className="w-4" />}
-              <span>{item.name}</span>
-            </div>
-          );
-        })}
-      </div>,
-      document.body,
-    )}
+          pagination={pagination}
+          paginationPageSize={pageSize}
+          paginationPageSizeSelector={paginationPageSizeSelector}
+          animateRows={false}
+          popupParent={document.body}
+          enableCellTextSelection={enableCellTextSelection}
+          domLayout={autoHeight ? 'autoHeight' : undefined}
+          rowHeight={rowHeight}
+          headerHeight={headerHeight}
+          context={context}
+          // ── row style/control
+          getRowClass={getRowClass}
+          getRowStyle={getRowStyle}
+          isRowSelectable={isRowSelectable}
+          suppressRowClickSelection={suppressRowClickSelection}
+          suppressCellFocus={suppressCellFocus ?? (onRowClick ? true : undefined)}
+          suppressMovableColumns={suppressMovableColumns}
+          suppressContextMenu={true}
+          stopEditingWhenCellsLoseFocus={true}
+          // ── search/filter
+          quickFilterText={quickFilterText}
+          // ── pinned rows
+          pinnedTopRowData={pinnedTopRowData}
+          pinnedBottomRowData={pinnedBottomRowData}
+          // ── cell spanning
+          enableCellSpan={enableCellSpan}
+          // ── external filter
+          isExternalFilterPresent={isExternalFilterPresent}
+          doesExternalFilterPass={doesExternalFilterPass}
+          // ── overlays
+          loading={loading}
+          noRowsOverlayComponent={NoRowsOverlay}
+          noRowsOverlayComponentParams={{ message: resolvedNoRowsMessage }}
+          // ── events: grid lifecycle
+          onGridReady={handleGridReady}
+          onRowDataUpdated={handleRowDataUpdated}
+          onFirstDataRendered={onFirstDataRendered}
+          onModelUpdated={onModelUpdated}
+          onBodyScrollEnd={onBodyScrollEnd}
+          // ── events: rows
+          onRowClicked={onRowClick ? handleRowClick : undefined}
+          onRowDoubleClicked={onRowDoubleClick ? handleRowDoubleClick : undefined}
+          onRowSelected={onRowSelected}
+          onSelectionChanged={onSelectionChanged ? handleSelectionChanged : undefined}
+          // ── events: cells
+          onCellClicked={onCellClicked}
+          onCellDoubleClicked={onCellDoubleClicked}
+          onCellValueChanged={onCellValueChanged}
+          onCellEditingStarted={onCellEditingStarted}
+          onCellEditingStopped={onCellEditingStopped}
+          onCellContextMenu={handleCellContextMenu}
+          preventDefaultOnContextMenu={!!getContextMenuItems && !suppressContextMenu}
+          onCellKeyDown={onCellKeyDown}
+          // ── events: grid state
+          onSortChanged={onSortChanged}
+          onFilterChanged={onFilterChanged}
+          onPaginationChanged={onPaginationChanged}
+          onColumnResized={onColumnResized}
+          onColumnMoved={onColumnMoved}
+          onColumnVisible={onColumnVisible}
+          // ── escape hatch
+          {...gridProps}
+        />
+      </div>
+      {ctxMenu &&
+        createPortal(
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            className="fixed z-[9999] bg-[var(--component-background,#fff)] border border-[var(--border-color,#e0e0e0)] rounded shadow-[0_4px_12px_rgba(0,0,0,0.15)] min-w-[160px] text-[13px] overflow-hidden"
+            style={{ top: ctxMenu.y, left: ctxMenu.x }}
+          >
+            {ctxMenu.items.map((item, i) => {
+              if (item === 'separator') {
+                return <div key={i} className="h-px bg-[var(--border-color,#e0e0e0)] my-0.5" />;
+              }
+              if (typeof item === 'string') {
+                // built-in string items: copy, copyWithHeaders
+                const labels: Record<string, string> = {
+                  copy: 'Copy',
+                  copyWithHeaders: 'Copy with Headers',
+                  cut: 'Cut',
+                  paste: 'Paste',
+                  export: 'Export',
+                  csvExport: 'CSV Export',
+                };
+                return (
+                  <div
+                    key={i}
+                    className="px-3 py-1.5 cursor-pointer text-[var(--text-color,#000)] flex items-center gap-2 hover:bg-[var(--item-hover-bg,rgba(0,0,0,0.04))]"
+                    onMouseDown={(e) => {
+                      e.stopPropagation();
+                      setCtxMenu(null);
+                      executeBuiltinAction(item);
+                    }}
+                  >
+                    <span className="w-4" />
+                    <span>{labels[item] ?? item}</span>
+                  </div>
+                );
+              }
+              // custom MenuItemDef
+              const disabled = item.disabled ?? false;
+              return (
+                <div
+                  key={i}
+                  className={`px-3 py-1.5 text-[var(--text-color,#000)] flex items-center gap-2 ${
+                    disabled
+                      ? 'cursor-default opacity-45'
+                      : 'cursor-pointer hover:bg-[var(--item-hover-bg,rgba(0,0,0,0.04))]'
+                  }`}
+                  onMouseDown={(e) => {
+                    if (disabled) return;
+                    e.stopPropagation();
+                    setCtxMenu(null);
+                    item.action?.({ ...ctxMenu.params });
+                  }}
+                >
+                  {item.icon ? (
+                    <span
+                      className="w-4 flex items-center justify-center"
+                      // eslint-disable-next-line react/no-danger -- sanitized via DOMPurify (html+svg profile) below
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          typeof item.icon === 'string'
+                            ? DOMPurify.sanitize(item.icon, {
+                                USE_PROFILES: { html: true, svg: true },
+                              })
+                            : '',
+                      }}
+                    />
+                  ) : (
+                    <span className="w-4" />
+                  )}
+                  <span>{item.name}</span>
+                </div>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

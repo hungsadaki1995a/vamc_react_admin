@@ -25,11 +25,14 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 const PROCESS_KEYS = {
   all: ['system', 'approval-process'] as const,
   lists: ['system', 'approval-process', 'list'] as const,
-  list: (search: ApprovalProcessSearch, page: PageQuery) => ['system', 'approval-process', 'list', search, page] as const,
+  list: (search: ApprovalProcessSearch, page: PageQuery) =>
+    ['system', 'approval-process', 'list', search, page] as const,
   details: ['system', 'approval-process', 'detail'] as const,
-  detail: (atrzProcId: string | null) => ['system', 'approval-process', 'detail', atrzProcId] as const,
+  detail: (atrzProcId: string | null) =>
+    ['system', 'approval-process', 'detail', atrzProcId] as const,
   roleGroups: ['system', 'approval-process', 'role-groups'] as const,
-  roles: (roleGroupId: string | null) => ['system', 'approval-process', 'roles', roleGroupId] as const,
+  roles: (roleGroupId: string | null) =>
+    ['system', 'approval-process', 'roles', roleGroupId] as const,
 };
 
 /** Register / update: reload the list only; the detail is marked stale and fetched again only when it is next opened. */
@@ -45,10 +48,14 @@ export function useApprovalProcesses(search: ApprovalProcessSearch, page: PageQu
 
 /** Process with its ordered steps; skipped while no row is open. */
 export function useApprovalProcess(atrzProcId: string | null) {
-  return useApiQuery<ApprovalProcessDetail>(PROCESS_KEYS.detail(atrzProcId), () => getApprovalProcess(atrzProcId as string), {
-    enabled: !!atrzProcId,
-    refetchOnWindowFocus: false,
-  });
+  return useApiQuery<ApprovalProcessDetail>(
+    PROCESS_KEYS.detail(atrzProcId),
+    () => getApprovalProcess(atrzProcId as string),
+    {
+      enabled: !!atrzProcId,
+      refetchOnWindowFocus: false,
+    },
+  );
 }
 
 /** Active role groups for the step role pickers. */
@@ -60,11 +67,15 @@ export function useActiveRoleGroups() {
 
 /** Active roles of one group (the server refuses an inactive role, PRC005); skipped without a group. */
 export function useActiveRoles(roleGroupId: string | null) {
-  return useApiQuery<Role[]>(PROCESS_KEYS.roles(roleGroupId), () => getRoles(roleGroupId as string), {
-    enabled: !!roleGroupId,
-    staleTime: 5 * 60 * 1000,
-    select: (roles) => roles.filter((role) => role.useYn === 'Y'),
-  });
+  return useApiQuery<Role[]>(
+    PROCESS_KEYS.roles(roleGroupId),
+    () => getRoles(roleGroupId as string),
+    {
+      enabled: !!roleGroupId,
+      staleTime: 5 * 60 * 1000,
+      select: (roles) => roles.filter((role) => role.useYn === 'Y'),
+    },
+  );
 }
 
 export function useCreateApprovalProcess() {
@@ -81,12 +92,15 @@ export function useUpdateApprovalProcess() {
 
 export function useUpdateApprovalProcessStatus() {
   return useApiAction(
-    ({ atrzProcId, useYn }: { atrzProcId: string; useYn: YesNo }) => updateApprovalProcessStatus(atrzProcId, useYn),
+    ({ atrzProcId, useYn }: { atrzProcId: string; useYn: YesNo }) =>
+      updateApprovalProcessStatus(atrzProcId, useYn),
     AFTER_SAVE,
   );
 }
 
 /** Refreshes the lists only: refetching the deleted process's detail would answer 404. */
 export function useDeleteApprovalProcess() {
-  return useApiAction((atrzProcId: string) => deleteApprovalProcess(atrzProcId), { invalidate: [PROCESS_KEYS.lists] });
+  return useApiAction((atrzProcId: string) => deleteApprovalProcess(atrzProcId), {
+    invalidate: [PROCESS_KEYS.lists],
+  });
 }

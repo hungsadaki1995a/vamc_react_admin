@@ -12,7 +12,12 @@ export type ApprovalSessionStatus = 'INPROGRESS' | 'COMPLETED' | 'REJECTED' | st
 /** Step status of the timeline. */
 export type ApprovalStepStatus = 'WAITING' | 'INPROGRESS' | 'APPROVED' | 'REJECTED' | string;
 /** Screen that owns the approval target (navigation hint of an inbox row). */
-export type ApprovalTargetScreen = 'APPLICATION' | 'CONTRACT' | 'TERMINATION' | 'CONSULTING_REPORT' | 'MEMBER_SIGNUP';
+export type ApprovalTargetScreen =
+  | 'APPLICATION'
+  | 'CONTRACT'
+  | 'TERMINATION'
+  | 'CONSULTING_REPORT'
+  | 'MEMBER_SIGNUP';
 
 export interface ApprovalStep {
   stpNo: number;
@@ -144,7 +149,15 @@ export interface ApprovalRequestBody {
 }
 
 /** Approval stage of a process code, by its suffix (`PROC_DSPSL_MDT_RCPT` → `RCPT`). */
-export type ApprovalStage = 'RCPT' | 'CTRT' | 'SIGN' | 'ANX' | 'END' | 'END_SIGN' | 'RPTP' | 'OTHER';
+export type ApprovalStage =
+  | 'RCPT'
+  | 'CTRT'
+  | 'SIGN'
+  | 'ANX'
+  | 'END'
+  | 'END_SIGN'
+  | 'RPTP'
+  | 'OTHER';
 
 const STAGE_SUFFIXES: { suffix: string; stage: ApprovalStage }[] = [
   // END_SIGN before SIGN / END: the longest suffix wins.
@@ -202,15 +215,35 @@ export const getApprovalInbox = (search: ApprovalInboxSearch, query: PageQuery) 
 export const getApprovalInboxSummary = () => apiGet<ApprovalInboxSummary>(`${BASE}/inbox/summary`);
 
 /** Session state and the complete steps timeline (VPA020400P01). */
-export const getApprovalDetail = (atrzHstryId: string) => apiGet<ApprovalDetail>(session(atrzHstryId));
+export const getApprovalDetail = (atrzHstryId: string) =>
+  apiGet<ApprovalDetail>(session(atrzHstryId));
 
 /** Active employees holding the role of a step (VPA020500P01, approver / officer selection). */
-export const getApprovalCandidates = (search: ApprovalCandidateSearch) =>
-  apiGet<ApprovalCandidate[]>(`${BASE}/candidates`, search, []);
+export async function getApprovalCandidates(search: ApprovalCandidateSearch) {
+  // Older servers return a flat list. The officer selector needs every page.
+  const candidates: ApprovalCandidate[] = [];
+  for (let page = 1; ; page++) {
+    const response = await apiGet<ApprovalCandidate[] | PageResponse<ApprovalCandidate>>(
+      `${BASE}/candidates`,
+      { ...search, page, size: 100 },
+      [],
+    );
+    const { data } = response;
+    if (Array.isArray(data)) return { ...response, data };
+    if (!response.success || !Array.isArray(data?.content)) {
+      return { ...response, success: false, data: [] };
+    }
+    candidates.push(...data.content);
+    if (page >= (data.totalPages ?? 1) || !data.content.length) return { ...response, data: candidates };
+  }
+}
 
 /** Approver approves the current step (VPA020200P01). */
 export const approveApproval = (atrzHstryId: string, cmntCn?: string) =>
-  apiPost<ApprovalDetail>(`${session(atrzHstryId)}/approve`, { confirmed: true, cmntCn: cmntCn || undefined });
+  apiPost<ApprovalDetail>(`${session(atrzHstryId)}/approve`, {
+    confirmed: true,
+    cmntCn: cmntCn || undefined,
+  });
 
 /** Approver rejects the session with a mandatory reason (VPA020300P01). */
 export const rejectApproval = (atrzHstryId: string, rjctRsn: string) =>

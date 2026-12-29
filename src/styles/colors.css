@@ -1,6 +1,6 @@
-﻿/* Primitive colors from VNPL Admin Design System (Figma 4377:11).
+/* Primitive colors from VNPL Admin Design System (Figma 4377:11).
    Overrides Tailwind's default palette: only the colors below exist. */
-@theme {
+@theme static {
   --color-*: initial;
   --color-white: #ffffff;
   --color-black: #000000;

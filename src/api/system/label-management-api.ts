@@ -108,7 +108,11 @@ export interface LabelExcelUploadResult {
 const BASE = '/api/v1/labels';
 
 export const getLabels = (search: LabelSearch, page: PageQuery) =>
-  apiGet<PageResponse<LabelListItem>>(BASE, { ...search, missingOnly: search.missingOnly || undefined, ...page });
+  apiGet<PageResponse<LabelListItem>>(BASE, {
+    ...search,
+    missingOnly: search.missingOnly || undefined,
+    ...page,
+  });
 
 export const getLabelDetail = (key: LabelKey) => apiGet<LabelDetail>(`${BASE}/detail`, key);
 
@@ -122,7 +126,10 @@ export const createLabel = (body: CreateLabelRequest) => apiPost<LabelDetail>(BA
 export const updateLabel = (body: LabelSaveRequest) => apiPut<LabelDetail>(BASE, body);
 
 export const downloadLabelsExcel = (search: LabelSearch) =>
-  apiDownload(`${BASE}/excel`, 'labels.xlsx', { ...search, missingOnly: search.missingOnly || undefined });
+  apiDownload(`${BASE}/excel`, 'labels.xlsx', {
+    ...search,
+    missingOnly: search.missingOnly || undefined,
+  });
 
 /** Bulk text edit from the downloaded layout; 400 LBL007 (> 10,000 rows) / LBL008 (> 5 MB). */
 export const uploadLabelsExcel = (file: File) => {
@@ -139,6 +146,13 @@ export const RESERVED_LABEL_SCREEN_IDS = ['AD_MN_00000', 'CM_CD_00000'];
 
 /** Deletes a label and its translations; 404 LBL001, 400 LBL004 (menu label) / LBL010 (code label). */
 export async function deleteLabel(key: LabelKey): Promise<ApiResponse<void>> {
-  const { data } = await apiClient.delete<{ status?: number; message?: string }>(BASE, { params: key });
-  return { status: data.status, success: data.status === 200, message: data.message ?? '', data: null };
+  const { data } = await apiClient.delete<{ status?: number; message?: string }>(BASE, {
+    params: key,
+  });
+  return {
+    status: data.status,
+    success: data.status === 200,
+    message: data.message ?? '',
+    data: null,
+  };
 }

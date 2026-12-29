@@ -72,7 +72,8 @@ function draftIndex(visible: MenuNode<MenuSetting>[], upMenuCd: string, rootCd?:
   const start = visible.findIndex((node) => node.menu.menuCd === upMenuCd);
   if (start < 0) return visible.length - 1;
   let end = start;
-  while (end + 1 < visible.length && visible[end + 1].path.some((p) => p.menuCd === upMenuCd)) end += 1;
+  while (end + 1 < visible.length && visible[end + 1].path.some((p) => p.menuCd === upMenuCd))
+    end += 1;
   return end;
 }
 
@@ -121,7 +122,8 @@ export default function MenuSettingsTree({
     }
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
-    if (dropTarget?.menuCd !== menuCd || dropTarget.position !== position) setDropTarget({ menuCd, position });
+    if (dropTarget?.menuCd !== menuCd || dropTarget.position !== position)
+      setDropTarget({ menuCd, position });
   };
 
   const handleDrop = (event: DragEvent<HTMLElement>, menuCd: string) => {
@@ -245,7 +247,9 @@ export default function MenuSettingsTree({
               {index === insertAt && draft && renderDraft(draft)}
             </div>
           ))}
-          {!loading && visible.length === 0 && !draft && <div className={styles.treeEmpty}>No menus.</div>}
+          {!loading && visible.length === 0 && !draft && (
+            <div className={styles.treeEmpty}>No menus.</div>
+          )}
         </div>
       </LoadingSpinner>
     </div>

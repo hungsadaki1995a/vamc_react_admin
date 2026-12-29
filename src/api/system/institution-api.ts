@@ -84,7 +84,8 @@ export const getInstitutions = (search: InstitutionSearch, page: PageQuery) =>
 export const downloadInstitutionsExcel = (search: InstitutionSearch) =>
   apiDownload(`${INST_BASE}/excel`, 'institutions.xlsx', search);
 /** Errors: 409 (no code) duplicate institution code. */
-export const createInstitution = (req: CreateInstitutionRequest) => apiPost<InstitutionItem>(INST_BASE, req);
+export const createInstitution = (req: CreateInstitutionRequest) =>
+  apiPost<InstitutionItem>(INST_BASE, req);
 export const updateInstitution = (fnstCd: number, req: UpdateInstitutionRequest) =>
   apiPut<InstitutionItem>(`${INST_BASE}/${fnstCd}`, req);
 export const getBranchesByInstitution = (fnstCd: number) =>

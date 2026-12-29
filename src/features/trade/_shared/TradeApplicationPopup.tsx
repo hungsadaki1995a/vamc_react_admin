@@ -60,7 +60,16 @@ import styles from './trade-application-popup.module.scss';
 // Buttons follow the server's `availableAction` (or `availableActions` once WP8 sends it); the officer name opens
 // the officer change, like Staff in Charge of member management.
 
-type SubPopup = 'receipt' | 'officer' | 'request' | 'approve' | 'reject' | 'info' | 'cancel' | 'member' | null;
+type SubPopup =
+  | 'receipt'
+  | 'officer'
+  | 'request'
+  | 'approve'
+  | 'reject'
+  | 'info'
+  | 'cancel'
+  | 'member'
+  | null;
 
 const STATUS_COLORS: Record<string, StatusBadgeColor> = {
   RCPT: 'orange',
@@ -75,25 +84,87 @@ const OFFICER_STATUSES: TradeApplicationStatus[] = ['PRCS', 'DCIN', 'DCOK'];
 const SCAN_ACCEPT = '.pdf,.jpg,.jpeg,.png';
 
 const nplColumns = (t: TFunction): TableColumnsType<TradeNpl> => [
-  { title: t('trade.common.nplCode'), dataIndex: 'bndCd', width: 130, render: (v?: string, r?: TradeNpl) => v || r?.cnsltTrgtNplId || '-' },
+  {
+    title: t('trade.common.nplCode'),
+    dataIndex: 'bndCd',
+    width: 130,
+    render: (v?: string, r?: TradeNpl) => v || r?.cnsltTrgtNplId || '-',
+  },
   { title: t('trade.common.nplName'), dataIndex: 'bndNm', render: (v?: string) => v || '-' },
-  { title: t('trade.common.creditor'), dataIndex: 'crdtrNm', width: 160, render: (v?: string) => v || '-' },
-  { title: t('trade.application.popup.loanContract'), dataIndex: 'loanCtrtNo', width: 140, render: (v?: string) => v || '-' },
-  { title: t('trade.common.principalBalance'), dataIndex: 'prnBlnc', width: 140, align: 'right', render: (v?: number) => formatAmount(v) },
-  { title: t('trade.common.appraisedValue'), dataIndex: 'bndEvlAmt', width: 140, align: 'right', render: (v?: number) => formatAmount(v) },
+  {
+    title: t('trade.common.creditor'),
+    dataIndex: 'crdtrNm',
+    width: 160,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.application.popup.loanContract'),
+    dataIndex: 'loanCtrtNo',
+    width: 140,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.principalBalance'),
+    dataIndex: 'prnBlnc',
+    width: 140,
+    align: 'right',
+    render: (v?: number) => formatAmount(v),
+  },
+  {
+    title: t('trade.common.appraisedValue'),
+    dataIndex: 'bndEvlAmt',
+    width: 140,
+    align: 'right',
+    render: (v?: number) => formatAmount(v),
+  },
 ];
 
 const collateralColumns = (t: TFunction): TableColumnsType<TradeCollateral> => [
-  { title: t('trade.common.collateral'), dataIndex: 'cltrAstNm', render: (v?: string, r?: TradeCollateral) => v || r?.cltrAstCd || '-' },
-  { title: t('trade.common.contractNo'), dataIndex: 'cltrCtrtNo', width: 150, render: (v?: string) => v || '-' },
-  { title: t('trade.common.contractDate'), dataIndex: 'ctrtDmy', width: 120, align: 'center', render: (v?: string) => formatDmy(v) },
-  { title: t('trade.common.characteristics'), dataIndex: 'astChrcCn', render: (v?: string) => v || '-' },
+  {
+    title: t('trade.common.collateral'),
+    dataIndex: 'cltrAstNm',
+    render: (v?: string, r?: TradeCollateral) => v || r?.cltrAstCd || '-',
+  },
+  {
+    title: t('trade.common.contractNo'),
+    dataIndex: 'cltrCtrtNo',
+    width: 150,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.contractDate'),
+    dataIndex: 'ctrtDmy',
+    width: 120,
+    align: 'center',
+    render: (v?: string) => formatDmy(v),
+  },
+  {
+    title: t('trade.common.characteristics'),
+    dataIndex: 'astChrcCn',
+    render: (v?: string) => v || '-',
+  },
 ];
 
 const historyColumns = (t: TFunction): TableColumnsType<TradeApplicationHistory> => [
-  { title: t('trade.common.status'), dataIndex: 'srvcPrcsSttsNm', width: 170, render: (v?: string, r?: TradeApplicationHistory) => v || r?.srvcPrcsSttsCd || '-' },
-  { title: t('trade.application.popup.processedAt'), dataIndex: 'prcsDt', width: 150, align: 'center', render: (v?: string) => formatDateTime(v) },
-  { title: t('trade.application.popup.processedBy'), dataIndex: 'prcsByNm', width: 190, render: (v?: string, r?: TradeApplicationHistory) => v || r?.prcsBy || '-' },
+  {
+    title: t('trade.common.status'),
+    dataIndex: 'srvcPrcsSttsNm',
+    width: 170,
+    render: (v?: string, r?: TradeApplicationHistory) => v || r?.srvcPrcsSttsCd || '-',
+  },
+  {
+    title: t('trade.application.popup.processedAt'),
+    dataIndex: 'prcsDt',
+    width: 150,
+    align: 'center',
+    render: (v?: string) => formatDateTime(v),
+  },
+  {
+    title: t('trade.application.popup.processedBy'),
+    dataIndex: 'prcsByNm',
+    width: 190,
+    render: (v?: string, r?: TradeApplicationHistory) => v || r?.prcsBy || '-',
+  },
   { title: t('trade.common.note'), dataIndex: 'prcsCn', render: (v?: string) => v || '-' },
 ];
 
@@ -104,14 +175,23 @@ function nplText(detail: TradeApplicationDetail): string {
 }
 
 /** Business detail rows shown in the approval / officer popups. */
-function applicationDetails(t: TFunction, kind: TradeAppKind, detail: TradeApplicationDetail): ApprovalDetailRow[] {
+function applicationDetails(
+  t: TFunction,
+  kind: TradeAppKind,
+  detail: TradeApplicationDetail,
+): ApprovalDetailRow[] {
   const appraised = (detail.npls ?? []).reduce((sum, npl) => sum + (npl.bndEvlAmt ?? 0), 0);
   return [
     { label: t('trade.common.applicationNo'), value: applicationNo(detail) },
     { label: t('trade.common.kind'), value: t(`trade.kinds.${kind}`) },
-    { label: t('trade.common.member'), value: detail.mbrNm ? `${detail.mbrNm} (${detail.mbrNo ?? '-'})` : (detail.mbrNo ?? '-') },
+    {
+      label: t('trade.common.member'),
+      value: detail.mbrNm ? `${detail.mbrNm} (${detail.mbrNo ?? '-'})` : (detail.mbrNo ?? '-'),
+    },
     { label: t('trade.common.nplLot'), value: nplText(detail) },
-    ...(appraised > 0 ? [{ label: t('trade.common.appraisedValue'), value: formatAmount(appraised) }] : []),
+    ...(appraised > 0
+      ? [{ label: t('trade.common.appraisedValue'), value: formatAmount(appraised) }]
+      : []),
   ];
 }
 
@@ -140,7 +220,14 @@ export interface TradeApplicationPopupProps {
   onEdit?: (detail: TradeApplicationDetail) => void;
 }
 
-export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrite, onClose, onEdit }: TradeApplicationPopupProps) {
+export default function TradeApplicationPopup({
+  kind,
+  srvcAplyId,
+  title,
+  canWrite,
+  onClose,
+  onEdit,
+}: TradeApplicationPopupProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const { data, isFetching, isError } = useTradeApplication(kind, srvcAplyId);
@@ -164,7 +251,13 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
 
   if (!detail) {
     return (
-      <Popup open width={960} title={title} onCancel={onClose} cancelText={t('messages.dialog.close')}>
+      <Popup
+        open
+        width={960}
+        title={title}
+        onCancel={onClose}
+        cancelText={t('messages.dialog.close')}
+      >
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.loading}>{isError ? t('messages.api.requestFailed') : null}</div>
         </LoadingSpinner>
@@ -177,9 +270,13 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
   // WP8 sends every action in `availableActions`; older servers send one `availableAction`, then derive (§2.2).
   const serverList = !!detail.availableActions?.length;
   const isOpen = !!status && OPEN_STATUSES.includes(status);
-  const canChangeOfficer = serverList ? actions.has('CHANGE_OFFICER') : canWrite && !!status && OFFICER_STATUSES.includes(status);
+  const canChangeOfficer = serverList
+    ? actions.has('CHANGE_OFFICER')
+    : canWrite && !!status && OFFICER_STATUSES.includes(status);
   const canCancel = serverList ? actions.has('CANCEL') : canWrite && isOpen;
-  const canEdit = serverList ? actions.has('UPDATE') : canWrite && isOpen && detail.approvalStage !== 'IN_APPROVAL';
+  const canEdit = serverList
+    ? actions.has('UPDATE')
+    : canWrite && isOpen && detail.approvalStage !== 'IN_APPROVAL';
   const canUploadScans = serverList
     ? actions.has('ATTACH_SCAN')
     : actions.has('CHECK_DOCUMENTS') || actions.has('REQUEST_APPROVAL');
@@ -204,15 +301,31 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
       return;
     }
     void run(
-      () => checkDocuments.mutateAsync({ kind, id: srvcAplyId, complete: documents === 'Y', missingNote: missingNote.trim() }),
-      t(documents === 'Y' ? 'messages.trade.documentsComplete' : 'messages.trade.documentsIncomplete'),
+      () =>
+        checkDocuments.mutateAsync({
+          kind,
+          id: srvcAplyId,
+          complete: documents === 'Y',
+          missingNote: missingNote.trim(),
+        }),
+      t(
+        documents === 'Y'
+          ? 'messages.trade.documentsComplete'
+          : 'messages.trade.documentsIncomplete',
+      ),
       () => setMissingNote(''),
     );
   };
 
   const handleScans = (selected: File[]) =>
     void run(
-      () => uploadScans.mutateAsync({ kind, id: srvcAplyId, files: selected, fileUnqId: detail.esntlDcmntScnFile }),
+      () =>
+        uploadScans.mutateAsync({
+          kind,
+          id: srvcAplyId,
+          files: selected,
+          fileUnqId: detail.esntlDcmntScnFile,
+        }),
       t('messages.trade.scansUploaded'),
     );
 
@@ -220,7 +333,11 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
     <div className={styles.footer}>
       <span className={styles.footerLeft}>
         {detail.atrzHstryId && (
-          <ActionButton intent="quaternary" appearance="outlined" onClick={() => setSubPopup('info')}>
+          <ActionButton
+            intent="quaternary"
+            appearance="outlined"
+            onClick={() => setSubPopup('info')}
+          >
             {t('trade.common.approvalInfo')}
           </ActionButton>
         )}
@@ -263,31 +380,47 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
 
   return (
     <>
-      <Popup open width={1000} title={`${title} — ${applicationNo(detail)}`} onCancel={onClose} footer={footer}>
+      <Popup
+        open
+        width={1000}
+        title={`${title} — ${applicationNo(detail)}`}
+        onCancel={onClose}
+        footer={footer}
+      >
         {/* Record key for tests and hand-offs; screens show the readable number only. */}
         <span hidden data-record-key={srvcAplyId} />
         <div className={styles.header}>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.status')}</span>
             <span>
-              <StatusBadge color={STATUS_COLORS[status ?? ''] ?? 'gray'}>{detail.srvcPrcsSttsNm || status || '-'}</StatusBadge>
+              <StatusBadge color={STATUS_COLORS[status ?? ''] ?? 'gray'}>
+                {detail.srvcPrcsSttsNm || status || '-'}
+              </StatusBadge>
             </span>
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.approvalStage')}</span>
-            <span className={styles.headerValue}>{codeLabel('trade.approvalStages', detail.approvalStage)}</span>
+            <span className={styles.headerValue}>
+              {codeLabel('trade.approvalStages', detail.approvalStage)}
+            </span>
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.application.popup.channelDate')}</span>
             <span className={styles.headerValue}>
-              {codeLabel('trade.channels', detail.aplyPathCd === 'MANL' ? 'MANL' : 'WEB')} · {formatDmy(detail.srvcAplyDmy)}
+              {codeLabel('trade.channels', detail.aplyPathCd === 'MANL' ? 'MANL' : 'WEB')} ·{' '}
+              {formatDmy(detail.srvcAplyDmy)}
             </span>
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.application.popup.applicant')}</span>
             {detail.mbrNo ? (
               // Member detail popup of Member Management (decision 2026-11-26: customer data comes from the member).
-              <button type="button" className={styles.officerLink} title={t('trade.common.openMember')} onClick={() => setSubPopup('member')}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                title={t('trade.common.openMember')}
+                onClick={() => setSubPopup('member')}
+              >
                 {detail.mbrNm || '-'} ({detail.mbrNo})
               </button>
             ) : (
@@ -301,27 +434,44 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.officerInCharge')}</span>
             {canChangeOfficer ? (
-              <button type="button" className={styles.officerLink} title={t('trade.common.changeOfficer')} onClick={() => setSubPopup('officer')}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                title={t('trade.common.changeOfficer')}
+                onClick={() => setSubPopup('officer')}
+              >
                 {detail.tkcgEmpNm || detail.tkcgEmpNo || t('trade.common.assign')}
               </button>
             ) : (
-              <span className={styles.headerValue}>{detail.tkcgEmpNm || detail.tkcgEmpNo || '-'}</span>
+              <span className={styles.headerValue}>
+                {detail.tkcgEmpNm || detail.tkcgEmpNo || '-'}
+              </span>
             )}
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.contract')}</span>
-            <span className={styles.headerValue}>{detail.srvcCtrtNo || detail.srvcCtrtCd || '-'}</span>
+            <span className={styles.headerValue}>
+              {detail.srvcCtrtNo || detail.srvcCtrtCd || '-'}
+            </span>
           </div>
         </div>
 
         {detail.activePurchaseCtrtCd && (
           <div className={styles.warning}>
-            {t('trade.application.popup.purchaseRunning', { no: detail.activePurchaseCtrtNo || detail.activePurchaseCtrtCd })}
+            {t('trade.application.popup.purchaseRunning', {
+              no: detail.activePurchaseCtrtNo || detail.activePurchaseCtrtCd,
+            })}
           </div>
         )}
-        {detail.cnclRsnCn && <div className={styles.warning}>{t('trade.application.popup.cancellationReason', { reason: detail.cnclRsnCn })}</div>}
+        {detail.cnclRsnCn && (
+          <div className={styles.warning}>
+            {t('trade.application.popup.cancellationReason', { reason: detail.cnclRsnCn })}
+          </div>
+        )}
         {detail.rjctRsnCn && detail.approvalStage === 'REJECTED' && (
-          <div className={styles.warning}>{t('trade.application.popup.rejectionReason', { reason: detail.rjctRsnCn })}</div>
+          <div className={styles.warning}>
+            {t('trade.application.popup.rejectionReason', { reason: detail.rjctRsnCn })}
+          </div>
         )}
 
         <section className={styles.section}>
@@ -330,23 +480,41 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
             {kind === 'consulting' ? (
               <>
                 <Cell label={t('trade.common.consultingType')}>
-                  {consultingCodes.find((c) => c.value === detail.cnsltDmndSeCd)?.label ?? detail.cnsltDmndSeCd ?? '-'}
+                  {consultingCodes.find((c) => c.value === detail.cnsltDmndSeCd)?.label ??
+                    detail.cnsltDmndSeCd ??
+                    '-'}
                 </Cell>
-                <Cell label={t('trade.application.popup.sourceInquiry')}>{detail.srcInqryPstNo || '-'}</Cell>
+                <Cell label={t('trade.application.popup.sourceInquiry')}>
+                  {detail.srcInqryPstNo || '-'}
+                </Cell>
                 <Cell label={t('trade.application.popup.request')} wide>
                   {detail.cnsltDmndPrpsCn || '-'}
                 </Cell>
               </>
             ) : (
               <>
-                <Cell label={detail.bndLotYn === 'Y' ? t('trade.common.lot') : t('trade.common.npl')}>{nplText(detail)}</Cell>
-                <Cell label={kind === 'sale' ? t('trade.common.desiredSalePrice') : t('trade.common.proposedPurchasePrice')}>
-                  {detail.prpDsplPrc !== undefined ? `${formatAmount(detail.prpDsplPrc)} ${detail.crncCd ?? ''}` : '-'}
+                <Cell
+                  label={detail.bndLotYn === 'Y' ? t('trade.common.lot') : t('trade.common.npl')}
+                >
+                  {nplText(detail)}
+                </Cell>
+                <Cell
+                  label={
+                    kind === 'sale'
+                      ? t('trade.common.desiredSalePrice')
+                      : t('trade.common.proposedPurchasePrice')
+                  }
+                >
+                  {detail.prpDsplPrc !== undefined
+                    ? `${formatAmount(detail.prpDsplPrc)} ${detail.crncCd ?? ''}`
+                    : '-'}
                 </Cell>
                 {kind === 'sale' && (
                   <>
                     <Cell label={t('trade.common.contractKind')}>
-                      {contractKinds.find((c) => c.value === detail.ctrtKndCd)?.label ?? detail.ctrtKndCd ?? '-'}
+                      {contractKinds.find((c) => c.value === detail.ctrtKndCd)?.label ??
+                        detail.ctrtKndCd ??
+                        '-'}
                     </Cell>
                     <Cell label={t('trade.common.baseContract')}>{detail.baseCtrtCd || '-'}</Cell>
                   </>
@@ -358,7 +526,11 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
 
         {(detail.npls?.length ?? 0) > 0 && (
           <section className={styles.section}>
-            <div className={styles.sectionTitle}>{kind === 'consulting' ? t('trade.application.popup.consultingTargets') : t('trade.common.npls')}</div>
+            <div className={styles.sectionTitle}>
+              {kind === 'consulting'
+                ? t('trade.application.popup.consultingTargets')
+                : t('trade.common.npls')}
+            </div>
             <DataTable<TradeNpl>
               rowKey={(r) => r.bndCd || r.cnsltTrgtNplId || r.loanCtrtNo || ''}
               columns={nplColumns(t)}
@@ -389,7 +561,9 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
                   ? t('trade.application.popup.incomplete')
                   : t('trade.application.popup.notChecked')}
             </Cell>
-            <Cell label={t('trade.application.popup.checkedAt')}>{formatDateTime(detail.dcmntChckDt)}</Cell>
+            <Cell label={t('trade.application.popup.checkedAt')}>
+              {formatDateTime(detail.dcmntChckDt)}
+            </Cell>
             {detail.msngDcmntCn && (
               <Cell label={t('trade.application.popup.missingDocuments')} wide>
                 {detail.msngDcmntCn}
@@ -437,7 +611,9 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
                 </>
               )}
               {/* Q-U5 (plan proposal): the scan must be uploaded before the documents are marked complete. */}
-              {documents === 'Y' && files.length === 0 && <div className={styles.error}>{t('messages.trade.scanRequired')}</div>}
+              {documents === 'Y' && files.length === 0 && (
+                <div className={styles.error}>{t('messages.trade.scanRequired')}</div>
+              )}
               <div className={styles.checkActions}>
                 <ActionButton
                   intent="primary"
@@ -446,7 +622,9 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
                   disabled={documents === 'Y' && files.length === 0}
                   onClick={handleDocuments}
                 >
-                  {documents === 'Y' ? t('trade.application.popup.markComplete') : t('trade.application.popup.markIncomplete')}
+                  {documents === 'Y'
+                    ? t('trade.application.popup.markComplete')
+                    : t('trade.application.popup.markIncomplete')}
                 </ActionButton>
               </div>
             </div>
@@ -455,14 +633,18 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
 
         {(detail.steps?.length ?? 0) > 0 && (
           <section className={styles.section}>
-            <div className={styles.sectionTitle}>{t('trade.application.popup.approvalProgress')}</div>
+            <div className={styles.sectionTitle}>
+              {t('trade.application.popup.approvalProgress')}
+            </div>
             <ApprovalStepsTable steps={detail.steps ?? []} />
           </section>
         )}
 
         {(detail.histories?.length ?? 0) > 0 && (
           <section className={styles.section}>
-            <div className={styles.sectionTitle}>{t('trade.application.popup.processingHistory')}</div>
+            <div className={styles.sectionTitle}>
+              {t('trade.application.popup.processingHistory')}
+            </div>
             <DataTable<TradeApplicationHistory>
               rowKey={(r) => `${r.srvcPrcsSttsCd}-${r.prcsDt}`}
               columns={historyColumns(t)}
@@ -482,8 +664,10 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
           details={details}
           submitting={receipt.isPending}
           onSubmit={(empNo) =>
-            void run(() => receipt.mutateAsync({ kind, id: srvcAplyId, tkcgEmpNo: empNo }), t('messages.trade.received'), () =>
-              setSubPopup(null),
+            void run(
+              () => receipt.mutateAsync({ kind, id: srvcAplyId, tkcgEmpNo: empNo }),
+              t('messages.trade.received'),
+              () => setSubPopup(null),
             )
           }
           onClose={() => setSubPopup(null)}
@@ -496,7 +680,13 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
           atrzHstryId={detail.atrzHstryId}
           title={t('trade.common.changeOfficerTitle')}
           confirmText={t('trade.common.change')}
-          details={[...details, { label: t('trade.common.currentOfficer'), value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-' }]}
+          details={[
+            ...details,
+            {
+              label: t('trade.common.currentOfficer'),
+              value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-',
+            },
+          ]}
           currentEmpNo={detail.tkcgEmpNo}
           submitting={changeOfficer.isPending}
           onSubmit={(empNo) =>
@@ -516,7 +706,9 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
           details={details}
           warning={
             detail.activePurchaseCtrtCd
-              ? t('trade.application.popup.purchaseRunningRequest', { no: detail.activePurchaseCtrtNo || detail.activePurchaseCtrtCd })
+              ? t('trade.application.popup.purchaseRunningRequest', {
+                  no: detail.activePurchaseCtrtNo || detail.activePurchaseCtrtCd,
+                })
               : undefined
           }
           onSubmit={async (body) => {
@@ -528,11 +720,27 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
         />
       )}
       {detail.atrzHstryId && (subPopup === 'approve' || subPopup === 'reject') && (
-        <ApprovalDecisionPopup atrzHstryId={detail.atrzHstryId} mode={subPopup} target={applicationNo(detail)} details={details} onClose={() => setSubPopup(null)} />
+        <ApprovalDecisionPopup
+          atrzHstryId={detail.atrzHstryId}
+          mode={subPopup}
+          target={applicationNo(detail)}
+          details={details}
+          onClose={() => setSubPopup(null)}
+        />
       )}
-      {detail.atrzHstryId && subPopup === 'info' && <ApprovalInfoPopup atrzHstryId={detail.atrzHstryId} target={applicationNo(detail)} onClose={() => setSubPopup(null)} />}
+      {detail.atrzHstryId && subPopup === 'info' && (
+        <ApprovalInfoPopup
+          atrzHstryId={detail.atrzHstryId}
+          target={applicationNo(detail)}
+          onClose={() => setSubPopup(null)}
+        />
+      )}
       {subPopup === 'member' && detail.mbrNo && (
-        <MemberDetailModal visible member={memberItemFor(detail.mbrNo, detail.mbrNm)} onClose={() => setSubPopup(null)} />
+        <MemberDetailModal
+          visible
+          member={memberItemFor(detail.mbrNo, detail.mbrNm)}
+          onClose={() => setSubPopup(null)}
+        />
       )}
       {subPopup === 'cancel' && (
         <Popup
@@ -543,11 +751,15 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
           onCancel={() => setSubPopup(null)}
           cancelText={t('messages.dialog.cancel')}
           onConfirm={() =>
-            void run(() => cancel.mutateAsync({ kind, id: srvcAplyId, reason: cancelReason.trim() }), t('messages.trade.cancelled'), () => {
-              setSubPopup(null);
-              setCancelReason('');
-              setCancelConfirmed(false);
-            })
+            void run(
+              () => cancel.mutateAsync({ kind, id: srvcAplyId, reason: cancelReason.trim() }),
+              t('messages.trade.cancelled'),
+              () => {
+                setSubPopup(null);
+                setCancelReason('');
+                setCancelConfirmed(false);
+              },
+            )
           }
           confirmText={t('trade.common.submit')}
           confirmDanger
@@ -563,7 +775,10 @@ export default function TradeApplicationPopup({ kind, srvcAplyId, title, canWrit
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
           />
-          <AppCheckbox checked={cancelConfirmed} onChange={(e) => setCancelConfirmed(e.target.checked)}>
+          <AppCheckbox
+            checked={cancelConfirmed}
+            onChange={(e) => setCancelConfirmed(e.target.checked)}
+          >
             {t('messages.trade.confirmCancel')}
           </AppCheckbox>
         </Popup>
@@ -576,21 +791,37 @@ function ScanList({ files }: { files: TradeFile[] }) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const openFile = useOpenTradeFile();
-  if (files.length === 0) return <div className={styles.notice}>{t('trade.application.popup.noScans')}</div>;
-  const open = (url: string) => openFile.mutate(url, { onError: (error) => toast.error(errorMessage(error, t('messages.api.requestFailed'))) });
+  if (files.length === 0)
+    return <div className={styles.notice}>{t('trade.application.popup.noScans')}</div>;
+  const open = (url: string) =>
+    openFile.mutate(url, {
+      onError: (error) => toast.error(errorMessage(error, t('messages.api.requestFailed'))),
+    });
   return (
     <ul className={styles.files}>
       {files.map((file) => (
         <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.fileItem}>
           <span>{file.fileNm || file.fileUnqId}</span>
-          {file.fileSz !== undefined && <span className={styles.fileSize}>{formatAmount(Math.ceil(file.fileSz / 1024))} KB</span>}
+          {file.fileSz !== undefined && (
+            <span className={styles.fileSize}>
+              {formatAmount(Math.ceil(file.fileSz / 1024))} KB
+            </span>
+          )}
           {file.previewUrl && (
-            <button type="button" className={styles.officerLink} onClick={() => open(file.previewUrl as string)}>
+            <button
+              type="button"
+              className={styles.officerLink}
+              onClick={() => open(file.previewUrl as string)}
+            >
               {t('trade.common.preview')}
             </button>
           )}
           {file.downloadUrl && (
-            <button type="button" className={styles.officerLink} onClick={() => open(file.downloadUrl as string)}>
+            <button
+              type="button"
+              className={styles.officerLink}
+              onClick={() => open(file.downloadUrl as string)}
+            >
               {t('trade.common.download')}
             </button>
           )}

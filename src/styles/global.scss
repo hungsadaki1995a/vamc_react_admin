@@ -95,7 +95,9 @@ body,
   color: var(--text-secondary);
   font-size: 9px;
   z-index: 200;
-  transition: color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
   box-shadow: 3px 0 8px rgba(0, 0, 0, 0.08);
 
   &:hover {
@@ -152,7 +154,9 @@ body,
     position: relative;
     color: var(--rail-icon-color);
     border-radius: 8px;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
 
     &:hover {
       color: var(--rail-icon-hover);
@@ -269,7 +273,9 @@ body,
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 
   &:hover {
     background: var(--hover-bg);
@@ -881,7 +887,9 @@ body,
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
 
   &:hover {
     background: var(--color-navy-200, #d1d1e0);
@@ -910,7 +918,9 @@ body,
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
   color: var(--color-gray-800, #545c6d);
   flex-shrink: 0;
 
@@ -1183,7 +1193,6 @@ body,
     opacity: 1;
   }
 }
-
 
 /*
  * Table empty state (Figma Design System "No Data" 34230:4473): 48px close-circle icon over the message, centred in a

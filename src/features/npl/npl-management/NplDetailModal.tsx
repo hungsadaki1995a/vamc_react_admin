@@ -3,8 +3,18 @@ import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { ContentTabs } from '@/components/common';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
-import { StatusBadge, SysButton, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  StatusBadge,
+  SysButton,
+  SysSectionHeader,
+  SysTable,
+} from '@/components/common/sys-ui/SysListUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { useNotify } from '@/hooks/use-notify';
@@ -17,7 +27,13 @@ import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import { toSavedFile } from '../_shared/npl-file';
 import NplFieldLabel from './NplFieldLabel';
-import { AMOUNT_FIELDS, DISCLOSURE_FIELDS, EVALUATION_FIELDS, FULL_ROW_FIELDS, LOAN_FIELDS } from './npl-fields';
+import {
+  AMOUNT_FIELDS,
+  DISCLOSURE_FIELDS,
+  EVALUATION_FIELDS,
+  FULL_ROW_FIELDS,
+  LOAN_FIELDS,
+} from './npl-fields';
 import type { NplFieldKey, NplValues } from './npl-fields';
 import {
   COLLATERAL_MENU,
@@ -31,7 +47,12 @@ import {
   toCreditor,
   toNplValues,
 } from './npl-utils';
-import { useCheckNplDeletion, useNpl, useRequestNplDeletion, useSuspendDisclosure } from './use-npls';
+import {
+  useCheckNplDeletion,
+  useNpl,
+  useRequestNplDeletion,
+  useSuspendDisclosure,
+} from './use-npls';
 import styles from './npl-management.module.scss';
 
 // NPL Details (VPA040200P02). An NPL in a LOT shows one tab per NPL of the LOT, the first one at first; a single NPL
@@ -43,7 +64,8 @@ const BLOCKING_MESSAGES = {
   NPL002: 'messages.npl.nplDeleteInLot',
   NPL003: 'messages.npl.nplDeleteInBrokerage',
 } as const;
-const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES => !!code && code in BLOCKING_MESSAGES;
+const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES =>
+  !!code && code in BLOCKING_MESSAGES;
 
 interface NplDetailModalProps {
   bndCd: string;
@@ -58,7 +80,11 @@ function NplGrid({ fields, values }: { fields: NplFieldKey[]; values: NplValues 
   return (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
-        <SysField key={key} label={<NplFieldLabel name={key} />} span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}>
+        <SysField
+          key={key}
+          label={<NplFieldLabel name={key} />}
+          span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}
+        >
           {displayValue(key, values)}
         </SysField>
       ))}
@@ -66,7 +92,13 @@ function NplGrid({ fields, values }: { fields: NplFieldKey[]; values: NplValues 
   );
 }
 
-export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClose }: NplDetailModalProps) {
+export default function NplDetailModal({
+  bndCd,
+  canWrite,
+  findRow,
+  onEdit,
+  onClose,
+}: NplDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const [tab, setTab] = useState<string | null>(null);
@@ -152,7 +184,11 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
       align: 'center',
       render: (v?: string) =>
         v && openCollateral ? (
-          <button type="button" className={styles.linkUnderlined} onClick={() => follow(openCollateral, v)}>
+          <button
+            type="button"
+            className={styles.linkUnderlined}
+            onClick={() => follow(openCollateral, v)}
+          >
             {v}
           </button>
         ) : (
@@ -171,7 +207,8 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
       dataIndex: 'rcntCltrWrthAmt',
       width: '18%',
       align: 'right',
-      render: (v: number | undefined, row) => (v == null ? '-' : `${formatMoney(v, row.crncCd)} ${row.crncCd ?? ''}`),
+      render: (v: number | undefined, row) =>
+        v == null ? '-' : `${formatMoney(v, row.crncCd)} ${row.crncCd ?? ''}`,
     },
     // TODO(schema): the detail API does not return the number of linked NPLs.
     { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
@@ -185,14 +222,19 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
     const collaterals = detail.collaterals ?? [];
     const files = detail.files ?? [];
     const evaluationGroup = detail.evaluation?.evlFileUnqId;
-    const evaluationFiles = files.filter((file) => evaluationGroup && file.fileUnqId === evaluationGroup);
+    const evaluationFiles = files.filter(
+      (file) => evaluationGroup && file.fileUnqId === evaluationGroup,
+    );
     const relatedFiles = files.filter((file) => !evaluationFiles.includes(file));
     const row = findRow(detail.bndCd);
 
     return (
       <>
         <SysFormSection title="Basic Information">
-          <NplGrid fields={['nplCd', 'category', 'nplNm', 'nplEngNm', 'nplStatus']} values={values} />
+          <NplGrid
+            fields={['nplCd', 'category', 'nplNm', 'nplEngNm', 'nplStatus']}
+            values={values}
+          />
         </SysFormSection>
         <SysFormSection title="Creditor Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
@@ -236,7 +278,11 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
               <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
                 <SysField label="Debtor Code">
                   {debtorCd && openDebtor ? (
-                    <button type="button" className={styles.linkUnderlined} onClick={() => follow(openDebtor, debtorCd)}>
+                    <button
+                      type="button"
+                      className={styles.linkUnderlined}
+                      onClick={() => follow(openDebtor, debtorCd)}
+                    >
                       {debtorCd}
                     </button>
                   ) : (
@@ -262,7 +308,9 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
             </div>
           </div>
         </SysFormSection>
-        {relatedFiles.length > 0 && <NplFileSection title="Related Files" files={relatedFiles.map(toSavedFile)} />}
+        {relatedFiles.length > 0 && (
+          <NplFileSection title="Related Files" files={relatedFiles.map(toSavedFile)} />
+        )}
         <div className={styles.audit}>
           <span>
             Registered : {row?.crtByNm ?? '-'}, {formatSysDateTime(detail.crtDt)}
@@ -315,7 +363,11 @@ export default function NplDetailModal({ bndCd, canWrite, findRow, onEdit, onClo
               />
             </div>
           )}
-          {npl ? renderBody(npl) : <div className={styles.loading}>{failed && errorMessage(failed)}</div>}
+          {npl ? (
+            renderBody(npl)
+          ) : (
+            <div className={styles.loading}>{failed && errorMessage(failed)}</div>
+          )}
         </div>
         <FullscreenLoading spinning={clicked.isFetching || active.isFetching} />
       </SysFormModal>

@@ -10,5 +10,12 @@ export default function TextArea({ readOnly, className, showCount, ...props }: T
     .filter(Boolean)
     .join(' ');
 
-  return <Input.TextArea {...props} readOnly={readOnly} showCount={showCount} className={rootClassName} />;
+  return (
+    <Input.TextArea
+      {...props}
+      readOnly={readOnly}
+      showCount={showCount}
+      className={rootClassName}
+    />
+  );
 }

@@ -4,7 +4,14 @@ import type { TableColumnsType } from 'antd';
 import { useNotify } from '@/hooks/use-notify';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { Role, RoleGroup, RoleUser } from '@/api/system/role-group-api';
-import { SysButton, SysPage, SysSectionHeader, SysTable, SysTitleBar, UseBadge } from '@/components/common/sys-ui/SysListUi';
+import {
+  SysButton,
+  SysPage,
+  SysSectionHeader,
+  SysTable,
+  SysTitleBar,
+  UseBadge,
+} from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { errorMessage } from '@/utils/system-utils';
@@ -21,7 +28,8 @@ const FIT_WIDTH = {};
 
 /** Client-side sort: the three lists are loaded whole (`/all` endpoints). */
 function byText<T>(field: keyof T) {
-  return (a: T, b: T) => String(a[field] ?? '').localeCompare(String(b[field] ?? ''), 'vi', { numeric: true });
+  return (a: T, b: T) =>
+    String(a[field] ?? '').localeCompare(String(b[field] ?? ''), 'vi', { numeric: true });
 }
 
 export default function UserGroupManagement() {
@@ -58,7 +66,12 @@ export default function UserGroupManagement() {
   const handleAddStaff = async (empNos: string[]) => {
     if (!groupId || !roleId) return;
     try {
-      await saveAssignees.mutateAsync({ roleGroupId: groupId, roleId, addEmpNos: empNos, removeEmpNos: [] });
+      await saveAssignees.mutateAsync({
+        roleGroupId: groupId,
+        roleId,
+        addEmpNos: empNos,
+        removeEmpNos: [],
+      });
       toast.success(SYS_MESSAGES.updated);
       setStaffSearchOpen(false);
     } catch (e) {
@@ -74,7 +87,12 @@ export default function UserGroupManagement() {
       danger: true,
       onOk: async () => {
         try {
-          await saveAssignees.mutateAsync({ roleGroupId: groupId, roleId, addEmpNos: [], removeEmpNos: staffKeys });
+          await saveAssignees.mutateAsync({
+            roleGroupId: groupId,
+            roleId,
+            addEmpNos: [],
+            removeEmpNos: staffKeys,
+          });
           toast.success(SYS_MESSAGES.deleted);
           setStaffKeys([]);
         } catch (e) {
@@ -111,8 +129,20 @@ export default function UserGroupManagement() {
           setModal({ kind: 'group', record: row });
         }),
     },
-    { title: 'Group Name', dataIndex: 'roleGroupNm', ellipsis: true, sorter: byText('roleGroupNm') },
-    { title: 'Use', dataIndex: 'useYn', width: 90, align: 'center', sorter: byText('useYn'), render: (v: string) => <UseBadge value={v} /> },
+    {
+      title: 'Group Name',
+      dataIndex: 'roleGroupNm',
+      ellipsis: true,
+      sorter: byText('roleGroupNm'),
+    },
+    {
+      title: 'Use',
+      dataIndex: 'useYn',
+      width: 90,
+      align: 'center',
+      sorter: byText('useYn'),
+      render: (v: string) => <UseBadge value={v} />,
+    },
   ];
 
   const roleColumns: TableColumnsType<Role> = [
@@ -129,11 +159,24 @@ export default function UserGroupManagement() {
         }),
     },
     { title: 'Role Name', dataIndex: 'roleNm', ellipsis: true, sorter: byText('roleNm') },
-    { title: 'Use', dataIndex: 'useYn', width: 90, align: 'center', sorter: byText('useYn'), render: (v: string) => <UseBadge value={v} /> },
+    {
+      title: 'Use',
+      dataIndex: 'useYn',
+      width: 90,
+      align: 'center',
+      sorter: byText('useYn'),
+      render: (v: string) => <UseBadge value={v} />,
+    },
   ];
 
   const staffColumns: TableColumnsType<RoleUser> = [
-    { title: 'Employee No.', dataIndex: 'userNo', width: 160, ellipsis: true, sorter: byText('userNo') },
+    {
+      title: 'Employee No.',
+      dataIndex: 'userNo',
+      width: 160,
+      ellipsis: true,
+      sorter: byText('userNo'),
+    },
     { title: 'Name', dataIndex: 'userNm', ellipsis: true, sorter: byText('userNm') },
   ];
 

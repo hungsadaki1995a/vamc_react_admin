@@ -93,14 +93,19 @@ export default function LoginPage() {
         const homeMenu = findMenuByKey(menuConfig, homeMenuKey);
         if (homeMenu) openTab(homeMenu);
         if (!redirectTarget) {
-          const memberMenu = findMenuByKey(menuConfig, 'members') || findMenuByKey(menuConfig, 'member.list');
+          const memberMenu =
+            findMenuByKey(menuConfig, 'members') || findMenuByKey(menuConfig, 'member.list');
           if (memberMenu) openTab(memberMenu);
         }
 
         if (loginRes.data.menuTrees?.length) {
           setMenuTrees(loginRes.data.menuTrees);
         } else {
-          fetchAuthMenuList().then(setServerMenus).catch(() => { /* silent */ });
+          fetchAuthMenuList()
+            .then(setServerMenus)
+            .catch(() => {
+              /* silent */
+            });
         }
 
         setFailedAttempts(0);
@@ -126,110 +131,112 @@ export default function LoginPage() {
 
       <main className={styles.content}>
         <div className={styles.card}>
-        <div className={styles.header}>
-          <img src={vamcLogoLogin} alt="VAMC" className={styles.logo} />
-          <h1 className={styles.title}>VAMC NPL Admin System</h1>
-        </div>
-
-        <Form
-          key={locale}
-          name="login"
-          onFinish={handleSubmit(onFinish)}
-          autoComplete="off"
-          layout="vertical"
-          className={styles.form}
-        >
-          <div className={styles.fields}>
-            <div className={styles.field}>
-              <label htmlFor="login_loginId" className={styles.label}>
-                {t('auth.login.loginIdLabel')}
-              </label>
-              <Controller
-                name="loginId"
-                control={control}
-                rules={{
-                  required: t('auth.login.loginIdRequired'),
-                  validate: (value) => isValidEmailOrPhone(value) || t('auth.login.loginIdInvalid'),
-                }}
-                render={({ field, fieldState }) => (
-                  <Form.Item validateStatus={fieldState.error ? 'error' : ''} help={fieldState.error?.message}>
-                    <TextInput
-                      {...field}
-                      id="login_loginId"
-                      placeholder={t('auth.login.loginIdPlaceholder')}
-                      className={styles.input}
-                      onChange={(e) => {
-                        if (errorMsg) setErrorMsg(null);
-                        field.onChange(e);
-                      }}
-                    />
-                  </Form.Item>
-                )}
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="login_password" className={styles.label}>
-                {t('auth.login.passwordLabel')}
-              </label>
-              <Controller
-                name="password"
-                control={control}
-                rules={{ required: t('auth.login.passwordRequired') }}
-                render={({ field, fieldState }) => (
-                  <Form.Item
-                    validateStatus={fieldState.error || errorMsg ? 'error' : ''}
-                    help={fieldState.error?.message || errorMsg}
-                  >
-                    <TextInput
-                      {...field}
-                      variant="password"
-                      id="login_password"
-                      placeholder={t('auth.login.passwordPlaceholder')}
-                      className={styles.passwordInput}
-                      iconRender={(visible) => (visible ? <EyeInvisibleOutlined /> : <EyeOutlined />)}
-                      onChange={(e) => {
-                        if (errorMsg) setErrorMsg(null);
-                        field.onChange(e);
-                      }}
-                    />
-                  </Form.Item>
-                )}
-              />
-            </div>
+          <div className={styles.header}>
+            <img src={vamcLogoLogin} alt="VAMC" className={styles.logo} />
+            <h1 className={styles.title}>VAMC NPL Admin System</h1>
           </div>
 
-          <Form.Item>
-            <ActionButton
-              intent="primary"
-              appearance="filled"
-              htmlType="submit"
-              block
-              disabled={isSubmitDisabled}
-              className={styles.submitBtn}
-            >
-              {t('auth.login.submit')}
-            </ActionButton>
-          </Form.Item>
-        </Form>
+          <Form
+            key={locale}
+            name="login"
+            onFinish={handleSubmit(onFinish)}
+            autoComplete="off"
+            layout="vertical"
+            className={styles.form}
+          >
+            <div className={styles.fields}>
+              <div className={styles.field}>
+                <label htmlFor="login_loginId" className={styles.label}>
+                  {t('auth.login.loginIdLabel')}
+                </label>
+                <Controller
+                  name="loginId"
+                  control={control}
+                  rules={{
+                    required: t('auth.login.loginIdRequired'),
+                    validate: (value) =>
+                      isValidEmailOrPhone(value) || t('auth.login.loginIdInvalid'),
+                  }}
+                  render={({ field, fieldState }) => (
+                    <Form.Item
+                      validateStatus={fieldState.error ? 'error' : ''}
+                      help={fieldState.error?.message}
+                    >
+                      <TextInput
+                        {...field}
+                        id="login_loginId"
+                        placeholder={t('auth.login.loginIdPlaceholder')}
+                        className={styles.input}
+                        onChange={(e) => {
+                          if (errorMsg) setErrorMsg(null);
+                          field.onChange(e);
+                        }}
+                      />
+                    </Form.Item>
+                  )}
+                />
+              </div>
 
-        <div className={styles.links}>
-          <button
-            type="button"
-            className={styles.linkBtn}
-            onClick={() => navigate('/find-id')}
-          >
-            {t('auth.login.findLoginId')}
-          </button>
-          <span className={styles.divider} aria-hidden="true" />
-          <button
-            type="button"
-            className={styles.linkBtn}
-            onClick={() => navigate('/find-password')}
-          >
-            {t('auth.login.findPassword')}
-          </button>
-        </div>
+              <div className={styles.field}>
+                <label htmlFor="login_password" className={styles.label}>
+                  {t('auth.login.passwordLabel')}
+                </label>
+                <Controller
+                  name="password"
+                  control={control}
+                  rules={{ required: t('auth.login.passwordRequired') }}
+                  render={({ field, fieldState }) => (
+                    <Form.Item
+                      validateStatus={fieldState.error || errorMsg ? 'error' : ''}
+                      help={fieldState.error?.message || errorMsg}
+                    >
+                      <TextInput
+                        {...field}
+                        variant="password"
+                        id="login_password"
+                        placeholder={t('auth.login.passwordPlaceholder')}
+                        className={styles.passwordInput}
+                        iconRender={(visible) =>
+                          visible ? <EyeInvisibleOutlined /> : <EyeOutlined />
+                        }
+                        onChange={(e) => {
+                          if (errorMsg) setErrorMsg(null);
+                          field.onChange(e);
+                        }}
+                      />
+                    </Form.Item>
+                  )}
+                />
+              </div>
+            </div>
+
+            <Form.Item>
+              <ActionButton
+                intent="primary"
+                appearance="filled"
+                htmlType="submit"
+                block
+                disabled={isSubmitDisabled}
+                className={styles.submitBtn}
+              >
+                {t('auth.login.submit')}
+              </ActionButton>
+            </Form.Item>
+          </Form>
+
+          <div className={styles.links}>
+            <button type="button" className={styles.linkBtn} onClick={() => navigate('/find-id')}>
+              {t('auth.login.findLoginId')}
+            </button>
+            <span className={styles.divider} aria-hidden="true" />
+            <button
+              type="button"
+              className={styles.linkBtn}
+              onClick={() => navigate('/find-password')}
+            >
+              {t('auth.login.findPassword')}
+            </button>
+          </div>
         </div>
       </main>
     </div>

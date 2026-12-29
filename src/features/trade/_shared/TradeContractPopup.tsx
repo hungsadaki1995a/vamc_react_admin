@@ -17,7 +17,14 @@ import { useNotify } from '@/hooks/use-notify';
 import { useAuthStore } from '@/stores/auth-store';
 import { RECEIPT_OFFICER_STEP, approvalStageOf } from '@/api/common/approval-api';
 import { TRADE_CONTRACT_KIND, contractNo, tradeProcessCode } from '@/api/trade/trade-api';
-import type { TradeAppKind, TradeContractDetail, TradeContractFee, TradeContractListItem, TradeFile, TradeNpl } from '@/api/trade/trade-api';
+import type {
+  TradeAppKind,
+  TradeContractDetail,
+  TradeContractFee,
+  TradeContractListItem,
+  TradeFile,
+  TradeNpl,
+} from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import ApprovalDecisionPopup from '@/features/approval/_shared/ApprovalDecisionPopup';
 import ApprovalInfoPopup from '@/features/approval/_shared/ApprovalInfoPopup';
@@ -33,7 +40,13 @@ import { errorMessage, formatAmount } from '@/utils/system-utils';
 import ContractDraftForm from './ContractDraftForm';
 import ConsultingReportTab from './ConsultingReportTab';
 import ContractTerminationTab from './ContractTerminationTab';
-import { CreateAnnexModal, DeliveryModal, FeeReceiptModal, RenewalDecisionModal, TradeCompletionModal } from './ContractExecutionModals';
+import {
+  CreateAnnexModal,
+  DeliveryModal,
+  FeeReceiptModal,
+  RenewalDecisionModal,
+  TradeCompletionModal,
+} from './ContractExecutionModals';
 import { contractActions } from './contract-actions';
 import { useMemberLookup } from './use-trade-application-form';
 import { useOpenTradeFile } from './use-trade-application-actions';
@@ -56,7 +69,20 @@ import styles from './trade-application-popup.module.scss';
 // uses `openAtrzHstryId`. The officer name opens the officer change, like the member Staff in Charge.
 
 type SubPopup =
-  | { type: 'officer' | 'consultant' | 'requestDraft' | 'requestSignature' | 'approve' | 'reject' | 'trade' | 'delivery' | 'annex' | 'renewal' | 'member' }
+  | {
+      type:
+        | 'officer'
+        | 'consultant'
+        | 'requestDraft'
+        | 'requestSignature'
+        | 'approve'
+        | 'reject'
+        | 'trade'
+        | 'delivery'
+        | 'annex'
+        | 'renewal'
+        | 'member';
+    }
   | { type: 'info'; atrzHstryId: string }
   | { type: 'fee'; fee: TradeContractFee; refund: boolean }
   | null;
@@ -65,12 +91,40 @@ const LIFECYCLE = ['PREPR', 'DRFAPR', 'SGNWT', 'SGNCP', 'PROGS', 'ENDING', 'CMPT
 const SCAN_ACCEPT = '.pdf,.jpg,.jpeg,.png';
 
 const nplColumns = (t: TFunction): TableColumnsType<TradeNpl> => [
-  { title: t('trade.common.nplCode'), dataIndex: 'bndCd', width: 130, render: (v?: string, r?: TradeNpl) => v || r?.cnsltTrgtNplId || '-' },
+  {
+    title: t('trade.common.nplCode'),
+    dataIndex: 'bndCd',
+    width: 130,
+    render: (v?: string, r?: TradeNpl) => v || r?.cnsltTrgtNplId || '-',
+  },
   { title: t('trade.common.nplName'), dataIndex: 'bndNm', render: (v?: string) => v || '-' },
-  { title: t('trade.common.creditor'), dataIndex: 'crdtrNm', width: 170, render: (v?: string) => v || '-' },
-  { title: t('trade.common.principalBalance'), dataIndex: 'prnBlnc', width: 140, align: 'right', render: (v?: number) => formatAmount(v) },
-  { title: t('trade.contract.popup.listed'), dataIndex: 'expsrYn', width: 70, align: 'center', render: (v?: string) => v || '-' },
-  { title: t('trade.common.status'), dataIndex: 'bndSttsCd', width: 70, align: 'center', render: (v?: string) => v || '-' },
+  {
+    title: t('trade.common.creditor'),
+    dataIndex: 'crdtrNm',
+    width: 170,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.principalBalance'),
+    dataIndex: 'prnBlnc',
+    width: 140,
+    align: 'right',
+    render: (v?: number) => formatAmount(v),
+  },
+  {
+    title: t('trade.contract.popup.listed'),
+    dataIndex: 'expsrYn',
+    width: 70,
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('trade.common.status'),
+    dataIndex: 'bndSttsCd',
+    width: 70,
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
 ];
 
 function isAnnexOf(detail: TradeContractDetail): boolean {
@@ -78,7 +132,14 @@ function isAnnexOf(detail: TradeContractDetail): boolean {
 }
 
 /** Tabs of the contract popup. */
-export type ContractTab = 'contract' | 'documents' | 'fees' | 'annexes' | 'report' | 'termination' | 'approvals';
+export type ContractTab =
+  | 'contract'
+  | 'documents'
+  | 'fees'
+  | 'annexes'
+  | 'report'
+  | 'termination'
+  | 'approvals';
 
 export interface TradeContractPopupProps {
   kind: TradeAppKind;
@@ -90,7 +151,14 @@ export interface TradeContractPopupProps {
   onClose: () => void;
 }
 
-export default function TradeContractPopup({ kind, srvcCtrtCd, initialTab, title, canWrite, onClose }: TradeContractPopupProps) {
+export default function TradeContractPopup({
+  kind,
+  srvcCtrtCd,
+  initialTab,
+  title,
+  canWrite,
+  onClose,
+}: TradeContractPopupProps) {
   const { t } = useTranslation();
   const contractKind = TRADE_CONTRACT_KIND[kind];
   // Annexes open in the same popup; [Back] returns to the main contract.
@@ -101,7 +169,13 @@ export default function TradeContractPopup({ kind, srvcCtrtCd, initialTab, title
 
   if (!detail) {
     return (
-      <Popup open width={1040} title={title} onCancel={onClose} cancelText={t('messages.dialog.close')}>
+      <Popup
+        open
+        width={1040}
+        title={title}
+        onCancel={onClose}
+        cancelText={t('messages.dialog.close')}
+      >
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.loading}>{isError ? t('messages.api.requestFailed') : null}</div>
         </LoadingSpinner>
@@ -134,7 +208,16 @@ interface ContractViewProps {
   onBack?: () => void;
 }
 
-function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOpen, onBack }: ContractViewProps) {
+function ContractView({
+  kind,
+  detail,
+  initialTab,
+  title,
+  canWrite,
+  onClose,
+  onOpen,
+  onBack,
+}: ContractViewProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const me = useAuthStore((s) => s.user?.usrId);
@@ -154,15 +237,36 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
   const [cnclsDt, setCnclsDt] = useState<Dayjs | null>(dayjs());
 
   const status = detail.ctrtSttsCd ?? '';
-  const openSession = detail.openAtrzHstryId ?? (detail.atrzSttsCd === 'INPROGRESS' ? detail.atrzHstryId : undefined);
+  const openSession =
+    detail.openAtrzHstryId ?? (detail.atrzSttsCd === 'INPROGRESS' ? detail.atrzHstryId : undefined);
   const stepIndex = Math.max(0, LIFECYCLE.indexOf(status === 'CNCLN' ? 'CMPTN' : status));
   const draftProcess = tradeProcessCode(kind, isAnnex ? 'ANX' : 'CTRT');
   const details: ApprovalDetailRow[] = [
-    { label: isAnnex ? t('trade.common.annexNo') : t('trade.common.contractNo'), value: contractNo(detail) },
-    { label: t('trade.common.member'), value: detail.mbrNm ? `${detail.mbrNm} (${detail.mbrNo ?? '-'})` : (detail.mbrNo ?? '-') },
-    { label: t('trade.common.npl'), value: (detail.npls ?? []).map((n) => n.bndCd).filter(Boolean).join(', ') || '-' },
-    { label: t('trade.common.price'), value: detail.prpPrc !== undefined ? `${formatAmount(detail.prpPrc)} ${detail.crncCd ?? ''}` : '-' },
-    { label: t('trade.common.fee'), value: detail.feeAmt !== undefined ? formatAmount(detail.feeAmt) : '-' },
+    {
+      label: isAnnex ? t('trade.common.annexNo') : t('trade.common.contractNo'),
+      value: contractNo(detail),
+    },
+    {
+      label: t('trade.common.member'),
+      value: detail.mbrNm ? `${detail.mbrNm} (${detail.mbrNo ?? '-'})` : (detail.mbrNo ?? '-'),
+    },
+    {
+      label: t('trade.common.npl'),
+      value:
+        (detail.npls ?? [])
+          .map((n) => n.bndCd)
+          .filter(Boolean)
+          .join(', ') || '-',
+    },
+    {
+      label: t('trade.common.price'),
+      value:
+        detail.prpPrc !== undefined ? `${formatAmount(detail.prpPrc)} ${detail.crncCd ?? ''}` : '-',
+    },
+    {
+      label: t('trade.common.fee'),
+      value: detail.feeAmt !== undefined ? formatAmount(detail.feeAmt) : '-',
+    },
   ];
 
   const run = async (task: () => Promise<{ message?: string } | unknown>, success: string) => {
@@ -184,12 +288,20 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
           <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.fileItem}>
             <span>{file.fileNm}</span>
             {file.previewUrl && (
-              <button type="button" className={styles.officerLink} onClick={() => open(file.previewUrl)}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                onClick={() => open(file.previewUrl)}
+              >
                 {t('trade.common.preview')}
               </button>
             )}
             {file.downloadUrl && (
-              <button type="button" className={styles.officerLink} onClick={() => open(file.downloadUrl)}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                onClick={() => open(file.downloadUrl)}
+              >
                 {t('trade.common.download')}
               </button>
             )}
@@ -202,18 +314,56 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
 
   const feeColumns: TableColumnsType<TradeContractFee> = [
     { title: t('trade.common.rowNo'), dataIndex: 'feeSeq', width: 50, align: 'center' },
-    { title: t('trade.common.type'), dataIndex: 'feeSeCd', width: 100, render: (v?: string) => codeLabel('trade.feeTypes', v) },
-    { title: t('trade.contract.popup.amount'), dataIndex: 'fee', width: 140, align: 'right', render: (v?: number, r?: TradeContractFee) => `${formatAmount(v)} ${r?.crncCd ?? ''}` },
-    { title: t('trade.contract.popup.due'), dataIndex: 'feePayTermDmy', width: 110, align: 'center', render: (v?: string) => formatDmy(v) },
-    { title: t('trade.contract.popup.paid'), dataIndex: 'feeRcptYn', width: 70, align: 'center', render: (v?: string) => (v === 'Y' ? t('trade.contract.popup.paid') : t('trade.contract.popup.unpaid')) },
-    { title: t('trade.contract.popup.paidOn'), dataIndex: 'feeRcptIdntyDmy', width: 110, align: 'center', render: (v?: string) => formatDmy(v) },
-    { title: t('trade.contract.popup.received'), dataIndex: 'rcptAmt', width: 130, align: 'right', render: (v?: number) => formatAmount(v) },
+    {
+      title: t('trade.common.type'),
+      dataIndex: 'feeSeCd',
+      width: 100,
+      render: (v?: string) => codeLabel('trade.feeTypes', v),
+    },
+    {
+      title: t('trade.contract.popup.amount'),
+      dataIndex: 'fee',
+      width: 140,
+      align: 'right',
+      render: (v?: number, r?: TradeContractFee) => `${formatAmount(v)} ${r?.crncCd ?? ''}`,
+    },
+    {
+      title: t('trade.contract.popup.due'),
+      dataIndex: 'feePayTermDmy',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
+    {
+      title: t('trade.contract.popup.paid'),
+      dataIndex: 'feeRcptYn',
+      width: 70,
+      align: 'center',
+      render: (v?: string) =>
+        v === 'Y' ? t('trade.contract.popup.paid') : t('trade.contract.popup.unpaid'),
+    },
+    {
+      title: t('trade.contract.popup.paidOn'),
+      dataIndex: 'feeRcptIdntyDmy',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
+    {
+      title: t('trade.contract.popup.received'),
+      dataIndex: 'rcptAmt',
+      width: 130,
+      align: 'right',
+      render: (v?: number) => formatAmount(v),
+    },
     {
       title: t('trade.contract.popup.refund'),
       dataIndex: 'rfndSttsCd',
       width: 110,
       render: (v?: string, r?: TradeContractFee) =>
-        v ? `${v === 'RFPL' ? t('trade.contract.popup.refundPlanned') : t('trade.contract.popup.refunded')} ${r?.rfndAmt ? formatAmount(r.rfndAmt) : ''}` : '-',
+        v
+          ? `${v === 'RFPL' ? t('trade.contract.popup.refundPlanned') : t('trade.contract.popup.refunded')} ${r?.rfndAmt ? formatAmount(r.rfndAmt) : ''}`
+          : '-',
     },
     {
       title: '',
@@ -223,12 +373,22 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
       render: (_v, fee) => (
         <>
           {actions.has('CONFIRM_FEE') && fee.feeRcptYn !== 'Y' && (
-            <ActionButton size="small" intent="primary" appearance="filled" onClick={() => setSub({ type: 'fee', fee, refund: false })}>
+            <ActionButton
+              size="small"
+              intent="primary"
+              appearance="filled"
+              onClick={() => setSub({ type: 'fee', fee, refund: false })}
+            >
               {t('trade.common.confirm')}
             </ActionButton>
           )}
           {actions.has('REFUND_FEE') && fee.rfndSttsCd === 'RFPL' && (
-            <ActionButton size="small" intent="danger" appearance="outlined" onClick={() => setSub({ type: 'fee', fee, refund: true })}>
+            <ActionButton
+              size="small"
+              intent="danger"
+              appearance="outlined"
+              onClick={() => setSub({ type: 'fee', fee, refund: true })}
+            >
               {t('trade.contract.popup.refund')}
             </ActionButton>
           )}
@@ -247,25 +407,78 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
         </button>
       ),
     },
-    { title: t('trade.contract.popup.purpose'), dataIndex: 'anxPrpsCd', width: 140, render: (v?: string) => codeLabel('trade.annexPurposes', v) },
-    { title: t('trade.common.status'), dataIndex: 'ctrtSttsNm', width: 150, render: (v?: string, r?: TradeContractListItem) => v || r?.ctrtSttsCd || '-' },
-    { title: t('trade.contract.popup.concluded'), dataIndex: 'ctrtCnclsDmy', width: 110, align: 'center', render: (v?: string) => formatDmy(v) },
+    {
+      title: t('trade.contract.popup.purpose'),
+      dataIndex: 'anxPrpsCd',
+      width: 140,
+      render: (v?: string) => codeLabel('trade.annexPurposes', v),
+    },
+    {
+      title: t('trade.common.status'),
+      dataIndex: 'ctrtSttsNm',
+      width: 150,
+      render: (v?: string, r?: TradeContractListItem) => v || r?.ctrtSttsCd || '-',
+    },
+    {
+      title: t('trade.contract.popup.concluded'),
+      dataIndex: 'ctrtCnclsDmy',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
   ];
 
   const historyColumns: TableColumnsType<ContractApprovalHistory> = [
-    { title: t('trade.contract.popup.stage'), dataIndex: 'atrzProcCd', width: 210, render: (v?: string) => codeLabel('approval.stages', approvalStageOf(v)) },
-    { title: t('trade.common.status'), dataIndex: 'atrzSttsCd', width: 110, align: 'center', render: (v?: string) => <SessionStatusBadge status={v} /> },
-    { title: t('trade.contract.popup.requester'), dataIndex: 'requesterEmpNo', width: 100, render: (v?: string) => v || '-' },
-    { title: t('trade.contract.popup.approver'), dataIndex: 'approverEmpNm', width: 170, render: (v?: string, r?: ContractApprovalHistory) => v || r?.approverEmpNo || '-' },
-    { title: t('trade.common.requested'), dataIndex: 'requestedAt', width: 130, align: 'center', render: (v?: string) => formatDateTime(v) },
-    { title: t('trade.contract.popup.decided'), dataIndex: 'decidedAt', width: 130, align: 'center', render: (v?: string) => formatDateTime(v) },
+    {
+      title: t('trade.contract.popup.stage'),
+      dataIndex: 'atrzProcCd',
+      width: 210,
+      render: (v?: string) => codeLabel('approval.stages', approvalStageOf(v)),
+    },
+    {
+      title: t('trade.common.status'),
+      dataIndex: 'atrzSttsCd',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => <SessionStatusBadge status={v} />,
+    },
+    {
+      title: t('trade.contract.popup.requester'),
+      dataIndex: 'requesterEmpNo',
+      width: 100,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.contract.popup.approver'),
+      dataIndex: 'approverEmpNm',
+      width: 170,
+      render: (v?: string, r?: ContractApprovalHistory) => v || r?.approverEmpNo || '-',
+    },
+    {
+      title: t('trade.common.requested'),
+      dataIndex: 'requestedAt',
+      width: 130,
+      align: 'center',
+      render: (v?: string) => formatDateTime(v),
+    },
+    {
+      title: t('trade.contract.popup.decided'),
+      dataIndex: 'decidedAt',
+      width: 130,
+      align: 'center',
+      render: (v?: string) => formatDateTime(v),
+    },
     { title: t('trade.common.comment'), dataIndex: 'comment', render: (v?: string) => v || '-' },
     {
       title: '',
       key: 'info',
       width: 70,
       render: (_v, row) => (
-        <ActionButton size="small" intent="text" onClick={() => setSub({ type: 'info', atrzHstryId: row.atrzHstryId })}>
+        <ActionButton
+          size="small"
+          intent="text"
+          onClick={() => setSub({ type: 'info', atrzHstryId: row.atrzHstryId })}
+        >
           {t('trade.common.info')}
         </ActionButton>
       ),
@@ -284,7 +497,12 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
               <div className={styles.cellLabel}>{t('trade.contract.popup.customer')}</div>
               <div className={styles.cellValue}>
                 {detail.mbrNo ? (
-                  <button type="button" className={styles.officerLink} title={t('trade.common.openMember')} onClick={() => setSub({ type: 'member' })}>
+                  <button
+                    type="button"
+                    className={styles.officerLink}
+                    title={t('trade.common.openMember')}
+                    onClick={() => setSub({ type: 'member' })}
+                  >
                     {member?.mbrNm || member?.orgnzNm || detail.mbrNm || '-'} ({detail.mbrNo})
                   </button>
                 ) : (
@@ -293,26 +511,49 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
                 · {member?.mbrTypeNm ?? '-'}
               </div>
               <div className={styles.cellLabel}>{t('trade.contract.popup.customerContact')}</div>
-              <div className={styles.cellValue}>{[member?.telno, member?.emlAddr].filter(Boolean).join(' · ') || '-'}</div>
+              <div className={styles.cellValue}>
+                {[member?.telno, member?.emlAddr].filter(Boolean).join(' · ') || '-'}
+              </div>
               <div className={styles.cellLabel}>{t('trade.contract.popup.broker')}</div>
               {/* Q-U3 / §6.2: VAMC representative, POA number and fee account have no column yet (WP8). */}
-              <div className={`${styles.cellValue} ${styles.wide}`}>{t('trade.contract.popup.brokerValue')}</div>
+              <div className={`${styles.cellValue} ${styles.wide}`}>
+                {t('trade.contract.popup.brokerValue')}
+              </div>
             </div>
           </section>
           {(detail.npls?.length ?? 0) > 0 && (
             <section className={styles.section}>
               <div className={styles.sectionTitle}>{t('trade.common.npls')}</div>
-              <DataTable<TradeNpl> rowKey={(r) => r.bndCd || r.cnsltTrgtNplId || ''} columns={nplColumns(t)} dataSource={detail.npls} pagination={false} />
+              <DataTable<TradeNpl>
+                rowKey={(r) => r.bndCd || r.cnsltTrgtNplId || ''}
+                columns={nplColumns(t)}
+                dataSource={detail.npls}
+                pagination={false}
+              />
             </section>
           )}
           <section className={styles.section}>
-            <div className={styles.sectionTitle}>{isAnnex
-                ? t('trade.contract.popup.annexTerms', { purpose: codeLabel('trade.annexPurposes', detail.anxPrpsCd, '') })
-                : t('trade.contract.popup.contractTerms')}</div>
-            <ContractDraftForm kind={kind} contractKind={contractKind} detail={detail} isAnnex={isAnnex} editable={actions.has('UPDATE_DRAFT')} />
+            <div className={styles.sectionTitle}>
+              {isAnnex
+                ? t('trade.contract.popup.annexTerms', {
+                    purpose: codeLabel('trade.annexPurposes', detail.anxPrpsCd, ''),
+                  })
+                : t('trade.contract.popup.contractTerms')}
+            </div>
+            <ContractDraftForm
+              kind={kind}
+              contractKind={contractKind}
+              detail={detail}
+              isAnnex={isAnnex}
+              editable={actions.has('UPDATE_DRAFT')}
+            />
             {(detail.trdCnclsDmy || detail.dlvrCmptnDmy) && (
               <div className={`${styles.grid} ${styles.gridSpaced}`}>
-                <div className={styles.cellLabel}>{kind === 'sale' ? t('trade.contract.popup.saleCompleted') : t('trade.contract.popup.agreementSigned')}</div>
+                <div className={styles.cellLabel}>
+                  {kind === 'sale'
+                    ? t('trade.contract.popup.saleCompleted')
+                    : t('trade.contract.popup.agreementSigned')}
+                </div>
                 <div className={styles.cellValue}>{formatDmy(detail.trdCnclsDmy)}</div>
                 <div className={styles.cellLabel}>{t('trade.contract.popup.delivery')}</div>
                 <div className={styles.cellValue}>
@@ -340,7 +581,14 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
                 uploadButtonText={t('trade.contract.popup.registerDraft')}
                 onFileSelect={(files) =>
                   void run(
-                    () => uploadDocument.mutateAsync({ kind: contractKind, appKind: kind, ctrtCd, files, as: 'draft' }),
+                    () =>
+                      uploadDocument.mutateAsync({
+                        kind: contractKind,
+                        appKind: kind,
+                        ctrtCd,
+                        files,
+                        as: 'draft',
+                      }),
                     t('messages.trade.documentRegistered'),
                   )
                 }
@@ -358,16 +606,30 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
                 uploadButtonText={t('trade.contract.popup.uploadSignedScan')}
                 onFileSelect={(files) =>
                   void run(
-                    () => uploadDocument.mutateAsync({ kind: contractKind, appKind: kind, ctrtCd, files, as: 'signed' }),
+                    () =>
+                      uploadDocument.mutateAsync({
+                        kind: contractKind,
+                        appKind: kind,
+                        ctrtCd,
+                        files,
+                        as: 'signed',
+                      }),
                     t('messages.trade.signedScanAttached'),
                   )
                 }
               />
             )}
-            {(actions.has('CONCLUDE') || (status === 'SGNCP' && actions.has('ATTACH_SIGNED_SCAN'))) && (
+            {(actions.has('CONCLUDE') ||
+              (status === 'SGNCP' && actions.has('ATTACH_SIGNED_SCAN'))) && (
               <div className={`${styles.inlineForm} ${styles.gridSpaced}`}>
-                <span className={styles.fieldLabel}>{t('trade.contract.popup.conclusionDate')}</span>
-                <AppDatePicker format="DD/MM/YYYY" value={cnclsDt} onChange={(d) => setCnclsDt(d)} />
+                <span className={styles.fieldLabel}>
+                  {t('trade.contract.popup.conclusionDate')}
+                </span>
+                <AppDatePicker
+                  format="DD/MM/YYYY"
+                  value={cnclsDt}
+                  onChange={(d) => setCnclsDt(d)}
+                />
                 <ActionButton
                   intent="primary"
                   appearance="filled"
@@ -375,7 +637,12 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
                   disabled={!actions.has('CONCLUDE') || !detail.scanFiles?.length}
                   onClick={() =>
                     void run(
-                      () => conclude.mutateAsync({ kind: contractKind, ctrtCd, cnclsDt: cnclsDt?.format('YYYY-MM-DD') }),
+                      () =>
+                        conclude.mutateAsync({
+                          kind: contractKind,
+                          ctrtCd,
+                          cnclsDt: cnclsDt?.format('YYYY-MM-DD'),
+                        }),
                       t('messages.trade.concluded'),
                     )
                   }
@@ -391,7 +658,14 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
     {
       key: 'fees',
       label: t('trade.contract.tabs.fees', { n: detail.fees?.length ?? 0 }),
-      children: <DataTable<TradeContractFee> rowKey="feeId" columns={feeColumns} dataSource={detail.fees ?? []} pagination={false} />,
+      children: (
+        <DataTable<TradeContractFee>
+          rowKey="feeId"
+          columns={feeColumns}
+          dataSource={detail.fees ?? []}
+          pagination={false}
+        />
+      ),
     },
     ...(kind !== 'consulting' && !isAnnex
       ? [
@@ -402,12 +676,21 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
               <>
                 {actions.has('CREATE_ANNEX') && (
                   <div className={styles.checkActions}>
-                    <ActionButton intent="secondary" appearance="filled" onClick={() => setSub({ type: 'annex' })}>
+                    <ActionButton
+                      intent="secondary"
+                      appearance="filled"
+                      onClick={() => setSub({ type: 'annex' })}
+                    >
                       {t('trade.contract.popup.createAnnex')}
                     </ActionButton>
                   </div>
                 )}
-                <DataTable<TradeContractListItem> rowKey="srvcCtrtCd" columns={annexColumns} dataSource={detail.annexes ?? []} pagination={false} />
+                <DataTable<TradeContractListItem>
+                  rowKey="srvcCtrtCd"
+                  columns={annexColumns}
+                  dataSource={detail.annexes ?? []}
+                  pagination={false}
+                />
               </>
             ),
           },
@@ -417,7 +700,9 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
       ? [
           {
             key: 'report',
-            label: t('trade.contract.tabs.report', { n: detail.additionalConsultations?.length ?? 0 }),
+            label: t('trade.contract.tabs.report', {
+              n: detail.additionalConsultations?.length ?? 0,
+            }),
             children: <ConsultingReportTab detail={detail} actions={actions} details={details} />,
           },
         ]
@@ -427,14 +712,29 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
           {
             key: 'termination',
             label: t('trade.contract.tabs.termination', { n: detail.terminations?.length ?? 0 }),
-            children: <ContractTerminationTab kind={kind} contractKind={contractKind} detail={detail} actions={actions} details={details} />,
+            children: (
+              <ContractTerminationTab
+                kind={kind}
+                contractKind={contractKind}
+                detail={detail}
+                actions={actions}
+                details={details}
+              />
+            ),
           },
         ]
       : []),
     {
       key: 'approvals',
       label: t('trade.contract.tabs.approvals'),
-      children: <DataTable<ContractApprovalHistory> rowKey="atrzHstryId" columns={historyColumns} dataSource={histories} pagination={false} />,
+      children: (
+        <DataTable<ContractApprovalHistory>
+          rowKey="atrzHstryId"
+          columns={historyColumns}
+          dataSource={histories}
+          pagination={false}
+        />
+      ),
     },
   ];
 
@@ -447,42 +747,76 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
           </ActionButton>
         )}
         {openSession && (
-          <ActionButton intent="quaternary" appearance="outlined" onClick={() => setSub({ type: 'info', atrzHstryId: openSession })}>
+          <ActionButton
+            intent="quaternary"
+            appearance="outlined"
+            onClick={() => setSub({ type: 'info', atrzHstryId: openSession })}
+          >
             {t('trade.common.approvalInfo')}
           </ActionButton>
         )}
         {actions.has('DECIDE_RENEWAL') && (
-          <ActionButton intent="quaternary" appearance="outlined" onClick={() => setSub({ type: 'renewal' })}>
+          <ActionButton
+            intent="quaternary"
+            appearance="outlined"
+            onClick={() => setSub({ type: 'renewal' })}
+          >
             {t('trade.contract.popup.renewalDecision')}
           </ActionButton>
         )}
       </span>
       {actions.has('REQUEST_DRAFT_APPROVAL') && (
-        <ActionButton intent="secondary" appearance="filled" onClick={() => setSub({ type: 'requestDraft' })}>
+        <ActionButton
+          intent="secondary"
+          appearance="filled"
+          onClick={() => setSub({ type: 'requestDraft' })}
+        >
           {t('trade.contract.popup.requestDraftApproval')}
         </ActionButton>
       )}
       {actions.has('REQUEST_SIGNATURE_APPROVAL') && (
-        <ActionButton intent="secondary" appearance="filled" onClick={() => setSub({ type: 'requestSignature' })}>
+        <ActionButton
+          intent="secondary"
+          appearance="filled"
+          onClick={() => setSub({ type: 'requestSignature' })}
+        >
           {t('trade.contract.popup.requestSignatureApproval')}
         </ActionButton>
       )}
       {(actions.has('COMPLETE_SALE') || actions.has('CONCLUDE_TRADE')) && (
-        <ActionButton intent="secondary" appearance="filled" onClick={() => setSub({ type: 'trade' })}>
-          {kind === 'sale' ? t('trade.contract.popup.saleCompletion') : t('trade.contract.popup.purchaseAgreement')}
+        <ActionButton
+          intent="secondary"
+          appearance="filled"
+          onClick={() => setSub({ type: 'trade' })}
+        >
+          {kind === 'sale'
+            ? t('trade.contract.popup.saleCompletion')
+            : t('trade.contract.popup.purchaseAgreement')}
         </ActionButton>
       )}
       {actions.has('RECORD_DELIVERY') && (
-        <ActionButton intent="secondary" appearance="filled" onClick={() => setSub({ type: 'delivery' })}>
+        <ActionButton
+          intent="secondary"
+          appearance="filled"
+          onClick={() => setSub({ type: 'delivery' })}
+        >
           {t('trade.contract.popup.recordDelivery')}
         </ActionButton>
       )}
       {actions.has('DECIDE') && openSession && (
         <>
-          <ActionButton intent="danger" appearance="outlined" onClick={() => setSub({ type: 'reject' })}>
+          <ActionButton
+            intent="danger"
+            appearance="outlined"
+            onClick={() => setSub({ type: 'reject' })}
+          >
             {t('trade.common.reject')}
           </ActionButton>
-          <ActionButton intent="primary" appearance="filled" onClick={() => setSub({ type: 'approve' })}>
+          <ActionButton
+            intent="primary"
+            appearance="filled"
+            onClick={() => setSub({ type: 'approve' })}
+          >
             {t('trade.common.approve')}
           </ActionButton>
         </>
@@ -495,33 +829,62 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
 
   return (
     <>
-      <Popup open width={1080} title={isAnnex ? t('trade.contract.popup.titleAnnex', { title, no: contractNo(detail) }) : `${title} — ${contractNo(detail)}`} onCancel={onClose} footer={footer}>
+      <Popup
+        open
+        width={1080}
+        title={
+          isAnnex
+            ? t('trade.contract.popup.titleAnnex', { title, no: contractNo(detail) })
+            : `${title} — ${contractNo(detail)}`
+        }
+        onCancel={onClose}
+        footer={footer}
+      >
         {/* Record key for tests and hand-offs; screens show the readable number only. */}
         <span hidden data-record-key={ctrtCd} />
         <ProgressStepper
           className={styles.stepper}
           current={stepIndex}
-          steps={LIFECYCLE.map((code, index) => ({ key: code, label: codeLabel('trade.contract.lifecycle', index === 6 && status === 'CNCLN' ? 'CNCLN' : code) }))}
+          steps={LIFECYCLE.map((code, index) => ({
+            key: code,
+            label: codeLabel(
+              'trade.contract.lifecycle',
+              index === 6 && status === 'CNCLN' ? 'CNCLN' : code,
+            ),
+          }))}
         />
         <div className={styles.header}>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.status')}</span>
             <span>
-              <StatusBadge color={status === 'PROGS' ? 'green' : status === 'CNCLN' ? 'gray' : 'blue'}>{detail.ctrtSttsNm || status}</StatusBadge>
+              <StatusBadge
+                color={status === 'PROGS' ? 'green' : status === 'CNCLN' ? 'gray' : 'blue'}
+              >
+                {detail.ctrtSttsNm || status}
+              </StatusBadge>
             </span>
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.application')}</span>
-            <span className={styles.headerValue}>{detail.srvcAplyNo || detail.srvcAplyId || '-'}</span>
+            <span className={styles.headerValue}>
+              {detail.srvcAplyNo || detail.srvcAplyId || '-'}
+            </span>
           </div>
           <div className={styles.headerItem}>
             <span className={styles.headerLabel}>{t('trade.common.officerInCharge')}</span>
             {actions.has('CHANGE_OFFICER') ? (
-              <button type="button" className={styles.officerLink} title={t('trade.common.changeOfficer')} onClick={() => setSub({ type: 'officer' })}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                title={t('trade.common.changeOfficer')}
+                onClick={() => setSub({ type: 'officer' })}
+              >
                 {detail.tkcgEmpNm || detail.tkcgEmpNo || t('trade.common.assign')}
               </button>
             ) : (
-              <span className={styles.headerValue}>{detail.tkcgEmpNm || detail.tkcgEmpNo || '-'}</span>
+              <span className={styles.headerValue}>
+                {detail.tkcgEmpNm || detail.tkcgEmpNo || '-'}
+              </span>
             )}
           </div>
           <div className={styles.headerItem}>
@@ -536,11 +899,18 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
             <div className={styles.headerItem}>
               <span className={styles.headerLabel}>{t('trade.common.consultant')}</span>
               {actions.has('ASSIGN_CONSULTANT') ? (
-                <button type="button" className={styles.officerLink} title={t('trade.contract.popup.assignConsultant')} onClick={() => setSub({ type: 'consultant' })}>
+                <button
+                  type="button"
+                  className={styles.officerLink}
+                  title={t('trade.contract.popup.assignConsultant')}
+                  onClick={() => setSub({ type: 'consultant' })}
+                >
                   {detail.cnsltEmpNm || detail.cnsltEmpNo || t('trade.common.assign')}
                 </button>
               ) : (
-                <span className={styles.headerValue}>{detail.cnsltEmpNm || detail.cnsltEmpNo || '-'}</span>
+                <span className={styles.headerValue}>
+                  {detail.cnsltEmpNm || detail.cnsltEmpNo || '-'}
+                </span>
               )}
             </div>
           )}
@@ -551,11 +921,20 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
             </div>
           )}
         </div>
-        <Tabs items={tabs} defaultActiveKey={initialTab && tabs.some((tab) => tab.key === initialTab) ? initialTab : undefined} />
+        <Tabs
+          items={tabs}
+          defaultActiveKey={
+            initialTab && tabs.some((tab) => tab.key === initialTab) ? initialTab : undefined
+          }
+        />
       </Popup>
 
       {sub?.type === 'member' && detail.mbrNo && (
-        <MemberDetailModal visible member={memberItemFor(detail.mbrNo, detail.mbrNm)} onClose={close} />
+        <MemberDetailModal
+          visible
+          member={memberItemFor(detail.mbrNo, detail.mbrNm)}
+          onClose={close}
+        />
       )}
       {sub?.type === 'officer' && (
         <AssignOfficerPopup
@@ -563,11 +942,20 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
           stpNo={RECEIPT_OFFICER_STEP}
           title={t('trade.common.changeOfficerTitle')}
           confirmText={t('trade.common.change')}
-          details={[...details, { label: t('trade.common.currentOfficer'), value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-' }]}
+          details={[
+            ...details,
+            {
+              label: t('trade.common.currentOfficer'),
+              value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-',
+            },
+          ]}
           currentEmpNo={detail.tkcgEmpNo}
           submitting={changeOfficer.isPending}
           onSubmit={(empNo) =>
-            void run(() => changeOfficer.mutateAsync({ kind: contractKind, ctrtCd, empNo }), t('messages.trade.officerChanged')).then(close)
+            void run(
+              () => changeOfficer.mutateAsync({ kind: contractKind, ctrtCd, empNo }),
+              t('messages.trade.officerChanged'),
+            ).then(close)
           }
           onClose={close}
         />
@@ -584,12 +972,23 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
           searchTitle={t('trade.contract.popup.consultantSearch')}
           title={t('trade.contract.popup.assignConsultantTitle')}
           confirmText={t('trade.common.assign')}
-          details={[...details, { label: t('trade.common.officerInCharge'), value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-' }]}
+          details={[
+            ...details,
+            {
+              label: t('trade.common.officerInCharge'),
+              value: detail.tkcgEmpNm || detail.tkcgEmpNo || '-',
+            },
+          ]}
           currentEmpNo={detail.cnsltEmpNo}
           // The consultant must differ from the officer (backend 409 TRD001).
           excludeEmpNos={detail.tkcgEmpNo ? [detail.tkcgEmpNo] : []}
           submitting={assignConsultant.isPending}
-          onSubmit={(empNo) => void run(() => assignConsultant.mutateAsync({ ctrtCd, empNo }), t('messages.trade.consultantAssigned')).then(close)}
+          onSubmit={(empNo) =>
+            void run(
+              () => assignConsultant.mutateAsync({ ctrtCd, empNo }),
+              t('messages.trade.consultantAssigned'),
+            ).then(close)
+          }
           onClose={close}
         />
       )}
@@ -611,13 +1010,39 @@ function ContractView({ kind, detail, initialTab, title, canWrite, onClose, onOp
         />
       )}
       {openSession && (sub?.type === 'approve' || sub?.type === 'reject') && (
-        <ApprovalDecisionPopup atrzHstryId={openSession} mode={sub.type} target={contractNo(detail)} details={details} onClose={close} />
+        <ApprovalDecisionPopup
+          atrzHstryId={openSession}
+          mode={sub.type}
+          target={contractNo(detail)}
+          details={details}
+          onClose={close}
+        />
       )}
-      {sub?.type === 'info' && <ApprovalInfoPopup atrzHstryId={sub.atrzHstryId} target={contractNo(detail)} onClose={close} />}
-      {sub?.type === 'fee' && <FeeReceiptModal kind={contractKind} detail={detail} fee={sub.fee} refund={sub.refund} onClose={close} />}
-      {sub?.type === 'trade' && <TradeCompletionModal kind={contractKind} detail={detail} onClose={close} />}
-      {sub?.type === 'delivery' && <DeliveryModal kind={contractKind} detail={detail} onClose={close} />}
-      {sub?.type === 'renewal' && <RenewalDecisionModal kind={contractKind} detail={detail} onClose={close} />}
+      {sub?.type === 'info' && (
+        <ApprovalInfoPopup
+          atrzHstryId={sub.atrzHstryId}
+          target={contractNo(detail)}
+          onClose={close}
+        />
+      )}
+      {sub?.type === 'fee' && (
+        <FeeReceiptModal
+          kind={contractKind}
+          detail={detail}
+          fee={sub.fee}
+          refund={sub.refund}
+          onClose={close}
+        />
+      )}
+      {sub?.type === 'trade' && (
+        <TradeCompletionModal kind={contractKind} detail={detail} onClose={close} />
+      )}
+      {sub?.type === 'delivery' && (
+        <DeliveryModal kind={contractKind} detail={detail} onClose={close} />
+      )}
+      {sub?.type === 'renewal' && (
+        <RenewalDecisionModal kind={contractKind} detail={detail} onClose={close} />
+      )}
       {sub?.type === 'annex' && (
         <CreateAnnexModal
           kind={contractKind}

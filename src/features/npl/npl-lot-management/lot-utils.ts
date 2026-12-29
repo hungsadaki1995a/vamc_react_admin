@@ -15,7 +15,10 @@ export interface LotFilter {
 
 export const INITIAL_FILTER: LotFilter = { searchBy: 'bndLotNo', keyword: '' };
 /** Longest keyword the server takes. */
-export const LOT_KEYWORD_MAX: Record<LotFilter['searchBy'], number> = { bndLotNo: 20, bndLotNm: 200 };
+export const LOT_KEYWORD_MAX: Record<LotFilter['searchBy'], number> = {
+  bndLotNo: 20,
+  bndLotNm: 200,
+};
 
 export function toLotSearch({ searchBy, keyword }: LotFilter): NplLotSearch {
   const value = keyword.trim();
@@ -25,7 +28,8 @@ export function toLotSearch({ searchBy, keyword }: LotFilter): NplLotSearch {
 // ── Component NPLs ───────────────────────────────────────────────────────────
 
 /** Currency a LOT is bound to, undefined while it has no NPLs. */
-export const lotCurrency = (npls: NplLotNpl[]): string | undefined => npls.find((npl) => npl.crncCd)?.crncCd;
+export const lotCurrency = (npls: NplLotNpl[]): string | undefined =>
+  npls.find((npl) => npl.crncCd)?.crncCd;
 
 /** Total outstanding principal: one currency for a LOT, several only on old mixed LOTs. */
 export function principalTotal(npls: NplLotNpl[]): string {
@@ -34,5 +38,9 @@ export function principalTotal(npls: NplLotNpl[]): string {
     const currency = crncCd || 'VND';
     totals.set(currency, (totals.get(currency) ?? 0) + (prnBlnc ?? 0));
   });
-  return [...totals].map(([currency, total]) => `${formatMoney(total, currency)} ${currency}`).join(' / ') || '-';
+  return (
+    [...totals]
+      .map(([currency, total]) => `${formatMoney(total, currency)} ${currency}`)
+      .join(' / ') || '-'
+  );
 }

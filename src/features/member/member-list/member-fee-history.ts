@@ -8,7 +8,7 @@ import type { FeePaymentType, MemberFeePayment } from '@/api/member/member-fee-a
 
 export interface FeeHistoryRow {
   no: number;
-  type: 'Paid' | 'Exempt';
+  type: 'Paid' | 'Exempt' | 'Terminated';
   /** DD-MM-YYYY */
   startDate: string;
   /** DD-MM-YYYY */
@@ -38,7 +38,11 @@ const parse = (value?: string | null): Dayjs | null => {
   return d.isValid() ? d : null;
 };
 const show = (d: Dayjs | null) => (d ? d.format(DISPLAY) : '-');
-const typeOf = (code: FeePaymentType): FeeHistoryRow['type'] => (code === 'EXMP' ? 'Exempt' : 'Paid');
+const typeOf = (code: FeePaymentType): FeeHistoryRow['type'] => {
+  if (code === 'EXMP') return 'Exempt';
+  if (code === 'TERM') return 'Terminated';
+  return 'Paid';
+};
 
 function isCurrent(start: Dayjs | null, end: Dayjs | null): boolean {
   const today = dayjs().startOf('day');
@@ -49,19 +53,23 @@ function isCurrent(start: Dayjs | null, end: Dayjs | null): boolean {
  * Rows from the server history; while it is empty (history table not created yet) one row is derived from
  * the member's current period so the popup still shows the period in force.
  */
-export function buildFeeHistoryRows(payments: MemberFeePayment[] | undefined, period?: CurrentPeriod): FeeHistoryRow[] {
+export function buildFeeHistoryRows(
+  payments: MemberFeePayment[] | undefined,
+  period?: CurrentPeriod,
+): FeeHistoryRow[] {
   if (payments?.length) {
     return payments.map((p, index) => {
       const start = parse(p.periodBgngDt);
       const end = parse(p.periodEndDt);
       const exempt = p.paySeCd === 'EXMP';
+      const terminated = p.paySeCd === 'TERM';
       return {
         no: payments.length - index,
         type: typeOf(p.paySeCd),
         startDate: show(start),
         endDate: show(end),
-        paymentDate: exempt ? '-' : show(parse(p.payDt)),
-        isCurrent: isCurrent(start, end),
+        paymentDate: exempt || terminated ? '-' : show(parse(p.payDt)),
+        isCurrent: !terminated && isCurrent(start, end),
       };
     });
   }

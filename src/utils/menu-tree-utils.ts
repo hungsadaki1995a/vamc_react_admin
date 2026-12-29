@@ -38,10 +38,7 @@ export function getMenuIconByCode(menuCd?: string): string | undefined {
 }
 
 /** Loops through menuTrees to find the menu node matching menuCd. */
-export function findMenuTreeByCode(
-  menuTrees: MenuTreeItem[],
-  menuCd: string,
-): MenuTreeItem | null {
+export function findMenuTreeByCode(menuTrees: MenuTreeItem[], menuCd: string): MenuTreeItem | null {
   for (const item of menuTrees) {
     if (item.menuCd === menuCd) return item;
     if (item.children?.length) {

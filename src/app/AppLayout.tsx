@@ -16,7 +16,11 @@ export default function AppLayout() {
   useTabRouteSync();
   const { t } = useTranslation();
   const { flyoutVisible, toggleSidebar, closeFlyout } = useMenuStore(
-    useShallow((s) => ({ flyoutVisible: s.flyoutVisible, toggleSidebar: s.toggleSidebar, closeFlyout: s.closeFlyout }))
+    useShallow((s) => ({
+      flyoutVisible: s.flyoutVisible,
+      toggleSidebar: s.toggleSidebar,
+      closeFlyout: s.closeFlyout,
+    })),
   );
   const activeTabKey = useTabStore((s) => s.activeTabKey);
 

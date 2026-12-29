@@ -26,9 +26,15 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { CHANNEL_FILTER_OPTIONS, RECIPIENT_TYPE_FILTER_OPTIONS } from './notification-message-constants';
+import {
+  CHANNEL_FILTER_OPTIONS,
+  RECIPIENT_TYPE_FILTER_OPTIONS,
+} from './notification-message-constants';
 import NotificationMessageModal from './NotificationMessageModal';
-import { useDownloadNotificationMessagesExcel, useNotificationMessages } from './use-notification-messages';
+import {
+  useDownloadNotificationMessagesExcel,
+  useNotificationMessages,
+} from './use-notification-messages';
 import styles from './notification-message-management.module.scss';
 
 // Notification Message Management - List (VPA09050101), v0.8 model.
@@ -114,7 +120,8 @@ export default function NotificationMessageManagement() {
         width: 150,
         ellipsis: true,
         sorter: true,
-        render: (v: string | undefined, row) => (row.notiRcvrSeCd === 'EMP' ? (v ?? row.roleGroupId ?? '-') : '-'),
+        render: (v: string | undefined, row) =>
+          row.notiRcvrSeCd === 'EMP' ? (v ?? row.roleGroupId ?? '-') : '-',
       },
       {
         title: 'Title Template',
@@ -131,11 +138,19 @@ export default function NotificationMessageManagement() {
     <SysPage>
       <SysTitleBar
         title="Notification Message Management"
-        breadcrumb={['System Operation Management', 'Notification Management', 'Notification Message Management']}
+        breadcrumb={[
+          'System Operation Management',
+          'Notification Management',
+          'Notification Message Management',
+        ]}
       />
       <SysFilterPanel>
         <SysFilterItem label="Use">
-          <AppSelect<YesNo | ''> value={list.draft.useYn} options={USE_YN_FILTER_OPTIONS} onChange={(useYn) => list.setDraft({ useYn })} />
+          <AppSelect<YesNo | ''>
+            value={list.draft.useYn}
+            options={USE_YN_FILTER_OPTIONS}
+            onChange={(useYn) => list.setDraft({ useYn })}
+          />
         </SysFilterItem>
         <SysFilterItem label="Channel">
           <AppSelect<NotiChannel | ''>
@@ -158,15 +173,29 @@ export default function NotificationMessageManagement() {
             allowClear
             maxLength={100}
             onChange={(e) => list.setDraft({ no: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
         actions={
-          <SysExcelButton onClick={() => excel.mutate({ search, query: list.pageQuery })} loading={excel.isPending} disabled={total === 0} />
+          <SysExcelButton
+            onClick={() => excel.mutate({ search, query: list.pageQuery })}
+            loading={excel.isPending}
+            disabled={total === 0}
+          />
         }
         primaryActions={
           canWrite && (

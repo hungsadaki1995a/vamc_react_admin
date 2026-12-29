@@ -14,7 +14,14 @@ const FLAG_ICON_MAP: Partial<Record<LocaleKey, string>> = {
 /** Check mark from the design system (16/check), drawn with currentColor so it follows the text color. */
 function CheckIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
       <path
         d="M12.0605 4.74751C12.2948 4.51319 12.6748 4.51321 12.9091 4.74751C13.143 4.98174 13.143 5.36094 12.9091 5.59517L7.25288 11.2524C7.14036 11.3649 6.98722 11.4282 6.82808 11.4282C6.66907 11.4281 6.5167 11.3648 6.40425 11.2524L3.57613 8.42427C3.34181 8.18996 3.34181 7.80995 3.57613 7.57564C3.8104 7.34154 4.18951 7.34154 4.42378 7.57564L6.82808 9.97896L12.0605 4.74751Z"
         fill="currentColor"

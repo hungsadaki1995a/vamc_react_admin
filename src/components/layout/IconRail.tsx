@@ -93,31 +93,29 @@ function getIconComponent(item: MenuItem): React.ReactNode {
 }
 
 export default function IconRail() {
-  const { activeRailKey, flyoutVisible, toggleFlyout, closeFlyout, menuTrees, serverMenus } = useMenuStore(
-    useShallow((s) => ({
-      activeRailKey: s.activeRailKey,
-      flyoutVisible: s.flyoutVisible,
-      toggleFlyout: s.toggleFlyout,
-      closeFlyout: s.closeFlyout,
-      menuTrees: s.menuTrees,
-      serverMenus: s.serverMenus,
-    }))
-  );
+  const { activeRailKey, flyoutVisible, toggleFlyout, closeFlyout, menuTrees, serverMenus } =
+    useMenuStore(
+      useShallow((s) => ({
+        activeRailKey: s.activeRailKey,
+        flyoutVisible: s.flyoutVisible,
+        toggleFlyout: s.toggleFlyout,
+        closeFlyout: s.closeFlyout,
+        menuTrees: s.menuTrees,
+        serverMenus: s.serverMenus,
+      })),
+    );
   const { tabs, activeTabKey, openTab, setActiveTab } = useTabStore(
     useShallow((s) => ({
       tabs: s.tabs,
       activeTabKey: s.activeTabKey,
       openTab: s.openTab,
       setActiveTab: s.setActiveTab,
-    }))
+    })),
   );
 
   // All menus with locale applied (server menus + static menus)
   const allMenus = useAllMenus();
-  const bottomRailMenu = useMemo(
-    () => allMenus.find((m) => m.key === BOTTOM_RAIL_KEY),
-    [allMenus],
-  );
+  const bottomRailMenu = useMemo(() => allMenus.find((m) => m.key === BOTTOM_RAIL_KEY), [allMenus]);
 
   // Top-level rail items from login menuTrees when available; otherwise fallback to static + server menus
   const mainRailItems = useMemo(() => {
@@ -132,9 +130,10 @@ export default function IconRail() {
       }));
     }
     const staticItems = allMenus.filter(
-      (m) => !serverMenus.some((sm) => sm.key === m.key)
-        && m.key !== BOTTOM_RAIL_KEY
-        && !EXCLUDED_RAIL_KEYS.has(m.key)
+      (m) =>
+        !serverMenus.some((sm) => sm.key === m.key) &&
+        m.key !== BOTTOM_RAIL_KEY &&
+        !EXCLUDED_RAIL_KEYS.has(m.key),
     );
     return [...staticItems, ...serverMenus];
   }, [allMenus, menuTrees, serverMenus]);
@@ -180,7 +179,13 @@ export default function IconRail() {
           const isFlyoutActive = flyoutVisible && activeRailKey === item.key;
           const showBadge = badgeKeys.has(item.key);
           return (
-            <AppTooltip key={item.key} variant="default" title={item.label} placement="right" mouseEnterDelay={0.3}>
+            <AppTooltip
+              key={item.key}
+              variant="default"
+              title={item.label}
+              placement="right"
+              mouseEnterDelay={0.3}
+            >
               <div
                 className={`rail-item ${isActive ? 'active' : ''} ${isFlyoutActive ? 'flyout-open' : ''}`}
                 onClick={() => handleRailClick(item)}
@@ -196,20 +201,27 @@ export default function IconRail() {
       {/* Bottom actions */}
       <div className="rail-bottom">
         {/* Dev tools / Settings */}
-        {bottomRailMenu ? (() => {
-          const isActive = activeTopKey === bottomRailMenu.key;
-          const isFlyoutActive = flyoutVisible && activeRailKey === bottomRailMenu.key;
-          return (
-            <AppTooltip variant="default" title={bottomRailMenu.label} placement="right" mouseEnterDelay={0.3}>
-              <div
-                className={`rail-bottom-item ${isActive ? 'active' : ''} ${isFlyoutActive ? 'flyout-open' : ''}`}
-                onClick={() => handleRailClick(bottomRailMenu)}
+        {bottomRailMenu ? (
+          (() => {
+            const isActive = activeTopKey === bottomRailMenu.key;
+            const isFlyoutActive = flyoutVisible && activeRailKey === bottomRailMenu.key;
+            return (
+              <AppTooltip
+                variant="default"
+                title={bottomRailMenu.label}
+                placement="right"
+                mouseEnterDelay={0.3}
               >
-                <img src={gnbSetting} alt="" aria-hidden="true" className="w-6 h-6 shrink-0" />
-              </div>
-            </AppTooltip>
-          );
-        })() : (
+                <div
+                  className={`rail-bottom-item ${isActive ? 'active' : ''} ${isFlyoutActive ? 'flyout-open' : ''}`}
+                  onClick={() => handleRailClick(bottomRailMenu)}
+                >
+                  <img src={gnbSetting} alt="" aria-hidden="true" className="w-6 h-6 shrink-0" />
+                </div>
+              </AppTooltip>
+            );
+          })()
+        ) : (
           <AppTooltip
             variant="default"
             title={t('common.settings')}

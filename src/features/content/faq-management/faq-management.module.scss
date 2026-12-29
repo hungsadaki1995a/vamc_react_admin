@@ -7,7 +7,6 @@
   color: var(--color-text-brand, #005be2);
 }
 
-
 /* ── Responsive (nice to have — desktop stays the default) ──────────────── */
 @include bp.tablet {
   /* Fixed-layout list: keep the columns readable and scroll sideways in the frame. */

@@ -45,6 +45,6 @@ export const useLocaleStore = create<LocaleStore>()(
           syncSystemLocale(state.locale);
         }
       },
-    }
-  )
+    },
+  ),
 );

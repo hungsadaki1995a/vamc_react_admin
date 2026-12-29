@@ -6,7 +6,12 @@ import AppSelect from '@/components/inputs/AppSelect';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
-import { SysButton, SysSectionHeader, SysTable, UseBadge } from '@/components/common/sys-ui/SysListUi';
+import {
+  SysButton,
+  SysSectionHeader,
+  SysTable,
+  UseBadge,
+} from '@/components/common/sys-ui/SysListUi';
 import type { SortState } from '@/hooks/use-paged-list';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
@@ -91,10 +96,15 @@ type CellErrors = Record<string, Record<string, string>>;
 const isBlank = (value: GridValue | undefined) =>
   value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
 
-const normalizeKey = (value: GridValue | undefined) => String(value ?? '').trim().toUpperCase();
+const normalizeKey = (value: GridValue | undefined) =>
+  String(value ?? '')
+    .trim()
+    .toUpperCase();
 
 const trimValues = (values: GridRecord): GridRecord =>
-  Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
+  Object.fromEntries(
+    Object.entries(values).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]),
+  );
 
 function compareValues(a: GridValue | undefined, b: GridValue | undefined) {
   const blankA = a === null || a === undefined || a === '';
@@ -128,7 +138,10 @@ export function CodeDetailGrid({
   const { alert } = useSysDialogs();
   const keyField = columns.find((c) => c.isKey)?.field ?? columns[0].field;
 
-  const original = useMemo(() => new Map(rows.map((r) => [String(r[keyField]), r])), [rows, keyField]);
+  const original = useMemo(
+    () => new Map(rows.map((r) => [String(r[keyField]), r])),
+    [rows, keyField],
+  );
   const [gridRows, setGridRows] = useState<GridRow[]>(() =>
     rows.map((values) => ({ rowKey: `s-${String(values[keyField])}`, isNew: false, values })),
   );
@@ -142,7 +155,11 @@ export function CodeDetailGrid({
   const markDirty = () => onDirtyChange?.(true);
 
   const updateCell = (rowKey: string, field: string, value: GridValue) => {
-    setGridRows((prev) => prev.map((r) => (r.rowKey === rowKey ? { ...r, values: { ...r.values, [field]: value } } : r)));
+    setGridRows((prev) =>
+      prev.map((r) =>
+        r.rowKey === rowKey ? { ...r, values: { ...r.values, [field]: value } } : r,
+      ),
+    );
     setCellErrors((prev) => {
       if (!prev[rowKey]?.[field]) return prev;
       const rowErrors = { ...prev[rowKey] };
@@ -172,7 +189,10 @@ export function CodeDetailGrid({
 
   const handleAddRow = () => {
     seq.current += 1;
-    setGridRows((prev) => [...prev, { rowKey: `n-${seq.current}`, isNew: true, values: { ...newRowDefaults } }]);
+    setGridRows((prev) => [
+      ...prev,
+      { rowKey: `n-${seq.current}`, isNew: true, values: { ...newRowDefaults } },
+    ]);
     markDirty();
   };
 
@@ -183,7 +203,10 @@ export function CodeDetailGrid({
     }
     const removed = gridRows.filter((r) => checked.includes(r.rowKey));
     // Key cells of saved rows are locked, so the value is still the stored key.
-    setDeleted((prev) => [...prev, ...removed.filter((r) => !r.isNew).map((r) => r.values[keyField])]);
+    setDeleted((prev) => [
+      ...prev,
+      ...removed.filter((r) => !r.isNew).map((r) => r.values[keyField]),
+    ]);
     setGridRows((prev) => prev.filter((r) => !checked.includes(r.rowKey)));
     setChecked([]);
     markDirty();
@@ -197,7 +220,8 @@ export function CodeDetailGrid({
     };
     gridRows.forEach((row) => {
       columns.forEach((c) => {
-        if (c.required && isBlank(row.values[c.field])) setCell(row.rowKey, c.field, SYS_MESSAGES.required);
+        if (c.required && isBlank(row.values[c.field]))
+          setCell(row.rowKey, c.field, SYS_MESSAGES.required);
       });
     });
     const hasRequired = Object.keys(errors).length > 0;
@@ -219,7 +243,8 @@ export function CodeDetailGrid({
 
     setCellErrors(errors);
     if (hasRequired) setGridError(SYS_MESSAGES.required);
-    else if (Object.keys(errors).length > 0) setGridError(SYS_MESSAGES.duplicate(t('messages.sys.items.code')));
+    else if (Object.keys(errors).length > 0)
+      setGridError(SYS_MESSAGES.duplicate(t('messages.sys.items.code')));
     else setGridError(undefined);
     return Object.keys(errors).length === 0;
   };
@@ -260,12 +285,19 @@ export function CodeDetailGrid({
     const value = row.values[column.field];
     const error = cellErrors[row.rowKey]?.[column.field];
     const status = error ? 'error' : undefined;
-    if (column.kind === 'date') return <span className={styles.readonly}>{formatSysDateTime(typeof value === 'string' ? value : null)}</span>;
-    if (column.readOnly) return <span className={styles.readonly}>{isBlank(value) ? '-' : value}</span>;
+    if (column.kind === 'date')
+      return (
+        <span className={styles.readonly}>
+          {formatSysDateTime(typeof value === 'string' ? value : null)}
+        </span>
+      );
+    if (column.readOnly)
+      return <span className={styles.readonly}>{isBlank(value) ? '-' : value}</span>;
     const readOnly = !canWrite || (column.isKey && !row.isNew);
     if (readOnly) {
       if (column.kind === 'use') return <UseBadge value={value === null ? null : String(value)} />;
-      if (column.kind === 'select') return column.options?.find((o) => o.value === value)?.label ?? value ?? '-';
+      if (column.kind === 'select')
+        return column.options?.find((o) => o.value === value)?.label ?? value ?? '-';
       return <span className={styles.readonly}>{value ?? ''}</span>;
     }
     const cell = (() => {
@@ -281,7 +313,9 @@ export function CodeDetailGrid({
               precision={0}
               inputVariant="borderless"
               value={typeof value === 'number' ? value : null}
-              onChange={(v) => updateCell(row.rowKey, column.field, typeof v === 'number' ? v : null)}
+              onChange={(v) =>
+                updateCell(row.rowKey, column.field, typeof v === 'number' ? v : null)
+              }
             />
           );
         case 'use':
@@ -348,12 +382,18 @@ export function CodeDetailGrid({
     render: (_v, row) => renderEditor(column, row),
   }));
 
-  const sortState: SortState | undefined = sort && { sortBy: sort.field, sortDirection: sort.order === 'ascend' ? 'ASC' : 'DESC' };
+  const sortState: SortState | undefined = sort && {
+    sortBy: sort.field,
+    sortDirection: sort.order === 'ascend' ? 'ASC' : 'DESC',
+  };
 
   // Fixed pixel widths + checkbox column: the table's minimum width when it does not fit the panel.
   const minWidth = fitWidth
     ? undefined
-    : columns.reduce((sum, c) => sum + (typeof c.width === 'number' ? c.width : 120), canWrite ? 40 : 0);
+    : columns.reduce(
+        (sum, c) => sum + (typeof c.width === 'number' ? c.width : 120),
+        canWrite ? 40 : 0,
+      );
 
   const header = (
     <SysSectionHeader
@@ -373,7 +413,12 @@ export function CodeDetailGrid({
       }
       primaryActions={
         canWrite && (
-          <SysButton look="navy" disabled={disabled} loading={saving} onClick={() => void handleSave()}>
+          <SysButton
+            look="navy"
+            disabled={disabled}
+            loading={saving}
+            onClick={() => void handleSave()}
+          >
             Save
           </SysButton>
         )
@@ -394,15 +439,27 @@ export function CodeDetailGrid({
         dataSource={disabled ? [] : gridRows}
         loading={loading}
         tableLayout="fixed"
-        locale={{ emptyText: <span className={styles.emptyText}>{disabled ? emptyText : ''}</span> }}
+        locale={{
+          emptyText: <span className={styles.emptyText}>{disabled ? emptyText : ''}</span>,
+        }}
         sort={sortState}
         onSortChange={(next) =>
-          applySort(next && { field: next.sortBy, order: next.sortDirection === 'ASC' ? 'ascend' : 'descend' })
+          applySort(
+            next && {
+              field: next.sortBy,
+              order: next.sortDirection === 'ASC' ? 'ascend' : 'descend',
+            },
+          )
         }
         rowClassName={(row) => (row.isNew ? styles.newRow : '')}
         rowSelection={
           canWrite
-            ? { selectedRowKeys: checked, onChange: (keys) => setChecked(keys), columnWidth: 40, getCheckboxProps: () => ({ disabled }) }
+            ? {
+                selectedRowKeys: checked,
+                onChange: (keys) => setChecked(keys),
+                columnWidth: 40,
+                getCheckboxProps: () => ({ disabled }),
+              }
             : undefined
         }
       />

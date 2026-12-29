@@ -22,23 +22,32 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 const COMMON_CODE_KEYS = {
   groups: ['system', 'common-codes', 'groups'] as const,
-  groupList: (search: CodeGroupSearch, page: PageQuery) => ['system', 'common-codes', 'groups', search, page] as const,
+  groupList: (search: CodeGroupSearch, page: PageQuery) =>
+    ['system', 'common-codes', 'groups', search, page] as const,
   codes: ['system', 'common-codes', 'codes'] as const,
   codeList: (groupCd: string | null) => ['system', 'common-codes', 'codes', groupCd] as const,
 };
 
 export function useCodeGroups(search: CodeGroupSearch, page: PageQuery) {
-  return useApiQuery<PageResponse<CodeGroupItem>>(COMMON_CODE_KEYS.groupList(search, page), () => getCodeGroups(search, page), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<CodeGroupItem>>(
+    COMMON_CODE_KEYS.groupList(search, page),
+    () => getCodeGroups(search, page),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** Codes of one group; skipped while no group is selected. No focus refetch: it would reset unsaved grid edits. */
 export function useCodes(groupCd: string | null) {
-  return useApiQuery<CommonCodeItem[]>(COMMON_CODE_KEYS.codeList(groupCd), () => getCodesByGroup(groupCd as string), {
-    enabled: !!groupCd,
-    refetchOnWindowFocus: false,
-  });
+  return useApiQuery<CommonCodeItem[]>(
+    COMMON_CODE_KEYS.codeList(groupCd),
+    () => getCodesByGroup(groupCd as string),
+    {
+      enabled: !!groupCd,
+      refetchOnWindowFocus: false,
+    },
+  );
 }
 
 export function useDownloadCodeGroupsExcel() {
@@ -51,7 +60,8 @@ export function useCreateCodeGroup() {
 
 export function useUpdateCodeGroup() {
   return useApiAction(
-    ({ groupCd, request }: { groupCd: string; request: UpdateCodeGroupRequest }) => updateCodeGroup(groupCd, request),
+    ({ groupCd, request }: { groupCd: string; request: UpdateCodeGroupRequest }) =>
+      updateCodeGroup(groupCd, request),
     { invalidate: [COMMON_CODE_KEYS.groups] },
   );
 }
@@ -59,7 +69,8 @@ export function useUpdateCodeGroup() {
 /** Grid [Save]: added / edited rows and deletes in one call. */
 export function useBatchSaveCodes() {
   return useApiAction(
-    ({ groupCd, request }: { groupCd: string; request: BatchSaveCodesRequest }) => batchSaveCodes(groupCd, request),
+    ({ groupCd, request }: { groupCd: string; request: BatchSaveCodesRequest }) =>
+      batchSaveCodes(groupCd, request),
     { invalidate: [COMMON_CODE_KEYS.codes, COMMON_CODE_KEYS.groups] },
   );
 }

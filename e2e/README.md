@@ -15,6 +15,7 @@ The tests are **read-only** — every save / delete call is blocked — so they 
    ```
 
    The account needs rights on every admin menu. `e2e/.env.e2e` is git-ignored — never commit it.
+
 3. Run:
 
    ```bash
@@ -27,15 +28,15 @@ Your `pnpm dev` on port 3000 can stay open: the tests start their own Vite serve
 
 ## Commands
 
-| Command | What it does |
-|---------|--------------|
-| `pnpm e2e` | All scenarios + HTML report |
-| `pnpm e2e e2e/screens/shell.spec.ts` | One spec file |
-| `pnpm e2e -g "A09010300"` | One screen, by menu code (see `support/screens.ts`) |
-| `pnpm e2e -g "Fee Management"` | Tests whose title contains the text |
-| `pnpm e2e --open` | Serve the report in the browser when the run ends |
-| `pnpm e2e --headed` | Watch the browser while it runs (any Playwright option works) |
-| `pnpm e2e:report` | Serve the newest report again |
+| Command                              | What it does                                                  |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `pnpm e2e`                           | All scenarios + HTML report                                   |
+| `pnpm e2e e2e/screens/shell.spec.ts` | One spec file                                                 |
+| `pnpm e2e -g "A09010300"`            | One screen, by menu code (see `support/screens.ts`)           |
+| `pnpm e2e -g "Fee Management"`       | Tests whose title contains the text                           |
+| `pnpm e2e --open`                    | Serve the report in the browser when the run ends             |
+| `pnpm e2e --headed`                  | Watch the browser while it runs (any Playwright option works) |
+| `pnpm e2e:report`                    | Serve the newest report again                                 |
 
 ## Report
 
@@ -48,12 +49,12 @@ The exit code is Playwright's (0 = all passed), so the same command works in CI.
 
 ## Settings (`e2e/.env.e2e` or environment)
 
-| Variable | Default | |
-|----------|---------|--|
-| `E2E_USER`, `E2E_PASS` | — | test account (required) |
-| `E2E_API_TARGET` | `http://127.0.0.1:7200` | admin backend to test against |
-| `E2E_PORT` | `13000` | Vite port of the run |
-| `E2E_KEEP_REPORTS` | `10` | reports kept |
+| Variable               | Default                 |                               |
+| ---------------------- | ----------------------- | ----------------------------- |
+| `E2E_USER`, `E2E_PASS` | —                       | test account (required)       |
+| `E2E_API_TARGET`       | `http://127.0.0.1:7200` | admin backend to test against |
+| `E2E_PORT`             | `13000`                 | Vite port of the run          |
+| `E2E_KEEP_REPORTS`     | `10`                    | reports kept                  |
 
 Using another backend: the Vite proxy sends `Origin` = the backend's own address (`127.0.0.1` → `localhost`), so that origin must be in the backend's `cors.allowed-origins`. The `local` profile already allows `http://localhost:7200`; for any other port start the backend with e.g. `CORS_ALLOWED_ORIGINS=http://localhost:17200,http://localhost:13000`.
 
@@ -68,13 +69,13 @@ E2E_WORKFLOW=1 E2E_WORKFLOW_PASS=… E2E_API_TARGET=http://127.0.0.1:27200 pnpm 
 E2E_WORKFLOW=1 … pnpm e2e --project workflow e2e/workflow/wp1-approval.spec.ts   # one package
 ```
 
-| Variable | Default | |
-|----------|---------|--|
-| `E2E_WORKFLOW` | — | `1` defines the `workflow-setup` + `workflow` projects |
-| `E2E_WORKFLOW_PASS` | — | password of `rcpt01` / `prcs01` / `appr01` / `admin` (required) |
-| `E2E_RCPT01_LOGIN` … `E2E_ADMIN_LOGIN` | seed e-mails | UI login ids (the login page accepts e-mail / phone only) |
-| `E2E_CLIENT_API_TARGET` | `http://127.0.0.1:7100` | client backend, for the member's follow-up request (WP7) |
-| `E2E_SHOT_DIR` | — | folder for step screenshots (keep it outside the repo) |
+| Variable                               | Default                 |                                                                 |
+| -------------------------------------- | ----------------------- | --------------------------------------------------------------- |
+| `E2E_WORKFLOW`                         | —                       | `1` defines the `workflow-setup` + `workflow` projects          |
+| `E2E_WORKFLOW_PASS`                    | —                       | password of `rcpt01` / `prcs01` / `appr01` / `admin` (required) |
+| `E2E_RCPT01_LOGIN` … `E2E_ADMIN_LOGIN` | seed e-mails            | UI login ids (the login page accepts e-mail / phone only)       |
+| `E2E_CLIENT_API_TARGET`                | `http://127.0.0.1:7100` | client backend, for the member's follow-up request (WP7)        |
+| `E2E_SHOT_DIR`                         | —                       | folder for step screenshots (keep it outside the repo)          |
 
 - `workflow.setup.ts` logs the four accounts in through the UI → `e2e/.auth/wf-<account>.json`; each step opens its
   own context (`staffPage(browser, 'prcs01')`). The second officer `prcs02` (dev-sync optional 70) is only picked as
@@ -86,16 +87,16 @@ E2E_WORKFLOW=1 … pnpm e2e --project workflow e2e/workflow/wp1-approval.spec.ts
   the same API chain as `docs/simulator/flow.py` (purchase / consulting contracts, fee schedule items of the kind).
 - Each test adds a `record` annotation with the ids it changed (JSON reporter / HTML report).
 
-| Spec | Covers |
-|------|--------|
-| `wp0-receipt` | receipt with officer (3 kinds), contract list period (term overlap) / status filter, `dd/MM/yyyy`, single NPL code, member detail from the applicant |
-| `wp1-approval` | approval request → reject with reason / approve from Approval Management (requester, business summary, menu badge, [Open], "Other" chip), approval information in Vietnam time, history names |
-| `wp2-application` | processing popup: scans, documents incomplete / complete, request approval, approve, cancel, officer change to `prcs02`, officer filter by role, running purchase contract warning |
-| `wp3-manual` | manual registration (member / NPL pickers, scan, officer; consulting: listed + typed collaterals) and edit sending only the changed field, 3 kinds |
-| `wp4-contract-core` | contract draft (fee schedule item) → draft approval → draft registration → signature approval → signed scan → conclusion, 3 kinds |
-| `wp5-execution` | fees (amount > 0), sale completion, EXTN annex lifecycle, renewal decision only within D-30 (409 TRD053 earlier), purchase agreement + delivery |
-| `wp6-termination` | termination chain (CMPL / CNCL, server guard shown), consulting without Expired |
-| `wp7-consulting` | consultant, report → approval → publication, member follow-up request → receive → answer |
+| Spec                | Covers                                                                                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wp0-receipt`       | receipt with officer (3 kinds), contract list period (term overlap) / status filter, `dd/MM/yyyy`, single NPL code, member detail from the applicant                                          |
+| `wp1-approval`      | approval request → reject with reason / approve from Approval Management (requester, business summary, menu badge, [Open], "Other" chip), approval information in Vietnam time, history names |
+| `wp2-application`   | processing popup: scans, documents incomplete / complete, request approval, approve, cancel, officer change to `prcs02`, officer filter by role, running purchase contract warning            |
+| `wp3-manual`        | manual registration (member / NPL pickers, scan, officer; consulting: listed + typed collaterals) and edit sending only the changed field, 3 kinds                                            |
+| `wp4-contract-core` | contract draft (fee schedule item) → draft approval → draft registration → signature approval → signed scan → conclusion, 3 kinds                                                             |
+| `wp5-execution`     | fees (amount > 0), sale completion, EXTN annex lifecycle, renewal decision only within D-30 (409 TRD053 earlier), purchase agreement + delivery                                               |
+| `wp6-termination`   | termination chain (CMPL / CNCL, server guard shown), consulting without Expired                                                                                                               |
+| `wp7-consulting`    | consultant, report → approval → publication, member follow-up request → receive → answer                                                                                                      |
 
 ## Zalo demo flow (writes data)
 
@@ -112,10 +113,10 @@ Both run only with `E2E_ZALO_DEMO=1`, against a local backend in demo mode (`ZAL
 E2E_ZALO_DEMO=1 E2E_API_TARGET=http://127.0.0.1:17200 pnpm e2e e2e/screens/zalo-demo.spec.ts e2e/screens/zalo-erp.spec.ts
 ```
 
-| Variable | Default | |
-|----------|---------|--|
-| `E2E_ZALO_MBR_NO`, `E2E_ZALO_PHONE` | `TV00000001`, `0909000001` | member whose phone is the only account with that number |
-| `E2E_SHOT_DIR` | — | folder for the screen screenshots (keep it outside the repo) |
+| Variable                            | Default                    |                                                              |
+| ----------------------------------- | -------------------------- | ------------------------------------------------------------ |
+| `E2E_ZALO_MBR_NO`, `E2E_ZALO_PHONE` | `TV00000001`, `0909000001` | member whose phone is the only account with that number      |
+| `E2E_SHOT_DIR`                      | —                          | folder for the screen screenshots (keep it outside the repo) |
 
 The spec unlinks the member and switches its template (`E2E_ZL_<n>`) off through the API. The API cannot delete
 templates, Zalo users or send logs: on a disposable DB remove `ZALO_TPL_INFO` rows `E2E_ZL_%`, the `ZALO_USER` row it
@@ -124,14 +125,14 @@ rule back and resumes the channel through the API; its `ZALO_CHG_HSTRY` and audi
 
 ## Troubleshooting
 
-| Message | Fix |
-|---------|-----|
-| `Set E2E_USER / E2E_PASS` | create `e2e/.env.e2e` from the example |
-| `Admin backend … is not answering` | start the backend, or set `E2E_API_TARGET` |
-| Login step fails with "You do not have permission…" | the backend rejects the proxy `Origin` — see CORS above |
-| `Port 13000 is already in use` | another run is still open, or set `E2E_PORT` |
-| T-01 (menu manifest) fails | the server menu tree changed — update `support/screens.ts` |
-| `log in as admin` fails, account locked | unlock the test account; the suite itself never sends a wrong password for it |
+| Message                                             | Fix                                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `Set E2E_USER / E2E_PASS`                           | create `e2e/.env.e2e` from the example                                        |
+| `Admin backend … is not answering`                  | start the backend, or set `E2E_API_TARGET`                                    |
+| Login step fails with "You do not have permission…" | the backend rejects the proxy `Origin` — see CORS above                       |
+| `Port 13000 is already in use`                      | another run is still open, or set `E2E_PORT`                                  |
+| T-01 (menu manifest) fails                          | the server menu tree changed — update `support/screens.ts`                    |
+| `log in as admin` fails, account locked             | unlock the test account; the suite itself never sends a wrong password for it |
 
 ## Layout
 

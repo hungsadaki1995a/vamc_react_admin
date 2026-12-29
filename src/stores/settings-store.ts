@@ -18,6 +18,6 @@ export const useSettingsStore = create<SettingsStore>()(
       partialize: (state) => ({
         homeMenuKey: state.homeMenuKey,
       }),
-    }
-  )
+    },
+  ),
 );

@@ -136,7 +136,15 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
         sameForm(
           // Clamped like the spin box, so the order does not count as changed while the range is loading.
           { ...loaded, displayOrder: Math.min(loaded.displayOrder, maxOrder) },
-          { published, displayOrder: orderValue, question, answer, provideEn, questionEn, answerEn },
+          {
+            published,
+            displayOrder: orderValue,
+            question,
+            answer,
+            provideEn,
+            questionEn,
+            answerEn,
+          },
         )));
 
   const clearError = (field: Field) => {
@@ -148,7 +156,8 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
     const required = (field: string) => t('messages.sys.fieldRequired', { label: field });
     if (!question.trim()) next.question = required(t('messages.content.faq.fields.question'));
     if (!answer) next.answer = required(t('messages.content.faq.fields.answer'));
-    if (provideEn && !questionEn.trim()) next.questionEn = required(t('messages.content.faq.fields.questionEn'));
+    if (provideEn && !questionEn.trim())
+      next.questionEn = required(t('messages.content.faq.fields.questionEn'));
     if (provideEn && !answerEn) next.answerEn = required(t('messages.content.faq.fields.answerEn'));
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -173,7 +182,9 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       toast.error(ApiError.from(err).message);
       return;
     }
-    toast.success(isCreate ? t('messages.content.faq.registered') : t('messages.content.faq.updated'));
+    toast.success(
+      isCreate ? t('messages.content.faq.registered') : t('messages.content.faq.updated'),
+    );
     onClose();
   };
 
@@ -224,7 +235,12 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       submitDisabled={busy || unchanged}
       leftActions={
         isCreate ? undefined : (
-          <SysButton look="danger" onClick={handleDelete} loading={deleteFaqs.isPending} disabled={busy}>
+          <SysButton
+            look="danger"
+            onClick={handleDelete}
+            loading={deleteFaqs.isPending}
+            disabled={busy}
+          >
             Delete
           </SysButton>
         )
@@ -248,7 +264,8 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               precision={0}
               disabled={published !== 'Y'}
               onKeyDown={(e) => {
-                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Tab') e.preventDefault();
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Tab')
+                  e.preventDefault();
               }}
               onChange={(value) => setDisplayOrder(Math.min(Math.max(value ?? 1, 1), maxOrder))}
             />
@@ -282,13 +299,19 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               checked={provideEn}
               onChange={(e) => {
                 setProvideEn(e.target.checked);
-                if (!e.target.checked) setErrors((prev) => ({ ...prev, questionEn: undefined, answerEn: undefined }));
+                if (!e.target.checked)
+                  setErrors((prev) => ({ ...prev, questionEn: undefined, answerEn: undefined }));
               }}
             >
               Provide English
             </AppCheckbox>
           </SysField>
-          <SysField label="Question (EN)" required={provideEn} span="full" error={errors.questionEn}>
+          <SysField
+            label="Question (EN)"
+            required={provideEn}
+            span="full"
+            error={errors.questionEn}
+          >
             <TextInput
               placeholder="Enter the question."
               disabled={!provideEn}

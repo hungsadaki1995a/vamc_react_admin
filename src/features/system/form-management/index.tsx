@@ -39,12 +39,41 @@ const LANG_FILTER_OPTIONS: { value: FormLang | ''; label: string }[] = [
 ];
 
 const columns: TableColumnsType<FormItem> = [
-  { title: 'Form No.', dataIndex: 'formNo', key: 'formNo', align: 'center', sorter: true, width: 100 },
-  { title: 'Use', dataIndex: 'useYn', key: 'useYn', align: 'center', sorter: true, width: 90, render: (v: YesNo) => <UseBadge value={v} /> },
-  { title: 'Language', dataIndex: 'langCd', key: 'langCd', align: 'center', sorter: true, width: 110 },
+  {
+    title: 'Form No.',
+    dataIndex: 'formNo',
+    key: 'formNo',
+    align: 'center',
+    sorter: true,
+    width: 100,
+  },
+  {
+    title: 'Use',
+    dataIndex: 'useYn',
+    key: 'useYn',
+    align: 'center',
+    sorter: true,
+    width: 90,
+    render: (v: YesNo) => <UseBadge value={v} />,
+  },
+  {
+    title: 'Language',
+    dataIndex: 'langCd',
+    key: 'langCd',
+    align: 'center',
+    sorter: true,
+    width: 110,
+  },
   // Form Name and File share the rest of the width equally (fixed layout), long values are ellipsized.
   { title: 'Form Name', dataIndex: 'formNm', key: 'formNm', sorter: true, ellipsis: true },
-  { title: 'File', dataIndex: 'fileUrl', key: 'fileUrl', sorter: true, ellipsis: true, render: (v?: string | null) => v || '-' },
+  {
+    title: 'File',
+    dataIndex: 'fileUrl',
+    key: 'fileUrl',
+    sorter: true,
+    ellipsis: true,
+    render: (v?: string | null) => v || '-',
+  },
   {
     title: 'Registered Date',
     dataIndex: 'crtDt',
@@ -107,17 +136,33 @@ export default function FormManagement() {
             value={list.draft.formNm}
             allowClear
             onChange={(e) => list.setDraft({ formNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
         actions={
           <SysExcelButton
             onClick={() =>
-              excel.mutate({ search, sort: { sortBy: list.pageQuery.sortBy, sortDirection: list.pageQuery.sortDirection } })
+              excel.mutate({
+                search,
+                sort: {
+                  sortBy: list.pageQuery.sortBy,
+                  sortDirection: list.pageQuery.sortDirection,
+                },
+              })
             }
             loading={excel.isPending}
             disabled={total === 0}

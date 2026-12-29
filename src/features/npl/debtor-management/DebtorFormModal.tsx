@@ -7,7 +7,12 @@ import { search as searchIcon } from '@/assets/images';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
@@ -76,7 +81,11 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
 
   const change = (key: DebtorFieldKey, value?: string) => {
     setServerErrors({});
-    setValues((current) => ({ ...current, [key]: value, ...(key === 'mctpvCd' ? { distCd: undefined } : {}) }));
+    setValues((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === 'mctpvCd' ? { distCd: undefined } : {}),
+    }));
   };
 
   const changeBranch = (next: DebtorBranch | null) => {
@@ -96,7 +105,9 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
   const missing = (key: DebtorFieldKey) => isRequired(key) && !values[key]?.trim();
   const shownError = (key: DebtorFieldKey) => {
     if (!checked) return undefined;
-    return missing(key) ? t('messages.npl.cicRequired', { item: DEBTOR_FIELDS[key].label }) : serverErrors[key];
+    return missing(key)
+      ? t('messages.npl.cicRequired', { item: DEBTOR_FIELDS[key].label })
+      : serverErrors[key];
   };
 
   const handleSubmit = async () => {
@@ -134,7 +145,9 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
-        return values.mctpvCd ? (districts.data ?? []).map((row) => ({ value: row.distCd, label: row.distNm })) : [];
+        return values.mctpvCd
+          ? (districts.data ?? []).map((row) => ({ value: row.distCd, label: row.distNm }))
+          : [];
       case 'dbtrCrdntAttGrdNo':
         return codes.attitudes;
       case 'entSalsSttsYn':
@@ -191,7 +204,13 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
       );
     }
     if (field.type === 'amount') {
-      return <AmountInput value={value} currency={debtor?.crncCd ?? 'VND'} onChange={(next) => change(key, next)} />;
+      return (
+        <AmountInput
+          value={value}
+          currency={debtor?.crncCd ?? 'VND'}
+          onChange={(next) => change(key, next)}
+        />
+      );
     }
     return (
       <TextInput
@@ -287,7 +306,9 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
 
         {corporate && (
           <SysFormSection title="Corporate Information">
-            <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>{renderFields(CORPORATE_FIELDS)}</SysFieldGrid>
+            <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
+              {renderFields(CORPORATE_FIELDS)}
+            </SysFieldGrid>
           </SysFormSection>
         )}
 

@@ -79,7 +79,9 @@ export default function AssignOfficerPopup({
     >
       <ApprovalSummary rows={details} />
       <div className={styles.field}>
-        <label className={`${styles.label} ${styles.required}`}>{label ?? t('approval.assign.officerInCharge')}</label>
+        <label className={`${styles.label} ${styles.required}`}>
+          {label ?? t('approval.assign.officerInCharge')}
+        </label>
         <EmployeePickField
           value={officer}
           onChange={(empNo) => {

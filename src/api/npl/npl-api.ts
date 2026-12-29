@@ -93,7 +93,12 @@ export interface NplDetail extends NplItem {
   /** Related Files group. */
   fileUnqId?: string;
   /** Deletion request waiting for approval: [Edit] and [Request Deletion] are locked while it is set. */
-  deletionRequest?: { atrzHstryId?: string; requestedAt?: string; approverNm?: string; reason?: string } | null;
+  deletionRequest?: {
+    atrzHstryId?: string;
+    requestedAt?: string;
+    approverNm?: string;
+    reason?: string;
+  } | null;
   delYn?: 'Y' | 'N';
   pblntEndDmy?: string;
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
@@ -135,8 +140,10 @@ export const getNpls = (search: NplSearch, page: number, size: number) =>
 /** Same list with sorting (NPL Management). */
 export const searchNpls = (search: NplSearch, query: PageQuery) =>
   apiGet<PageResponse<NplItem>>('/api/v1/npls', { ...search, ...query });
-export const getNpl = (bndCd: string) => apiGet<NplDetail>(`/api/v1/npls/${encodeURIComponent(bndCd)}`);
-export const downloadNplsExcel = (search: NplSearch) => apiDownload('/api/v1/npls/excel', 'npls.xlsx', search);
+export const getNpl = (bndCd: string) =>
+  apiGet<NplDetail>(`/api/v1/npls/${encodeURIComponent(bndCd)}`);
+export const downloadNplsExcel = (search: NplSearch) =>
+  apiDownload('/api/v1/npls/excel', 'npls.xlsx', search);
 /**
  * Register / edit body; dates are yyyy-MM-dd. Edit overwrites the NPL, except the creditor, branch, Loan Contract No.
  * and Debt Assumption Agreement No. (kept as registered) and the Sale Information (kept when left empty).
@@ -400,7 +407,8 @@ export interface CollateralAssetDetail {
 
 /** Register / edit body; dates are yyyy-MM-dd. The whole record is overwritten. */
 export interface SaveCollateralAssetRequest
-  extends Omit<CollateralCharacteristic, 'mctpvNm' | 'distNm'>,
+  extends
+    Omit<CollateralCharacteristic, 'mctpvNm' | 'distNm'>,
     Pick<
       CollateralAssetDetail,
       | 'lonCtrNum'
@@ -475,12 +483,20 @@ export const createCollateralAsset = (req: SaveCollateralAssetRequest) =>
 export const updateCollateralAsset = (cltrAstCd: string, req: SaveCollateralAssetRequest) =>
   apiPut<CollateralSaveResult>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}`, req);
 export const checkCollateralDeletion = (cltrAstCd: string) =>
-  apiGet<CollateralDeletionCheck>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-check`);
+  apiGet<CollateralDeletionCheck>(
+    `/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-check`,
+  );
 /** Approval process of a collateral asset deletion; its approvers are the candidates of this process. */
 export const COLLATERAL_DELETION_PROCESS = 'PROC_CLTR_DEL';
 /** Opens the approval (COLLATERAL_DELETION_PROCESS) with the chosen approver. */
-export const requestCollateralDeletion = (cltrAstCd: string, req: { reason: string; approverEmpNo: string }) =>
-  apiPost<unknown>(`/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-requests`, req);
+export const requestCollateralDeletion = (
+  cltrAstCd: string,
+  req: { reason: string; approverEmpNo: string },
+) =>
+  apiPost<unknown>(
+    `/api/v1/collateral-assets/${encodeURIComponent(cltrAstCd)}/deletion-requests`,
+    req,
+  );
 export const downloadCollateralAssetsExcel = (search: CollateralSearch) =>
   apiDownload('/api/v1/collateral-assets/excel', 'collateral-assets.xlsx', search);
 
@@ -606,12 +622,15 @@ export interface DebtorSaveResult {
 
 export const searchDebtors = (search: DebtorSearch, query: PageQuery) =>
   apiGet<PageResponse<DebtorItem>>('/api/v1/debtors', { ...search, ...query });
-export const getDebtor = (dbtrCd: string) => apiGet<DebtorDetail>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`);
-export const createDebtor = (req: SaveDebtorRequest) => apiPost<DebtorSaveResult>('/api/v1/debtors', req);
+export const getDebtor = (dbtrCd: string) =>
+  apiGet<DebtorDetail>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`);
+export const createDebtor = (req: SaveDebtorRequest) =>
+  apiPost<DebtorSaveResult>('/api/v1/debtors', req);
 export const updateDebtor = (dbtrCd: string, req: SaveDebtorRequest) =>
   apiPut<DebtorSaveResult>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`, req);
-export const downloadDebtorsExcel = (search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
-  apiDownload('/api/v1/debtors/excel', 'debtors.xlsx', search);
+export const downloadDebtorsExcel = (
+  search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>,
+) => apiDownload('/api/v1/debtors/excel', 'debtors.xlsx', search);
 
 // ── NPL LOT Change Management (A04050000) ────────────────────────────────────
 export interface NplLotItem {
@@ -694,12 +713,16 @@ export const getNplLot = (bndLotId: string) => apiGet<NplLotDetail>(`${LOTS}/${b
 export const createNplLot = (req: SaveNplLotRequest) => apiPost<NplLotDetail>(LOTS, req);
 export const updateNplLot = (bndLotId: string, req: SaveNplLotRequest) =>
   apiPut<NplLotDetail>(`${LOTS}/${bndLotId}`, req);
-export const getNplLotNpls = (bndLotId: string) => apiGet<NplLotNpl[]>(`${LOTS}/${bndLotId}/npls`, undefined, []);
+export const getNplLotNpls = (bndLotId: string) =>
+  apiGet<NplLotNpl[]>(`${LOTS}/${bndLotId}/npls`, undefined, []);
 /** Full list of the LOT; 409 LOT005 in another LOT, LOT006 / LOT010 locked, LOT008 other currency. */
 export const saveNplLotNpls = (bndLotId: string, bndCds: string[]) =>
   apiPut<unknown>(`${LOTS}/${bndLotId}/npls`, { bndCds });
-export const getNplLotCandidates = (bndLotId: string, search: NplLotCandidateSearch, query: PageQuery) =>
-  apiGet<PageResponse<NplLotNpl>>(`${LOTS}/${bndLotId}/candidates`, { ...search, ...query });
+export const getNplLotCandidates = (
+  bndLotId: string,
+  search: NplLotCandidateSearch,
+  query: PageQuery,
+) => apiGet<PageResponse<NplLotNpl>>(`${LOTS}/${bndLotId}/candidates`, { ...search, ...query });
 
 const lotFile = (file: File) => {
   const form = new FormData();
@@ -710,7 +733,8 @@ const lotFile = (file: File) => {
 export const validateNplLotUpload = (file: File) =>
   apiPost<NplLotUploadResult>(`${LOTS}/upload/validate`, lotFile(file));
 /** 400 LOT011 = the file has row errors, nothing is saved. */
-export const uploadNplLots = (file: File) => apiPost<NplLotUploadResult>(`${LOTS}/upload`, lotFile(file));
+export const uploadNplLots = (file: File) =>
+  apiPost<NplLotUploadResult>(`${LOTS}/upload`, lotFile(file));
 export const downloadNplLotTemplate = () => apiDownload(`${LOTS}/template`, 'LOT_Template.xlsx');
 export const downloadNplLotsExcel = (search: NplLotSearch & SortQuery) =>
   apiDownload(`${LOTS}/excel`, 'npl-lots.xlsx', search);

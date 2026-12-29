@@ -26,7 +26,12 @@ export type ContractAction =
   | 'DECIDE_RENEWAL'
   | string;
 
-export function contractActions(detail: TradeContractDetail, me: string | undefined, kind: TradeAppKind, canWrite: boolean): Set<ContractAction> {
+export function contractActions(
+  detail: TradeContractDetail,
+  me: string | undefined,
+  kind: TradeAppKind,
+  canWrite: boolean,
+): Set<ContractAction> {
   if (!canWrite) return new Set();
   if (detail.availableActions) return new Set(detail.availableActions);
   // Fallback (§2.4) — the approver step cannot be derived without the open session, so DECIDE is not offered.
@@ -38,7 +43,8 @@ export function contractActions(detail: TradeContractDetail, me: string | undefi
   switch (detail.ctrtSttsCd) {
     case 'PREPR':
       actions.add('UPDATE_DRAFT');
-      if (detail.ctrtBgngDmy && (detail.feeClclnMthCd || !main)) actions.add('REQUEST_DRAFT_APPROVAL');
+      if (detail.ctrtBgngDmy && (detail.feeClclnMthCd || !main))
+        actions.add('REQUEST_DRAFT_APPROVAL');
       break;
     case 'DRFAPR':
       actions.add('REGISTER_DRAFT');
@@ -54,9 +60,11 @@ export function contractActions(detail: TradeContractDetail, me: string | undefi
       if (detail.fees?.some((fee) => fee.feeRcptYn !== 'Y')) actions.add('CONFIRM_FEE');
       if (kind === 'sale' && main && !detail.trdCnclsDmy) actions.add('COMPLETE_SALE');
       if (kind === 'purchase' && main && !detail.trdCnclsDmy) actions.add('CONCLUDE_TRADE');
-      if (kind === 'purchase' && detail.trdCnclsDmy && !detail.dlvrCmptnDmy) actions.add('RECORD_DELIVERY');
+      if (kind === 'purchase' && detail.trdCnclsDmy && !detail.dlvrCmptnDmy)
+        actions.add('RECORD_DELIVERY');
       if (kind !== 'consulting' && main) actions.add('CREATE_ANNEX');
-      if (kind !== 'consulting' && main && withinRenewalWindow(detail.ctrtEndDmy)) actions.add('DECIDE_RENEWAL');
+      if (kind !== 'consulting' && main && withinRenewalWindow(detail.ctrtEndDmy))
+        actions.add('DECIDE_RENEWAL');
       break;
     default:
       break;

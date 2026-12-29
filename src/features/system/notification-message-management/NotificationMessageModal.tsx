@@ -33,7 +33,15 @@ import styles from './notification-message-management.module.scss';
 // Notification Message Management - Register / Edit popup (VPA090501P01), v0.8 model.
 // No. is assigned by the server on register and read-only on edit; active templates can be edited.
 
-type FieldKey = 'notiSrvcNm' | 'notiMediaSe' | 'notiRcvrSeCd' | 'useYn' | 'roleGroupId' | 'notiTtl' | 'notiCn' | 'noteCn';
+type FieldKey =
+  | 'notiSrvcNm'
+  | 'notiMediaSe'
+  | 'notiRcvrSeCd'
+  | 'useYn'
+  | 'roleGroupId'
+  | 'notiTtl'
+  | 'notiCn'
+  | 'noteCn';
 
 type TemplateField = 'notiTtl' | 'notiCn';
 
@@ -69,7 +77,11 @@ interface NotificationMessageModalProps {
 }
 
 /** Loads the template in edit mode (the list has no content), then mounts the form with it. */
-export default function NotificationMessageModal({ notiMsgId, canWrite, onClose }: NotificationMessageModalProps) {
+export default function NotificationMessageModal({
+  notiMsgId,
+  canWrite,
+  onClose,
+}: NotificationMessageModalProps) {
   const { t } = useTranslation();
   const { data: detail, isFetching, isError } = useNotificationMessage(notiMsgId);
 
@@ -77,7 +89,9 @@ export default function NotificationMessageModal({ notiMsgId, canWrite, onClose 
     return (
       <SysFormModal width={1200} open title="Edit Notification Message" onCancel={onClose}>
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.system.notificationMessage.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.system.notificationMessage.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       </SysFormModal>
     );
@@ -104,7 +118,11 @@ function MessageForm({
   const { errors, clearError, checkRequired, applyApiError } = useFieldErrors<FieldKey>();
   const [values, setValues] = useState<MessageFormState>(() => toState(item));
   // Caret of the last focused template field, for [Insert Variable].
-  const caret = useRef<{ field: TemplateField; start: number; end: number }>({ field: 'notiTtl', start: -1, end: -1 });
+  const caret = useRef<{ field: TemplateField; start: number; end: number }>({
+    field: 'notiTtl',
+    start: -1,
+    end: -1,
+  });
 
   const isAdmin = values.notiRcvrSeCd === 'EMP';
   const disabled = !canWrite;
@@ -114,10 +132,15 @@ function MessageForm({
     clearError(key);
   };
 
-  const trackCaret = (field: TemplateField) => (e: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const target = e.currentTarget;
-    caret.current = { field, start: target.selectionStart ?? target.value.length, end: target.selectionEnd ?? target.value.length };
-  };
+  const trackCaret =
+    (field: TemplateField) => (e: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const target = e.currentTarget;
+      caret.current = {
+        field,
+        start: target.selectionStart ?? target.value.length,
+        end: target.selectionEnd ?? target.value.length,
+      };
+    };
 
   const insertVariable = (variable: string) => {
     const { field, start, end } = caret.current;
@@ -130,13 +153,24 @@ function MessageForm({
 
   const changeRecipientType = (notiRcvrSeCd: NotiRecipientType) => {
     // A user recipient has no staff group.
-    setValues((prev) => ({ ...prev, notiRcvrSeCd, roleGroupId: notiRcvrSeCd === 'MBR' ? undefined : prev.roleGroupId }));
+    setValues((prev) => ({
+      ...prev,
+      notiRcvrSeCd,
+      roleGroupId: notiRcvrSeCd === 'MBR' ? undefined : prev.roleGroupId,
+    }));
     clearError('notiRcvrSeCd');
     clearError('roleGroupId');
   };
 
   const validate = (): boolean => {
-    const required: FieldKey[] = ['notiSrvcNm', 'notiMediaSe', 'notiRcvrSeCd', 'useYn', 'notiTtl', 'notiCn'];
+    const required: FieldKey[] = [
+      'notiSrvcNm',
+      'notiMediaSe',
+      'notiRcvrSeCd',
+      'useYn',
+      'notiTtl',
+      'notiCn',
+    ];
     if (isAdmin) required.push('roleGroupId');
     return checkRequired(values, required);
   };
@@ -159,7 +193,10 @@ function MessageForm({
       onClose();
     } catch (error) {
       const handled = applyApiError(error, {
-        [NOTIFICATION_ERRORS.roleGroupNotFound]: ['roleGroupId', t('messages.system.notificationMessage.roleGroupNotFound')],
+        [NOTIFICATION_ERRORS.roleGroupNotFound]: [
+          'roleGroupId',
+          t('messages.system.notificationMessage.roleGroupNotFound'),
+        ],
         [NOTIFICATION_ERRORS.unknownVariable]: ['notiCn', errorMessage(error)],
       });
       if (!handled) toast.error(errorMessage(error));
@@ -167,7 +204,9 @@ function MessageForm({
   };
 
   const channelOptions =
-    values.notiMediaSe === 'PUSH' ? [...CHANNEL_OPTIONS, { value: 'PUSH' as const, label: NOTI_CHANNEL_LABELS.PUSH }] : CHANNEL_OPTIONS;
+    values.notiMediaSe === 'PUSH'
+      ? [...CHANNEL_OPTIONS, { value: 'PUSH' as const, label: NOTI_CHANNEL_LABELS.PUSH }]
+      : CHANNEL_OPTIONS;
 
   const headFields = (
     <>
@@ -251,7 +290,11 @@ function MessageForm({
                 key={variable.name}
                 size="small"
                 disabled={disabled}
-                title={variable.secret ? `${variable.description} (masked in the send history)` : variable.description}
+                title={
+                  variable.secret
+                    ? `${variable.description} (masked in the send history)`
+                    : variable.description
+                }
                 // Keep the caret in the template field.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertVariable(variable.placeholder)}

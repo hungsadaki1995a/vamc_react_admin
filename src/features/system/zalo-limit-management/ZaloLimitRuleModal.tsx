@@ -7,7 +7,12 @@ import type { ZaloLimitRule } from '@/api/system/zalo-limit-api';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import ZaloLimitRuleFields from './ZaloLimitRuleFields';
-import { ruleExplanation, ruleFormErrors, toCreateRequest, toRuleForm } from './zalo-limit-constants';
+import {
+  ruleExplanation,
+  ruleFormErrors,
+  toCreateRequest,
+  toRuleForm,
+} from './zalo-limit-constants';
 import type { RuleFieldKey, RuleFormState } from './zalo-limit-constants';
 import { useSaveZaloLimitRule } from './use-zalo-limits';
 import styles from './zalo-limit-management.module.scss';
@@ -22,7 +27,11 @@ interface ZaloLimitRuleModalProps {
   onCreated: (lmtCd: string) => void;
 }
 
-export default function ZaloLimitRuleModal({ source, onClose, onCreated }: ZaloLimitRuleModalProps) {
+export default function ZaloLimitRuleModal({
+  source,
+  onClose,
+  onCreated,
+}: ZaloLimitRuleModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const save = useSaveZaloLimitRule();
@@ -51,7 +60,8 @@ export default function ZaloLimitRuleModal({ source, onClose, onCreated }: ZaloL
       if (response.data) onCreated(response.data.lmtCd);
       onClose();
     } catch (error) {
-      if (apiErrorCode(error) === ZALO_ERRORS.limitRuleInvalid) setError('efctEndDt', errorMessage(error));
+      if (apiErrorCode(error) === ZALO_ERRORS.limitRuleInvalid)
+        setError('efctEndDt', errorMessage(error));
       else toast.error(errorMessage(error));
     }
   };
@@ -60,14 +70,22 @@ export default function ZaloLimitRuleModal({ source, onClose, onCreated }: ZaloL
     <SysFormModal
       open
       width={760}
-      title={t(source ? 'zalo.limits.form.copyTitle' : 'zalo.limits.form.registerTitle', { code: source?.lmtCd ?? '' })}
+      title={t(source ? 'zalo.limits.form.copyTitle' : 'zalo.limits.form.registerTitle', {
+        code: source?.lmtCd ?? '',
+      })}
       submitText={t('zalo.common.register')}
       onSubmit={() => void handleSubmit()}
       submitting={save.isPending}
       onCancel={onClose}
       notice={t('zalo.limits.form.notice')}
     >
-      <ZaloLimitRuleFields values={values} onPatch={patch} errors={errors} isCreate disabled={false} />
+      <ZaloLimitRuleFields
+        values={values}
+        onPatch={patch}
+        errors={errors}
+        isCreate
+        disabled={false}
+      />
       <p className={styles.explainBox}>{ruleExplanation(values, t('zalo.limits.form.newCode'))}</p>
     </SysFormModal>
   );

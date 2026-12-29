@@ -18,8 +18,21 @@ function buildColumns(t: TFunction): TableColumnsType<ZaloChangeHistory> {
       width: 130,
       render: (v: string) => <DateTimeText value={v} />,
     },
-    { title: t('zalo.history.columns.chgBy'), dataIndex: 'chgBy', key: 'chgBy', align: 'center', width: 90, render: (v?: string) => actorText(v) },
-    { title: t('zalo.history.columns.item'), dataIndex: 'chgItemNm', key: 'chgItemNm', width: 120, ellipsis: true },
+    {
+      title: t('zalo.history.columns.chgBy'),
+      dataIndex: 'chgBy',
+      key: 'chgBy',
+      align: 'center',
+      width: 90,
+      render: (v?: string) => actorText(v),
+    },
+    {
+      title: t('zalo.history.columns.item'),
+      dataIndex: 'chgItemNm',
+      key: 'chgItemNm',
+      width: 120,
+      ellipsis: true,
+    },
     {
       title: t('zalo.history.columns.change'),
       key: 'change',

@@ -99,7 +99,10 @@ export default function PasswordResetForm({
               },
             }}
             render={({ field, fieldState }) => (
-              <Form.Item validateStatus={fieldState.error ? 'error' : ''} help={fieldState.error?.message}>
+              <Form.Item
+                validateStatus={fieldState.error ? 'error' : ''}
+                help={fieldState.error?.message}
+              >
                 <TextInput
                   {...field}
                   variant="password"
@@ -126,7 +129,8 @@ export default function PasswordResetForm({
             control={form.control}
             rules={{
               required: t('auth.findPassword.confirmPasswordRequired'),
-              validate: (v) => v === form.getValues('newPassword') || t('auth.findPassword.passwordMismatch'),
+              validate: (v) =>
+                v === form.getValues('newPassword') || t('auth.findPassword.passwordMismatch'),
             }}
             render={({ field, fieldState }) => (
               <Form.Item

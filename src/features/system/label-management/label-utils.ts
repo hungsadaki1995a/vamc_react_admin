@@ -3,7 +3,6 @@ import type { LabelDetail, LabelKey } from '@/api/system/label-management-api';
 
 // Label key rules and messages of i18n Label Management (VPA09040301 / VPA090403P01).
 
-
 export const SCREEN_ID_PATTERN = /^[A-Za-z0-9_]+$/;
 export const LABEL_CODE_PATTERN = /^[A-Za-z0-9_.-]+$/;
 export const LABEL_KEY_MAX = 100;
@@ -42,6 +41,9 @@ export function storedTexts(detail?: LabelDetail): Record<string, string> {
 }
 
 /** True when a draft differs from the stored text. */
-export function hasTextChanges(drafts: Record<string, string>, stored: Record<string, string>): boolean {
+export function hasTextChanges(
+  drafts: Record<string, string>,
+  stored: Record<string, string>,
+): boolean {
   return Object.entries(drafts).some(([langCd, text]) => text !== (stored[langCd] ?? ''));
 }

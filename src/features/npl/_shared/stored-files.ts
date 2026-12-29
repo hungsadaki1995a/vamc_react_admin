@@ -13,7 +13,9 @@ const DOCUMENT_MAX_COUNT = 10;
 /** Message key when the documents of one group are over a server limit. */
 export function documentError(files: NplFile[]) {
   const tooLarge = files.some((file) => (file.local?.size ?? 0) > DOCUMENT_MAX_BYTES);
-  return tooLarge || files.length > DOCUMENT_MAX_COUNT ? ('messages.npl.cltrFileLimit' as const) : undefined;
+  return tooLarge || files.length > DOCUMENT_MAX_COUNT
+    ? ('messages.npl.cltrFileLimit' as const)
+    : undefined;
 }
 
 /** What the server has, updated after each call so a retry does not upload or delete twice. Keyed by request field. */
@@ -47,7 +49,9 @@ export async function uploadPending<Group extends string>(
   );
   stored.groups[group] = result.fileUnqId;
   const added = result.files.filter((file) => !known.has(toSavedFile(file).key));
-  pending.forEach((file, index) => stored.files.set(file.key, added[index] ?? { fileUnqId: result.fileUnqId }));
+  pending.forEach((file, index) =>
+    stored.files.set(file.key, added[index] ?? { fileUnqId: result.fileUnqId }),
+  );
 }
 
 /** Deletes the stored files that are no longer in the form. */

@@ -35,8 +35,14 @@ export default function TermsManagement() {
   const { data, isFetching, refetch } = useTermsPolicies(list.applied, list.pageQuery);
   // Loaded once here and handed to the modal, so opening it needs no extra call.
   const { typeOptions, statusOptions } = useTermsCodes();
-  const typeFilterOptions = useMemo(() => [{ value: ALL, label: 'All' }, ...typeOptions], [typeOptions]);
-  const statusFilterOptions = useMemo(() => [{ value: ALL, label: 'All' }, ...statusOptions], [statusOptions]);
+  const typeFilterOptions = useMemo(
+    () => [{ value: ALL, label: 'All' }, ...typeOptions],
+    [typeOptions],
+  );
+  const statusFilterOptions = useMemo(
+    () => [{ value: ALL, label: 'All' }, ...statusOptions],
+    [statusOptions],
+  );
 
   const columns: TableColumnsType<TermsPolicyItem> = [
     {
@@ -54,9 +60,22 @@ export default function TermsManagement() {
       align: 'center',
       width: 140,
       render: (v?: TermsStatus) =>
-        v ? <StatusBadge tone={TERMS_STATUS_TONE[v] ?? 'gray'}>{codeLabel(statusOptions, v)}</StatusBadge> : '-',
+        v ? (
+          <StatusBadge tone={TERMS_STATUS_TONE[v] ?? 'gray'}>
+            {codeLabel(statusOptions, v)}
+          </StatusBadge>
+        ) : (
+          '-'
+        ),
     },
-    { title: 'Terms Type', dataIndex: 'type', sorter: true, align: 'center', width: 180, render: (v: string) => codeLabel(typeOptions, v) },
+    {
+      title: 'Terms Type',
+      dataIndex: 'type',
+      sorter: true,
+      align: 'center',
+      width: 180,
+      render: (v: string) => codeLabel(typeOptions, v),
+    },
     {
       title: 'Language',
       dataIndex: 'languages',
@@ -75,15 +94,28 @@ export default function TermsManagement() {
       ellipsis: true,
       render: (v: string | undefined, row) => v || row.crtBy || '-',
     },
-    { title: 'Registered Date', dataIndex: 'crtDt', sorter: true, width: 280, render: (v?: string) => <DateTimeText value={v} dateOnly /> },
+    {
+      title: 'Registered Date',
+      dataIndex: 'crtDt',
+      sorter: true,
+      width: 280,
+      render: (v?: string) => <DateTimeText value={v} dateOnly />,
+    },
   ];
 
   return (
     <SysPage>
-      <SysTitleBar title="Terms Management" breadcrumb={['System Operation Management', 'NPL Platform Management', 'Terms Management']} />
+      <SysTitleBar
+        title="Terms Management"
+        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Terms Management']}
+      />
       <SysFilterPanel>
         <SysFilterItem label="Terms Type">
-          <AppSelect options={typeFilterOptions} value={list.draft.type} onChange={(type) => list.setDraft({ type })} />
+          <AppSelect
+            options={typeFilterOptions}
+            value={list.draft.type}
+            onChange={(type) => list.setDraft({ type })}
+          />
         </SysFilterItem>
         <SysFilterItem label="Status">
           <AppSelect
@@ -93,7 +125,15 @@ export default function TermsManagement() {
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSectionHeader
         total={data?.totalElements ?? 0}
@@ -118,10 +158,21 @@ export default function TermsManagement() {
         sort={list.sort}
         onSortChange={list.setSort}
       />
-      <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+      <SysPager
+        page={list.page}
+        pageSize={SYS_PAGE_SIZE}
+        total={data?.totalElements ?? 0}
+        onChange={list.setPage}
+      />
 
       {openId !== undefined && (
-        <TermsModal key={openId ?? 'new'} termsId={openId} typeOptions={typeOptions} canWrite={canWrite} onClose={() => setOpenId(undefined)} />
+        <TermsModal
+          key={openId ?? 'new'}
+          termsId={openId}
+          typeOptions={typeOptions}
+          canWrite={canWrite}
+          onClose={() => setOpenId(undefined)}
+        />
       )}
     </SysPage>
   );

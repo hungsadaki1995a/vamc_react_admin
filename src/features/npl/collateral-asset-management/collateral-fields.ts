@@ -97,7 +97,14 @@ export const VALUE_FIELDS: CollateralFieldKey[] = [
   'acinspDt',
 ];
 
-export const LOCATION_FIELDS: CollateralFieldKey[] = ['mctpvCd', 'distCd', 'ladr', 'daddr', 'lat', 'lng'];
+export const LOCATION_FIELDS: CollateralFieldKey[] = [
+  'mctpvCd',
+  'distCd',
+  'ladr',
+  'daddr',
+  'lat',
+  'lng',
+];
 export const VEHICLE_FIELDS: CollateralFieldKey[] = [
   'vhcUseDsc',
   'mkrNm',

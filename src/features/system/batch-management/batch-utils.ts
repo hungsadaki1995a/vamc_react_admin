@@ -1,6 +1,10 @@
 // Display / validation helpers of Batch Management (VPA09040401, P01, P02).
 
-export const BATCH_BREADCRUMB = ['System Operation Management', 'System Management', 'Batch Management'];
+export const BATCH_BREADCRUMB = [
+  'System Operation Management',
+  'System Management',
+  'Batch Management',
+];
 
 /** Job name of the exchange rate sync batch (Exchange Rate [View All History]). */
 export const EXCHANGE_RATE_SYNC_JOB = 'exchange-rate-sync';

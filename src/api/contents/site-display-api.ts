@@ -50,7 +50,8 @@ const SLOGAN_BASE = '/api/v1/contents/slogans';
 export const getCurrentLogo = () => apiGet<LogoSetting>(`${LOGO_BASE}/current`);
 
 /** Applies the uploaded image to the user header logo at once. */
-export const saveLogo = (imageFileId: string) => apiPut<LogoSetting>(`${LOGO_BASE}/current`, { imageFileId });
+export const saveLogo = (imageFileId: string) =>
+  apiPut<LogoSetting>(`${LOGO_BASE}/current`, { imageFileId });
 
 /** Uploads one PNG / SVG of 2MB or less (multipart part `files`) → file group id for `saveLogo`. */
 export async function uploadLogoImage(file: File): Promise<string> {
@@ -65,4 +66,5 @@ export async function uploadLogoImage(file: File): Promise<string> {
 export const getCurrentSlogan = () => apiGet<SloganSetting>(`${SLOGAN_BASE}/current`);
 
 /** Applies both slogans to the user home hero at once. */
-export const saveSlogan = (request: SloganRequest) => apiPut<SloganSetting>(`${SLOGAN_BASE}/current`, request);
+export const saveSlogan = (request: SloganRequest) =>
+  apiPut<SloganSetting>(`${SLOGAN_BASE}/current`, request);

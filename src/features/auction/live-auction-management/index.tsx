@@ -14,7 +14,12 @@ import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, rowNumber } from '@/utils/system-utils';
 import styles from '@/components/common/sys-ui/system-page.module.scss';
 import { isSameQuery } from '@/utils/query-utils';
-import { useCloseLiveAuction, useLiveAuction, useLiveAuctions, useStartLiveAuction } from './use-live-auctions';
+import {
+  useCloseLiveAuction,
+  useLiveAuction,
+  useLiveAuctions,
+  useStartLiveAuction,
+} from './use-live-auctions';
 import type { LiveAuctionSearch } from './use-live-auctions';
 
 const PAGE_SIZE = 15;
@@ -66,19 +71,59 @@ export default function LiveAuctionManagement() {
   };
 
   const columns: TableColumnsType<LiveAuctionItem> = [
-    { title: 'No', key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
+    {
+      title: 'No',
+      key: 'no',
+      width: 60,
+      align: 'center',
+      render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i),
+    },
     {
       title: 'Auction No',
       dataIndex: 'auctnNo',
       width: 140,
-      render: (v: string) => <a className={styles.cellLink} onClick={() => setDetailId(v)}>{v}</a>,
+      render: (v: string) => (
+        <a className={styles.cellLink} onClick={() => setDetailId(v)}>
+          {v}
+        </a>
+      ),
     },
     { title: 'Auction Name', dataIndex: 'auctnNm', width: 260 },
-    { title: 'Status', dataIndex: 'auctnSttsCd', width: 110, align: 'center', render: (v?: string) => v || '-' },
-    { title: 'Highest Bid', dataIndex: 'currentHighestBid', width: 130, align: 'right', render: (v?: number) => v?.toLocaleString() ?? '-' },
-    { title: 'Total Bids', dataIndex: 'totalBids', width: 90, align: 'center', render: (v?: number) => v ?? 0 },
-    { title: 'Start Time', dataIndex: 'auctnBgngDt', width: 140, align: 'center', render: (v?: string) => <DateTimeCell value={v} /> },
-    { title: 'End Time', dataIndex: 'auctnEndDt', width: 140, align: 'center', render: (v?: string) => <DateTimeCell value={v} /> },
+    {
+      title: 'Status',
+      dataIndex: 'auctnSttsCd',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: 'Highest Bid',
+      dataIndex: 'currentHighestBid',
+      width: 130,
+      align: 'right',
+      render: (v?: number) => v?.toLocaleString() ?? '-',
+    },
+    {
+      title: 'Total Bids',
+      dataIndex: 'totalBids',
+      width: 90,
+      align: 'center',
+      render: (v?: number) => v ?? 0,
+    },
+    {
+      title: 'Start Time',
+      dataIndex: 'auctnBgngDt',
+      width: 140,
+      align: 'center',
+      render: (v?: string) => <DateTimeCell value={v} />,
+    },
+    {
+      title: 'End Time',
+      dataIndex: 'auctnEndDt',
+      width: 140,
+      align: 'center',
+      render: (v?: string) => <DateTimeCell value={v} />,
+    },
   ];
 
   return (
@@ -86,18 +131,36 @@ export default function LiveAuctionManagement() {
       <SysPageHeader
         breadcrumb={['Auction Management', 'Live Online Auction Management']}
         title="Live Online Auction Management"
-        onReset={() => { setKeyword(''); applySearch({}); }}
+        onReset={() => {
+          setKeyword('');
+          applySearch({});
+        }}
         onSearch={() => applySearch({ keyword: keyword.trim() || undefined })}
       />
       <div className={styles.filterCard}>
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Keyword</span>
-          <TextInput className={styles.filterInput} placeholder="Auction no or name" value={keyword} onChange={(e) => setKeyword(e.target.value)} onPressEnter={() => applySearch({ keyword: keyword.trim() || undefined })} allowClear />
+          <TextInput
+            className={styles.filterInput}
+            placeholder="Auction no or name"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onPressEnter={() => applySearch({ keyword: keyword.trim() || undefined })}
+            allowClear
+          />
         </div>
       </div>
-      <div className={styles.summaryRow}><span className={styles.totalCount}>Total ({total})</span></div>
+      <div className={styles.summaryRow}>
+        <span className={styles.totalCount}>Total ({total})</span>
+      </div>
       <div className={styles.tableWrapper}>
-        <DataTable<LiveAuctionItem> rowKey="auctnNo" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />
+        <DataTable<LiveAuctionItem>
+          rowKey="auctnNo"
+          columns={columns}
+          dataSource={rows}
+          loading={isFetching}
+          scroll={{ x: 'max-content' }}
+        />
       </div>
       <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
 
@@ -110,11 +173,24 @@ export default function LiveAuctionManagement() {
           <div className={styles.modalFooter}>
             {canWrite && detail && (
               <>
-                <ActionButton intent="secondary" appearance="filled" onClick={() => handleControl(detail.auctnNo, 'start')}>Start</ActionButton>
-                <ActionButton intent="danger" onClick={() => handleControl(detail.auctnNo, 'close')}>Close</ActionButton>
+                <ActionButton
+                  intent="secondary"
+                  appearance="filled"
+                  onClick={() => handleControl(detail.auctnNo, 'start')}
+                >
+                  Start
+                </ActionButton>
+                <ActionButton
+                  intent="danger"
+                  onClick={() => handleControl(detail.auctnNo, 'close')}
+                >
+                  Close
+                </ActionButton>
               </>
             )}
-            <ActionButton action="close" onClick={() => setDetailId(null)}>Close Modal</ActionButton>
+            <ActionButton action="close" onClick={() => setDetailId(null)}>
+              Close Modal
+            </ActionButton>
           </div>
         }
       >
@@ -122,10 +198,14 @@ export default function LiveAuctionManagement() {
           <Descriptions bordered size="small" column={2}>
             <Descriptions.Item label="Auction No">{detail.auctnNo}</Descriptions.Item>
             <Descriptions.Item label="Status">{detail.auctnSttsCd || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Highest Bid">{detail.currentHighestBid?.toLocaleString() ?? '-'}</Descriptions.Item>
+            <Descriptions.Item label="Highest Bid">
+              {detail.currentHighestBid?.toLocaleString() ?? '-'}
+            </Descriptions.Item>
             <Descriptions.Item label="Total Bids">{detail.totalBids ?? 0}</Descriptions.Item>
             <Descriptions.Item label="Winner">{detail.winnerNm || '-'}</Descriptions.Item>
-            <Descriptions.Item label="Winning Amt">{detail.scsbdAmt?.toLocaleString() ?? '-'}</Descriptions.Item>
+            <Descriptions.Item label="Winning Amt">
+              {detail.scsbdAmt?.toLocaleString() ?? '-'}
+            </Descriptions.Item>
           </Descriptions>
         )}
       </Popup>

@@ -5,7 +5,11 @@ import { useMenuStore } from '@/stores/menu-store';
 import { useTabStore } from '@/stores/tab-store';
 import { findMenuByKey } from '@/utils/menu-utils';
 import { getApprovalInbox, getApprovalInboxSummary } from '@/api/common/approval-api';
-import type { ApprovalInboxItem, ApprovalInboxSearch, ApprovalInboxSummary } from '@/api/common/approval-api';
+import type {
+  ApprovalInboxItem,
+  ApprovalInboxSearch,
+  ApprovalInboxSummary,
+} from '@/api/common/approval-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { APPROVAL_KEYS } from '../_shared/use-approval';
 import { APPROVAL_TARGET_PARAM } from '../_shared/approval-navigation';
@@ -13,15 +17,20 @@ import { APPROVAL_TARGET_PARAM } from '../_shared/approval-navigation';
 // Data hooks of Approval Management (VPA10000001) — the screen never calls the API itself.
 
 const INBOX_KEYS = {
-  list: (search: ApprovalInboxSearch, query: PageQuery) => [...APPROVAL_KEYS.inbox, 'list', search, query] as const,
+  list: (search: ApprovalInboxSearch, query: PageQuery) =>
+    [...APPROVAL_KEYS.inbox, 'list', search, query] as const,
   summary: [...APPROVAL_KEYS.inbox, 'summary'] as const,
 };
 
 /** Sessions waiting for the signed-in employee. */
 export function useApprovalInbox(search: ApprovalInboxSearch, query: PageQuery) {
-  return useApiQuery<PageResponse<ApprovalInboxItem>>(INBOX_KEYS.list(search, query), () => getApprovalInbox(search, query), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<PageResponse<ApprovalInboxItem>>(
+    INBOX_KEYS.list(search, query),
+    () => getApprovalInbox(search, query),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** Waiting counts per process kind (chips, menu badge). */

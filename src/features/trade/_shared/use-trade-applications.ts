@@ -26,14 +26,20 @@ export const TRADE_APPLICATION_KEYS = {
   list: (kind: TradeAppKind, search: TradeApplicationSearch, page: number, size: number) =>
     ['trade', 'applications', 'list', kind, search, page, size] as const,
   details: ['trade', 'applications', 'detail'] as const,
-  detail: (kind: TradeAppKind, id: string | null) => ['trade', 'applications', 'detail', kind, id] as const,
+  detail: (kind: TradeAppKind, id: string | null) =>
+    ['trade', 'applications', 'detail', kind, id] as const,
 };
 
 /** A write changes the row, the detail and the approval inbox (common approval hooks). */
 export const AFTER_WRITE = [TRADE_APPLICATION_KEYS.all, ['approval']];
 
 /** Paged service application list of one kind. */
-export function useTradeApplications(kind: TradeAppKind, search: TradeApplicationSearch, page: number, size: number) {
+export function useTradeApplications(
+  kind: TradeAppKind,
+  search: TradeApplicationSearch,
+  page: number,
+  size: number,
+) {
   return useApiQuery<PageResponse<TradeApplicationListItem>>(
     TRADE_APPLICATION_KEYS.list(kind, search, page, size),
     () => getTradeApplications(kind, search, page, size),
@@ -58,15 +64,20 @@ export interface TradeApplicationOfficerVariables {
 
 /** I7 / M7: receipt with the officer in charge (RCPT → PRCS). */
 export function useReceiptTradeApplication() {
-  return useApiAction(({ kind, id, tkcgEmpNo }: TradeApplicationOfficerVariables) => receiptTradeApplication(kind, id, tkcgEmpNo), {
-    invalidate: AFTER_WRITE,
-  });
+  return useApiAction(
+    ({ kind, id, tkcgEmpNo }: TradeApplicationOfficerVariables) =>
+      receiptTradeApplication(kind, id, tkcgEmpNo),
+    {
+      invalidate: AFTER_WRITE,
+    },
+  );
 }
 
 /** Officer change (PUT /{id}/officer). */
 export function useChangeTradeApplicationOfficer() {
   return useApiAction(
-    ({ kind, id, tkcgEmpNo }: TradeApplicationOfficerVariables) => changeTradeApplicationOfficer(kind, id, tkcgEmpNo),
+    ({ kind, id, tkcgEmpNo }: TradeApplicationOfficerVariables) =>
+      changeTradeApplicationOfficer(kind, id, tkcgEmpNo),
     { invalidate: AFTER_WRITE },
   );
 }

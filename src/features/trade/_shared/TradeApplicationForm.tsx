@@ -27,7 +27,11 @@ import { errorMessage, formatAmount } from '@/utils/system-utils';
 import TargetCollateralPopup from './TargetCollateralPopup';
 import { CollateralSearchPopup, MemberSearchPopup, NplSearchPopup } from './TradeLookupPopups';
 import type { NplTarget, PickedCollateral } from './TradeLookupPopups';
-import { useMemberLookup, useSaveTradeApplication, useUploadFormScans } from './use-trade-application-form';
+import {
+  useMemberLookup,
+  useSaveTradeApplication,
+  useUploadFormScans,
+} from './use-trade-application-form';
 import styles from './trade-application-popup.module.scss';
 
 // Manual registration (Add New) and edit of an application (VPA050101P01 / 050102P01 / 050103P01).
@@ -54,7 +58,12 @@ export interface TradeApplicationFormProps {
   onSaved: (srvcAplyId: string) => void;
 }
 
-export default function TradeApplicationForm({ kind, detail, onClose, onSaved }: TradeApplicationFormProps) {
+export default function TradeApplicationForm({
+  kind,
+  detail,
+  onClose,
+  onSaved,
+}: TradeApplicationFormProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const isEdit = detail !== null;
@@ -65,21 +74,35 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
 
   const [mbrNo, setMbrNo] = useState<string | null>(detail?.mbrNo ?? null);
   const { data: member } = useMemberLookup(isEdit ? null : mbrNo);
-  const [targetMode, setTargetMode] = useState<'npl' | 'lot'>(detail?.bndLotYn === 'Y' ? 'lot' : 'npl');
+  const [targetMode, setTargetMode] = useState<'npl' | 'lot'>(
+    detail?.bndLotYn === 'Y' ? 'lot' : 'npl',
+  );
   const [target, setTarget] = useState<NplTarget | null>(null);
-  const [ctrtKndCd, setCtrtKndCd] = useState<'MDT' | 'BASE_ANX'>((detail?.ctrtKndCd as 'MDT' | 'BASE_ANX' | undefined) ?? 'MDT');
-  const [crncCd, setCrncCd] = useState<'VND' | 'USD'>((detail?.crncCd as 'VND' | 'USD' | undefined) ?? 'VND');
+  const [ctrtKndCd, setCtrtKndCd] = useState<'MDT' | 'BASE_ANX'>(
+    (detail?.ctrtKndCd as 'MDT' | 'BASE_ANX' | undefined) ?? 'MDT',
+  );
+  const [crncCd, setCrncCd] = useState<'VND' | 'USD'>(
+    (detail?.crncCd as 'VND' | 'USD' | undefined) ?? 'VND',
+  );
   const [price, setPrice] = useState<number | null>(detail?.prpDsplPrc ?? null);
   const [cnsltDmndSeCd, setCnsltDmndSeCd] = useState(detail?.cnsltDmndSeCd ?? '');
   const [cnsltDmndPrpsCn, setCnsltDmndPrpsCn] = useState(detail?.cnsltDmndPrpsCn ?? '');
   const [scanFileId, setScanFileId] = useState<string | undefined>(detail?.esntlDcmntScnFile);
   const [files, setFiles] = useState<(TradeFile | TradeFileItem)[]>(detail?.files ?? []);
   const [collateral, setCollateral] = useState<PickedCollateral | null>(
-    detail?.cltrAstCd ? { cltrAstCd: detail.cltrAstCd, cltrAstNm: detail.collaterals?.find((c) => c.cltrAstCd === detail.cltrAstCd)?.cltrAstNm ?? '' } : null,
+    detail?.cltrAstCd
+      ? {
+          cltrAstCd: detail.cltrAstCd,
+          cltrAstNm:
+            detail.collaterals?.find((c) => c.cltrAstCd === detail.cltrAstCd)?.cltrAstNm ?? '',
+        }
+      : null,
   );
   const [targetCollaterals, setTargetCollaterals] = useState<ConsultingTargetCollateral[]>([]);
   const [officer, setOfficer] = useState('');
-  const [picker, setPicker] = useState<'member' | 'npl' | 'lot' | 'collateral' | 'targetCollateral' | null>(null);
+  const [picker, setPicker] = useState<
+    'member' | 'npl' | 'lot' | 'collateral' | 'targetCollateral' | null
+  >(null);
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
 
   const clearError = (key: FieldKey) => setErrors((prev) => ({ ...prev, [key]: undefined }));
@@ -91,8 +114,10 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
       if (!consulting && !target) next.target = t('messages.trade.nplRequired');
       if (!officer) next.officer = t('messages.trade.officerRequired');
     }
-    if (consulting && !cnsltDmndSeCd) next.cnsltDmndSeCd = t('messages.trade.consultingTypeRequired');
-    if (consulting && !cnsltDmndPrpsCn.trim()) next.cnsltDmndPrpsCn = t('messages.trade.consultingRequestRequired');
+    if (consulting && !cnsltDmndSeCd)
+      next.cnsltDmndSeCd = t('messages.trade.consultingTypeRequired');
+    if (consulting && !cnsltDmndPrpsCn.trim())
+      next.cnsltDmndPrpsCn = t('messages.trade.consultingRequestRequired');
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -116,8 +141,10 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
     }
     if (consulting) {
       if (cnsltDmndSeCd !== (stored.cnsltDmndSeCd ?? '')) body.cnsltDmndSeCd = cnsltDmndSeCd;
-      if (cnsltDmndPrpsCn.trim() !== (stored.cnsltDmndPrpsCn ?? '')) body.cnsltDmndPrpsCn = cnsltDmndPrpsCn.trim();
-      if (collateral && collateral.cltrAstCd !== stored.cltrAstCd) body.cltrAstCd = collateral.cltrAstCd;
+      if (cnsltDmndPrpsCn.trim() !== (stored.cnsltDmndPrpsCn ?? ''))
+        body.cnsltDmndPrpsCn = cnsltDmndPrpsCn.trim();
+      if (collateral && collateral.cltrAstCd !== stored.cltrAstCd)
+        body.cltrAstCd = collateral.cltrAstCd;
     } else {
       if (crncCd !== (stored.crncCd ?? 'VND')) body.crncCd = crncCd;
       if (price !== null && price !== stored.prpDsplPrc) body.prpDsplPrc = price;
@@ -153,7 +180,9 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
     }
     try {
       const response = await save.mutateAsync({ kind, id: detail?.srvcAplyId ?? null, body });
-      toast.success(response.message || t(isEdit ? 'messages.trade.saved' : 'messages.trade.registered'));
+      toast.success(
+        response.message || t(isEdit ? 'messages.trade.saved' : 'messages.trade.registered'),
+      );
       onSaved(response.data?.srvcAplyId ?? detail?.srvcAplyId ?? '');
     } catch (error) {
       toast.error(errorMessage(error));
@@ -172,7 +201,10 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
       width={880}
       title={
         isEdit
-          ? t('trade.application.form.editTitle', { kind: t(`trade.kindServices.${kind}`), no: applicationNo(detail) })
+          ? t('trade.application.form.editTitle', {
+              kind: t(`trade.kindServices.${kind}`),
+              no: applicationNo(detail),
+            })
           : t('trade.application.form.newTitle', { kind: t(`trade.kindServices.${kind}`) })
       }
       footerAlign="right"
@@ -189,8 +221,17 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
         <div className={styles.sectionTitle}>{t('trade.application.form.applicantSection')}</div>
         {!isEdit && (
           <div className={styles.pickRow}>
-            <TextInput readOnly placeholder={t('trade.application.form.memberPlaceholder')} value={mbrNo ?? ''} />
-            <ActionButton action="search" intent="quaternary" appearance="outlined" onClick={() => setPicker('member')}>
+            <TextInput
+              readOnly
+              placeholder={t('trade.application.form.memberPlaceholder')}
+              value={mbrNo ?? ''}
+            />
+            <ActionButton
+              action="search"
+              intent="quaternary"
+              appearance="outlined"
+              onClick={() => setPicker('member')}
+            >
               {t('trade.application.form.memberSearch')}
             </ActionButton>
           </div>
@@ -201,13 +242,19 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
             <div className={styles.cellLabel}>{t('trade.common.memberNo')}</div>
             <div className={styles.cellValue}>{isEdit ? detail.mbrNo : member?.mbrNo}</div>
             <div className={styles.cellLabel}>{t('trade.common.name')}</div>
-            <div className={styles.cellValue}>{isEdit ? detail.mbrNm : member?.mbrNm || member?.orgnzNm || '-'}</div>
+            <div className={styles.cellValue}>
+              {isEdit ? detail.mbrNm : member?.mbrNm || member?.orgnzNm || '-'}
+            </div>
             {!isEdit && (
               <>
                 <div className={styles.cellLabel}>{t('trade.common.type')}</div>
-                <div className={styles.cellValue}>{member?.mbrTypeNm || member?.mbrTypeCd || '-'}</div>
+                <div className={styles.cellValue}>
+                  {member?.mbrTypeNm || member?.mbrTypeCd || '-'}
+                </div>
                 <div className={styles.cellLabel}>{t('trade.application.form.contact')}</div>
-                <div className={styles.cellValue}>{[member?.telno, member?.emlAddr].filter(Boolean).join(' · ') || '-'}</div>
+                <div className={styles.cellValue}>
+                  {[member?.telno, member?.emlAddr].filter(Boolean).join(' · ') || '-'}
+                </div>
               </>
             )}
           </div>
@@ -215,7 +262,9 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionTitle}>{consulting ? t('trade.application.form.consultingTargetNpl') : t('trade.common.nplLot')}</div>
+        <div className={styles.sectionTitle}>
+          {consulting ? t('trade.application.form.consultingTargetNpl') : t('trade.common.nplLot')}
+        </div>
         {isEdit ? (
           <div className={styles.notice}>{targetLabel || '-'}</div>
         ) : (
@@ -232,9 +281,24 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
               ]}
             />
             <div className={styles.pickRow}>
-              <TextInput readOnly placeholder={targetMode === 'lot' ? t('trade.application.form.lotPlaceholder') : t('trade.application.form.nplPlaceholder')} value={target?.label ?? ''} />
-              <ActionButton action="search" intent="quaternary" appearance="outlined" onClick={() => setPicker(targetMode)}>
-                {targetMode === 'lot' ? t('trade.application.form.lotSearch') : t('trade.application.form.nplSearch')}
+              <TextInput
+                readOnly
+                placeholder={
+                  targetMode === 'lot'
+                    ? t('trade.application.form.lotPlaceholder')
+                    : t('trade.application.form.nplPlaceholder')
+                }
+                value={target?.label ?? ''}
+              />
+              <ActionButton
+                action="search"
+                intent="quaternary"
+                appearance="outlined"
+                onClick={() => setPicker(targetMode)}
+              >
+                {targetMode === 'lot'
+                  ? t('trade.application.form.lotSearch')
+                  : t('trade.application.form.nplSearch')}
               </ActionButton>
               {target && (
                 <ActionButton intent="text" onClick={() => setTarget(null)}>
@@ -251,16 +315,29 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
 
       {consulting && (
         <section className={styles.section}>
-          <div className={styles.sectionTitle}>{t('trade.application.form.consultingTargetCollateral')}</div>
+          <div className={styles.sectionTitle}>
+            {t('trade.application.form.consultingTargetCollateral')}
+          </div>
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('trade.application.form.listedCollateral')}</span>
+            <span className={styles.fieldLabel}>
+              {t('trade.application.form.listedCollateral')}
+            </span>
             <div className={styles.pickRow}>
               <TextInput
                 readOnly
                 placeholder={t('trade.application.form.collateralPlaceholder')}
-                value={collateral ? [collateral.cltrAstCd, collateral.cltrAstNm].filter(Boolean).join(' · ') : ''}
+                value={
+                  collateral
+                    ? [collateral.cltrAstCd, collateral.cltrAstNm].filter(Boolean).join(' · ')
+                    : ''
+                }
               />
-              <ActionButton action="search" intent="quaternary" appearance="outlined" onClick={() => setPicker('collateral')}>
+              <ActionButton
+                action="search"
+                intent="quaternary"
+                appearance="outlined"
+                onClick={() => setPicker('collateral')}
+              >
                 {t('trade.application.form.collateralSearch')}
               </ActionButton>
               {/* The edit keeps a field left out, so a stored collateral can be changed but not removed. */}
@@ -276,9 +353,22 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
               <DataTable
                 rowKey={(r) => r.cltrAstCd || `${r.cltrCtrtNo}-${r.astChrcCn}`}
                 columns={[
-                  { title: t('trade.common.collateral'), dataIndex: 'cltrAstNm', render: (v?: string, r?: { cltrAstCd?: string }) => v || r?.cltrAstCd || '-' },
-                  { title: t('trade.common.contractNo'), dataIndex: 'cltrCtrtNo', width: 170, render: (v?: string) => v || '-' },
-                  { title: t('trade.common.characteristics'), dataIndex: 'astChrcCn', render: (v?: string) => v || '-' },
+                  {
+                    title: t('trade.common.collateral'),
+                    dataIndex: 'cltrAstNm',
+                    render: (v?: string, r?: { cltrAstCd?: string }) => v || r?.cltrAstCd || '-',
+                  },
+                  {
+                    title: t('trade.common.contractNo'),
+                    dataIndex: 'cltrCtrtNo',
+                    width: 170,
+                    render: (v?: string) => v || '-',
+                  },
+                  {
+                    title: t('trade.common.characteristics'),
+                    dataIndex: 'astChrcCn',
+                    render: (v?: string) => v || '-',
+                  },
                 ]}
                 dataSource={detail.collaterals}
                 pagination={false}
@@ -287,7 +377,10 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
           ) : (
             <div className={styles.field}>
               <span className={styles.fieldLabel}>
-                {t('trade.application.form.paperCollaterals', { n: targetCollaterals.length, max: MAX_TARGET_COLLATERALS })}
+                {t('trade.application.form.paperCollaterals', {
+                  n: targetCollaterals.length,
+                  max: MAX_TARGET_COLLATERALS,
+                })}
               </span>
               <div className={styles.notice}>{t('messages.trade.collateralHint')}</div>
               {targetCollaterals.length > 0 && (
@@ -298,18 +391,35 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
                       title: t('trade.application.form.category'),
                       dataIndex: 'cltrAstLclsfCd',
                       width: 140,
-                      render: (v: ConsultingTargetCollateral['cltrAstLclsfCd']) => codeLabel('trade.collateralCategories', v),
+                      render: (v: ConsultingTargetCollateral['cltrAstLclsfCd']) =>
+                        codeLabel('trade.collateralCategories', v),
                     },
                     { title: t('trade.common.contractNo'), dataIndex: 'cltrCtrtNo', width: 170 },
-                    { title: t('trade.common.contractDate'), dataIndex: 'ctrtDt', width: 120, align: 'center', render: (v: string) => v.split('-').reverse().join('/') },
-                    { title: t('trade.common.characteristics'), dataIndex: 'astChrcCn', ellipsis: true },
+                    {
+                      title: t('trade.common.contractDate'),
+                      dataIndex: 'ctrtDt',
+                      width: 120,
+                      align: 'center',
+                      render: (v: string) => v.split('-').reverse().join('/'),
+                    },
+                    {
+                      title: t('trade.common.characteristics'),
+                      dataIndex: 'astChrcCn',
+                      ellipsis: true,
+                    },
                     {
                       title: '',
                       key: 'remove',
                       width: 90,
                       align: 'center',
                       render: (_v, _r, index) => (
-                        <ActionButton size="small" intent="text" onClick={() => setTargetCollaterals((prev) => prev.filter((_, i) => i !== index))}>
+                        <ActionButton
+                          size="small"
+                          intent="text"
+                          onClick={() =>
+                            setTargetCollaterals((prev) => prev.filter((_, i) => i !== index))
+                          }
+                        >
                           {t('trade.common.remove')}
                         </ActionButton>
                       ),
@@ -345,7 +455,11 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
               onChange={(e) => setCtrtKndCd(e.target.value as 'MDT' | 'BASE_ANX')}
               options={[
                 { label: t('trade.application.form.brokerageContract'), value: 'MDT' },
-                { label: t('trade.application.form.baseContractAnnex'), value: 'BASE_ANX', disabled: detail?.ctrtKndCd !== 'BASE_ANX' },
+                {
+                  label: t('trade.application.form.baseContractAnnex'),
+                  value: 'BASE_ANX',
+                  disabled: detail?.ctrtKndCd !== 'BASE_ANX',
+                },
               ]}
             />
           </div>
@@ -353,7 +467,9 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
         {consulting ? (
           <>
             <div className={styles.field}>
-              <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.common.consultingType')}</span>
+              <span className={`${styles.fieldLabel} ${styles.required}`}>
+                {t('trade.common.consultingType')}
+              </span>
               <AppSelect
                 className={styles.control}
                 placeholder={t('trade.application.form.consultingTypePlaceholder')}
@@ -367,7 +483,9 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
               {errors.cnsltDmndSeCd && <div className={styles.error}>{errors.cnsltDmndSeCd}</div>}
             </div>
             <div className={styles.field}>
-              <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.application.form.consultingRequest')}</span>
+              <span className={`${styles.fieldLabel} ${styles.required}`}>
+                {t('trade.application.form.consultingRequest')}
+              </span>
               <TextArea
                 rows={4}
                 maxLength={4000}
@@ -378,12 +496,18 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
                   clearError('cnsltDmndPrpsCn');
                 }}
               />
-              {errors.cnsltDmndPrpsCn && <div className={styles.error}>{errors.cnsltDmndPrpsCn}</div>}
+              {errors.cnsltDmndPrpsCn && (
+                <div className={styles.error}>{errors.cnsltDmndPrpsCn}</div>
+              )}
             </div>
           </>
         ) : (
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>{kind === 'sale' ? t('trade.common.desiredSalePrice') : t('trade.common.proposedPurchasePrice')}</span>
+            <span className={styles.fieldLabel}>
+              {kind === 'sale'
+                ? t('trade.common.desiredSalePrice')
+                : t('trade.common.proposedPurchasePrice')}
+            </span>
             <div className={styles.pickRow}>
               <AppSelect
                 className={styles.currency}
@@ -430,14 +554,20 @@ export default function TradeApplicationForm({ kind, detail, onClose, onSaved }:
 
       {!isEdit && (
         <section className={styles.section}>
-          <div className={`${styles.sectionTitle} ${styles.required}`}>{t('trade.common.officerInCharge')}</div>
+          <div className={`${styles.sectionTitle} ${styles.required}`}>
+            {t('trade.common.officerInCharge')}
+          </div>
           <EmployeePickField
             value={officer}
             onChange={(empNo) => {
               setOfficer(empNo);
               clearError('officer');
             }}
-            source={{ type: 'candidates', atrzProcCd: tradeProcessCode(kind, 'RCPT'), stpNo: RECEIPT_OFFICER_STEP }}
+            source={{
+              type: 'candidates',
+              atrzProcCd: tradeProcessCode(kind, 'RCPT'),
+              stpNo: RECEIPT_OFFICER_STEP,
+            }}
             placeholder={t('trade.common.selectOfficer')}
             searchTitle={t('trade.common.officerSearch')}
           />

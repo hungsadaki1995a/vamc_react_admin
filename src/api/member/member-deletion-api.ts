@@ -68,7 +68,8 @@ export const requestMemberDeletion = (mbrNo: string, reason: string, approverEmp
 export const requestMemberRestoration = (mbrNo: string, approverEmpNo: string) =>
   apiPost<MemberRequestResult>(`${member(mbrNo)}/restoration-request`, { approverEmpNo });
 
-const approvalSession = (atrzHstryId: string) => `/api/v1/approvals/${encodeURIComponent(atrzHstryId)}`;
+const approvalSession = (atrzHstryId: string) =>
+  `/api/v1/approvals/${encodeURIComponent(atrzHstryId)}`;
 
 /** The approver approves a pending deletion or restoration request. */
 export const approveMemberRequest = (atrzHstryId: string, cmntCn?: string) =>
@@ -82,7 +83,13 @@ const approvers = (atrzProcCd: string, stpNo: number) => () =>
   apiGet<ApprovalCandidate[]>('/api/v1/approvals/candidates', { atrzProcCd, stpNo }, []);
 
 /** Employees who can approve a deletion (roles of step 2 of the deletion process). */
-export const getDeletionApprovers = approvers(MEMBER_DELETION_PROCESS, MEMBER_DELETION_APPROVER_STEP);
+export const getDeletionApprovers = approvers(
+  MEMBER_DELETION_PROCESS,
+  MEMBER_DELETION_APPROVER_STEP,
+);
 
 /** Employees who can approve a restoration (roles of step 2 of the restoration process). */
-export const getRestorationApprovers = approvers(MEMBER_RESTORATION_PROCESS, MEMBER_RESTORATION_APPROVER_STEP);
+export const getRestorationApprovers = approvers(
+  MEMBER_RESTORATION_PROCESS,
+  MEMBER_RESTORATION_APPROVER_STEP,
+);

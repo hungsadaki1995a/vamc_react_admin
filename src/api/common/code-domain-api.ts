@@ -30,7 +30,7 @@ export interface CodeDetail {
 // GET /api/comcd/codes — dropdown use, cached
 export const getCodeList = async (projId: string, cdDmnId: string): Promise<CodeDetail[]> => {
   const { data } = await apiClient.get<ApiResponse<CodeDetail[]>>('/api/comcd/codes', {
-    params: { projId, cdDmnId }
+    params: { projId, cdDmnId },
   });
   if (!data.data) throw new Error(data.message || i18n.t('messages.api.loadCodesFailed'));
   return data.data;
@@ -49,7 +49,7 @@ export const getAllCodeList = async (): Promise<CodeDetail[]> => {
 // GET /api/comcd/domains — domain list
 export const getCodeDomains = async (projId: string): Promise<CodeDomain[]> => {
   const { data } = await apiClient.get<ApiResponse<CodeDomain[]>>('/api/comcd/domains', {
-    params: { projId }
+    params: { projId },
   });
   if (!data.data) throw new Error(data.message || i18n.t('messages.api.loadCodesFailed'));
   return data.data;

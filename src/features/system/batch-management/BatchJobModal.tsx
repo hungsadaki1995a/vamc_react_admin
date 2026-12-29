@@ -43,7 +43,12 @@ function toFormValues(job?: BatchJobItem): FormValues {
 }
 
 /** Batch Management - Register/Edit (VPA090404P01). Mount with a `key` so the form starts from `job`. */
-export default function BatchJobModal({ job, canWrite, onClose, onOpenHistory }: BatchJobModalProps) {
+export default function BatchJobModal({
+  job,
+  canWrite,
+  onClose,
+  onOpenHistory,
+}: BatchJobModalProps) {
   const { t } = useTranslation();
   const isEdit = job !== undefined;
   const { toast } = useNotify();
@@ -96,7 +101,9 @@ export default function BatchJobModal({ job, canWrite, onClose, onOpenHistory }:
   };
 
   // Edit: [Execution History] on the left of the footer, [Cancel] [Edit] on the right.
-  const leftActions = isEdit && <SysButton onClick={() => onOpenHistory(job.btchJobNm)}>Execution History</SysButton>;
+  const leftActions = isEdit && (
+    <SysButton onClick={() => onOpenHistory(job.btchJobNm)}>Execution History</SysButton>
+  );
 
   return (
     <SysFormModal

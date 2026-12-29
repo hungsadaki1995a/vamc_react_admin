@@ -32,16 +32,18 @@ export function useVerifyResetTokenQuery(token: string | null) {
 
 /** Mutation hook for requesting a password reset verification (EMAIL or ZALO). */
 export function useRequestPasswordResetMutation() {
-  return useMutation<EmpAccountRecoveryResponse | undefined, ApiError, EmpPasswordResetLinkRequest>({
-    mutationFn: async (body) => {
-      try {
-        const response = await requestPasswordReset({ body, throwOnError: true });
-        return response.data?.data;
-      } catch (err) {
-        throw ApiError.from(err);
-      }
+  return useMutation<EmpAccountRecoveryResponse | undefined, ApiError, EmpPasswordResetLinkRequest>(
+    {
+      mutationFn: async (body) => {
+        try {
+          const response = await requestPasswordReset({ body, throwOnError: true });
+          return response.data?.data;
+        } catch (err) {
+          throw ApiError.from(err);
+        }
+      },
     },
-  });
+  );
 }
 
 /** Mutation hook for resetting the password with a verified token. */

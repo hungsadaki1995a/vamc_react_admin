@@ -55,11 +55,7 @@ export default function FormPanel({
           />
         </div>
       </div>
-      {!collapsed && (
-        <div className={styles.body}>
-          {children}
-        </div>
-      )}
+      {!collapsed && <div className={styles.body}>{children}</div>}
     </div>
   );
 }

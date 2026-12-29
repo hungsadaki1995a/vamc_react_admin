@@ -21,7 +21,12 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { formatSysDateTime } from '@/utils/system-utils';
 import type { CollateralAssetDetail, CollateralAssetItem } from '@/api/npl/npl-api';
-import { DISCLOSURE_BY_CODE, DISCLOSURE_STATUS, NPL_MENU, formatDmyDash } from '../npl-management/npl-utils';
+import {
+  DISCLOSURE_BY_CODE,
+  DISCLOSURE_STATUS,
+  NPL_MENU,
+  formatDmyDash,
+} from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
 import CollateralDetailModal from './CollateralDetailModal';
 import CollateralFormModal from './CollateralFormModal';
@@ -50,7 +55,11 @@ import styles from './collateral-asset.module.scss';
 const BREADCRUMB = ['NPL Information Management', COLLATERAL_TITLE];
 const ALL_OPTION = { value: ALL, label: 'All' };
 
-const LINKED_OPTIONS = [ALL_OPTION, { value: 'Y', label: 'Linked' }, { value: 'N', label: 'Not Linked' }];
+const LINKED_OPTIONS = [
+  ALL_OPTION,
+  { value: 'Y', label: 'Linked' },
+  { value: 'N', label: 'Not Linked' },
+];
 
 const SEARCH_BY_OPTIONS = [
   { value: 'cltrAstCd', label: 'Collateral Asset Code' },
@@ -105,7 +114,14 @@ export default function CollateralAssetManagement() {
         </button>
       ),
     },
-    { title: 'Collateral Name', dataIndex: 'cltrAstNm', sorter: true, width: 180, ellipsis: true, render: orDash },
+    {
+      title: 'Collateral Name',
+      dataIndex: 'cltrAstNm',
+      sorter: true,
+      width: 180,
+      ellipsis: true,
+      render: orDash,
+    },
     {
       title: 'Disclosure Status',
       // Sort field of the server for this column.
@@ -134,7 +150,14 @@ export default function CollateralAssetManagement() {
       align: 'center',
       render: (v: string | undefined, row) => row.cltrAstTypeNm || v || '-',
     },
-    { title: 'Location (Province / City)', dataIndex: 'mctpvNm', sorter: true, width: 186, ellipsis: true, render: orDash },
+    {
+      title: 'Location (Province / City)',
+      dataIndex: 'mctpvNm',
+      sorter: true,
+      width: 186,
+      ellipsis: true,
+      render: orDash,
+    },
     {
       title: 'NPL Code',
       dataIndex: 'rprsBndCd',
@@ -179,9 +202,17 @@ export default function CollateralAssetManagement() {
       sorter: true,
       width: 120,
       align: 'center',
-      render: (v: string | undefined, row) => legalStatusName(v) ?? row.cltrAstLglSttsNm ?? orDash(v),
+      render: (v: string | undefined, row) =>
+        legalStatusName(v) ?? row.cltrAstLglSttsNm ?? orDash(v),
     },
-    { title: 'Watchlisted', dataIndex: 'itrstCnt', sorter: true, width: 112, align: 'right', render: (v?: number) => v ?? 0 },
+    {
+      title: 'Watchlisted',
+      dataIndex: 'itrstCnt',
+      sorter: true,
+      width: 112,
+      align: 'right',
+      render: (v?: number) => v ?? 0,
+    },
     {
       title: 'Modified By',
       dataIndex: 'mdfcnByNm',
@@ -221,7 +252,10 @@ export default function CollateralAssetManagement() {
         <SysFilterItem label="Legal Status">
           <AppSelect<string>
             value={list.draft.legalStatus}
-            options={[ALL_OPTION, ...legalStatuses.map(({ cd, cdNm }) => ({ value: cd, label: cdNm }))]}
+            options={[
+              ALL_OPTION,
+              ...legalStatuses.map(({ cd, cdNm }) => ({ value: cd, label: cdNm })),
+            ]}
             onChange={(legalStatus) => list.setDraft({ legalStatus })}
           />
         </SysFilterItem>
@@ -234,7 +268,9 @@ export default function CollateralAssetManagement() {
               value={list.draft.searchBy}
               options={SEARCH_BY_OPTIONS}
               popupMatchSelectWidth={false}
-              onChange={(searchBy) => list.setDraft({ searchBy: searchBy as CollateralFilter['searchBy'] })}
+              onChange={(searchBy) =>
+                list.setDraft({ searchBy: searchBy as CollateralFilter['searchBy'] })
+              }
             />
             <TextInput
               className={shared.searchByInput}
@@ -249,7 +285,9 @@ export default function CollateralAssetManagement() {
           <AppSelect<string>
             value={list.draft.linkedYn}
             options={LINKED_OPTIONS}
-            onChange={(linkedYn) => list.setDraft({ linkedYn: linkedYn as CollateralFilter['linkedYn'] })}
+            onChange={(linkedYn) =>
+              list.setDraft({ linkedYn: linkedYn as CollateralFilter['linkedYn'] })
+            }
           />
         </SysFilterItem>
       </SysFilterPanel>
@@ -281,7 +319,12 @@ export default function CollateralAssetManagement() {
           sort={list.sort}
           onSortChange={list.setSort}
         />
-        <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_CODE_PAGE_SIZE}
+          total={total}
+          onChange={list.setPage}
+        />
       </div>
 
       {detailCd && (

@@ -14,8 +14,7 @@ function resolveMenuForPath(allMenus: MenuItem[], pathname: string): MenuItem | 
   if (!codes) return null;
 
   for (const code of codes) {
-    let menuItem =
-      findMenuByKey(allMenus, code) ?? findMenuByComponentPath(allMenus, code);
+    let menuItem = findMenuByKey(allMenus, code) ?? findMenuByComponentPath(allMenus, code);
     if (menuItem && !menuItem.componentPath && menuItem.children?.[0]?.componentPath) {
       menuItem = menuItem.children[0];
     }
@@ -91,10 +90,7 @@ export function useTabRouteSync() {
     }
 
     const existingTab = tabs.find(
-      (t) =>
-        codes.includes(t.key) ||
-        codes.includes(t.menuKey) ||
-        codes.includes(t.componentKey),
+      (t) => codes.includes(t.key) || codes.includes(t.menuKey) || codes.includes(t.componentKey),
     );
 
     if (existingTab) {

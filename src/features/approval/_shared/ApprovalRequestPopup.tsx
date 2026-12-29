@@ -85,19 +85,29 @@ export default function ApprovalRequestPopup({
       <ApprovalSummary
         rows={[
           { label: t('approval.fields.approvalStage'), value: stageLabel },
-          { label: t('approval.fields.requester'), value: me ? `${me.usrNm ?? ''} (${me.usrId})` : '-' },
+          {
+            label: t('approval.fields.requester'),
+            value: me ? `${me.usrNm ?? ''} (${me.usrId})` : '-',
+          },
           ...details,
         ]}
       />
       <div className={styles.field}>
-        <label className={`${styles.label} ${styles.required}`}>{t('approval.fields.approver')}</label>
+        <label className={`${styles.label} ${styles.required}`}>
+          {t('approval.fields.approver')}
+        </label>
         <EmployeePickField
           value={approverEmpNo}
           onChange={(empNo) => {
             setApproverEmpNo(empNo);
             setApproverError('');
           }}
-          source={{ type: 'candidates', atrzProcCd, stpNo: approverStepOf(atrzProcCd), atrzHstryId }}
+          source={{
+            type: 'candidates',
+            atrzProcCd,
+            stpNo: approverStepOf(atrzProcCd),
+            atrzHstryId,
+          }}
           placeholder={t('approval.request.selectApprover')}
           searchTitle={t('approval.request.approverSearch')}
         />
@@ -105,7 +115,13 @@ export default function ApprovalRequestPopup({
       </div>
       <div className={styles.field}>
         <label className={styles.label}>{t('approval.fields.comment')}</label>
-        <TextArea rows={3} maxLength={1000} showCount value={comment} onChange={(e) => setComment(e.target.value)} />
+        <TextArea
+          rows={3}
+          maxLength={1000}
+          showCount
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
       </div>
       <div className={styles.confirmRow}>
         <AppCheckbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}>

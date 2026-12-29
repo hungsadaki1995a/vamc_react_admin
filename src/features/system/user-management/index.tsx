@@ -69,15 +69,32 @@ export default function UserManagement() {
       align: 'center',
       render: (code: Employee['acntSttsCd']) =>
         code ? (
-          <StatusBadge tone={code === 'LOCKED' ? 'gray' : 'green'}>{ACCOUNT_STATUS_LABEL[code] ?? code}</StatusBadge>
+          <StatusBadge tone={code === 'LOCKED' ? 'gray' : 'green'}>
+            {ACCOUNT_STATUS_LABEL[code] ?? code}
+          </StatusBadge>
         ) : (
           '-'
         ),
     },
     { title: 'Employee No.', dataIndex: 'empNo', sorter: true, width: 120, ellipsis: true },
     { title: 'Name', dataIndex: 'empNm', key: 'empNm', sorter: true, width: 160, ellipsis: true },
-    { title: 'Email', dataIndex: 'empEmlAddr', key: 'empEmlAddr', sorter: true, width: 210, ellipsis: true, render: (v?: string) => v || '-' },
-    { title: 'Office Phone', dataIndex: 'empTelno', sorter: true, width: 120, ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: 'Email',
+      dataIndex: 'empEmlAddr',
+      key: 'empEmlAddr',
+      sorter: true,
+      width: 210,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: 'Office Phone',
+      dataIndex: 'empTelno',
+      sorter: true,
+      width: 120,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Mobile Number',
       dataIndex: 'empMoblTelno',
@@ -87,7 +104,13 @@ export default function UserManagement() {
       ellipsis: true,
       render: (v?: string) => v || '-',
     },
-    { title: 'P/W Fail', dataIndex: 'pswdFailNmtm', sorter: true, width: 80, render: (v?: number) => v ?? 0 },
+    {
+      title: 'P/W Fail',
+      dataIndex: 'pswdFailNmtm',
+      sorter: true,
+      width: 80,
+      render: (v?: number) => v ?? 0,
+    },
     {
       title: 'Registered Date',
       dataIndex: 'createdAt',
@@ -102,7 +125,10 @@ export default function UserManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title="User Management" breadcrumb={['System Operation Management', 'Admin Management', 'User Management']} />
+      <SysTitleBar
+        title="User Management"
+        breadcrumb={['System Operation Management', 'Admin Management', 'User Management']}
+      />
 
       <SysFilterPanel>
         <SysFilterItem label="Employee No.">
@@ -111,7 +137,9 @@ export default function UserManagement() {
             maxLength={10}
             allowClear
             onChange={(e) => list.setDraft({ empNo: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Staff Name">
@@ -120,19 +148,41 @@ export default function UserManagement() {
             maxLength={100}
             allowClear
             onChange={(e) => list.setDraft({ empNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       {detail.error && (
-        <Alert type="error" showIcon closable title={t('messages.system.user.loadFailed')} description={detail.error.message} />
+        <Alert
+          type="error"
+          showIcon
+          closable
+          title={t('messages.system.user.loadFailed')}
+          description={detail.error.message}
+        />
       )}
 
       <SysSectionHeader
         total={total}
-        actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />}
+        actions={
+          <SysExcelButton
+            loading={excel.isPending}
+            onClick={() => excel.mutate(search)}
+            disabled={total === 0}
+          />
+        }
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setTarget(null)}>
@@ -148,7 +198,9 @@ export default function UserManagement() {
         columns={columns}
         dataSource={data?.content ?? []}
         loading={isFetching || detail.isFetching}
-        onRowClick={(row) => (row.empNo === editEmpNo ? void detail.refetch() : setTarget(row.empNo))}
+        onRowClick={(row) =>
+          row.empNo === editEmpNo ? void detail.refetch() : setTarget(row.empNo)
+        }
         sort={list.sort}
         onSortChange={list.setSort}
       />

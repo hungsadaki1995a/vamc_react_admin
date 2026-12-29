@@ -10,9 +10,7 @@ function AppRadio({ className, ...props }: AppRadioProps) {
 }
 
 function AppRadioGroup({ className, ...props }: AppRadioGroupProps) {
-  return (
-    <Radio.Group {...props} className={[styles.group, className].filter(Boolean).join(' ')} />
-  );
+  return <Radio.Group {...props} className={[styles.group, className].filter(Boolean).join(' ')} />;
 }
 
 AppRadio.Group = AppRadioGroup;

@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { Modal, type ModalProps } from 'antd';
-import { popupCheckCircle, popupClose, statusInfoFilled, statusWarningFilled } from '@/assets/images';
+import {
+  popupCheckCircle,
+  popupClose,
+  statusInfoFilled,
+  statusWarningFilled,
+} from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
 import styles from './popup.module.scss';
 
@@ -109,7 +114,9 @@ export default function Popup({
       closeIcon={closeIcon ?? <img src={popupClose} alt="" className={styles.closeIcon} />}
       title={modalTitle}
       footer={defaultFooter}
-      className={[styles.root, isMessagePopup ? styles.messageModal : styles.fit, className].filter(Boolean).join(' ')}
+      className={[styles.root, isMessagePopup ? styles.messageModal : styles.fit, className]
+        .filter(Boolean)
+        .join(' ')}
       wrapClassName={[styles.wrap, wrapClassName].filter(Boolean).join(' ')}
     >
       {isMessagePopup ? (

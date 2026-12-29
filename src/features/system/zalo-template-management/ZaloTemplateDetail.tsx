@@ -13,9 +13,20 @@ import ZaloDetailPanel from '../_shared/ZaloDetailPanel';
 import ZaloPhonePreview from './ZaloPhonePreview';
 import ZaloTemplateFields from './ZaloTemplateFields';
 import ZaloTestSendModal from './ZaloTestSendModal';
-import { formatErrors, isDirty, priceText, toFormState, toRequest } from './zalo-template-constants';
+import {
+  formatErrors,
+  isDirty,
+  priceText,
+  toFormState,
+  toRequest,
+} from './zalo-template-constants';
 import type { TemplateFieldKey, TemplateFormState } from './zalo-template-constants';
-import { useChangeZaloTemplateUse, useLiveZaloPreview, useSaveZaloTemplate, useZaloTemplateHistory } from './use-zalo-templates';
+import {
+  useChangeZaloTemplateUse,
+  useLiveZaloPreview,
+  useSaveZaloTemplate,
+  useZaloTemplateHistory,
+} from './use-zalo-templates';
 import styles from './zalo-template-management.module.scss';
 
 // Zalo Templates - Template Details beside the list and the Zalo phone preview of the edited content.
@@ -33,14 +44,22 @@ interface ZaloTemplateDetailProps {
   onDirtyChange: (dirty: boolean) => void;
 }
 
-export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirtyChange }: ZaloTemplateDetailProps) {
+export default function ZaloTemplateDetail({
+  template,
+  canWrite,
+  onCopy,
+  onDirtyChange,
+}: ZaloTemplateDetailProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const [tab, setTab] = useState<TabKey>('general');
   const [testOpen, setTestOpen] = useState(false);
   const [values, setValues] = useState<TemplateFormState>(() => toFormState(template));
-  const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<TemplateFieldKey>();
-  const { data: history, isFetching: historyLoading } = useZaloTemplateHistory(template?.tplCd ?? null);
+  const { errors, setError, clearError, checkRequired, applyApiError } =
+    useFieldErrors<TemplateFieldKey>();
+  const { data: history, isFetching: historyLoading } = useZaloTemplateHistory(
+    template?.tplCd ?? null,
+  );
   const save = useSaveZaloTemplate();
   const changeUse = useChangeZaloTemplateUse();
   const { preview, loading } = useLiveZaloPreview(values.tplCn);
@@ -76,7 +95,10 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
       return;
     }
     try {
-      const response = await save.mutateAsync({ tplCd: template.tplCd, request: { ...toRequest(values), useYn: template.useYn } });
+      const response = await save.mutateAsync({
+        tplCd: template.tplCd,
+        request: { ...toRequest(values), useYn: template.useYn },
+      });
       if (response.data) setValues(toFormState(response.data));
       toast.success(SYS_MESSAGES.updated);
     } catch (error) {
@@ -101,7 +123,10 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
   const modifiedBy = template.mdfcnBy ?? template.crtBy;
   const tabs = [
     { key: 'general' as const, label: t('zalo.templates.tabs.general') },
-    { key: 'history' as const, label: t('zalo.templates.tabs.history', { count: history?.length ?? 0 }) },
+    {
+      key: 'history' as const,
+      label: t('zalo.templates.tabs.history', { count: history?.length ?? 0 }),
+    },
   ];
 
   return (
@@ -110,7 +135,9 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
         title={t('zalo.templates.detail.title')}
         subtitle={template.tplCd}
         badge={
-          <StatusBadge tone={active ? 'blue' : 'gray'}>{t(active ? 'zalo.common.active' : 'zalo.common.inactive')}</StatusBadge>
+          <StatusBadge tone={active ? 'blue' : 'gray'}>
+            {t(active ? 'zalo.common.active' : 'zalo.common.inactive')}
+          </StatusBadge>
         }
         tabs={tabs}
         activeTab={tab}
@@ -127,9 +154,18 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
           tab === 'general' &&
           canWrite && (
             <>
-              <SysButton onClick={() => setTestOpen(true)}>{t('zalo.templates.testSend.button')}</SysButton>
-              <SysButton onClick={() => onCopy(template)}>{t('zalo.templates.buttons.copy')}</SysButton>
-              <SysButton look="navy" loading={save.isPending} disabled={!dirty} onClick={() => void handleSave()}>
+              <SysButton onClick={() => setTestOpen(true)}>
+                {t('zalo.templates.testSend.button')}
+              </SysButton>
+              <SysButton onClick={() => onCopy(template)}>
+                {t('zalo.templates.buttons.copy')}
+              </SysButton>
+              <SysButton
+                look="navy"
+                loading={save.isPending}
+                disabled={!dirty}
+                onClick={() => void handleSave()}
+              >
                 {t('zalo.templates.buttons.save')}
               </SysButton>
             </>
@@ -147,7 +183,12 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
             missingVariables={preview?.missingVariables}
           >
             <SysField label={t('zalo.templates.detail.lastModified')}>
-              {modifiedAt ? t('zalo.templates.detail.modifiedBy', { at: formatSysDateTime(modifiedAt), by: modifiedBy ?? '-' }) : '-'}
+              {modifiedAt
+                ? t('zalo.templates.detail.modifiedBy', {
+                    at: formatSysDateTime(modifiedAt),
+                    by: modifiedBy ?? '-',
+                  })
+                : '-'}
             </SysField>
           </ZaloTemplateFields>
         )}
@@ -160,9 +201,15 @@ export default function ZaloTemplateDetail({ template, canWrite, onCopy, onDirty
       </ZaloDetailPanel>
       <aside className={styles.editorPhone}>
         <span className={styles.phoneTitle}>
-          {t('zalo.templates.preview.title')} <span className={styles.phoneSub}>{t('zalo.templates.preview.sample')}</span>
+          {t('zalo.templates.preview.title')}{' '}
+          <span className={styles.phoneSub}>{t('zalo.templates.preview.sample')}</span>
         </span>
-        <ZaloPhonePreview mode={values.zaloSndMode} title={values.tplNm} text={preview?.text} loading={loading} />
+        <ZaloPhonePreview
+          mode={values.zaloSndMode}
+          title={values.tplNm}
+          text={preview?.text}
+          loading={loading}
+        />
       </aside>
       {testOpen && <ZaloTestSendModal tplCd={template.tplCd} onClose={() => setTestOpen(false)} />}
     </div>

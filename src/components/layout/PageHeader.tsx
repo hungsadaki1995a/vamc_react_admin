@@ -44,28 +44,39 @@ export default function PageHeader({
   const allMenus = useAllMenus();
 
   // code: explicit prop > IA Screen ID of the menu > tab.sceId > tab.componentKey
-  const resolvedCode = code ?? screenIdOfMenu(ctx?.tab.menuKey) ?? ctx?.tab.sceId ?? ctx?.tab.componentKey;
+  const resolvedCode =
+    code ?? screenIdOfMenu(ctx?.tab.menuKey) ?? ctx?.tab.sceId ?? ctx?.tab.componentKey;
 
   // title: explicit prop > current locale menu name > t(labelKey) > saved tab.title
-  const resolvedTitle = title
-    ?? (ctx ? findMenuByKey(allMenus, ctx.tab.menuKey)?.label : undefined)
-    ?? (ctx?.tab.labelKey ? t(ctx.tab.labelKey) : undefined)
-    ?? ctx?.tab.title
-    ?? '';
+  const resolvedTitle =
+    title ??
+    (ctx ? findMenuByKey(allMenus, ctx.tab.menuKey)?.label : undefined) ??
+    (ctx?.tab.labelKey ? t(ctx.tab.labelKey) : undefined) ??
+    ctx?.tab.title ??
+    '';
 
   return (
     <div className={`${styles.header} ds-page-header`}>
       <Space size={8}>
         <AppTooltip
           variant="default"
-          title={favorite
-            ? tvt('favoriteRemove', 'Remove from Favorites')
-            : tvt('favoriteAdd', 'Add to Favorites')}
-        >
-          {favorite
-            ? <StarFilled className="text-[16px] text-[#faad14]! cursor-pointer" onClick={() => setFavorite(false)} />
-            : <StarOutlined className="text-[16px] text-[#bbb]! cursor-pointer" onClick={() => setFavorite(true)} />
+          title={
+            favorite
+              ? tvt('favoriteRemove', 'Remove from Favorites')
+              : tvt('favoriteAdd', 'Add to Favorites')
           }
+        >
+          {favorite ? (
+            <StarFilled
+              className="text-[16px] text-[#faad14]! cursor-pointer"
+              onClick={() => setFavorite(false)}
+            />
+          ) : (
+            <StarOutlined
+              className="text-[16px] text-[#bbb]! cursor-pointer"
+              onClick={() => setFavorite(true)}
+            />
+          )}
         </AppTooltip>
         {resolvedCode && <span className={styles.code}>[{resolvedCode}]</span>}
         <span className={styles.title}>{resolvedTitle}</span>

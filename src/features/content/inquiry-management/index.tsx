@@ -51,7 +51,12 @@ interface InquiryFilter {
 }
 
 /** Design defaults: Unanswered, all types, no period, empty title. */
-const INITIAL_FILTER: InquiryFilter = { answerStatus: 'UNANSWERED', category: ALL, period: null, keyword: '' };
+const INITIAL_FILTER: InquiryFilter = {
+  answerStatus: 'UNANSWERED',
+  category: ALL,
+  period: null,
+  keyword: '',
+};
 
 function toParams(filter: InquiryFilter) {
   return {
@@ -188,7 +193,10 @@ export default function InquiryManagement() {
       alert(t('messages.content.inquiry.periodBoth'));
       return;
     }
-    if (!list.search({ keyword: list.draft.keyword.trim(), period: from && to ? [from, to] : null })) void refetch();
+    if (
+      !list.search({ keyword: list.draft.keyword.trim(), period: from && to ? [from, to] : null })
+    )
+      void refetch();
   };
 
   const filtered =
@@ -199,7 +207,10 @@ export default function InquiryManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title="Direct Inquiry Management" breadcrumb={['Content Management', 'Direct Inquiry Management']} />
+      <SysTitleBar
+        title="Direct Inquiry Management"
+        breadcrumb={['Content Management', 'Direct Inquiry Management']}
+      />
       <SysFilterPanel>
         <SysFilterItem label="Answer Status">
           <AppSelect
@@ -237,7 +248,13 @@ export default function InquiryManagement() {
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={handleSearch} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={handleSearch}
+        loading={isFetching}
+      />
       <SysSectionHeader
         total={total}
         actions={
@@ -259,7 +276,11 @@ export default function InquiryManagement() {
         onRowClick={setSelected}
         sort={list.sort}
         onSortChange={list.setSort}
-        locale={{ emptyText: filtered ? t('messages.content.inquiry.noResults') : t('messages.content.inquiry.noPosts') }}
+        locale={{
+          emptyText: filtered
+            ? t('messages.content.inquiry.noResults')
+            : t('messages.content.inquiry.noPosts'),
+        }}
       />
       <SysPager page={list.page} pageSize={PAGE_SIZE} total={total} onChange={list.setPage} />
       <InquiryDetailModal

@@ -1,4 +1,9 @@
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import type { CicRecord, CicSheetConfig } from './cic-fields';
 import { CIC_LABEL_WIDTH, CIC_POPUP_WIDTH, orDash, visibleSections } from './cic-utils';
 
@@ -14,7 +19,13 @@ interface CicRecordDetailModalProps {
   onClose: () => void;
 }
 
-export default function CicRecordDetailModal({ config, record, canWrite, onEdit, onClose }: CicRecordDetailModalProps) {
+export default function CicRecordDetailModal({
+  config,
+  record,
+  canWrite,
+  onEdit,
+  onClose,
+}: CicRecordDetailModalProps) {
   return (
     <SysFormModal
       open
@@ -37,9 +48,7 @@ export default function CicRecordDetailModal({ config, record, canWrite, onEdit,
               );
             })}
             {/* Odd item count: the design closes the row with an empty label | value pair. */}
-            {section.fields.length % 2 === 1 && (
-              <SysField label="">{null}</SysField>
-            )}
+            {section.fields.length % 2 === 1 && <SysField label="">{null}</SysField>}
           </SysFieldGrid>
         </SysFormSection>
       ))}

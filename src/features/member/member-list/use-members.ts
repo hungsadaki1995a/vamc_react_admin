@@ -1,7 +1,12 @@
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import type { UseQueryResult } from '@tanstack/react-query';
-import dayjs from 'dayjs';
-import i18n from '@/lib/i18n';
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  keepPreviousData,
+} from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import i18n from "@/lib/i18n";
 
 import {
   getMembers,
@@ -9,11 +14,13 @@ import {
   createMember,
   updateMember,
   unlock,
+  suspend,
+  unsuspend,
   resendTemporaryPassword,
   getActiveProvinces,
   getActiveDistrictsByProvince,
   excel,
-} from '@/api/generated/sdk.gen';
+} from "@/api/generated/sdk.gen";
 import type {
   MemberResponse,
   MemberDetailResponse,
@@ -22,15 +29,18 @@ import type {
   CreateMemberRequest,
   UpdateMemberRequest,
   ExcelData,
-} from '@/api/generated/types.gen';
-import { openAttachment } from '@/api/common/attachment-api';
+} from "@/api/generated/types.gen";
+import { openAttachment } from "@/api/common/attachment-api";
 import {
   cancelMemberDocumentSession,
   openMemberDocumentSession,
   removeMemberDocument,
   uploadMemberDocument,
-} from '@/api/member/member-document-api';
-import type { MemberDocumentSlot, MemberDocumentType } from '@/api/member/member-document-api';
+} from "@/api/member/member-document-api";
+import type {
+  MemberDocumentSlot,
+  MemberDocumentType,
+} from "@/api/member/member-document-api";
 import type {
   MemberItem,
   MemberClassification,
@@ -41,7 +51,7 @@ import type {
   MemberSearchField,
   ApprovalStatus,
   AccountStatus,
-} from './member.types';
+} from "./member.types";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -49,7 +59,7 @@ export interface UseMembersParams {
   page?: number;
   pageSize?: number;
   sortBy?: string;
-  sortDirection?: 'ASC' | 'DESC';
+  sortDirection?: "ASC" | "DESC";
   memberGradeAll?: boolean;
   selectedMemberGrades?: MemberGrade[];
   memberTypeAll?: boolean;
@@ -81,14 +91,14 @@ export interface UseMembersResult {
  * e.g. `page=1&size=20&mbrNm=John&mbrClsCds=VERIFIED`
  */
 export const springQuerySerializer = (queryParams: unknown): string => {
-  if (!queryParams || typeof queryParams !== 'object') return '';
+  if (!queryParams || typeof queryParams !== "object") return "";
   const searchParams = new URLSearchParams();
 
   const appendParam = (key: string, val: unknown) => {
-    if (val === undefined || val === null || val === '') return;
+    if (val === undefined || val === null || val === "") return;
     if (Array.isArray(val)) {
       val.forEach((item) => {
-        if (item !== undefined && item !== null && item !== '') {
+        if (item !== undefined && item !== null && item !== "") {
           searchParams.append(key, String(item));
         }
       });
@@ -99,7 +109,7 @@ export const springQuerySerializer = (queryParams: unknown): string => {
 
   for (const [key, value] of Object.entries(queryParams)) {
     if (value === undefined || value === null) continue;
-    if (typeof value === 'object' && !Array.isArray(value)) {
+    if (typeof value === "object" && !Array.isArray(value)) {
       for (const [subKey, subVal] of Object.entries(value)) {
         appendParam(subKey, subVal);
       }
@@ -114,11 +124,11 @@ export const springQuerySerializer = (queryParams: unknown): string => {
 // ── Helper Mappers ───────────────────────────────────────────────────────────
 
 function formatDate(val?: string): string {
-  if (!val) return '-';
+  if (!val) return "-";
   if (/^\d{2}-\d{2}-\d{4}$/.test(val)) return val;
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(val)) return val.replace(/\//g, '-');
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(val)) return val.replace(/\//g, "-");
   const d = dayjs(val);
-  return d.isValid() ? d.format('DD-MM-YYYY') : val;
+  return d.isValid() ? d.format("DD-MM-YYYY") : val;
 }
 
 /**
@@ -129,154 +139,162 @@ export function memberItemFor(mbrNo: string, memberName?: string): MemberItem {
   return {
     id: mbrNo,
     no: 0,
-    memberClassification: 'Verified',
+    memberClassification: "Verified",
     memberCode: mbrNo,
-    applicationId: '',
-    memberType: 'General',
-    memberName: memberName ?? '',
-    approvalStatus: 'Approved',
-    assignee: '',
-    applicationDate: '',
-    receivedDate: '',
+    applicationId: "",
+    memberType: "General",
+    memberName: memberName ?? "",
+    approvalStatus: "Approved",
+    assignee: "",
+    applicationDate: "",
+    receivedDate: "",
     attachments: 0,
-    companyName: '',
-    approvalDate: '',
-    phone: '',
-    email: '',
-    accountStatus: 'Active',
+    companyName: "",
+    approvalDate: "",
+    phone: "",
+    email: "",
+    accountStatus: "Active",
   };
 }
 
 /**
  * Maps MemberResponse from OpenAPI to frontend MemberItem interface
  */
-export function mapMemberResponseToItem(res: MemberResponse, index: number): MemberItem {
+export function mapMemberResponseToItem(
+  res: MemberResponse,
+  index: number,
+): MemberItem {
   // Classification (kept for modal compatibility)
-  const clsUpper = (res.mbrClsCd || '').toUpperCase();
-  let memberClassification: MemberClassification = 'Verified';
-  if (clsUpper.includes('APPROVAL') || clsUpper === 'PENDING_APPROVAL') {
-    memberClassification = 'Pending (Approval)';
-  } else if (clsUpper.includes('PAYMENT') || clsUpper === 'PENDING_PAYMENT') {
-    memberClassification = 'Pending (Payment)';
-  } else if (clsUpper.includes('REJECT') || clsUpper === 'REJECTED') {
-    memberClassification = 'Rejected';
-  } else if (clsUpper.includes('VERIF') || clsUpper === 'VERIFIED') {
-    memberClassification = 'Verified';
+  const clsUpper = (res.mbrClsCd || "").toUpperCase();
+  let memberClassification: MemberClassification = "Verified";
+  if (clsUpper.includes("APPROVAL") || clsUpper === "PENDING_APPROVAL") {
+    memberClassification = "Pending (Approval)";
+  } else if (clsUpper.includes("PAYMENT") || clsUpper === "PENDING_PAYMENT") {
+    memberClassification = "Pending (Payment)";
+  } else if (clsUpper.includes("REJECT") || clsUpper === "REJECTED") {
+    memberClassification = "Rejected";
+  } else if (clsUpper.includes("VERIF") || clsUpper === "VERIFIED") {
+    memberClassification = "Verified";
   }
 
   // Member Grade
-  const grdUpper = (res.mbrGrdCd || '').toUpperCase();
-  let memberGrade: MemberGrade = 'Temporary';
-  if (res.delDt || grdUpper === 'DELETED') {
-    memberGrade = 'Deleted';
-  } else if (grdUpper === 'F' || grdUpper === 'FULL') {
-    memberGrade = 'Full';
-  } else if (grdUpper === 'G' || grdUpper === 'GENERAL') {
-    memberGrade = 'General';
+  const grdUpper = (res.mbrGrdCd || "").toUpperCase();
+  let memberGrade: MemberGrade = "Temporary";
+  if (res.delDt || grdUpper === "DELETED") {
+    memberGrade = "Deleted";
+  } else if (grdUpper === "F" || grdUpper === "FULL") {
+    memberGrade = "Full";
+  } else if (grdUpper === "G" || grdUpper === "GENERAL") {
+    memberGrade = "General";
   } else {
-    memberGrade = 'Temporary';
+    memberGrade = "Temporary";
   }
 
   // Member Type
-  const typeUpper = (res.mbrTypeCd || res.mbrTypeNm || '').toUpperCase();
-  let memberType: MemberType = 'General';
-  if (typeUpper === 'F' || typeUpper.includes('FOREIGN')) {
-    memberType = 'Foreigner';
-  } else if (typeUpper === 'O' || typeUpper.includes('ORGANIZ')) {
-    memberType = 'Organization';
+  const typeUpper = (res.mbrTypeCd || res.mbrTypeNm || "").toUpperCase();
+  let memberType: MemberType = "General";
+  if (typeUpper === "F" || typeUpper.includes("FOREIGN")) {
+    memberType = "Foreigner";
+  } else if (typeUpper === "O" || typeUpper.includes("ORGANIZ")) {
+    memberType = "Organization";
   } else {
-    memberType = 'General';
+    memberType = "General";
   }
 
   // Approval Status (kept for modal compatibility)
-  const stageUpper = (res.atrzStage || '').toUpperCase();
-  let approvalStatus: ApprovalStatus = 'Not Received';
-  if (stageUpper.includes('REQUEST') || stageUpper === 'REQUESTED' || stageUpper === 'SUPPLEMENT_REQUESTED') {
-    approvalStatus = 'Requested';
-  } else if (stageUpper.includes('PROGRESS') || stageUpper === 'IN_PROGRESS') {
-    approvalStatus = 'In Progress';
-  } else if (stageUpper.includes('APPROV') || stageUpper === 'APPROVED') {
-    approvalStatus = 'Approved';
-  } else if (stageUpper.includes('REJECT') || stageUpper === 'REJECTED') {
-    approvalStatus = 'Rejected';
+  const stageUpper = (res.atrzStage || "").toUpperCase();
+  let approvalStatus: ApprovalStatus = "Not Received";
+  if (
+    stageUpper.includes("REQUEST") ||
+    stageUpper === "REQUESTED" ||
+    stageUpper === "SUPPLEMENT_REQUESTED"
+  ) {
+    approvalStatus = "Requested";
+  } else if (stageUpper.includes("PROGRESS") || stageUpper === "IN_PROGRESS") {
+    approvalStatus = "In Progress";
+  } else if (stageUpper.includes("APPROV") || stageUpper === "APPROVED") {
+    approvalStatus = "Approved";
+  } else if (stageUpper.includes("REJECT") || stageUpper === "REJECTED") {
+    approvalStatus = "Rejected";
   } else {
-    approvalStatus = 'Not Received';
+    approvalStatus = "Not Received";
   }
 
   // Account Status
-  const acntUpper = (res.acntSttsCd || '').toUpperCase();
-  const accountStatus: AccountStatus = acntUpper.includes('LOCK') ? 'Locked' : 'Active';
+  const acntUpper = (res.acntSttsCd || "").toUpperCase();
+  const accountStatus: AccountStatus = acntUpper.includes("LOCK")
+    ? "Locked"
+    : "Active";
 
   // Status label
-  const sttsUpper = (res.sttsCd || '').toUpperCase();
-  let status: MemberStatus = 'Active';
-  if (sttsUpper === 'PENDING_APPROVAL') {
-    status = 'Pending Approval';
-  } else if (sttsUpper === 'SUPPLEMENT_REQUESTED') {
-    status = 'Supplement Requested';
-  } else if (sttsUpper === 'REJECTED') {
-    status = 'Rejected';
-  } else if (sttsUpper === 'LOCKED') {
-    status = 'Locked';
-  } else if (sttsUpper === 'SUSPENDED' || sttsUpper === 'B' || acntUpper === 'SUSPENDED') {
-    status = 'Suspended';
-  } else if (sttsUpper === 'DELETED') {
-    status = 'Deleted';
-  } else if (sttsUpper === 'CANCELLED') {
-    status = 'Cancelled';
-  } else if (sttsUpper === 'ACTIVE') {
-    status = 'Active';
-  } else if (accountStatus === 'Locked') {
-    status = 'Locked';
-  } else if (memberClassification === 'Pending (Approval)') {
-    status = 'Pending Approval';
-  } else if (memberClassification === 'Rejected') {
-    status = 'Rejected';
+  const sttsUpper = (res.sttsCd || "").toUpperCase();
+  let status: MemberStatus = "Active";
+  if (sttsUpper === "PENDING_APPROVAL") {
+    status = "Pending Approval";
+  } else if (sttsUpper === "SUPPLEMENT_REQUESTED") {
+    status = "Supplement Requested";
+  } else if (sttsUpper === "REJECTED") {
+    status = "Rejected";
+  } else if (sttsUpper === "LOCKED") {
+    status = "Locked";
+  } else if (sttsUpper === "SUSPENDED") {
+    status = "Suspended";
+  } else if (sttsUpper === "DELETED") {
+    status = "Deleted";
+  } else if (sttsUpper === "CANCELLED") {
+    status = "Cancelled";
+  } else if (sttsUpper === "ACTIVE") {
+    status = "Active";
+  } else if (accountStatus === "Locked") {
+    status = "Locked";
+  } else if (memberClassification === "Pending (Approval)") {
+    status = "Pending Approval";
+  } else if (memberClassification === "Rejected") {
+    status = "Rejected";
   }
 
   // Sign-up Channel
-  const chnlUpper = (res.mbrJoinChnlCd || '').toUpperCase();
-  const signUpChannel = chnlUpper === 'ON' || chnlUpper === 'ONLINE'
-    ? 'Online'
-    : chnlUpper === 'OFF' || chnlUpper === 'OFFLINE'
-      ? 'Offline'
-      : '-';
+  const chnlUpper = (res.mbrJoinChnlCd || "").toUpperCase();
+  const signUpChannel =
+    chnlUpper === "ON" || chnlUpper === "ONLINE"
+      ? "Online"
+      : chnlUpper === "OFF" || chnlUpper === "OFFLINE"
+        ? "Offline"
+        : "-";
 
   // Membership (type of currently valid period: Paid / Exempt, '-' if none)
-  const payUpper = (res.mbrshpPayCd || '').toUpperCase();
-  const membership = payUpper === 'PAID'
-    ? 'Paid'
-    : payUpper === 'EXEMPT'
-      ? 'Exempt'
-      : '-';
+  const payUpper = (res.mbrshpPayCd || "").toUpperCase();
+  const membership =
+    payUpper === "PAID" ? "Paid" : payUpper === "EXEMPT" ? "Exempt" : "-";
 
   return {
-    id: res.mbrNo || res.lgnId || (res.no ? String(res.no) : `mem-${index + 1}`),
+    id:
+      res.mbrNo || res.lgnId || (res.no ? String(res.no) : `mem-${index + 1}`),
     no: res.no ?? index + 1,
     memberClassification,
     memberGrade,
     status,
-    memberCode: res.mbrNo || '-',
-    sgdnMemberCode: res.sgdnMbrNo || '-',
-    loginId: res.lgnId || '-',
-    applicationId: res.lgnId || res.atrzHstryId || '-',
+    memberCode: res.mbrNo || "-",
+    sgdnMemberCode: res.sgdnMbrNo || "-",
+    loginId: res.lgnId || "-",
+    applicationId: res.lgnId || res.atrzHstryId || "-",
     memberType,
-    memberName: res.mbrNm || '-',
+    memberName: res.mbrNm || "-",
     approvalStatus,
-    assignee: res.assigneeNm || res.assigneeEmpNo || '-',
+    assignee: res.assigneeNm || res.assigneeEmpNo || "-",
     applicationDate: formatDate(res.aplyDt),
     receivedDate: formatDate(res.rcptDt),
     attachments: res.atchFileCnt ?? 0,
-    companyName: memberType === 'Organization' ? (res.orgnzNm || '-') : '-',
+    companyName: memberType === "Organization" ? res.orgnzNm || "-" : "-",
     signUpChannel,
     membership,
     membershipExpiryDate: formatDate(res.mbrshpExprDt),
-    approvalDate: memberGrade === 'Temporary' ? '-' : formatDate(res.aprvDt),
+    approvalDate: memberGrade === "Temporary" ? "-" : formatDate(res.aprvDt),
     paymentDeadline: formatDate(res.payDdlnDt),
     deletedDate: formatDate(res.delDt),
     retentionEndDate: formatDate(res.rtnEndDt),
-    phone: res.telno || '-',
-    email: res.emlAddr || '-',
+    phone: res.telno || "-",
+    email: res.emlAddr || "-",
     accountStatus,
   };
 }
@@ -284,38 +302,57 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
 /**
  * Builds shared filter/sort query parameters from UI filter state
  */
-function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelData['query']> {
-  const query: NonNullable<ExcelData['query']> = {};
+function buildMemberFilterParams(
+  params: UseMembersParams,
+): NonNullable<ExcelData["query"]> {
+  const query: NonNullable<ExcelData["query"]> = {};
 
   // Member Grade filter
   if (params.selectedMemberGrades && params.selectedMemberGrades.length > 0) {
-    const gradeMap: Record<MemberGrade, 'T' | 'G' | 'F' | 'DELETED'> = {
-      Temporary: 'T',
-      General: 'G',
-      Full: 'F',
-      Deleted: 'DELETED',
+    const gradeMap: Record<MemberGrade, "T" | "G" | "F" | "DELETED"> = {
+      Temporary: "T",
+      General: "G",
+      Full: "F",
+      Deleted: "DELETED",
     };
     query.mbrGrdCds = params.selectedMemberGrades.map((g) => gradeMap[g]);
   }
 
   // Member Type filter
-  if (!params.memberTypeAll && params.selectedMemberTypes && params.selectedMemberTypes.length > 0) {
-    const typeMap: Record<MemberType, 'P' | 'F' | 'O'> = {
-      General: 'P',
-      Foreigner: 'F',
-      Organization: 'O',
+  if (
+    !params.memberTypeAll &&
+    params.selectedMemberTypes &&
+    params.selectedMemberTypes.length > 0
+  ) {
+    const typeMap: Record<MemberType, "P" | "F" | "O"> = {
+      General: "P",
+      Foreigner: "F",
+      Organization: "O",
     };
     query.mbrTypeCds = params.selectedMemberTypes.map((t) => typeMap[t]);
   }
 
   // Status filter
-  if (!params.statusAll && params.selectedStatuses && params.selectedStatuses.length > 0) {
-    const statusMap: Record<string, 'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED'> = {
-      'Pending Approval': 'PENDING_APPROVAL',
-      'Supplement Requested': 'SUPPLEMENT_REQUESTED',
-      'Rejected': 'REJECTED',
-      'Active': 'ACTIVE',
-      'Locked': 'LOCKED',
+  if (
+    !params.statusAll &&
+    params.selectedStatuses &&
+    params.selectedStatuses.length > 0
+  ) {
+    const statusMap: Record<
+      string,
+      | "PENDING_APPROVAL"
+      | "SUPPLEMENT_REQUESTED"
+      | "REJECTED"
+      | "ACTIVE"
+      | "LOCKED"
+      | "SUSPENDED"
+    > = {
+      "Pending Approval": "PENDING_APPROVAL",
+      "Supplement Requested": "SUPPLEMENT_REQUESTED",
+      Rejected: "REJECTED",
+      Active: "ACTIVE",
+      Locked: "LOCKED",
+      Suspended: "SUSPENDED",
     };
     const mapped = params.selectedStatuses
       .map((s) => statusMap[s])
@@ -326,27 +363,31 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
   }
 
   // Membership filter
-  if (!params.membershipAll && params.selectedMemberships && params.selectedMemberships.length > 0) {
-    const payMap: Record<MembershipType, 'PAID' | 'EXEMPT' | 'NONE'> = {
-      Paid: 'PAID',
-      Exempt: 'EXEMPT',
-      None: 'NONE',
+  if (
+    !params.membershipAll &&
+    params.selectedMemberships &&
+    params.selectedMemberships.length > 0
+  ) {
+    const payMap: Record<MembershipType, "PAID" | "EXEMPT" | "NONE"> = {
+      Paid: "PAID",
+      Exempt: "EXEMPT",
+      None: "NONE",
     };
     query.mbrshpPayCds = params.selectedMemberships.map((m) => payMap[m]);
   }
 
   // Search field + text
   if (params.searchText?.trim()) {
-    query.searchField = params.searchField || 'MBR_NO';
+    query.searchField = params.searchField || "MBR_NO";
     query.searchText = params.searchText.trim();
   }
 
   // Approval Period (YYYY-MM-DD)
   if (params.dateRange?.[0]) {
-    query.aprvFromDt = params.dateRange[0].format('YYYY-MM-DD');
+    query.aprvFromDt = params.dateRange[0].format("YYYY-MM-DD");
   }
   if (params.dateRange?.[1]) {
-    query.aprvToDt = params.dateRange[1].format('YYYY-MM-DD');
+    query.aprvToDt = params.dateRange[1].format("YYYY-MM-DD");
   }
 
   return query;
@@ -357,7 +398,7 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
  */
 export function buildMemberQueryParams(
   params: UseMembersParams,
-): NonNullable<GetMembersData['query']> {
+): NonNullable<GetMembersData["query"]> {
   return {
     page: params.page ?? 1,
     size: params.pageSize ?? 20,
@@ -385,7 +426,7 @@ export function useMembers(
   const queryParams = buildMemberQueryParams(params);
 
   const queryResult = useQuery<UseMembersResult, Error>({
-    queryKey: ['members', 'list', queryParams, params.searchNonce],
+    queryKey: ["members", "list", queryParams, params.searchNonce],
     queryFn: async () => {
       const response = await getMembers({
         query: queryParams,
@@ -394,18 +435,24 @@ export function useMembers(
       });
 
       if (response.data?.status && response.data.status >= 400) {
-        throw new Error(response.data.message || i18n.t('messages.member.list.fetchFailed'));
+        throw new Error(
+          response.data.message || i18n.t("messages.member.list.fetchFailed"),
+        );
       }
 
-      const pageData: PageResponseMemberResponse | undefined = response.data?.data;
-      const rawContent: MemberResponse[] = pageData?.content
-        ?? (Array.isArray(pageData) ? pageData : []);
+      const pageData: PageResponseMemberResponse | undefined =
+        response.data?.data;
+      const rawContent: MemberResponse[] =
+        pageData?.content ?? (Array.isArray(pageData) ? pageData : []);
 
-      const items: MemberItem[] = rawContent.map((m, idx) => mapMemberResponseToItem(m, idx));
+      const items: MemberItem[] = rawContent.map((m, idx) =>
+        mapMemberResponseToItem(m, idx),
+      );
       const total = pageData?.totalElements ?? items.length;
       const currentPage = pageData?.page ?? queryParams.page ?? 1;
       const currentSize = pageData?.size ?? queryParams.size ?? 20;
-      const totalPages = pageData?.totalPages ?? Math.ceil(total / (currentSize || 1));
+      const totalPages =
+        pageData?.totalPages ?? Math.ceil(total / (currentSize || 1));
 
       return {
         items,
@@ -424,8 +471,8 @@ export function useMembers(
     ...queryResult,
     items: queryResult.data?.items ?? [],
     total: queryResult.data?.total ?? 0,
-    page: queryResult.data?.page ?? (params.page ?? 1),
-    pageSize: queryResult.data?.pageSize ?? (params.pageSize ?? 20),
+    page: queryResult.data?.page ?? params.page ?? 1,
+    pageSize: queryResult.data?.pageSize ?? params.pageSize ?? 20,
     totalPages: queryResult.data?.totalPages ?? 0,
   };
 }
@@ -439,16 +486,18 @@ export function useExportMembers() {
       const response = await excel({
         query: buildMemberFilterParams(params),
         querySerializer: springQuerySerializer,
-        responseType: 'blob',
+        responseType: "blob",
         throwOnError: true,
       });
 
-      const fileName = `VAMC_Member_Management_${dayjs().format('YYYYMMDD_HHmmss')}.xlsx`;
-      const objectUrl = window.URL.createObjectURL(new Blob([response.data as BlobPart]));
+      const fileName = `VAMC_Member_Management_${dayjs().format("YYYYMMDD_HHmmss")}.xlsx`;
+      const objectUrl = window.URL.createObjectURL(
+        new Blob([response.data as BlobPart]),
+      );
       try {
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = objectUrl;
-        link.setAttribute('download', fileName);
+        link.setAttribute("download", fileName);
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -466,9 +515,13 @@ export function useExportMembers() {
  * `unmask` returns the decrypted phone, e-mail and ID numbers (`raw*` fields) for the edit popup;
  * the server allows it only for employees with write permission on the member menus.
  */
-export function useMemberDetail(mbrNo?: string, enabled = true, unmask = false) {
+export function useMemberDetail(
+  mbrNo?: string,
+  enabled = true,
+  unmask = false,
+) {
   return useQuery<MemberDetailResponse | null>({
-    queryKey: ['memberDetail', mbrNo, unmask],
+    queryKey: ["memberDetail", mbrNo, unmask],
     queryFn: async () => {
       if (!mbrNo) return null;
       const res = await getMember({
@@ -493,8 +546,52 @@ export function useUnlockMember() {
       return res.data;
     },
     onSuccess: (_data, mbrNo) => {
-      queryClient.invalidateQueries({ queryKey: ['members'] });
-      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({ queryKey: ["memberDetail", mbrNo] });
+    },
+  });
+}
+
+/**
+ * Custom hook to suspend an active member (`PUT /api/v1/members/{mbrNo}/suspend`, VPA030100P04 / I03)
+ */
+export function useSuspendMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      mbrNo,
+      reason,
+    }: {
+      mbrNo: string;
+      reason: string;
+    }) => {
+      const res = await suspend({
+        path: { mbrNo },
+        body: { reason },
+        throwOnError: true,
+      });
+      return res.data;
+    },
+    onSuccess: (_data, { mbrNo }) => {
+      void queryClient.invalidateQueries({ queryKey: ["members"] });
+      void queryClient.invalidateQueries({ queryKey: ["memberDetail", mbrNo] });
+    },
+  });
+}
+
+/**
+ * Custom hook to lift a member suspension (`PUT /api/v1/members/{mbrNo}/unsuspend`, C06 / I04)
+ */
+export function useUnsuspendMember() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (mbrNo: string) => {
+      const res = await unsuspend({ path: { mbrNo }, throwOnError: true });
+      return res.data;
+    },
+    onSuccess: (_data, mbrNo) => {
+      void queryClient.invalidateQueries({ queryKey: ["members"] });
+      void queryClient.invalidateQueries({ queryKey: ["memberDetail", mbrNo] });
     },
   });
 }
@@ -505,7 +602,10 @@ export function useUnlockMember() {
 export function useResendTempPassword() {
   return useMutation({
     mutationFn: async (mbrNo: string) => {
-      const res = await resendTemporaryPassword({ path: { mbrNo }, throwOnError: true });
+      const res = await resendTemporaryPassword({
+        path: { mbrNo },
+        throwOnError: true,
+      });
       return res.data;
     },
   });
@@ -522,7 +622,7 @@ export function useCreateMember() {
       return res.data?.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
     },
   });
 }
@@ -533,14 +633,27 @@ export function useCreateMember() {
 export function useUpdateMember() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ mbrNo, body }: { mbrNo: string; body: UpdateMemberRequest }) => {
-      const res = await updateMember({ path: { mbrNo }, body, throwOnError: true });
+    mutationFn: async ({
+      mbrNo,
+      body,
+    }: {
+      mbrNo: string;
+      body: UpdateMemberRequest;
+    }) => {
+      const res = await updateMember({
+        path: { mbrNo },
+        body,
+        throwOnError: true,
+      });
       return res.data?.data;
     },
     // Reload the list only; the detail is marked stale and fetched again only when it is next opened.
     onSuccess: (_data, { mbrNo }) => {
-      queryClient.invalidateQueries({ queryKey: ['members'] });
-      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo], refetchType: 'none' });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({
+        queryKey: ["memberDetail", mbrNo],
+        refetchType: "none",
+      });
     },
   });
 }
@@ -550,7 +663,7 @@ export function useUpdateMember() {
  */
 export function useActiveProvinces(enabled = true) {
   return useQuery({
-    queryKey: ['locations', 'provinces'],
+    queryKey: ["locations", "provinces"],
     queryFn: async () => {
       const res = await getActiveProvinces({ throwOnError: true });
       return res.data?.data ?? [];
@@ -565,10 +678,13 @@ export function useActiveProvinces(enabled = true) {
  */
 export function useActiveDistricts(mctpvCd?: string) {
   return useQuery({
-    queryKey: ['locations', 'districts', mctpvCd],
+    queryKey: ["locations", "districts", mctpvCd],
     queryFn: async () => {
       if (!mctpvCd) return [];
-      const res = await getActiveDistrictsByProvince({ path: { mctpvCd }, throwOnError: true });
+      const res = await getActiveDistrictsByProvince({
+        path: { mctpvCd },
+        throwOnError: true,
+      });
       return res.data?.data ?? [];
     },
     enabled: Boolean(mctpvCd),
@@ -582,8 +698,14 @@ export function useActiveDistricts(mctpvCd?: string) {
  */
 export function useUploadMemberDocument() {
   return useMutation({
-    mutationFn: async ({ sessionId, mbrTypeCd, slot, file }: UploadMemberDocumentVariables) => {
-      const regSessionId = sessionId ?? (await openMemberDocumentSession(mbrTypeCd)).regSessionId;
+    mutationFn: async ({
+      sessionId,
+      mbrTypeCd,
+      slot,
+      file,
+    }: UploadMemberDocumentVariables) => {
+      const regSessionId =
+        sessionId ?? (await openMemberDocumentSession(mbrTypeCd)).regSessionId;
       const uploaded = await uploadMemberDocument(regSessionId, slot, file);
       return { regSessionId, uploaded };
     },
@@ -601,8 +723,16 @@ export interface UploadMemberDocumentVariables {
 /** Removes one uploaded document from the session, or cancels the whole session (`fileId` omitted). */
 export function useRemoveMemberDocument() {
   return useMutation({
-    mutationFn: async ({ sessionId, fileId }: { sessionId: string; fileId?: string }) => {
-      await (fileId ? removeMemberDocument(sessionId, fileId) : cancelMemberDocumentSession(sessionId));
+    mutationFn: async ({
+      sessionId,
+      fileId,
+    }: {
+      sessionId: string;
+      fileId?: string;
+    }) => {
+      await (fileId
+        ? removeMemberDocument(sessionId, fileId)
+        : cancelMemberDocumentSession(sessionId));
     },
   });
 }
@@ -612,4 +742,7 @@ export function useOpenAttachment() {
   return useMutation({ mutationFn: openAttachment });
 }
 
-export type { MemberDocumentSlot, MemberDocumentType } from '@/api/member/member-document-api';
+export type {
+  MemberDocumentSlot,
+  MemberDocumentType,
+} from "@/api/member/member-document-api";

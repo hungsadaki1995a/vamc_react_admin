@@ -55,23 +55,35 @@ export function useZaloLimitOverview() {
 
 /** Rules with their peak usage (not paged). */
 export function useZaloLimitRules(search: ZaloLimitRuleSearch) {
-  return useApiQuery<ZaloLimitRule[]>(ZALO_LIMIT_KEYS.rules(search), () => getZaloLimitRules(search), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<ZaloLimitRule[]>(
+    ZALO_LIMIT_KEYS.rules(search),
+    () => getZaloLimitRules(search),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 /** Exceptions tab; loaded only while the tab is open. */
 export function useZaloLimitExceptions(lmtCd: string | null, enabled: boolean) {
-  return useApiQuery<ZaloLimitException[]>(ZALO_LIMIT_KEYS.exceptions(lmtCd), () => getZaloLimitExceptions(lmtCd as string), {
-    enabled: enabled && lmtCd !== null,
-  });
+  return useApiQuery<ZaloLimitException[]>(
+    ZALO_LIMIT_KEYS.exceptions(lmtCd),
+    () => getZaloLimitExceptions(lmtCd as string),
+    {
+      enabled: enabled && lmtCd !== null,
+    },
+  );
 }
 
 /** Change History tab; loaded only while the tab is open. */
 export function useZaloLimitRuleHistory(lmtCd: string | null, enabled: boolean) {
-  return useApiQuery<ZaloChangeHistory[]>(ZALO_LIMIT_KEYS.history(lmtCd), () => getZaloLimitRuleHistory(lmtCd as string), {
-    enabled: enabled && lmtCd !== null,
-  });
+  return useApiQuery<ZaloChangeHistory[]>(
+    ZALO_LIMIT_KEYS.history(lmtCd),
+    () => getZaloLimitRuleHistory(lmtCd as string),
+    {
+      enabled: enabled && lmtCd !== null,
+    },
+  );
 }
 
 export function useZaloPrices() {
@@ -80,9 +92,13 @@ export function useZaloPrices() {
 
 /** `month` yyyyMM. */
 export function useZaloCostSummary(month: string) {
-  return useApiQuery<ZaloCostSummary>(ZALO_LIMIT_KEYS.costSummary(month), () => getZaloCostSummary(month), {
-    placeholderData: keepPreviousData,
-  });
+  return useApiQuery<ZaloCostSummary>(
+    ZALO_LIMIT_KEYS.costSummary(month),
+    () => getZaloCostSummary(month),
+    {
+      placeholderData: keepPreviousData,
+    },
+  );
 }
 
 export function useDownloadZaloLimitRulesExcel() {
@@ -101,38 +117,52 @@ export type SaveZaloLimitRuleVariables =
 export function useSaveZaloLimitRule() {
   return useApiAction(
     (variables: SaveZaloLimitRuleVariables) =>
-      variables.lmtCd === null ? createZaloLimitRule(variables.request) : updateZaloLimitRule(variables.lmtCd, variables.request),
+      variables.lmtCd === null
+        ? createZaloLimitRule(variables.request)
+        : updateZaloLimitRule(variables.lmtCd, variables.request),
     { invalidate: [ZALO_LIMIT_KEYS.all] },
   );
 }
 
 /** [Activate] / [Deactivate] of the detail panel. */
 export function useChangeZaloLimitRuleUse() {
-  return useApiAction(({ lmtCd, useYn }: { lmtCd: string; useYn: YesNo }) => changeZaloLimitRuleUse(lmtCd, useYn), {
-    invalidate: [ZALO_LIMIT_KEYS.all],
-  });
+  return useApiAction(
+    ({ lmtCd, useYn }: { lmtCd: string; useYn: YesNo }) => changeZaloLimitRuleUse(lmtCd, useYn),
+    {
+      invalidate: [ZALO_LIMIT_KEYS.all],
+    },
+  );
 }
 
 /** Adds or replaces the exception of one account. */
 export function useSaveZaloLimitException() {
   return useApiAction(
-    ({ lmtCd, request }: { lmtCd: string; request: ZaloLimitExceptionRequest }) => saveZaloLimitException(lmtCd, request),
+    ({ lmtCd, request }: { lmtCd: string; request: ZaloLimitExceptionRequest }) =>
+      saveZaloLimitException(lmtCd, request),
     { invalidate: [ZALO_LIMIT_KEYS.all] },
   );
 }
 
 export function useDeleteZaloLimitException() {
-  return useApiAction(({ lmtCd, trgtId }: { lmtCd: string; trgtId: string }) => deleteZaloLimitException(lmtCd, trgtId), {
+  return useApiAction(
+    ({ lmtCd, trgtId }: { lmtCd: string; trgtId: string }) =>
+      deleteZaloLimitException(lmtCd, trgtId),
+    {
+      invalidate: [ZALO_LIMIT_KEYS.all],
+    },
+  );
+}
+
+export function useSaveZaloPrices() {
+  return useApiAction((request: SaveZaloPricesRequest) => saveZaloPrices(request), {
     invalidate: [ZALO_LIMIT_KEYS.all],
   });
 }
 
-export function useSaveZaloPrices() {
-  return useApiAction((request: SaveZaloPricesRequest) => saveZaloPrices(request), { invalidate: [ZALO_LIMIT_KEYS.all] });
-}
-
 export function useStopZaloChannel() {
-  return useApiAction((request: StopZaloChannelRequest) => stopZaloChannel(request), { invalidate: [ZALO_LIMIT_KEYS.all] });
+  return useApiAction((request: StopZaloChannelRequest) => stopZaloChannel(request), {
+    invalidate: [ZALO_LIMIT_KEYS.all],
+  });
 }
 
 export function useResumeZaloChannel() {

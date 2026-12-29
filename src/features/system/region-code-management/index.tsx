@@ -25,18 +25,43 @@ import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode } from '@/utils/system-utils';
 import { ApiError } from '@/lib/api/error';
 import { CodeDetailGrid } from '@/features/system/common-code-management/CodeDetailGrid';
-import type { GridChanges, GridColumn, GridRecord } from '@/features/system/common-code-management/CodeDetailGrid';
+import type {
+  GridChanges,
+  GridColumn,
+  GridRecord,
+} from '@/features/system/common-code-management/CodeDetailGrid';
 import styles from '@/features/system/common-code-management/common-code-management.module.scss';
 import { ProvinceModal } from './ProvinceModal';
-import { useBatchSaveDistricts, useDistricts, useDownloadProvincesExcel, useProvinces } from './use-regions';
+import {
+  useBatchSaveDistricts,
+  useDistricts,
+  useDownloadProvincesExcel,
+  useProvinces,
+} from './use-regions';
 
 // VPA09030201 Region Code Management: provinces / cities (left) + editable district codes (right).
 
 // Code Name takes the rest of the panel (frame VPA09030201).
 const DISTRICT_COLUMNS: GridColumn[] = [
   { field: 'useYn', title: 'Use', kind: 'use', required: true, width: 92, sortable: true },
-  { field: 'distCd', title: 'District Code', kind: 'text', required: true, isKey: true, maxLength: 5, width: '20%', sortable: true },
-  { field: 'distNm', title: 'Code Name', kind: 'text', required: true, maxLength: 40, sortable: true },
+  {
+    field: 'distCd',
+    title: 'District Code',
+    kind: 'text',
+    required: true,
+    isKey: true,
+    maxLength: 5,
+    width: '20%',
+    sortable: true,
+  },
+  {
+    field: 'distNm',
+    title: 'Code Name',
+    kind: 'text',
+    required: true,
+    maxLength: 40,
+    sortable: true,
+  },
   { field: 'crtDt', title: 'Registered Date', kind: 'date', width: 140, sortable: true },
 ];
 
@@ -67,10 +92,17 @@ export default function RegionCodeManagement() {
       [...(districtsQuery.data ?? [])]
         .sort((a, b) => a.distCd.localeCompare(b.distCd))
         // sortSeq has no column but is sent back so the server keeps the order (it resets a missing one to 1).
-        .map((d) => ({ distCd: d.distCd, distNm: d.distNm, sortSeq: d.sortSeq ?? null, useYn: d.useYn, crtDt: d.crtDt ?? null })),
+        .map((d) => ({
+          distCd: d.distCd,
+          distNm: d.distNm,
+          sortSeq: d.sortSeq ?? null,
+          useYn: d.useYn,
+          crtDt: d.crtDt ?? null,
+        })),
     [districtsQuery.data],
   );
-  const nextOrder = rows.reduce((max, r) => Math.max(max, typeof r.sortSeq === 'number' ? r.sortSeq : 0), 0) + 1;
+  const nextOrder =
+    rows.reduce((max, r) => Math.max(max, typeof r.sortSeq === 'number' ? r.sortSeq : 0), 0) + 1;
 
   const selectProvince = (province: ProvinceItem) => {
     if (province.mctpvCd === selected?.mctpvCd) return;
@@ -99,7 +131,14 @@ export default function RegionCodeManagement() {
 
   // Fixed layout fits the half-width panel (frame VPA09030201); long names are cut with an ellipsis.
   const columns: TableColumnsType<ProvinceItem> = [
-    { title: 'Use', dataIndex: 'useYn', sorter: true, align: 'center', width: 76, render: (v: string) => <UseBadge value={v} /> },
+    {
+      title: 'Use',
+      dataIndex: 'useYn',
+      sorter: true,
+      align: 'center',
+      width: 76,
+      render: (v: string) => <UseBadge value={v} />,
+    },
     {
       title: 'Province / City Code',
       dataIndex: 'mctpvCd',
@@ -127,9 +166,15 @@ export default function RegionCodeManagement() {
       width: '21%',
       ellipsis: true,
       // Two digits like the design (01, 08, 79).
-      render: (v?: number | null) => (v === null || v === undefined ? '-' : String(v).padStart(2, '0')),
+      render: (v?: number | null) =>
+        v === null || v === undefined ? '-' : String(v).padStart(2, '0'),
     },
-    { title: 'Province / City Name', dataIndex: 'mctpvNm', sorter: true, ellipsis: { showTitle: true } },
+    {
+      title: 'Province / City Name',
+      dataIndex: 'mctpvNm',
+      sorter: true,
+      ellipsis: { showTitle: true },
+    },
     {
       title: 'Registered Date',
       dataIndex: 'crtDt',
@@ -153,7 +198,9 @@ export default function RegionCodeManagement() {
             value={list.draft.mctpvCd}
             allowClear
             onChange={(e) => list.setDraft({ mctpvCd: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
         <SysFilterItem label="Province / City Name">
@@ -161,11 +208,21 @@ export default function RegionCodeManagement() {
             value={list.draft.mctpvNm}
             allowClear
             onChange={(e) => list.setDraft({ mctpvNm: e.target.value })}
-            onPressEnter={() => { if (!list.search()) void refetch(); }}
+            onPressEnter={() => {
+              if (!list.search()) void refetch();
+            }}
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) void refetch(); }} onSearch={() => { if (!list.search()) void refetch(); }} loading={isFetching} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) void refetch();
+        }}
+        onSearch={() => {
+          if (!list.search()) void refetch();
+        }}
+        loading={isFetching}
+      />
 
       <SysSplit
         ratio="1fr 1fr"
@@ -174,7 +231,13 @@ export default function RegionCodeManagement() {
             <SysSectionHeader
               title="Province / City"
               total={data?.totalElements ?? 0}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(list.applied)} disabled={!data?.totalElements} />}
+              actions={
+                <SysExcelButton
+                  loading={excel.isPending}
+                  onClick={() => excel.mutate(list.applied)}
+                  disabled={!data?.totalElements}
+                />
+              }
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>
@@ -196,7 +259,12 @@ export default function RegionCodeManagement() {
               sort={list.sort}
               onSortChange={list.setSort}
             />
-            <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={data?.totalElements ?? 0} onChange={list.setPage} />
+            <SysPager
+              page={list.page}
+              pageSize={SYS_CODE_PAGE_SIZE}
+              total={data?.totalElements ?? 0}
+              onChange={list.setPage}
+            />
           </div>
         }
         right={
@@ -210,7 +278,13 @@ export default function RegionCodeManagement() {
               loading={districtsQuery.isFetching}
               columns={DISTRICT_COLUMNS}
               rows={rows}
-              newRowDefaults={{ useYn: 'Y', distCd: '', distNm: '', sortSeq: nextOrder, crtDt: null }}
+              newRowDefaults={{
+                useYn: 'Y',
+                distCd: '',
+                distNm: '',
+                sortSeq: nextOrder,
+                crtDt: null,
+              }}
               saving={saveDistricts.isPending}
               onSave={handleSave}
               isDuplicateError={isDuplicateDistrict}

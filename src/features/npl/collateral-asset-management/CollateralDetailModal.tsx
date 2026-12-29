@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
@@ -11,7 +16,12 @@ import type { CollateralAssetDetail } from '@/api/npl/npl-api';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
-import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH, NPL_STATUS, formatMoney } from '../npl-management/npl-utils';
+import {
+  NPL_LABEL_WIDTH,
+  NPL_POPUP_WIDTH,
+  NPL_STATUS,
+  formatMoney,
+} from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
 import CollateralFieldLabel from './CollateralFieldLabel';
 import LinkedNplTable from './LinkedNplTable';
@@ -63,7 +73,8 @@ const BLOCKING_MESSAGES = {
   NPL002: 'messages.npl.nplDeleteInLot',
   NPL003: 'messages.npl.nplDeleteInBrokerage',
 } as const;
-const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES => !!code && code in BLOCKING_MESSAGES;
+const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES =>
+  !!code && code in BLOCKING_MESSAGES;
 
 interface CollateralDetailModalProps {
   cltrAstCd: string;
@@ -72,7 +83,12 @@ interface CollateralDetailModalProps {
   onClose: () => void;
 }
 
-export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onClose }: CollateralDetailModalProps) {
+export default function CollateralDetailModal({
+  cltrAstCd,
+  canWrite,
+  onEdit,
+  onClose,
+}: CollateralDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const [deleting, setDeleting] = useState(false);
@@ -114,7 +130,11 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
     }
   };
 
-  const displayValue = (key: CollateralFieldKey, values: CollateralValues, detail: CollateralAssetDetail) => {
+  const displayValue = (
+    key: CollateralFieldKey,
+    values: CollateralValues,
+    detail: CollateralAssetDetail,
+  ) => {
     const value = values[key];
     const field: CollateralField = COLLATERAL_FIELDS[key];
     const { cltrAstLclsfCd: category, cltrAstTypeCd: type, cltrAstClsfCd: subType } = values;
@@ -153,8 +173,10 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
       legalStatuses.find((status) => status.cd === detail.cltrAstLglSttsCd)?.cdNm ??
       detail.cltrAstLglSttsNm ??
       detail.cltrAstLglSttsCd;
-    const legalDetails = detail.cltrAstLglSttsCd === LEGAL_ETC ? detail.cltrAstLglSttsEtcCn : undefined;
-    const joined = (...parts: (string | number | undefined)[]) => parts.filter(Boolean).join(' ') || '-';
+    const legalDetails =
+      detail.cltrAstLglSttsCd === LEGAL_ETC ? detail.cltrAstLglSttsEtcCn : undefined;
+    const joined = (...parts: (string | number | undefined)[]) =>
+      parts.filter(Boolean).join(' ') || '-';
 
     const fields = (keys: CollateralFieldKey[]) =>
       keys.map((key) => {
@@ -174,10 +196,14 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
         <SysFormSection title="Basic Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['cltrAstCd', 'crdCltCd'])}
-            <SysField label={COLLATERAL_FIELDS.branchCd.label}>{detail.fnstBrnchCd ?? '-'}</SysField>
+            <SysField label={COLLATERAL_FIELDS.branchCd.label}>
+              {detail.fnstBrnchCd ?? '-'}
+            </SysField>
             {fields(['cltrAstNm', 'cltrAstEngNm'])}
             <SysField label={COLLATERAL_FIELDS.cltrAstSttsCd.label}>
-              {detail.cltrAstSttsCd ? (NPL_STATUS[detail.cltrAstSttsCd] ?? detail.cltrAstSttsCd) : '-'}
+              {detail.cltrAstSttsCd
+                ? (NPL_STATUS[detail.cltrAstSttsCd] ?? detail.cltrAstSttsCd)
+                : '-'}
             </SysField>
           </SysFieldGrid>
         </SysFormSection>
@@ -193,29 +219,41 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
                 <div className={styles.aiPrice} data-spread>
                   <span>-</span>
                   {canWrite && (
-                    <SysButton onClick={() => dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })}>
+                    <SysButton
+                      onClick={() =>
+                        dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })
+                      }
+                    >
                       Calculate AI Estimated Price
                     </SysButton>
                   )}
                 </div>
               </SysField>
             </SysFieldGrid>
-            {files.evaluation.length > 0 && <NplFileSection title="Evaluation Files" files={files.evaluation} />}
+            {files.evaluation.length > 0 && (
+              <NplFileSection title="Evaluation Files" files={files.evaluation} />
+            )}
           </div>
         </SysFormSection>
 
         <SysFormSection title="Rights Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['ownNam'])}
-            <SysField label={COLLATERAL_FIELDS.ownTypCd.label}>{codeLabel(OWNED_BY, detail.ownTypCd) ?? '-'}</SysField>
+            <SysField label={COLLATERAL_FIELDS.ownTypCd.label}>
+              {codeLabel(OWNED_BY, detail.ownTypCd) ?? '-'}
+            </SysField>
             <SysField label={<CollateralFieldLabel name="cltrAstLglSttsCd" />}>
               {legalStatus ? `${legalStatus}${legalDetails ? ` (${legalDetails})` : ''}` : '-'}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.notarYn.label}>{codeLabel(NOTARIZED, detail.notarYn) ?? '-'}</SysField>
+            <SysField label={COLLATERAL_FIELDS.notarYn.label}>
+              {codeLabel(NOTARIZED, detail.notarYn) ?? '-'}
+            </SysField>
             <SysField label={COLLATERAL_FIELDS.cltrRghtStngRegYn.label}>
               {codeLabel(REGISTERED, detail.cltrRghtStngRegYn) ?? '-'}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.jointBranch.label}>{joined(detail.jntBrnCd, detail.jntBrnNm)}</SysField>
+            <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
+              {joined(detail.jntBrnCd, detail.jntBrnNm)}
+            </SysField>
             <SysField label={COLLATERAL_FIELDS.jointCustomer.label} span="full">
               {joined(detail.jntCusNum, detail.jntCusNam)}
             </SysField>
@@ -227,7 +265,9 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
           <SysFormSection title="Vehicle Information">{grid(VEHICLE_FIELDS)}</SysFormSection>
         )}
         {detail.cltrAstTypeCd === MACHINERY && (
-          <SysFormSection title="Machinery/Equipment Information">{grid(MACHINERY_FIELDS)}</SysFormSection>
+          <SysFormSection title="Machinery/Equipment Information">
+            {grid(MACHINERY_FIELDS)}
+          </SysFormSection>
         )}
 
         <SysFormSection title="Description">
@@ -249,10 +289,12 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
 
         <div className={shared.audit}>
           <span>
-            Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)}, {formatSysDateTime(detail.crtDt)}
+            Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}
+            {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)}, {formatSysDateTime(detail.mdfcnDt)}
+            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
+            {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
       </>
@@ -285,7 +327,11 @@ export default function CollateralDetailModal({ cltrAstCd, canWrite, onEdit, onC
         }
       >
         <div className={shared.sections}>
-          {asset ? renderBody(asset) : <div className={shared.loading}>{error && errorMessage(error)}</div>}
+          {asset ? (
+            renderBody(asset)
+          ) : (
+            <div className={shared.loading}>{error && errorMessage(error)}</div>
+          )}
         </div>
         <FullscreenLoading spinning={isFetching} />
       </SysFormModal>

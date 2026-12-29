@@ -22,7 +22,12 @@ export interface ApprovalInfoPopupProps {
   onClose: () => void;
 }
 
-export default function ApprovalInfoPopup({ atrzHstryId, details = [], target, onClose }: ApprovalInfoPopupProps) {
+export default function ApprovalInfoPopup({
+  atrzHstryId,
+  details = [],
+  target,
+  onClose,
+}: ApprovalInfoPopupProps) {
   const { t } = useTranslation();
   const { data: session, isFetching, isError } = useApprovalDetail(atrzHstryId);
   const steps = session?.steps ?? [];
@@ -47,15 +52,36 @@ export default function ApprovalInfoPopup({ atrzHstryId, details = [], target, o
           <>
             <ApprovalSummary
               rows={[
-                { label: t('approval.fields.approvalStage'), value: codeLabel('approval.stages', approvalStageOf(session.atrzProcCd)) },
-                { label: t('approval.fields.process'), value: session.atrzProcNm || session.atrzProcCd },
-                { label: t('approval.fields.status'), value: <SessionStatusBadge status={session.atrzSttsCd} /> },
-                { label: t('approval.fields.target'), value: session.atrzTrgtNo ?? target ?? session.atrzTrgtId ?? '-' },
+                {
+                  label: t('approval.fields.approvalStage'),
+                  value: codeLabel('approval.stages', approvalStageOf(session.atrzProcCd)),
+                },
+                {
+                  label: t('approval.fields.process'),
+                  value: session.atrzProcNm || session.atrzProcCd,
+                },
+                {
+                  label: t('approval.fields.status'),
+                  value: <SessionStatusBadge status={session.atrzSttsCd} />,
+                },
+                {
+                  label: t('approval.fields.target'),
+                  value: session.atrzTrgtNo ?? target ?? session.atrzTrgtId ?? '-',
+                },
                 {
                   label: t('approval.fields.requested'),
-                  value: session.rtsoEmpNo ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}` : '-',
+                  value: session.rtsoEmpNo
+                    ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}`
+                    : '-',
                 },
-                ...(session.atrzCmptnDt ? [{ label: t('approval.fields.closedAt'), value: formatDateTime(session.atrzCmptnDt) }] : []),
+                ...(session.atrzCmptnDt
+                  ? [
+                      {
+                        label: t('approval.fields.closedAt'),
+                        value: formatDateTime(session.atrzCmptnDt),
+                      },
+                    ]
+                  : []),
                 ...(session.target ? targetSummaryRows(session.target) : details),
               ]}
             />

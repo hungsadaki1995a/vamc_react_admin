@@ -13,15 +13,34 @@ import styles from './cic-data-management.module.scss';
 const COLUMNS: TableColumnsType<UploadFailure> = [
   { title: 'Sheet, Row', dataIndex: 'sheetRow', width: 140, align: 'center' },
   { title: 'Item Name', dataIndex: 'itemName', width: 220, ellipsis: true },
-  { title: 'Input Value', dataIndex: 'inputValue', width: 200, ellipsis: true, render: (value?: string) => orDash(value) },
+  {
+    title: 'Input Value',
+    dataIndex: 'inputValue',
+    width: 200,
+    ellipsis: true,
+    render: (value?: string) => orDash(value),
+  },
   { title: 'Error Details', dataIndex: 'errorDetails', ellipsis: true },
 ];
 
-export default function CicFailureModal({ upload, onClose }: { upload: BulkUpload; onClose: () => void }) {
+export default function CicFailureModal({
+  upload,
+  onClose,
+}: {
+  upload: BulkUpload;
+  onClose: () => void;
+}) {
   const failures = useMemo(() => mockFailures(upload), [upload]);
 
   return (
-    <SysFormModal open title="Failure Details" heading={false} width={1000} onCancel={onClose} closeLook="outline">
+    <SysFormModal
+      open
+      title="Failure Details"
+      heading={false}
+      width={1000}
+      onCancel={onClose}
+      closeLook="outline"
+    >
       <div className={styles.failureSummary}>
         <FileTypeIcon name={upload.fileName} size={16} />
         <span className={styles.selectedFileName}>{upload.fileName}</span>

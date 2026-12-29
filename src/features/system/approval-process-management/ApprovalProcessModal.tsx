@@ -6,8 +6,17 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { APPROVAL_PROCESS_ERRORS } from '@/api/system/approval-process-api';
-import type { ApprovalProcessDetail, ApprovalProcessStepRequest, YesNo } from '@/api/system/approval-process-api';
-import { SysField, SysFieldGrid, SysFormModal, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
+import type {
+  ApprovalProcessDetail,
+  ApprovalProcessStepRequest,
+  YesNo,
+} from '@/api/system/approval-process-api';
+import {
+  SysField,
+  SysFieldGrid,
+  SysFormModal,
+  SysFormSection,
+} from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
@@ -57,7 +66,9 @@ const newRow = (row: Partial<StepRow> = {}): StepRow => ({
 
 /** Keeps every rejection target valid after a move / removal: it must point to an earlier step. */
 function normalizeRejects(rows: StepRow[]): StepRow[] {
-  return rows.map((row, index) => (row.rjctStpNo !== null && row.rjctStpNo > index ? { ...row, rjctStpNo: null } : row));
+  return rows.map((row, index) =>
+    row.rjctStpNo !== null && row.rjctStpNo > index ? { ...row, rjctStpNo: null } : row,
+  );
 }
 
 function toRequestSteps(rows: StepRow[]): ApprovalProcessStepRequest[] {
@@ -71,9 +82,20 @@ function toRequestSteps(rows: StepRow[]): ApprovalProcessStepRequest[] {
 }
 
 /** Role picker of one step: the roles of the step's group, active only. */
-function StepRoleSelect({ row, disabled, onChange }: { row: StepRow; disabled: boolean; onChange: (roleId: string) => void }) {
+function StepRoleSelect({
+  row,
+  disabled,
+  onChange,
+}: {
+  row: StepRow;
+  disabled: boolean;
+  onChange: (roleId: string) => void;
+}) {
   const { data: roles = [], isFetching } = useActiveRoles(row.roleGroupId || null);
-  const options = roles.map((role) => ({ value: role.roleId, label: `${role.roleNm} (${role.roleId})` }));
+  const options = roles.map((role) => ({
+    value: role.roleId,
+    label: `${role.roleNm} (${role.roleId})`,
+  }));
   // A stored role that is no longer active still shows its code instead of a blank select
   if (row.roleId && !isFetching && !options.some((o) => o.value === row.roleId)) {
     options.push({ value: row.roleId, label: `${row.roleId} (inactive)` });
@@ -115,7 +137,12 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
       ? [...detail.steps]
           .sort((a, b) => a.stpNo - b.stpNo)
           .map((step) =>
-            newRow({ stpNm: step.stpNm, roleGroupId: step.roleGroupId, roleId: step.roleId, rjctStpNo: step.rjctStpNo ?? null }),
+            newRow({
+              stpNm: step.stpNm,
+              roleGroupId: step.roleGroupId,
+              roleId: step.roleId,
+              rjctStpNo: step.rjctStpNo ?? null,
+            }),
           )
       : [newRow()],
   );
@@ -124,7 +151,10 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
   const updateProcess = useUpdateApprovalProcess();
   const deleteProcess = useDeleteApprovalProcess();
 
-  const groupOptions = roleGroups.map((group) => ({ value: group.roleGroupId, label: `${group.roleGroupNm} (${group.roleGroupId})` }));
+  const groupOptions = roleGroups.map((group) => ({
+    value: group.roleGroupId,
+    label: `${group.roleGroupNm} (${group.roleGroupId})`,
+  }));
 
   const change = <K extends keyof typeof values>(key: K, value: (typeof values)[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -145,7 +175,13 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
   };
 
   const validate = (): boolean => {
-    if (!checkRequired(values, isCreate ? ['atrzProcCd', 'atrzProcNm', 'useYn'] : ['atrzProcNm', 'useYn'])) return false;
+    if (
+      !checkRequired(
+        values,
+        isCreate ? ['atrzProcCd', 'atrzProcNm', 'useYn'] : ['atrzProcNm', 'useYn'],
+      )
+    )
+      return false;
     if (isCreate && !PROCESS_CODE_PATTERN.test(values.atrzProcCd.trim())) {
       setError('atrzProcCd', t('messages.system.approvalProcess.codeFormat'));
       return false;
@@ -183,10 +219,22 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
       onClose();
     } catch (e) {
       const handled = applyApiError(e, {
-        [APPROVAL_PROCESS_ERRORS.duplicateCode]: ['atrzProcCd', t('messages.system.approvalProcess.duplicateCode')],
-        [APPROVAL_PROCESS_ERRORS.invalidStepOrder]: ['steps', t('messages.system.approvalProcess.invalidStepOrder')],
-        [APPROVAL_PROCESS_ERRORS.invalidRejectStep]: ['steps', t('messages.system.approvalProcess.invalidRejectStep')],
-        [APPROVAL_PROCESS_ERRORS.invalidRole]: ['steps', t('messages.system.approvalProcess.invalidRole')],
+        [APPROVAL_PROCESS_ERRORS.duplicateCode]: [
+          'atrzProcCd',
+          t('messages.system.approvalProcess.duplicateCode'),
+        ],
+        [APPROVAL_PROCESS_ERRORS.invalidStepOrder]: [
+          'steps',
+          t('messages.system.approvalProcess.invalidStepOrder'),
+        ],
+        [APPROVAL_PROCESS_ERRORS.invalidRejectStep]: [
+          'steps',
+          t('messages.system.approvalProcess.invalidRejectStep'),
+        ],
+        [APPROVAL_PROCESS_ERRORS.invalidRole]: [
+          'steps',
+          t('messages.system.approvalProcess.invalidRole'),
+        ],
       });
       if (!handled) toast.error(errorMessage(e));
     }
@@ -214,7 +262,11 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
     });
   };
 
-  const title = isCreate ? 'Register Approval Process' : editable ? 'Edit Approval Process' : 'Approval Process Detail';
+  const title = isCreate
+    ? 'Register Approval Process'
+    : editable
+      ? 'Edit Approval Process'
+      : 'Approval Process Detail';
 
   return (
     <SysFormModal
@@ -225,7 +277,11 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
       onSubmit={editable ? () => void handleSubmit() : undefined}
       submitting={createProcess.isPending || updateProcess.isPending}
       onCancel={onClose}
-      notice={!isCreate && <p className={styles.notice}>{t('messages.system.approvalProcess.sessionsKeepSteps')}</p>}
+      notice={
+        !isCreate && (
+          <p className={styles.notice}>{t('messages.system.approvalProcess.sessionsKeepSteps')}</p>
+        )
+      }
       leftActions={
         !isCreate &&
         editable && (
@@ -274,7 +330,11 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
         title="Steps"
         actions={
           editable && (
-            <SysButton look="navy" disabled={rows.length >= MAX_STEPS} onClick={() => updateRows([...rows, newRow()])}>
+            <SysButton
+              look="navy"
+              disabled={rows.length >= MAX_STEPS}
+              onClick={() => updateRows([...rows, newRow()])}
+            >
               Add Step
             </SysButton>
           )
@@ -316,14 +376,20 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                     />
                   </td>
                   <td className={styles.stepRole}>
-                    <StepRoleSelect row={row} disabled={!editable} onChange={(roleId) => changeRow(index, { roleId })} />
+                    <StepRoleSelect
+                      row={row}
+                      disabled={!editable}
+                      onChange={(roleId) => changeRow(index, { roleId })}
+                    />
                   </td>
                   <td className={styles.stepReject}>
                     <AppSelect<number>
                       className={styles.fullWidth}
                       options={[
                         { value: 0, label: 'None' },
-                        ...rows.slice(0, index).map((_, i) => ({ value: i + 1, label: `Step ${i + 1}` })),
+                        ...rows
+                          .slice(0, index)
+                          .map((_, i) => ({ value: i + 1, label: `Step ${i + 1}` })),
                       ]}
                       value={row.rjctStpNo ?? 0}
                       disabled={!editable || index === 0}
@@ -382,8 +448,17 @@ interface ApprovalProcessModalProps {
 /** Loads the process with its steps before opening the form. */
 export function ApprovalProcessModal({ atrzProcId, canWrite, onClose }: ApprovalProcessModalProps) {
   const { data, isError, error } = useApprovalProcess(atrzProcId);
-  if (atrzProcId === null) return <ApprovalProcessFormModal detail={null} canWrite={canWrite} onClose={onClose} />;
-  if (data) return <ApprovalProcessFormModal key={data.atrzProcId} detail={data} canWrite={canWrite} onClose={onClose} />;
+  if (atrzProcId === null)
+    return <ApprovalProcessFormModal detail={null} canWrite={canWrite} onClose={onClose} />;
+  if (data)
+    return (
+      <ApprovalProcessFormModal
+        key={data.atrzProcId}
+        detail={data}
+        canWrite={canWrite}
+        onClose={onClose}
+      />
+    );
   return (
     <SysFormModal open title="Approval Process Detail" onCancel={onClose}>
       <div className={styles.loading}>{isError ? errorMessage(error) : <LoadingSpinner />}</div>

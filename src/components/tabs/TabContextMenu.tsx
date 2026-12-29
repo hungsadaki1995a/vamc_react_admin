@@ -17,9 +17,7 @@ type TabContextMenuProps = {
 export default function TabContextMenu({ visible, x, y, tabKey, onClose }: TabContextMenuProps) {
   if (!visible) return null;
 
-  return (
-    <TabContextMenuInner x={x} y={y} tabKey={tabKey} onClose={onClose} />
-  );
+  return <TabContextMenuInner x={x} y={y} tabKey={tabKey} onClose={onClose} />;
 }
 
 function TabContextMenuInner({
@@ -50,12 +48,15 @@ function TabContextMenuInner({
   const menuItems = [
     {
       label: isPinned ? tvb('tabUnpin', 'Unpin Tab') : tvb('tabPin', 'Pin Tab'),
-      action: () => isPinned ? unpinTab(tabKey) : pinTab(tabKey),
+      action: () => (isPinned ? unpinTab(tabKey) : pinTab(tabKey)),
     },
     { label: tvb('tabClose', 'Close'), action: () => closeTab(tabKey), disabled: isPinned },
     { divider: true },
     { label: tvb('tabCloseOthers', 'Close Other Tabs'), action: () => closeOtherTabs(tabKey) },
-    { label: tvb('tabCloseRight', 'Close Tabs to the Right'), action: () => closeRightTabs(tabKey) },
+    {
+      label: tvb('tabCloseRight', 'Close Tabs to the Right'),
+      action: () => closeRightTabs(tabKey),
+    },
     { label: tvb('tabCloseAll', 'Close All Tabs'), action: () => closeAllTabs() },
   ];
 
@@ -86,7 +87,7 @@ function TabContextMenuInner({
           >
             {item.label}
           </div>
-        )
+        ),
       )}
     </div>
   );

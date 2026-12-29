@@ -46,7 +46,9 @@ export default function ContentTabs<T extends string = string>({
           </button>
         );
       })}
-      {variant === 'boxed' && !fullWidth && <div className={styles.boxedFiller} aria-hidden="true" />}
+      {variant === 'boxed' && !fullWidth && (
+        <div className={styles.boxedFiller} aria-hidden="true" />
+      )}
     </div>
   );
 }

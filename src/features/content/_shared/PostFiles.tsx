@@ -27,7 +27,19 @@ import postStyles from './post.module.scss';
 /** Design: max 5 files, 10MB each (E03 / E04). */
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'mp3', 'mp4', 'webm', 'doc', 'docx', 'xlsx', 'zip'];
+const ALLOWED_EXTENSIONS = [
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg',
+  'mp3',
+  'mp4',
+  'webm',
+  'doc',
+  'docx',
+  'xlsx',
+  'zip',
+];
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg'];
 
 /** Saves a picked (not yet uploaded) file from the browser memory. */
@@ -77,8 +89,14 @@ export function AttachmentSection({
     if (input.current) input.current.value = '';
     if (picked.length === 0 || disabled) return;
     // Checked in the design order: extension > size > count.
-    if (picked.some((f) => !ALLOWED_EXTENSIONS.includes(extensionOf(f.name)) || f.size > MAX_FILE_BYTES)) {
-      setError(t('messages.content.post.invalidFiles', { extensions: ALLOWED_EXTENSIONS.join(', ') }));
+    if (
+      picked.some(
+        (f) => !ALLOWED_EXTENSIONS.includes(extensionOf(f.name)) || f.size > MAX_FILE_BYTES,
+      )
+    ) {
+      setError(
+        t('messages.content.post.invalidFiles', { extensions: ALLOWED_EXTENSIONS.join(', ') }),
+      );
       return;
     }
     if (total + picked.length > MAX_FILES) {
@@ -115,13 +133,25 @@ export function AttachmentSection({
       <span className={postStyles.fileActions}>
         {!disabled && (
           <>
-            <button type="button" className={postStyles.fileAction} title="Delete" aria-label={`Delete ${name}`} onClick={onDelete}>
+            <button
+              type="button"
+              className={postStyles.fileAction}
+              title="Delete"
+              aria-label={`Delete ${name}`}
+              onClick={onDelete}
+            >
               <img src={deleteDanger} alt="" width={16} height={16} />
             </button>
             <span className={postStyles.fileDivider} />
           </>
         )}
-        <button type="button" className={postStyles.fileAction} title="Download" aria-label={`Download ${name}`} onClick={onDownload}>
+        <button
+          type="button"
+          className={postStyles.fileAction}
+          title="Download"
+          aria-label={`Download ${name}`}
+          onClick={onDownload}
+        >
           <img src={downloadIcon} alt="" width={16} height={16} />
         </button>
       </span>
@@ -162,7 +192,13 @@ export function AttachmentSection({
       >
         {total === 0 ? (
           <div className={postStyles.dropGuide}>
-            <img src={filePlusFilled} alt="" width={36} height={36} className={postStyles.dropIcon} />
+            <img
+              src={filePlusFilled}
+              alt=""
+              width={36}
+              height={36}
+              className={postStyles.dropIcon}
+            />
             <span>{t('messages.content.post.dropGuide')}</span>
           </div>
         ) : (
@@ -203,20 +239,32 @@ interface ThumbnailFieldProps {
 }
 
 /** Design thumbnail row: read-only file name + [Upload File] and the 16:9 guide text (png / jpg / jpeg, 10MB). */
-export function ThumbnailField({ board, fileUnqId, pending, disabled, onPick }: ThumbnailFieldProps) {
+export function ThumbnailField({
+  board,
+  fileUnqId,
+  pending,
+  disabled,
+  onPick,
+}: ThumbnailFieldProps) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
   // Name of the saved image (GET of the group only — nothing is uploaded here).
   const { data: group } = useContentFileGroup(board, pending ? undefined : fileUnqId);
-  const savedName = group?.files[0] ? originalFileName(group.files[0].fileNm) : fileUnqId ? 'Image registered' : '';
+  const savedName = group?.files[0]
+    ? originalFileName(group.files[0].fileNm)
+    : fileUnqId
+      ? 'Image registered'
+      : '';
   const name = pending?.name ?? savedName;
 
   const handlePick = (file?: File) => {
     if (input.current) input.current.value = '';
     if (!file) return;
     if (!IMAGE_EXTENSIONS.includes(extensionOf(file.name)) || file.size > MAX_FILE_BYTES) {
-      setError(t('messages.content.post.invalidFiles', { extensions: IMAGE_EXTENSIONS.join(', ') }));
+      setError(
+        t('messages.content.post.invalidFiles', { extensions: IMAGE_EXTENSIONS.join(', ') }),
+      );
       return;
     }
     setError(undefined);
@@ -226,7 +274,12 @@ export function ThumbnailField({ board, fileUnqId, pending, disabled, onPick }: 
   return (
     <div className={postStyles.thumbnail}>
       <div className={postStyles.thumbnailRow}>
-        <TextInput readOnly placeholder="Register an image" value={name} className={postStyles.thumbnailName} />
+        <TextInput
+          readOnly
+          placeholder="Register an image"
+          value={name}
+          className={postStyles.thumbnailName}
+        />
         <input
           ref={input}
           type="file"
@@ -234,7 +287,11 @@ export function ThumbnailField({ board, fileUnqId, pending, disabled, onPick }: 
           hidden
           onChange={(e) => handlePick(e.target.files?.[0])}
         />
-        <SysButton className={postStyles.uploadButton} disabled={disabled} onClick={() => input.current?.click()}>
+        <SysButton
+          className={postStyles.uploadButton}
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+        >
           Upload File
         </SysButton>
       </div>
@@ -277,7 +334,13 @@ export function ImageField({ fileUnqId, pending, disabled, onPick, onRemove }: I
   return (
     <div className={styles.stack}>
       <div className={styles.inline}>
-        <input ref={input} type="file" accept="image/*" hidden onChange={(e) => handlePick(e.target.files)} />
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => handlePick(e.target.files)}
+        />
         <ActionButton size="small" disabled={disabled} onClick={() => input.current?.click()}>
           Attach image
         </ActionButton>
@@ -286,7 +349,9 @@ export function ImageField({ fileUnqId, pending, disabled, onPick, onRemove }: I
             <DeleteOutlined /> Remove
           </a>
         )}
-        {!hasImage && <span className={styles.textMuted}>{t('messages.content.post.noImage')}</span>}
+        {!hasImage && (
+          <span className={styles.textMuted}>{t('messages.content.post.noImage')}</span>
+        )}
       </div>
       {preview && <img src={preview} alt="" className={styles.imagePreview} />}
     </div>

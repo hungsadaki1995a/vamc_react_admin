@@ -93,7 +93,10 @@ const SCREEN_PENDING = 'ScreenPending';
  * A DB path still set to the 'ScreenPending' placeholder gives way to a fallback that names a real screen
  * (e.g. CIC Data Management once its screen exists), so the menu opens it before MENU_MNG is updated.
  */
-export function resolveMenuComponent(menuCd?: string, menuUrlAddr?: string | null): string | undefined {
+export function resolveMenuComponent(
+  menuCd?: string,
+  menuUrlAddr?: string | null,
+): string | undefined {
   const fallback = menuCd ? MENU_COMPONENT_FALLBACK[menuCd] : undefined;
   if (menuUrlAddr === SCREEN_PENDING && fallback && fallback !== SCREEN_PENDING) return fallback;
   return menuUrlAddr || fallback || undefined;

@@ -58,7 +58,10 @@ function createBannerSchema(maxOrder: number, t: TFunction) {
       .nullable()
       .transform((value, ctx) => {
         if (value === null) {
-          ctx.addIssue({ code: 'custom', message: required(t('messages.content.banner.fieldOrder')) });
+          ctx.addIssue({
+            code: 'custom',
+            message: required(t('messages.content.banner.fieldOrder')),
+          });
           return z.NEVER;
         }
         return value;
@@ -76,7 +79,13 @@ const BANNER_FIELD_MAP: Record<string, keyof BannerFormInput> = {
   order: 'order',
 };
 
-export default function BannerModal({ banner, bannerCount, nextOrder, canWrite, onClose }: BannerModalProps) {
+export default function BannerModal({
+  banner,
+  bannerCount,
+  nextOrder,
+  canWrite,
+  onClose,
+}: BannerModalProps) {
   const { t } = useTranslation();
   const isCreate = banner === null;
   const { toast } = useNotify();
@@ -120,7 +129,10 @@ export default function BannerModal({ banner, bannerCount, nextOrder, canWrite, 
     } catch (e) {
       const code = apiErrorCode(e);
       if (code === BANNER_ERRORS.imageInvalid) {
-        setError('imageFileId', { type: 'server', message: t('messages.content.banner.invalidImage') });
+        setError('imageFileId', {
+          type: 'server',
+          message: t('messages.content.banner.invalidImage'),
+        });
         return;
       }
       if (code === BANNER_ERRORS.orderOutOfRange) {
@@ -170,7 +182,11 @@ export default function BannerModal({ banner, bannerCount, nextOrder, canWrite, 
         leftActions={
           !isCreate &&
           canWrite && (
-            <SysButton look="danger" loading={deleteBanners.isPending} onClick={() => setConfirmDeleteOpen(true)}>
+            <SysButton
+              look="danger"
+              loading={deleteBanners.isPending}
+              onClick={() => setConfirmDeleteOpen(true)}
+            >
               Delete
             </SysButton>
           )

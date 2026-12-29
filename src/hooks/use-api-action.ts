@@ -23,7 +23,9 @@ function refreshAfterSuccess(
 ): Promise<void> {
   return Promise.allSettled([
     ...invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-    ...markStale.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType: 'none' })),
+    ...markStale.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey, refetchType: 'none' }),
+    ),
   ]).then(() => undefined);
 }
 
@@ -46,7 +48,8 @@ export function useApiAction<TData, TVariables = void>(
     mutationFn: async (variables) => {
       try {
         const response = await action(variables);
-        if (!response.success) throw new Error(response.message || i18n.t('messages.api.requestFailed'));
+        if (!response.success)
+          throw new Error(response.message || i18n.t('messages.api.requestFailed'));
         return response;
       } catch (error) {
         throw ApiError.from(error);

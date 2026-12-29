@@ -26,7 +26,8 @@ const POST_KEYS = {
   list: (boardId: string, search: PostSearch, page: number, size: number) =>
     ['contents', 'posts', boardId, 'list', search, page, size] as const,
   details: (boardId: string) => ['contents', 'posts', boardId, 'detail'] as const,
-  detail: (boardId: string, pstNo: string | null) => ['contents', 'posts', boardId, 'detail', pstNo] as const,
+  detail: (boardId: string, pstNo: string | null) =>
+    ['contents', 'posts', boardId, 'detail', pstNo] as const,
   legalOptions: ['contents', 'legal-options'] as const,
 };
 
@@ -50,10 +51,14 @@ export function usePosts(config: BoardRef, search: PostSearch, page: number, siz
 
 /** One post; skipped while `pstNo` is null (register mode). */
 export function usePost(config: BoardRef, pstNo: string | null) {
-  return useApiQuery<PostDetail>(POST_KEYS.detail(config.id, pstNo), () => getPost(config.board, pstNo as string), {
-    enabled: pstNo !== null,
-    gcTime: 0,
-  });
+  return useApiQuery<PostDetail>(
+    POST_KEYS.detail(config.id, pstNo),
+    () => getPost(config.board, pstNo as string),
+    {
+      enabled: pstNo !== null,
+      gcTime: 0,
+    },
+  );
 }
 
 export interface PublishPostsVariables {

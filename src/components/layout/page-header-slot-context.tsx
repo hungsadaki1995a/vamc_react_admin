@@ -4,12 +4,14 @@ import type { PageHeaderSlot, PageHeaderSlotSetter } from '@/types/layout';
 export const PageHeaderSlotContext = createContext<PageHeaderSlotSetter | null>(null);
 
 function isSameSlot(a: PageHeaderSlot | null, b: PageHeaderSlot | null) {
-  return a?.actions === b?.actions
-    && a?.inlineFilters === b?.inlineFilters
-    && a?.titleExtra === b?.titleExtra
-    && a?.supportSlotEnabled === b?.supportSlotEnabled
-    && a?.className === b?.className
-    && a?.hidden === b?.hidden;
+  return (
+    a?.actions === b?.actions &&
+    a?.inlineFilters === b?.inlineFilters &&
+    a?.titleExtra === b?.titleExtra &&
+    a?.supportSlotEnabled === b?.supportSlotEnabled &&
+    a?.className === b?.className &&
+    a?.hidden === b?.hidden
+  );
 }
 
 export function usePageHeaderSlot(slot: PageHeaderSlot | null) {

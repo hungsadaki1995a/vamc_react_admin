@@ -11,7 +11,12 @@ import AppSwitch from '@/components/inputs/AppSwitch';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { contractNo } from '@/api/trade/trade-api';
-import type { TradeAppKind, TradeContractListItem, TradeContractKind, TradeContractSearch } from '@/api/trade/trade-api';
+import type {
+  TradeAppKind,
+  TradeContractListItem,
+  TradeContractKind,
+  TradeContractSearch,
+} from '@/api/trade/trade-api';
 import { SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemUi';
 import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -39,7 +44,13 @@ const APP_KIND: Record<TradeContractKind, TradeAppKind> = {
 };
 type DateRange = [Dayjs | null, Dayjs | null] | null;
 
-export default function TradeContractBoard({ kind, title }: { kind: TradeContractKind; title: string }) {
+export default function TradeContractBoard({
+  kind,
+  title,
+}: {
+  kind: TradeContractKind;
+  title: string;
+}) {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<DateRange>(null);
   const [ctrtSttsCd, setCtrtSttsCd] = useState('');
@@ -55,8 +66,15 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
 
   // Opened from Approval Management: show the contract of the inbox row on the tab of the approval.
   useApprovalTargetHandoff((item) => {
-    if (!item.srvcCtrtCd || (item.tradeKind && item.tradeKind.toLowerCase() !== APP_KIND[kind])) return;
-    setDetailTab(item.targetScreen === 'TERMINATION' ? 'termination' : item.targetScreen === 'CONSULTING_REPORT' ? 'report' : undefined);
+    if (!item.srvcCtrtCd || (item.tradeKind && item.tradeKind.toLowerCase() !== APP_KIND[kind]))
+      return;
+    setDetailTab(
+      item.targetScreen === 'TERMINATION'
+        ? 'termination'
+        : item.targetScreen === 'CONSULTING_REPORT'
+          ? 'report'
+          : undefined,
+    );
     setDetailId(item.srvcCtrtCd);
   });
 
@@ -103,7 +121,13 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
   };
 
   const columns: TableColumnsType<TradeContractListItem> = [
-    { title: t('trade.common.rowNo'), key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
+    {
+      title: t('trade.common.rowNo'),
+      key: 'no',
+      width: 60,
+      align: 'center',
+      render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i),
+    },
     {
       title: t('trade.common.contractNo'),
       dataIndex: 'srvcCtrtNo',
@@ -126,28 +150,104 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
       width: 130,
       render: (_v, r) =>
         r.mstCtrtCd && r.mstCtrtCd !== r.srvcCtrtCd
-          ? t('trade.contract.board.annexKind', { purpose: codeLabel('trade.annexPurposes', r.anxPrpsCd, '') })
+          ? t('trade.contract.board.annexKind', {
+              purpose: codeLabel('trade.annexPurposes', r.anxPrpsCd, ''),
+            })
           : t('trade.common.contract'),
     },
-    { title: t('trade.common.status'), dataIndex: 'ctrtSttsNm', width: 150, align: 'center', render: (v?: string, r?: TradeContractListItem) => v || r?.ctrtSttsCd || '-' },
-    { title: t('trade.common.member'), dataIndex: 'mbrNm', width: 180, render: (v?: string) => v || '-' },
-    { title: t('trade.common.nplLot'), key: 'npl', width: 150, render: (_v, r) => r.bndCd || r.bndLotId || '-' },
-    { title: t('trade.contract.board.conclusionDate'), dataIndex: 'ctrtCnclsDmy', width: 130, align: 'center', render: (v?: string) => formatDmy(v) },
-    { title: t('trade.contract.board.endDate'), dataIndex: 'ctrtEndDmy', width: 130, align: 'center', render: (v?: string) => formatDmy(v) },
+    {
+      title: t('trade.common.status'),
+      dataIndex: 'ctrtSttsNm',
+      width: 150,
+      align: 'center',
+      render: (v?: string, r?: TradeContractListItem) => v || r?.ctrtSttsCd || '-',
+    },
+    {
+      title: t('trade.common.member'),
+      dataIndex: 'mbrNm',
+      width: 180,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.nplLot'),
+      key: 'npl',
+      width: 150,
+      render: (_v, r) => r.bndCd || r.bndLotId || '-',
+    },
+    {
+      title: t('trade.contract.board.conclusionDate'),
+      dataIndex: 'ctrtCnclsDmy',
+      width: 130,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
+    {
+      title: t('trade.contract.board.endDate'),
+      dataIndex: 'ctrtEndDmy',
+      width: 130,
+      align: 'center',
+      render: (v?: string) => formatDmy(v),
+    },
     {
       title: t('trade.contract.board.remaining'),
       dataIndex: 'remainingDays',
       width: 100,
       align: 'center',
-      render: (v?: number) => (v === undefined || v === null ? '-' : <span className={v <= 30 ? styles.textDanger : undefined}>D-{v}</span>),
+      render: (v?: number) =>
+        v === undefined || v === null ? (
+          '-'
+        ) : (
+          <span className={v <= 30 ? styles.textDanger : undefined}>D-{v}</span>
+        ),
     },
-    { title: t('trade.common.price'), dataIndex: 'prpPrc', width: 140, align: 'right', render: (v?: number, r?: TradeContractListItem) => (v === undefined ? '-' : `${formatAmount(v)} ${r?.crncCd ?? ''}`) },
-    { title: t('trade.common.actualPrice'), dataIndex: 'rltrPrc', width: 140, align: 'right', render: (v?: number) => formatAmount(v) },
-    { title: t('trade.common.fee'), dataIndex: 'feeAmt', width: 130, align: 'right', render: (v?: number) => formatAmount(v) },
-    { title: t('trade.common.feePayment'), dataIndex: 'feeClclnMthCd', width: 160, render: (v?: string) => codeLabel('trade.feeMethods', v) },
-    { title: t('trade.contract.board.feeStage'), dataIndex: 'feeStage', width: 90, align: 'center', render: (v?: string) => v || '-' },
-    { title: t('trade.common.approval'), dataIndex: 'latestAtrzSttsCd', width: 110, align: 'center', render: (v?: string) => v || '-' },
-    { title: t('trade.common.officer'), dataIndex: 'tkcgEmpNm', width: 170, render: (v?: string) => v || '-' },
+    {
+      title: t('trade.common.price'),
+      dataIndex: 'prpPrc',
+      width: 140,
+      align: 'right',
+      render: (v?: number, r?: TradeContractListItem) =>
+        v === undefined ? '-' : `${formatAmount(v)} ${r?.crncCd ?? ''}`,
+    },
+    {
+      title: t('trade.common.actualPrice'),
+      dataIndex: 'rltrPrc',
+      width: 140,
+      align: 'right',
+      render: (v?: number) => formatAmount(v),
+    },
+    {
+      title: t('trade.common.fee'),
+      dataIndex: 'feeAmt',
+      width: 130,
+      align: 'right',
+      render: (v?: number) => formatAmount(v),
+    },
+    {
+      title: t('trade.common.feePayment'),
+      dataIndex: 'feeClclnMthCd',
+      width: 160,
+      render: (v?: string) => codeLabel('trade.feeMethods', v),
+    },
+    {
+      title: t('trade.contract.board.feeStage'),
+      dataIndex: 'feeStage',
+      width: 90,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.approval'),
+      dataIndex: 'latestAtrzSttsCd',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('trade.common.officer'),
+      dataIndex: 'tkcgEmpNm',
+      width: 170,
+      render: (v?: string) => v || '-',
+    },
   ];
 
   return (
@@ -194,15 +294,36 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.memberCode')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.common.memberNoPlaceholder')} value={mbrNo} onChange={(e) => setMbrNo(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.common.memberNoPlaceholder')}
+              value={mbrNo}
+              onChange={(e) => setMbrNo(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.common.nplCode')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.common.nplCode')} value={bndCd} onChange={(e) => setBndCd(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.common.nplCode')}
+              value={bndCd}
+              onChange={(e) => setBndCd(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
           <div className={styles.filterGroup}>
             <span className={styles.filterLabel}>{t('trade.contract.board.contractId')}</span>
-            <TextInput className={styles.filterInput} placeholder={t('trade.contract.board.contractIdPlaceholder')} value={keyword} onChange={(e) => setKeyword(e.target.value)} onPressEnter={handleSearch} allowClear />
+            <TextInput
+              className={styles.filterInput}
+              placeholder={t('trade.contract.board.contractIdPlaceholder')}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              allowClear
+            />
           </div>
         </div>
       )}
@@ -216,17 +337,30 @@ export default function TradeContractBoard({ kind, title }: { kind: TradeContrac
               disabled={!canWrite}
               loading={setFollowUp.isPending}
               onChange={(value) =>
-                setFollowUp.mutateAsync(value).catch((error: unknown) => toast.error(errorMessage(error)))
+                setFollowUp
+                  .mutateAsync(value)
+                  .catch((error: unknown) => toast.error(errorMessage(error)))
               }
             />
           </label>
         )}
-        <ActionButton action="excelDownload" disabled={total === 0} size="small" onClick={() => downloadExcel.mutate({ kind, search: applied })}>
+        <ActionButton
+          action="excelDownload"
+          disabled={total === 0}
+          size="small"
+          onClick={() => downloadExcel.mutate({ kind, search: applied })}
+        >
           {t('trade.common.excelDownload')}
         </ActionButton>
       </div>
       <div className={styles.tableWrapper}>
-        <DataTable<TradeContractListItem> rowKey="srvcCtrtCd" columns={columns} dataSource={rows} loading={isFetching} scroll={{ x: 'max-content' }} />
+        <DataTable<TradeContractListItem>
+          rowKey="srvcCtrtCd"
+          columns={columns}
+          dataSource={rows}
+          loading={isFetching}
+          scroll={{ x: 'max-content' }}
+        />
       </div>
       <SysPagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
 

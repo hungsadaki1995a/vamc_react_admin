@@ -44,27 +44,60 @@ function SummaryCells({ row }: { row: ApprovalDetailRow }) {
   );
 }
 
-const SESSION_COLORS: Record<string, StatusBadgeColor> = { INPROGRESS: 'blue', COMPLETED: 'green', REJECTED: 'red' };
+const SESSION_COLORS: Record<string, StatusBadgeColor> = {
+  INPROGRESS: 'blue',
+  COMPLETED: 'green',
+  REJECTED: 'red',
+};
 
-const STEP_COLORS: Record<string, StatusBadgeColor> = { WAITING: 'gray', INPROGRESS: 'blue', APPROVED: 'green', REJECTED: 'red' };
+const STEP_COLORS: Record<string, StatusBadgeColor> = {
+  WAITING: 'gray',
+  INPROGRESS: 'blue',
+  APPROVED: 'green',
+  REJECTED: 'red',
+};
 
 export function SessionStatusBadge({ status }: { status?: string }) {
   useTranslation();
-  return <StatusBadge color={(status && SESSION_COLORS[status]) || 'gray'}>{codeLabel('approval.sessionStatus', status)}</StatusBadge>;
+  return (
+    <StatusBadge color={(status && SESSION_COLORS[status]) || 'gray'}>
+      {codeLabel('approval.sessionStatus', status)}
+    </StatusBadge>
+  );
 }
 
 const stepColumns = (t: TFunction): TableColumnsType<ApprovalStep> => [
   { title: t('approval.fields.rowNo'), dataIndex: 'stpNo', width: 50, align: 'center' },
-  { title: t('approval.fields.step'), dataIndex: 'stpNm', width: 140, render: (v: string) => codeLabel('approval.steps', v, v) },
-  { title: t('approval.fields.employee'), dataIndex: 'empNm', width: 180, render: (v?: string, r?: ApprovalStep) => v || r?.empNo || '-' },
+  {
+    title: t('approval.fields.step'),
+    dataIndex: 'stpNm',
+    width: 140,
+    render: (v: string) => codeLabel('approval.steps', v, v),
+  },
+  {
+    title: t('approval.fields.employee'),
+    dataIndex: 'empNm',
+    width: 180,
+    render: (v?: string, r?: ApprovalStep) => v || r?.empNo || '-',
+  },
   {
     title: t('approval.fields.status'),
     dataIndex: 'status',
     width: 110,
     align: 'center',
-    render: (v: string) => <StatusBadge color={STEP_COLORS[v] ?? 'gray'}>{codeLabel('approval.stepStatus', v, v)}</StatusBadge>,
+    render: (v: string) => (
+      <StatusBadge color={STEP_COLORS[v] ?? 'gray'}>
+        {codeLabel('approval.stepStatus', v, v)}
+      </StatusBadge>
+    ),
   },
-  { title: t('approval.fields.processedAt'), dataIndex: 'processedAt', width: 140, align: 'center', render: (v?: string) => formatDateTime(v) },
+  {
+    title: t('approval.fields.processedAt'),
+    dataIndex: 'processedAt',
+    width: 140,
+    align: 'center',
+    render: (v?: string) => formatDateTime(v),
+  },
   {
     title: t('approval.fields.comment'),
     dataIndex: 'comment',
@@ -77,7 +110,12 @@ export function ApprovalStepsTable({ steps }: { steps: ApprovalStep[] }) {
   const { t } = useTranslation();
   return (
     <div className={styles.steps}>
-      <DataTable<ApprovalStep> rowKey="stpNo" columns={stepColumns(t)} dataSource={steps} pagination={false} />
+      <DataTable<ApprovalStep>
+        rowKey="stpNo"
+        columns={stepColumns(t)}
+        dataSource={steps}
+        pagination={false}
+      />
     </div>
   );
 }
@@ -124,11 +162,15 @@ export function EmployeePickField({
     EMPLOYEE_OPTIONS_QUERY,
     source.type === 'employees',
   );
-  const listed = (source.type === 'employees' ? (employees?.content ?? NO_CANDIDATES) : candidates).filter(
-    (c) => !excludeEmpNos?.includes(c.empNo),
-  );
-  const all = picked && !listed.some((c) => c.empNo === picked.empNo) ? [...listed, picked] : listed;
-  const options = all.map((c) => ({ value: c.empNo, label: c.jbpsNm ? `${c.empNm} (${c.empNo} · ${c.jbpsNm})` : `${c.empNm} (${c.empNo})` }));
+  const listed = (
+    source.type === 'employees' ? (employees?.content ?? NO_CANDIDATES) : candidates
+  ).filter((c) => !excludeEmpNos?.includes(c.empNo));
+  const all =
+    picked && !listed.some((c) => c.empNo === picked.empNo) ? [...listed, picked] : listed;
+  const options = all.map((c) => ({
+    value: c.empNo,
+    label: c.jbpsNm ? `${c.empNm} (${c.empNo} · ${c.jbpsNm})` : `${c.empNm} (${c.empNo})`,
+  }));
 
   return (
     <div className={styles.pickRow}>
@@ -142,7 +184,13 @@ export function EmployeePickField({
         showSearch={{ optionFilterProp: 'label' }}
         onChange={(v) => onChange(v ? String(v) : '')}
       />
-      <ActionButton action="search" intent="quaternary" appearance="outlined" disabled={disabled} onClick={() => setSearching(true)}>
+      <ActionButton
+        action="search"
+        intent="quaternary"
+        appearance="outlined"
+        disabled={disabled}
+        onClick={() => setSearching(true)}
+      >
         {t('approval.picker.search')}
       </ActionButton>
       {searching && (

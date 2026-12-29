@@ -20,7 +20,13 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { LinkChange, NplMappingItem } from '@/api/npl/npl-api';
 import shared from '../npl-management/npl-management.module.scss';
 import LinkedCollateralPanel from './LinkedCollateralPanel';
-import { INITIAL_FILTER, KEYWORD_MAX, LINK_CHANGE, MAPPING_TITLE, toMappingSearch } from './mapping-utils';
+import {
+  INITIAL_FILTER,
+  KEYWORD_MAX,
+  LINK_CHANGE,
+  MAPPING_TITLE,
+  toMappingSearch,
+} from './mapping-utils';
 import type { MappingFilter } from './mapping-utils';
 import { useNplMappings } from './use-npl-mappings';
 import styles from './npl-collateral-mapping.module.scss';
@@ -60,7 +66,14 @@ const COLUMNS: TableColumnsType<NplMappingItem> = [
       </button>
     ),
   },
-  { title: 'Loan Contract No.', dataIndex: 'loanCtrtNo', sorter: true, width: 146, ellipsis: true, render: text },
+  {
+    title: 'Loan Contract No.',
+    dataIndex: 'loanCtrtNo',
+    sorter: true,
+    width: 146,
+    ellipsis: true,
+    render: text,
+  },
   { title: 'Debtor', dataIndex: 'dbtrCd', sorter: true, width: 106, ellipsis: true, render: text },
   { title: 'LOT Code', dataIndex: 'bndLotNo', sorter: true, ellipsis: true, render: text },
   {
@@ -90,7 +103,10 @@ export default function NplCollateralMapping() {
     pageSize: SYS_CODE_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
   });
-  const { data, isFetching, refetch } = useNplMappings(toMappingSearch(list.applied), list.pageQuery);
+  const { data, isFetching, refetch } = useNplMappings(
+    toMappingSearch(list.applied),
+    list.pageQuery,
+  );
   const [selectedCd, setSelectedCd] = useState<string | null>(null);
 
   const total = data?.totalElements ?? 0;
@@ -112,7 +128,9 @@ export default function NplCollateralMapping() {
               className={styles.searchBySelect}
               value={list.draft.searchType}
               options={SEARCH_BY_OPTIONS}
-              onChange={(searchType) => list.setDraft({ searchType: searchType as MappingFilter['searchType'] })}
+              onChange={(searchType) =>
+                list.setDraft({ searchType: searchType as MappingFilter['searchType'] })
+              }
             />
             <TextInput
               className={shared.searchByInput}
@@ -151,12 +169,23 @@ export default function NplCollateralMapping() {
                 onRowClick={(row) => setSelectedCd(row.bndCd)}
                 selectedRowKey={selectedCd}
               />
-              <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+              <SysPager
+                page={list.page}
+                pageSize={SYS_CODE_PAGE_SIZE}
+                total={total}
+                onChange={list.setPage}
+              />
             </div>
           </>
         }
         // Remounted per NPL: changes that were not saved are dropped without asking (design).
-        right={<LinkedCollateralPanel key={selectedCd ?? 'none'} bndCd={selectedCd} canWrite={canWrite} />}
+        right={
+          <LinkedCollateralPanel
+            key={selectedCd ?? 'none'}
+            bndCd={selectedCd}
+            canWrite={canWrite}
+          />
+        }
       />
     </SysPage>
   );

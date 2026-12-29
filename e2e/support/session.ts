@@ -13,7 +13,10 @@ export function credentials(): { user: string; pass: string } {
 export async function forceEnglish(page: Page): Promise<void> {
   await page.addInitScript(() => {
     try {
-      window.localStorage.setItem('vamc-locale', JSON.stringify({ state: { locale: 'en' }, version: 2 }));
+      window.localStorage.setItem(
+        'vamc-locale',
+        JSON.stringify({ state: { locale: 'en' }, version: 2 }),
+      );
     } catch {
       /* storage blocked */
     }

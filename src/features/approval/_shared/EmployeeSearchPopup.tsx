@@ -52,8 +52,20 @@ const NO_ROWS: PickedEmployee[] = [];
 const columns = (t: TFunction): TableColumnsType<PickedEmployee> => [
   { title: t('approval.picker.employeeNo'), dataIndex: 'empNo', width: 140, align: 'center' },
   { title: t('approval.picker.name'), dataIndex: 'empNm', ellipsis: true },
-  { title: t('approval.picker.position'), dataIndex: 'jbpsNm', width: 170, ellipsis: true, render: (v?: string) => v || '-' },
-  { title: t('approval.picker.role'), dataIndex: 'roleNm', width: 170, ellipsis: true, render: (v?: string) => v || '-' },
+  {
+    title: t('approval.picker.position'),
+    dataIndex: 'jbpsNm',
+    width: 170,
+    ellipsis: true,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('approval.picker.role'),
+    dataIndex: 'roleNm',
+    width: 170,
+    ellipsis: true,
+    render: (v?: string) => v || '-',
+  },
 ];
 
 export default function EmployeeSearchPopup({
@@ -81,14 +93,22 @@ export default function EmployeeSearchPopup({
       : null,
   );
   const directory = useEmployeeDirectory(
-    { empNo: empNo || undefined, empNm: empNm || undefined, roleId: source.type === 'employees' ? source.roleId : undefined },
+    {
+      empNo: empNo || undefined,
+      empNm: empNm || undefined,
+      roleId: source.type === 'employees' ? source.roleId : undefined,
+    },
     list.pageQuery,
     !isCandidates,
   );
   const [picked, setPicked] = useState<PickedEmployee | null>(null);
 
-  const sourceRows: PickedEmployee[] = isCandidates ? (candidates.data ?? NO_ROWS) : (directory.data?.content ?? NO_ROWS);
-  const rows = excludeEmpNos?.length ? sourceRows.filter((row) => !excludeEmpNos.includes(row.empNo)) : sourceRows;
+  const sourceRows: PickedEmployee[] = isCandidates
+    ? (candidates.data ?? NO_ROWS)
+    : (directory.data?.content ?? NO_ROWS);
+  const rows = excludeEmpNos?.length
+    ? sourceRows.filter((row) => !excludeEmpNos.includes(row.empNo))
+    : sourceRows;
   const total = isCandidates ? rows.length : (directory.data?.totalElements ?? 0);
   const loading = isCandidates ? candidates.isFetching : directory.isFetching;
   // Same query keeps the key: reload it so [Search] / [Reset] always hit the server.
@@ -127,7 +147,13 @@ export default function EmployeeSearchPopup({
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => { if (!list.reset()) refetch(); }} onSearch={search} loading={loading} />
+      <SysSearchActions
+        onReset={() => {
+          if (!list.reset()) refetch();
+        }}
+        onSearch={search}
+        loading={loading}
+      />
       <SysSectionHeader total={total} />
       <SysTable<PickedEmployee>
         rowKey="empNo"
@@ -142,7 +168,9 @@ export default function EmployeeSearchPopup({
           onChange: (_keys, selected) => setPicked(selected[0] ?? null),
         }}
       />
-      {!isCandidates && <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />}
+      {!isCandidates && (
+        <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
+      )}
     </SysFormModal>
   );
 }

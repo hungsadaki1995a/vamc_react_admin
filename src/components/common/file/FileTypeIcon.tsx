@@ -50,5 +50,14 @@ export default function FileTypeIcon({ name, size = 24, className }: FileTypeIco
       />
     );
   }
-  return <img src={src} alt="" width={size} height={size} className={className} style={{ flexShrink: 0 }} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      className={className}
+      style={{ flexShrink: 0 }}
+    />
+  );
 }

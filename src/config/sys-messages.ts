@@ -22,7 +22,8 @@ export const SYS_MESSAGES = {
   /** C01 — delete confirmation, e.g. confirmDelete('this user'). */
   confirmDelete: (target: string): string => i18n.t('messages.sys.confirmDelete', { target }),
   /** C01 — delete N selected items. */
-  confirmDeleteCount: (count: number): string => i18n.t('messages.sys.confirmDeleteCount', { count }),
+  confirmDeleteCount: (count: number): string =>
+    i18n.t('messages.sys.confirmDeleteCount', { count }),
   /** C02 — [Delete Row] without a checked row. */
   selectToDelete: (item = i18n.t('messages.sys.items.codes')): string =>
     i18n.t('messages.sys.selectToDelete', { item }),

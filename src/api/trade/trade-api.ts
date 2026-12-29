@@ -8,14 +8,28 @@ import type { ApprovalRequestBody, ApprovalStep } from '@/api/common/approval-ap
 // Screens VPA05010101/05010201/05010301 (applications), VPA05020101/05020201/05020301 (contracts).
 
 export type TradeAppKind = 'purchase' | 'sale' | 'consulting';
-export type TradeContractKind = 'purchase-brokerage-contracts' | 'sale-brokerage-contracts' | 'consulting-contracts';
+export type TradeContractKind =
+  | 'purchase-brokerage-contracts'
+  | 'sale-brokerage-contracts'
+  | 'consulting-contracts';
 export type YesNo = 'Y' | 'N';
 
 /** SRVC_PRCS_STTS_CD. */
 export type TradeApplicationStatus = 'RCPT' | 'PRCS' | 'DCIN' | 'DCOK' | 'CMPL' | 'CNCL';
-export type TradeApprovalStage = 'NOT_RECEIVED' | 'PROCESSING' | 'IN_APPROVAL' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+export type TradeApprovalStage =
+  | 'NOT_RECEIVED'
+  | 'PROCESSING'
+  | 'IN_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'CANCELLED';
 /** What the signed-in employee may do on an application (computed by the server). */
-export type TradeApplicationAction = 'RECEIVE' | 'CHECK_DOCUMENTS' | 'REQUEST_APPROVAL' | 'DECIDE' | 'VIEW';
+export type TradeApplicationAction =
+  | 'RECEIVE'
+  | 'CHECK_DOCUMENTS'
+  | 'REQUEST_APPROVAL'
+  | 'DECIDE'
+  | 'VIEW';
 
 /** Approval process prefix per kind: `PROC_<prefix>_RCPT`, `_CTRT`, `_SIGN`, `_ANX`, `_END`, `_END_SIGN`. */
 export const TRADE_PROCESS_PREFIX: Record<TradeAppKind, string> = {
@@ -27,7 +41,8 @@ export const TRADE_PROCESS_PREFIX: Record<TradeAppKind, string> = {
 export type TradeProcessStage = 'RCPT' | 'CTRT' | 'SIGN' | 'ANX' | 'END' | 'END_SIGN';
 
 /** Approval process code of a kind and stage, e.g. (`sale`, `RCPT`) → `PROC_DSPSL_MDT_RCPT`. */
-export const tradeProcessCode = (kind: TradeAppKind, stage: TradeProcessStage) => `${TRADE_PROCESS_PREFIX[kind]}_${stage}`;
+export const tradeProcessCode = (kind: TradeAppKind, stage: TradeProcessStage) =>
+  `${TRADE_PROCESS_PREFIX[kind]}_${stage}`;
 
 export const TRADE_CONTRACT_KIND: Record<TradeAppKind, TradeContractKind> = {
   sale: 'sale-brokerage-contracts',
@@ -463,13 +478,16 @@ export interface TradeApplicationStatusResult {
 }
 
 /** Number shown for an application: readable number, the key only while the server has none. */
-export const applicationNo = (row: { srvcAplyId: string; srvcAplyNo?: string }) => row.srvcAplyNo || row.srvcAplyId;
+export const applicationNo = (row: { srvcAplyId: string; srvcAplyNo?: string }) =>
+  row.srvcAplyNo || row.srvcAplyId;
 
 /** Number shown for a contract / annex. */
-export const contractNo = (row: { srvcCtrtCd: string; srvcCtrtNo?: string }) => row.srvcCtrtNo || row.srvcCtrtCd;
+export const contractNo = (row: { srvcCtrtCd: string; srvcCtrtNo?: string }) =>
+  row.srvcCtrtNo || row.srvcCtrtCd;
 
 const applications = (kind: TradeAppKind) => `/api/v1/service-applications/${kind}`;
-const application = (kind: TradeAppKind, id: string) => `${applications(kind)}/${encodeURIComponent(id)}`;
+const application = (kind: TradeAppKind, id: string) =>
+  `${applications(kind)}/${encodeURIComponent(id)}`;
 
 export const getTradeApplications = (
   kind: TradeAppKind,
@@ -486,8 +504,11 @@ export const createTradeApplication = (kind: TradeAppKind, body: SaveTradeApplic
   apiPost<TradeApplicationStatusResult>(applications(kind), body);
 
 /** A4: edit before approval (contract kind, base contract, consulting request, currency, price, scan). */
-export const updateTradeApplication = (kind: TradeAppKind, id: string, body: SaveTradeApplicationRequest) =>
-  apiPut<TradeApplicationDetail>(application(kind, id), body);
+export const updateTradeApplication = (
+  kind: TradeAppKind,
+  id: string,
+  body: SaveTradeApplicationRequest,
+) => apiPut<TradeApplicationDetail>(application(kind, id), body);
 
 /** I7 / M7: receive the application and assign the officer in charge (RCPT → PRCS). */
 export const receiptTradeApplication = (kind: TradeAppKind, id: string, tkcgEmpNo: string) =>
@@ -502,23 +523,39 @@ export const attachTradeApplicationScans = (kind: TradeAppKind, id: string, file
   apiPost<unknown>(`${application(kind, id)}/scans`, { fileUnqId });
 
 /** I11-1a / I11-2: documents complete (PRCS/DCIN → DCOK) or incomplete with the missing note (→ DCIN). */
-export const checkTradeApplicationDocuments = (kind: TradeAppKind, id: string, complete: boolean, missingNote?: string) =>
-  apiPost<unknown>(`${application(kind, id)}/documents`, complete ? { documentsComplete: 'Y' } : { documentsComplete: 'N', missingNote });
+export const checkTradeApplicationDocuments = (
+  kind: TradeAppKind,
+  id: string,
+  complete: boolean,
+  missingNote?: string,
+) =>
+  apiPost<unknown>(
+    `${application(kind, id)}/documents`,
+    complete ? { documentsComplete: 'Y' } : { documentsComplete: 'N', missingNote },
+  );
 
 /** H2: cancel (RCPT…DCOK → CNCL); closes the open approval session. Reason ≤ 1000. */
 export const cancelTradeApplication = (kind: TradeAppKind, id: string, reason: string) =>
   apiPost<unknown>(`${application(kind, id)}/cancel`, { reason });
 
 /** I11-3: the officer asks for the receipt approval (DCOK; approver = `_RCPT` step 3). */
-export const requestTradeApplicationApproval = (kind: TradeAppKind, id: string, body: ApprovalRequestBody) =>
-  apiPost<unknown>(`${application(kind, id)}/approval`, body);
+export const requestTradeApplicationApproval = (
+  kind: TradeAppKind,
+  id: string,
+  body: ApprovalRequestBody,
+) => apiPost<unknown>(`${application(kind, id)}/approval`, body);
 
 /** Employees selectable as officer in charge (`PROC_<prefix>_RCPT` step 2). */
 export const getTradeOfficerCandidates = (kind: TradeAppKind) =>
-  getApprovalCandidates({ atrzProcCd: tradeProcessCode(kind, 'RCPT'), stpNo: RECEIPT_OFFICER_STEP });
+  getApprovalCandidates({
+    atrzProcCd: tradeProcessCode(kind, 'RCPT'),
+    stpNo: RECEIPT_OFFICER_STEP,
+  });
 
-export const downloadTradeApplicationsExcel = (kind: TradeAppKind, search: Record<string, unknown>) =>
-  apiDownload(`${applications(kind)}/excel`, `${kind}-applications.xlsx`, search);
+export const downloadTradeApplicationsExcel = (
+  kind: TradeAppKind,
+  search: Record<string, unknown>,
+) => apiDownload(`${applications(kind)}/excel`, `${kind}-applications.xlsx`, search);
 
 export const getTradeContracts = (
   kind: TradeContractKind,
@@ -530,5 +567,7 @@ export const getTradeContracts = (
 export const getTradeContract = (kind: TradeContractKind, id: string) =>
   apiGet<TradeContractDetail>(`/api/v1/${kind}/${encodeURIComponent(id)}`);
 
-export const downloadTradeContractsExcel = (kind: TradeContractKind, search: Record<string, unknown>) =>
-  apiDownload(`/api/v1/${kind}/excel`, `${kind}.xlsx`, search);
+export const downloadTradeContractsExcel = (
+  kind: TradeContractKind,
+  search: Record<string, unknown>,
+) => apiDownload(`/api/v1/${kind}/excel`, `${kind}.xlsx`, search);

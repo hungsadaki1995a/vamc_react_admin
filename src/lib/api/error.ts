@@ -42,7 +42,9 @@ function unknownMessage(): string {
 /** Keeps only string → string entries of the backend `validation` map. */
 function toValidationMap(value: unknown): Record<string, string> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
-  const entries = Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string');
+  const entries = Object.entries(value).filter(
+    (entry): entry is [string, string] => typeof entry[1] === 'string',
+  );
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
@@ -87,9 +89,7 @@ export class ApiError extends Error {
       }
     }
     // Priority 2: server message → HTTP default message → fallback
-    return this.originalResponse.message
-      || httpMessage(this.statusCode)
-      || unknownMessage();
+    return this.originalResponse.message || httpMessage(this.statusCode) || unknownMessage();
   }
 
   get isUnauthorized(): boolean {

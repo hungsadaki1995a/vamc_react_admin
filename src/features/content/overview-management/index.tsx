@@ -126,7 +126,11 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
       </SysFieldGrid>
       {canWrite && (
         <div className={styles.footer}>
-          <SysButton look="primary" disabled={save.isPending} onClick={() => void handleSubmit(onValidSubmit)()}>
+          <SysButton
+            look="primary"
+            disabled={save.isPending}
+            onClick={() => void handleSubmit(onValidSubmit)()}
+          >
             {t('common.save')}
           </SysButton>
         </div>

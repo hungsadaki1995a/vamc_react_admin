@@ -94,9 +94,8 @@ export default function SplitPanel({
   }, [isDragging, direction, primaryMinSize, secondaryMinSize, onResize]);
 
   const isHorizontal = direction === 'horizontal';
-  const sizeStyle = primarySize !== null
-    ? { [isHorizontal ? 'width' : 'height']: primarySize }
-    : { flex: 1 };
+  const sizeStyle =
+    primarySize !== null ? { [isHorizontal ? 'width' : 'height']: primarySize } : { flex: 1 };
 
   return (
     <div
@@ -114,9 +113,7 @@ export default function SplitPanel({
           >
             <div className={styles.dividerLine} />
           </div>
-          <div className={styles.secondary}>
-            {children[1]}
-          </div>
+          <div className={styles.secondary}>{children[1]}</div>
         </>
       )}
     </div>

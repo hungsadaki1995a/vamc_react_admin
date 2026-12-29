@@ -33,10 +33,10 @@ export interface UseFaqsParams {
   pageSize?: number;
   sortBy?: string;
   sortDirection?: 'ASC' | 'DESC';
-  fromDate?: string;  // 'DD/MM/YYYY'; empty = no lower bound
-  toDate?: string;    // 'DD/MM/YYYY'; empty = no upper bound
+  fromDate?: string; // 'DD/MM/YYYY'; empty = no lower bound
+  toDate?: string; // 'DD/MM/YYYY'; empty = no upper bound
   published?: string; // '' for All, 'Y' for Posted, 'N' for Not Posted
-  keyword?: string;   // optional search keyword
+  keyword?: string; // optional search keyword
 }
 
 export interface UseFaqsResult {
@@ -90,9 +90,10 @@ export function mapFaqResponseToItem(
   pageSize = 15,
   total?: number,
 ): FaqItem {
-  const rowNo = total && total > 0
-    ? total - ((page - 1) * pageSize + index)
-    : (page - 1) * pageSize + index + 1;
+  const rowNo =
+    total && total > 0
+      ? total - ((page - 1) * pageSize + index)
+      : (page - 1) * pageSize + index + 1;
   const publishedFlag = res.published || 'N';
   return {
     no: rowNo,
@@ -190,12 +191,11 @@ export function useFaqs(
     ...queryResult,
     items: queryResult.data?.items ?? [],
     total: queryResult.data?.total ?? 0,
-    page: queryResult.data?.page ?? (params.page ?? 1),
-    pageSize: queryResult.data?.pageSize ?? (params.pageSize ?? 15),
+    page: queryResult.data?.page ?? params.page ?? 1,
+    pageSize: queryResult.data?.pageSize ?? params.pageSize ?? 15,
     totalPages: queryResult.data?.totalPages ?? 0,
   };
 }
-
 
 // ── Custom Hook: useDeleteFaqs ───────────────────────────────────────────────
 

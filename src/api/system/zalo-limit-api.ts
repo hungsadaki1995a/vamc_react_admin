@@ -186,7 +186,8 @@ const RULES = `${LIMITS}/rules`;
 const rulePath = (lmtCd: string) => `${RULES}/${encodeURIComponent(lmtCd)}`;
 
 /** Not paged (a handful of rules). */
-export const getZaloLimitRules = (search: ZaloLimitRuleSearch) => apiGet<ZaloLimitRule[]>(RULES, search);
+export const getZaloLimitRules = (search: ZaloLimitRuleSearch) =>
+  apiGet<ZaloLimitRule[]>(RULES, search);
 
 export const downloadZaloLimitRulesExcel = (search: ZaloLimitRuleSearch) =>
   apiDownload(`${RULES}/excel`, 'zalo-limit-rules.xlsx', search);
@@ -194,7 +195,8 @@ export const downloadZaloLimitRulesExcel = (search: ZaloLimitRuleSearch) =>
 export const getZaloLimitRule = (lmtCd: string) => apiGet<ZaloLimitRule>(rulePath(lmtCd));
 
 /** The server assigns the next LMT-### code. */
-export const createZaloLimitRule = (request: CreateZaloLimitRuleRequest) => apiPost<ZaloLimitRule>(RULES, request);
+export const createZaloLimitRule = (request: CreateZaloLimitRuleRequest) =>
+  apiPost<ZaloLimitRule>(RULES, request);
 
 export const updateZaloLimitRule = (lmtCd: string, request: UpdateZaloLimitRuleRequest) =>
   apiPut<ZaloLimitRule>(rulePath(lmtCd), request);
@@ -202,7 +204,8 @@ export const updateZaloLimitRule = (lmtCd: string, request: UpdateZaloLimitRuleR
 export const changeZaloLimitRuleUse = (lmtCd: string, useYn: YesNo) =>
   apiPatch<ZaloLimitRule>(`${rulePath(lmtCd)}/use`, { useYn });
 
-export const getZaloLimitExceptions = (lmtCd: string) => apiGet<ZaloLimitException[]>(`${rulePath(lmtCd)}/exceptions`);
+export const getZaloLimitExceptions = (lmtCd: string) =>
+  apiGet<ZaloLimitException[]>(`${rulePath(lmtCd)}/exceptions`);
 
 /** Adds or replaces the exception of one account. */
 export const saveZaloLimitException = (lmtCd: string, request: ZaloLimitExceptionRequest) =>
@@ -211,16 +214,19 @@ export const saveZaloLimitException = (lmtCd: string, request: ZaloLimitExceptio
 export const deleteZaloLimitException = (lmtCd: string, trgtId: string) =>
   apiDelete<void>(`${rulePath(lmtCd)}/exceptions/${encodeURIComponent(trgtId)}`);
 
-export const getZaloLimitRuleHistory = (lmtCd: string) => apiGet<ZaloChangeHistory[]>(`${rulePath(lmtCd)}/history`);
+export const getZaloLimitRuleHistory = (lmtCd: string) =>
+  apiGet<ZaloChangeHistory[]>(`${rulePath(lmtCd)}/history`);
 
 export const getZaloLimitOverview = () => apiGet<ZaloLimitOverview>(`${LIMITS}/overview`);
 
 export const getZaloPrices = () => apiGet<ZaloUnitPrice[]>(`${LIMITS}/prices`);
 
-export const saveZaloPrices = (request: SaveZaloPricesRequest) => apiPut<ZaloUnitPrice[]>(`${LIMITS}/prices`, request);
+export const saveZaloPrices = (request: SaveZaloPricesRequest) =>
+  apiPut<ZaloUnitPrice[]>(`${LIMITS}/prices`, request);
 
 /** `month` yyyyMM, default the current month. */
-export const getZaloCostSummary = (month?: string) => apiGet<ZaloCostSummary>(`${LIMITS}/cost-summary`, { month });
+export const getZaloCostSummary = (month?: string) =>
+  apiGet<ZaloCostSummary>(`${LIMITS}/cost-summary`, { month });
 
 export const downloadZaloCostSummaryExcel = (month?: string) =>
   apiDownload(`${LIMITS}/cost-summary/excel`, `zalo-cost-${month ?? 'month'}.xlsx`, { month });
@@ -228,7 +234,8 @@ export const downloadZaloCostSummaryExcel = (month?: string) =>
 export const getZaloChannel = () => apiGet<ZaloChannel>(`${LIMITS}/channel`);
 
 /** 409 ZAL021 when already stopped. */
-export const stopZaloChannel = (request: StopZaloChannelRequest) => apiPost<ZaloChannel>(`${LIMITS}/channel/stop`, request);
+export const stopZaloChannel = (request: StopZaloChannelRequest) =>
+  apiPost<ZaloChannel>(`${LIMITS}/channel/stop`, request);
 
 /** 409 ZAL022 when sending. */
 export const resumeZaloChannel = () => apiPost<ZaloChannel>(`${LIMITS}/channel/resume`);

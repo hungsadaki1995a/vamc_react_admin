@@ -8,7 +8,11 @@ import AppRadio from '@/components/inputs/AppRadio';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextArea from '@/components/inputs/TextArea';
 import { useNotify } from '@/hooks/use-notify';
-import type { TradeContractDetail, TradeContractFee, TradeContractKind } from '@/api/trade/trade-api';
+import type {
+  TradeContractDetail,
+  TradeContractFee,
+  TradeContractKind,
+} from '@/api/trade/trade-api';
 import type { AnnexPurpose, RenewalDecision } from '@/api/trade/trade-contract-api';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDmy } from '@/utils/date-format';
@@ -25,7 +29,8 @@ import styles from './trade-application-popup.module.scss';
 // Execution popups of a contract in progress (WP5): fee receipt / refund, sale completion (sale K23), trade
 // conclusion + delivery (purchase K22 / K24), annex creation, renewal decision (X2).
 
-const amountFormatter = (v?: number | string) => (v === undefined || v === null || v === '' ? '' : formatAmount(Number(v)));
+const amountFormatter = (v?: number | string) =>
+  v === undefined || v === null || v === '' ? '' : formatAmount(Number(v));
 const amountParser = (v?: string) => Number((v ?? '').replace(/,/g, ''));
 const iso = (d: Dayjs | null) => (d ? d.format('YYYY-MM-DD') : '');
 
@@ -49,18 +54,30 @@ function useRun(onClose: () => void) {
 }
 
 /** Fee installment received (`refund` false) or refund paid (`refund` true). The amount must be > 0 in the UI. */
-export function FeeReceiptModal({ kind, detail, fee, refund, onClose }: BaseProps & { fee: TradeContractFee; refund: boolean }) {
+export function FeeReceiptModal({
+  kind,
+  detail,
+  fee,
+  refund,
+  onClose,
+}: BaseProps & { fee: TradeContractFee; refund: boolean }) {
   const { t } = useTranslation();
   const action = useContractFeeAction();
   const run = useRun(onClose);
   const [date, setDate] = useState<Dayjs | null>(dayjs());
-  const [amount, setAmount] = useState<number | null>(refund ? (fee.rfndAmt ?? fee.rcptAmt ?? fee.fee ?? null) : (fee.fee ?? null));
+  const [amount, setAmount] = useState<number | null>(
+    refund ? (fee.rfndAmt ?? fee.rcptAmt ?? fee.fee ?? null) : (fee.fee ?? null),
+  );
   const invalid = !date || amount === null || amount <= 0;
   return (
     <Popup
       open
       width={520}
-      title={refund ? t('trade.contract.execution.recordRefund') : t('trade.contract.execution.confirmFee')}
+      title={
+        refund
+          ? t('trade.contract.execution.recordRefund')
+          : t('trade.contract.execution.confirmFee')
+      }
       footerAlign="right"
       onCancel={onClose}
       cancelText={t('messages.dialog.cancel')}
@@ -88,18 +105,33 @@ export function FeeReceiptModal({ kind, detail, fee, refund, onClose }: BaseProp
         </div>
         <div className={styles.cellLabel}>{t('trade.contract.execution.amountDue')}</div>
         <div className={styles.cellValue}>
-          {formatAmount(fee.fee)} {fee.crncCd ?? ''} · {t('trade.contract.execution.dueOn', { date: formatDmy(fee.feePayTermDmy) })}
+          {formatAmount(fee.fee)} {fee.crncCd ?? ''} ·{' '}
+          {t('trade.contract.execution.dueOn', { date: formatDmy(fee.feePayTermDmy) })}
         </div>
       </div>
       <div className={styles.formRow}>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{refund ? t('trade.contract.execution.refundDate') : t('trade.contract.execution.transferDate')}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {refund
+              ? t('trade.contract.execution.refundDate')
+              : t('trade.contract.execution.transferDate')}
+          </span>
           <AppDatePicker format="DD/MM/YYYY" value={date} onChange={(d) => setDate(d)} />
         </div>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.popup.amount')}</span>
-          <Spinbox className={styles.control} value={amount} formatter={amountFormatter} parser={amountParser} onChange={(v) => setAmount(v ?? null)} />
-          {amount !== null && amount <= 0 && <div className={styles.error}>{t('messages.trade.amountPositive')}</div>}
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.popup.amount')}
+          </span>
+          <Spinbox
+            className={styles.control}
+            value={amount}
+            formatter={amountFormatter}
+            parser={amountParser}
+            onChange={(v) => setAmount(v ?? null)}
+          />
+          {amount !== null && amount <= 0 && (
+            <div className={styles.error}>{t('messages.trade.amountPositive')}</div>
+          )}
         </div>
       </div>
     </Popup>
@@ -119,7 +151,11 @@ export function TradeCompletionModal({ kind, detail, onClose }: BaseProps) {
     <Popup
       open
       width={560}
-      title={sale ? t('trade.contract.popup.saleCompletion') : t('trade.contract.popup.purchaseAgreement')}
+      title={
+        sale
+          ? t('trade.contract.popup.saleCompletion')
+          : t('trade.contract.popup.purchaseAgreement')
+      }
       footerAlign="right"
       onCancel={onClose}
       cancelText={t('messages.dialog.cancel')}
@@ -129,7 +165,11 @@ export function TradeCompletionModal({ kind, detail, onClose }: BaseProps) {
             action.mutateAsync({
               kind,
               ctrtCd: detail.srvcCtrtCd,
-              body: { trdCnclsDt: iso(date), rltrPrc: price as number, finalFeeAmt: finalFee ?? undefined },
+              body: {
+                trdCnclsDt: iso(date),
+                rltrPrc: price as number,
+                finalFeeAmt: finalFee ?? undefined,
+              },
             }),
           t(sale ? 'messages.trade.saleCompleted' : 'messages.trade.tradeConcluded'),
         )
@@ -145,17 +185,35 @@ export function TradeCompletionModal({ kind, detail, onClose }: BaseProps) {
       </div>
       <div className={styles.formRow}>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.execution.signingDate')}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.execution.signingDate')}
+          </span>
           <AppDatePicker format="DD/MM/YYYY" value={date} onChange={(d) => setDate(d)} />
         </div>
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.common.actualPrice')}</span>
-          <Spinbox className={styles.control} min={0} value={price} formatter={amountFormatter} parser={amountParser} onChange={(v) => setPrice(v ?? null)} />
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.common.actualPrice')}
+          </span>
+          <Spinbox
+            className={styles.control}
+            min={0}
+            value={price}
+            formatter={amountFormatter}
+            parser={amountParser}
+            onChange={(v) => setPrice(v ?? null)}
+          />
         </div>
       </div>
       <div className={styles.field}>
         <span className={styles.fieldLabel}>{t('trade.contract.execution.finalFee')}</span>
-        <Spinbox className={styles.control} min={0} value={finalFee} formatter={amountFormatter} parser={amountParser} onChange={(v) => setFinalFee(v ?? null)} />
+        <Spinbox
+          className={styles.control}
+          min={0}
+          value={finalFee}
+          formatter={amountFormatter}
+          parser={amountParser}
+          onChange={(v) => setFinalFee(v ?? null)}
+        />
       </div>
     </Popup>
   );
@@ -177,7 +235,12 @@ export function DeliveryModal({ detail, onClose }: BaseProps) {
       cancelText={t('messages.dialog.cancel')}
       onConfirm={() =>
         void run(
-          () => action.mutateAsync({ ctrtCd: detail.srvcCtrtCd, dlvrCmptnDt: iso(date), dlvrCn: note.trim() || undefined }),
+          () =>
+            action.mutateAsync({
+              ctrtCd: detail.srvcCtrtCd,
+              dlvrCmptnDt: iso(date),
+              dlvrCn: note.trim() || undefined,
+            }),
           t('messages.trade.deliveryRecorded'),
         )
       }
@@ -186,12 +249,20 @@ export function DeliveryModal({ detail, onClose }: BaseProps) {
       confirmDisabled={!date}
     >
       <div className={styles.field}>
-        <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.execution.deliveryDate')}</span>
+        <span className={`${styles.fieldLabel} ${styles.required}`}>
+          {t('trade.contract.execution.deliveryDate')}
+        </span>
         <AppDatePicker format="DD/MM/YYYY" value={date} onChange={(d) => setDate(d)} />
       </div>
       <div className={styles.field}>
         <span className={styles.fieldLabel}>{t('trade.contract.execution.deliveryNote')}</span>
-        <TextArea rows={3} maxLength={1000} showCount value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextArea
+          rows={3}
+          maxLength={1000}
+          showCount
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
       </div>
     </Popup>
   );
@@ -204,17 +275,26 @@ const ANNEX_PURPOSES: Record<'sale' | 'purchase', AnnexPurpose[]> = {
 };
 
 /** Annex of the contract (sale EXTN / PRCE / POST / ETC, purchase EXTN); then the draft lifecycle of the annex. */
-export function CreateAnnexModal({ kind, detail, onClose, onCreated }: BaseProps & { onCreated: (annexCd: string) => void }) {
+export function CreateAnnexModal({
+  kind,
+  detail,
+  onClose,
+  onCreated,
+}: BaseProps & { onCreated: (annexCd: string) => void }) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const action = useCreateAnnex();
   const purposes = ANNEX_PURPOSES[kind === 'sale-brokerage-contracts' ? 'sale' : 'purchase'];
-  const options = purposes.map((value) => ({ value, label: codeLabel('trade.contract.execution.annexOptions', value) }));
+  const options = purposes.map((value) => ({
+    value,
+    label: codeLabel('trade.contract.execution.annexOptions', value),
+  }));
   const [purpose, setPurpose] = useState<AnnexPurpose>(purposes[0]);
   const [endDate, setEndDate] = useState<Dayjs | null>(null);
   const [price, setPrice] = useState<number | null>(null);
   const [content, setContent] = useState('');
-  const missing = (purpose === 'EXTN' && !endDate) || (purpose === 'PRCE' && (price === null || price <= 0));
+  const missing =
+    (purpose === 'EXTN' && !endDate) || (purpose === 'PRCE' && (price === null || price <= 0));
 
   const handleCreate = async () => {
     try {
@@ -249,26 +329,53 @@ export function CreateAnnexModal({ kind, detail, onClose, onCreated }: BaseProps
       confirmDisabled={missing}
     >
       <div className={styles.field}>
-        <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.popup.purpose')}</span>
-        <AppRadio.Group value={purpose} onChange={(e) => setPurpose(e.target.value as AnnexPurpose)} options={options} />
+        <span className={`${styles.fieldLabel} ${styles.required}`}>
+          {t('trade.contract.popup.purpose')}
+        </span>
+        <AppRadio.Group
+          value={purpose}
+          onChange={(e) => setPurpose(e.target.value as AnnexPurpose)}
+          options={options}
+        />
       </div>
       {purpose === 'EXTN' && (
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.execution.newEndDate')}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.execution.newEndDate')}
+          </span>
           <AppDatePicker format="DD/MM/YYYY" value={endDate} onChange={(d) => setEndDate(d)} />
-          <span className={styles.fileSize}>{t('trade.contract.execution.currentEndDate', { date: formatDmy(detail.ctrtEndDmy) })}</span>
+          <span className={styles.fileSize}>
+            {t('trade.contract.execution.currentEndDate', { date: formatDmy(detail.ctrtEndDmy) })}
+          </span>
         </div>
       )}
       {purpose === 'PRCE' && (
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.execution.newPrice')}</span>
-          <Spinbox className={styles.control} min={0} value={price} formatter={amountFormatter} parser={amountParser} onChange={(v) => setPrice(v ?? null)} />
-          <span className={styles.fileSize}>{t('trade.contract.execution.currentPrice', { amount: formatAmount(detail.prpPrc) })}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.execution.newPrice')}
+          </span>
+          <Spinbox
+            className={styles.control}
+            min={0}
+            value={price}
+            formatter={amountFormatter}
+            parser={amountParser}
+            onChange={(v) => setPrice(v ?? null)}
+          />
+          <span className={styles.fileSize}>
+            {t('trade.contract.execution.currentPrice', { amount: formatAmount(detail.prpPrc) })}
+          </span>
         </div>
       )}
       <div className={styles.field}>
         <span className={styles.fieldLabel}>{t('trade.contract.draft.annexContent')}</span>
-        <TextArea rows={3} maxLength={1000} showCount value={content} onChange={(e) => setContent(e.target.value)} />
+        <TextArea
+          rows={3}
+          maxLength={1000}
+          showCount
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+        />
       </div>
     </Popup>
   );
@@ -311,21 +418,39 @@ export function RenewalDecisionModal({ kind, detail, onClose }: BaseProps) {
       confirmDisabled={decision === 'EXTEND_ANNEX' && !endDate}
     >
       <div className={styles.notice}>
-        {t('trade.contract.execution.endDateNotice', { date: formatDmy(detail.ctrtEndDmy) })} {t('messages.trade.renewalWindowHint')}
+        {t('trade.contract.execution.endDateNotice', { date: formatDmy(detail.ctrtEndDmy) })}{' '}
+        {t('messages.trade.renewalWindowHint')}
       </div>
       <div className={styles.field}>
-        <AppRadio.Group value={decision} onChange={(e) => setDecision(e.target.value as RenewalDecision)} options={RENEWAL_DECISIONS.map((value) => ({ value, label: codeLabel('trade.contract.execution.renewalOptions', value) }))} />
+        <AppRadio.Group
+          value={decision}
+          onChange={(e) => setDecision(e.target.value as RenewalDecision)}
+          options={RENEWAL_DECISIONS.map((value) => ({
+            value,
+            label: codeLabel('trade.contract.execution.renewalOptions', value),
+          }))}
+        />
       </div>
       {decision === 'EXTEND_ANNEX' && (
         <div className={styles.field}>
-          <span className={`${styles.fieldLabel} ${styles.required}`}>{t('trade.contract.execution.newEndDate')}</span>
+          <span className={`${styles.fieldLabel} ${styles.required}`}>
+            {t('trade.contract.execution.newEndDate')}
+          </span>
           <AppDatePicker format="DD/MM/YYYY" value={endDate} onChange={(d) => setEndDate(d)} />
         </div>
       )}
-      {decision === 'NO_EXTEND' && <div className={styles.warning}>{t('messages.trade.noExtendHint')}</div>}
+      {decision === 'NO_EXTEND' && (
+        <div className={styles.warning}>{t('messages.trade.noExtendHint')}</div>
+      )}
       <div className={styles.field}>
         <span className={styles.fieldLabel}>{t('trade.common.note')}</span>
-        <TextArea rows={3} maxLength={1000} showCount value={note} onChange={(e) => setNote(e.target.value)} />
+        <TextArea
+          rows={3}
+          maxLength={1000}
+          showCount
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
       </div>
     </Popup>
   );

@@ -19,7 +19,11 @@ interface ZaloChannelStatusModalProps {
   onClose: () => void;
 }
 
-export default function ZaloChannelStatusModal({ channel, canWrite, onClose }: ZaloChannelStatusModalProps) {
+export default function ZaloChannelStatusModal({
+  channel,
+  canWrite,
+  onClose,
+}: ZaloChannelStatusModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const resume = useResumeZaloChannel();
@@ -35,7 +39,9 @@ export default function ZaloChannelStatusModal({ channel, canWrite, onClose }: Z
   };
 
   const method = codeLabel('zalo.resumeMethods', channel.rsmptMthdCd ?? 'MANUAL');
-  const resumeText = channel.rsmptPrnmntDt ? `${method} · ${formatSysDateTime(channel.rsmptPrnmntDt)}` : method;
+  const resumeText = channel.rsmptPrnmntDt
+    ? `${method} · ${formatSysDateTime(channel.rsmptPrnmntDt)}`
+    : method;
 
   return (
     <SysFormModal
@@ -59,7 +65,11 @@ export default function ZaloChannelStatusModal({ channel, canWrite, onClose }: Z
           {`${formatSysDateTime(channel.stopDt)} · ${actorText(channel.stopBy)}`}
         </SysField>
         <SysField label={t('zalo.limits.stop.otp')}>
-          {t(channel.otpKeepYn === 'N' ? 'zalo.limits.channel.otpStopped' : 'zalo.limits.channel.otpSent')}
+          {t(
+            channel.otpKeepYn === 'N'
+              ? 'zalo.limits.channel.otpStopped'
+              : 'zalo.limits.channel.otpSent',
+          )}
         </SysField>
         <SysField label={t('zalo.limits.stop.resume')}>{resumeText}</SysField>
         <SysField label={t('zalo.limits.stop.reason')}>{channel.stopRsn || '-'}</SysField>

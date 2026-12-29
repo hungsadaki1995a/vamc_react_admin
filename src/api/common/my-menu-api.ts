@@ -18,37 +18,40 @@ import { resolveMenuComponent } from '@/config/menu-component-fallback';
 // Matches /api/common/menus/all response item
 
 export interface MnuResponse {
-  menuCd: string;           // unique menu code (e.g. "A01------")
-  upMenuCd: string;         // parent menu code ("A--------" for top-level)
-  lblCd: string;            // i18n label code
-  menuSeq: number;          // sequence
-  menuDpth: number;         // depth (1 = top-level, 2 = sub, 3 = leaf)
-  menuNmDisplay: string;    // display name in Korean (may have leading spaces — trim before use)
-  menuLblVal?: string;      // multilingual label value from label table (locale-dependent via X-Lang)
-  menuUrlAddr?: string;     // URL path for leaf menus (absent on parent menus)
-  menuAuthrt?: string;      // Role-based permission (RD=read, WT=write, AL=all) — present only in /my response
-  menuExpsrYn?: string;     // Show in Menu: 'N' = kept for routing/permissions, hidden in the rail/LNB
-  sortPath: string;         // sort order string (e.g. "001-001")
-  children: MnuResponse[];  // /my returns a nested tree, /all returns an empty array
+  menuCd: string; // unique menu code (e.g. "A01------")
+  upMenuCd: string; // parent menu code ("A--------" for top-level)
+  lblCd: string; // i18n label code
+  menuSeq: number; // sequence
+  menuDpth: number; // depth (1 = top-level, 2 = sub, 3 = leaf)
+  menuNmDisplay: string; // display name in Korean (may have leading spaces — trim before use)
+  menuLblVal?: string; // multilingual label value from label table (locale-dependent via X-Lang)
+  menuUrlAddr?: string; // URL path for leaf menus (absent on parent menus)
+  menuAuthrt?: string; // Role-based permission (RD=read, WT=write, AL=all) — present only in /my response
+  menuExpsrYn?: string; // Show in Menu: 'N' = kept for routing/permissions, hidden in the rail/LNB
+  sortPath: string; // sort order string (e.g. "001-001")
+  children: MnuResponse[]; // /my returns a nested tree, /all returns an empty array
 }
 
 // ── Menu name → Ant Design icon name mapping ──────────────────────────────────
 
 // Ordered: first keyword match wins. Covers VAMC NPL Admin domain names.
 const MENU_ICON_RULES: Array<{ keywords: string[]; icon: string }> = [
-  { keywords: ['member'],                                                      icon: 'UserOutlined' },
-  { keywords: ['trade', 'deal', 'contract', 'application', 'request'],         icon: 'FileTextOutlined' },
-  { keywords: ['npl', 'bond', 'loan', 'collateral', 'debtor', 'creditor'],     icon: 'BankOutlined' },
-  { keywords: ['content', 'notice', 'news', 'announcement', 'inquiry', 'faq', 'banner'], icon: 'ReadOutlined' },
-  { keywords: ['statistic', 'stats'],                                          icon: 'BarChartOutlined' },
-  { keywords: ['auction', 'bid'],                                              icon: 'ShoppingOutlined' },
-  { keywords: ['system', 'operation'],                                         icon: 'SettingOutlined' },
-  { keywords: ['dashboard', 'home', 'main'],                                   icon: 'DashboardOutlined' },
-  { keywords: ['user', 'admin'],                                               icon: 'TeamOutlined' },
-  { keywords: ['permission', 'authority', 'role', 'menu'],                     icon: 'SafetyOutlined' },
-  { keywords: ['code'],                                                        icon: 'CodeOutlined' },
-  { keywords: ['batch'],                                                       icon: 'ClockCircleOutlined' },
-  { keywords: ['notification', 'alert'],                                       icon: 'BellOutlined' },
+  { keywords: ['member'], icon: 'UserOutlined' },
+  { keywords: ['trade', 'deal', 'contract', 'application', 'request'], icon: 'FileTextOutlined' },
+  { keywords: ['npl', 'bond', 'loan', 'collateral', 'debtor', 'creditor'], icon: 'BankOutlined' },
+  {
+    keywords: ['content', 'notice', 'news', 'announcement', 'inquiry', 'faq', 'banner'],
+    icon: 'ReadOutlined',
+  },
+  { keywords: ['statistic', 'stats'], icon: 'BarChartOutlined' },
+  { keywords: ['auction', 'bid'], icon: 'ShoppingOutlined' },
+  { keywords: ['system', 'operation'], icon: 'SettingOutlined' },
+  { keywords: ['dashboard', 'home', 'main'], icon: 'DashboardOutlined' },
+  { keywords: ['user', 'admin'], icon: 'TeamOutlined' },
+  { keywords: ['permission', 'authority', 'role', 'menu'], icon: 'SafetyOutlined' },
+  { keywords: ['code'], icon: 'CodeOutlined' },
+  { keywords: ['batch'], icon: 'ClockCircleOutlined' },
+  { keywords: ['notification', 'alert'], icon: 'BellOutlined' },
 ];
 
 function resolveMenuIcon(menuNm: string): string {

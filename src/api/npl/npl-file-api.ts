@@ -37,7 +37,9 @@ export async function uploadNplFiles(
 }
 
 export const deleteNplFile = (target: NplFileTarget, file: TradeFile) =>
-  apiDelete<void>(`${BASE}/${encodeURIComponent(file.fileUnqId)}/${file.fileSeq ?? 0}?target=${target}`);
+  apiDelete<void>(
+    `${BASE}/${encodeURIComponent(file.fileUnqId)}/${file.fileSeq ?? 0}?target=${target}`,
+  );
 
 /** Photo / video content for a thumbnail or player (needs the bearer token, so an `<img src>` cannot load it). */
 export async function getNplFileBlob(url: string): Promise<Blob> {

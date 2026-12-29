@@ -17,7 +17,13 @@ function ReadOnly({ value }: { value?: string | null }) {
   return <TextInput value={value || '-'} readOnly className={styles.readOnly} />;
 }
 
-export default function NotificationHistoryDetailModal({ logId, onClose }: { logId: string; onClose: () => void }) {
+export default function NotificationHistoryDetailModal({
+  logId,
+  onClose,
+}: {
+  logId: string;
+  onClose: () => void;
+}) {
   const { data, isFetching, isError, error } = useNotificationHistory(logId);
   const failed = data?.sndngScsYn === 'N';
 
@@ -27,13 +33,17 @@ export default function NotificationHistoryDetailModal({ logId, onClose }: { log
         {isError && <p className={styles.errorText}>{error.message}</p>}
         <SysFieldGrid columns={3}>
           <SysField label="Sent At">
-            <ReadOnly value={data ? formatSysDateTime(data.notiSndngDt, { withSeconds: true }) : undefined} />
+            <ReadOnly
+              value={data ? formatSysDateTime(data.notiSndngDt, { withSeconds: true }) : undefined}
+            />
           </SysField>
           <SysField label="Send Result">
             <ResultBadge value={data?.sndngScsYn} />
           </SysField>
           <SysField label="Channel">
-            <ReadOnly value={data ? (NOTI_CHANNEL_LABELS[data.notiMediaSe] ?? data.notiMediaSe) : undefined} />
+            <ReadOnly
+              value={data ? (NOTI_CHANNEL_LABELS[data.notiMediaSe] ?? data.notiMediaSe) : undefined}
+            />
           </SysField>
           <SysField label="Service">
             <ReadOnly value={data?.notiSrvcNm} />
@@ -42,7 +52,9 @@ export default function NotificationHistoryDetailModal({ logId, onClose }: { log
             <ReadOnly value={data?.notiTmplCd} />
           </SysField>
           <SysField label="Recipient Type">
-            <ReadOnly value={data?.notiRcvrSeCd ? NOTI_RECIPIENT_LABELS[data.notiRcvrSeCd] : undefined} />
+            <ReadOnly
+              value={data?.notiRcvrSeCd ? NOTI_RECIPIENT_LABELS[data.notiRcvrSeCd] : undefined}
+            />
           </SysField>
           <SysField label="Recipient" span="full">
             <ReadOnly value={data?.notiRcvrAddr} />

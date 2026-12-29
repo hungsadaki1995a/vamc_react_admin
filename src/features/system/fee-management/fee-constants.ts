@@ -40,7 +40,8 @@ export function formatFeeNumber(value?: number | null): string {
 
 /** Fee column: amount for Fixed, % for Rate. */
 export function feeValueText(fee: Pick<Fee, 'method' | 'fee' | 'rate'>): string {
-  if (fee.method === 'TRF') return fee.rate === undefined || fee.rate === null ? '-' : `${formatFeeNumber(fee.rate)}%`;
+  if (fee.method === 'TRF')
+    return fee.rate === undefined || fee.rate === null ? '-' : `${formatFeeNumber(fee.rate)}%`;
   return formatFeeNumber(fee.fee);
 }
 
@@ -51,4 +52,5 @@ export const amountFormatter = (value?: number | string) => {
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   return dec === undefined ? grouped : `${grouped},${dec}`;
 };
-export const amountParser = (value?: string) => Number((value ?? '').replace(/\./g, '').replace(',', '.'));
+export const amountParser = (value?: string) =>
+  Number((value ?? '').replace(/\./g, '').replace(',', '.'));

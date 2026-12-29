@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import type { BatchHistoryItem } from '@/api/system/batch-api';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
-import { DateTimeText, ResultBadge, SysPager, SysTable, UseBadge } from '@/components/common/sys-ui/SysListUi';
+import {
+  DateTimeText,
+  ResultBadge,
+  SysPager,
+  SysTable,
+  UseBadge,
+} from '@/components/common/sys-ui/SysListUi';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import type { SortState } from '@/hooks/use-paged-list';
 import { toResult } from './batch-utils';
@@ -60,7 +66,12 @@ export default function BatchHistoryModal({ jobName, onClose }: BatchHistoryModa
   ];
 
   return (
-    <SysFormModal open title="Batch Execution History" onCancel={onClose} width={HISTORY_MODAL_WIDTH}>
+    <SysFormModal
+      open
+      title="Batch Execution History"
+      onCancel={onClose}
+      width={HISTORY_MODAL_WIDTH}
+    >
       {/* Job information: Job Name, then Cron and Use on the second line. */}
       <div className={styles.jobInfo}>
         <div className={styles.jobInfoRow}>

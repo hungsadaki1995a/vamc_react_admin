@@ -28,7 +28,14 @@ async function openRailLeaf(page: Page, label: string): Promise<void> {
   for (let i = 0; i < count; i += 1) {
     await items.nth(i).click();
     await page.waitForTimeout(150);
-    if (((await activeTab(page).innerText().catch(() => '')) ?? '').includes(label)) return;
+    if (
+      (
+        (await activeTab(page)
+          .innerText()
+          .catch(() => '')) ?? ''
+      ).includes(label)
+    )
+      return;
   }
   throw new Error(`Rail menu not found: ${label}`);
 }
@@ -97,7 +104,9 @@ export function watchProblems(page: Page): PageProblems {
   page.on('response', (r) => {
     const url = new URL(r.url());
     if (url.pathname.startsWith('/api/') && r.status() >= 400) {
-      problems.failedApi.push(`${r.request().method()} ${url.pathname}${url.search} → ${r.status()}`);
+      problems.failedApi.push(
+        `${r.request().method()} ${url.pathname}${url.search} → ${r.status()}`,
+      );
     }
   });
   return problems;
@@ -108,7 +117,9 @@ export function watchProblems(page: Page): PageProblems {
  * layout). It no longer carries antd's .ant-modal-confirm, so it is found by the Popup message body.
  */
 export function messageDialog(page: Page): Locator {
-  return page.locator('.ant-modal').filter({ visible: true, has: page.locator('[class*="messageBody"]') });
+  return page
+    .locator('.ant-modal')
+    .filter({ visible: true, has: page.locator('[class*="messageBody"]') });
 }
 
 /** Visible antd modal (popup) on top. */

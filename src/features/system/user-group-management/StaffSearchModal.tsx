@@ -45,10 +45,22 @@ const columns: TableColumnsType<EmployeeLookup> = [
   { title: 'Employee No.', dataIndex: 'empNo', sorter: true, width: 119, align: 'center' },
   { title: 'Name', dataIndex: 'empNm', sorter: true, width: 201, ellipsis: true },
   { title: 'Department', key: 'department', width: 157, ellipsis: true, render: () => '-' },
-  { title: 'Position', dataIndex: 'jbpsNm', sorter: true, ellipsis: true, render: (v?: string) => v || '-' },
+  {
+    title: 'Position',
+    dataIndex: 'jbpsNm',
+    sorter: true,
+    ellipsis: true,
+    render: (v?: string) => v || '-',
+  },
 ];
 
-export default function StaffSearchModal({ roleGroupId, roleId, saving, onClose, onSelect }: StaffSearchModalProps) {
+export default function StaffSearchModal({
+  roleGroupId,
+  roleId,
+  saving,
+  onClose,
+  onSelect,
+}: StaffSearchModalProps) {
   const list = usePagedList<Filter>(INITIAL_FILTER);
   const search: EmployeeLookupSearch = {
     empNo: list.applied.empNo.trim(),
@@ -108,7 +120,10 @@ export default function StaffSearchModal({ roleGroupId, roleId, saving, onClose,
           loading={isFetching}
         />
         <div className={styles.staffResults}>
-          <SysSectionHeader total={total} actions={picked.length > 0 ? <span>{picked.length} selected</span> : undefined} />
+          <SysSectionHeader
+            total={total}
+            actions={picked.length > 0 ? <span>{picked.length} selected</span> : undefined}
+          />
           <SysTable<EmployeeLookup>
             rowKey="empNo"
             tableLayout="fixed"
@@ -125,7 +140,12 @@ export default function StaffSearchModal({ roleGroupId, roleId, saving, onClose,
               onChange: (keys) => setPicked(keys.map(String)),
             }}
           />
-          <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
+          <SysPager
+            page={list.page}
+            pageSize={SYS_PAGE_SIZE}
+            total={total}
+            onChange={list.setPage}
+          />
         </div>
       </div>
     </SysFormModal>

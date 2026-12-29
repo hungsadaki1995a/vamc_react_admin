@@ -41,10 +41,20 @@ interface TemplateFilter {
   keyword: string;
 }
 
-const INITIAL_FILTER: TemplateFilter = { procGrpCd: ALL, zaloSndMode: ALL, useYn: ALL, keyword: '' };
+const INITIAL_FILTER: TemplateFilter = {
+  procGrpCd: ALL,
+  zaloSndMode: ALL,
+  useYn: ALL,
+  keyword: '',
+};
 
 function toSearch(filter: TemplateFilter): ZaloTemplateSearch {
-  return { procGrpCd: filter.procGrpCd, zaloSndMode: filter.zaloSndMode, useYn: filter.useYn, keyword: filter.keyword.trim() };
+  return {
+    procGrpCd: filter.procGrpCd,
+    zaloSndMode: filter.zaloSndMode,
+    useYn: filter.useYn,
+    keyword: filter.keyword.trim(),
+  };
 }
 
 function buildColumns(t: TFunction): TableColumnsType<ZaloTemplate> {
@@ -56,7 +66,9 @@ function buildColumns(t: TFunction): TableColumnsType<ZaloTemplate> {
       align: 'center',
       width: 84,
       render: (v: YesNo) => (
-        <StatusBadge tone={v === 'Y' ? 'blue' : 'gray'}>{t(v === 'Y' ? 'zalo.common.active' : 'zalo.common.inactive')}</StatusBadge>
+        <StatusBadge tone={v === 'Y' ? 'blue' : 'gray'}>
+          {t(v === 'Y' ? 'zalo.common.active' : 'zalo.common.inactive')}
+        </StatusBadge>
       ),
     },
     {
@@ -112,7 +124,10 @@ export default function ZaloTemplateManagement() {
 
   const processOptions = [
     { value: ALL, label: t('zalo.common.all') },
-    ...ZALO_PROCESS_GROUPS.map((code) => ({ value: code, label: codeLabel('zalo.processes', code) })),
+    ...ZALO_PROCESS_GROUPS.map((code) => ({
+      value: code,
+      label: codeLabel('zalo.processes', code),
+    })),
   ];
   const channelOptions = [
     { value: ALL, label: t('zalo.common.all') },
@@ -129,11 +144,19 @@ export default function ZaloTemplateManagement() {
     <SysPage>
       <SysTitleBar
         title={t('zalo.templates.title')}
-        breadcrumb={[t('zalo.breadcrumb.root'), t('zalo.breadcrumb.notification'), t('zalo.templates.title')]}
+        breadcrumb={[
+          t('zalo.breadcrumb.root'),
+          t('zalo.breadcrumb.notification'),
+          t('zalo.templates.title'),
+        ]}
       />
       <SysFilterPanel>
         <SysFilterItem label={t('zalo.templates.filter.process')}>
-          <AppSelect<string> value={list.draft.procGrpCd} options={processOptions} onChange={(procGrpCd) => list.setDraft({ procGrpCd })} />
+          <AppSelect<string>
+            value={list.draft.procGrpCd}
+            options={processOptions}
+            onChange={(procGrpCd) => list.setDraft({ procGrpCd })}
+          />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.templates.filter.channel')}>
           <AppSelect<ZaloSendMode | ''>
@@ -143,7 +166,11 @@ export default function ZaloTemplateManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.templates.filter.use')}>
-          <AppSelect<YesNo | ''> value={list.draft.useYn} options={useOptions} onChange={(useYn) => list.setDraft({ useYn })} />
+          <AppSelect<YesNo | ''>
+            value={list.draft.useYn}
+            options={useOptions}
+            onChange={(useYn) => list.setDraft({ useYn })}
+          />
         </SysFilterItem>
         <SysFilterItem label={t('zalo.common.keyword')}>
           <TextInput
@@ -152,11 +179,27 @@ export default function ZaloTemplateManagement() {
             allowClear
             maxLength={100}
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
-            onPressEnter={() => leaveDetail(() => { if (!list.search()) void refetch(); })}
+            onPressEnter={() =>
+              leaveDetail(() => {
+                if (!list.search()) void refetch();
+              })
+            }
           />
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={() => leaveDetail(() => { if (!list.reset()) void refetch(); })} onSearch={() => leaveDetail(() => { if (!list.search()) void refetch(); })} loading={isFetching} />
+      <SysSearchActions
+        onReset={() =>
+          leaveDetail(() => {
+            if (!list.reset()) void refetch();
+          })
+        }
+        onSearch={() =>
+          leaveDetail(() => {
+            if (!list.search()) void refetch();
+          })
+        }
+        loading={isFetching}
+      />
       <SysSplit
         ratio="384px minmax(0, 1fr)"
         left={
@@ -164,7 +207,13 @@ export default function ZaloTemplateManagement() {
             <SysSectionHeader
               title={t('zalo.templates.listTitle')}
               total={total}
-              actions={<SysExcelButton loading={excel.isPending} onClick={() => excel.mutate(search)} disabled={total === 0} />}
+              actions={
+                <SysExcelButton
+                  loading={excel.isPending}
+                  onClick={() => excel.mutate(search)}
+                  disabled={total === 0}
+                />
+              }
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModal({ source: null })}>
@@ -186,7 +235,12 @@ export default function ZaloTemplateManagement() {
                 if (row.tplCd !== selected?.tplCd) leaveDetail(() => setSelectedCd(row.tplCd));
               }}
             />
-            <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={(page) => leaveDetail(() => list.setPage(page))} />
+            <SysPager
+              page={list.page}
+              pageSize={SYS_PAGE_SIZE}
+              total={total}
+              onChange={(page) => leaveDetail(() => list.setPage(page))}
+            />
           </div>
         }
         right={

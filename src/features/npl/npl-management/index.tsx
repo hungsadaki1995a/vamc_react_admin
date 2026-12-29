@@ -67,7 +67,10 @@ type FormTarget = NplDetail | 'new' | null;
 
 export default function NplManagement() {
   const { canWrite } = useMenuPermission();
-  const list = usePagedList<NplFilter>(INITIAL_FILTER, { pageSize: SYS_CODE_PAGE_SIZE, defaultSort: DEFAULT_SORT });
+  const list = usePagedList<NplFilter>(INITIAL_FILTER, {
+    pageSize: SYS_CODE_PAGE_SIZE,
+    defaultSort: DEFAULT_SORT,
+  });
   const search = toNplSearch(list.applied);
   const { data, isFetching, refetch } = useNpls(search, list.pageQuery);
   const codes = useNplFilterCodes();
@@ -100,8 +103,22 @@ export default function NplManagement() {
         </button>
       ),
     },
-    { title: 'Asset Category', dataIndex: 'nplAstSeCd', sorter: true, width: 133, align: 'center', render: assetCategory },
-    { title: 'NPL Name', dataIndex: 'bndNm', sorter: true, width: 160, ellipsis: true, render: (v?: string) => v || '-' },
+    {
+      title: 'Asset Category',
+      dataIndex: 'nplAstSeCd',
+      sorter: true,
+      width: 133,
+      align: 'center',
+      render: assetCategory,
+    },
+    {
+      title: 'NPL Name',
+      dataIndex: 'bndNm',
+      sorter: true,
+      width: 160,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Disclosure Status',
       dataIndex: 'expsrYn',
@@ -130,7 +147,13 @@ export default function NplManagement() {
         ),
     },
     { title: 'NPL Term', key: 'term', width: 96, align: 'center', render: none },
-    { title: 'Currency', dataIndex: 'crncCd', width: 96, align: 'center', render: (v?: string) => v || '-' },
+    {
+      title: 'Currency',
+      dataIndex: 'crncCd',
+      width: 96,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Total Outstanding Principal',
       dataIndex: 'prnBlncOn',
@@ -139,11 +162,37 @@ export default function NplManagement() {
       align: 'right',
       render: (_, row) => formatMoney(totalPrincipal(row), row.crncCd),
     },
-    { title: 'Balance Reference Date', key: 'balanceDt', width: 179, align: 'center', render: none },
-    { title: 'Internal Debt Classification', key: 'internalClass', width: 196, align: 'center', render: none },
-    { title: 'Collaterals', dataIndex: 'cltrAstCnt', sorter: true, width: 106, align: 'right', render: (v?: number) => v ?? 0 },
+    {
+      title: 'Balance Reference Date',
+      key: 'balanceDt',
+      width: 179,
+      align: 'center',
+      render: none,
+    },
+    {
+      title: 'Internal Debt Classification',
+      key: 'internalClass',
+      width: 196,
+      align: 'center',
+      render: none,
+    },
+    {
+      title: 'Collaterals',
+      dataIndex: 'cltrAstCnt',
+      sorter: true,
+      width: 106,
+      align: 'right',
+      render: (v?: number) => v ?? 0,
+    },
     { title: 'Watchlisted', key: 'watchlisted', width: 112, align: 'right', render: none },
-    { title: 'LOT', dataIndex: 'bndLotNo', sorter: true, width: 174, align: 'center', render: (v?: string) => v || '-' },
+    {
+      title: 'LOT',
+      dataIndex: 'bndLotNo',
+      sorter: true,
+      width: 174,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
     { title: 'Modified By', dataIndex: 'mdfcnByNm', sorter: true, width: 140, render: maskName },
     {
       title: 'Modified Date',
@@ -167,14 +216,20 @@ export default function NplManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label="In LOT">
-          <AppRadio.Group value={list.draft.lotYn} onChange={(e) => list.setDraft({ lotYn: e.target.value })}>
+          <AppRadio.Group
+            value={list.draft.lotYn}
+            onChange={(e) => list.setDraft({ lotYn: e.target.value })}
+          >
             <AppRadio value={ALL}>All</AppRadio>
             <AppRadio value="Y">Yes</AppRadio>
             <AppRadio value="N">No</AppRadio>
           </AppRadio.Group>
         </SysFilterItem>
         <SysFilterItem label="Asset Category" span={2}>
-          <AppRadio.Group value={list.draft.category} onChange={(e) => list.setDraft({ category: e.target.value })}>
+          <AppRadio.Group
+            value={list.draft.category}
+            onChange={(e) => list.setDraft({ category: e.target.value })}
+          >
             <AppRadio value={ALL}>All</AppRadio>
             {codes.categories
               .filter(({ value }) => value !== MEMBER_REGISTERED)
@@ -192,7 +247,9 @@ export default function NplManagement() {
               value={list.draft.searchBy}
               options={SEARCH_BY_OPTIONS}
               popupMatchSelectWidth={false}
-              onChange={(searchBy) => list.setDraft({ searchBy: searchBy as NplFilter['searchBy'] })}
+              onChange={(searchBy) =>
+                list.setDraft({ searchBy: searchBy as NplFilter['searchBy'] })
+              }
             />
             <TextInput
               className={styles.searchByInput}
@@ -228,7 +285,10 @@ export default function NplManagement() {
           />
         </SysFilterItem>
         <SysFilterItem label="Deleted NPL">
-          <AppCheckbox checked={list.draft.deleted} onChange={(e) => list.setDraft({ deleted: e.target.checked })}>
+          <AppCheckbox
+            checked={list.draft.deleted}
+            onChange={(e) => list.setDraft({ deleted: e.target.checked })}
+          >
             Show deleted NPLs only
           </AppCheckbox>
         </SysFilterItem>
@@ -261,7 +321,12 @@ export default function NplManagement() {
           sort={list.sort}
           onSortChange={list.setSort}
         />
-        <SysPager page={list.page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={list.setPage} />
+        <SysPager
+          page={list.page}
+          pageSize={SYS_CODE_PAGE_SIZE}
+          total={total}
+          onChange={list.setPage}
+        />
       </div>
 
       {detailCd && (

@@ -86,15 +86,16 @@ export const useMenuStore = create<MenuStore>()(
         }),
       setServerMenus: (menus) => set({ serverMenus: menus }),
       clearServerMenus: () => set({ menuTrees: [], menuLocale: null, serverMenus: [] }),
-      resetNavState: () => set({ activeRailKey: null, flyoutVisible: false, openKeys: [], selectedKey: null }),
+      resetNavState: () =>
+        set({ activeRailKey: null, flyoutVisible: false, openKeys: [], selectedKey: null }),
 
       loadMenuForProject: async () => {
         if (get().menuLoading) return;
 
-        const userId    = useAuthStore.getState().user?.usrId ?? '_';
+        const userId = useAuthStore.getState().user?.usrId ?? '_';
         const projectId = useProjectStore.getState().activeProject?.id ?? '_';
-        const locale    = useLocaleStore.getState().locale;
-        const cacheKey  = `menus:${userId}:${projectId}:${locale}`;
+        const locale = useLocaleStore.getState().locale;
+        const cacheKey = `menus:${userId}:${projectId}:${locale}`;
 
         // Only reuse login menuTrees when they were fetched for the active locale.
         const existingTrees = get().menuTrees;
@@ -105,12 +106,18 @@ export const useMenuStore = create<MenuStore>()(
           return;
         }
 
-        const cached = await idbGet<{ trees: MenuTreeItem[]; items: MenuItem[] } | MenuItem[]>(cacheKey);
+        const cached = await idbGet<{ trees: MenuTreeItem[]; items: MenuItem[] } | MenuItem[]>(
+          cacheKey,
+        );
         if (cached) {
           if (Array.isArray(cached.data)) {
             set({ serverMenus: cached.data });
           } else {
-            set({ menuTrees: cached.data.trees, menuLocale: locale, serverMenus: cached.data.items });
+            set({
+              menuTrees: cached.data.trees,
+              menuLocale: locale,
+              serverMenus: cached.data.items,
+            });
           }
           // Always revalidate in background (SWR)
           fetchAuthMenuResult()
@@ -118,7 +125,9 @@ export const useMenuStore = create<MenuStore>()(
               set({ menuTrees: fresh.trees, menuLocale: locale, serverMenus: fresh.items });
               idbSet(cacheKey, fresh);
             })
-            .catch(() => { /* Keep cached menus on error */ });
+            .catch(() => {
+              /* Keep cached menus on error */
+            });
           return;
         }
 
@@ -126,7 +135,12 @@ export const useMenuStore = create<MenuStore>()(
         set({ menuLoading: true });
         try {
           const fresh = await fetchAuthMenuResult();
-          set({ menuTrees: fresh.trees, menuLocale: locale, serverMenus: fresh.items, menuLoading: false });
+          set({
+            menuTrees: fresh.trees,
+            menuLocale: locale,
+            serverMenus: fresh.items,
+            menuLoading: false,
+          });
           idbSet(cacheKey, fresh);
         } catch {
           set({ menuLoading: false });
@@ -134,10 +148,10 @@ export const useMenuStore = create<MenuStore>()(
       },
 
       invalidateMenuCache: async () => {
-        const userId    = useAuthStore.getState().user?.usrId ?? '_';
+        const userId = useAuthStore.getState().user?.usrId ?? '_';
         const projectId = useProjectStore.getState().activeProject?.id ?? '_';
-        const locale    = useLocaleStore.getState().locale;
-        const cacheKey  = `menus:${userId}:${projectId}:${locale}`;
+        const locale = useLocaleStore.getState().locale;
+        const cacheKey = `menus:${userId}:${projectId}:${locale}`;
         await idbDelete(cacheKey);
         // Reset menuLoading guard and immediately re-fetch
         set({ menuLoading: false });

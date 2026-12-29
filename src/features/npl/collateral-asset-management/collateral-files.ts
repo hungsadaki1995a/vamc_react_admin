@@ -17,7 +17,9 @@ const VIDEO_MAX_BYTES = 200 * MB;
 const PHOTO_MAX_COUNT = 20;
 const VIDEO_MAX_COUNT = 3;
 
-export const MEDIA_ACCEPT = [...PHOTO_EXTENSIONS, ...VIDEO_EXTENSIONS].map((extension) => `.${extension}`).join(',');
+export const MEDIA_ACCEPT = [...PHOTO_EXTENSIONS, ...VIDEO_EXTENSIONS]
+  .map((extension) => `.${extension}`)
+  .join(',');
 
 export const isVideo = (name: string) => VIDEO_EXTENSIONS.includes(fileExtension(name));
 const isPhoto = (name: string) => PHOTO_EXTENSIONS.includes(fileExtension(name));
@@ -28,7 +30,9 @@ export const mainPhoto = (media: NplFile[]) => media.find((file) => !isVideo(fil
 /** Message key when the files together are over a limit. */
 export function mediaError(current: NplFile[], added: File[]) {
   const allowed = (file: File) =>
-    isVideo(file.name) ? file.size <= VIDEO_MAX_BYTES : isPhoto(file.name) && file.size <= PHOTO_MAX_BYTES;
+    isVideo(file.name)
+      ? file.size <= VIDEO_MAX_BYTES
+      : isPhoto(file.name) && file.size <= PHOTO_MAX_BYTES;
   if (!added.every(allowed)) return 'messages.npl.cltrMediaInvalid' as const;
   const names = [...current, ...added].map((file) => file.name);
   const videos = names.filter(isVideo).length;
@@ -40,7 +44,12 @@ export function mediaError(current: NplFile[], added: File[]) {
 
 /** Request fields holding the file groups. */
 type FileGroup = 'evlFileUnqId' | 'lglDcmntFileUnqId' | 'rprsImgFileUnqId' | 'cltrAstImgMltFile';
-const GROUPS: FileGroup[] = ['evlFileUnqId', 'lglDcmntFileUnqId', 'rprsImgFileUnqId', 'cltrAstImgMltFile'];
+const GROUPS: FileGroup[] = [
+  'evlFileUnqId',
+  'lglDcmntFileUnqId',
+  'rprsImgFileUnqId',
+  'cltrAstImgMltFile',
+];
 
 export interface CollateralFiles {
   evaluation: NplFile[];
@@ -73,7 +82,11 @@ function filesOf(group: FileGroup, { evaluation, legal, media }: CollateralFiles
   return media.filter((file) => (file === main) === (group === 'rprsImgFileUnqId'));
 }
 
-async function upload(stored: CollateralStoredFiles, files: CollateralFiles, groups: FileGroup[]): Promise<void> {
+async function upload(
+  stored: CollateralStoredFiles,
+  files: CollateralFiles,
+  groups: FileGroup[],
+): Promise<void> {
   for (const group of groups) {
     const kind = group === 'evlFileUnqId' || group === 'lglDcmntFileUnqId' ? 'files' : 'media';
     await uploadPending('collateral', kind, stored, group, filesOf(group, files));
@@ -82,10 +95,17 @@ async function upload(stored: CollateralStoredFiles, files: CollateralFiles, gro
 
 /** Before saving: files of groups the record does not have yet. They belong to nothing until the save succeeds. */
 export const uploadNewGroups = (stored: CollateralStoredFiles, files: CollateralFiles) =>
-  upload(stored, files, GROUPS.filter((group) => !stored.groups[group]));
+  upload(
+    stored,
+    files,
+    GROUPS.filter((group) => !stored.groups[group]),
+  );
 
 /** After saving: the groups of the record change only once the save went through. */
-export async function syncStoredGroups(stored: CollateralStoredFiles, files: CollateralFiles): Promise<void> {
+export async function syncStoredGroups(
+  stored: CollateralStoredFiles,
+  files: CollateralFiles,
+): Promise<void> {
   await deleteRemoved('collateral', stored, [...files.evaluation, ...files.legal, ...files.media]);
   await upload(stored, files, GROUPS);
 }

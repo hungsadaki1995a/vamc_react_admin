@@ -33,12 +33,16 @@ let savedRule: RuleBody | undefined;
 
 /** Value cell of a SysField, found by its label text. */
 function field(scope: Locator, label: string): Locator {
-  return scope.locator(`xpath=.//div[./span[normalize-space(text()[1])="${label}"]]/following-sibling::div[1]`);
+  return scope.locator(
+    `xpath=.//div[./span[normalize-space(text()[1])="${label}"]]/following-sibling::div[1]`,
+  );
 }
 
 /** Header cell value ("Zalo Channel | Sending [Stop]"), found by its label. */
 function statCell(scope: Locator, label: string): Locator {
-  return scope.locator(`xpath=.//span[normalize-space(text())="${label}"]/following-sibling::span[1]`);
+  return scope.locator(
+    `xpath=.//span[normalize-space(text())="${label}"]/following-sibling::span[1]`,
+  );
 }
 
 function toast(page: Page): Locator {
@@ -58,13 +62,20 @@ async function shot(page: Page, name: string): Promise<void> {
 async function restoreRule(): Promise<void> {
   if (!savedRule) return;
   const { useYn, ...body } = savedRule;
-  await zaloApi('PUT', RULE_PATH, { ...body, efctEndDt: body.efctEndDt ?? null, lmtExpln: body.lmtExpln ?? '' });
+  await zaloApi('PUT', RULE_PATH, {
+    ...body,
+    efctEndDt: body.efctEndDt ?? null,
+    lmtExpln: body.lmtExpln ?? '',
+  });
   await zaloApi('PATCH', `${RULE_PATH}/use`, { useYn });
 }
 
 test.describe('Zalo ERP screens', () => {
   test.describe.configure({ mode: 'serial' });
-  test.skip(process.env.E2E_ZALO_DEMO !== '1', 'Set E2E_ZALO_DEMO=1 to run the Zalo ERP screens (writes data).');
+  test.skip(
+    process.env.E2E_ZALO_DEMO !== '1',
+    'Set E2E_ZALO_DEMO=1 to run the Zalo ERP screens (writes data).',
+  );
 
   test.beforeAll(async () => {
     const { status, data } = await zaloApi<ZaloStatusBody>('GET', '/api/v1/zalo/status');
@@ -81,7 +92,9 @@ test.describe('Zalo ERP screens', () => {
     await zaloApi('POST', '/api/v1/zalo/limits/channel/resume');
   });
 
-  test('limit rules → rule edit → page tabs → channel stop / resume', async ({ page }, testInfo) => {
+  test('limit rules → rule edit → page tabs → channel stop / resume', async ({
+    page,
+  }, testInfo) => {
     await forceEnglish(page);
     const problems = watchProblems(page);
     await page.goto('/members');
@@ -184,7 +197,9 @@ test.describe('Zalo ERP screens', () => {
     const panel = activePanel(page);
     await expect(statCell(panel, 'Mode')).toContainText('Demo (simulated)');
     await expect(statCell(panel, 'Connection')).toContainText('Not connected');
-    await expect(field(panel, 'App Secret / OA Secret')).toContainText('never shown or stored here');
+    await expect(field(panel, 'App Secret / OA Secret')).toContainText(
+      'never shown or stored here',
+    );
     await expect(field(panel, 'Last Check')).toContainText('Not checked in this session');
     await panel.getByRole('button', { name: 'Test Connection' }).click();
     await expect(toast(page)).toContainText('Demo mode: no call was made to Zalo');

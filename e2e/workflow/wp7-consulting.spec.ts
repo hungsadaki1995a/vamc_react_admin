@@ -1,6 +1,21 @@
 import { expect, test } from '@playwright/test';
-import { api, getContract, prepareConsultingContractOf, requestFollowUpAsMember, shot } from '../support/trade-setup';
-import { CONTRACT_MENU, confirmApproval, modalTitled, openContract, openScreen, pickOption, staffPage, uploadSamplePdf } from '../support/workflow-ui';
+import {
+  api,
+  getContract,
+  prepareConsultingContractOf,
+  requestFollowUpAsMember,
+  shot,
+} from '../support/trade-setup';
+import {
+  CONTRACT_MENU,
+  confirmApproval,
+  modalTitled,
+  openContract,
+  openScreen,
+  pickOption,
+  staffPage,
+  uploadSamplePdf,
+} from '../support/workflow-ui';
 
 // WP7 acceptance: consulting contract of a seed member (TV00000006 / 09 / 03) (seed application in processing → contract in progress,
 // advance paid, by the API fixture) → consultant (not the officer) → report draft → report approval → completion →
@@ -18,8 +33,13 @@ let MEMBER = MEMBERS[0];
 let ctrtCd = '';
 let srvcAplyId = '';
 
-type ConsultingRow = { cnsltEmpNo?: string; cnsltRptpSttsCd?: string; additionalConsultations?: { adtnId: string; adtnSttsCd?: string; rqstCn?: string }[] };
-const consulting = async () => (await getContract('consulting', ctrtCd)) as unknown as ConsultingRow;
+type ConsultingRow = {
+  cnsltEmpNo?: string;
+  cnsltRptpSttsCd?: string;
+  additionalConsultations?: { adtnId: string; adtnSttsCd?: string; rqstCn?: string }[];
+};
+const consulting = async () =>
+  (await getContract('consulting', ctrtCd)) as unknown as ConsultingRow;
 
 test.beforeAll(async () => {
   for (const member of MEMBERS) {
@@ -35,9 +55,16 @@ test.beforeAll(async () => {
 });
 
 test('W7-1 assign the consultant (the officer cannot be chosen)', async ({ browser }) => {
-  test.info().annotations.push({ type: 'record', description: `consulting ${srvcAplyId} → contract ${ctrtCd}` });
+  test.info().annotations.push({
+    type: 'record',
+    description: `consulting ${srvcAplyId} → contract ${ctrtCd}`,
+  });
   // The flow lets the approver assign the consultant (WP8 round 2); the button follows ASSIGN_CONSULTANT.
-  const assigner = (await getContract('consulting', ctrtCd, 'appr01')).availableActions?.includes('ASSIGN_CONSULTANT') ? 'appr01' : 'prcs01';
+  const assigner = (await getContract('consulting', ctrtCd, 'appr01')).availableActions?.includes(
+    'ASSIGN_CONSULTANT',
+  )
+    ? 'appr01'
+    : 'prcs01';
   if (assigner === 'appr01') {
     const officer = await staffPage(browser, 'prcs01');
     const own = await openContract(officer, 'consulting', ctrtCd);
@@ -51,7 +78,9 @@ test('W7-1 assign the consultant (the officer cannot be chosen)', async ({ brows
   await assign.getByRole('button', { name: 'Search' }).click();
   const search = modalTitled(page, 'Consultant Search');
   // Any employed staff member, from GET /employees/lookup (open to trade staff since round 3).
-  const lookup = page.waitForResponse((r) => r.url().includes('/api/v1/employees/lookup') && r.url().includes('empNo=prcs01'));
+  const lookup = page.waitForResponse(
+    (r) => r.url().includes('/api/v1/employees/lookup') && r.url().includes('empNo=prcs01'),
+  );
   await search.locator('input').first().fill('prcs01');
   await search.locator('input').first().press('Enter');
   expect((await lookup).status()).toBe(200);
@@ -67,13 +96,17 @@ test('W7-1 assign the consultant (the officer cannot be chosen)', async ({ brows
   await page.context().close();
 });
 
-test('W7-2 report draft → approval → completion → published after the remaining fee', async ({ browser }) => {
+test('W7-2 report draft → approval → completion → published after the remaining fee', async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   let page = await staffPage(browser, 'prcs01');
   let popup = await openContract(page, 'consulting', ctrtCd);
   await popup.getByRole('tab', { name: /^Report/ }).click();
   await uploadSamplePdf(popup, 'e2e-report.pdf');
-  await popup.getByPlaceholder('Report summary shown to the member').fill('Debtor restructuring is feasible within 12 months (e2e).');
+  await popup
+    .getByPlaceholder('Report summary shown to the member')
+    .fill('Debtor restructuring is feasible within 12 months (e2e).');
   await popup.getByRole('button', { name: 'Save Report' }).click();
   await expect.poll(async () => (await consulting()).cnsltRptpSttsCd).toBe('DRFT');
   await popup.getByRole('button', { name: 'Request Report Approval' }).click();
@@ -99,7 +132,10 @@ test('W7-2 report draft → approval → completion → published after the rema
   if ((await consulting()).cnsltRptpSttsCd === 'RDY') {
     // The report is published when the remaining fee is paid (flow P9).
     await popup.getByRole('tab', { name: /^Fees/ }).click();
-    const row = popup.locator('.ant-tabs-tabpane-active .ant-table-row').filter({ hasText: 'Unpaid' }).first();
+    const row = popup
+      .locator('.ant-tabs-tabpane-active .ant-table-row')
+      .filter({ hasText: 'Unpaid' })
+      .first();
     await row.getByRole('button', { name: 'Confirm' }).click();
     await modalTitled(page, 'Confirm Fee Payment').getByRole('button', { name: 'Confirm' }).click();
   }
@@ -114,28 +150,42 @@ test('W7-3 follow-up consultation from the member: receive and answer', async ({
   test.setTimeout(120_000);
   // Switch on follow-up requests from the consulting contract board.
   let page = await staffPage(browser, 'prcs01');
-  const setting = page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/settings/additional-consulting'));
+  const setting = page.waitForResponse(
+    (r) => r.request().method() === 'GET' && r.url().includes('/settings/additional-consulting'),
+  );
   const panel = await openScreen(page, CONTRACT_MENU.consulting);
   const toggle = panel.getByRole('switch');
   const current = ((await (await setting).json()) as { data: boolean }).data;
   await expect(toggle).toHaveAttribute('aria-checked', String(current));
   // The switch sends a boolean (R3-09): off then on, or just on.
   if ((await toggle.getAttribute('aria-checked')) === 'true') {
-    const off = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/settings/additional-consulting'));
+    const off = page.waitForRequest(
+      (r) => r.method() === 'PUT' && r.url().includes('/settings/additional-consulting'),
+    );
     await toggle.click();
     expect((await off).postDataJSON()).toEqual({ enabled: false });
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
   }
-  const on = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/settings/additional-consulting'));
+  const on = page.waitForRequest(
+    (r) => r.method() === 'PUT' && r.url().includes('/settings/additional-consulting'),
+  );
   await toggle.click();
   expect((await on).postDataJSON()).toEqual({ enabled: true });
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  expect(await api<boolean>('prcs01', 'GET', '/api/v1/consulting-contracts/settings/additional-consulting')).toBe(true);
+  expect(
+    await api<boolean>(
+      'prcs01',
+      'GET',
+      '/api/v1/consulting-contracts/settings/additional-consulting',
+    ),
+  ).toBe(true);
   await page.context().close();
 
   const question = `Can the restructuring start before the court decision? (e2e ${Date.now()})`;
   await requestFollowUpAsMember(MEMBER.loginId, srvcAplyId, question);
-  const requested = (await consulting()).additionalConsultations?.find((a) => a.rqstCn === question);
+  const requested = (await consulting()).additionalConsultations?.find(
+    (a) => a.rqstCn === question,
+  );
   expect(requested?.adtnSttsCd).toBe('RQST');
   test.info().annotations.push({ type: 'record', description: `follow-up ${requested?.adtnId}` });
 
@@ -150,7 +200,13 @@ test('W7-3 follow-up consultation from the member: receive and answer', async ({
   await answer.locator('textarea').fill('Yes, the creditor committee can approve it first (e2e).');
   await answer.getByRole('button', { name: 'Send Answer' }).click();
   await expect(answer).toBeHidden();
-  await expect.poll(async () => (await consulting()).additionalConsultations?.find((a) => a.rqstCn === question)?.adtnSttsCd).toBe('CMPTN');
+  await expect
+    .poll(
+      async () =>
+        (await consulting()).additionalConsultations?.find((a) => a.rqstCn === question)
+          ?.adtnSttsCd,
+    )
+    .toBe('CMPTN');
   await shot(page, 'wp7-follow-up');
   await page.context().close();
 });

@@ -139,7 +139,6 @@ $icon: var(--color-gray-400, #c9cfdd);
   vertical-align: middle;
 }
 
-
 /* ── Responsive (nice to have — desktop stays the default) ──────────────── */
 @include bp.tablet {
   /* Fixed-layout list: keep the columns readable and scroll sideways in the frame. */

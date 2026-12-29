@@ -16,7 +16,12 @@ import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import type { TermsOption } from './terms-constants';
-import { useCreateTermsPolicy, useDeleteTermsPolicy, useTermsPolicy, useUpdateTermsPolicy } from './use-terms-policies';
+import {
+  useCreateTermsPolicy,
+  useDeleteTermsPolicy,
+  useTermsPolicy,
+  useUpdateTermsPolicy,
+} from './use-terms-policies';
 import styles from './terms-management.module.scss';
 
 // VPA090107P01 Terms Register / Edit (Scheduled) / Detail (In Effect, Previous Version).
@@ -86,7 +91,10 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
         TRM003: ['effectiveDate', t('messages.system.terms.duplicateDate')],
         TRM007: ['effectiveDate', t('messages.system.terms.fromTomorrow')],
       });
-      if (!handled) toast.error(apiErrorCode(e) === 'TRM004' ? t('messages.system.terms.locked') : errorMessage(e));
+      if (!handled)
+        toast.error(
+          apiErrorCode(e) === 'TRM004' ? t('messages.system.terms.locked') : errorMessage(e),
+        );
     }
   };
 
@@ -102,7 +110,9 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
           toast.success(SYS_MESSAGES.deleted);
           onClose();
         } catch (e) {
-          toast.error(apiErrorCode(e) === 'TRM008' ? t('messages.system.terms.locked') : errorMessage(e));
+          toast.error(
+            apiErrorCode(e) === 'TRM008' ? t('messages.system.terms.locked') : errorMessage(e),
+          );
         }
       },
     });
@@ -138,11 +148,7 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
             onChange={(v) => change('type', v)}
           />
         </SysField>
-        <SysField
-          label="Effective Date"
-          required
-          error={errors.effectiveDate}
-        >
+        <SysField label="Effective Date" required error={errors.effectiveDate}>
           <AppDatePicker
             className={styles.fullWidth}
             format={SYS_DATE_FORMAT}
@@ -162,11 +168,7 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
             onChange={(e) => change('content', e.target.value)}
           />
         </SysField>
-        <SysField
-          label="Content (EN)"
-          span="full"
-          error={errors.contentEn}
-        >
+        <SysField label="Content (EN)" span="full" error={errors.contentEn}>
           <TextArea
             rows={7}
             value={values.contentEn}
@@ -192,8 +194,25 @@ interface TermsModalProps {
 /** Loads the detail (content) before opening the edit / detail form. */
 export function TermsModal({ termsId, typeOptions, canWrite, onClose }: TermsModalProps) {
   const { data, isError, error } = useTermsPolicy(termsId);
-  if (termsId === null) return <TermsFormModal detail={null} typeOptions={typeOptions} canWrite={canWrite} onClose={onClose} />;
-  if (data) return <TermsFormModal key={data.termsId} detail={data} typeOptions={typeOptions} canWrite={canWrite} onClose={onClose} />;
+  if (termsId === null)
+    return (
+      <TermsFormModal
+        detail={null}
+        typeOptions={typeOptions}
+        canWrite={canWrite}
+        onClose={onClose}
+      />
+    );
+  if (data)
+    return (
+      <TermsFormModal
+        key={data.termsId}
+        detail={data}
+        typeOptions={typeOptions}
+        canWrite={canWrite}
+        onClose={onClose}
+      />
+    );
   return (
     <SysFormModal open title="Terms Detail" onCancel={onClose}>
       <div className={styles.loading}>{isError ? errorMessage(error) : <LoadingSpinner />}</div>

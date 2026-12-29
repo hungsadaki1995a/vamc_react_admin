@@ -68,7 +68,9 @@ export const useLabelStore = create<LabelStore>()((set, get) => ({
       apply(cached.data);
       if (Date.now() - cached.ts < CACHE_TTL_MS) return;
       // Stale cache — keep UI as-is and refresh in background
-      fetchAndStore().catch(() => { /* Keep existing labels if background refresh fails */ });
+      fetchAndStore().catch(() => {
+        /* Keep existing labels if background refresh fails */
+      });
       return;
     }
 

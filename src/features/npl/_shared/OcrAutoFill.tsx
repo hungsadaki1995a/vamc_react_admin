@@ -22,7 +22,11 @@ interface OcrAutoFillProps {
   onAttach: (files: File[]) => string | undefined | void;
 }
 
-export default function OcrAutoFill({ confirmReplace, unavailableMessage, onAttach }: OcrAutoFillProps) {
+export default function OcrAutoFill({
+  confirmReplace,
+  unavailableMessage,
+  onAttach,
+}: OcrAutoFillProps) {
   const { t } = useTranslation();
   const { dialog } = useNotify();
   const input = useRef<HTMLInputElement>(null);
@@ -44,7 +48,9 @@ export default function OcrAutoFill({ confirmReplace, unavailableMessage, onAtta
   const handleFiles = (files: File[]) => {
     if (files.length === 0) return;
     // Nothing is attached when one file has another format or is too large.
-    if (files.some((file) => !EXTENSIONS.includes(fileExtension(file.name)) || file.size > MAX_BYTES)) {
+    if (
+      files.some((file) => !EXTENSIONS.includes(fileExtension(file.name)) || file.size > MAX_BYTES)
+    ) {
       setMessage({ error: true, text: t('messages.npl.nplOcrInvalidFile') });
       return;
     }
@@ -75,7 +81,9 @@ export default function OcrAutoFill({ confirmReplace, unavailableMessage, onAtta
         />
         <SysButton onClick={handleClick}>Attach Document</SysButton>
       </div>
-      {message && <div className={message.error ? styles.ocrError : styles.ocrInfo}>{message.text}</div>}
+      {message && (
+        <div className={message.error ? styles.ocrError : styles.ocrInfo}>{message.text}</div>
+      )}
     </div>
   );
 }

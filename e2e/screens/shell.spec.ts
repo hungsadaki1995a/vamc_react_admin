@@ -77,7 +77,9 @@ test('SH-07 a mapped URL opens its screen and keeps the URL', async ({ page }) =
   await expect(activeTab(page)).toContainText('Fee Management');
   await expect(activePanel(page).locator('.ant-table')).toBeVisible();
   await page.waitForLoadState('networkidle');
-  await expect(page, 'URL must stay on the screen route').toHaveURL(/\/system-operation\/npl-platform\/fee$/);
+  await expect(page, 'URL must stay on the screen route').toHaveURL(
+    /\/system-operation\/npl-platform\/fee$/,
+  );
 });
 
 test('SH-08 reloading keeps the active screen', async ({ page }) => {

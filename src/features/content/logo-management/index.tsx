@@ -47,7 +47,9 @@ export default function LogoManagement() {
         <LogoForm key={data.logoId ?? 'new'} logo={data} />
       ) : (
         <LoadingSpinner spinning={isFetching}>
-          <div className={styles.loading}>{isError ? t('messages.content.logo.loadFailed') : null}</div>
+          <div className={styles.loading}>
+            {isError ? t('messages.content.logo.loadFailed') : null}
+          </div>
         </LoadingSpinner>
       )}
     </SysPage>
@@ -84,7 +86,10 @@ function LogoForm({ logo }: { logo: LogoSetting }) {
       toast.success(SYS_MESSAGES.updated);
     } catch (e) {
       if (apiErrorCode(e) === SITE_DISPLAY_ERRORS.logoImageInvalid) {
-        setError('imageFileId', { type: 'server', message: t('messages.content.logo.invalidImage') });
+        setError('imageFileId', {
+          type: 'server',
+          message: t('messages.content.logo.invalidImage'),
+        });
         return;
       }
       const validation = apiValidationErrors(e);
@@ -102,7 +107,11 @@ function LogoForm({ logo }: { logo: LogoSetting }) {
         <SysField label="Current Logo">
           <div className={styles.preview} data-empty={preview ? undefined : true}>
             {preview ? (
-              <img src={preview} alt={t('messages.content.logo.emptyPreview')} className={styles.previewImage} />
+              <img
+                src={preview}
+                alt={t('messages.content.logo.emptyPreview')}
+                className={styles.previewImage}
+              />
             ) : (
               <span className={styles.previewEmpty}>
                 <img src={fileX} alt="" className={styles.previewIcon} />

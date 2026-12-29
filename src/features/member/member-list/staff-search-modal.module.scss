@@ -1,0 +1,140 @@
+@use '@/styles/breakpoints' as bp;
+
+.staffPopup:global(.ant-modal) {
+  :global(.ant-modal-body) {
+    padding: 24px 32px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--color-text-primary, #3a404a);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-h1, 20px);
+  font-weight: 700;
+  line-height: var(--line-height-h1, 28px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+}
+
+.filterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 8px;
+}
+
+.filterField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  > :last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.filterLabel {
+  flex: 0 0 92px;
+  font-size: var(--font-size-b2, 12px);
+  font-weight: 500;
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+  white-space: nowrap;
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.resultsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultsHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resultsTitle {
+  font-size: var(--font-size-h4, 14px);
+  font-weight: 700;
+  line-height: var(--line-height-h4, 20px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+}
+
+.resultsDivider {
+  width: 1px;
+  height: 14px;
+  background-color: var(--color-border-primary, #d1d1e0);
+}
+
+.resultsTotal {
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary, #545c6d);
+
+  strong {
+    font-weight: 700;
+    color: var(--color-text-primary, #3a404a);
+  }
+}
+
+.table {
+  :global(.ant-table-row) {
+    cursor: pointer;
+  }
+}
+
+.selectedRow {
+  :global(td.ant-table-cell) {
+    background-color: var(--color-blue-50, #eaf8ff) !important;
+  }
+}
+
+.paginationWrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@include bp.mobile {
+  .staffPopup:global(.ant-modal) {
+    :global(.ant-modal-body) {
+      padding: 16px;
+    }
+  }
+
+  .filterGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

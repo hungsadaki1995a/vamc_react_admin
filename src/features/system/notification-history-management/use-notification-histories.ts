@@ -7,7 +7,10 @@ import {
   getNotificationHistories,
   getNotificationHistory,
 } from '@/api/system/notification-api';
-import type { NotificationHistoryItem, NotificationHistorySearch } from '@/api/system/notification-api';
+import type {
+  NotificationHistoryItem,
+  NotificationHistorySearch,
+} from '@/api/system/notification-api';
 
 // Data hooks of Notification Send History (VPA09050201 / VPA090502P01).
 
@@ -29,12 +32,18 @@ export function useNotificationHistories(search: NotificationHistorySearch, quer
 
 /** One sent notification with its content and failure reason. */
 export function useNotificationHistory(logId: string) {
-  return useApiQuery<NotificationHistoryItem>(NOTIFICATION_HISTORY_KEYS.detail(logId), () => getNotificationHistory(logId), {
-    gcTime: 0,
-  });
+  return useApiQuery<NotificationHistoryItem>(
+    NOTIFICATION_HISTORY_KEYS.detail(logId),
+    () => getNotificationHistory(logId),
+    {
+      gcTime: 0,
+    },
+  );
 }
 
 /** [Excel Download] of the searched list. */
 export function useDownloadNotificationHistoriesExcel() {
-  return useApiDownload((search: NotificationHistorySearch) => downloadNotificationHistoriesExcel(search));
+  return useApiDownload((search: NotificationHistorySearch) =>
+    downloadNotificationHistoriesExcel(search),
+  );
 }

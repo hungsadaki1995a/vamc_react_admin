@@ -49,7 +49,10 @@ export default function ZaloTemplateFields({
 
   const trackCaret = (e: SyntheticEvent<HTMLTextAreaElement>) => {
     const target = e.currentTarget;
-    caret.current = { start: target.selectionStart ?? target.value.length, end: target.selectionEnd ?? target.value.length };
+    caret.current = {
+      start: target.selectionStart ?? target.value.length,
+      end: target.selectionEnd ?? target.value.length,
+    };
   };
 
   const insertVariable = (name: string) => {
@@ -63,15 +66,25 @@ export default function ZaloTemplateFields({
 
   const processLabel = (code: string) => `${codeLabel('zalo.processes', code)} (${code})`;
   const processOptions = [
-    ...((ZALO_PROCESS_GROUPS as readonly string[]).includes(values.procGrpCd) ? [] : [values.procGrpCd]),
+    ...((ZALO_PROCESS_GROUPS as readonly string[]).includes(values.procGrpCd)
+      ? []
+      : [values.procGrpCd]),
     ...ZALO_PROCESS_GROUPS,
   ].map((code) => ({ value: code, label: processLabel(code) }));
-  const msgTypeOptions = ZALO_TEMPLATE_MSG_TYPES.map((code) => ({ value: code, label: codeLabel('zalo.msgTypes', code) }));
+  const msgTypeOptions = ZALO_TEMPLATE_MSG_TYPES.map((code) => ({
+    value: code,
+    label: codeLabel('zalo.msgTypes', code),
+  }));
 
   return (
     <SysFieldGrid columns={1} labelWidth={124}>
       {isCreate && (
-        <SysField label={t('zalo.templates.form.tplCd')} required error={errors.tplCd} hint={t('zalo.templates.form.tplCdHint')}>
+        <SysField
+          label={t('zalo.templates.form.tplCd')}
+          required
+          error={errors.tplCd}
+          hint={t('zalo.templates.form.tplCdHint')}
+        >
           <TextInput
             value={values.tplCd}
             maxLength={20}
@@ -82,7 +95,11 @@ export default function ZaloTemplateFields({
           />
         </SysField>
       )}
-      <SysField label={t('zalo.templates.form.process')} required={isCreate} error={errors.procGrpCd}>
+      <SysField
+        label={t('zalo.templates.form.process')}
+        required={isCreate}
+        error={errors.procGrpCd}
+      >
         {isCreate ? (
           <AppSelect<string>
             className={styles.fullWidth}
@@ -113,7 +130,9 @@ export default function ZaloTemplateFields({
               { value: 'OA', label: t('zalo.channels.OA') },
             ]}
             disabled={disabled}
-            onChange={(e) => onPatch('zaloSndMode', { zaloSndMode: e.target.value as ZaloSendMode })}
+            onChange={(e) =>
+              onPatch('zaloSndMode', { zaloSndMode: e.target.value as ZaloSendMode })
+            }
           />
           <span className={styles.priceText}>{priceText}</span>
         </div>
@@ -154,7 +173,10 @@ export default function ZaloTemplateFields({
             rows={5}
             maxLength={4000}
             aria-label={t('zalo.templates.form.tplCn')}
-            placeholder={t('zalo.templates.form.tplCnPlaceholder', { name: '{{mbrNm}}', otp: '{{otp}}' })}
+            placeholder={t('zalo.templates.form.tplCnPlaceholder', {
+              name: '{{mbrNm}}',
+              otp: '{{otp}}',
+            })}
             disabled={disabled}
             onChange={(e) => onPatch('tplCn', { tplCn: e.target.value })}
             onSelect={trackCaret}
@@ -176,11 +198,17 @@ export default function ZaloTemplateFields({
             ))}
           </div>
           {missingVariables.length > 0 && (
-            <p className={styles.missingText}>{t('zalo.templates.preview.missing', { names: missingVariables.join(', ') })}</p>
+            <p className={styles.missingText}>
+              {t('zalo.templates.preview.missing', { names: missingVariables.join(', ') })}
+            </p>
           )}
         </div>
       </SysField>
-      <SysField label={t('zalo.templates.form.paramMap')} error={errors.paramMapCn} hint={t('zalo.templates.form.paramMapHint')}>
+      <SysField
+        label={t('zalo.templates.form.paramMap')}
+        error={errors.paramMapCn}
+        hint={t('zalo.templates.form.paramMapHint')}
+      >
         <TextArea
           value={values.paramMapCn}
           rows={2}

@@ -8,7 +8,11 @@ import Popup from '@/components/common/popup/Popup';
 import DataTable from '@/components/common/table/DataTable';
 import TextArea from '@/components/inputs/TextArea';
 import { useNotify } from '@/hooks/use-notify';
-import type { TradeAdditionalConsultation, TradeContractDetail, TradeFile } from '@/api/trade/trade-api';
+import type {
+  TradeAdditionalConsultation,
+  TradeContractDetail,
+  TradeFile,
+} from '@/api/trade/trade-api';
 import { CONSULTING_REPORT_PROCESS } from '@/api/trade/trade-contract-api';
 import type { ApprovalDetailRow } from '@/features/approval/_shared/ApprovalParts';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
@@ -31,9 +35,20 @@ import styles from './trade-application-popup.module.scss';
 
 // Status labels: `trade.report.statuses.<code>` (report), `trade.report.additionalStatuses.<code>` (follow-ups).
 const baseColumns = (t: TFunction): TableColumnsType<TradeAdditionalConsultation> => [
-  { title: t('trade.common.requested'), dataIndex: 'crtDt', width: 140, align: 'center', render: (v?: string) => formatDateTime(v) },
+  {
+    title: t('trade.common.requested'),
+    dataIndex: 'crtDt',
+    width: 140,
+    align: 'center',
+    render: (v?: string) => formatDateTime(v),
+  },
   { title: t('trade.report.request'), dataIndex: 'rqstCn', render: (v?: string) => v || '-' },
-  { title: t('trade.common.status'), dataIndex: 'adtnSttsCd', width: 110, render: (v?: string) => codeLabel('trade.report.additionalStatuses', v) },
+  {
+    title: t('trade.common.status'),
+    dataIndex: 'adtnSttsCd',
+    width: 110,
+    render: (v?: string) => codeLabel('trade.report.additionalStatuses', v),
+  },
   { title: t('trade.report.answer'), dataIndex: 'rsltCn', render: (v?: string) => v || '-' },
 ];
 
@@ -43,7 +58,11 @@ interface ConsultingReportTabProps {
   details: ApprovalDetailRow[];
 }
 
-export default function ConsultingReportTab({ detail, actions, details }: ConsultingReportTabProps) {
+export default function ConsultingReportTab({
+  detail,
+  actions,
+  details,
+}: ConsultingReportTabProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const ctrtCd = detail.srvcCtrtCd;
@@ -76,7 +95,11 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
           <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.fileItem}>
             <span>{file.fileNm}</span>
             {file.previewUrl && (
-              <button type="button" className={styles.officerLink} onClick={() => openFile.mutate(file.previewUrl as string)}>
+              <button
+                type="button"
+                className={styles.officerLink}
+                onClick={() => openFile.mutate(file.previewUrl as string)}
+              >
                 {t('trade.common.preview')}
               </button>
             )}
@@ -102,14 +125,22 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
               intent="primary"
               appearance="filled"
               onClick={() =>
-                void run(() => additional.mutateAsync({ ctrtCd, adtnId: row.adtnId, complete: false }), t('messages.trade.additionalReceived'))
+                void run(
+                  () => additional.mutateAsync({ ctrtCd, adtnId: row.adtnId, complete: false }),
+                  t('messages.trade.additionalReceived'),
+                )
               }
             >
               {t('trade.report.receive')}
             </ActionButton>
           )}
           {actions.has('COMPLETE_ADDITIONAL_CONSULTATION') && row.adtnSttsCd === 'RCPT' && (
-            <ActionButton size="small" intent="secondary" appearance="filled" onClick={() => setAnswering(row)}>
+            <ActionButton
+              size="small"
+              intent="secondary"
+              appearance="filled"
+              onClick={() => setAnswering(row)}
+            >
               {t('trade.report.answer')}
             </ActionButton>
           )}
@@ -122,11 +153,23 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
     <>
       <section className={styles.section}>
         <div className={styles.sectionTitle}>
-          {t('trade.report.title', { status: codeLabel('trade.report.statuses', detail.cnsltRptpSttsCd, t('trade.report.notWritten')) })}
+          {t('trade.report.title', {
+            status: codeLabel(
+              'trade.report.statuses',
+              detail.cnsltRptpSttsCd,
+              t('trade.report.notWritten'),
+            ),
+          })}
         </div>
         {fileLinks(detail.reportFiles)}
-        {detail.cnsltRptpSmryCn && !actions.has('SAVE_REPORT') && <div className={styles.notice}>{detail.cnsltRptpSmryCn}</div>}
-        {detail.cnsltRptpOpenDt && <div className={styles.fileSize}>{t('trade.report.published', { date: formatDateTime(detail.cnsltRptpOpenDt) })}</div>}
+        {detail.cnsltRptpSmryCn && !actions.has('SAVE_REPORT') && (
+          <div className={styles.notice}>{detail.cnsltRptpSmryCn}</div>
+        )}
+        {detail.cnsltRptpOpenDt && (
+          <div className={styles.fileSize}>
+            {t('trade.report.published', { date: formatDateTime(detail.cnsltRptpOpenDt) })}
+          </div>
+        )}
         {actions.has('SAVE_REPORT') && (
           <div className={styles.checkForm}>
             <FileUploadBox
@@ -137,7 +180,14 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
               onFileSelect={setFiles}
               onClear={() => setFiles([])}
             />
-            <TextArea rows={4} maxLength={4000} showCount placeholder={t('trade.report.summaryPlaceholder')} value={summary} onChange={(e) => setSummary(e.target.value)} />
+            <TextArea
+              rows={4}
+              maxLength={4000}
+              showCount
+              placeholder={t('trade.report.summaryPlaceholder')}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+            />
             <div className={styles.checkActions}>
               <ActionButton
                 intent="primary"
@@ -146,7 +196,13 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
                 disabled={!summary.trim() || (!files.length && !detail.cnsltRptpFileUnqId)}
                 onClick={() =>
                   void run(
-                    () => save.mutateAsync({ ctrtCd, files, fileUnqId: detail.cnsltRptpFileUnqId, summary: summary.trim() }),
+                    () =>
+                      save.mutateAsync({
+                        ctrtCd,
+                        files,
+                        fileUnqId: detail.cnsltRptpFileUnqId,
+                        summary: summary.trim(),
+                      }),
                     t('messages.trade.reportSaved'),
                     () => setFiles([]),
                   )
@@ -159,7 +215,11 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
         )}
         <div className={styles.checkActions}>
           {actions.has('REQUEST_REPORT_APPROVAL') && (
-            <ActionButton intent="secondary" appearance="filled" onClick={() => setRequesting(true)}>
+            <ActionButton
+              intent="secondary"
+              appearance="filled"
+              onClick={() => setRequesting(true)}
+            >
               {t('trade.report.requestApproval')}
             </ActionButton>
           )}
@@ -168,7 +228,9 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
               intent="primary"
               appearance="filled"
               loading={complete.isPending}
-              onClick={() => void run(() => complete.mutateAsync(ctrtCd), t('messages.trade.reportCompleted'))}
+              onClick={() =>
+                void run(() => complete.mutateAsync(ctrtCd), t('messages.trade.reportCompleted'))
+              }
             >
               {t('trade.report.completeReport')}
             </ActionButton>
@@ -177,7 +239,12 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
       </section>
       <section className={styles.section}>
         <div className={styles.sectionTitle}>{t('trade.report.followUps')}</div>
-        <DataTable<TradeAdditionalConsultation> rowKey="adtnId" columns={columns} dataSource={detail.additionalConsultations ?? []} pagination={false} />
+        <DataTable<TradeAdditionalConsultation>
+          rowKey="adtnId"
+          columns={columns}
+          dataSource={detail.additionalConsultations ?? []}
+          pagination={false}
+        />
       </section>
 
       {requesting && (
@@ -205,7 +272,14 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
           confirmDisabled={!result.trim()}
           onConfirm={() =>
             void run(
-              () => additional.mutateAsync({ ctrtCd, adtnId: answering.adtnId, complete: true, resultCn: result.trim(), files: resultFiles }),
+              () =>
+                additional.mutateAsync({
+                  ctrtCd,
+                  adtnId: answering.adtnId,
+                  complete: true,
+                  resultCn: result.trim(),
+                  files: resultFiles,
+                }),
               t('messages.trade.additionalAnswered'),
               () => {
                 setAnswering(null);
@@ -216,7 +290,14 @@ export default function ConsultingReportTab({ detail, actions, details }: Consul
           }
         >
           <div className={styles.notice}>{answering.rqstCn}</div>
-          <TextArea rows={5} maxLength={4000} showCount placeholder={t('trade.report.answerPlaceholder')} value={result} onChange={(e) => setResult(e.target.value)} />
+          <TextArea
+            rows={5}
+            maxLength={4000}
+            showCount
+            placeholder={t('trade.report.answerPlaceholder')}
+            value={result}
+            onChange={(e) => setResult(e.target.value)}
+          />
           <FileUploadBox
             accept=".pdf,.jpg,.jpeg,.png"
             fileName={resultFiles[0]?.name}

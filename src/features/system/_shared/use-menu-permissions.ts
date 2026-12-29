@@ -1,6 +1,9 @@
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
-import { getMenuPermissionMatrix, saveMenuPermissionMatrix } from '@/api/system/menu-permission-api';
+import {
+  getMenuPermissionMatrix,
+  saveMenuPermissionMatrix,
+} from '@/api/system/menu-permission-api';
 import type { MenuPermissionMatrix } from '@/api/system/menu-permission-api';
 import type { MenuSeCd } from '@/api/system/menu-setting-api';
 

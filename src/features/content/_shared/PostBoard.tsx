@@ -101,7 +101,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   const codeOptions = useCommonCodes(category.kind === 'codes' ? category.groupCd : null);
   const { data: legalOptions } = useLegalOptions(!!config.legal);
   const categoryOptions = useMemo<CategoryOption[]>(() => {
-    if (config.legal) return (legalOptions?.docTypes ?? []).map((o) => ({ value: o.code, label: o.name }));
+    if (config.legal)
+      return (legalOptions?.docTypes ?? []).map((o) => ({ value: o.code, label: o.name }));
     if (category.kind === 'codes') return codeOptions;
     if (category.kind === 'options') return category.options;
     return [];
@@ -111,7 +112,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     : category.kind === 'codes' || category.kind === 'options'
       ? category.label
       : '';
-  const hasCategoryFilter = category.kind === 'codes' || category.kind === 'options' || !!config.legal;
+  const hasCategoryFilter =
+    category.kind === 'codes' || category.kind === 'options' || !!config.legal;
   const showPin = !!config.pin && !config.hidePin;
 
   // A menu that covers only some sections of a board (Leadership, Service Guide) has no
@@ -164,7 +166,12 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     // Same query on page 1 keeps the key, so reload it explicitly (the button always searches).
     if (page === 1 && isSameQuery(search, applied)) void refetch();
     setApplied(search);
-    setFiltered(Object.entries(search).some(([key, value]) => value !== undefined && !(key === 'category' && value === scopedCategory(''))));
+    setFiltered(
+      Object.entries(search).some(
+        ([key, value]) =>
+          value !== undefined && !(key === 'category' && value === scopedCategory('')),
+      ),
+    );
     setPage(1);
   };
 
@@ -183,11 +190,15 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     setPage(1);
   };
 
-  const handleExcel = () => downloadExcel.mutate(query, { onError: (e) => toast.error(errorMessage(e)) });
+  const handleExcel = () =>
+    downloadExcel.mutate(query, { onError: (e) => toast.error(errorMessage(e)) });
 
   // ── Grid ──────────────────────────────────────────────────────────────────
   const categoryName = (row: Post) =>
-    categoryOptions.find((o) => o.value === row.category)?.label ?? row.categoryNm ?? row.category ?? '-';
+    categoryOptions.find((o) => o.value === row.category)?.label ??
+    row.categoryNm ??
+    row.category ??
+    '-';
 
   // Every column with a sort arrow in the design is server-sorted: `key` = backend sortBy whitelist.
   type Column = TableColumnsType<PostRow>[number];
@@ -200,7 +211,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     // Legal documents open only from the ID (the row itself is not clickable); the other boards open on row click.
     render: (_v, row) =>
       config.legal ? (
-        <button type="button" className={`${styles.idLink} ${styles.idButton}`} onClick={() => setModalPstNo(row.pstNo)}>
+        <button
+          type="button"
+          className={`${styles.idLink} ${styles.idButton}`}
+          onClick={() => setModalPstNo(row.pstNo)}
+        >
           {row.postSn ?? row.pstNo}
         </button>
       ) : (
@@ -215,7 +230,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     width: 124,
     align: 'center',
     render: (value: string) =>
-      value === 'Y' ? <StatusBadge tone="blue">Published</StatusBadge> : <StatusBadge>Unpublished</StatusBadge>,
+      value === 'Y' ? (
+        <StatusBadge tone="blue">Published</StatusBadge>
+      ) : (
+        <StatusBadge>Unpublished</StatusBadge>
+      ),
   };
   const pinColumn: Column = {
     title: 'Pin to Top',
@@ -236,7 +255,15 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     ellipsis: true,
     render: text,
   };
-  const titleColumn: Column = { title: 'Title', key: 'title', dataIndex: 'title', sorter: true, width: TITLE_MIN_WIDTH, ellipsis: true, render: text };
+  const titleColumn: Column = {
+    title: 'Title',
+    key: 'title',
+    dataIndex: 'title',
+    sorter: true,
+    width: TITLE_MIN_WIDTH,
+    ellipsis: true,
+    render: text,
+  };
   const englishColumn: Column = {
     title: 'English',
     key: 'hasEnglish',
@@ -282,7 +309,14 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
       align: 'center',
       render: (v?: string) => <DateTimeText value={v} />,
     },
-    { title: 'Modified By', key: 'mdfcnBy', sorter: true, width: 110, ellipsis: true, render: (_v, row) => text(row.mdfcnBy) },
+    {
+      title: 'Modified By',
+      key: 'mdfcnBy',
+      sorter: true,
+      width: 110,
+      ellipsis: true,
+      render: (_v, row) => text(row.mdfcnBy),
+    },
   ];
   const viewsColumn: Column = {
     title: 'Views',
@@ -300,11 +334,50 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     ? [
         idColumn,
         statusColumn,
-        { title: 'Document Type', key: 'category', sorter: true, width: 140, ellipsis: true, render: (_v, row) => categoryName(row) },
-        { title: 'Number/Symbol', key: 'docNumber', dataIndex: 'docNumber', sorter: true, width: 140, ellipsis: true, render: text },
-        { title: 'Document Name', key: 'title', dataIndex: 'title', sorter: true, width: 260, ellipsis: true, render: text },
-        { title: 'Group', key: 'lawGroup', dataIndex: 'lawGroupNm', sorter: true, width: 130, ellipsis: true, render: text },
-        { title: 'Field', key: 'lawField', dataIndex: 'lawFieldNm', sorter: true, width: 140, ellipsis: true, render: text },
+        {
+          title: 'Document Type',
+          key: 'category',
+          sorter: true,
+          width: 140,
+          ellipsis: true,
+          render: (_v, row) => categoryName(row),
+        },
+        {
+          title: 'Number/Symbol',
+          key: 'docNumber',
+          dataIndex: 'docNumber',
+          sorter: true,
+          width: 140,
+          ellipsis: true,
+          render: text,
+        },
+        {
+          title: 'Document Name',
+          key: 'title',
+          dataIndex: 'title',
+          sorter: true,
+          width: 260,
+          ellipsis: true,
+          render: text,
+        },
+        {
+          title: 'Group',
+          key: 'lawGroup',
+          dataIndex: 'lawGroupNm',
+          sorter: true,
+          width: 130,
+          ellipsis: true,
+          render: text,
+        },
+        {
+          title: 'Field',
+          key: 'lawField',
+          dataIndex: 'lawFieldNm',
+          sorter: true,
+          width: 140,
+          ellipsis: true,
+          render: text,
+        },
         {
           title: 'Issuing Agency',
           key: 'issuingAuthority',
@@ -335,11 +408,25 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         // Boards without a design for these (Leadership, Service Guide…) keep their category / tag column.
         ...(hasCategoryFilter && !showPin
           ? ([
-              { title: categoryLabel, key: 'category', width: 160, ellipsis: true, render: (_v, row) => categoryName(row) },
+              {
+                title: categoryLabel,
+                key: 'category',
+                width: 160,
+                ellipsis: true,
+                render: (_v, row) => categoryName(row),
+              },
             ] as TableColumnsType<PostRow>)
           : []),
         ...(config.tag && config.tag.requestKey !== 'docNumber'
-          ? ([{ title: config.tag.label, dataIndex: 'tag', width: 150, ellipsis: true, render: text }] as TableColumnsType<PostRow>)
+          ? ([
+              {
+                title: config.tag.label,
+                dataIndex: 'tag',
+                width: 150,
+                ellipsis: true,
+                render: text,
+              },
+            ] as TableColumnsType<PostRow>)
           : []),
         // Design order: Notice [Document No. | Title | English]; NPL [Title | English | Document No.].
         ...(docFirst ? [docNumberColumn] : []),
@@ -353,9 +440,16 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         viewsColumn,
       ];
 
-  const tableWidth = columns.reduce((sum, column) => sum + (typeof column.width === 'number' ? column.width : 0), 0);
+  const tableWidth = columns.reduce(
+    (sum, column) => sum + (typeof column.width === 'number' ? column.width : 0),
+    0,
+  );
 
-  const legalSelect = (label: string, key: 'lawGroup' | 'lawField', options: LegalOptions['groups'] | undefined) => (
+  const legalSelect = (
+    label: string,
+    key: 'lawGroup' | 'lawField',
+    options: LegalOptions['groups'] | undefined,
+  ) => (
     <SysFilterItem label={label}>
       <AppSelect
         value={filter[key]}
@@ -367,7 +461,9 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
 
   const rangePicker = (value: DateRange, onChange: (range: DateRange) => void) => (
     <AppRangePicker
-      className={config.flatFilter ? `${styles.rangePicker} ${styles.rangePickerFlat}` : styles.rangePicker}
+      className={
+        config.flatFilter ? `${styles.rangePicker} ${styles.rangePickerFlat}` : styles.rangePicker
+      }
       format={SYS_DATE_FORMAT}
       placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
       allowEmpty={[true, true]}
@@ -378,7 +474,10 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
 
   return (
     <SysPage>
-      <SysTitleBar breadcrumb={['Content Management', ...(config.parents ?? []), config.title]} title={config.title} />
+      <SysTitleBar
+        breadcrumb={['Content Management', ...(config.parents ?? []), config.title]}
+        title={config.title}
+      />
 
       <SysFilterPanel flat={config.flatFilter}>
         <SysFilterItem label="Publish Status">
@@ -433,7 +532,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         total={total}
         actions={
           config.excel ? (
-            <SysExcelButton onClick={handleExcel} loading={downloadExcel.isPending} disabled={total === 0} />
+            <SysExcelButton
+              onClick={handleExcel}
+              loading={downloadExcel.isPending}
+              disabled={total === 0}
+            />
           ) : undefined
         }
         primaryActions={
@@ -458,7 +561,11 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         onSortChange={handleSort}
         dataSource={rows}
         loading={isFetching}
-        locale={{ emptyText: filtered ? t('messages.content.post.noResults') : t('messages.content.post.noPosts') }}
+        locale={{
+          emptyText: filtered
+            ? t('messages.content.post.noResults')
+            : t('messages.content.post.noPosts'),
+        }}
         onRowClick={config.legal ? undefined : (row) => setModalPstNo(row.pstNo)}
       />
 

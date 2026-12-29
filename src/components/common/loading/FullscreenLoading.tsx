@@ -11,6 +11,9 @@ export interface FullscreenLoadingProps {
  * The app's one loading layout: a grey mask over the whole viewport (above header and menu) with the 48px spinner
  * in its centre. Used for session restore, page (code) loading, list loading and blocking requests.
  */
-export default function FullscreenLoading({ spinning = true, delay = 300 }: FullscreenLoadingProps) {
+export default function FullscreenLoading({
+  spinning = true,
+  delay = 300,
+}: FullscreenLoadingProps) {
   return <LoadingSpinner spinning={spinning} delay={delay} fullscreen className="z-[9999]!" />;
 }

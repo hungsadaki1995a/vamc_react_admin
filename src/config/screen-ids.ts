@@ -67,4 +67,5 @@ export const MENU_SCREEN_ID: Record<string, string> = {
 };
 
 /** IA Screen ID of a menu, or undefined when the IA has none. */
-export const screenIdOfMenu = (menuCd?: string): string | undefined => (menuCd ? MENU_SCREEN_ID[menuCd] : undefined);
+export const screenIdOfMenu = (menuCd?: string): string | undefined =>
+  menuCd ? MENU_SCREEN_ID[menuCd] : undefined;

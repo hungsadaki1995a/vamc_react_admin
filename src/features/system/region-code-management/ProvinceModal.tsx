@@ -94,7 +94,11 @@ export function ProvinceModal({ item, canWrite, onClose }: ProvinceModalProps) {
           />
         </SysField>
         <SysField label="Province / City Name" required error={errors.mctpvNm}>
-          <TextInput value={values.mctpvNm} maxLength={40} onChange={(e) => change('mctpvNm', e.target.value)} />
+          <TextInput
+            value={values.mctpvNm}
+            maxLength={40}
+            onChange={(e) => change('mctpvNm', e.target.value)}
+          />
         </SysField>
         <SysField label="Administrative Code" required error={errors.admdstCd}>
           <Spinbox

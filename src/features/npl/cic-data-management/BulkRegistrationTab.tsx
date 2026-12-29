@@ -44,7 +44,10 @@ const RESULT_LABELS: Record<BatchResult, { label: string; tone: BadgeTone }> = {
 
 const RESULT_OPTIONS: { value: ResultFilter; label: string }[] = [
   { value: 'ALL', label: 'All' },
-  ...(Object.keys(RESULT_LABELS) as BatchResult[]).map((value) => ({ value, label: RESULT_LABELS[value].label })),
+  ...(Object.keys(RESULT_LABELS) as BatchResult[]).map((value) => ({
+    value,
+    label: RESULT_LABELS[value].label,
+  })),
 ];
 
 /** Upload Time: the last 30 days including today. */
@@ -71,7 +74,11 @@ interface BulkRegistrationTabProps {
   onUploaded: (upload: BulkUpload) => void;
 }
 
-export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: BulkRegistrationTabProps) {
+export default function BulkRegistrationTab({
+  uploads,
+  canWrite,
+  onUploaded,
+}: BulkRegistrationTabProps) {
   const [draft, setDraft] = useState<BulkFilter>(initialFilter);
   const [applied, setApplied] = useState<BulkFilter>(draft);
   const [page, setPage] = useState(1);
@@ -81,7 +88,10 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
 
   // Latest Upload Time first.
   const rows = useMemo(
-    () => uploads.filter((upload) => matches(upload, applied)).sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)),
+    () =>
+      uploads
+        .filter((upload) => matches(upload, applied))
+        .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)),
     [uploads, applied],
   );
   const pageRows = rows.slice((page - 1) * SYS_CODE_PAGE_SIZE, page * SYS_CODE_PAGE_SIZE);
@@ -102,7 +112,16 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
     try {
       await downloadSheet(
         'cic_bulk_registration',
-        ['Upload Time', 'File Name', 'Batch Result', 'Total Count', 'Success', 'Failure', 'Applied Time', 'Uploaded By'],
+        [
+          'Upload Time',
+          'File Name',
+          'Batch Result',
+          'Total Count',
+          'Success',
+          'Failure',
+          'Applied Time',
+          'Uploaded By',
+        ],
         rows.map((upload) => [
           formatSysDateTime(upload.uploadedAt),
           upload.fileName,
@@ -140,7 +159,9 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
       width: 110,
       align: 'center',
       sorter: (a, b) => compareText(RESULT_LABELS[a.result].label, RESULT_LABELS[b.result].label),
-      render: (value: BatchResult) => <StatusBadge tone={RESULT_LABELS[value].tone}>{RESULT_LABELS[value].label}</StatusBadge>,
+      render: (value: BatchResult) => (
+        <StatusBadge tone={RESULT_LABELS[value].tone}>{RESULT_LABELS[value].label}</StatusBadge>
+      ),
     },
     {
       title: 'Total Count',
@@ -223,7 +244,9 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
             value={draft.fileName}
             allowClear
             maxLength={100}
-            onChange={(event) => setDraft((current) => ({ ...current, fileName: event.target.value }))}
+            onChange={(event) =>
+              setDraft((current) => ({ ...current, fileName: event.target.value }))
+            }
             onPressEnter={() => search(draft)}
           />
         </SysFilterItem>
@@ -238,13 +261,28 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
                 Excel Upload
               </ActionButton>
             )}
-            <SysExcelButton onClick={() => void handleDownload()} loading={downloading} disabled={rows.length === 0} />
+            <SysExcelButton
+              onClick={() => void handleDownload()}
+              loading={downloading}
+              disabled={rows.length === 0}
+            />
           </>
         }
       />
       <div className={styles.listBody}>
-        <SysTable<BulkUpload> fill tableLayout="fixed" rowKey="id" columns={columns} dataSource={pageRows} />
-        <SysPager page={page} pageSize={SYS_CODE_PAGE_SIZE} total={rows.length} onChange={setPage} />
+        <SysTable<BulkUpload>
+          fill
+          tableLayout="fixed"
+          rowKey="id"
+          columns={columns}
+          dataSource={pageRows}
+        />
+        <SysPager
+          page={page}
+          pageSize={SYS_CODE_PAGE_SIZE}
+          total={rows.length}
+          onChange={setPage}
+        />
       </div>
 
       {uploadOpen && (
@@ -256,7 +294,9 @@ export default function BulkRegistrationTab({ uploads, canWrite, onUploaded }: B
           }}
         />
       )}
-      {failureTarget && <CicFailureModal upload={failureTarget} onClose={() => setFailureTarget(null)} />}
+      {failureTarget && (
+        <CicFailureModal upload={failureTarget} onClose={() => setFailureTarget(null)} />
+      )}
     </>
   );
 }

@@ -5,7 +5,7 @@
 ```ts
 import { useLocaleStore } from '@/stores/locale-store';
 
-const locale = useLocaleStore((s) => s.locale);   // 'en' | 'vn' (default 'en')
+const locale = useLocaleStore((s) => s.locale); // 'en' | 'vn' (default 'en')
 useLocaleStore.getState().setLocale('vn');
 ```
 
@@ -16,11 +16,11 @@ useLocaleStore.getState().setLocale('vn');
 
 There are two text sources:
 
-| Where | Source | API |
-|-------|--------|-----|
-| Admin shell + shared components | DB labels (`LANG_LBL`) via `label-store` | `useScreenLabel`, `useComponentLabel`, `useLabelStore(s => s.t)` |
-| Auth pages (`/login`, `/find-id`, `/find-password`) and a few shell texts (`AppLayout`, `IconRail`) | `src/lib/i18n/locales/{en,vn}.json` | `useTranslation()` from `react-i18next` |
-| Trade, approval and Zalo screens (`features/trade`, `features/approval`, `features/system/zalo-*`): labels `trade.*` / `approval.*` / `zalo.*`, messages `messages.trade.*` / `messages.approval.*` / `messages.zalo.*` | `src/lib/i18n/locales/{en,vn}.json` | `useTranslation()`; code → label maps with `codeLabel(group, code)` (`lib/i18n/code-label.ts`) |
+| Where                                                                                                                                                                                                                   | Source                                   | API                                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Admin shell + shared components                                                                                                                                                                                         | DB labels (`LANG_LBL`) via `label-store` | `useScreenLabel`, `useComponentLabel`, `useLabelStore(s => s.t)`                               |
+| Auth pages (`/login`, `/find-id`, `/find-password`) and a few shell texts (`AppLayout`, `IconRail`)                                                                                                                     | `src/lib/i18n/locales/{en,vn}.json`      | `useTranslation()` from `react-i18next`                                                        |
+| Trade, approval and Zalo screens (`features/trade`, `features/approval`, `features/system/zalo-*`): labels `trade.*` / `approval.*` / `zalo.*`, messages `messages.trade.*` / `messages.approval.*` / `messages.zalo.*` | `src/lib/i18n/locales/{en,vn}.json`      | `useTranslation()`; code → label maps with `codeLabel(group, code)` (`lib/i18n/code-label.ts`) |
 
 Other business screens (`features/system`, `content`, `npl`, …) currently show the English text of the screen design. Keep repeated texts in constants (`config/sys-messages.ts`, `*-constants.ts`).
 
@@ -34,12 +34,12 @@ GET /api/lbl/bulk   (X-Lang)  →  Record<labelKey, text>  →  label-store.labe
 
 `label-store` caches the map in IndexedDB per locale for 5 minutes (stale-while-revalidate). After editing labels call `useLabelStore.getState().invalidateLabelCache()`.
 
-| Member | Description |
-|--------|-------------|
-| `t(key, defaultText?)` | text → `defaultText` → the key itself |
+| Member                  | Description                                |
+| ----------------------- | ------------------------------------------ |
+| `t(key, defaultText?)`  | text → `defaultText` → the key itself      |
 | `tmc / tmi / tme(code)` | `MESSAGE.CONFIRM\|INFO\|ERROR.TEXT_<code>` |
-| `loadLabels(force?)` | load (called by `useAppSync`) |
-| `labelsVersion` | counter — use it as a memo dependency |
+| `loadLabels(force?)`    | load (called by `useAppSync`)              |
+| `labelsVersion`         | counter — use it as a memo dependency      |
 
 **Always pass an English `defaultText`** — otherwise a missing label shows the raw key.
 
@@ -47,13 +47,13 @@ GET /api/lbl/bulk   (X-Lang)  →  Record<labelKey, text>  →  label-store.labe
 
 `sceId` comes from the current tab (`TabContext`: `tab.sceId` → `tab.componentKey`); pass it explicitly only outside a tab.
 
-| Function | Key |
-|----------|-----|
-| `tvt(field, fallback)` | `<sceId>.VIEW.TEXT_<field>` — field labels |
-| `tvb(field, fallback)` | `<sceId>.VIEW.BTN_<field>` — buttons |
-| `tvh(field, fallback)` | `<sceId>.VIEW.TITLE_<field>` — titles |
+| Function               | Key                                          |
+| ---------------------- | -------------------------------------------- |
+| `tvt(field, fallback)` | `<sceId>.VIEW.TEXT_<field>` — field labels   |
+| `tvb(field, fallback)` | `<sceId>.VIEW.BTN_<field>` — buttons         |
+| `tvh(field, fallback)` | `<sceId>.VIEW.TITLE_<field>` — titles        |
 | `tsg(field, fallback)` | `<sceId>.SCRIPT.GRID_<field>` — grid headers |
-| `tsm(field, fallback)` | `<sceId>.SCRIPT.MSG_<field>` — messages |
+| `tsm(field, fallback)` | `<sceId>.SCRIPT.MSG_<field>` — messages      |
 
 ### `useComponentLabel()` — shared component labels
 
@@ -81,11 +81,11 @@ const { canRead, canWrite, permType } = useMenuPermission();
 ```
 
 | `permType` (`MENU_ROLE_MPNG.MENU_AUTHRT`) | canRead | canWrite |
-|------------|---------|----------|
-| `'AL'` all | ✅ | ✅ |
-| `'WT'` write (includes read) | ✅ | ✅ |
-| `'RD'` read | ✅ | ❌ |
-| `''` none | ❌ | ❌ |
+| ----------------------------------------- | ------- | -------- |
+| `'AL'` all                                | ✅      | ✅       |
+| `'WT'` write (includes read)              | ✅      | ✅       |
+| `'RD'` read                               | ✅      | ❌       |
+| `''` none                                 | ❌      | ❌       |
 
 Static menus from `config/menu-config.ts` are not server-controlled and fall back to `'AL'`. The backend enforces the same rule; the UI only hides/disables.
 
@@ -105,15 +105,15 @@ const { canWrite } = useMenuPermission();
 
 Two ways, pick by need:
 
-| Need | Use |
-|------|-----|
+| Need                                      | Use                                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Options of one `COM_CD` group in a screen | `useCommonCodes(groupCd)` (`hooks/use-common-codes.ts`) → `{ label, value }[]`, cached 5 min by React Query |
-| App-wide code lookup / code name | `common-code-store`: `getOptions(cdDmnId)`, `getCodeName(cdDmnId, cd)` (IndexedDB, 5 min TTL) |
-| Ready-made select | `<ComcdSelect cdDmnId="JBC_CD" />` (`components/inputs`), or `CommonCodeSelectCell` inside `GridTable` |
+| App-wide code lookup / code name          | `common-code-store`: `getOptions(cdDmnId)`, `getCodeName(cdDmnId, cd)` (IndexedDB, 5 min TTL)               |
+| Ready-made select                         | `<ComcdSelect cdDmnId="JBC_CD" />` (`components/inputs`), or `CommonCodeSelectCell` inside `GridTable`      |
 
 ```tsx
 const categoryOptions = useCommonCodes('FEE_ARTCL_SE_CD');
-<AppSelect options={categoryOptions} value={value} onChange={setValue} />
+<AppSelect options={categoryOptions} value={value} onChange={setValue} />;
 
 const getCodeName = useComcdStore((s) => s.getCodeName);
 getCodeName('TASK_STATUS', 'DONE');

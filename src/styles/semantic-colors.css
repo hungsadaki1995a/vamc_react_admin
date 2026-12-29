@@ -1,8 +1,8 @@
-﻿/* Semantic color tokens from VNPL Admin Design System (Figma 4377:538, "1. Color").
+/* Semantic color tokens from VNPL Admin Design System (Figma 4377:538, "1. Color").
    Each token references a primitive from colors.css.
    Usage: text-text-primary, bg-bg-secondary, border-border-primary, bg-btn-primary ...
    Typos in Figma names are normalized: nagative->negative, teriary->tertiary, disabled_brand->disabled-brand. */
-@theme inline {
+@theme static {
   /* Text */
   --color-text-primary: var(--color-gray-900);
   --color-text-secondary: var(--color-gray-800);

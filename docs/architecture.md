@@ -4,22 +4,22 @@ Coding rules live in `.agents/rules/` (`coding-convention.md`, `naming-conventio
 
 ## Tech stack
 
-| Area | Library | Version (package.json) |
-|------|---------|------------------------|
-| UI | React | 19.2 |
-| Language | TypeScript (strict) | 5.9 |
-| Build | Vite + `@vitejs/plugin-react` | 7.3 |
-| UI kit | Ant Design | 6.3 |
-| Client state | Zustand | 5 |
-| Server state | TanStack React Query | 5 |
-| HTTP | Axios | 1.18 |
-| Routing | React Router | 7 |
-| Grid (editable / large) | AG Grid Community + `ag-grid-react` | 35 |
-| Styling | SCSS Modules + Tailwind CSS v4 (`@tailwindcss/vite`) | 4.3 |
-| i18n | DB labels (`label-store`) + `react-i18next` for auth pages | i18next 27 |
-| Dates | dayjs | 1.11 |
-| API client generation | `@hey-api/openapi-ts` → `src/api/generated` | 0.99 |
-| Package manager | pnpm (pinned by `packageManager`) | 11 |
+| Area                    | Library                                                    | Version (package.json) |
+| ----------------------- | ---------------------------------------------------------- | ---------------------- |
+| UI                      | React                                                      | 19.2                   |
+| Language                | TypeScript (strict)                                        | 5.9                    |
+| Build                   | Vite + `@vitejs/plugin-react`                              | 7.3                    |
+| UI kit                  | Ant Design                                                 | 6.3                    |
+| Client state            | Zustand                                                    | 5                      |
+| Server state            | TanStack React Query                                       | 5                      |
+| HTTP                    | Axios                                                      | 1.18                   |
+| Routing                 | React Router                                               | 7                      |
+| Grid (editable / large) | AG Grid Community + `ag-grid-react`                        | 35                     |
+| Styling                 | SCSS Modules + Tailwind CSS v4 (`@tailwindcss/vite`)       | 4.3                    |
+| i18n                    | DB labels (`label-store`) + `react-i18next` for auth pages | i18next 27             |
+| Dates                   | dayjs                                                      | 1.11                   |
+| API client generation   | `@hey-api/openapi-ts` → `src/api/generated`                | 0.99                   |
+| Package manager         | pnpm (pinned by `packageManager`)                          | 11                     |
 
 `xlsx`, `@tiptap/*`, `chart.js`, `@monaco-editor/react` are still in `package.json` but are not imported anywhere in `src/` today.
 
@@ -77,17 +77,17 @@ TabContent            → componentRegistry[tab.componentKey] (lazy) inside <Tab
 
 ## Stores (Zustand, `src/stores/`)
 
-| Store | Role | Persisted (key) |
-|-------|------|-----------------|
-| `auth-store` | access token, `isAuthenticated`, user, roles | ✅ `vamc-auth` (token also in localStorage/cookie via `utils/token-storage.ts`) |
-| `tab-store` | open tabs, active tab | ✅ `vamc-tabs` |
-| `menu-store` | rail/flyout state, server menu tree, `serverMenus` | ✅ `vamc-menu-trees` (partial) |
-| `project-store` | active project (sent as `X-Project-Id`) | ✅ `vamc-project` |
-| `locale-store` | `'en' \| 'vn'` (default `en`) | ✅ `vamc-locale` (localStorage + cookie) |
-| `label-store` | DB label map + `t()` | IndexedDB cache, 5 min TTL |
-| `common-code-store` | all common codes + `getOptions` / `getCodeName` | IndexedDB cache, 5 min TTL |
-| `settings-store` | personal settings (home menu key) | ✅ `vamc-settings` |
-| `loading-store` | request counters: `background` (reads → top bar), `blocking` (writes / downloads → overlay) | ❌ |
+| Store               | Role                                                                                        | Persisted (key)                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `auth-store`        | access token, `isAuthenticated`, user, roles                                                | ✅ `vamc-auth` (token also in localStorage/cookie via `utils/token-storage.ts`) |
+| `tab-store`         | open tabs, active tab                                                                       | ✅ `vamc-tabs`                                                                  |
+| `menu-store`        | rail/flyout state, server menu tree, `serverMenus`                                          | ✅ `vamc-menu-trees` (partial)                                                  |
+| `project-store`     | active project (sent as `X-Project-Id`)                                                     | ✅ `vamc-project`                                                               |
+| `locale-store`      | `'en' \| 'vn'` (default `en`)                                                               | ✅ `vamc-locale` (localStorage + cookie)                                        |
+| `label-store`       | DB label map + `t()`                                                                        | IndexedDB cache, 5 min TTL                                                      |
+| `common-code-store` | all common codes + `getOptions` / `getCodeName`                                             | IndexedDB cache, 5 min TTL                                                      |
+| `settings-store`    | personal settings (home menu key)                                                           | ✅ `vamc-settings`                                                              |
+| `loading-store`     | request counters: `background` (reads → top bar), `blocking` (writes / downloads → overlay) | ❌                                                                              |
 
 Stores hold app-wide client state only. Business data from the server goes through React Query hooks, not stores.
 
@@ -98,7 +98,7 @@ Stores hold app-wide client state only. Business data from the server goes throu
 `src/config/component-registry.tsx`:
 
 ```ts
-import.meta.glob('../features/*/*/index.tsx')
+import.meta.glob('../features/*/*/index.tsx');
 ```
 
 - `src/features/<domain>/<screen>/index.tsx` is registered under the folder name and its variants (`fee-management`, `FeeManagement`, `FEE-MANAGEMENT`, `FEEMANAGEMENT`).

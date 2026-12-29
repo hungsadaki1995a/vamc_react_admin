@@ -14,31 +14,26 @@ import type { Tab } from '@/types/tab';
  * Memoized individual tab panel.
  * Only re-renders when `isActive` changes (or on first mount).
  */
-const TabPanel = memo(function TabPanel({
-  tab,
-  isActive,
-}: {
-  tab: Tab;
-  isActive: boolean;
-}) {
+const TabPanel = memo(function TabPanel({ tab, isActive }: { tab: Tab; isActive: boolean }) {
   const { t } = useTranslation();
   const Component: ComponentType | undefined = componentRegistry[tab.componentKey];
   // Per-tab header slot — registered by the page via usePageHeaderSlot
   const [headerSlot, setHeaderSlot] = useState<PageHeaderSlot | null>(null);
 
   return (
-    <div
-      className={`tab-content-panel ${isActive ? '' : 'hidden!'}`}
-    >
+    <div className={`tab-content-panel ${isActive ? '' : 'hidden!'}`}>
       <TabContext.Provider value={{ tab }}>
         <PageHeaderSlotContext.Provider value={setHeaderSlot}>
-          {!headerSlot?.hidden && tab.componentKey !== 'MemberList' && tab.componentKey !== 'InquiryManagement' && tab.componentKey !== 'FaqManagement' && (
-            <PageHeader
-              actions={headerSlot?.actions}
-              inlineFilters={headerSlot?.inlineFilters}
-              titleExtra={headerSlot?.titleExtra}
-            />
-          )}
+          {!headerSlot?.hidden &&
+            tab.componentKey !== 'MemberList' &&
+            tab.componentKey !== 'InquiryManagement' &&
+            tab.componentKey !== 'FaqManagement' && (
+              <PageHeader
+                actions={headerSlot?.actions}
+                inlineFilters={headerSlot?.inlineFilters}
+                titleExtra={headerSlot?.titleExtra}
+              />
+            )}
           {Component ? (
             <Suspense
               // Page code still loading (e.g. right after a reload): the common full-viewport loading.
@@ -105,9 +100,5 @@ export default function TabContent() {
     return <TabPanel key={tab.key} tab={tab} isActive={isActive} />;
   });
 
-  return (
-    <div className="tab-content-container">
-      {tabPanels}
-    </div>
-  );
+  return <div className="tab-content-container">{tabPanels}</div>;
 }

@@ -17,7 +17,13 @@ interface ZaloPhonePreviewProps {
   loading?: boolean;
 }
 
-export default function ZaloPhonePreview({ mode, title, text, missingVariables = [], loading }: ZaloPhonePreviewProps) {
+export default function ZaloPhonePreview({
+  mode,
+  title,
+  text,
+  missingVariables = [],
+  loading,
+}: ZaloPhonePreviewProps) {
   const { t } = useTranslation();
   const link = text?.match(URL_PATTERN)?.[0];
   const body = link && text ? text.replace(link, '').trim() : text;
@@ -45,11 +51,15 @@ export default function ZaloPhonePreview({ mode, title, text, missingVariables =
       <div className={styles.chat}>
         <span className={styles.dayChip}>{t('zalo.templates.phone.today')}</span>
         {text === undefined ? (
-          <p className={styles.placeholder}>{loading ? t('zalo.templates.phone.loading') : t('zalo.templates.preview.empty')}</p>
+          <p className={styles.placeholder}>
+            {loading ? t('zalo.templates.phone.loading') : t('zalo.templates.preview.empty')}
+          </p>
         ) : mode === 'ZNS' ? (
           <div className={styles.card}>
             <span className={styles.cardTag}>{t('zalo.templates.phone.znsTag')}</span>
-            <strong className={styles.cardTitle}>{title || t('zalo.templates.phone.untitled')}</strong>
+            <strong className={styles.cardTitle}>
+              {title || t('zalo.templates.phone.untitled')}
+            </strong>
             <p className={styles.cardText} data-testid="zalo-preview">
               {body}
             </p>

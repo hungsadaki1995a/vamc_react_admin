@@ -63,7 +63,12 @@ export function useSysDialogs() {
    * `cancelText` overrides the [Close] button where the screen's message map says otherwise.
    */
   const guardDiscard = useCallback(
-    (dirty: boolean, proceed: () => void, kind: 'leave' | 'refresh' = 'leave', cancelText?: string) => {
+    (
+      dirty: boolean,
+      proceed: () => void,
+      kind: 'leave' | 'refresh' = 'leave',
+      cancelText?: string,
+    ) => {
       if (!dirty) {
         proceed();
         return;
@@ -78,5 +83,8 @@ export function useSysDialogs() {
     [dialog],
   );
 
-  return useMemo(() => ({ confirm, ask, alert, guardDiscard }), [confirm, ask, alert, guardDiscard]);
+  return useMemo(
+    () => ({ confirm, ask, alert, guardDiscard }),
+    [confirm, ask, alert, guardDiscard],
+  );
 }

@@ -3,11 +3,7 @@ import type { CSSProperties, Key, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { SortOrder, SorterResult } from 'antd/es/table/interface';
-import {
-  ClockCircleOutlined,
-  HomeOutlined,
-  RightOutlined,
-} from '@ant-design/icons';
+import { ClockCircleOutlined, HomeOutlined, RightOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import CommonStatusBadge, { type StatusBadgeColor } from '@/components/common/badge/StatusBadge';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
@@ -72,7 +68,11 @@ export function SysFilterPanel({
   className?: string;
 }) {
   return (
-    <div className={className ? `${styles.filterPanel} ${className}` : styles.filterPanel} data-cols={columns} data-look={flat ? 'flat' : undefined}>
+    <div
+      className={className ? `${styles.filterPanel} ${className}` : styles.filterPanel}
+      data-cols={columns}
+      data-look={flat ? 'flat' : undefined}
+    >
       {children}
     </div>
   );
@@ -137,13 +137,22 @@ interface SysSectionHeaderProps {
 }
 
 /** "Search Results | Total n" with list actions on the right. */
-export function SysSectionHeader({ title, total, totalNote, actions, primaryActions }: SysSectionHeaderProps) {
+export function SysSectionHeader({
+  title,
+  total,
+  totalNote,
+  actions,
+  primaryActions,
+}: SysSectionHeaderProps) {
   const { t } = useTranslation();
   const heading = title ?? t('common.searchResults');
   return (
     <div className={styles.sectionHeader}>
       <div className={styles.sectionTitle}>
-        <span className={styles.sectionTitleText} title={typeof heading === 'string' ? heading : undefined}>
+        <span
+          className={styles.sectionTitleText}
+          title={typeof heading === 'string' ? heading : undefined}
+        >
           {heading}
         </span>
         {total !== undefined && (
@@ -187,11 +196,21 @@ export function SysButton({
   if (look === 'navy') {
     return <ActionButton intent="secondary" appearance="filled" className={className} {...props} />;
   }
-  return <ActionButton intent="quaternary" appearance="outlined" className={className} {...props} />;
+  return (
+    <ActionButton intent="quaternary" appearance="outlined" className={className} {...props} />
+  );
 }
 
 /** [Excel Download] with the green sheet icon. */
-export function SysExcelButton({ onClick, loading, disabled }: { onClick: () => void; loading?: boolean; disabled?: boolean }) {
+export function SysExcelButton({
+  onClick,
+  loading,
+  disabled,
+}: {
+  onClick: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <ActionButton action="excelDownload" loading={loading} disabled={disabled} onClick={onClick}>
       Excel Download
@@ -203,19 +222,24 @@ export function SysExcelButton({ onClick, loading, disabled }: { onClick: () => 
 export function UseBadge({ value }: { value?: string | boolean | null }) {
   const active = value === 'Y' || value === true;
   if (value === undefined || value === null) return <span>-</span>;
-  return <StatusBadge tone={active ? 'blue' : 'gray'}>{active ? 'Active' : 'Inactive'}</StatusBadge>;
+  return (
+    <StatusBadge tone={active ? 'blue' : 'gray'}>{active ? 'Active' : 'Inactive'}</StatusBadge>
+  );
 }
 
 export type BadgeTone = 'blue' | 'gray' | 'green' | 'red' | 'orange' | 'navy';
 
 /** Small outlined label (Use, Type, Result, Status…). */
-export function StatusBadge({ tone = 'gray', children }: { tone?: BadgeTone; children: ReactNode }) {
+export function StatusBadge({
+  tone = 'gray',
+  children,
+}: {
+  tone?: BadgeTone;
+  children: ReactNode;
+}) {
   const mappedColor: StatusBadgeColor = tone === 'navy' ? 'navy' : tone;
   return (
-    <CommonStatusBadge
-      color={mappedColor}
-      variant={tone === 'navy' ? 'filled' : 'outlined'}
-    >
+    <CommonStatusBadge color={mappedColor} variant={tone === 'navy' ? 'filled' : 'outlined'}>
       {children}
     </CommonStatusBadge>
   );
@@ -226,7 +250,8 @@ export function ResultBadge({ value }: { value?: string | boolean | null }) {
   if (value === undefined || value === null || value === '') return <span>-</span>;
   const v = typeof value === 'boolean' ? (value ? 'SUCCESS' : 'FAILED') : value.toUpperCase();
   if (v === 'SUCCESS' || v === 'Y') return <StatusBadge tone="green">Success</StatusBadge>;
-  if (v === 'FAILED' || v === 'FAIL' || v === 'N') return <StatusBadge tone="red">Failed</StatusBadge>;
+  if (v === 'FAILED' || v === 'FAIL' || v === 'N')
+    return <StatusBadge tone="red">Failed</StatusBadge>;
   if (v === 'RUNNING') return <StatusBadge tone="orange">Running</StatusBadge>;
   return <StatusBadge>{value}</StatusBadge>;
 }
@@ -241,10 +266,17 @@ export function DateTimeText({
   seconds?: boolean;
   dateOnly?: boolean;
 }) {
-  return <span className={styles.nowrap}>{formatSysDateTime(value, { withSeconds: seconds, dateOnly })}</span>;
+  return (
+    <span className={styles.nowrap}>
+      {formatSysDateTime(value, { withSeconds: seconds, dateOnly })}
+    </span>
+  );
 }
 
-type SysTableProps<T extends object> = Omit<DataTableProps<T>, 'pagination' | 'onChange' | 'columns'> & {
+type SysTableProps<T extends object> = Omit<
+  DataTableProps<T>,
+  'pagination' | 'onChange' | 'columns'
+> & {
   columns: TableColumnsType<T>;
   /** Row click (opens the edit popup / selects the master row). */
   onRowClick?: (row: T) => void;
@@ -262,7 +294,10 @@ type SysTableProps<T extends object> = Omit<DataTableProps<T>, 'pagination' | 'o
 };
 
 /** Server sort applies only to `sorter: true` columns of a table that has `onSortChange`. */
-function isServerSorted<T>(column: TableColumnsType<T>[number], onSortChange?: (sort?: SortState) => void): boolean {
+function isServerSorted<T>(
+  column: TableColumnsType<T>[number],
+  onSortChange?: (sort?: SortState) => void,
+): boolean {
   return Boolean(onSortChange) && column.sorter === true;
 }
 
@@ -291,7 +326,8 @@ export function SysTable<T extends object>({
   const controlledColumns = columns.map((column) => {
     if (!isServerSorted(column, onSortChange)) return column;
     const key = columnSortKey(column);
-    const sortOrder: SortOrder = sort && key === sort.sortBy ? (sort.sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
+    const sortOrder: SortOrder =
+      sort && key === sort.sortBy ? (sort.sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
     return { ...column, sortOrder };
   });
 
@@ -299,8 +335,14 @@ export function SysTable<T extends object>({
     if (!onSortChange) return;
     const single = (Array.isArray(sorter) ? sorter[0] : sorter) as SorterResult<T> | undefined;
     // Client-sorted column: antd already reordered the rows.
-    if (single?.column && !isServerSorted(single.column as TableColumnsType<T>[number], onSortChange)) return;
-    const key = single?.column ? columnSortKey(single.column as TableColumnsType<T>[number]) : undefined;
+    if (
+      single?.column &&
+      !isServerSorted(single.column as TableColumnsType<T>[number], onSortChange)
+    )
+      return;
+    const key = single?.column
+      ? columnSortKey(single.column as TableColumnsType<T>[number])
+      : undefined;
     if (!single?.order || !key) {
       onSortChange(undefined);
       return;
@@ -343,9 +385,12 @@ export function SysTable<T extends object>({
         onChange={handleChange}
         onRow={(row) => ({ onClick: onRowClick ? () => onRowClick(row) : undefined })}
         rowClassName={(row, index, indent) => {
-          const own = typeof rowClassName === 'function' ? rowClassName(row, index, indent) : rowClassName;
+          const own =
+            typeof rowClassName === 'function' ? rowClassName(row, index, indent) : rowClassName;
           const selected =
-            selectedRowKey !== undefined && selectedRowKey !== null && resolveKey(row, index) === selectedRowKey;
+            selectedRowKey !== undefined &&
+            selectedRowKey !== null &&
+            resolveKey(row, index) === selectedRowKey;
           return [own, selected ? styles.rowSelected : ''].filter(Boolean).join(' ');
         }}
         {...rest}
@@ -378,7 +423,15 @@ export function SysPager({
 }
 
 /** Side-by-side panels (master-detail lists, menu tree + details). `ratio` = left share, e.g. '1fr 1fr' or '2fr 3fr'. */
-export function SysSplit({ left, right, ratio = '1fr 1fr' }: { left: ReactNode; right: ReactNode; ratio?: string }) {
+export function SysSplit({
+  left,
+  right,
+  ratio = '1fr 1fr',
+}: {
+  left: ReactNode;
+  right: ReactNode;
+  ratio?: string;
+}) {
   return (
     <div className={styles.split} style={{ '--split-cols': ratio } as CSSProperties}>
       <section className={styles.splitPane}>{left}</section>

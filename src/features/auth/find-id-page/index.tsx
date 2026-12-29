@@ -32,7 +32,8 @@ export default function FindIdPage() {
     { key: 'zalo', label: t('auth.findId.zaloTab') },
   ];
 
-  const isEmailResultView = activeTab === 'email' && Boolean(token) && !confirmQuery.isLoading && !confirmQuery.isError;
+  const isEmailResultView =
+    activeTab === 'email' && Boolean(token) && !confirmQuery.isLoading && !confirmQuery.isError;
   const isZaloResultView = activeTab === 'zalo' && zaloConfirmedLoginId !== null;
   const isResultView = isEmailResultView || isZaloResultView;
 
@@ -52,7 +53,12 @@ export default function FindIdPage() {
     if (confirmQuery.isError) {
       return (
         <div className={styles.confirmResult}>
-          <Alert type="error" showIcon message={confirmQuery.error.userMessage} className="w-full" />
+          <Alert
+            type="error"
+            showIcon
+            message={confirmQuery.error.userMessage}
+            className="w-full"
+          />
           <ActionButton
             intent="primary"
             appearance="filled"
@@ -100,7 +106,11 @@ export default function FindIdPage() {
 
           {!isResultView && (
             <div className={styles.links}>
-              <button type="button" className={styles.linkBtn} onClick={() => navigate(PUBLIC_ROUTES.LOGIN)}>
+              <button
+                type="button"
+                className={styles.linkBtn}
+                onClick={() => navigate(PUBLIC_ROUTES.LOGIN)}
+              >
                 {t('auth.findId.backToLogin')}
               </button>
             </div>

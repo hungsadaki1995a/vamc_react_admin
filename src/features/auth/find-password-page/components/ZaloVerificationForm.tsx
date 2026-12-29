@@ -32,7 +32,9 @@ function formatCountdown(totalSeconds: number): string {
 }
 
 /** Zalo phone verification form for resetting a user's password. */
-export default function ZaloVerificationForm({ onConfirmSuccess }: FindPasswordZaloVerificationFormProps) {
+export default function ZaloVerificationForm({
+  onConfirmSuccess,
+}: FindPasswordZaloVerificationFormProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const locale = useLocaleStore((s) => s.locale);
@@ -51,7 +53,10 @@ export default function ZaloVerificationForm({ onConfirmSuccess }: FindPasswordZ
     defaultValues: { countryCode: '+84', phoneNumber: '', code: '' },
   });
 
-  const [phoneNumber, codeValue] = useWatch({ control: form.control, name: ['phoneNumber', 'code'] });
+  const [phoneNumber, codeValue] = useWatch({
+    control: form.control,
+    name: ['phoneNumber', 'code'],
+  });
   const isSendDisabled = !phoneNumber?.trim();
   const isVerifyDisabled = !codeValue?.trim();
 
@@ -237,7 +242,14 @@ export default function ZaloVerificationForm({ onConfirmSuccess }: FindPasswordZ
           {t('auth.findPassword.sendCode')}
         </ActionButton>
       ) : (
-        <ActionButton intent="primary" appearance="filled" htmlType="submit" block disabled={!codeVerified} className={styles.primaryBtn}>
+        <ActionButton
+          intent="primary"
+          appearance="filled"
+          htmlType="submit"
+          block
+          disabled={!codeVerified}
+          className={styles.primaryBtn}
+        >
           {t('auth.findPassword.confirm')}
         </ActionButton>
       )}

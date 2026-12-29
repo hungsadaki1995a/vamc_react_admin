@@ -2,7 +2,12 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiTask } from '@/hooks/use-api-action';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
-import { getCollateralAsset, getNplMapping, saveNplMapping, searchNplMappings } from '@/api/npl/npl-api';
+import {
+  getCollateralAsset,
+  getNplMapping,
+  saveNplMapping,
+  searchNplMappings,
+} from '@/api/npl/npl-api';
 import type {
   CollateralAssetItem,
   NplMappingCollateral,
@@ -15,7 +20,8 @@ import type {
 
 const MAPPING_KEYS = {
   all: ['npl', 'mappings'] as const,
-  list: (search: NplMappingSearch, query: PageQuery) => ['npl', 'mappings', 'list', search, query] as const,
+  list: (search: NplMappingSearch, query: PageQuery) =>
+    ['npl', 'mappings', 'list', search, query] as const,
   detail: (bndCd: string | null) => ['npl', 'mappings', 'detail', bndCd] as const,
 };
 /** Screens showing the links between NPLs and collateral assets. */
@@ -35,16 +41,21 @@ export function useNplMappings(search: NplMappingSearch, query: PageQuery) {
 
 /** Selected NPL with its linked collateral assets. */
 export function useNplMapping(bndCd: string | null) {
-  return useApiQuery<NplMappingDetail>(MAPPING_KEYS.detail(bndCd), () => getNplMapping(bndCd ?? ''), {
-    enabled: bndCd !== null,
-    staleTime: 0,
-  });
+  return useApiQuery<NplMappingDetail>(
+    MAPPING_KEYS.detail(bndCd),
+    () => getNplMapping(bndCd ?? ''),
+    {
+      enabled: bndCd !== null,
+      staleTime: 0,
+    },
+  );
 }
 
 /** Saves the whole list of linked collateral assets. */
 export function useSaveNplMapping() {
   return useApiAction(
-    ({ bndCd, cltrAstCds }: { bndCd: string; cltrAstCds: string[] }) => saveNplMapping(bndCd, cltrAstCds),
+    ({ bndCd, cltrAstCds }: { bndCd: string; cltrAstCds: string[] }) =>
+      saveNplMapping(bndCd, cltrAstCds),
     { invalidate: [MAPPING_KEYS.all, ...LINKED_KEYS] },
   );
 }

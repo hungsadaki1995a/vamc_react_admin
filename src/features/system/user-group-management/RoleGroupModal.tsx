@@ -46,9 +46,17 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
 
   const [form, setForm] = useState<Form>(() => {
     if (target.kind === 'group') {
-      return { id: target.record?.roleGroupId ?? '', name: target.record?.roleGroupNm ?? '', useYn: target.record?.useYn ?? 'Y' };
+      return {
+        id: target.record?.roleGroupId ?? '',
+        name: target.record?.roleGroupNm ?? '',
+        useYn: target.record?.useYn ?? 'Y',
+      };
     }
-    return { id: target.record?.roleId ?? '', name: target.record?.roleNm ?? '', useYn: target.record?.useYn ?? 'Y' };
+    return {
+      id: target.record?.roleId ?? '',
+      name: target.record?.roleNm ?? '',
+      useYn: target.record?.useYn ?? 'Y',
+    };
   });
 
   const change = (patch: Partial<Form>) => {
@@ -65,7 +73,10 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
     }
     try {
       if (target.kind === 'group') {
-        await saveGroup.mutateAsync({ isEdit, request: { roleGroupId: id, roleGroupNm: form.name.trim(), useYn: form.useYn } });
+        await saveGroup.mutateAsync({
+          isEdit,
+          request: { roleGroupId: id, roleGroupNm: form.name.trim(), useYn: form.useYn },
+        });
       } else {
         await saveRole.mutateAsync({
           isEdit,
@@ -82,7 +93,10 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
       onClose();
     } catch (e) {
       const handled = applyApiError(e, {
-        [isGroup ? ROLE_GROUP_DUPLICATED : ROLE_DUPLICATED]: ['id', SYS_MESSAGES.duplicate(t('messages.sys.items.id'))],
+        [isGroup ? ROLE_GROUP_DUPLICATED : ROLE_DUPLICATED]: [
+          'id',
+          SYS_MESSAGES.duplicate(t('messages.sys.items.id')),
+        ],
       });
       if (!handled) toast.error(errorMessage(e));
     }
@@ -105,11 +119,18 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
             maxLength={7}
             disabled={isEdit || !canWrite}
             placeholder=""
-            onChange={(e) => change({ id: isGroup ? e.target.value.trim().toUpperCase() : e.target.value.trim() })}
+            onChange={(e) =>
+              change({ id: isGroup ? e.target.value.trim().toUpperCase() : e.target.value.trim() })
+            }
           />
         </SysField>
         <SysField label={isGroup ? 'Group Name' : 'Role Name'} required error={errors.name}>
-          <TextInput value={form.name} maxLength={100} disabled={!canWrite} onChange={(e) => change({ name: e.target.value })} />
+          <TextInput
+            value={form.name}
+            maxLength={100}
+            disabled={!canWrite}
+            onChange={(e) => change({ name: e.target.value })}
+          />
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group

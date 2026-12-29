@@ -8,7 +8,11 @@ import AppSelect from '@/components/inputs/AppSelect';
 import { SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemUi';
 import { useNotify } from '@/hooks/use-notify';
 import { approvalStageOf } from '@/api/common/approval-api';
-import type { ApprovalInboxItem, ApprovalInboxKind, ApprovalInboxSummary } from '@/api/common/approval-api';
+import type {
+  ApprovalInboxItem,
+  ApprovalInboxKind,
+  ApprovalInboxSummary,
+} from '@/api/common/approval-api';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDateTime } from '@/utils/date-format';
 import { rowNumber } from '@/utils/system-utils';
@@ -16,7 +20,12 @@ import pageStyles from '@/components/common/sys-ui/system-page.module.scss';
 import ApprovalDecisionPopup from '../_shared/ApprovalDecisionPopup';
 import type { ApprovalDecision } from '../_shared/ApprovalDecisionPopup';
 import ApprovalInfoPopup from '../_shared/ApprovalInfoPopup';
-import { useApprovalInbox, useApprovalInboxSummary, useMenuWriteCheck, useOpenApprovalTarget } from './use-approval-inbox';
+import {
+  useApprovalInbox,
+  useApprovalInboxSummary,
+  useMenuWriteCheck,
+  useOpenApprovalTarget,
+} from './use-approval-inbox';
 import styles from './approval-management.module.scss';
 
 // Approval Management (VPA10000001, menu A10000000). The screen design has no page for it (Q-U1); built from the
@@ -49,14 +58,19 @@ const TRADE_STAGES = ['RCPT', 'CTRT', 'SIGN', 'ANX', 'END', 'END_SIGN'] as const
 /** Process filter options: every trade stage per kind, the consulting report, the member and auction processes. */
 function processOptions(t: TFunction) {
   const option = (kind: (typeof TRADE_PREFIXES)[number]['kind'], stage: string) =>
-    t('approval.inbox.processOption', { kind: t(`approval.inbox.kinds.${kind}`), stage: codeLabel('approval.stages', stage) });
+    t('approval.inbox.processOption', {
+      kind: t(`approval.inbox.kinds.${kind}`),
+      stage: codeLabel('approval.stages', stage),
+    });
   return [
     { value: '', label: t('approval.inbox.allProcesses') },
     ...TRADE_PREFIXES.flatMap(({ prefix, kind }) =>
-      TRADE_STAGES.filter((stage) => !(prefix === 'PROC_CNSLT' && stage === 'ANX')).map((stage) => ({
-        value: `${prefix}_${stage}`,
-        label: option(kind, stage),
-      })),
+      TRADE_STAGES.filter((stage) => !(prefix === 'PROC_CNSLT' && stage === 'ANX')).map(
+        (stage) => ({
+          value: `${prefix}_${stage}`,
+          label: option(kind, stage),
+        }),
+      ),
     ),
     { value: 'PROC_CNSLT_RPTP', label: option('consulting', 'RPTP') },
     { value: 'PROC_MBR_JOIN', label: t('approval.inbox.memberSignup') },
@@ -73,11 +87,22 @@ function kindLabel(processKind?: string): string {
   return label === code ? (processKind ?? '-') : label;
 }
 
-type PopupState = { kind: 'info'; item: ApprovalInboxItem } | { kind: ApprovalDecision; item: ApprovalInboxItem } | null;
+type PopupState =
+  | { kind: 'info'; item: ApprovalInboxItem }
+  | { kind: ApprovalDecision; item: ApprovalInboxItem }
+  | null;
 
 function targetOf(item: ApprovalInboxItem): string {
   // Readable numbers first; the UUID keys only while the server sends no number.
-  return item.srvcCtrtNo || item.srvcAplyNo || item.srvcAplyId || item.srvcCtrtCd || item.mbrNo || item.atrzTrgtId || '-';
+  return (
+    item.srvcCtrtNo ||
+    item.srvcAplyNo ||
+    item.srvcAplyId ||
+    item.srvcCtrtCd ||
+    item.mbrNo ||
+    item.atrzTrgtId ||
+    '-'
+  );
 }
 
 export default function ApprovalManagement() {
@@ -117,8 +142,20 @@ export default function ApprovalManagement() {
   };
 
   const columns: TableColumnsType<ApprovalInboxItem> = [
-    { title: t('approval.fields.rowNo'), key: 'no', width: 60, align: 'center', render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i) },
-    { title: t('approval.inbox.kind'), dataIndex: 'processKind', width: 100, align: 'center', render: (v?: string) => kindLabel(v) },
+    {
+      title: t('approval.fields.rowNo'),
+      key: 'no',
+      width: 60,
+      align: 'center',
+      render: (_v, _r, i) => rowNumber(total, page, PAGE_SIZE, i),
+    },
+    {
+      title: t('approval.inbox.kind'),
+      dataIndex: 'processKind',
+      width: 100,
+      align: 'center',
+      render: (v?: string) => kindLabel(v),
+    },
     {
       title: t('approval.fields.approvalStage'),
       dataIndex: 'atrzProcCd',
@@ -127,12 +164,40 @@ export default function ApprovalManagement() {
         <span title={v}>{r.atrzProcNm || codeLabel('approval.stages', approvalStageOf(v))}</span>
       ),
     },
-    { title: t('approval.fields.step'), dataIndex: 'stpNm', width: 110, align: 'center', render: (v?: string) => codeLabel('approval.steps', v) },
-    { title: t('approval.inbox.target'), key: 'target', width: 260, render: (_v, r) => targetOf(r) },
+    {
+      title: t('approval.fields.step'),
+      dataIndex: 'stpNm',
+      width: 110,
+      align: 'center',
+      render: (v?: string) => codeLabel('approval.steps', v),
+    },
+    {
+      title: t('approval.inbox.target'),
+      key: 'target',
+      width: 260,
+      render: (_v, r) => targetOf(r),
+    },
     // Who decided the previous step and so sent the item to this step.
-    { title: t('approval.inbox.requestedBy'), dataIndex: 'requesterEmpNm', width: 180, render: (v?: string, r?: ApprovalInboxItem) => v || r?.requesterEmpNo || '-' },
-    { title: t('approval.inbox.requestedAt'), dataIndex: 'requestedAt', width: 140, align: 'center', render: (v?: string) => formatDateTime(v) },
-    { title: t('approval.inbox.assignedAt'), dataIndex: 'assignedAt', width: 140, align: 'center', render: (v?: string) => formatDateTime(v) },
+    {
+      title: t('approval.inbox.requestedBy'),
+      dataIndex: 'requesterEmpNm',
+      width: 180,
+      render: (v?: string, r?: ApprovalInboxItem) => v || r?.requesterEmpNo || '-',
+    },
+    {
+      title: t('approval.inbox.requestedAt'),
+      dataIndex: 'requestedAt',
+      width: 140,
+      align: 'center',
+      render: (v?: string) => formatDateTime(v),
+    },
+    {
+      title: t('approval.inbox.assignedAt'),
+      dataIndex: 'assignedAt',
+      width: 140,
+      align: 'center',
+      render: (v?: string) => formatDateTime(v),
+    },
     {
       title: t('approval.inbox.actions'),
       key: 'actions',
@@ -143,16 +208,31 @@ export default function ApprovalManagement() {
         const canDecide = canWriteMenu(item.menuCd);
         return (
           <span className={styles.rowActions}>
-            <ActionButton size="small" intent="quaternary" appearance="outlined" onClick={() => setPopup({ kind: 'info', item })}>
+            <ActionButton
+              size="small"
+              intent="quaternary"
+              appearance="outlined"
+              onClick={() => setPopup({ kind: 'info', item })}
+            >
               {t('approval.inbox.info')}
             </ActionButton>
             {canDecide && (
-              <ActionButton size="small" intent="primary" appearance="filled" onClick={() => setPopup({ kind: 'approve', item })}>
+              <ActionButton
+                size="small"
+                intent="primary"
+                appearance="filled"
+                onClick={() => setPopup({ kind: 'approve', item })}
+              >
                 {t('approval.decision.approve')}
               </ActionButton>
             )}
             {canDecide && (
-              <ActionButton size="small" intent="danger" appearance="outlined" onClick={() => setPopup({ kind: 'reject', item })}>
+              <ActionButton
+                size="small"
+                intent="danger"
+                appearance="outlined"
+                onClick={() => setPopup({ kind: 'reject', item })}
+              >
                 {t('approval.decision.reject')}
               </ActionButton>
             )}
@@ -182,7 +262,12 @@ export default function ApprovalManagement() {
         <div className={pageStyles.filterCard}>
           <div className={pageStyles.filterGroup}>
             <span className={pageStyles.filterLabel}>{t('approval.inbox.process')}</span>
-            <AppSelect className={styles.processSelect} value={procDraft} options={processOptions(t)} onChange={(v) => setProcDraft(String(v ?? ''))} />
+            <AppSelect
+              className={styles.processSelect}
+              value={procDraft}
+              options={processOptions(t)}
+              onChange={(v) => setProcDraft(String(v ?? ''))}
+            />
           </div>
         </div>
       )}

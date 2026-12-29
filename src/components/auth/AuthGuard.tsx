@@ -17,7 +17,9 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   if (isLoading) return <FullscreenLoading delay={0} />;
 
   if (!isAuthenticated) {
-    const redirectTo = buildLoginRedirectUrl(`${location.pathname}${location.search}${location.hash}`);
+    const redirectTo = buildLoginRedirectUrl(
+      `${location.pathname}${location.search}${location.hash}`,
+    );
     return <Navigate to={redirectTo} replace />;
   }
 

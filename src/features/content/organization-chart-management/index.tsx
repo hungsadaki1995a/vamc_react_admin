@@ -8,7 +8,10 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { ABOUT_PAGE_ERRORS } from '@/api/contents/about-page-api';
 import type { AboutOrgChart } from '@/api/contents/about-page-api';
-import { originalFileName, useUploadContentImage } from '@/features/content/_shared/use-content-files';
+import {
+  originalFileName,
+  useUploadContentImage,
+} from '@/features/content/_shared/use-content-files';
 import { SysButton, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
@@ -16,7 +19,11 @@ import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-
 import RichTextEditor from '../_shared/RichTextEditor';
 import { isValidChartImage } from './chart-image';
 import ChartImageField from './ChartImageField';
-import { useAboutOrgChart, useImagePreviewUrl, useSaveAboutOrgChart } from './use-organization-chart';
+import {
+  useAboutOrgChart,
+  useImagePreviewUrl,
+  useSaveAboutOrgChart,
+} from './use-organization-chart';
 import styles from './organization-chart-management.module.scss';
 
 // Organization Chart Management (VPA07100101): chart images and body of user About > About VAMC >
@@ -125,19 +132,24 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
       toast.success(SYS_MESSAGES.updated);
     } catch (error) {
       if (apiErrorCode(error) === ABOUT_PAGE_ERRORS.imageInvalid) {
-        setError('chartImageVnFileId', { type: 'server', message: t('messages.content.orgChart.invalidImage') });
+        setError('chartImageVnFileId', {
+          type: 'server',
+          message: t('messages.content.orgChart.invalidImage'),
+        });
         return;
       }
       const validation = apiValidationErrors(error);
       if (validation) {
         let mapped = false;
-        (['chartImageVnFileId', 'chartImageEnFileId', 'bodyVn', 'bodyEn'] as const).forEach((key) => {
-          const message = validation[key];
-          if (message) {
-            setError(key, { type: 'server', message });
-            mapped = true;
-          }
-        });
+        (['chartImageVnFileId', 'chartImageEnFileId', 'bodyVn', 'bodyEn'] as const).forEach(
+          (key) => {
+            const message = validation[key];
+            if (message) {
+              setError(key, { type: 'server', message });
+              mapped = true;
+            }
+          },
+        );
         if (mapped) return;
       }
       toast.error(errorMessage(error));

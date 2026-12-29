@@ -28,7 +28,11 @@ interface CreditorSearchPopupProps {
   onClose: () => void;
 }
 
-export default function CreditorSearchPopup({ linkedBranchCd, onSelect, onClose }: CreditorSearchPopupProps) {
+export default function CreditorSearchPopup({
+  linkedBranchCd,
+  onSelect,
+  onClose,
+}: CreditorSearchPopupProps) {
   const list = usePagedList<CreditorSearch>(INITIAL);
   const { data, isFetching, refetch } = useCreditors(list.applied, list.pageQuery);
   // Kept across pages and searches.
@@ -60,7 +64,14 @@ export default function CreditorSearchPopup({ linkedBranchCd, onSelect, onClose 
         return String(row.fnstBrnchCd) === linkedBranchCd ? `${name} (Linked)` : name;
       },
     },
-    { title: 'Financial Institution Code', dataIndex: 'fnstCd', sorter: true, width: 150, align: 'center', ellipsis: true },
+    {
+      title: 'Financial Institution Code',
+      dataIndex: 'fnstCd',
+      sorter: true,
+      width: 150,
+      align: 'center',
+      ellipsis: true,
+    },
     { title: 'Branch Code', dataIndex: 'fnstBrnchCd', sorter: true, width: 108, align: 'center' },
   ];
 
@@ -122,7 +133,12 @@ export default function CreditorSearchPopup({ linkedBranchCd, onSelect, onClose 
               onChange: (_keys, rows) => setPicked(rows[0] ?? null),
             }}
           />
-          <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
+          <SysPager
+            page={list.page}
+            pageSize={SYS_PAGE_SIZE}
+            total={total}
+            onChange={list.setPage}
+          />
         </div>
       </div>
     </SysFormModal>

@@ -1,9 +1,6 @@
 import { useOwnPageTitle } from '@/components/layout/page-header-slot-context';
 import type { ReactNode } from 'react';
-import {
-  DownOutlined,
-  UpOutlined,
-} from '@ant-design/icons';
+import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import Pagination from '@/components/common/pagination/Pagination';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
@@ -45,7 +42,9 @@ export function SysPageHeader({
         {breadcrumb.map((item, index) => (
           <span key={item} className={styles.contents}>
             <span className={styles.breadcrumbSeparator}>&gt;</span>
-            <span className={index === breadcrumb.length - 1 ? styles.breadcrumbCurrent : undefined}>
+            <span
+              className={index === breadcrumb.length - 1 ? styles.breadcrumbCurrent : undefined}
+            >
               {item}
             </span>
           </span>
@@ -133,7 +132,10 @@ interface UseYnChecksProps {
 export function UseYnChecks({ yes, no, onChange, allLabel, yesLabel, noLabel }: UseYnChecksProps) {
   return (
     <div className={styles.filterCheckboxes}>
-      <AppCheckbox checked={yes && no} onChange={(e) => onChange(e.target.checked, e.target.checked)}>
+      <AppCheckbox
+        checked={yes && no}
+        onChange={(e) => onChange(e.target.checked, e.target.checked)}
+      >
         {allLabel}
       </AppCheckbox>
       <AppCheckbox checked={yes} onChange={(e) => onChange(e.target.checked, no)}>

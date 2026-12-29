@@ -10,7 +10,8 @@ import { forceEnglish } from '../support/session';
 const NEW = /(^|\s)(New|Register|Add New)$/;
 const SUBMIT = /^(Register|Save|Confirm|Create|Request.*|OK)$/;
 // Inline field messages (System screens) or a warning toast (Content / NPL screens: "Enter the title.").
-const ERROR_TEXT = /required|Please (enter|select|fill|input|choose)|^(Enter|Select|Choose) |is mandatory|cannot be empty/i;
+const ERROR_TEXT =
+  /required|Please (enter|select|fill|input|choose)|^(Enter|Select|Choose) |is mandatory|cannot be empty/i;
 
 for (const screen of SCREENS.filter((s) => s.kind === 'screen')) {
   const leaf = screen.path[screen.path.length - 1];
@@ -22,7 +23,9 @@ for (const screen of SCREENS.filter((s) => s.kind === 'screen')) {
     await expect(page.locator('.icon-rail')).toBeVisible();
     await openMenu(page, screen.path);
     await expect(
-      activePanel(page).locator('.ant-table, form, .ant-form, .ant-tree, table, [role="tree"]').first(),
+      activePanel(page)
+        .locator('.ant-table, form, .ant-form, .ant-tree, table, [role="tree"]')
+        .first(),
     ).toBeVisible();
     await page.waitForLoadState('networkidle');
 
@@ -35,15 +38,26 @@ for (const screen of SCREENS.filter((s) => s.kind === 'screen')) {
     await expect(modal).toBeVisible();
     await page.waitForLoadState('networkidle');
 
-    const submit = modal.locator('.ant-modal-footer, [class*="modalFooter"], [class*="footer"]').getByRole('button', { name: SUBMIT }).last();
-    test.skip(!(await submit.isVisible().catch(() => false)), 'no submit button found in the popup footer');
+    const submit = modal
+      .locator('.ant-modal-footer, [class*="modalFooter"], [class*="footer"]')
+      .getByRole('button', { name: SUBMIT })
+      .last();
+    test.skip(
+      !(await submit.isVisible().catch(() => false)),
+      'no submit button found in the popup footer',
+    );
 
     await submit.click();
     await page.waitForTimeout(800);
-    await testInfo.attach('after-submit', { body: await page.screenshot(), contentType: 'image/png' });
+    await testInfo.attach('after-submit', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
 
     expect.soft(blocked, 'empty form must not call a write API').toEqual([]);
-    await expect.soft(page.getByText(ERROR_TEXT).first(), 'a required-field message is shown').toBeVisible();
+    await expect
+      .soft(page.getByText(ERROR_TEXT).first(), 'a required-field message is shown')
+      .toBeVisible();
 
     if (await modal.isVisible().catch(() => false)) await closeTopModal(page);
   });

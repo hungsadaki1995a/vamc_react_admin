@@ -17,9 +17,9 @@ type NotifyType = 'success' | 'error' | 'warning' | 'info';
 // moved to COMPONENT.VIEW.TITLE_* which can be registered on screen.
 const NOTIFY_CONFIG: Record<NotifyType, { titleKey: string; titleFallback: string }> = {
   success: { titleKey: 'COMPONENT.VIEW.TITLE_success', titleFallback: 'Success' },
-  error:   { titleKey: 'COMPONENT.VIEW.TITLE_error',   titleFallback: 'Error' },
+  error: { titleKey: 'COMPONENT.VIEW.TITLE_error', titleFallback: 'Error' },
   warning: { titleKey: 'COMPONENT.VIEW.TITLE_warning', titleFallback: 'Warning' },
-  info:    { titleKey: 'COMPONENT.VIEW.TITLE_info',    titleFallback: 'Info' },
+  info: { titleKey: 'COMPONENT.VIEW.TITLE_info', titleFallback: 'Info' },
 };
 
 type NotifyOptions = Parameters<ReturnType<typeof App.useApp>['notification']['success']>[0];
@@ -29,7 +29,7 @@ type NotifyArg = string | NotifyOptions;
 // Dialog OK/Cancel buttons — use shared component labels directly.
 // Previously MESSAGE.SCRIPT.BTN_* was never registered in DB, so the
 // 'OK'/'CANCEL' fallback below appeared in every language.
-const OK_KEY     = 'COMPONENT.VIEW.BTN_ok';
+const OK_KEY = 'COMPONENT.VIEW.BTN_ok';
 const CANCEL_KEY = 'COMPONENT.VIEW.BTN_cancel';
 
 function withFallback(value: string, key: string, fallback: string): string {
@@ -90,17 +90,20 @@ export function useNotify() {
     [notification, labelsVersion],
   );
 
-  const notify = useMemo(() => ({
-    success: (arg: NotifyArg) => openNotify('success', arg),
-    error:   (arg: NotifyArg) => openNotify('error',   arg),
-    warning: (arg: NotifyArg) => openNotify('warning', arg),
-    info:    (arg: NotifyArg) => openNotify('info',    arg),
-  }), [openNotify]);
+  const notify = useMemo(
+    () => ({
+      success: (arg: NotifyArg) => openNotify('success', arg),
+      error: (arg: NotifyArg) => openNotify('error', arg),
+      warning: (arg: NotifyArg) => openNotify('warning', arg),
+      info: (arg: NotifyArg) => openNotify('info', arg),
+    }),
+    [openNotify],
+  );
 
   // ── dialog: Figma Popup (4042:25841) hosted by AppDialogHost ──────────────
   const openDialog = useCallback(
     (type: DialogType, options: ModalFuncProps) => {
-      const defaultOkText = withFallback(t(OK_KEY),     OK_KEY,     'OK');
+      const defaultOkText = withFallback(t(OK_KEY), OK_KEY, 'OK');
       const defaultCancel = withFallback(t(CANCEL_KEY), CANCEL_KEY, 'CANCEL');
       const maskClosable =
         typeof options.mask === 'object' && options.mask !== null
@@ -131,7 +134,9 @@ export function useNotify() {
             ...(next.okText !== undefined ? { okText: next.okText } : {}),
             ...(next.cancelText !== undefined ? { cancelText: next.cancelText } : {}),
             ...(next.okCancel !== undefined ? { okCancel: next.okCancel } : {}),
-            ...(next.okButtonProps !== undefined ? { okDisabled: next.okButtonProps.disabled } : {}),
+            ...(next.okButtonProps !== undefined
+              ? { okDisabled: next.okButtonProps.disabled }
+              : {}),
           }),
       };
     },
@@ -139,12 +144,15 @@ export function useNotify() {
     [openStoreDialog, updateStoreDialog, closeStoreDialog, labelsVersion],
   );
 
-  const dialog = useMemo(() => ({
-    confirm: (options: ModalFuncProps) => openDialog('confirm', options),
-    info:    (options: ModalFuncProps) => openDialog('info',    options),
-    warning: (options: ModalFuncProps) => openDialog('warning', options),
-    error:   (options: ModalFuncProps) => openDialog('error',   options),
-  }), [openDialog]);
+  const dialog = useMemo(
+    () => ({
+      confirm: (options: ModalFuncProps) => openDialog('confirm', options),
+      info: (options: ModalFuncProps) => openDialog('info', options),
+      warning: (options: ModalFuncProps) => openDialog('warning', options),
+      error: (options: ModalFuncProps) => openDialog('error', options),
+    }),
+    [openDialog],
+  );
 
   return { toast, notify, dialog };
 }

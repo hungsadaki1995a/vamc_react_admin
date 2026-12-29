@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "ignorePatterns": [
+    "dist/**",
+    "src/api/generated/**",
+    "src/api/swagger.ts",
+    "pnpm-lock.yaml",
+    "e2e/.results/**",
+    "e2e/.report/**",
+    "playwright-report/**"
+  ]
+}

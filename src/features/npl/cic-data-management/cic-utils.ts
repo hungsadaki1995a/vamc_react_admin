@@ -3,7 +3,14 @@ import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { CORPORATE } from './cic-fields';
-import type { CicColumnNode, CicField, CicMask, CicRecord, CicSection, CicSheetConfig } from './cic-fields';
+import type {
+  CicColumnNode,
+  CicField,
+  CicMask,
+  CicRecord,
+  CicSection,
+  CicSheetConfig,
+} from './cic-fields';
 import styles from './cic-data-management.module.scss';
 
 dayjs.extend(customParseFormat);
@@ -35,7 +42,10 @@ export function parseCicDate(value?: string): Dayjs | null {
 }
 
 /** Sections of a record: the Customer Type / Collateral Type Code areas only when they apply. */
-export function visibleSections(config: CicSheetConfig, values: Record<string, string>): CicSection[] {
+export function visibleSections(
+  config: CicSheetConfig,
+  values: Record<string, string>,
+): CicSection[] {
   return config.sections.filter((section) => !section.when || section.when(values));
 }
 
@@ -73,7 +83,8 @@ export function listValue(record: CicRecord, key: string, field: CicField): stri
   if (key === 'no') return String(record.no);
   const value = record.values[key];
   if (!value) return '-';
-  const corporateName = field.mask === 'name' && key !== 'repNm' && record.values.custTp === CORPORATE;
+  const corporateName =
+    field.mask === 'name' && key !== 'repNm' && record.values.custTp === CORPORATE;
   return field.mask && !corporateName ? MASKS[field.mask](value) : value;
 }
 
@@ -81,7 +92,9 @@ export function listValue(record: CicRecord, key: string, field: CicField): stri
 
 /** 1.067 → 1067 (dot thousands), 105.8542 → 105.8542 (decimal). */
 function toNumber(value: string): number {
-  const plain = /^\d{1,3}(\.\d{3})+$/.test(value) ? value.replace(/\./g, '') : value.replace(/,/g, '');
+  const plain = /^\d{1,3}(\.\d{3})+$/.test(value)
+    ? value.replace(/\./g, '')
+    : value.replace(/,/g, '');
   const number = Number(plain);
   return Number.isNaN(number) ? Number.NEGATIVE_INFINITY : number;
 }
@@ -89,7 +102,11 @@ function toNumber(value: string): number {
 /** DD-MM-YYYY → YYYYMMDD. */
 const toSortableDate = (value: string) => value.split('-').reverse().join('');
 
-export function compareValues(a: string | undefined, b: string | undefined, field: CicField): number {
+export function compareValues(
+  a: string | undefined,
+  b: string | undefined,
+  field: CicField,
+): number {
   if (!a || !b) return (a ? 1 : 0) - (b ? 1 : 0);
   if (field.type === 'number') return toNumber(a) - toNumber(b);
   if (field.type === 'date') return toSortableDate(a).localeCompare(toSortableDate(b));
@@ -104,7 +121,10 @@ export function leafKeys(nodes: CicColumnNode[]): string[] {
 }
 
 /** Integrated Form column tree: header groups over the column names, every column sortable (client side). */
-export function buildColumns(config: CicSheetConfig, nodes: CicColumnNode[] = config.columns): TableColumnsType<CicRecord> {
+export function buildColumns(
+  config: CicSheetConfig,
+  nodes: CicColumnNode[] = config.columns,
+): TableColumnsType<CicRecord> {
   return nodes.map((node) => {
     if (typeof node !== 'string') {
       return {
@@ -146,13 +166,21 @@ export function matchesSearch(record: CicRecord, search: CicSearch): boolean {
 }
 
 /** Same key = same debt / collateral (C01 overwrite on register). */
-export function sameKey(a: Record<string, string>, b: Record<string, string>, keyFields: string[]): boolean {
+export function sameKey(
+  a: Record<string, string>,
+  b: Record<string, string>,
+  keyFields: string[],
+): boolean {
   return keyFields.every((key) => (a[key] ?? '').trim() === (b[key] ?? '').trim());
 }
 
 // ── Excel download (local until the API exists) ──────────────────────────────
 
-export async function downloadSheet(fileName: string, header: string[], rows: string[][]): Promise<void> {
+export async function downloadSheet(
+  fileName: string,
+  header: string[],
+  rows: string[][],
+): Promise<void> {
   const XLSX = await import('xlsx');
   const sheet = XLSX.utils.aoa_to_sheet([header, ...rows]);
   const book = XLSX.utils.book_new();

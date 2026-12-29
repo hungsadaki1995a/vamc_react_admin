@@ -48,7 +48,8 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
   };
 
   const handleSubmit = async () => {
-    if (!checkRequired(values, ['prgrmCd', 'menuCd', 'prgrmSeCd', 'prgrmSeq', 'prgrmNm', 'useYn'])) return;
+    if (!checkRequired(values, ['prgrmCd', 'menuCd', 'prgrmSeCd', 'prgrmSeq', 'prgrmNm', 'useYn']))
+      return;
     const request = {
       prgrmCd: values.prgrmCd.trim(),
       menuCd: values.menuCd.trim(),
@@ -63,7 +64,10 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
         await createProgram.mutateAsync(request);
         toast.success(SYS_MESSAGES.registered);
       } else {
-        await updateProgram.mutateAsync({ prgrmCd: item.prgrmCd, request: { ...request, prgrmCd: item.prgrmCd } });
+        await updateProgram.mutateAsync({
+          prgrmCd: item.prgrmCd,
+          request: { ...request, prgrmCd: item.prgrmCd },
+        });
         toast.success(SYS_MESSAGES.updated);
       }
       onClose();
@@ -120,7 +124,11 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
           />
         </SysField>
         <SysField label="Program Name" required error={errors.prgrmNm}>
-          <TextInput value={values.prgrmNm} maxLength={100} onChange={(e) => change('prgrmNm', e.target.value)} />
+          <TextInput
+            value={values.prgrmNm}
+            maxLength={100}
+            onChange={(e) => change('prgrmNm', e.target.value)}
+          />
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group
@@ -130,7 +138,11 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
           />
         </SysField>
         <SysField label="Program Description" span="full" error={errors.prgrmExpln}>
-          <TextInput value={values.prgrmExpln} maxLength={4000} onChange={(e) => change('prgrmExpln', e.target.value)} />
+          <TextInput
+            value={values.prgrmExpln}
+            maxLength={4000}
+            onChange={(e) => change('prgrmExpln', e.target.value)}
+          />
         </SysField>
       </SysFieldGrid>
     </SysFormModal>

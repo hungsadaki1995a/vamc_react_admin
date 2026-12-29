@@ -17,10 +17,22 @@ let token: string | undefined;
 async function login(): Promise<string> {
   if (token) return token;
   const { user, pass } = credentials();
-  const keyRes = (await (await fetch(`${API_TARGET}/api/auth/public-key`)).json()) as Body<{ publicKey: string }>;
+  const keyRes = (await (await fetch(`${API_TARGET}/api/auth/public-key`)).json()) as Body<{
+    publicKey: string;
+  }>;
   const der = Buffer.from(keyRes.data?.publicKey ?? '', 'base64');
-  const publicKey = await webcrypto.subtle.importKey('spki', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
-  const encrypted = await webcrypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, new TextEncoder().encode(pass));
+  const publicKey = await webcrypto.subtle.importKey(
+    'spki',
+    der,
+    { name: 'RSA-OAEP', hash: 'SHA-256' },
+    false,
+    ['encrypt'],
+  );
+  const encrypted = await webcrypto.subtle.encrypt(
+    { name: 'RSA-OAEP' },
+    publicKey,
+    new TextEncoder().encode(pass),
+  );
   const res = await fetch(`${API_TARGET}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept-Language': 'en' },
@@ -34,7 +46,11 @@ async function login(): Promise<string> {
 }
 
 /** Calls the admin API; returns the HTTP status and `data` (no throw, clean-up tolerates 404 / 409). */
-export async function zaloApi<T>(method: string, path: string, body?: unknown): Promise<{ status: number; data?: T }> {
+export async function zaloApi<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<{ status: number; data?: T }> {
   const res = await fetch(`${API_TARGET}${path}`, {
     method,
     headers: {
@@ -62,6 +78,9 @@ export interface ZaloUserRow {
 
 /** Zalo users currently linked to `userNo` (exact account number search). */
 export async function zaloUsersOf(userNo: string): Promise<ZaloUserRow[]> {
-  const { data } = await zaloApi<{ content: ZaloUserRow[] }>('GET', `/api/v1/zalo/users?page=1&size=20&keyword=${encodeURIComponent(userNo)}`);
+  const { data } = await zaloApi<{ content: ZaloUserRow[] }>(
+    'GET',
+    `/api/v1/zalo/users?page=1&size=20&keyword=${encodeURIComponent(userNo)}`,
+  );
   return data?.content ?? [];
 }

@@ -28,7 +28,10 @@ export default function ZaloTestMessageModal({ user, onClose }: ZaloTestMessageM
   const [tplCd, setTplCd] = useState<string | undefined>();
   const [error, setError] = useState<string>();
 
-  const options = (templates?.content ?? []).map((tpl) => ({ value: tpl.tplCd, label: `${tpl.tplCd} · ${tpl.tplNm}` }));
+  const options = (templates?.content ?? []).map((tpl) => ({
+    value: tpl.tplCd,
+    label: `${tpl.tplCd} · ${tpl.tplNm}`,
+  }));
 
   const handleSubmit = async () => {
     if (!tplCd) {

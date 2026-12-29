@@ -1,5 +1,10 @@
 import i18n from '@/lib/i18n';
-import type { ZaloSendMode, ZaloTemplate, ZaloTemplateMsgType, ZaloTemplateRequest } from '@/api/system/zalo-api';
+import type {
+  ZaloSendMode,
+  ZaloTemplate,
+  ZaloTemplateMsgType,
+  ZaloTemplateRequest,
+} from '@/api/system/zalo-api';
 
 // Constants and form helpers of Zalo Templates (menu A09050400).
 
@@ -12,7 +17,15 @@ export const ZALO_TEMPLATE_MSG_TYPES: ZaloTemplateMsgType[] = ['INVITE', 'OTP', 
 /** Same rule as the server (CreateZaloTemplateRequest.TPL_CD_PATTERN). */
 export const ZALO_TPL_CD_PATTERN = /^[A-Z0-9_]{3,20}$/;
 
-export type TemplateFieldKey = 'tplCd' | 'procGrpCd' | 'tplNm' | 'zaloSndMode' | 'zaloMsgTypeCd' | 'znsTplId' | 'tplCn' | 'paramMapCn';
+export type TemplateFieldKey =
+  | 'tplCd'
+  | 'procGrpCd'
+  | 'tplNm'
+  | 'zaloSndMode'
+  | 'zaloMsgTypeCd'
+  | 'znsTplId'
+  | 'tplCn'
+  | 'paramMapCn';
 
 export interface TemplateFormState {
   tplCd: string;
@@ -65,9 +78,13 @@ export function isParamMap(value: string): boolean {
 }
 
 /** Client checks beyond "required": code pattern (create) and parameter map shape. */
-export function formatErrors(values: TemplateFormState, isCreate: boolean): Partial<Record<TemplateFieldKey, string>> {
+export function formatErrors(
+  values: TemplateFormState,
+  isCreate: boolean,
+): Partial<Record<TemplateFieldKey, string>> {
   const errors: Partial<Record<TemplateFieldKey, string>> = {};
-  if (isCreate && !ZALO_TPL_CD_PATTERN.test(values.tplCd.trim())) errors.tplCd = i18n.t('messages.zalo.invalidTplCd');
+  if (isCreate && !ZALO_TPL_CD_PATTERN.test(values.tplCd.trim()))
+    errors.tplCd = i18n.t('messages.zalo.invalidTplCd');
   if (!isParamMap(values.paramMapCn)) errors.paramMapCn = i18n.t('messages.zalo.invalidParamMap');
   return errors;
 }
@@ -78,7 +95,8 @@ export function formatErrors(values: TemplateFormState, isCreate: boolean): Part
  */
 export function priceText(values: TemplateFormState, saved: ZaloTemplate | null): string {
   if (values.zaloSndMode === 'OA') return i18n.t('zalo.templates.detail.free');
-  const unchanged = saved?.zaloSndMode === 'ZNS' && (saved.zaloMsgTypeCd ?? 'STATUS') === values.zaloMsgTypeCd;
+  const unchanged =
+    saved?.zaloSndMode === 'ZNS' && (saved.zaloMsgTypeCd ?? 'STATUS') === values.zaloMsgTypeCd;
   if (!unchanged) return i18n.t('zalo.templates.detail.priceUnknown');
   if (saved.untprc == null) return i18n.t('zalo.templates.detail.priceNone');
   return i18n.t('zalo.templates.detail.price', { price: saved.untprc.toLocaleString('en-US') });
@@ -87,5 +105,7 @@ export function priceText(values: TemplateFormState, saved: ZaloTemplate | null)
 /** True when the form differs from the saved template. */
 export function isDirty(values: TemplateFormState, saved: ZaloTemplate): boolean {
   const base = toFormState(saved);
-  return (Object.keys(base) as (keyof TemplateFormState)[]).some((key) => base[key] !== values[key]);
+  return (Object.keys(base) as (keyof TemplateFormState)[]).some(
+    (key) => base[key] !== values[key],
+  );
 }
