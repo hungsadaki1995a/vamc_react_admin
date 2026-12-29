@@ -38,7 +38,7 @@ const getColumns = (): TableColumnsType<BatchJobItem> => [
     title: i18n.t('system.use'),
     dataIndex: 'scheduleVtlzYn',
     sorter: true,
-    width: 80,
+    width: 92,
     align: 'center',
     render: (value: boolean) => <UseBadge value={value} />,
   },

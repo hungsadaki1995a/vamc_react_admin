@@ -78,7 +78,7 @@ export default function NotificationMessageManagement() {
         dataIndex: 'useYn',
         key: 'useYn',
         align: 'center',
-        width: 80,
+        width: 92,
         sorter: true,
         render: (v: YesNo) => <UseBadge value={v} />,
       },

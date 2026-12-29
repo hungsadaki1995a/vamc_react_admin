@@ -76,7 +76,7 @@ const getColumns = (): TableColumnsType<Fee> => [
     dataIndex: 'useYn',
     sorter: true,
     align: 'center',
-    width: 80,
+    width: 92,
     render: (v: YesNo) => <UseBadge value={v} />,
   },
   {

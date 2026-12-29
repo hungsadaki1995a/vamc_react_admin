@@ -48,7 +48,7 @@ export default function ProgramManagement() {
       dataIndex: 'useYn',
       sorter: true,
       align: 'center',
-      width: 80,
+      width: 92,
       render: (v: string) => <UseBadge value={v} />,
     },
     { title: t('system.menuCode'), dataIndex: 'menuCd', sorter: true, width: 200 },
