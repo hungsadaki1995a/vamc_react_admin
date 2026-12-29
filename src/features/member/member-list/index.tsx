@@ -51,6 +51,7 @@ const MEMBER_TYPE_OPTIONS: { label: string; value: MemberType }[] = [
 
 const STATUS_OPTIONS: { label: string; value: MemberStatus }[] = [
   { label: 'Pending Approval', value: 'Pending Approval' },
+  { label: 'Supplement Requested', value: 'Supplement Requested' },
   { label: 'Rejected', value: 'Rejected' },
   { label: 'Active', value: 'Active' },
   { label: 'Locked', value: 'Locked' },
