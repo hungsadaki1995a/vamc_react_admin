@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { HomeOutlined } from '@ant-design/icons';
 import type { PendingTaskItem } from '@/api/dashboard/dashboard-api';
 import { useOwnPageTitle } from '@/components/layout/page-header-slot-context';
@@ -74,8 +75,9 @@ function isReadableMenu(menu: MenuItem | null): boolean {
 /** Admin Home (VPA01000001). */
 export default function Dashboard() {
   useOwnPageTitle();
+  const { t } = useTranslation();
 
-  const { data } = useDashboardHome();
+  const { data, isError, error, refetch } = useDashboardHome();
   const serverMenus = useMenuStore((s) => s.serverMenus);
   const allMenus = useAllMenus();
   const openTab = useTabStore((s) => s.openTab);
@@ -139,24 +141,48 @@ export default function Dashboard() {
     [permissionSource, allMenus, openTab],
   );
 
-  const canAccessSystemStats = canAccessMenu(
-    STATS_MENU_TARGETS.system.menuCode,
-    STATS_MENU_TARGETS.system.componentKey,
-  );
-  const canAccessNplStats = canAccessMenu(
-    STATS_MENU_TARGETS.nplInfo.menuCode,
-    STATS_MENU_TARGETS.nplInfo.componentKey,
-  );
-  const canAccessPlatformStats = canAccessMenu(
-    STATS_MENU_TARGETS.platformUsage.menuCode,
-    STATS_MENU_TARGETS.platformUsage.componentKey,
-  );
+  const canAccessSystemStats =
+    (data?.systemStatsAccessible ?? false) &&
+    canAccessMenu(STATS_MENU_TARGETS.system.menuCode, STATS_MENU_TARGETS.system.componentKey);
+  const canAccessNplStats =
+    (data?.nplStatsAccessible ?? false) &&
+    canAccessMenu(STATS_MENU_TARGETS.nplInfo.menuCode, STATS_MENU_TARGETS.nplInfo.componentKey);
+  const canAccessPlatformStats =
+    (data?.platformUsageAccessible ?? false) &&
+    canAccessMenu(
+      STATS_MENU_TARGETS.platformUsage.menuCode,
+      STATS_MENU_TARGETS.platformUsage.componentKey,
+    );
+
+  if (isError) {
+    const message = error instanceof Error ? error.message : t('dashboard.loadError');
+    return (
+      <div className={styles.page}>
+        <header className={styles.headerRow}>
+          <h1 className={styles.pageTitle}>{t('dashboard.title')}</h1>
+          <HomeOutlined className={styles.homeIcon} aria-hidden="true" />
+        </header>
+        <section className={styles.card} role="alert">
+          <p className={styles.cardSubtitle}>{message}</p>
+          <button
+            type="button"
+            className={styles.menuLink}
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {t('dashboard.retry')}
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   if (!data) {
     return (
       <div className={styles.page}>
         <header className={styles.headerRow}>
-          <h1 className={styles.pageTitle}>Home</h1>
+          <h1 className={styles.pageTitle}>{t('dashboard.title')}</h1>
           <HomeOutlined className={styles.homeIcon} aria-hidden="true" />
         </header>
       </div>
@@ -166,12 +192,12 @@ export default function Dashboard() {
   return (
     <div className={styles.page}>
       <header className={styles.headerRow}>
-        <h1 className={styles.pageTitle}>Home</h1>
+        <h1 className={styles.pageTitle}>{t('dashboard.title')}</h1>
         <HomeOutlined className={styles.homeIcon} aria-hidden="true" />
       </header>
 
       {data.aggregationState !== 'before_aggregation' && data.asOfTimestamp && (
-        <p className={styles.asOfRow}>As of : {data.asOfTimestamp}</p>
+        <p className={styles.asOfRow}>{t('dashboard.asOf', { time: data.asOfTimestamp })}</p>
       )}
 
       <HomeKpiCards
@@ -209,9 +235,9 @@ export default function Dashboard() {
 
       <div className={styles.chartsRow}>
         <HomeHorizontalBarCard
-          title="NPL Info Count by Item"
-          subtitle="As of Date"
-          menuLinkLabel={STATS_MENU_TARGETS.nplInfo.label}
+          title={t('dashboard.nplByItem.title')}
+          subtitle={t('dashboard.asOfDate')}
+          menuLinkLabel={t('dashboard.links.nplInfoStats')}
           items={data.nplInfoCountByItem}
           aggregationState={data.aggregationState}
           showMenuLink={canAccessNplStats}
@@ -224,9 +250,9 @@ export default function Dashboard() {
         />
 
         <HomeHorizontalBarCard
-          title="Top 5 Credit Institutions by NPL Count"
-          subtitle="As of Date"
-          menuLinkLabel={STATS_MENU_TARGETS.platformUsage.label}
+          title={t('dashboard.topInstitutions.title')}
+          subtitle={t('dashboard.asOfDate')}
+          menuLinkLabel={t('dashboard.links.platformUsage')}
           items={data.top5CreditInstitutions}
           aggregationState={data.aggregationState}
           showMenuLink={canAccessPlatformStats}

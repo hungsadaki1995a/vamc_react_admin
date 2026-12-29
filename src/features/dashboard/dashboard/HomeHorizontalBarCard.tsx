@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type { DashboardAggregationState, HorizontalRankItem } from '@/api/dashboard/dashboard-api';
@@ -32,6 +33,7 @@ export default function HomeHorizontalBarCard({
   showMenuLink,
   onOpenMenu,
 }: HomeHorizontalBarCardProps) {
+  const { t } = useTranslation();
   const maxVal = useMemo(() => Math.max(...items.map((i) => i.count), 1), [items]);
 
   const data = useMemo<ChartData<'bar'>>(
@@ -39,7 +41,7 @@ export default function HomeHorizontalBarCard({
       labels: items.map((i) => i.label),
       datasets: [
         {
-          label: 'Count',
+          label: t('dashboard.count'),
           data: items.map((i) => i.count),
           backgroundColor: CHART_COLORS.bar,
           borderRadius: { topRight: 3, bottomRight: 3 },
@@ -47,7 +49,7 @@ export default function HomeHorizontalBarCard({
         },
       ],
     }),
-    [items],
+    [items, t],
   );
 
   const rightLabelPlugin = useMemo<Plugin<'bar'>>(
@@ -127,7 +129,7 @@ export default function HomeHorizontalBarCard({
       </div>
 
       {isEmpty ? (
-        <div className={styles.emptyChart}>No aggregated statistics.</div>
+        <div className={styles.emptyChart}>{t('dashboard.noAggregatedStats')}</div>
       ) : (
         <div className={styles.chartCanvasBox}>
           <Bar data={data} options={options} plugins={[rightLabelPlugin]} />

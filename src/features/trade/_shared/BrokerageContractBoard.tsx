@@ -92,7 +92,10 @@ export default function BrokerageContractBoard({
     defaultSort: CONTRACT_DEFAULT_SORT,
   });
   const me = useAuthStore((s) => s.user);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
   useHomeFilterHandoff((params) => {
+    const nextTaskCd = typeof params.taskCd === 'string' ? params.taskCd : undefined;
+    setTaskCd(nextTaskCd);
     const document = (typeof params.documentCd === 'string' ? params.documentCd : '') as
       | DocumentCode
       | '';
@@ -103,7 +106,7 @@ export default function BrokerageContractBoard({
       staff,
     });
   });
-  const search = toContractSearch(list.applied);
+  const search = { ...toContractSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const sort = toContractSort(list.sort);
   const { data, isFetching, refetch } = useBrokerageContracts(kind, search, {
     page: list.page,
@@ -136,6 +139,7 @@ export default function BrokerageContractBoard({
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
@@ -338,6 +342,7 @@ export default function BrokerageContractBoard({
 
       <SysSearchActions
         onReset={() => {
+          setTaskCd(undefined);
           if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}

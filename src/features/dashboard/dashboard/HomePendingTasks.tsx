@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { PendingTaskItem, PendingTaskRole } from '@/api/dashboard/dashboard-api';
 import { formatDashboardCount } from './dashboard-utils';
 import styles from './dashboard.module.scss';
@@ -27,6 +28,7 @@ export default function HomePendingTasks({
   canAccessMenu,
   onOpenTask,
 }: HomePendingTasksProps) {
+  const { t } = useTranslation();
   const visibleItems = items.filter((item) => {
     if (item.count <= 0) return false;
     if (item.role === 'UNASSIGNED') {
@@ -38,17 +40,22 @@ export default function HomePendingTasks({
   if (visibleItems.length === 0) return null;
 
   return (
-    <section className={styles.card} aria-label="My Pending Tasks">
+    <section className={styles.card} aria-label={t('dashboard.pendingTasks.title')}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
-          <h2 className={styles.cardTitle}>My Pending Tasks</h2>
-          <span className={styles.cardSubtitle}>Retrieved : {retrievedAt}</span>
+          <h2 className={styles.cardTitle}>{t('dashboard.pendingTasks.title')}</h2>
+          <span className={styles.cardSubtitle}>
+            {t('dashboard.retrieved', { time: retrievedAt })}
+          </span>
         </div>
       </div>
 
       <div className={styles.pendingList}>
         {visibleItems.map((item) => {
           const meta = ROLE_META[item.role];
+          const fallbackRoleLabel = t(`dashboard.roles.${item.role}` as never, {
+            defaultValue: meta.label,
+          }) as unknown as string;
           return (
             <button
               key={item.id}
@@ -57,7 +64,9 @@ export default function HomePendingTasks({
               title={item.displayCondition}
               onClick={() => onOpenTask(item)}
             >
-              <span className={`${styles.roleBadge} ${meta.className}`}>{meta.label}</span>
+              <span className={`${styles.roleBadge} ${meta.className}`}>
+                {item.roleLabel || fallbackRoleLabel}
+              </span>
               <span className={styles.pendingTaskLabel}>{item.label}</span>
               <span className={styles.pendingTaskCount}>{formatDashboardCount(item.count)}</span>
             </button>

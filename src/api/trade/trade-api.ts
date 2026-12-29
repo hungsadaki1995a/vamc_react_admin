@@ -484,6 +484,8 @@ export interface TradeApplicationSearch {
   /** TODO(schema): backend TradeApplicationSearchRequest currently supports `rcptEmpNo`, not `rcptEmpNm`. */
   rcptEmpNm?: string;
   tkcgEmpNo?: string;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 export interface TradeApplicationReport {
@@ -507,6 +509,8 @@ export interface TradeContractSearch {
   keyword?: string;
   tkcgEmpNo?: string;
   endingWithinDays?: number;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 /** CLTR_AST_LCLSF_CD of a typed consulting collateral. */
