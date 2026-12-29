@@ -495,13 +495,60 @@ export interface TradeApplicationSearch {
   taskCd?: string;
 }
 
+/** Values of the printed form only, personal data in clear. */
+export interface TradePrintCollateral {
+  cltrAstCd?: string;
+  cltrAstNm?: string;
+  astChrcCn?: string;
+  /** Legal status: name of the code, else free text. */
+  lglSttsNm?: string;
+  lglSttsCn?: string;
+  crncCd?: string;
+  /** Value when the loan was granted / latest value. */
+  loanTtmEvlAmt?: number;
+  rcntCltrWrthAmt?: number;
+  /** Secured amount. */
+  cltrScpAmt?: number;
+  /** Current condition. */
+  curStsCn?: string;
+}
+
+export interface TradePrintNpl {
+  bndCd?: string;
+  bndNm?: string;
+  crdtrNm?: string;
+  crncCd?: string;
+  prnBlnc?: number;
+  prnBlncOn?: number;
+  prnBlncOff?: number;
+  /** ddMMyyyy. */
+  blncCrtrDmy?: string;
+  /** Interest, penalty and other charges together. */
+  intEtcAmt?: number;
+  /** Unused risk provision. */
+  unsdBddbtApamt?: number;
+  collaterals?: TradePrintCollateral[];
+}
+
+export interface TradePrintForm {
+  partyA?: {
+    mctpvNm?: string;
+    distNm?: string;
+    adrDtl?: string;
+    telCtrCd?: string;
+    telNo?: string;
+    faxNo?: string;
+  };
+  npls?: TradePrintNpl[];
+}
+
 export interface TradeApplicationReport {
   reportCd?: string;
   reportNm?: string;
   mrdFile?: string;
   generatedAt?: string;
   generatedBy?: string;
-  data?: TradeApplicationDetail;
+  data?: TradeApplicationDetail & { printForm?: TradePrintForm };
 }
 
 export interface TradeContractSearch {
