@@ -17,7 +17,15 @@
     "new": "New",
     "register": "Register",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "home": "Home",
+    "all": "All",
+    "active": "Active",
+    "inactive": "Inactive",
+    "excelDownload": "Excel Download",
+    "success": "Success",
+    "failed": "Failed",
+    "running": "Running"
   },
   "auth": {
     "login": {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -18,7 +19,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { ALL, SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { ALL, SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import FormModal from './FormModal';
 import { useDownloadFormExcel, useForms } from './use-forms';
@@ -102,6 +103,7 @@ function toSearch(filter: FormFilter): FormSearch {
 type ModalState = { form: FormItem | null } | null;
 
 export default function FormManagement() {
+  useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<FormFilter>({ useYn: ALL, langCd: ALL, formNm: '' });
   const search = toSearch(list.applied);
@@ -120,7 +122,7 @@ export default function FormManagement() {
         <SysFilterItem label="Use">
           <AppSelect
             value={list.draft.useYn}
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })}
           />
         </SysFilterItem>

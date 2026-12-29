@@ -4,7 +4,7 @@ import AppRadio from '@/components/inputs/AppRadio';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import type { BatchJobItem, BatchJobSaveRequest } from '@/api/system/batch-api';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import type { YesNo } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
@@ -135,7 +135,7 @@ export default function BatchJobModal({
         </SysField>
         <SysField label="Use" required>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             disabled={!canWrite}
             onChange={(e) => change({ useYn: e.target.value as YesNo })}

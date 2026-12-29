@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { BatchJobItem, BatchJobSearch } from '@/api/system/batch-api';
-import { SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import {
   DateTimeText,
   ResultBadge,
@@ -77,6 +78,7 @@ const COLUMNS: TableColumnsType<BatchJobItem> = [
 
 /** Batch Management - List (VPA09040401, menu A09040400). */
 export default function BatchManagement() {
+  useTranslation();
   const { canWrite } = useMenuPermission();
 
   const list = usePagedList<BatchJobSearch>({ useYn: '', btchJobNm: '' });
@@ -94,7 +96,7 @@ export default function BatchManagement() {
       <SysFilterPanel>
         <SysFilterItem label="Use">
           <AppSelect
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             value={list.draft.useYn}
             onChange={(useYn) => list.setDraft({ useYn: (useYn ?? '') as BatchJobSearch['useYn'] })}
           />

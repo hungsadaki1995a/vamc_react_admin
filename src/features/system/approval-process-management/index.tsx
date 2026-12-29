@@ -19,7 +19,7 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -125,7 +125,7 @@ export default function ApprovalProcessManagement() {
         </SysFilterItem>
         <SysFilterItem label="Use">
           <AppSelect
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             value={list.draft.useYn}
             onChange={(useYn) => list.setDraft({ useYn })}
           />

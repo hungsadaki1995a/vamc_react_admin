@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
@@ -25,7 +26,7 @@ import {
   API_DATE_DMY,
   SYS_DATE_FORMAT,
   SYS_PAGE_SIZE,
-  USE_YN_FILTER_OPTIONS,
+  getUseYnFilterOptions,
 } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import {
@@ -127,6 +128,7 @@ const columns: TableColumnsType<Fee> = [
 type ModalState = { feeId: string | null } | null;
 
 export default function FeeManagement() {
+  useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<FeeFilter>(INITIAL_FILTER);
   const search = toSearch(list.applied);
@@ -151,7 +153,7 @@ export default function FeeManagement() {
         <SysFilterItem label="Use">
           <AppSelect
             value={list.draft.useYn}
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })}
           />
         </SysFilterItem>

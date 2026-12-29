@@ -17,7 +17,15 @@
     "new": "Thêm mới",
     "register": "Đăng ký",
     "edit": "Sửa",
-    "delete": "Xóa"
+    "delete": "Xóa",
+    "home": "Trang chủ",
+    "all": "Tất cả",
+    "active": "Đang dùng",
+    "inactive": "Ngừng dùng",
+    "excelDownload": "Tải Excel",
+    "success": "Thành công",
+    "failed": "Thất bại",
+    "running": "Đang chạy"
   },
   "auth": {
     "login": {

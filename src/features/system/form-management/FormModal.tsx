@@ -7,7 +7,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { FORM_ERRORS } from '@/api/system/form-api';
 import type { FormItem, FormLang, FormSaveRequest, YesNo } from '@/api/system/form-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage } from '@/utils/system-utils';
 import { useFieldErrors } from '@/hooks/use-field-errors';
@@ -130,7 +130,7 @@ export default function FormModal({ form, canWrite, onClose }: FormModalProps) {
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group
             value={values.useYn}
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             onChange={(e) => patch('useYn', { useYn: e.target.value as YesNo })}
           />
         </SysField>

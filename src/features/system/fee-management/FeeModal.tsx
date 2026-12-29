@@ -17,7 +17,7 @@ import type {
 } from '@/api/system/fee-api';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage } from '@/utils/system-utils';
 import { useFieldErrors } from '@/hooks/use-field-errors';
@@ -298,7 +298,7 @@ function FeeForm({
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group
             value={values.useYn}
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             disabled={!canWrite}
             onChange={(e) => patch('useYn', { useYn: e.target.value as YesNo })}
           />

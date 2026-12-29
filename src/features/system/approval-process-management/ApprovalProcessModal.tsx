@@ -18,7 +18,7 @@ import {
   SysFormSection,
 } from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
@@ -317,7 +317,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
           </SysField>
           <SysField label="Use" required error={errors.useYn}>
             <AppRadio.Group
-              options={USE_YN_RADIO_OPTIONS}
+              options={getUseYnRadioOptions()}
               value={values.useYn}
               disabled={!editable}
               onChange={(e) => change('useYn', e.target.value as YesNo)}

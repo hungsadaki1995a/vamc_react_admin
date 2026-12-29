@@ -7,7 +7,7 @@ import { useNotify } from '@/hooks/use-notify';
 import type { YesNo } from '@/api/system/code-group-api';
 import type { ProgramItem, ProgramType } from '@/api/system/program-screen-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -132,7 +132,7 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             onChange={(e) => change('useYn', e.target.value as YesNo)}
           />

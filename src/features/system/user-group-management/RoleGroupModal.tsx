@@ -6,7 +6,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { ROLE_DUPLICATED, ROLE_GROUP_DUPLICATED } from '@/api/system/role-group-api';
 import type { Role, RoleGroup, YesNo } from '@/api/system/role-group-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -134,7 +134,7 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
         </SysField>
         <SysField label="Use" required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={form.useYn}
             disabled={!canWrite}
             onChange={(e) => change({ useYn: e.target.value as YesNo })}

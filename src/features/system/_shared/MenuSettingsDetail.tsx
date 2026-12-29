@@ -4,7 +4,7 @@ import TextInput from '@/components/inputs/TextInput';
 import type { YesNo } from '@/api/system/menu-setting-api';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import type { FieldErrors } from '@/hooks/use-field-errors';
 import type { MenuForm, MenuFormKey } from './menu-settings-form';
 import styles from './menu-settings.module.scss';
@@ -76,7 +76,7 @@ export default function MenuSettingsDetail({
   const activeField = (
     <SysField label="Use" required span={2} error={errors.useYn}>
       <AppRadio.Group
-        options={USE_YN_RADIO_OPTIONS}
+        options={getUseYnRadioOptions()}
         value={form.useYn}
         disabled={readOnly}
         onChange={(e) => onChange({ useYn: e.target.value as YesNo })}

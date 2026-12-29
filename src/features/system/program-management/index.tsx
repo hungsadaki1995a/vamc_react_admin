@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -17,7 +18,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { PROGRAM_TYPE_FILTER_OPTIONS, programTypeLabel } from './program-constants';
 import { ProgramModal } from './ProgramModal';
@@ -34,6 +35,7 @@ const INITIAL_FILTER: ProgramSearch = {
 };
 
 export default function ProgramManagement() {
+  useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<ProgramSearch>(INITIAL_FILTER);
   const [modalItem, setModalItem] = useState<ProgramItem | null | undefined>(undefined);
@@ -77,7 +79,7 @@ export default function ProgramManagement() {
       <SysFilterPanel>
         <SysFilterItem label="Use">
           <AppSelect
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             value={list.draft.useYn}
             onChange={(useYn) => list.setDraft({ useYn: (useYn ?? '') as ProgramSearch['useYn'] })}
           />
