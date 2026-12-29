@@ -387,7 +387,8 @@ export default function SaleApplicationFormPopup({
   const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
   const canUpdate = !isEdit || can('UPDATE');
   const canStaff = !isEdit || can('RECEIVE') || can('CHANGE_OFFICER');
-  const canDocuments = !isEdit || can('CHECK_DOCUMENTS') || isMe(staff);
+  // Registering for another staff in charge: only that person may save the document check afterwards.
+  const canDocuments = isEdit ? can('CHECK_DOCUMENTS') || isMe(staff) : !staff || isMe(staff);
 
   // ── Derived values ──────────────────────────────────────────────────────────
   const linked: LinkedTarget | null = isEdit
@@ -940,7 +941,7 @@ export default function SaleApplicationFormPopup({
                     </AppCheckbox>
                   ))}
                 </div>
-                {(isEdit ? !canDocuments : documentsEntered && !!staff && !isMe(staff)) && (
+                {!canDocuments && (
                   <div className={styles.hint}>{t('messages.trade.documentsByStaffOnly')}</div>
                 )}
               </Field>
@@ -1314,6 +1315,10 @@ export default function SaleApplicationFormPopup({
             if (sub === 'staff') {
               setStaff(person);
               clearError('staff');
+              if (!isEdit && !isMe(person)) {
+                setReceived(new Set());
+                setNote('');
+              }
             } else {
               setApprover(person);
             }
