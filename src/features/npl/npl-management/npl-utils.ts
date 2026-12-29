@@ -57,14 +57,8 @@ export const DISCLOSURE_BY_CODE: Record<string, DisclosureStatus> = {
   SC: 'sold',
 };
 
-/** Disclosure status from the server flags: sold > shown on the platform > published before but hidden now. */
-export function disclosureStatus(
-  npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'pblntYn'>,
-): DisclosureStatus {
-  if (npl.bndSttsCd === SOLD) return 'sold';
-  if (npl.expsrYn === 'Y') return 'open';
-  return npl.pblntYn === 'Y' ? 'suspended' : 'before';
-}
+export const disclosureStatus = (npl: Pick<NplItem, 'expsrSttsCd'>): DisclosureStatus =>
+  DISCLOSURE_BY_CODE[npl.expsrSttsCd ?? ''] ?? 'before';
 
 // ── Search ───────────────────────────────────────────────────────────────────
 

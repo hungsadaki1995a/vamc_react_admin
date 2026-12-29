@@ -11,6 +11,8 @@ export interface NplItem {
   mscrnPstgYn?: 'Y' | 'N';
   rcmdtnYn?: 'Y' | 'N';
   bndSttsCd?: string;
+  /** Disclosure Status (EXPSR_STTS_CD: BF, ON, SP, SC). */
+  expsrSttsCd?: string;
   nplAstSeCd?: string;
   lotYn?: 'Y' | 'N';
   bndLotId?: string;

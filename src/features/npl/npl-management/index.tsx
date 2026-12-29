@@ -121,7 +121,7 @@ export default function NplManagement() {
     },
     {
       title: 'Disclosure Status',
-      dataIndex: 'expsrYn',
+      dataIndex: 'expsrSttsCd',
       sorter: true,
       width: 144,
       align: 'center',
