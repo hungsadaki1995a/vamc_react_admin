@@ -27,14 +27,12 @@ import {
   anyDate,
   annexPeriod,
   annexState,
-  approvedOn,
   discontinuationText,
   estimatedSaleFee,
   isExpired,
   isTerminationApproved,
   rejectionText,
   saleFeeDeadline,
-  terminationDraftingText,
 } from './sale-contract-display';
 import type { AnyContract } from './sale-contract-display';
 import { AnnexTable, Note, RejectionRow, SaleContractFileField } from './SaleContractParts';
@@ -183,17 +181,15 @@ export function AnnexEditSection({
           </div>
           <div className={form.row}>
             <Field label={bc('approval.history')}>
-              <div className={styles.readonlyBox}>
-                {rounds.length === 0 && !approved
-                  ? draftingRoundText(staff)
-                  : rounds.length === 0
-                    ? '-'
-                    : rounds.map((item, index) => (
-                        <div key={item.atrzHstryId}>
-                          {approvalRoundText(item, index, staff, false)}
-                        </div>
-                      ))}
-              </div>
+              {rounds.length === 0 && !approved
+                ? draftingRoundText(staff)
+                : rounds.length === 0
+                  ? '-'
+                  : rounds.map((item, index) => (
+                      <div key={item.atrzHstryId}>
+                        {approvalRoundText(item, index, staff, false)}
+                      </div>
+                    ))}
             </Field>
           </div>
           <ExecutedCopyRows
@@ -236,7 +232,7 @@ export function AnnexStartSection({
       <SubTitle number={number} title={bc('annex.title')} badge={badge}>
         {canCreate && (
           <ActionButton
-            intent="quaternary"
+            intent="secondary"
             appearance="outlined"
             loading={creating}
             onClick={onCreate}
@@ -277,14 +273,20 @@ export function SaleResultSection({
   const result = d.saleResult;
   const currency = d.crncCd || 'VND';
   const notFixed = d.feeTerms?.feeYn === 'Y' && d.feeTerms.feeUnfxYn === 'Y';
-  const box = (content: ReactNode) => <div className={styles.readonlyBox}>{content}</div>;
+  const box = (content: ReactNode, width = '') => (
+    <div className={`${styles.readonlyBox} ${width}`}>{content}</div>
+  );
+  // Calculated from what is being typed: white like the inputs next to it (design 5029:179090).
+  const calculated = (content: ReactNode, width = '') => (
+    <div className={`${editable ? styles.fileBox : styles.readonlyBox} ${width}`}>{content}</div>
+  );
 
   return (
     <section>
       <SubTitle number={number} title={bc('saleResult.title')}>
         {canRegister && (
           <ActionButton
-            intent="quaternary"
+            intent="secondary"
             appearance="outlined"
             loading={registering}
             onClick={onRegister}
@@ -319,7 +321,7 @@ export function SaleResultSection({
           </Field>
           <Field label={bc('saleResult.contractDate')} required={!registered} error={errors.date}>
             {registered ? (
-              box(anyDate(result?.trdCnclsDt))
+              box(anyDate(result?.trdCnclsDt), styles.date)
             ) : (
               <AppDatePicker
                 className={styles.date}
@@ -338,9 +340,11 @@ export function SaleResultSection({
         {!registered && notFixed && (
           <div className={form.row}>
             <Field label={bc('saleResult.feeCalculation')}>
-              {box(moneyText(estimatedSaleFee(d, values.price), currency))}
+              {calculated(moneyText(estimatedSaleFee(d, values.price), currency))}
             </Field>
-            <Field label={bc('payment.deadline')}>{box(saleFeeDeadline(d, values.date))}</Field>
+            <Field label={bc('payment.deadline')}>
+              {calculated(saleFeeDeadline(d, values.date), styles.date)}
+            </Field>
           </div>
         )}
         <div className={form.row}>
@@ -361,6 +365,7 @@ export function SaleResultSection({
             detail={d}
             resultForm={resultForm}
             editable={editable}
+            inputLike={editable}
             onPreview={onPreview}
           />
         </div>
@@ -394,18 +399,11 @@ export function TerminationDraftSection({
   const end = d.termination;
   const discontinued = d.progressLabelCd === 'DISCONTINUED';
   const expired = isExpired(d);
-  const approved = isTerminationApproved(d);
   const inApproval = end?.docStatusCd === 'IN_APPROVAL';
   const sale = kind === 'sale';
   const rounds = approvalRounds(histories, tradeProcessCode(kind, 'END'));
-  const saleHistory = () =>
-    rounds.length === 0
-      ? terminationDraftingText(d)
-      : rounds.map((item, index) => (
-          <div key={item.atrzHstryId}>{approvalRoundText(item, index, d.tkcgEmpNm, false)}</div>
-        ));
-  // Purchase (design 5029:171446): the state is a badge after each line.
-  const purchaseHistory = () =>
+  // The state is a badge after each line (design 5029:171446).
+  const history = () =>
     taggedRounds(rounds, d.tkcgEmpNm, {
       approver: end?.atrzEmpNm,
       state: (end?.docStatusCd || 'NOT_STARTED') === 'NOT_STARTED' ? 'NOT_STARTED' : 'IN_PROGRESS',
@@ -434,11 +432,6 @@ export function TerminationDraftSection({
         </ActionButton>
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
-      {sale && approved && (
-        <Note icon="done">
-          {bc('draft.lockedApproved', { date: approvedOn(rounds, end?.sgnRqstDt) })}
-        </Note>
-      )}
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('termination.reason')} required error={errors.reason}>
@@ -457,6 +450,7 @@ export function TerminationDraftSection({
             />
           </Field>
         </div>
+        {/* Sale only: the server asks for it before the approval request. */}
         {sale && (
           <div className={form.row}>
             <Field label={bc('termination.endDate')} required error={errors.endDate}>
@@ -495,9 +489,7 @@ export function TerminationDraftSection({
           </Field>
         </div>
         <div className={form.row}>
-          <Field label={bc('approval.history')}>
-            {sale ? <div className={styles.readonlyBox}>{saleHistory()}</div> : purchaseHistory()}
-          </Field>
+          <Field label={bc('approval.history')}>{history()}</Field>
         </div>
         <RejectionRow text={rejectionText(rounds)} />
       </div>
@@ -521,7 +513,6 @@ export function TerminationFinalSection({
 }) {
   const end = d.termination;
   const approved = isTerminationApproved(d);
-  const sale = kind === 'sale';
   const copy = useExecutedCopy(
     kind,
     {
@@ -539,7 +530,7 @@ export function TerminationFinalSection({
       <SubTitle number={number} title={bc('termination.finalTitle')}>
         {approved && (
           <ActionButton
-            intent={sale ? 'secondary' : 'quaternary'}
+            intent="quaternary"
             appearance="outlined"
             disabled={!canUpload}
             loading={copy.pending}
@@ -561,11 +552,7 @@ export function TerminationFinalSection({
         ) : (
           <div className={form.row}>
             <Field label={bc('final.executedCopy')}>
-              {sale ? (
-                <div className={styles.readonlyBox}>{bc('final.enterAfterDraft')}</div>
-              ) : (
-                <span className={styles.faint}>{bc('final.enterAfterDraft')}</span>
-              )}
+              <span className={styles.faint}>{bc('final.enterAfterDraft')}</span>
             </Field>
           </div>
         )}
