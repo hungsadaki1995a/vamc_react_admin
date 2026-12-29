@@ -103,6 +103,10 @@ export interface NplDetail extends NplItem {
   /** Deletion reason, once deleted. */
   delRsn?: string;
   pblntEndDmy?: string;
+  /** First time In Disclosure. */
+  expsrBgngDmy?: string;
+  /** Contracts on the NPL or its LOT, latest first. */
+  relatedContracts?: { srvcCtrtNo?: string }[];
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
   /** Null for a single NPL. */
   lot?: { bndLotId?: string; bndLotNo?: string; bndLotNm?: string; bndCds?: string[] } | null;
