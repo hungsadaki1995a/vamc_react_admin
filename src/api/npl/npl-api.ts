@@ -229,8 +229,8 @@ export const NPL_DELETION_PROCESS = 'PROC_NPL_DEL';
 /** Opens the approval (NPL_DELETION_PROCESS) with the chosen approver. 409 NPL005 when a request is already waiting. */
 export const requestNplDeletion = (bndCd: string, req: { reason: string; approverEmpNo: string }) =>
   apiPost<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/deletion-requests`, req);
-/** Shows / hides the NPL and its collaterals on the platform. */
-export const updateNplDisclosure = (bndCd: string, req: { expsrYn: 'Y' | 'N'; reason: string }) =>
+/** Target Disclosure Status: SP suspends (from ON). An NPL in a LOT changes with its whole LOT. */
+export const updateNplDisclosure = (bndCd: string, req: { expsrSttsCd: 'SP' }) =>
   apiPatch<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/disclosure`, req);
 
 // ── Creditor Search (common popup) ───────────────────────────────────────────
