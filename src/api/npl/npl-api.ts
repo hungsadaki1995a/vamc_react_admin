@@ -168,8 +168,8 @@ export interface SaveNplRequest {
   loanCtrtTypeCd?: string;
   lndMthCd?: string;
   lonInrRat?: number;
-  /** The API spec marks it required; the screen leaves it optional. */
-  bndMtrySeCd?: string;
+  /** Credit Term. */
+  bndMtrySeCd: string;
   lonCtrDt?: string;
   loanExcnDt?: string;
   loanMtryDt?: string;
