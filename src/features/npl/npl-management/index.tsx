@@ -18,6 +18,7 @@ import {
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
+import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { useDetailHandoff, useOpenDetail } from '@/hooks/use-detail-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -33,6 +34,7 @@ import {
   NPL_BREADCRUMB,
   NPL_TITLE,
   disclosureStatus,
+  formatDmyDash,
   formatMoney,
   maskName,
   toNplSearch,
@@ -44,8 +46,6 @@ import styles from './npl-management.module.scss';
 
 // NPL Management - List (VPA04020001, menu A04020000).
 // Disclosure Status, Asset Category, NPL Term and Internal Debt Classification list their codes (/api/v1/codes).
-// TODO(schema): the list does not return the creditor, term, balance reference date, classification and watchlist
-// count: those columns show "-".
 
 const ALL_OPTION = { value: ALL, label: 'All' };
 
@@ -59,7 +59,8 @@ const SEARCH_BY_OPTIONS = [
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
-const none = () => '-';
+const codeName = (options: CodeSelectOption[], code?: string) =>
+  options.find(({ value }) => value === code)?.label ?? (code || '-');
 
 /** Register/edit popup target: `null` = closed, `'new'` = register mode, an NPL = edit mode. */
 type FormTarget = NplDetail | 'new' | null;
@@ -108,8 +109,7 @@ export default function NplManagement() {
       sorter: true,
       width: 133,
       align: 'center',
-      render: (v?: string) =>
-        codes.categories.find(({ value }) => value === v)?.label ?? (v || '-'),
+      render: (v?: string) => codeName(codes.categories, v),
     },
     {
       title: 'NPL Name',
@@ -130,7 +130,13 @@ export default function NplManagement() {
         return <StatusBadge tone={tone}>{label}</StatusBadge>;
       },
     },
-    { title: 'Creditor Name', key: 'creditor', width: 210, render: none },
+    {
+      title: 'Creditor Name',
+      dataIndex: 'crdtrNm',
+      width: 210,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Debtor',
       dataIndex: 'rprsDbtrCd',
@@ -146,7 +152,13 @@ export default function NplManagement() {
           v || '-'
         ),
     },
-    { title: 'NPL Term', key: 'term', width: 96, align: 'center', render: none },
+    {
+      title: 'NPL Term',
+      dataIndex: 'bndMtrySeCd',
+      width: 96,
+      align: 'center',
+      render: (v?: string) => codeName(codes.terms, v),
+    },
     {
       title: 'Currency',
       dataIndex: 'crncCd',
@@ -164,17 +176,17 @@ export default function NplManagement() {
     },
     {
       title: 'Balance Reference Date',
-      key: 'balanceDt',
+      dataIndex: 'blncCrtrDmy',
       width: 179,
       align: 'center',
-      render: none,
+      render: (v?: string) => formatDmyDash(v) ?? '-',
     },
     {
       title: 'Internal Debt Classification',
-      key: 'internalClass',
+      dataIndex: 'bndClsfGrdCd',
       width: 196,
       align: 'center',
-      render: none,
+      render: (v?: string) => codeName(codes.classifications, v),
     },
     {
       title: 'Collaterals',
@@ -184,7 +196,13 @@ export default function NplManagement() {
       align: 'right',
       render: (v?: number) => v ?? 0,
     },
-    { title: 'Watchlisted', key: 'watchlisted', width: 112, align: 'right', render: none },
+    {
+      title: 'Watchlisted',
+      dataIndex: 'itrstCnt',
+      width: 112,
+      align: 'right',
+      render: (v?: number) => v ?? 0,
+    },
     {
       title: 'LOT',
       dataIndex: 'bndLotNo',

@@ -12,6 +12,7 @@ import { CodeBadge, InfoCards } from '../_shared/AuctionParts';
 import {
   AUCTION_PHASE_LABELS,
   AUCTION_STATUS,
+  BIDDER_PARTICIPATION_RESULT,
   auctionStatusOf,
   countdownText,
   isLiveStatus,
@@ -35,13 +36,28 @@ function bidColumns(currency: string): TableColumnsType<AuctionBid> {
       render: (v?: string) => formatSysDateTime(v, { withSeconds: true }),
     },
     { title: 'Bidder No.', dataIndex: 'bdrNo', width: 170, align: 'center' },
-    { title: 'Bidder', dataIndex: 'bidderNm', render: (v?: string) => v || '-' },
+    {
+      title: 'Bidder',
+      dataIndex: 'bidderNm',
+      render: (v: string | undefined, bid) => (
+        <>
+          {v || '-'}{' '}
+          {bid.cnclYn === 'Y' && (
+            <CodeBadge specs={BIDDER_PARTICIPATION_RESULT} code={bid.cnclSeCd} />
+          )}
+        </>
+      ),
+    },
     {
       title: 'Bid Price',
       dataIndex: 'bidAmt',
       width: 200,
       align: 'right',
-      render: (v?: number) => <span className={styles.amount}>{moneyText(v, currency)}</span>,
+      render: (v: number | undefined, bid) => (
+        <span className={bid.cnclYn === 'Y' ? styles.cancelledAmount : styles.amount}>
+          {moneyText(v, currency)}
+        </span>
+      ),
     },
   ];
 }
@@ -67,6 +83,8 @@ export default function LiveBidStatusPopup({
 
   const summary = data?.summary;
   const live = isLiveStatus(summary?.auctnSttsCd);
+  // The total counts valid bids only; the log also keeps the withdrawn ones.
+  const validShown = data?.bids.filter((bid) => bid.cnclYn !== 'Y').length ?? 0;
   // The countdown runs on the server clock: local time is shifted by the offset seen at the last poll.
   const serverNow = summary?.serverTime
     ? now + (dayjs(summary.serverTime).valueOf() - dataUpdatedAt)
@@ -153,9 +171,7 @@ export default function LiveBidStatusPopup({
                 <strong>Bid Log</strong>
                 <span className={styles.muted}>
                   Total {(summary.totalBids ?? 0).toLocaleString('en-US')}
-                  {(summary.totalBids ?? 0) > data.bids.length
-                    ? ` (latest ${data.bids.length} shown)`
-                    : ''}
+                  {(summary.totalBids ?? 0) > validShown ? ` (latest ${validShown} shown)` : ''}
                 </span>
               </div>
             </div>

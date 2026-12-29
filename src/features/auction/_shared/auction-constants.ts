@@ -161,6 +161,11 @@ export const AUCTION_APPROVAL_OPTIONS = [
 export const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(
   ({ value }) => value !== 'RF',
 );
+/** The two exceptions that allow [Change Processing]. */
+export const DEPOSIT_CHANGE_REASON_OPTIONS = [
+  { value: 'FM', label: 'Force Majeure' },
+  { value: 'AE', label: 'Administrator Error' },
+];
 export const YES_NO_OPTIONS = [
   { value: 'Y', label: 'Y' },
   { value: 'N', label: 'N' },
@@ -237,11 +242,6 @@ export function auctionResultOf(auctnSttsCd?: string | null): string | undefined
 export function isAuctionEnded(auctnSttsCd?: string | null): boolean {
   const status = auctionStatusOf(auctnSttsCd);
   return status === 'ENDED' || status === 'COMPLETED';
-}
-
-/** The auctioneer and the rules can be entered until the auction ends. */
-export function isMinutesInfoOpen(auctnSttsCd?: string | null): boolean {
-  return auctnSttsCd === 'AN' || isLiveStatus(auctnSttsCd);
 }
 
 /** The live session is running or paused: the monitor keeps polling. */

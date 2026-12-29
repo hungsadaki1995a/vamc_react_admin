@@ -5,7 +5,7 @@ import { approvalStageOf } from '@/api/common/approval-api';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDateTime } from '@/utils/date-format';
 import { ApprovalStepsTable, ApprovalSummary, SessionStatusBadge } from './ApprovalParts';
-import { targetSummaryRows } from './approval-target';
+import { requestOf, targetSummaryRows } from './approval-target';
 import type { ApprovalDetailRow } from './ApprovalParts';
 import { useApprovalDetail } from './use-approval';
 import styles from './approval-popups.module.scss';
@@ -31,7 +31,7 @@ export default function ApprovalInfoPopup({
   const { t } = useTranslation();
   const { data: session, isFetching, isError } = useApprovalDetail(atrzHstryId);
   const steps = session?.steps ?? [];
-  const requester = steps.find((s) => s.empNo === session?.rtsoEmpNo)?.empNm;
+  const request = requestOf(session);
   const rejected = steps.find((s) => s.status === 'REJECTED');
 
   return (
@@ -70,9 +70,7 @@ export default function ApprovalInfoPopup({
                 },
                 {
                   label: t('approval.fields.requested'),
-                  value: session.rtsoEmpNo
-                    ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}`
-                    : '-',
+                  value: request ? `${request.by} · ${formatDateTime(request.at)}` : '-',
                 },
                 ...(session.atrzCmptnDt
                   ? [

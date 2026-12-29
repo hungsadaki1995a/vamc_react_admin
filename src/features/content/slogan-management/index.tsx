@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
@@ -19,15 +20,22 @@ import styles from './slogan-management.module.scss';
 // Slogan Management (VPA07060301), menu A07060300: the user home hero text.
 // Design: Slogan (VN)* / (EN)* textareas, max 60 characters and 2 lines each, counter, [Save] (applied at once).
 
-const TITLE = 'Slogan Management';
-const BREADCRUMB = ['Content Management', 'Site Display Management', TITLE];
+const getTitle = () => i18n.t('content.sloganManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.siteDisplayManagement'),
+  getTitle(),
+];
 
 const SLOGAN_MAX = 60;
 const SLOGAN_MAX_LINES = 2;
 
 type SloganFieldKey = 'sloganVi' | 'sloganEn';
 
-const LABELS: Record<SloganFieldKey, string> = { sloganVi: 'Slogan (VN)', sloganEn: 'Slogan (EN)' };
+const getLabels = (): Record<SloganFieldKey, string> => ({
+  sloganVi: i18n.t('content.sloganVn'),
+  sloganEn: i18n.t('content.sloganEn'),
+});
 
 /** Keeps at most two lines (Enter starts the second line, a third one is dropped). */
 const limitLines = (value: string) => value.split('\n').slice(0, SLOGAN_MAX_LINES).join('\n');
@@ -35,8 +43,8 @@ const limitLines = (value: string) => value.split('\n').slice(0, SLOGAN_MAX_LINE
 function createSloganSchema(t: TFunction) {
   const required = (label: string) => t('messages.sys.fieldRequired', { label });
   return z.object({
-    sloganVi: z.string().trim().min(1, required(LABELS.sloganVi)).max(SLOGAN_MAX),
-    sloganEn: z.string().trim().min(1, required(LABELS.sloganEn)).max(SLOGAN_MAX),
+    sloganVi: z.string().trim().min(1, required(getLabels().sloganVi)).max(SLOGAN_MAX),
+    sloganEn: z.string().trim().min(1, required(getLabels().sloganEn)).max(SLOGAN_MAX),
   });
 }
 
@@ -48,7 +56,7 @@ export default function SloganManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <SloganForm key={data.sloganId ?? 'new'} slogan={data} />
       ) : (
@@ -104,14 +112,14 @@ function SloganForm({ slogan }: { slogan: SloganSetting }) {
   };
 
   const textField = (key: SloganFieldKey) => (
-    <SysField label={LABELS[key]} required error={errors[key]?.message}>
+    <SysField label={getLabels()[key]} required error={errors[key]?.message}>
       <Controller
         name={key}
         control={control}
         render={({ field }) => (
           <div className={styles.textBox}>
             <TextArea
-              aria-label={LABELS[key]}
+              aria-label={getLabels()[key]}
               rows={SLOGAN_MAX_LINES + 1}
               value={field.value}
               maxLength={SLOGAN_MAX}
@@ -121,7 +129,7 @@ function SloganForm({ slogan }: { slogan: SloganSetting }) {
               onBlur={field.onBlur}
             />
             <span className={styles.counter}>
-              <strong>{field.value.length}</strong> / {SLOGAN_MAX} characters
+              <strong>{field.value.length}</strong> / {SLOGAN_MAX} {t('content.characters')}
             </span>
           </div>
         )}

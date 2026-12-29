@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
@@ -29,8 +30,12 @@ import styles from './organization-chart-management.module.scss';
 // Organization Chart Management (VPA07100101): chart images and body of user About > About VAMC >
 // Organization Chart (VPW03010601). Image (VN) and Body (VN) are required; EN values fall back to VN there.
 
-const TITLE = 'Organization Chart Management';
-const BREADCRUMB = ['Content Management', 'About VAMC Management', TITLE];
+const getTitle = () => i18n.t('content.organizationChartManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
 
 type ImageKey = 'chartImageVnFileId' | 'chartImageEnFileId';
 
@@ -51,7 +56,7 @@ export default function OrganizationChartManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <OrgChartForm key={data.pstNo ?? 'new'} chart={data} />
       ) : isError ? (
@@ -178,19 +183,23 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
   return (
     <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
       <SysFieldGrid columns={1} labelWidth={130}>
-        <SysField label="Chart Image (VN)" required error={errors.chartImageVnFileId?.message}>
-          {imageField('chartImageVnFileId', 'Chart Image (VN)')}
+        <SysField
+          label={t('content.chartImageVn')}
+          required
+          error={errors.chartImageVnFileId?.message}
+        >
+          {imageField('chartImageVnFileId', t('content.chartImageVn'))}
         </SysField>
-        <SysField label="Chart Image (EN)" error={errors.chartImageEnFileId?.message}>
-          {imageField('chartImageEnFileId', 'Chart Image (EN)')}
+        <SysField label={t('content.chartImageEn')} error={errors.chartImageEnFileId?.message}>
+          {imageField('chartImageEnFileId', t('content.chartImageEn'))}
         </SysField>
-        <SysField label="Body (VN)" required error={errors.bodyVn?.message}>
+        <SysField label={t('content.bodyVn')} required error={errors.bodyVn?.message}>
           <Controller
             name="bodyVn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel="Body (VN)"
+                ariaLabel={t('content.bodyVn')}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyVn}
@@ -199,13 +208,13 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
             )}
           />
         </SysField>
-        <SysField label="Body (EN)" error={errors.bodyEn?.message}>
+        <SysField label={t('content.bodyEn')} error={errors.bodyEn?.message}>
           <Controller
             name="bodyEn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel="Body (EN)"
+                ariaLabel={t('content.bodyEn')}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyEn}

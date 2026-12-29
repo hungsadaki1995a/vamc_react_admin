@@ -122,12 +122,16 @@ export interface ContractTermination {
   /** CMPL fulfilled, CNCL early termination, EXPR expired. */
   endRsnCd?: string;
   docStatusCd?: string;
+  /** The draft can be started or changed (once the contract has its document number). */
+  editable?: boolean;
   atrzEmpNo?: string;
   atrzEmpNm?: string;
   sgnRqstDt?: string;
   sgntrEmpNo?: string;
   sgntrEmpNm?: string;
   sgnAprvDt?: string;
+  /** Sent to the member for signing. */
+  draftDocument?: TradeFile | null;
   executedCopy?: TradeFile | null;
   /** End Date typed on the draft of a sale contract. */
   endDmy?: string;
@@ -162,6 +166,8 @@ export interface BrokerageContract {
   sgntrEmpNm?: string;
   sgnAprvDt?: string;
   sgnRqstDt?: string;
+  /** Sent to the member for signing. */
+  draftDocument?: TradeFile | null;
   executedCopy?: TradeFile | null;
   ctrtCnclsDmy?: string;
   ctrtBgngDmy?: string;
@@ -325,6 +331,10 @@ export const requestBrokerageApproval = (
 export const uploadExecutedCopy = (kind: ContractKind, id: string, body: ExecutedCopyRequest) =>
   apiPost<unknown>(`${contract(kind, id)}/executed-copy`, body);
 
+/** Document the member downloads to sign, while the contract (or annex) awaits the signature. */
+export const uploadSignDocument = (kind: ContractKind, id: string, fileUnqId: string) =>
+  apiPost<unknown>(`${contract(kind, id)}/draft-document`, { fileUnqId });
+
 export const discontinueBrokerageContract = (kind: ContractKind, id: string, reason: string) =>
   apiPost<unknown>(`${contract(kind, id)}/discontinuation`, { reason });
 
@@ -370,6 +380,10 @@ export const saveTermination = (kind: ContractKind, id: string, body: Terminatio
 
 export const uploadTerminationCopy = (kind: ContractKind, id: string, body: ExecutedCopyRequest) =>
   apiPost<unknown>(`${contract(kind, id)}/termination/executed-copy`, body);
+
+/** Termination record the member downloads to sign, while it awaits the signature. */
+export const uploadTerminationSignDocument = (kind: ContractKind, id: string, fileUnqId: string) =>
+  apiPost<unknown>(`${contract(kind, id)}/termination/draft-document`, { fileUnqId });
 
 /** [Paid]; the payment date (yyyy-MM-dd) is today when left out. */
 export const confirmBrokerageFee = (

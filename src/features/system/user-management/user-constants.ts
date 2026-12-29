@@ -1,21 +1,24 @@
+import i18n from '@/lib/i18n';
 import type { AccountStatus, EmpStatus } from '@/api/system/employee-api';
 
 /** Employment status (COM_CD EMP_STTS_CD) in the design's order; Employed is the default. */
-export const EMP_STATUS_OPTIONS: { value: EmpStatus; label: string }[] = [
-  { value: 'H', label: 'Employed' },
-  { value: 'L', label: 'On Leave' },
-  { value: 'S', label: 'Suspended' },
-  { value: 'R', label: 'Resigned' },
+export const getEmpStatusOptions = (): { value: EmpStatus; label: string }[] => [
+  { value: 'H', label: i18n.t('system.employed') },
+  { value: 'L', label: i18n.t('system.onLeave') },
+  { value: 'S', label: i18n.t('system.suspended') },
+  { value: 'R', label: i18n.t('system.resigned') },
 ];
 
-export const EMP_STATUS_LABEL: Record<EmpStatus, string> = Object.fromEntries(
-  EMP_STATUS_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<EmpStatus, string>;
+export const getEmpStatusLabel = (): Record<EmpStatus, string> =>
+  Object.fromEntries(getEmpStatusOptions().map((option) => [option.value, option.label])) as Record<
+    EmpStatus,
+    string
+  >;
 
-export const ACCOUNT_STATUS_LABEL: Record<AccountStatus, string> = {
-  ACTIVE: 'Active',
-  LOCKED: 'Locked',
-};
+export const getAccountStatusLabel = (): Record<AccountStatus, string> => ({
+  ACTIVE: i18n.t('system.accountActive'),
+  LOCKED: i18n.t('system.locked'),
+});
 
 /** Same patterns as the server DTOs (CreateEmpRequest / UpdateEmpRequest). */
 export const EMP_NO_PATTERN = /^[a-zA-Z0-9_-]{3,10}$/;

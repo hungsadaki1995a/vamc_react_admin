@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import TextInput from '@/components/inputs/TextInput';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import styles from './organization-chart-management.module.scss';
@@ -31,6 +32,7 @@ export default function ChartImageField({
   onFile,
   onPreview,
 }: ChartImageFieldProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -63,14 +65,14 @@ export default function ChartImageField({
         readOnly
         aria-label={ariaLabel}
         value={fileName ?? ''}
-        placeholder="Please attach a file."
+        placeholder={t('content.pleaseAttachAFile')}
       />
       <SysButton disabled={!hasFile || previewing} onClick={onPreview}>
-        Preview
+        {t('content.preview')}
       </SysButton>
       {!disabled && (
         <SysButton disabled={uploading} onClick={() => inputRef.current?.click()}>
-          Upload File
+          {t('content.uploadFile')}
         </SysButton>
       )}
       <input ref={inputRef} type="file" accept={ACCEPT} hidden onChange={pick} />

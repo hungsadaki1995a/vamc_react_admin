@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
+import i18n from '@/lib/i18n';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
 import {
@@ -43,32 +45,39 @@ interface Flag {
 type Node = MenuNode<MatrixRow>;
 type FlagKind = keyof Flag;
 
-const SCREEN = {
-  W: {
-    title: 'Web Menu Permission Management',
-    breadcrumb: [
-      'System Operation Management',
-      'NPL Platform Management',
-      'Web Menu Permission Management',
-    ],
-  },
-  A: {
-    title: 'Menu Permission Management',
-    breadcrumb: ['System Operation Management', 'Admin Management', 'Menu Permission Management'],
-  },
-} as const;
+const getScreen = () =>
+  ({
+    W: {
+      title: i18n.t('system.webMenuPermissionManagement'),
+      breadcrumb: [
+        i18n.t('system.systemOperationManagement'),
+        i18n.t('system.nplPlatformManagement'),
+        i18n.t('system.webMenuPermissionManagement'),
+      ],
+    },
+    A: {
+      title: i18n.t('system.menuPermissionManagement'),
+      breadcrumb: [
+        i18n.t('system.systemOperationManagement'),
+        i18n.t('system.adminManagement'),
+        i18n.t('system.menuPermissionManagement'),
+      ],
+    },
+  }) as const;
 
 const NO_FLAG: Flag = { read: false, write: false };
 
 /** Role names are stored as "English / Vietnamese"; the system screens show the English part. */
 const roleLabel = (column: MatrixColumn) =>
-  column.superAdmin ? 'Super Admin' : column.roleNm?.split(' / ')[0]?.trim() || column.roleId;
+  column.superAdmin
+    ? i18n.t('system.superAdmin')
+    : column.roleNm?.split(' / ')[0]?.trim() || column.roleId;
 
 /** Display columns of the admin matrix (Figma VPA09020401); other admin roles are not shown and keep their mappings. */
-const ADMIN_GROUPS: Array<{ label: string; roleIds: string[] }> = [
-  { label: 'Receiver', roleIds: ['RCPT'] },
-  { label: 'Staff in Charge', roleIds: ['PRCS'] },
-  { label: 'Approver', roleIds: ['1STAPPR', '2NDAPPR', 'CEO'] },
+const getAdminGroups = (t: TFunction): Array<{ label: string; roleIds: string[] }> => [
+  { label: t('system.receiver'), roleIds: ['RCPT'] },
+  { label: t('system.staffInCharge'), roleIds: ['PRCS'] },
+  { label: t('system.approver'), roleIds: ['1STAPPR', '2NDAPPR', 'CEO'] },
 ];
 
 /** One displayed column: a single role, or several roles edited together. */
@@ -98,8 +107,8 @@ interface Derived {
 }
 
 export default function MenuPermissionMatrix({ menuSeCd }: Props) {
-  const { t } = useTranslation();
-  const screen = SCREEN[menuSeCd];
+  const { t, i18n } = useTranslation();
+  const screen = getScreen()[menuSeCd];
   const { toast } = useNotify();
   const { guardDiscard } = useSysDialogs();
   const { canWrite } = useMenuPermission();
@@ -135,20 +144,22 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
           .map(({ column, index }) => ({ ...own(column), superAdmin: false, cols: [index] })),
       ];
     }
-    const rest = ADMIN_GROUPS.map((group) => {
-      const members = indexed.filter(
-        ({ column }) => !column.superAdmin && group.roleIds.includes(column.roleId),
-      );
-      return {
-        key: group.label,
-        label: group.label,
-        title: members.map(({ column }) => roleLabel(column)).join(', '),
-        superAdmin: false,
-        cols: members.map(({ index }) => index),
-      };
-    }).filter((group) => group.cols.length > 0);
+    const rest = getAdminGroups(t)
+      .map((group) => {
+        const members = indexed.filter(
+          ({ column }) => !column.superAdmin && group.roleIds.includes(column.roleId),
+        );
+        return {
+          key: group.label,
+          label: group.label,
+          title: members.map(({ column }) => roleLabel(column)).join(', '),
+          superAdmin: false,
+          cols: members.map(({ index }) => index),
+        };
+      })
+      .filter((group) => group.cols.length > 0);
     return [...head, ...rest];
-  }, [columns, menuSeCd]);
+  }, [columns, menuSeCd, t]);
   const tree = useMemo(() => buildMenuTree(data?.rows ?? []), [data]);
   /** Depth-first rows; with a sort, siblings are ordered by the sort key (the tree structure is kept). */
   const visible = useMemo(() => {
@@ -169,7 +180,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
       });
     walk(tree.roots);
     return out;
-  }, [tree, collapsed, sort]);
+    // The language changes the names the rows are sorted by
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tree, collapsed, sort, i18n.language]);
   /** Leaf submenus under each parent row. */
   const leavesOf = useMemo(() => {
     const map = new Map<string, Node[]>();
@@ -297,10 +310,15 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
 
   const renderCell = (node: Node, group: Group, kind: FlagKind) => {
     const key = `${group.key}-${kind}`;
+    const kindLabel = kind === 'read' ? t('system.read') : t('system.write');
     if (group.superAdmin) {
       return (
         <td key={key} className={styles.checkCell} data-fixed>
-          <AppCheckbox checked disabled aria-label={`${kind} fixed for Super Admin`} />
+          <AppCheckbox
+            checked
+            disabled
+            aria-label={t('system.fixedForSuperAdmin', { kind: kindLabel })}
+          />
         </td>
       );
     }
@@ -314,7 +332,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
           checked={state.checked}
           indeterminate={state.indeterminate}
           disabled={!canWrite}
-          aria-label={`${menuName(node.menu)} ${group.label} ${kind}`}
+          aria-label={`${menuName(node.menu)} ${group.label} ${kindLabel}`}
           onChange={(e) => toggle(node, group.cols, kind, e.target.checked)}
         />
       </td>
@@ -339,7 +357,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
               <button
                 type="button"
                 className={styles.toggle}
-                aria-label={open ? 'Collapse' : 'Expand'}
+                aria-label={open ? t('system.collapse') : t('system.expand')}
                 onClick={() => toggleNode(menu.menuCd)}
               >
                 {open ? <MinusSquareOutlined /> : <PlusSquareOutlined />}
@@ -368,7 +386,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
         type="button"
         className={styles.sortHead}
         onClick={next}
-        aria-label={`Sort by ${label}`}
+        aria-label={t('system.sortBy', { label })}
       >
         {label}
         <span className={styles.sortIcons}>
@@ -389,7 +407,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
           </span>
         )}
         <ActionButton action="refresh" onClick={handleRefresh}>
-          Refresh
+          {t('system.refresh')}
         </ActionButton>
         {canWrite && (
           <SysButton
@@ -397,7 +415,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
             loading={saveMatrix.isPending}
             onClick={() => void handleSave()}
           >
-            Save
+            {t('common.save')}
           </SysButton>
         )}
       </div>
@@ -415,10 +433,14 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
             <thead>
               <tr>
                 <th rowSpan={2} className={styles.codeHead}>
-                  {menuSeCd === 'A' ? sortHeader('menuCd', 'Menu Code') : 'Menu Code'}
+                  {menuSeCd === 'A'
+                    ? sortHeader('menuCd', t('system.menuCode'))
+                    : t('system.menuCode')}
                 </th>
                 <th rowSpan={2} className={styles.nameHead}>
-                  {menuSeCd === 'A' ? sortHeader('menuName', 'Menu Name') : 'Menu Name'}
+                  {menuSeCd === 'A'
+                    ? sortHeader('menuName', t('system.menuName'))
+                    : t('system.menuName')}
                 </th>
                 {groups.map((group) => (
                   <th key={group.key} colSpan={2} title={group.title}>
@@ -429,10 +451,10 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
               <tr>
                 {groups.flatMap((group) => [
                   <th key={`${group.key}-read`} className={styles.subHead}>
-                    Read
+                    {t('system.read')}
                   </th>,
                   <th key={`${group.key}-write`} className={styles.subHead}>
-                    Write
+                    {t('system.write')}
                   </th>,
                 ])}
               </tr>
@@ -442,7 +464,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
               {!isFetching && visible.length === 0 && (
                 <tr>
                   <td colSpan={2 + groups.length * 2} className={styles.emptyCell}>
-                    No menus.
+                    {t('system.noMenus')}
                   </td>
                 </tr>
               )}

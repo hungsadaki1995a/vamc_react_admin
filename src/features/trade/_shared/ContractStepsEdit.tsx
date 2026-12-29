@@ -171,7 +171,9 @@ export default function ContractStepsEdit({
   const terminationEditable =
     step === 3 &&
     canWrite &&
-    (terminationStatus === 'NOT_STARTED' || can('SAVE_TERMINATION')) &&
+    (terminationStatus === 'NOT_STARTED' ||
+      can('SAVE_TERMINATION') ||
+      terminationForm.documentNoMissing) &&
     !isTerminationApproved(d) &&
     terminationStatus !== 'IN_APPROVAL';
 
@@ -260,7 +262,13 @@ export default function ContractStepsEdit({
     let work: () => Promise<unknown>;
     if (step === 3) {
       if (!terminationForm.validate()) return;
-      work = () => saveEnd.mutateAsync({ kind, id, body: terminationForm.body() });
+      work = () =>
+        saveEnd.mutateAsync({
+          kind,
+          id,
+          documentNo: terminationForm.documentNo(),
+          body: terminationForm.body(),
+        });
     } else {
       // A purchase contract stores its sale result on every [Save], a sale contract only what was typed.
       const withResult = resultEditable && (!sale || resultForm.dirty);
@@ -528,7 +536,7 @@ export default function ContractStepsEdit({
           kind={kind}
           detail={d}
           member={member}
-          documentNo={d.ctrDocNum}
+          documentNo={terminationForm.documentNo() ?? d.ctrDocNum}
           termination={{
             reason: terminationReasonText(terminationForm.values.reason),
             endDate: sale ? anyDate(terminationForm.values.endDate) : undefined,

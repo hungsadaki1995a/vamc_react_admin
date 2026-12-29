@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { apiDownload } from '@/api/common/api-utils';
@@ -32,10 +33,10 @@ import styles from './faq-management.module.scss';
 const PAGE_SIZE = 16;
 const ALL = 'ALL';
 
-const PUBLISH_OPTIONS = [
-  { value: ALL, label: 'All' },
-  { value: 'Y', label: 'Published' },
-  { value: 'N', label: 'Unpublished' },
+const getPublishOptions = () => [
+  { value: ALL, label: i18n.t('common.all') },
+  { value: 'Y', label: i18n.t('content.published') },
+  { value: 'N', label: i18n.t('content.unpublished') },
 ];
 
 interface FaqFilter {
@@ -48,7 +49,7 @@ const INITIAL_FILTER: FaqFilter = { published: ALL, keyword: '' };
 /**
  * Design column set and alignment; every column sorts on the server (`sorter: true`, key = API sort field).
  */
-const COLUMNS: TableColumnsType<FaqItem> = [
+const getColumns = (): TableColumnsType<FaqItem> => [
   {
     title: 'ID',
     dataIndex: 'pstNo',
@@ -59,7 +60,7 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     render: (value?: string) => <span className={styles.idLink}>{value ?? '-'}</span>,
   },
   {
-    title: 'Publish Status',
+    title: i18n.t('content.publishStatus'),
     dataIndex: 'published',
     key: 'published',
     width: 120,
@@ -67,13 +68,13 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     sorter: true,
     render: (value?: string) =>
       value === 'Y' ? (
-        <StatusBadge tone="blue">Published</StatusBadge>
+        <StatusBadge tone="blue">{i18n.t('content.published')}</StatusBadge>
       ) : (
-        <StatusBadge>Unpublished</StatusBadge>
+        <StatusBadge>{i18n.t('content.unpublished')}</StatusBadge>
       ),
   },
   {
-    title: 'Display Order',
+    title: i18n.t('content.displayOrder'),
     dataIndex: 'displayOrder',
     key: 'displayOrder',
     width: 125,
@@ -84,14 +85,14 @@ const COLUMNS: TableColumnsType<FaqItem> = [
       row.published === 'Y' && value != null ? value : '-',
   },
   {
-    title: 'Question',
+    title: i18n.t('content.question'),
     dataIndex: 'title',
     key: 'title',
     ellipsis: true,
     sorter: true,
   },
   {
-    title: 'English',
+    title: i18n.t('content.english'),
     dataIndex: 'hasEnglish',
     key: 'hasEnglish',
     width: 100,
@@ -100,7 +101,7 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     render: (value?: string) => (value === 'Y' ? 'Y' : '-'),
   },
   {
-    title: 'Created Date',
+    title: i18n.t('content.createdDate'),
     dataIndex: 'crtDt',
     key: 'crtDt',
     width: 135,
@@ -109,7 +110,7 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     render: (value?: string) => <DateTimeText value={value} />,
   },
   {
-    title: 'Created By',
+    title: i18n.t('content.createdBy'),
     dataIndex: 'crtBy',
     key: 'crtBy',
     width: 120,
@@ -119,7 +120,7 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     render: (value?: string) => value || '-',
   },
   {
-    title: 'Modified Date',
+    title: i18n.t('common.modifiedDate'),
     dataIndex: 'mdfcnDt',
     key: 'mdfcnDt',
     width: 135,
@@ -128,7 +129,7 @@ const COLUMNS: TableColumnsType<FaqItem> = [
     render: (value?: string | null) => <DateTimeText value={value} />,
   },
   {
-    title: 'Modified By',
+    title: i18n.t('common.modifiedBy'),
     dataIndex: 'mdfcnBy',
     key: 'mdfcnBy',
     width: 120,
@@ -167,16 +168,19 @@ export default function FaqManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title="FAQ Management" breadcrumb={['Content Management', 'FAQ Management']} />
+      <SysTitleBar
+        title={t('content.faqManagement')}
+        breadcrumb={[t('content.contentManagement'), t('content.faqManagement')]}
+      />
       <SysFilterPanel>
-        <SysFilterItem label="Publish Status">
+        <SysFilterItem label={t('content.publishStatus')}>
           <AppSelect
             value={list.draft.published}
-            options={PUBLISH_OPTIONS}
+            options={getPublishOptions()}
             onChange={(published) => list.setDraft({ published: String(published) })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Question">
+        <SysFilterItem label={t('content.question')}>
           <TextInput
             value={list.draft.keyword}
             allowClear
@@ -204,7 +208,7 @@ export default function FaqManagement() {
         }
         primaryActions={
           <SysButton look="navy" onClick={() => setModal({ mode: 'create' })}>
-            New
+            {t('common.new')}
           </SysButton>
         }
       />
@@ -213,7 +217,7 @@ export default function FaqManagement() {
         className={styles.listTable}
         fill
         tableLayout="fixed"
-        columns={COLUMNS}
+        columns={getColumns()}
         dataSource={items}
         loading={isFetching}
         onRowClick={(faq) => setModal({ mode: 'detail', faq })}

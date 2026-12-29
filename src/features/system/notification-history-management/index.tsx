@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
 import type { TableColumnsType } from 'antd';
@@ -54,9 +55,9 @@ interface HistoryFilter {
 
 type DraftPeriod = [Dayjs | null, Dayjs | null] | null;
 
-const SEARCH_TYPE_OPTIONS: { value: NotiHistorySearchType; label: string }[] = [
-  { value: 'TITLE', label: 'Title' },
-  { value: 'RECIPIENT', label: 'Recipient' },
+const getSearchTypeOptions = (): { value: NotiHistorySearchType; label: string }[] => [
+  { value: 'TITLE', label: i18n.t('common.title') },
+  { value: 'RECIPIENT', label: i18n.t('system.recipient') },
 ];
 
 function initialFilter(): HistoryFilter {
@@ -88,14 +89,14 @@ function buildColumns(
   };
   return [
     {
-      title: 'No',
+      title: i18n.t('common.no'),
       key: 'no',
       width: 60,
       sorter: true,
       render: (_: unknown, __, index) => rowNo(index),
     },
     {
-      title: 'Code',
+      title: i18n.t('system.code'),
       dataIndex: 'notiTmplCd',
       key: 'notiTmplCd',
       align: 'center',
@@ -104,7 +105,7 @@ function buildColumns(
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Channel',
+      title: i18n.t('system.channel'),
       dataIndex: 'notiMediaSe',
       key: 'notiMediaSe',
       width: 100,
@@ -112,7 +113,7 @@ function buildColumns(
       render: (v: NotiChannel) => NOTI_CHANNEL_LABELS[v] ?? v,
     },
     {
-      title: 'Service',
+      title: i18n.t('system.service'),
       dataIndex: 'notiSrvcNm',
       key: 'notiSrvcNm',
       width: 160,
@@ -120,9 +121,15 @@ function buildColumns(
       sorter: true,
       render: (v?: string) => v || '-',
     },
-    { title: 'Title', dataIndex: 'notiTtl', key: 'notiTtl', sorter: true, ellipsis: true },
     {
-      title: 'Recipient',
+      title: i18n.t('common.title'),
+      dataIndex: 'notiTtl',
+      key: 'notiTtl',
+      sorter: true,
+      ellipsis: true,
+    },
+    {
+      title: i18n.t('system.recipient'),
       dataIndex: 'notiRcvrAddr',
       key: 'notiRcvrAddr',
       width: 170,
@@ -131,7 +138,7 @@ function buildColumns(
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Send Result',
+      title: i18n.t('system.sendResult'),
       dataIndex: 'sndngScsYn',
       key: 'sndngScsYn',
       align: 'center',
@@ -140,7 +147,7 @@ function buildColumns(
       render: (v: YesNo) => <ResultBadge value={v} />,
     },
     {
-      title: 'Sent At',
+      title: i18n.t('system.sentAt'),
       dataIndex: 'notiSndngDt',
       key: 'notiSndngDt',
       width: 160,
@@ -186,15 +193,15 @@ export default function NotificationHistoryManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Notification Send History"
+        title={t('system.notificationSendHistory')}
         breadcrumb={[
-          'System Operation Management',
-          'Notification Management',
-          'Notification Send History',
+          t('system.systemOperationManagement'),
+          t('system.notificationManagement'),
+          t('system.notificationSendHistory'),
         ]}
       />
       <SysFilterPanel flat className={styles.filter}>
-        <SysFilterItem label="Send Period">
+        <SysFilterItem label={t('system.sendPeriod')}>
           <AppRangePicker
             className={styles.rangePicker}
             value={draftPeriod}
@@ -204,21 +211,21 @@ export default function NotificationHistoryManagement() {
             onChange={(period) => setDraftPeriod(period)}
           />
         </SysFilterItem>
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('common.search')}>
           <AppSelect<NotiHistorySearchType>
             value={list.draft.searchType}
-            options={SEARCH_TYPE_OPTIONS}
+            options={getSearchTypeOptions()}
             onChange={(searchType) => list.setDraft({ searchType })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Content">
+        <SysFilterItem label={t('common.content')}>
           <TextInput
             value={list.draft.keyword}
             allowClear
             maxLength={100}
             placeholder={
               list.draft.searchType === 'RECIPIENT'
-                ? 'Full e-mail address or phone number'
+                ? t('system.fullEMailAddressOrPhoneNumber')
                 : undefined
             }
             onChange={(e) => list.setDraft({ keyword: e.target.value })}

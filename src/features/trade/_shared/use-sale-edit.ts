@@ -164,17 +164,30 @@ export type SaleResultFormState = ReturnType<typeof useSaleResultForm>;
 // ── Termination confirmation ─────────────────────────────────────────────────
 
 interface TerminationValues {
+  /** Contract Document No., asked for only while the contract has none. */
+  docNo: string;
   reason: string;
   /** yyyy-MM-dd */
   endDate: string;
   approver: { empNo: string; empNm: string } | null;
 }
 
+/**
+ * A contract discontinued before its first save has no document number, which the number of the termination record
+ * derives from: it is entered with the record.
+ */
+export const isDocumentNoMissing = (d: AnyContract) =>
+  !d.ctrDocNum &&
+  d.termination?.editable !== false &&
+  !!d.availableActions?.includes('UPDATE_DOC_NUMBER');
+
 export function useTerminationForm(d: AnyContract, kind: ContractKind) {
   const end = d.termination;
   /** A purchase contract takes no End Date: it ends on the approval date. */
   const dated = kind === 'sale';
+  const documentNoMissing = isDocumentNoMissing(d);
   const stored: TerminationValues = {
+    docNo: '',
     reason: terminationReasonCode(d),
     // The End Date is proposed as today.
     endDate: dated ? isoDate(end?.endDmy) || dayjs().format('YYYY-MM-DD') : '',
@@ -183,14 +196,15 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
       : null,
   };
   const [typed, setTyped] = useState<TerminationValues | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'reason' | 'endDate' | 'approver', string>>>(
-    {},
-  );
+  const [errors, setErrors] = useState<
+    Partial<Record<'docNo' | 'reason' | 'endDate' | 'approver', string>>
+  >({});
   const values = typed ?? stored;
 
   return {
     values,
     errors,
+    documentNoMissing,
     dirty: !!typed && !isSameQuery(typed, stored),
     change: (patch: Partial<TerminationValues>) => {
       setTyped({ ...values, ...patch });
@@ -198,6 +212,7 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
     },
     validate: () => {
       const next = {
+        docNo: !documentNoMissing || values.docNo.trim() ? undefined : required(bc('documentNo')),
         reason: values.reason ? undefined : required(bc('termination.reason')),
         endDate: !dated || values.endDate ? undefined : required(bc('termination.endDate')),
         approver: values.approver ? undefined : required(bc('approver')),
@@ -205,6 +220,7 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
       setErrors(next);
       return !isFilled(next);
     },
+    documentNo: () => (documentNoMissing ? values.docNo.trim() : undefined),
     body: (): TerminationRequest => ({
       endRsnCd: values.reason,
       atrzEmpNo: values.approver?.empNo,

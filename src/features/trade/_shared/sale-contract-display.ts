@@ -268,6 +268,13 @@ export function discontinuationText(d: AnyContract) {
   return who ? `${info.reason} (${bc('discontinue.by', { who })})` : info.reason;
 }
 
+/** The stored termination record, as its sheet shows it; only a sale contract has an End Date. */
+export const storedTermination = (d: AnyContract, sale = false) => ({
+  reason: terminationReasonText(terminationReasonCode(d)),
+  endDate: sale ? anyDate(d.termination?.endDmy) : undefined,
+  discontinuation: isDiscontinued(d) ? discontinuationText(d) : undefined,
+});
+
 // ── Listing ──────────────────────────────────────────────────────────────────
 
 export function listingInfo(d: Contract) {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
@@ -18,8 +19,12 @@ import styles from './overview-management.module.scss';
 // Overview Management (VPA07100401): body of user About > About VAMC > Overview (VPW03010201).
 // Saved content applies to the user screen immediately; Body (EN) falls back to Body (VN) there.
 
-const TITLE = 'Overview Management';
-const BREADCRUMB = ['Content Management', 'About VAMC Management', TITLE];
+const getTitle = () => i18n.t('content.overviewManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
 
 function createOverviewSchema(t: TFunction) {
   return z.object({
@@ -36,7 +41,7 @@ export default function OverviewManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <OverviewForm key={data.pstNo ?? 'new'} overview={data} />
       ) : isError ? (
@@ -93,13 +98,13 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
   return (
     <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
       <SysFieldGrid columns={1}>
-        <SysField label="Body (VN)" required error={errors.bodyVn?.message}>
+        <SysField label={t('content.bodyVn')} required error={errors.bodyVn?.message}>
           <Controller
             name="bodyVn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel="Body (VN)"
+                ariaLabel={t('content.bodyVn')}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyVn}
@@ -108,13 +113,13 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
             )}
           />
         </SysField>
-        <SysField label="Body (EN)" error={errors.bodyEn?.message}>
+        <SysField label={t('content.bodyEn')} error={errors.bodyEn?.message}>
           <Controller
             name="bodyEn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel="Body (EN)"
+                ariaLabel={t('content.bodyEn')}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyEn}

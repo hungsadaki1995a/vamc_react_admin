@@ -456,6 +456,8 @@ export const refundBidderDeposits = (auctnNo: string, bdrNos: string[]) =>
 export const getBidder = (bdrNo: string) => apiGet<BidderItem>(bidder(bdrNo));
 
 /** Input of the Bidder Detail popup, saved at once; a field left out is unchanged. */
+export type DepositChangeReasonType = 'FM' | 'AE';
+
 export interface BidderSaveRequest {
   identityChecked?: boolean;
   /** true needs a file in Submitted Documents. */
@@ -466,7 +468,12 @@ export interface BidderSaveRequest {
   /** Until the application deadline; reason ≤ 1000. */
   withdrawal?: { wthdrRqstDt?: string; reason: string };
   /** Once the auction has ended, to another type; reason ≤ 1000. */
-  depositChange?: { dpstPrcsCd: DepositProcessing; reason: string };
+  /** `chgRsnTyCd`: FM force majeure, AE administrator error; the server puts its name in front of the reason. */
+  depositChange?: {
+    dpstPrcsCd: DepositProcessing;
+    reason: string;
+    chgRsnTyCd?: DepositChangeReasonType;
+  };
 }
 
 /** The status follows the items: all completed = Participation Confirmed. */
@@ -493,6 +500,8 @@ export interface AuctionBid {
   bidAmt?: number;
   bidType?: string;
   cnclYn?: YesNo;
+  /** Why the bid was cancelled: BW withdrawn, FR forced removal, AD award declined. */
+  cnclSeCd?: string;
 }
 
 /** Live state of one auction (cards of the monitor). */
@@ -515,10 +524,6 @@ export interface LiveAuctionSummary {
   auctnPhsCd?: AuctionPhase;
   /** End of the phase, for the countdown. */
   phsEndDt?: string;
-  /** Auctioneer, certificate number and auction rules printed in the auction minutes. */
-  auctnrNm?: string;
-  auctnrLcnsNo?: string;
-  auctnRuleNo?: string;
   /** HB highest bid, DR draw. */
   awrdMthCd?: string;
   /** Winning price. */
@@ -588,17 +593,6 @@ export const removeLiveBidder = (auctnNo: string, bdrNo: string, reason: string)
 /** Lets a removed bidder in again; the deposit is held again, the bids stay cancelled. */
 export const reenterLiveBidder = (auctnNo: string, bdrNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/re-enter`, {});
-
-/** Body of PUT /minutes-info; each value ≤ 100, empty = cleared. */
-export interface AuctionMinutesInfo {
-  auctnrNm?: string;
-  auctnrLcnsNo?: string;
-  auctnRuleNo?: string;
-}
-
-/** Until the auction ends: the minutes are made once, at the award. */
-export const updateAuctionMinutesInfo = (auctnNo: string, info: AuctionMinutesInfo) =>
-  apiPut<LiveAuctionSummary>(`${live(auctnNo)}/minutes-info`, info);
 
 /** Opens the auction minutes (15-ĐDG, PDF) in a new tab; awarded auctions only. */
 export const openAuctionMinutes = (auctnNo: string) => openAttachment(`${live(auctnNo)}/minutes`);

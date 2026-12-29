@@ -7,7 +7,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { FORM_ERRORS } from '@/api/system/form-api';
 import type { FormItem, FormLang, FormSaveRequest, YesNo } from '@/api/system/form-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage } from '@/utils/system-utils';
 import { useFieldErrors } from '@/hooks/use-field-errors';
@@ -96,55 +96,57 @@ export default function FormModal({ form, canWrite, onClose }: FormModalProps) {
     }
   };
 
-  const title = isCreate ? 'Register Form' : 'Edit Form';
+  const title = isCreate ? t('system.registerForm') : t('system.editForm');
 
   return (
     <SysFormModal
       width={1200}
       open
       title={title}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? handleSubmit : undefined}
       submitting={saveForm.isPending}
       onCancel={onClose}
     >
       <SysFieldGrid columns={3}>
-        <SysField label="Form No." required error={errors.formNo}>
+        <SysField label={t('system.formNo')} required error={errors.formNo}>
           <TextInput
             value={values.formNo}
-            placeholder="e.g. 1000"
+            placeholder={t('common.exampleValue', { value: '1000' })}
             maxLength={4}
             inputMode="numeric"
             disabled={!isCreate}
             onChange={(e) => patch('formNo', { formNo: e.target.value.replace(/\D/g, '') })}
           />
         </SysField>
-        <SysField label="Language" required error={errors.langCd}>
+        <SysField label={t('system.language')} required error={errors.langCd}>
           <AppSelect<FormLang>
             value={values.langCd}
-            placeholder="Select"
+            placeholder={t('system.select')}
             options={LANG_OPTIONS}
             onChange={(langCd) => patch('langCd', { langCd })}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
             value={values.useYn}
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             onChange={(e) => patch('useYn', { useYn: e.target.value as YesNo })}
           />
         </SysField>
-        <SysField label="Form Name" required span="full" error={errors.formNm}>
+        <SysField label={t('system.formName')} required span="full" error={errors.formNm}>
           <TextInput
             value={values.formNm}
             maxLength={100}
             onChange={(e) => patch('formNm', { formNm: e.target.value })}
           />
         </SysField>
-        <SysField label="File URL" required span="full" error={errors.fileUrl}>
+        <SysField label={t('system.fileUrl')} required span="full" error={errors.fileUrl}>
           <TextInput
             value={values.fileUrl}
-            placeholder="e.g. https://cdn.vamc.vn/form/1000_en.docx"
+            placeholder={t('common.exampleValue', {
+              value: 'https://cdn.vamc.vn/form/1000_en.docx',
+            })}
             maxLength={2000}
             onChange={(e) => patch('fileUrl', { fileUrl: e.target.value })}
           />

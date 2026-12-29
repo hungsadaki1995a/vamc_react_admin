@@ -1,3 +1,4 @@
+import i18n from '@/lib/i18n';
 import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
@@ -18,10 +19,10 @@ export const NOTI_CHANNEL_LABELS: Record<NotiChannel, string> = {
   ZALO: 'ZALO_ZNS',
   PUSH: 'PUSH',
 };
-export const NOTI_RECIPIENT_LABELS: Record<NotiRecipientType, string> = {
-  MBR: 'User',
-  EMP: 'Admin',
-};
+export const getNotiRecipientLabels = (): Record<NotiRecipientType, string> => ({
+  MBR: i18n.t('system.recipientUser'),
+  EMP: i18n.t('system.recipientAdmin'),
+});
 
 // ── Notification Message ─────────────────────────────────────────────────────
 

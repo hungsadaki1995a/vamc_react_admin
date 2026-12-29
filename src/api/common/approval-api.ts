@@ -71,12 +71,16 @@ export interface ApprovalDetail {
   nowStpNo?: number;
   atrzSttsCd: ApprovalSessionStatus;
   atrzCmptnDt?: string;
-  /** Employee who sent the approval request. */
+  /** Employee recorded when the session was opened: the receiver, or the assigned approver without a receipt step. */
   rtsoEmpNo?: string;
   rtsoDt?: string;
   /** Readable number of the target (falls back to the key on the server). */
   atrzTrgtNo?: string;
   target?: ApprovalTargetSummary;
+  /** 1 + the requests of the same document rejected since it was last approved. */
+  atrzRound?: number;
+  /** Rejection reason of the previous round. */
+  prevRjctRsnCn?: string;
   steps?: ApprovalStep[];
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useNotify } from '@/hooks/use-notify';
@@ -33,29 +34,29 @@ function byText<T>(pick: (row: T) => string | null | undefined) {
   return (a: T, b: T) => (pick(a) ?? '').localeCompare(pick(b) ?? '');
 }
 
-const RATE_COLUMNS: TableColumnsType<ExchangeRateItem> = [
+const getRateColumns = (): TableColumnsType<ExchangeRateItem> => [
   {
-    title: 'Currency',
+    title: i18n.t('system.currency'),
     dataIndex: 'currencyCode',
     align: 'center',
     sorter: byText((r) => r.currencyCode),
   },
   {
-    title: 'Buy (Cash)',
+    title: i18n.t('system.buyCash'),
     dataIndex: 'cashBuy',
     align: 'center',
     sorter: byNumber((r) => r.cashBuy),
     render: (value?: number | null) => formatRate(value),
   },
   {
-    title: 'Buy (Transfer)',
+    title: i18n.t('system.buyTransfer'),
     dataIndex: 'transferBuy',
     align: 'center',
     sorter: byNumber((r) => r.transferBuy),
     render: (value?: number | null) => formatRate(value),
   },
   {
-    title: 'Sell',
+    title: i18n.t('system.sell'),
     dataIndex: 'sell',
     align: 'center',
     sorter: byNumber((r) => r.sell),
@@ -63,9 +64,9 @@ const RATE_COLUMNS: TableColumnsType<ExchangeRateItem> = [
   },
 ];
 
-const RUN_COLUMNS: TableColumnsType<ExchangeRateRun> = [
+const getRunColumns = (): TableColumnsType<ExchangeRateRun> => [
   {
-    title: 'Run Date/Time',
+    title: i18n.t('system.runDateTime'),
     dataIndex: 'startedAt',
     align: 'center',
     // ISO date-time strings sort chronologically as text.
@@ -73,14 +74,14 @@ const RUN_COLUMNS: TableColumnsType<ExchangeRateRun> = [
     render: (value?: string) => <DateTimeText value={value} />,
   },
   {
-    title: 'Result',
+    title: i18n.t('system.result'),
     dataIndex: 'result',
     align: 'center',
     sorter: byText((r) => r.result),
     render: (value?: string) => <ResultBadge value={value} />,
   },
   {
-    title: 'Run By',
+    title: i18n.t('system.runBy'),
     dataIndex: 'runBy',
     align: 'center',
     sorter: byText((r) => formatRunBy(r.runBy)),
@@ -120,42 +121,42 @@ export default function ExchangeRateManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Exchange Rate Management"
+        title={t('system.exchangeRateManagement')}
         breadcrumb={[
-          'System Operation Management',
-          'NPL Platform Management',
-          'Exchange Rate Management',
+          t('system.systemOperationManagement'),
+          t('system.nplPlatformManagement'),
+          t('system.exchangeRateManagement'),
         ]}
       />
 
       <section className={styles.syncPanel}>
         <div className={styles.syncHeader}>
-          <h2 className={styles.blockTitle}>Sync Status</h2>
+          <h2 className={styles.blockTitle}>{t('system.syncStatus')}</h2>
           {status?.canSync && (
             <SysButton look="outline" loading={sync.isPending} onClick={confirmSync}>
-              Sync Now
+              {t('system.syncNow')}
             </SysButton>
           )}
         </div>
         <div className={styles.syncCard}>
           <div className={styles.syncItem}>
-            <span className={styles.syncLabel}>Source</span>
+            <span className={styles.syncLabel}>{t('system.source')}</span>
             <strong className={styles.syncValue}>{status?.source ?? '-'}</strong>
           </div>
           <div className={styles.syncItem}>
-            <span className={styles.syncLabel}>Base Date/Time</span>
+            <span className={styles.syncLabel}>{t('system.baseDateTime')}</span>
             <strong className={styles.syncValue}>
               <DateTimeText value={status?.baseDateTime} />
             </strong>
           </div>
           <div className={styles.syncItem}>
-            <span className={styles.syncLabel}>Last Run</span>
+            <span className={styles.syncLabel}>{t('system.lastRun')}</span>
             <span className={styles.syncBadge}>
               <ResultBadge value={status?.lastRun?.result} />
             </span>
           </div>
           <div className={styles.syncItem}>
-            <span className={styles.syncLabel}>Run Schedule</span>
+            <span className={styles.syncLabel}>{t('system.runSchedule')}</span>
             <strong className={styles.syncValue}>{formatSchedule(status?.schedule)}</strong>
           </div>
         </div>
@@ -164,11 +165,11 @@ export default function ExchangeRateManagement() {
       <div className={styles.columns}>
         <section className={styles.block}>
           <div className={styles.blockHeader}>
-            <h2 className={styles.blockTitle}>Exchange Rates Shown to Users</h2>
+            <h2 className={styles.blockTitle}>{t('system.exchangeRatesShownToUsers')}</h2>
           </div>
           <SysTable<ExchangeRateItem>
             rowKey="currencyCode"
-            columns={RATE_COLUMNS}
+            columns={getRateColumns()}
             dataSource={status?.rates}
             className={styles.blockTable}
             fill
@@ -177,12 +178,12 @@ export default function ExchangeRateManagement() {
         </section>
         <section className={styles.block}>
           <div className={styles.blockHeader}>
-            <h2 className={styles.blockTitle}>Recent Runs</h2>
-            <SysButton onClick={() => setHistoryOpen(true)}>View All History</SysButton>
+            <h2 className={styles.blockTitle}>{t('system.recentRuns')}</h2>
+            <SysButton onClick={() => setHistoryOpen(true)}>{t('system.viewAllHistory')}</SysButton>
           </div>
           <SysTable<ExchangeRateRun>
             rowKey={(row) => `${row.startedAt ?? ''}-${row.triggerType ?? ''}`}
-            columns={RUN_COLUMNS}
+            columns={getRunColumns()}
             dataSource={status?.recentRuns}
             className={styles.blockTable}
             fill
