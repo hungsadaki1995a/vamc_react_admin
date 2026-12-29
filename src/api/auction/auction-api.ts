@@ -34,6 +34,8 @@ export interface AuctionSearch {
   pbancSttsCd?: string;
   auctnType?: string;
   keyword?: string;
+  /** Admin Home My Pending Tasks filter code (`GET /api/v1/dashboard/tasks` `listParams.taskCd`). */
+  taskCd?: string;
 }
 
 export const getAuctions = (search: AuctionSearch, page: number, size: number) =>

@@ -47,6 +47,7 @@ export default function AuctionManagement() {
 
   // Apply pre-filter conditions handed off from Admin Home My Pending Tasks (VPA01000001).
   useHomeFilterHandoff((params) => {
+    const nextTaskCd = typeof params.taskCd === 'string' ? params.taskCd : undefined;
     const nextAuctn = typeof params.auctnSttsCd === 'string' ? params.auctnSttsCd : '';
     const nextPbanc = typeof params.pbancSttsCd === 'string' ? params.pbancSttsCd : '';
     setPeriod(null);
@@ -57,6 +58,7 @@ export default function AuctionManagement() {
     setApplied({
       auctnSttsCd: nextAuctn || undefined,
       pbancSttsCd: nextPbanc || undefined,
+      taskCd: nextTaskCd,
     });
     setPage(1);
   });
