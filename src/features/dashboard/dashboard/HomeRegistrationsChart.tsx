@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type {
@@ -39,6 +40,7 @@ export default function HomeRegistrationsChart({
   showMenuLink,
   onOpenSystemStatistics,
 }: HomeRegistrationsChartProps) {
+  const { t } = useTranslation();
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
     left: 0,
@@ -51,21 +53,21 @@ export default function HomeRegistrationsChart({
       labels: points.map((p) => p.monthLabel),
       datasets: [
         {
-          label: 'Individual',
+          label: t('dashboard.memberTypes.individual'),
           data: points.map((p) => p.individual),
           backgroundColor: CHART_COLORS.individual,
           borderRadius: 0,
           barThickness: 24,
         },
         {
-          label: 'Foreigner',
+          label: t('dashboard.memberTypes.foreigner'),
           data: points.map((p) => p.foreigner),
           backgroundColor: CHART_COLORS.foreigner,
           borderRadius: 0,
           barThickness: 24,
         },
         {
-          label: 'Organization',
+          label: t('dashboard.memberTypes.organization'),
           data: points.map((p) => p.organization),
           backgroundColor: CHART_COLORS.organization,
           borderRadius: { topLeft: 2, topRight: 2 },
@@ -73,7 +75,7 @@ export default function HomeRegistrationsChart({
         },
       ],
     }),
-    [points],
+    [points, t],
   );
 
   const totalLabelsPlugin = useMemo<Plugin<'bar'>>(
@@ -164,34 +166,34 @@ export default function HomeRegistrationsChart({
     <section className={styles.card}>
       <div className={styles.cardHeader}>
         <div className={styles.cardHeaderLeft}>
-          <h2 className={styles.cardTitle}>Monthly User Registrations</h2>
-          <span className={styles.cardSubtitle}>Last 6 Months</span>
+          <h2 className={styles.cardTitle}>{t('dashboard.registrations.title')}</h2>
+          <span className={styles.cardSubtitle}>{t('dashboard.last6Months')}</span>
           {!isEmpty && (
             <div className={styles.inlineLegend}>
               <span className={styles.legendItem}>
                 <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-                Individual
+                {t('dashboard.memberTypes.individual')}
               </span>
               <span className={styles.legendItem}>
                 <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} />
-                Foreigner
+                {t('dashboard.memberTypes.foreigner')}
               </span>
               <span className={styles.legendItem}>
                 <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-                Organization
+                {t('dashboard.memberTypes.organization')}
               </span>
             </div>
           )}
         </div>
         {showMenuLink && (
           <button type="button" className={styles.menuLink} onClick={onOpenSystemStatistics}>
-            System Statistics ›
+            {t('dashboard.links.systemStats')} ›
           </button>
         )}
       </div>
 
       {isEmpty ? (
-        <div className={styles.emptyChart}>No aggregated statistics.</div>
+        <div className={styles.emptyChart}>{t('dashboard.noAggregatedStats')}</div>
       ) : (
         <div className={styles.chartCanvasBox}>
           <Bar data={data} options={options} plugins={[totalLabelsPlugin]} />
@@ -210,7 +212,7 @@ export default function HomeRegistrationsChart({
               <div className={styles.tooltipRow}>
                 <span className={styles.tooltipLabel}>
                   <span className={`${styles.legendSwatch} ${styles.swatchBlue}`} />
-                  Individual
+                  {t('dashboard.memberTypes.individual')}
                 </span>
                 <span className={styles.tooltipValue}>
                   {formatDashboardCount(tooltip.point.individual)}
@@ -219,7 +221,7 @@ export default function HomeRegistrationsChart({
               <div className={styles.tooltipRow}>
                 <span className={styles.tooltipLabel}>
                   <span className={`${styles.legendSwatch} ${styles.swatchGreen}`} />
-                  Foreigner
+                  {t('dashboard.memberTypes.foreigner')}
                 </span>
                 <span className={styles.tooltipValue}>
                   {formatDashboardCount(tooltip.point.foreigner)}
@@ -228,14 +230,14 @@ export default function HomeRegistrationsChart({
               <div className={styles.tooltipRow}>
                 <span className={styles.tooltipLabel}>
                   <span className={`${styles.legendSwatch} ${styles.swatchOrange}`} />
-                  Organization
+                  {t('dashboard.memberTypes.organization')}
                 </span>
                 <span className={styles.tooltipValue}>
                   {formatDashboardCount(tooltip.point.organization)}
                 </span>
               </div>
               <div className={styles.tooltipTotalRow}>
-                <span>Total</span>
+                <span>{t('dashboard.total')}</span>
                 <span>{formatDashboardCount(tooltipTotal)}</span>
               </div>
             </div>

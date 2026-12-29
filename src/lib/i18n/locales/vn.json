@@ -1537,7 +1537,8 @@
         "contractHeading": "Hợp đồng môi giới mua khoản nợ xấu và tài sản bảo đảm",
         "reasonPlaceholder": "Ví dụ: giảm giá cho hội viên",
         "terminationHeading": "Biên bản thanh lý hợp đồng môi giới mua nợ",
-        "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng biên bản thanh lý (chấm dứt trước hạn)."
+        "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng biên bản thanh lý (chấm dứt trước hạn).",
+        "confirmRegister": "Đăng ký kết quả mua bán? Trạng thái sẽ chuyển thành Đã mua bán xong và yêu cầu thanh toán phí sẽ được gửi cho khách hàng."
       },
       "sale": {
         "title": "Quản lý hợp đồng môi giới bán nợ",
@@ -1618,7 +1619,6 @@
       "approver": "Người phê duyệt",
       "chooseFile": "Chọn tệp",
       "download": "Tải xuống",
-      "entryNotAvailable": "Màn hình này chưa hỗ trợ nhập liệu cho bước này.",
       "period": {
         "executionDate": "Ngày ký kết",
         "untilSettlement": "đến khi thanh lý",
@@ -2727,6 +2727,55 @@
       }
     }
   },
+  "dashboard": {
+    "title": "Trang chủ",
+    "asOf": "Tính đến : {{time}}",
+    "retrieved": "Cập nhật lúc : {{time}}",
+    "last6Months": "6 tháng gần nhất",
+    "asOfDate": "Tại ngày chốt số",
+    "noAggregatedStats": "Chưa có số liệu thống kê tổng hợp.",
+    "loadError": "Không thể tải dữ liệu trang chủ.",
+    "retry": "Thử lại",
+    "total": "Tổng",
+    "count": "Số lượng",
+    "units": {
+      "members": "thành viên",
+      "npls": "khoản nợ",
+      "billionVnd": "tỷ VND"
+    },
+    "memberTypes": {
+      "individual": "Cá nhân",
+      "foreigner": "Người nước ngoài",
+      "organization": "Tổ chức"
+    },
+    "registrations": {
+      "title": "Số người dùng đăng ký theo tháng"
+    },
+    "nplTrend": {
+      "title": "NPL đăng bán và đã bán theo tháng",
+      "posted": "NPL đăng bán",
+      "sold": "NPL đã bán"
+    },
+    "nplByItem": {
+      "title": "Số lượng NPL theo mục"
+    },
+    "topInstitutions": {
+      "title": "Top 5 tổ chức tín dụng có nhiều NPL nhất"
+    },
+    "pendingTasks": {
+      "title": "Công việc chờ tôi xử lý"
+    },
+    "roles": {
+      "STAFF_IN_CHARGE": "Cán bộ phụ trách",
+      "APPROVER": "Người phê duyệt",
+      "UNASSIGNED": "Chưa phân công"
+    },
+    "links": {
+      "systemStats": "Thống kê hệ thống",
+      "nplInfoStats": "Thống kê thông tin nợ xấu",
+      "platformUsage": "Tình hình sử dụng nền tảng"
+    }
+  },
   "statistics": {
     "breadcrumbRoot": "Thống kê",
     "period": "Thời gian",
@@ -2816,8 +2865,5 @@
       "npl": "NPL",
       "collateral": "TSBĐ"
     }
-  },
-  "dashboard": {
-    "noAggregatedStats": "Chưa có số liệu thống kê tổng hợp."
   }
 }

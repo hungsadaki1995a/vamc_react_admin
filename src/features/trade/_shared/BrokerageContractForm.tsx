@@ -6,7 +6,6 @@ import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
-import { SysNotAvailable } from '@/components/common/sys-ui/SysListUi';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { approverStepOf } from '@/api/common/approval-api';
@@ -21,14 +20,12 @@ import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
 import { memberItemFor } from '@/features/member/member-list/use-members';
 import { isSameQuery } from '@/utils/query-utils';
 import { errorMessage } from '@/utils/system-utils';
-import { CollapsibleBlock, Field, PickInput } from './ApplicationFields';
-import type { Phase } from './ApplicationFields';
+import { Field, PickInput } from './ApplicationFields';
 import { common, moneyText } from './application-display';
 import {
   ContractStepper,
   ContractSummary,
   CounterpartyText,
-  LaterStep,
   SubTitle,
 } from './BrokerageContractParts';
 import BrokerageContractHistory from './BrokerageContractHistory';
@@ -37,7 +34,6 @@ import BrokerageFeeFields from './BrokerageFeeFields';
 import DiscontinueRows from './DiscontinueRows';
 import ExecutedCopySection from './ExecutedCopySection';
 import {
-  CONTRACT_STEPS,
   approvalRoundText,
   approvalRounds,
   bc,
@@ -53,37 +49,26 @@ import {
 } from './brokerage-contract-display';
 import { toDraftForm, toDraftRequest, validateDraft } from './brokerage-contract-form';
 import type { DraftErrors, DraftForm } from './brokerage-contract-form';
-import { contractPhase, isExpired, isStepReached } from './sale-contract-display';
-import SaleContractEdit from './SaleContractEdit';
+import { isExpired } from './sale-contract-display';
+import ContractStepsEdit from './ContractStepsEdit';
 import {
   useBrokerageContract,
   useBrokerageMember,
-  useConfirmBrokerageFee,
   useSaveContractDraft,
 } from './use-brokerage-contracts';
 import { useContractFiles } from './use-contract-files';
 import { useDiscontinuation } from './use-discontinuation';
-import { useStepBlocks } from './use-step-blocks';
 import { useContractApprovalHistories } from './use-trade-contract-actions';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract (VPA050201P01 / VPA050202P01, Figma 5029:169902 / 5029:178054,
-// policies 5029:170653 / 5029:179025): the draft contract with its fee, the fully executed copy and the
-// discontinuation. Steps 2–4 show what the server holds.
+// policies 5029:170653 / 5029:179025), Step 1: the draft contract with its fee, the fully executed copy and the
+// discontinuation. A contract past this step is edited in ContractStepsEdit.
 
 /** Block the list action button lands on; `annex` is the extension annex of a sale contract. */
 export type ContractFocus = 'draft' | 'final' | 'annex' | 'sale' | 'fee' | 'termination';
-
-const FOCUS_STEP: Record<ContractFocus, number> = {
-  draft: 0,
-  final: 0,
-  annex: 1,
-  sale: 1,
-  fee: 2,
-  termination: 3,
-};
 
 interface Props {
   kind: BrokerageKind;
@@ -114,14 +99,11 @@ export default function BrokerageContractForm(props: Props) {
       </Popup>
     );
   }
-  // A sale contract past its draft step has its own screen per step.
+  // A contract past its draft step has its own screen per step.
   const afterDraft =
-    props.kind === 'sale' &&
-    (currentStepIndex(detail) > 0 ||
-      detail.progressLabelCd === 'DISCONTINUED' ||
-      isExpired(detail));
+    currentStepIndex(detail) > 0 || detail.progressLabelCd === 'DISCONTINUED' || isExpired(detail);
   return afterDraft ? (
-    <SaleContractEdit key={props.id} detail={detail} {...props} />
+    <ContractStepsEdit key={props.id} detail={detail} {...props} />
   ) : (
     <Edit key={props.id} detail={detail} {...props} />
   );
@@ -138,13 +120,12 @@ function Edit({
   onClose,
 }: Props & { detail: BrokerageContract }) {
   const { t } = useTranslation();
-  const { toast, dialog } = useNotify();
+  const { toast } = useNotify();
   const title = bc(`${kind}.editTitle`);
   const member = useBrokerageMember(kind, id).data ?? undefined;
   const histories = useContractApprovalHistories(TRADE_CONTRACT_KIND[kind], id).data ?? [];
   const save = useSaveContractDraft();
   const discontinuation = useDiscontinuation(kind, id);
-  const pay = useConfirmBrokerageFee();
   const files = useContractFiles();
 
   const [values, setValues] = useState<DraftForm>(() => toDraftForm(d));
@@ -160,35 +141,16 @@ function Edit({
   const canUpload = can('UPLOAD_EXECUTED_COPY') || can('REPLACE_EXECUTED_COPY');
   const approved = draftState(d) === 'APPROVED';
 
-  const current = currentStepIndex(d);
-  const last = Math.max(current, focus ? FOCUS_STEP[focus] : 0);
-  const blocks = useStepBlocks(current);
   const finalRef = useRef<HTMLDivElement>(null);
 
-  // [Upload Executed Copy], [Paid], … in the list open Edit on that block.
+  // [Upload Executed Copy] in the list opens Edit on the Final Contract.
   useEffect(() => {
-    if (!focus || focus === 'draft') return;
-    if (FOCUS_STEP[focus] > 0) {
-      blocks.goTo(FOCUS_STEP[focus]);
-      return;
-    }
+    if (focus !== 'final') return;
     const timer = window.setTimeout(() => finalRef.current?.scrollIntoView(), 100);
     return () => window.clearTimeout(timer);
     // Once, when Edit opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const discontinued = d.progressLabelCd === 'DISCONTINUED';
-  /** A discontinued contract shows the steps it went through, as Details does. */
-  const reachedStep = (index: number) => (discontinued ? isStepReached(d, index) : index <= last);
-  const phaseOf = (index: number): Phase => {
-    if (discontinued) {
-      const phase = contractPhase(kind, d, index);
-      return reachedStep(index) || phase === 'stopped' ? phase : 'disabled';
-    }
-    if (index > last) return 'disabled';
-    return index < current ? 'completed' : 'current';
-  };
 
   const change = (next: DraftForm) => {
     setValues(next);
@@ -221,15 +183,6 @@ function Edit({
     );
     if (done) onClose();
   };
-
-  const onPaid = (feeId: string) =>
-    dialog.confirm({
-      content: bc('messages.confirmFeePaid'),
-      okText: bc('actions.PAID'),
-      onOk: async () => {
-        await run(() => pay.mutateAsync({ kind, id, feeId }), bc('messages.paid'));
-      },
-    });
 
   const footer = (
     <div className={parts.footer}>
@@ -327,7 +280,8 @@ function Edit({
           </div>
 
           <ContractSummary kind={kind} detail={d} member={member} />
-          <ContractStepper kind={kind} detail={d} onSelect={blocks.goTo} />
+          {/* No other step is reached yet: the cards lead nowhere. */}
+          <ContractStepper kind={kind} detail={d} onSelect={() => {}} />
 
           <DiscontinueRows
             kind={kind}
@@ -336,40 +290,7 @@ function Edit({
             discontinuation={discontinuation}
           />
 
-          {last === 0
-            ? draftAndFinal
-            : CONTRACT_STEPS.map((step, index) => (
-                <CollapsibleBlock
-                  key={step}
-                  blockRef={blocks.keepRef(index)}
-                  number={index + 1}
-                  title={progressText(step)}
-                  phase={phaseOf(index)}
-                  disabled={!reachedStep(index)}
-                  open={blocks.isOpen(index)}
-                  onToggle={() => blocks.toggle(index)}
-                >
-                  {index === 0 && draftAndFinal}
-                  {index > 0 && (
-                    <section>
-                      {(index === 1 || index === 3) && (
-                        <div>
-                          <SysNotAvailable variant="inline">
-                            {bc('entryNotAvailable')}
-                          </SysNotAvailable>
-                        </div>
-                      )}
-                      <LaterStep
-                        detail={d}
-                        index={index as 1 | 2 | 3}
-                        onPaid={index === 2 && can('CONFIRM_FEE') ? onPaid : undefined}
-                        onPreview={files.preview}
-                        onDownload={files.download}
-                      />
-                    </section>
-                  )}
-                </CollapsibleBlock>
-              ))}
+          {draftAndFinal}
         </div>
       </Popup>
 

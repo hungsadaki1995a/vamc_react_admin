@@ -210,12 +210,12 @@ export function toSaveDebtorRequest(
     entShpCd: company.entShpCd,
     brno: trimmed(company.brno),
     cptl: company.cptl ? Number(company.cptl) : undefined,
-    // Sent as the detail returns them (dates ddMMyyyy).
-    fndDmy: toStoredDate(company.fndDmy, 'DDMMYYYY'),
+    // Dates are sent as yyyy-MM-dd to match SaveDebtorRequest in OpenAPI.
+    fndDt: toIsoDate(company.fndDmy),
     empCnt: company.empCnt ? Number(company.empCnt) : undefined,
     rprNam: trimmed(company.rprNam),
     rprIdn: trimmed(company.rprIdn),
-    rprIssDmy: toStoredDate(company.rprIssDmy, 'DDMMYYYY'),
+    rprIssDt: toIsoDate(company.rprIssDmy),
     rprIssNam: trimmed(company.rprIssNam),
     crncCd: debtor?.crncCd ?? 'VND',
   };
