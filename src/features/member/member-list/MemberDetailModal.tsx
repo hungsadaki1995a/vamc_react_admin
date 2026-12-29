@@ -507,7 +507,11 @@ export default function MemberDetailModal({
       return false;
     }
     try {
-      await decideRequest.mutateAsync({ atrzHstryId: request.atrzHstryId, approve, text });
+      await decideRequest.mutateAsync({
+        atrzHstryId: request.atrzHstryId,
+        approve,
+        text,
+      });
       toast.success(approve ? done.approved : done.rejected);
       // The popup shows the list row it was opened with: close it so the refreshed list shows the new status
       onClose();
@@ -1150,12 +1154,14 @@ export default function MemberDetailModal({
         onCancel={() => setSuspendModalOpen(false)}
         onConfirm={handleSubmitSuspend}
         confirmText={t('member.suspension.suspend')}
+        cancelText={t('messages.dialog.cancel')}
         confirmLoading={suspension.isPending}
         confirmDanger
         footerAlign="right"
       >
         <div className="flex flex-col gap-3">
-          <div>
+          {/* Room for the counter antd puts below the box */}
+          <div className="pb-5">
             <div className="mb-1 font-medium">{t('member.suspension.reason')} *</div>
             <TextArea
               rows={3}
