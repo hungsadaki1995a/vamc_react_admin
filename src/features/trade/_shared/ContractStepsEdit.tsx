@@ -32,6 +32,7 @@ import {
   discontinuationText,
   feeRows,
   isExpired,
+  isFeeSkipped,
   isTerminationApproved,
   terminationReasonText,
 } from './sale-contract-display';
@@ -66,7 +67,8 @@ import parts from './application-parts.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
 // termination confirmation and the extension annex of a sale contract. Purchase design 5029:170718, 5029:171008,
-// 5029:171446; sale design 5029:179090, 5029:179988, 5029:180531. Step 1 is BrokerageContractForm.
+// 5029:171446; sale design 5029:179090, 5029:179988. Step 4 of both follows the purchase design (5029:171446), a
+// sale contract adding its End Date. Step 1 is BrokerageContractForm.
 
 type SubPopup = 'history' | 'annexApprover' | 'terminationApprover' | 'preview';
 
@@ -164,11 +166,14 @@ export default function ContractStepsEdit({
     step === 1
       ? can('SAVE_SALE_RESULT') || can('REGISTER_SALE_RESULT')
       : step === 2 && can('EDIT_SALE_RESULT') && d.saleResult?.editable !== false;
+  const terminationStatus = d.termination?.docStatusCd || 'NOT_STARTED';
+  // A confirmation not started yet is open even without SAVE_TERMINATION: the server checks [Save].
   const terminationEditable =
     step === 3 &&
-    can('SAVE_TERMINATION') &&
+    canWrite &&
+    (terminationStatus === 'NOT_STARTED' || can('SAVE_TERMINATION')) &&
     !isTerminationApproved(d) &&
-    d.termination?.docStatusCd !== 'IN_APPROVAL';
+    terminationStatus !== 'IN_APPROVAL';
 
   const rows = feeRows(
     d,
@@ -349,7 +354,6 @@ export default function ContractStepsEdit({
           detail={d}
           annexes={annexes}
           rows={afterExecution}
-          purchase={!sale}
           onPaid={canPay ? onPaid : undefined}
         />
       ) : (
@@ -359,10 +363,10 @@ export default function ContractStepsEdit({
           detail={d}
           annexes={annexes}
           rows={rows}
-          // The purchase design has no note above the table while the fee is being collected.
-          withNotes={sale || step === 3}
-          boxed={sale}
-          purchase={!sale}
+          // No note above the table while the fee is being collected (design 5029:179988, 5029:171008).
+          withNotes={step === 3}
+          // Boxed while a sale contract collects its fee; otherwise only a "No" is.
+          boxed={(sale && step === 2) || isFeeSkipped(d)}
           onPaid={step === 2 && canPay ? onPaid : undefined}
         />
       ),
@@ -469,15 +473,13 @@ export default function ContractStepsEdit({
           <ContractSummary kind={kind} detail={d} member={member} />
           <ContractStepper kind={kind} detail={d} onSelect={goTo} />
 
-          {/* The purchase design keeps the status row in Step 4, without [Discontinue Contract]. */}
-          {(step < 3 || !sale) && (
-            <DiscontinueRows
-              kind={kind}
-              detail={d}
-              allowed={step < 3 && can('DISCONTINUE')}
-              discontinuation={discontinuation}
-            />
-          )}
+          {/* Step 4 keeps the status row, without [Discontinue Contract]. */}
+          <DiscontinueRows
+            kind={kind}
+            detail={d}
+            allowed={step < 3 && can('DISCONTINUE')}
+            discontinuation={discontinuation}
+          />
 
           <LoadingSpinner spinning={loading}>
             <div ref={content} className={form.content}>
@@ -487,8 +489,8 @@ export default function ContractStepsEdit({
                 </div>
               ))}
 
-              {/* The signed contract of step 1 can still be replaced, except on the purchase Step 4 screen. */}
-              {can('REPLACE_EXECUTED_COPY') && (sale || step < 3) && (
+              {/* The signed contract of step 1 can still be replaced, until Step 4. */}
+              {can('REPLACE_EXECUTED_COPY') && step < 3 && (
                 <div data-section="drafting">
                   <CollapsibleBlock
                     blockRef={() => {}}

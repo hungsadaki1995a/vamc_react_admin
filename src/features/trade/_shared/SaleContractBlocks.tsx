@@ -8,7 +8,7 @@ import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-con
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { Field } from './ApplicationFields';
-import { ContractFile, SubTitle } from './BrokerageContractParts';
+import { ContractFile, HistoryLine, SubTitle } from './BrokerageContractParts';
 import { approvalRounds, bc, documentState, historyLines } from './brokerage-contract-display';
 import {
   anyDate,
@@ -177,9 +177,12 @@ export function SaleProgressBlock({
 
   return (
     <LoadingSpinner spinning={loading}>
-      {sections.map((section, index) => (
-        <Fragment key={section.name}>{section(index + 1)}</Fragment>
-      ))}
+      {/* The spinner takes these out of the block's column: they need their own gap. */}
+      <div className={styles.stack}>
+        {sections.map((section, index) => (
+          <Fragment key={section.name}>{section(index + 1)}</Fragment>
+        ))}
+      </div>
     </LoadingSpinner>
   );
 }
@@ -271,8 +274,8 @@ export function TerminationBlock({
         )}
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
-      {/* A closed purchase contract drops the note on the confirmation (design 5029:173103). */}
-      {approved && !(purchase && finalState === 'COMPLETED') && (
+      {/* A closed contract drops the note on the confirmation (design 5029:173103, 5029:182890). */}
+      {approved && finalState !== 'COMPLETED' && (
         <Note icon="done">
           {bc('draft.lockedApproved', { date: approvedOn(rounds, end?.sgnRqstDt) })}
         </Note>
@@ -290,11 +293,12 @@ export function TerminationBlock({
         )}
         <div className={form.row}>
           <Field label={bc('approval.history')}>
-            {rounds.length === 0
-              ? terminationDraftingText(d)
-              : historyLines(rounds, d.tkcgEmpNm, purchase && !approved).map((line) => (
-                  <div key={line}>{line}</div>
-                ))}
+            {(rounds.length === 0
+              ? [terminationDraftingText(d)]
+              : historyLines(rounds, d.tkcgEmpNm, purchase && !approved)
+            ).map((line) => (
+              <HistoryLine key={line} sale={!purchase} text={line} />
+            ))}
           </Field>
         </div>
         <RejectionRow text={rejectionText(rounds)} />
@@ -312,11 +316,9 @@ export function TerminationBlock({
           <Field label={bc('status')}>
             <span className={styles.inline}>
               <StatusBadge color={final.color}>{final.text}</StatusBadge>
-              {!approved && <span className={styles.faint}>{bc('final.afterDraft')}</span>}
+              {!approved && <span>{bc('final.afterDraft')}</span>}
               {finalState === 'AWAITING_SIGNATURE' && end?.sgnRqstDt && (
-                <span className={styles.faint}>
-                  {bc('final.requested', { date: anyDate(end.sgnRqstDt) })}
-                </span>
+                <span>{bc('final.requested', { date: anyDate(end.sgnRqstDt) })}</span>
               )}
             </span>
           </Field>

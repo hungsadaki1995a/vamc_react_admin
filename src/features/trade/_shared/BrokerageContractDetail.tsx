@@ -22,6 +22,8 @@ import {
   ContractSummary,
   CounterpartyText,
   FeeScheduleTable,
+  HistoryLine,
+  Slashed,
   SubTitle,
 } from './BrokerageContractParts';
 import BrokerageContractView from './BrokerageContractView';
@@ -172,7 +174,8 @@ function Details({
     d.progressLabelCd !== 'BROKERAGE_COMPLETED' &&
     (!d.availableActions ||
       actions.some((action) => action !== 'DECIDE' && action !== 'CHANGE_OFFICER'));
-  const days = sale && current === 1 && (d.remainingDays ?? 31) <= 30 ? remainingBadge(d) : null;
+  /** Next to the step title only while an extension annex can be started (design 5029:183424). */
+  const days = sale && current === 1 && d.extensionAvailable ? remainingBadge(d) : null;
 
   /** The request carries no body: it uses what was saved in Edit. */
   const requestDraft = () => {
@@ -292,7 +295,13 @@ function Details({
         <div className={form.row}>
           <Field label={bc('targets')}>
             {targetLines(kind, d).length
-              ? targetLines(kind, d).map((line) => <div key={line}>{line}</div>)
+              ? targetLines(kind, d).map((line) =>
+                  sale ? (
+                    <Slashed key={line} items={line.split(' / ')} />
+                  ) : (
+                    <div key={line}>{line}</div>
+                  ),
+                )
               : '-'}
           </Field>
         </div>
@@ -341,16 +350,16 @@ function Details({
             {rounds.length === 0 && !writing ? (
               '-'
             ) : rounds.length === 0 ? (
-              <span className={styles.inline}>
-                {draftingRoundText(d.tkcgEmpNm)}
+              <div className={styles.inline}>
+                <HistoryLine sale={sale} text={draftingRoundText(d.tkcgEmpNm)} />
                 {draft?.code === 'REJECTED' && (
                   <StatusBadge color={draft.color}>{draft.text}</StatusBadge>
                 )}
-              </span>
+              </div>
             ) : (
-              historyLines(rounds, d.tkcgEmpNm, !sale && writing && !discontinued).map((line) => (
-                <div key={line}>{line}</div>
-              ))
+              historyLines(rounds, d.tkcgEmpNm, !sale && writing && !discontinued, sale).map(
+                (line) => <HistoryLine key={line} sale={sale} text={line} />,
+              )
             )}
           </Field>
         </div>
@@ -371,9 +380,7 @@ function Details({
               <StatusBadge color={final.color}>{final.text}</StatusBadge>
               {!approved && <span className={styles.faint}>{bc('final.afterDraft')}</span>}
               {signing === 'AWAITING_SIGNATURE' && d.sgnRqstDt && (
-                <span className={styles.faint}>
-                  {bc('final.requested', { date: dateText(d.sgnRqstDt) })}
-                </span>
+                <span>{bc('final.requested', { date: dateText(d.sgnRqstDt) })}</span>
               )}
             </span>
           </Field>
@@ -463,7 +470,7 @@ function Details({
             days && <StatusBadge color={days.color}>{days.text}</StatusBadge>,
             sale && canWrite && d.extensionAvailable && actions.includes('CREATE_ANNEX') && (
               <ActionButton
-                intent="quaternary"
+                intent="secondary"
                 appearance="outlined"
                 onClick={() => onEdit('annex')}
               >

@@ -178,12 +178,13 @@ export function SaleContractFileField({
 /** `boxed`: Edit draws the two values as disabled inputs. */
 export function ListingTable({ detail: d, boxed }: { detail: BrokerageContract; boxed?: boolean }) {
   const listing = listingInfo(d);
-  const value = (text: string) => (boxed ? <div className={styles.readonlyBox}>{text}</div> : text);
+  const value = (text: string, width = '') =>
+    boxed ? <div className={`${styles.readonlyBox} ${width}`}>{text}</div> : text;
   return (
     <div className={form.table}>
       <div className={form.row}>
         <Field label={bc('listing.status')}>{value(listing.status)}</Field>
-        <Field label={bc('listing.startDate')}>{value(listing.startDate)}</Field>
+        <Field label={bc('listing.startDate')}>{value(listing.startDate, styles.date)}</Field>
       </div>
     </div>
   );
@@ -282,7 +283,6 @@ export function FeeConfirmation({
   rows,
   withNotes,
   boxed,
-  purchase,
   onPaid,
 }: {
   number: number;
@@ -292,9 +292,8 @@ export function FeeConfirmation({
   rows: FeeRow[];
   /** "Payment confirmed" / "No fee, …" above the table. */
   withNotes?: boolean;
+  /** Edit draws the fee in a disabled input, with what explains it under the box. */
   boxed?: boolean;
-  /** Purchase Edit: "No" in a box with the reason under it, and a dark [Paid]. */
-  purchase?: boolean;
   onPaid?: (row: FeeRow, paidDate: string) => void;
 }) {
   const [dates, setDates] = useState<Record<string, Dayjs | null>>({});
@@ -323,7 +322,7 @@ export function FeeConfirmation({
           onChange={(value) => setDates((prev) => ({ ...prev, [row.feeId]: value }))}
         />
         <ActionButton
-          intent={purchase ? 'secondary' : 'quaternary'}
+          intent="secondary"
           appearance="outlined"
           disabled={!date}
           onClick={() => onPaid(row, date!.format('YYYY-MM-DD'))}
@@ -334,6 +333,24 @@ export function FeeConfirmation({
     );
   };
 
+  const feeLine = (
+    <span className={styles.inline}>
+      {summary.main}
+      {/* The reason of a skipped fee goes under the box, not into it. */}
+      {summary.faint && !(boxed && skipped) && (
+        <span className={styles.faint}>{summary.faint}</span>
+      )}
+    </span>
+  );
+  const underFee = [
+    ...(boxed && skipped && summary.faint ? [summary.faint] : []),
+    ...summary.notes,
+  ].map((note) => (
+    <div key={note} className={styles.feeNote}>
+      {note}
+    </div>
+  ));
+
   return (
     <section>
       <SubTitle number={number} title={title} />
@@ -342,22 +359,15 @@ export function FeeConfirmation({
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('brokerageFee')}>
-            {purchase && skipped ? (
+            {boxed ? (
               <>
-                <div className={styles.readonlyBox}>{summary.main}</div>
-                {summary.faint && <div className={styles.feeNote}>{summary.faint}</div>}
+                <div className={styles.readonlyBox}>{feeLine}</div>
+                {underFee}
               </>
             ) : (
-              <div className={boxed ? styles.readonlyBox : undefined}>
-                <span className={styles.inline}>
-                  {summary.main}
-                  {summary.faint && <span className={styles.faint}>{summary.faint}</span>}
-                </span>
-                {summary.notes.map((note) => (
-                  <div key={note} className={styles.feeNote}>
-                    {note}
-                  </div>
-                ))}
+              <div>
+                {feeLine}
+                {underFee}
               </div>
             )}
           </Field>
@@ -366,7 +376,7 @@ export function FeeConfirmation({
           <div className={form.row}>
             <Field label={bc('fee.paymentConfirmation')}>
               <div className={styles.schedule}>
-                <table>
+                <table className={styles.columns}>
                   <thead>
                     <tr>
                       <th>{bc('schedule.type')}</th>

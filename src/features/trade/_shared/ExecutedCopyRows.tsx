@@ -42,13 +42,16 @@ export default function ExecutedCopyRows({
   const { stored, file, errors } = copy;
   const fileName = file?.name ?? stored?.fileNm ?? '';
   const code = tradeProcessCode(kind, process);
+  // Termination confirmation (design 5029:171446): white while it can be filled, and no hint under the file.
+  const termination = process === 'END';
+  const box = termination && !disabled ? styles.fileBox : styles.readonlyBox;
 
   return (
     <>
       <div className={form.row}>
         <Field label={bc('final.executedCopy')} required error={errors.file}>
           <div className={styles.pickRow}>
-            <div className={styles.readonlyBox}>
+            <div className={box}>
               {!file && stored?.previewUrl ? (
                 <button
                   type="button"
@@ -81,13 +84,13 @@ export default function ExecutedCopyRows({
               }}
             />
           </div>
-          <span className={form.hint}>{bc('final.fileHint')}</span>
+          {!termination && <span className={form.hint}>{bc('final.fileHint')}</span>}
         </Field>
       </div>
       <div className={form.row}>
         <Field label={bc('final.signatory')} required error={errors.signatory}>
           <div className={styles.pickRow}>
-            <div className={styles.readonlyBox}>
+            <div className={box}>
               {copy.signatory?.empNm ?? (
                 <span className={styles.faint}>{signatoryPlaceholder}</span>
               )}
