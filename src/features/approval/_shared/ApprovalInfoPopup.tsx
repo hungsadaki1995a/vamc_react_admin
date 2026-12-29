@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
-import { approvalStageOf, approverStepOf } from '@/api/common/approval-api';
+import { approvalStageOf } from '@/api/common/approval-api';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDateTime } from '@/utils/date-format';
 import { ApprovalStepsTable, ApprovalSummary, SessionStatusBadge } from './ApprovalParts';
-import { targetSummaryRows } from './approval-target';
+import { requestOf, targetSummaryRows } from './approval-target';
 import type { ApprovalDetailRow } from './ApprovalParts';
 import { useApprovalDetail } from './use-approval';
 import styles from './approval-popups.module.scss';
@@ -31,20 +31,7 @@ export default function ApprovalInfoPopup({
   const { t } = useTranslation();
   const { data: session, isFetching, isError } = useApprovalDetail(atrzHstryId);
   const steps = session?.steps ?? [];
-  // The step before the approver's is the request. The session's own employee can be the assigned approver, so it is
-  // used only while that step is still open.
-  const requestStep =
-    session && steps.find((s) => s.stpNo === approverStepOf(session.atrzProcCd) - 1);
-  const request =
-    requestStep?.status === 'APPROVED'
-      ? {
-          by: requestStep.empNm || requestStep.empNo,
-          at: requestStep.processedAt ?? session?.rtsoDt,
-        }
-      : {
-          by: steps.find((s) => s.empNo === session?.rtsoEmpNo)?.empNm || session?.rtsoEmpNo,
-          at: session?.rtsoDt,
-        };
+  const request = requestOf(session);
   const rejected = steps.find((s) => s.status === 'REJECTED');
 
   return (
@@ -83,7 +70,7 @@ export default function ApprovalInfoPopup({
                 },
                 {
                   label: t('approval.fields.requested'),
-                  value: request.by ? `${request.by} · ${formatDateTime(request.at)}` : '-',
+                  value: request ? `${request.by} · ${formatDateTime(request.at)}` : '-',
                 },
                 ...(session.atrzCmptnDt
                   ? [
