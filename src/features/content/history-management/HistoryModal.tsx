@@ -201,7 +201,7 @@ function HistoryForm({
                 value={field.value}
                 maxLength={4}
                 inputMode="numeric"
-                placeholder="e.g. 2014"
+                placeholder={t('common.exampleValue', { value: '2014' })}
                 disabled={!canWrite}
                 onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
                 onBlur={field.onBlur}
@@ -218,7 +218,7 @@ function HistoryForm({
                 aria-label={t('content.periodLabelVn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder="e.g. Năm 2013"
+                placeholder={t('common.exampleValue', { value: 'Năm 2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -235,7 +235,7 @@ function HistoryForm({
                 aria-label={t('content.periodLabelEn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder="e.g. 2013"
+                placeholder={t('common.exampleValue', { value: '2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

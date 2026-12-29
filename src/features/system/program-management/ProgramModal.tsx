@@ -103,7 +103,7 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
           <TextInput
             value={values.menuCd}
             maxLength={9}
-            placeholder="e.g. A04000000"
+            placeholder={t('common.exampleValue', { value: 'A04000000' })}
             onChange={(e) => change('menuCd', e.target.value)}
           />
         </SysField>

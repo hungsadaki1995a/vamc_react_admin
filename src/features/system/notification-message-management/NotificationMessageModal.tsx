@@ -219,7 +219,7 @@ function MessageForm({
         <TextInput
           value={values.notiSrvcNm}
           maxLength={100}
-          placeholder="e.g. OTP Verification, Sign Up, Auction"
+          placeholder={t('common.exampleValue', { value: 'OTP Verification, Sign Up, Auction' })}
           disabled={disabled}
           onChange={(e) => patch('notiSrvcNm', { notiSrvcNm: e.target.value })}
         />

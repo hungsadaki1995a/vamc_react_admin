@@ -112,7 +112,7 @@ export default function FormModal({ form, canWrite, onClose }: FormModalProps) {
         <SysField label={t('system.formNo')} required error={errors.formNo}>
           <TextInput
             value={values.formNo}
-            placeholder="e.g. 1000"
+            placeholder={t('common.exampleValue', { value: '1000' })}
             maxLength={4}
             inputMode="numeric"
             disabled={!isCreate}
@@ -144,7 +144,9 @@ export default function FormModal({ form, canWrite, onClose }: FormModalProps) {
         <SysField label={t('system.fileUrl')} required span="full" error={errors.fileUrl}>
           <TextInput
             value={values.fileUrl}
-            placeholder="e.g. https://cdn.vamc.vn/form/1000_en.docx"
+            placeholder={t('common.exampleValue', {
+              value: 'https://cdn.vamc.vn/form/1000_en.docx',
+            })}
             maxLength={2000}
             onChange={(e) => patch('fileUrl', { fileUrl: e.target.value })}
           />

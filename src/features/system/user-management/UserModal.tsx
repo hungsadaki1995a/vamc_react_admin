@@ -210,7 +210,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
             value={form.empNo}
             maxLength={10}
             disabled={isEdit || readOnly}
-            placeholder="e.g. emp100"
+            placeholder={t('common.exampleValue', { value: 'emp100' })}
             onChange={(e) => change({ empNo: e.target.value })}
           />
         </SysField>

@@ -1941,7 +1941,9 @@ function MemberFormModalContent({
                                   ]}
                                 >
                                   <TextInput
-                                    placeholder="e.g. 10.000.000.000"
+                                    placeholder={t('common.exampleValue', {
+                                      value: '10.000.000.000',
+                                    })}
                                     suffix="VND"
                                     onChange={(e) => {
                                       form.setFieldValue(

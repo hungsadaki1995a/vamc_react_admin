@@ -183,7 +183,7 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
             value={values.scrnId}
             disabled={!isCreate || readOnly}
             maxLength={20}
-            placeholder="e.g. WB_AB_10000"
+            placeholder={t('common.exampleValue', { value: 'WB_AB_10000' })}
             onChange={(e) => change('scrnId', e.target.value.replace(SCREEN_ID_DISALLOWED, ''))}
           />
         </SysField>
@@ -207,7 +207,7 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
           <TextInput
             value={values.cmpntPathNm}
             maxLength={500}
-            placeholder="e.g. /about/vamc/ceo"
+            placeholder={t('common.exampleValue', { value: '/about/vamc/ceo' })}
             disabled={readOnly}
             onChange={(e) => change('cmpntPathNm', e.target.value)}
           />

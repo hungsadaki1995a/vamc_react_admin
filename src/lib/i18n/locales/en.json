@@ -1,5 +1,6 @@
 {
   "common": {
+    "exampleValue": "e.g. {{value}}",
     "noResults": "No results found.",
     "signOut": "Sign Out",
     "settings": "Settings",
@@ -3087,6 +3088,7 @@
     "video": "Video",
     "undo": "Undo",
     "redo": "Redo",
+    "sendAnswer": "Answer",
     "directInquiryAnswer": "Direct Inquiry Answer",
     "answer": "Answer",
     "inquiryType": "Inquiry Type",

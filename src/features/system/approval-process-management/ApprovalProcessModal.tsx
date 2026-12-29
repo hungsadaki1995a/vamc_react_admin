@@ -303,7 +303,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
             <TextInput
               value={values.atrzProcCd}
               maxLength={PROCESS_CODE_MAX}
-              placeholder="e.g. PROC_MBR_JOIN"
+              placeholder={t('common.exampleValue', { value: 'PROC_MBR_JOIN' })}
               disabled={!isCreate}
               onChange={(e) => change('atrzProcCd', e.target.value.toUpperCase())}
             />
@@ -361,7 +361,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                     <TextInput
                       value={row.stpNm}
                       maxLength={STEP_NAME_MAX}
-                      placeholder="e.g. RCPT, PRCS"
+                      placeholder={t('common.exampleValue', { value: 'RCPT, PRCS' })}
                       readOnly={!editable}
                       onChange={(e) => changeRow(index, { stpNm: e.target.value })}
                     />

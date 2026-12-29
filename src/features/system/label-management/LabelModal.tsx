@@ -237,7 +237,7 @@ export default function LabelModal({
           <TextInput
             value={values.scrnId}
             maxLength={20}
-            placeholder="e.g. WB_AB_10004"
+            placeholder={t('common.exampleValue', { value: 'WB_AB_10004' })}
             disabled={keyFieldsLocked || values.scope === 'C'}
             onChange={(e) => change({ scrnId: e.target.value })}
           />
@@ -256,7 +256,7 @@ export default function LabelModal({
           <TextInput
             value={values.code}
             maxLength={LABEL_KEY_MAX}
-            placeholder="e.g. download"
+            placeholder={t('common.exampleValue', { value: 'download' })}
             disabled={keyFieldsLocked}
             onChange={(e) => change({ code: e.target.value })}
           />

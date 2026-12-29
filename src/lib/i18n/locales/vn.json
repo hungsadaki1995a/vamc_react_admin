@@ -1,5 +1,6 @@
 {
   "common": {
+    "exampleValue": "VD: {{value}}",
     "noResults": "Không tìm thấy kết quả.",
     "signOut": "Đăng xuất",
     "settings": "Cài đặt",
@@ -3087,6 +3088,7 @@
     "video": "Video",
     "undo": "Hoàn tác",
     "redo": "Làm lại",
+    "sendAnswer": "Trả lời",
     "directInquiryAnswer": "Trả lời hỏi đáp 1:1",
     "answer": "Câu trả lời",
     "inquiryType": "Loại câu hỏi",

@@ -146,7 +146,7 @@ export default function BatchJobModal({
         <SysField label={t('system.cron')} required error={errors.cronExpression}>
           <TextInput
             value={values.cronExpression}
-            placeholder="e.g. 0 0 3 * * *"
+            placeholder={t('common.exampleValue', { value: '0 0 3 * * *' })}
             maxLength={CRON_MAX_LENGTH}
             disabled={!canWrite}
             // Only digits, `*`, `/` and spaces can be typed (or pasted).

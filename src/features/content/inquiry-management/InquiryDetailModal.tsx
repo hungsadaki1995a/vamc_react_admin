@@ -101,7 +101,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
       width={1200}
       onCancel={close}
       onSubmit={canAnswer ? handleAnswer : undefined}
-      submitText={t('content.answer')}
+      submitText={t('content.sendAnswer')}
       submitting={answerInquiry.isPending}
     >
       {loadError ? (
