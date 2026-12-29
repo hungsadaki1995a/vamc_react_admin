@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
@@ -74,19 +75,22 @@ const EMPTY_FILTER: FilterState = {
   issuePeriod: null,
 };
 
-const PUBLISH_FILTER_OPTIONS = [
-  { value: ALL, label: 'All' },
-  { value: 'Y', label: 'Published' },
-  { value: 'N', label: 'Unpublished' },
+const getPublishFilterOptions = () => [
+  { value: ALL, label: i18n.t('common.all') },
+  { value: 'Y', label: i18n.t('content.published') },
+  { value: 'N', label: i18n.t('content.unpublished') },
 ];
 
-const NOTICE_TYPE_OPTIONS = [
-  { value: ALL, label: 'All' },
-  { value: 'Y', label: 'Notice' },
-  { value: 'N', label: 'General' },
+const getNoticeTypeOptions = () => [
+  { value: ALL, label: i18n.t('common.all') },
+  { value: 'Y', label: i18n.t('content.notice') },
+  { value: 'N', label: i18n.t('content.general') },
 ];
 
-const withAll = (options: CategoryOption[]) => [{ value: ALL, label: 'All' }, ...options];
+const withAll = (options: CategoryOption[]) => [
+  { value: ALL, label: i18n.t('common.all') },
+  ...options,
+];
 const halfRange = (range: DateRange) => !!range && !range[0] !== !range[1];
 const text = (value?: string | null) => value || '-';
 
@@ -104,13 +108,14 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     if (config.legal)
       return (legalOptions?.docTypes ?? []).map((o) => ({ value: o.code, label: o.name }));
     if (category.kind === 'codes') return codeOptions;
-    if (category.kind === 'options') return category.options;
+    if (category.kind === 'options')
+      return category.options.map((o) => ({ ...o, label: t(o.label) }));
     return [];
-  }, [config.legal, legalOptions, category, codeOptions]);
+  }, [config.legal, legalOptions, category, codeOptions, t]);
   const categoryLabel = config.legal
-    ? 'Document Type'
+    ? t('content.documentType')
     : category.kind === 'codes' || category.kind === 'options'
-      ? category.label
+      ? t(category.label)
       : '';
   const hasCategoryFilter =
     category.kind === 'codes' || category.kind === 'options' || !!config.legal;
@@ -223,7 +228,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
       ),
   };
   const statusColumn: Column = {
-    title: 'Publish Status',
+    title: t('content.publishStatus'),
     key: 'published',
     dataIndex: 'published',
     sorter: true,
@@ -231,13 +236,13 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     align: 'center',
     render: (value: string) =>
       value === 'Y' ? (
-        <StatusBadge tone="blue">Published</StatusBadge>
+        <StatusBadge tone="blue">{t('content.published')}</StatusBadge>
       ) : (
-        <StatusBadge>Unpublished</StatusBadge>
+        <StatusBadge>{t('content.unpublished')}</StatusBadge>
       ),
   };
   const pinColumn: Column = {
-    title: 'Pin to Top',
+    title: t('content.pinToTop'),
     key: 'pinned',
     dataIndex: 'pinned',
     sorter: true,
@@ -246,7 +251,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: (value?: string) => (value === 'Y' ? 'Y' : 'N'),
   };
   const docNumberColumn: Column = {
-    title: config.tag?.label ?? 'Document No.',
+    title: t(config.tag?.label ?? 'content.documentNo'),
     key: 'docNumber',
     dataIndex: 'tag',
     sorter: true,
@@ -256,7 +261,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: text,
   };
   const titleColumn: Column = {
-    title: 'Title',
+    title: t('common.title'),
     key: 'title',
     dataIndex: 'title',
     sorter: true,
@@ -265,7 +270,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: text,
   };
   const englishColumn: Column = {
-    title: 'English',
+    title: t('content.english'),
     key: 'hasEnglish',
     dataIndex: 'hasEnglish',
     sorter: true,
@@ -274,7 +279,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: (value?: string) => (value === 'Y' ? 'Y' : '-'),
   };
   const attachmentsColumn: Column = {
-    title: 'Attachments',
+    title: t('content.attachments'),
     key: 'attachmentCount',
     dataIndex: 'attachmentCount',
     sorter: true,
@@ -283,7 +288,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: (value?: number) => value ?? 0,
   };
   const crtDtColumn: Column = {
-    title: 'Created Date',
+    title: t('content.createdDate'),
     key: 'crtDt',
     dataIndex: 'crtDt',
     sorter: true,
@@ -292,7 +297,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: (v?: string) => <DateTimeText value={v} />,
   };
   const crtByColumn: Column = {
-    title: 'Created By',
+    title: t('content.createdBy'),
     key: 'crtBy',
     sorter: true,
     width: 110,
@@ -301,7 +306,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   };
   const modifiedColumns: TableColumnsType<PostRow> = [
     {
-      title: 'Modified Date',
+      title: t('common.modifiedDate'),
       key: 'mdfcnDt',
       dataIndex: 'mdfcnDt',
       sorter: true,
@@ -310,7 +315,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
       render: (v?: string) => <DateTimeText value={v} />,
     },
     {
-      title: 'Modified By',
+      title: t('common.modifiedBy'),
       key: 'mdfcnBy',
       sorter: true,
       width: 110,
@@ -319,7 +324,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     },
   ];
   const viewsColumn: Column = {
-    title: 'Views',
+    title: t('content.views'),
     key: 'viewCount',
     dataIndex: 'viewCount',
     sorter: true,
@@ -335,7 +340,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         idColumn,
         statusColumn,
         {
-          title: 'Document Type',
+          title: t('content.documentType'),
           key: 'category',
           sorter: true,
           width: 140,
@@ -343,7 +348,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: (_v, row) => categoryName(row),
         },
         {
-          title: 'Number/Symbol',
+          title: t('content.numberSymbol'),
           key: 'docNumber',
           dataIndex: 'docNumber',
           sorter: true,
@@ -352,7 +357,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: text,
         },
         {
-          title: 'Document Name',
+          title: t('content.documentName'),
           key: 'title',
           dataIndex: 'title',
           sorter: true,
@@ -361,7 +366,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: text,
         },
         {
-          title: 'Group',
+          title: t('content.group'),
           key: 'lawGroup',
           dataIndex: 'lawGroupNm',
           sorter: true,
@@ -370,7 +375,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: text,
         },
         {
-          title: 'Field',
+          title: t('content.field'),
           key: 'lawField',
           dataIndex: 'lawFieldNm',
           sorter: true,
@@ -379,7 +384,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: text,
         },
         {
-          title: 'Issuing Agency',
+          title: t('content.issuingAgency'),
           key: 'issuingAuthority',
           dataIndex: 'issuingAuthorityNm',
           sorter: true,
@@ -388,7 +393,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           render: text,
         },
         {
-          title: 'Issue Date',
+          title: t('content.issueDate'),
           key: 'issueDate',
           dataIndex: 'issueDate',
           sorter: true,
@@ -420,7 +425,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         ...(config.tag && config.tag.requestKey !== 'docNumber'
           ? ([
               {
-                title: config.tag.label,
+                title: t(config.tag.label),
                 dataIndex: 'tag',
                 width: 150,
                 ellipsis: true,
@@ -476,26 +481,26 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     <SysPage>
       <SysTitleBar
         breadcrumb={[
-          config.rootMenu ?? 'Content Management',
-          ...(config.parents ?? []),
-          config.title,
+          t(config.rootMenu ?? 'content.contentManagement'),
+          ...(config.parents ?? []).map((parent) => t(parent)),
+          t(config.title),
         ]}
-        title={config.title}
+        title={t(config.title)}
       />
 
       <SysFilterPanel flat={config.flatFilter}>
-        <SysFilterItem label="Publish Status">
+        <SysFilterItem label={t('content.publishStatus')}>
           <AppSelect
             value={filter.published}
-            options={PUBLISH_FILTER_OPTIONS}
+            options={getPublishFilterOptions()}
             onChange={(value) => setDraft({ published: String(value ?? '') as YesNo | '' })}
           />
         </SysFilterItem>
         {config.pinnedFilter && (
-          <SysFilterItem label="Notice Type">
+          <SysFilterItem label={t('content.noticeType')}>
             <AppSelect
               value={filter.pinned}
-              options={NOTICE_TYPE_OPTIONS}
+              options={getNoticeTypeOptions()}
               onChange={(value) => setDraft({ pinned: String(value ?? '') as YesNo | '' })}
             />
           </SysFilterItem>
@@ -509,20 +514,20 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
             />
           </SysFilterItem>
         )}
-        {config.legal && legalSelect('Group', 'lawGroup', legalOptions?.groups)}
-        {config.legal && legalSelect('Field', 'lawField', legalOptions?.fields)}
+        {config.legal && legalSelect(t('content.group'), 'lawGroup', legalOptions?.groups)}
+        {config.legal && legalSelect(t('content.field'), 'lawField', legalOptions?.fields)}
         {config.legal ? (
-          <SysFilterItem label="Issue Date">
+          <SysFilterItem label={t('content.issueDate')}>
             {rangePicker(filter.issuePeriod, (issuePeriod) => setDraft({ issuePeriod }))}
           </SysFilterItem>
         ) : (
-          <SysFilterItem label="Creation Period">
+          <SysFilterItem label={t('content.creationPeriod')}>
             {rangePicker(filter.period, (period) => setDraft({ period }))}
           </SysFilterItem>
         )}
-        <SysFilterItem label={config.legal ? 'Keyword' : 'Title'}>
+        <SysFilterItem label={config.legal ? t('content.keyword') : t('common.title')}>
           <TextInput
-            placeholder={config.legal ? 'Enter number/symbol or document name' : undefined}
+            placeholder={config.legal ? t('content.enterNumberSymbolOrDocumentName') : undefined}
             value={filter.keyword}
             onChange={(e) => setDraft({ keyword: e.target.value })}
             onPressEnter={handleSearch}
@@ -546,7 +551,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
         primaryActions={
           canWrite ? (
             <SysButton look="navy" onClick={() => setModalPstNo(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           ) : undefined
         }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { FileImageOutlined } from '@ant-design/icons';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -18,27 +19,32 @@ import styles from './directions-management.module.scss';
 // EN values fall back to VN on the user EN screen; empty closed days are not shown there.
 // [Find Location] shows the entered location on Google Maps (1 pin); "latitude,longitude" also moves the user map pin.
 
-const TITLE = 'Directions Management';
-const BREADCRUMB = ['Content Management', 'About VAMC Management', TITLE];
+const getTitle = () => i18n.t('content.directionsManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
 
 type FieldKey = keyof AboutDirectionsRequest;
 type FormState = Record<FieldKey, string>;
 
-const FIELDS: { key: FieldKey; label: string; required?: boolean }[] = [
-  { key: 'addressVn', label: 'Address (VN)', required: true },
-  { key: 'addressEn', label: 'Address (EN)' },
-  { key: 'mapLocation', label: 'Map Location', required: true },
-  { key: 'phone', label: 'Phone', required: true },
-  { key: 'email', label: 'Email', required: true },
-  { key: 'businessHoursVn', label: 'Business Hours (VN)', required: true },
-  { key: 'businessHoursEn', label: 'Business Hours (EN)' },
-  { key: 'closedDaysVn', label: 'Closed Days (VN)' },
-  { key: 'closedDaysEn', label: 'Closed Days (EN)' },
+const getFields = (): { key: FieldKey; label: string; required?: boolean }[] => [
+  { key: 'addressVn', label: i18n.t('content.addressVn'), required: true },
+  { key: 'addressEn', label: i18n.t('content.addressEn') },
+  { key: 'mapLocation', label: i18n.t('content.mapLocation'), required: true },
+  { key: 'phone', label: i18n.t('content.phone'), required: true },
+  { key: 'email', label: i18n.t('common.email'), required: true },
+  { key: 'businessHoursVn', label: i18n.t('content.businessHoursVn'), required: true },
+  { key: 'businessHoursEn', label: i18n.t('content.businessHoursEn') },
+  { key: 'closedDaysVn', label: i18n.t('content.closedDaysVn') },
+  { key: 'closedDaysEn', label: i18n.t('content.closedDaysEn') },
 ];
-const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key, f])) as Record<
-  FieldKey,
-  (typeof FIELDS)[number]
->;
+const getFieldByKey = () =>
+  Object.fromEntries(getFields().map((f) => [f.key, f])) as Record<
+    FieldKey,
+    ReturnType<typeof getFields>[number]
+  >;
 const MAX_LENGTH: Record<FieldKey, number> = {
   addressVn: 500,
   addressEn: 500,
@@ -92,7 +98,7 @@ export default function DirectionsManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <DirectionsForm key={data.pstNo ?? 'new'} directions={data} />
       ) : (
@@ -133,7 +139,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
   const validate = (): boolean => {
     clearAll();
     let valid = true;
-    FIELDS.forEach(({ key, label, required }) => {
+    getFields().forEach(({ key, label, required }) => {
       if (required && !values[key].trim()) {
         setError(key, t('messages.sys.fieldRequired', { label }));
         valid = false;
@@ -167,7 +173,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
   );
 
   const field = (key: FieldKey) => {
-    const { label, required } = FIELD_BY_KEY[key];
+    const { label, required } = getFieldByKey()[key];
     return (
       <SysField key={key} label={label} required={required} error={errors[key]}>
         {input(key, label)}
@@ -181,23 +187,23 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
         <SysFieldGrid columns={1} labelWidth={150}>
           {field('addressVn')}
           {field('addressEn')}
-          <SysField label="Map Location" required error={errors.mapLocation}>
-            {input('mapLocation', 'Map Location')}
-            {canWrite && <SysButton onClick={findLocation}>Find Location</SysButton>}
+          <SysField label={t('content.mapLocation')} required error={errors.mapLocation}>
+            {input('mapLocation', t('content.mapLocation'))}
+            {canWrite && <SysButton onClick={findLocation}>{t('content.findLocation')}</SysButton>}
           </SysField>
-          <SysField label="Map Preview">
+          <SysField label={t('content.mapPreview')}>
             <div className={styles.mapPreview}>
               {mapQuery ? (
                 <iframe
                   className={styles.mapFrame}
-                  title="Google Map preview"
+                  title={t('content.googleMapPreview')}
                   src={mapEmbedUrl(mapQuery)}
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
                 <div className={styles.mapEmpty}>
                   <FileImageOutlined className={styles.mapEmptyIcon} />
-                  <span>Google Map preview (1 pin)</span>
+                  <span>{t('content.googleMapPreview1Pin')}</span>
                 </div>
               )}
             </div>
@@ -213,7 +219,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
       {canWrite && (
         <div className={styles.footer}>
           <SysButton look="primary" loading={save.isPending} onClick={submit}>
-            Save
+            {t('common.save')}
           </SysButton>
         </div>
       )}
