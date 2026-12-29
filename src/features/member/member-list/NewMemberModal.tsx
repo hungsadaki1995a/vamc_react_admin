@@ -25,6 +25,7 @@ import type {
   CreateMemberRequest,
   UpdateMemberRequest,
   MemberAttachmentDto,
+  MemberAddressDto,
   MemberDetailResponse,
 } from '@/api/generated/types.gen';
 
@@ -145,6 +146,15 @@ interface AddressFieldsProps {
   prefix: string;
   disabled?: boolean;
   optional?: boolean;
+}
+
+function toAddressRequest(address?: MemberAddressDto) {
+  if (!address?.daddr?.trim()) return undefined;
+  return {
+    provinceCode: address.mctpvCd,
+    wardCode: address.distCd,
+    addressLine: address.daddr,
+  };
 }
 
 function CascadedAddressRows({
@@ -400,7 +410,7 @@ function buildInitialFormState(
       foreignerAddressType: isOverseas ? 'OVERSEAS' : 'VN',
       overseasAddress: isOverseas ? apiDetail.permanentAddress?.daddr || '' : '',
       resAddr: apiDetail.currentAddress || {},
-      origAddr: apiDetail.permanentAddress || {},
+      origAddr: apiDetail.originAddress || {},
       companyName: apiDetail.corporate?.orgnzNm || member.companyName || '',
       charterCapital: formatCapitalVnd(apiDetail.corporate?.chrtrCptlAmt),
       legalDocType: apiDetail.corporate?.lglDcmntSeCd || 'B',
@@ -884,6 +894,15 @@ function MemberFormModalContent({
                     expiryDate: values.expiryDate?.format('YYYY-MM-DD'),
                     attachments: toDocumentAttachments(idFiles),
                   },
+                  // Vietnamese individual: the server keeps the second address as the place of origin
+                  ...(isForeigner
+                    ? {}
+                    : {
+                        permanentAddress: toAddressRequest(values.resAddr),
+                        temporaryAddress: values.sameAsResidence
+                          ? undefined
+                          : toAddressRequest(values.origAddr),
+                      }),
                 },
               }),
         };
@@ -983,9 +1002,17 @@ function MemberFormModalContent({
                   foreignerAddressType === 'OVERSEAS'
                     ? values.overseasAddress
                     : values.resAddr?.daddr,
-                prmntMctpvCd: values.origAddr?.mctpvCd,
-                prmntDistCd: values.origAddr?.distCd,
-                prmntDaddr: values.origAddr?.daddr,
+                // Vietnamese individual: the residence is also the permanent address (same as the user web)
+                ...(isForeigner
+                  ? {}
+                  : {
+                      prmntMctpvCd: values.resAddr?.mctpvCd,
+                      prmntDistCd: values.resAddr?.distCd,
+                      prmntDaddr: values.resAddr?.daddr,
+                      orgnlMctpvCd: values.origAddr?.mctpvCd,
+                      orgnlDistCd: values.origAddr?.distCd,
+                      orgnlDaddr: values.origAddr?.daddr,
+                    }),
                 file1UnqId: storedId(idFiles, 0),
                 file2UnqId: storedId(idFiles, 1),
                 ...(hasNewFiles
@@ -1847,6 +1874,8 @@ function MemberFormModalContent({
                                   form={form}
                                   prefix="origAddr"
                                   disabled={isLockedReadOnly || sameAsResidence}
+                                  // Older members have no origin on file: other edits must still be saved
+                                  optional={isEdit && !apiDetail?.originAddress}
                                 />
                               </tbody>
                             </table>
