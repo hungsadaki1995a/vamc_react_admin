@@ -14,7 +14,9 @@ import {
   requestBrokerageApproval,
   saveBrokerageContractDraft,
   uploadExecutedCopy,
+  uploadSignDocument,
   uploadTerminationCopy,
+  uploadTerminationSignDocument,
 } from '@/api/trade/brokerage-contract-api';
 import type {
   BrokerageContractSearch,
@@ -110,6 +112,22 @@ export const useUploadExecutedCopy = () =>
       const response = termination
         ? await uploadTerminationCopy(kind, id, request)
         : await uploadExecutedCopy(kind, id, request);
+      if (!response.success) throw new Error(response.message);
+      return response;
+    },
+    { invalidate: AFTER_WRITE },
+  );
+
+/** Uploads the document the member signs; `termination`: the termination record. */
+export const useUploadSignDocument = () =>
+  useApiTask(
+    async ({ kind, id, file, termination }: Target & { file: File; termination?: boolean }) => {
+      const { fileUnqId } = await uploadTradeFiles(kind, 'contract', [file]);
+      const response = await (termination ? uploadTerminationSignDocument : uploadSignDocument)(
+        kind,
+        id,
+        fileUnqId,
+      );
       if (!response.success) throw new Error(response.message);
       return response;
     },

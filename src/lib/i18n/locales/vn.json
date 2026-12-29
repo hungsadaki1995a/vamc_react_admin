@@ -1691,7 +1691,10 @@
         "signatory": "Người ký",
         "staffSearch": "Tìm cán bộ",
         "approvalDate": "Ngày phê duyệt",
-        "requested": "Yêu cầu ngày {{date}}"
+        "requested": "Yêu cầu ngày {{date}}",
+        "signDocument": "Văn bản gửi thành viên ký",
+        "uploadSignDocument": "Tải văn bản lên",
+        "signDocumentHint": "Thành viên tải văn bản này ở Trang của tôi, ký và gửi lại. PDF, JPG hoặc PNG, tối đa 10MB"
       },
       "approval": {
         "title": "Phê duyệt",
@@ -1867,7 +1870,8 @@
         "confirmRegister": "Đăng ký kết quả mua bán? Trạng thái sẽ chuyển thành Đã mua bán xong, trạng thái đăng tin NPL thành Đã bán và yêu cầu thanh toán phí sẽ được gửi cho khách hàng.",
         "registered": "Đã đăng ký kết quả mua bán.",
         "annexCreated": "Đã tạo phụ lục gia hạn.",
-        "confirmUploadProgress": "Tải lên bản đã ký? Trạng thái tiến độ sẽ chuyển sang Đang môi giới."
+        "confirmUploadProgress": "Tải lên bản đã ký? Trạng thái tiến độ sẽ chuyển sang Đang môi giới.",
+        "signDocumentUploaded": "Đã tải lên văn bản gửi thành viên ký."
       },
       "confirm": {
         "upload": "Tải lên",

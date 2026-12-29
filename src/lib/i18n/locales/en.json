@@ -1691,7 +1691,10 @@
         "signatory": "Signatory",
         "staffSearch": "Staff Search",
         "approvalDate": "Approval Date",
-        "requested": "Requested {{date}}"
+        "requested": "Requested {{date}}",
+        "signDocument": "Document for Signing",
+        "uploadSignDocument": "Upload Document",
+        "signDocumentHint": "The member downloads it from My Page, signs it and returns it. PDF, JPG or PNG, up to 10MB"
       },
       "approval": {
         "title": "Approval",
@@ -1867,7 +1870,8 @@
         "confirmRegister": "Register the sale result? The status will change to Sale Completed, the NPL listing status to Sold, and a fee payment request will be sent to the customer.",
         "registered": "Sale result registered.",
         "annexCreated": "Extension annex created.",
-        "confirmUploadProgress": "Upload the executed copy? The progress status will change to Brokerage in Progress."
+        "confirmUploadProgress": "Upload the executed copy? The progress status will change to Brokerage in Progress.",
+        "signDocumentUploaded": "Document for signing uploaded."
       },
       "confirm": {
         "upload": "Upload",
