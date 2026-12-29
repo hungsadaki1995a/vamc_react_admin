@@ -124,6 +124,13 @@
       "changePassword": "Change Password",
       "resetSuccessMsg": "Updated successfully."
     },
+    "changePassword": {
+      "submit": "Change",
+      "currentLabel": "Current Password",
+      "currentPlaceholder": "Enter current password",
+      "currentRequired": "Please enter your current password.",
+      "sameAsCurrent": "New password must be different from the current password."
+    },
     "initialPassword": {
       "subtitle": "This is your first login. Please change your password to continue.",
       "newPasswordRequired": "Please enter a new password.",

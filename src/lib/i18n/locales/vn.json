@@ -124,6 +124,13 @@
       "changePassword": "Đổi mật khẩu",
       "resetSuccessMsg": "Cập nhật thành công."
     },
+    "changePassword": {
+      "submit": "Đổi mật khẩu",
+      "currentLabel": "Mật khẩu hiện tại",
+      "currentPlaceholder": "Nhập mật khẩu hiện tại",
+      "currentRequired": "Vui lòng nhập mật khẩu hiện tại.",
+      "sameAsCurrent": "Mật khẩu mới phải khác mật khẩu hiện tại."
+    },
     "initialPassword": {
       "subtitle": "Đây là lần đăng nhập đầu tiên của bạn. Vui lòng đổi mật khẩu để tiếp tục.",
       "newPasswordRequired": "Vui lòng nhập mật khẩu mới.",
