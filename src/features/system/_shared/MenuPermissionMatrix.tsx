@@ -107,7 +107,7 @@ interface Derived {
 }
 
 export default function MenuPermissionMatrix({ menuSeCd }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const screen = getScreen()[menuSeCd];
   const { toast } = useNotify();
   const { guardDiscard } = useSysDialogs();
@@ -180,7 +180,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
       });
     walk(tree.roots);
     return out;
-  }, [tree, collapsed, sort]);
+    // The language changes the names the rows are sorted by
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tree, collapsed, sort, i18n.language]);
   /** Leaf submenus under each parent row. */
   const leavesOf = useMemo(() => {
     const map = new Map<string, Node[]>();

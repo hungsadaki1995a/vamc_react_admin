@@ -1,6 +1,7 @@
 // Tree helpers shared by Menu Settings and the Menu Permission matrix.
 // Both APIs answer a flat list ordered by sortPath with `upMenuCd` links; the root row
 // (depth 0, upMenuCd = itself) is not shown, its children are the 1Depth menus.
+import i18n from '@/lib/i18n';
 
 export interface FlatMenu {
   menuCd: string;
@@ -31,9 +32,11 @@ export interface MenuTree<T extends FlatMenu> {
 
 export const isRootMenu = (menu: FlatMenu) => menu.menuDpth === 0 || menu.menuCd === menu.upMenuCd;
 
-/** Display name: English first, Vietnamese as fallback. */
-export const menuName = (menu: Pick<FlatMenu, 'menuNmEn' | 'menuNmVn' | 'menuCd'>) =>
-  menu.menuNmEn || menu.menuNmVn || menu.menuCd;
+/** Display name in the page language; the other language fills in when it is empty. */
+export const menuName = (menu: Partial<Pick<FlatMenu, 'menuNmEn' | 'menuNmVn' | 'menuCd'>>) =>
+  (i18n.language === 'en' ? menu.menuNmEn || menu.menuNmVn : menu.menuNmVn || menu.menuNmEn) ||
+  menu.menuCd ||
+  '';
 
 /** Builds the tree keeping the server order among siblings. */
 export function buildMenuTree<T extends FlatMenu>(list: T[]): MenuTree<T> {

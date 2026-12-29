@@ -201,9 +201,8 @@ export default function MenuSettings({ menuSeCd }: Props) {
     ? tree.byCd.get(selectedNode?.menu.upMenuCd ?? selection.upMenuCd)
     : undefined;
   const parentPath = parentNode ? [...parentNode.path, parentNode.menu].map(menuName) : [];
-  const title = selectedNode
-    ? menuName(selectedNode.menu)
-    : form.menuNmEn || form.menuNmVn || t('system.newMenu');
+  const formName = menuName({ menuNmEn: form.menuNmEn, menuNmVn: form.menuNmVn });
+  const title = selectedNode ? menuName(selectedNode.menu) : formName || t('system.newMenu');
   const location = [...parentPath, title].join(' > ');
 
   // Parent Menu Code / Menu Level / Menu Order: read-only, from the tree position ('-' parent for top menus).
@@ -254,7 +253,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
             selectedCd={selection?.menuCd}
             draft={
               isNew && selection
-                ? { upMenuCd: selection.upMenuCd, name: form.menuNmEn, useYn: form.useYn }
+                ? { upMenuCd: selection.upMenuCd, name: formName, useYn: form.useYn }
                 : null
             }
             maxDepth={maxDepth}

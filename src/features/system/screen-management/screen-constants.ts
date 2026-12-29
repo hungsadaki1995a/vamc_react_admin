@@ -1,5 +1,6 @@
 import i18n from '@/lib/i18n';
 import { ALL } from '@/config/sys-constants';
+import { menuName } from '../_shared/menu-tree';
 import type { ScreenItem, ScreenType } from '@/api/system/program-screen-api';
 
 export type { ScreenType };
@@ -23,5 +24,5 @@ export const getPopupOptions = () => [
 export function businessName(
   row: Pick<ScreenItem, 'menuCd' | 'menuNmEn' | 'menuNmVn'>,
 ): string | undefined {
-  return row.menuNmEn || row.menuNmVn || row.menuCd;
+  return menuName(row) || undefined;
 }
