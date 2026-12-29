@@ -11,6 +11,8 @@ export interface NplItem {
   mscrnPstgYn?: 'Y' | 'N';
   rcmdtnYn?: 'Y' | 'N';
   bndSttsCd?: string;
+  /** Disclosure Status (EXPSR_STTS_CD: BF, ON, SP, SC). */
+  expsrSttsCd?: string;
   nplAstSeCd?: string;
   lotYn?: 'Y' | 'N';
   bndLotId?: string;
@@ -99,10 +101,18 @@ export interface NplDetail extends NplItem {
     approverNm?: string;
     reason?: string;
   } | null;
+  /** Y while an auction locks the NPL: an edit answers 409 NPL014. */
+  inAuctnYn?: 'Y' | 'N';
+  /** Y once that auction is awarded: only a save with the Sale Information passes. */
+  auctnAwrdYn?: 'Y' | 'N';
   delYn?: 'Y' | 'N';
   /** Deletion reason, once deleted. */
   delRsn?: string;
   pblntEndDmy?: string;
+  /** First time In Disclosure. */
+  expsrBgngDmy?: string;
+  /** Contracts on the NPL or its LOT, latest first. */
+  relatedContracts?: { srvcCtrtNo?: string }[];
   evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
   /** Null for a single NPL. */
   lot?: { bndLotId?: string; bndLotNo?: string; bndLotNm?: string; bndCds?: string[] } | null;
@@ -162,8 +172,8 @@ export interface SaveNplRequest {
   loanCtrtTypeCd?: string;
   lndMthCd?: string;
   lonInrRat?: number;
-  /** The API spec marks it required; the screen leaves it optional. */
-  bndMtrySeCd?: string;
+  /** Credit Term. */
+  bndMtrySeCd: string;
   lonCtrDt?: string;
   loanExcnDt?: string;
   loanMtryDt?: string;
@@ -225,8 +235,8 @@ export const NPL_DELETION_PROCESS = 'PROC_NPL_DEL';
 /** Opens the approval (NPL_DELETION_PROCESS) with the chosen approver. 409 NPL005 when a request is already waiting. */
 export const requestNplDeletion = (bndCd: string, req: { reason: string; approverEmpNo: string }) =>
   apiPost<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/deletion-requests`, req);
-/** Shows / hides the NPL and its collaterals on the platform. */
-export const updateNplDisclosure = (bndCd: string, req: { expsrYn: 'Y' | 'N'; reason: string }) =>
+/** Target Disclosure Status: SP suspends (from ON). An NPL in a LOT changes with its whole LOT. */
+export const updateNplDisclosure = (bndCd: string, req: { expsrSttsCd: 'SP' }) =>
   apiPatch<unknown>(`/api/v1/npls/${encodeURIComponent(bndCd)}/disclosure`, req);
 
 // ── Creditor Search (common popup) ───────────────────────────────────────────
@@ -585,7 +595,9 @@ export interface DebtorSearch {
   fnstNm?: string;
 }
 
-/** The server overwrites the whole record. */
+/**
+ * The server overwrites the whole record, except telNum … rprIssNam: left out = kept, '' = cleared.
+ */
 export interface SaveDebtorRequest {
   dbtrTypeCd: string;
   dbtrNm: string;
@@ -613,7 +625,7 @@ export interface SaveDebtorRequest {
    */
   telNum?: string;
   fndDt?: string;
-  empCnt?: number;
+  empCnt?: number | '';
   rprNam?: string;
   rprIdn?: string;
   rprIssDt?: string;

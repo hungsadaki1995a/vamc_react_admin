@@ -32,7 +32,6 @@ import {
   MEMBER_REGISTERED,
   NPL_BREADCRUMB,
   NPL_TITLE,
-  assetCategory,
   disclosureStatus,
   formatMoney,
   maskName,
@@ -109,7 +108,8 @@ export default function NplManagement() {
       sorter: true,
       width: 133,
       align: 'center',
-      render: assetCategory,
+      render: (v?: string) =>
+        codes.categories.find(({ value }) => value === v)?.label ?? (v || '-'),
     },
     {
       title: 'NPL Name',
@@ -121,7 +121,7 @@ export default function NplManagement() {
     },
     {
       title: 'Disclosure Status',
-      dataIndex: 'expsrYn',
+      dataIndex: 'expsrSttsCd',
       sorter: true,
       width: 144,
       align: 'center',
