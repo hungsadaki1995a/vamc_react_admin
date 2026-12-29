@@ -357,6 +357,44 @@ export const draftingRoundText = (staff?: string, approver?: string, round = 1) 
   ].join(' / ');
 
 /**
+ * Approval History of a screen that closes each line with a status badge: "1st / Staff in Charge X / Approver Y /
+ * Approval Date Z" and the state to show after it. `drafting` is the line before the first request.
+ */
+export function taggedRounds(
+  rounds: ContractApprovalHistory[],
+  staff: string | undefined,
+  drafting: { approver?: string; state: 'NOT_STARTED' | 'IN_PROGRESS' },
+) {
+  const line = (round: number, approver: string | undefined, date: string) =>
+    [
+      roundText(round),
+      bc('approval.staff', { name: staff || '-' }),
+      bc('approval.approver', { name: approver || '-' }),
+      bc('approval.date', { date }),
+    ].join(' / ');
+
+  if (rounds.length === 0)
+    return [{ key: 'drafting', text: line(1, drafting.approver, '-'), state: drafting.state }];
+  return rounds.map((item, index) => {
+    const state =
+      item.atrzSttsCd === 'COMPLETED'
+        ? 'APPROVED'
+        : item.atrzSttsCd === 'REJECTED'
+          ? 'REJECTED'
+          : 'IN_APPROVAL';
+    const waiting = state === 'IN_APPROVAL';
+    const text = line(index + 1, item.approverEmpNm, waiting ? '-' : dateText(item.decidedAt));
+    return {
+      key: String(item.atrzHstryId),
+      text: waiting
+        ? `${text} (${bc('approval.requested', { date: dateText(item.requestedAt) })})`
+        : text,
+      state,
+    };
+  });
+}
+
+/**
  * Approval History lines of a screen that shows the rejection reason on its own row. `redrafting` (purchase, design
  * 5029:172841): after a rejection the rejected round is left to that row and the next one is listed instead.
  */

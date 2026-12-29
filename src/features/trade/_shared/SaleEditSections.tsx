@@ -1,13 +1,12 @@
-import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
+import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
-import { useNotify } from '@/hooks/use-notify';
-import type { BrokerageContract } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { parseMoney } from '@/features/npl/npl-management/npl-utils';
@@ -19,7 +18,9 @@ import {
   approvalRoundText,
   approvalRounds,
   bc,
+  documentState,
   draftingRoundText,
+  taggedRounds,
 } from './brokerage-contract-display';
 import ExecutedCopyRows from './ExecutedCopyRows';
 import {
@@ -35,15 +36,16 @@ import {
   saleFeeDeadline,
   terminationDraftingText,
 } from './sale-contract-display';
-import { AnnexTable, Note, RejectionRow } from './SaleContractParts';
-import { COPY_EXTENSIONS, isAttachable, useExecutedCopy } from './use-executed-copy';
+import { AnnexTable, Note, RejectionRow, SaleContractFileField } from './SaleContractParts';
+import { useExecutedCopy } from './use-executed-copy';
 import type { ContractAnnex } from './use-sale-contract';
 import type { AnnexFormState, SaleResultFormState, TerminationFormState } from './use-sale-edit';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// Sections of Edit Debt Sale Brokerage Contract, steps 2–4 (design 5029:179090, 5029:179988, 5029:180531).
+// Sections of Edit Brokerage Contract after the draft step: annex and sale result of a sale contract (design
+// 5029:179090), termination confirmation of a sale or purchase contract (5029:180531, 5029:171446).
 
 /**
  * The extension annex being prepared or signed: its terms, approval and signed copy. A completed one only keeps
@@ -270,22 +272,11 @@ export function SaleResultSection({
   onRegister: () => void;
   onPreview: (url: string) => void;
 }) {
-  const { dialog } = useNotify();
-  const input = useRef<HTMLInputElement>(null);
-  const { values, file, errors, change } = resultForm;
+  const { values, errors, change } = resultForm;
   const result = d.saleResult;
-  const stored = result?.tradeContractFile;
   const currency = d.crncCd || 'VND';
   const notFixed = d.feeTerms?.feeYn === 'Y' && d.feeTerms.feeUnfxYn === 'Y';
-  const fileName = file?.name ?? stored?.fileNm ?? stored?.fileUnqId;
   const box = (content: ReactNode) => <div className={styles.readonlyBox}>{content}</div>;
-
-  const choose = (chosen?: File) => {
-    if (!chosen) return;
-    if (!isAttachable(chosen))
-      dialog.warning({ content: bc('errors.fileTypePopup'), okCancel: false });
-    else resultForm.choose(chosen);
-  };
 
   return (
     <section>
@@ -365,50 +356,21 @@ export function SaleResultSection({
               box(values.buyer || '-')
             )}
           </Field>
-          <Field label={bc('saleResult.file')}>
-            <div className={styles.pickRow}>
-              {box(
-                !file && stored?.previewUrl ? (
-                  <button
-                    type="button"
-                    className={styles.link}
-                    onClick={() => onPreview(stored.previewUrl!)}
-                  >
-                    {fileName}
-                  </button>
-                ) : (
-                  (fileName ?? '-')
-                ),
-              )}
-              <ActionButton
-                intent="quaternary"
-                appearance="outlined"
-                disabled={!editable}
-                onClick={() => input.current?.click()}
-              >
-                {bc('chooseFile')}
-              </ActionButton>
-              <input
-                ref={input}
-                type="file"
-                hidden
-                accept={COPY_EXTENSIONS.map((extension) => `.${extension}`).join(',')}
-                aria-label={bc('saleResult.file')}
-                onChange={(e) => {
-                  choose(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </div>
-          </Field>
+          <SaleContractFileField
+            detail={d}
+            resultForm={resultForm}
+            editable={editable}
+            onPreview={onPreview}
+          />
         </div>
       </div>
     </section>
   );
 }
 
-/** Draft Termination Confirmation: reason, end date and approver, locked once sent for approval. */
+/** Draft Termination Confirmation: reason, end date (sale) and approver, locked once sent for approval. */
 export function TerminationDraftSection({
+  kind,
   number,
   detail: d,
   histories,
@@ -417,6 +379,7 @@ export function TerminationDraftSection({
   onPickApprover,
   onPreview,
 }: {
+  kind: BrokerageKind;
   number: number;
   detail: BrokerageContract;
   histories: ContractApprovalHistory[];
@@ -432,7 +395,28 @@ export function TerminationDraftSection({
   const expired = isExpired(d);
   const approved = isTerminationApproved(d);
   const inApproval = end?.docStatusCd === 'IN_APPROVAL';
-  const rounds = approvalRounds(histories, tradeProcessCode('sale', 'END'));
+  const sale = kind === 'sale';
+  const rounds = approvalRounds(histories, tradeProcessCode(kind, 'END'));
+  const saleHistory = () =>
+    rounds.length === 0
+      ? terminationDraftingText(d)
+      : rounds.map((item, index) => (
+          <div key={item.atrzHstryId}>{approvalRoundText(item, index, d.tkcgEmpNm, false)}</div>
+        ));
+  // Purchase (design 5029:171446): the state is a badge after each line.
+  const purchaseHistory = () =>
+    taggedRounds(rounds, d.tkcgEmpNm, {
+      approver: end?.atrzEmpNm,
+      state: (end?.docStatusCd || 'NOT_STARTED') === 'NOT_STARTED' ? 'NOT_STARTED' : 'IN_PROGRESS',
+    }).map((line) => {
+      const state = documentState(line.state)!;
+      return (
+        <div key={line.key} className={styles.inline}>
+          <span>{line.text}</span>
+          <StatusBadge color={state.color}>{state.text}</StatusBadge>
+        </div>
+      );
+    });
   // Expired and Early Termination follow from the contract's state; Fulfilled is the one to choose.
   const reasons = [
     ((!discontinued && !expired && end?.fulfilledAllowed !== false) || values.reason === 'CMPL') &&
@@ -449,7 +433,7 @@ export function TerminationDraftSection({
         </ActionButton>
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
-      {approved && (
+      {sale && approved && (
         <Note icon="done">
           {bc('draft.lockedApproved', { date: approvedOn(rounds, end?.sgnRqstDt) })}
         </Note>
@@ -472,20 +456,22 @@ export function TerminationDraftSection({
             />
           </Field>
         </div>
-        <div className={form.row}>
-          <Field label={bc('termination.endDate')} required error={errors.endDate}>
-            <AppDatePicker
-              className={styles.date}
-              aria-label={bc('termination.endDate')}
-              format="DD-MM-YYYY"
-              placeholder="DD-MM-YYYY"
-              disabled={!editable}
-              status={errors.endDate ? 'error' : undefined}
-              value={values.endDate ? dayjs(values.endDate) : null}
-              onChange={(value) => change({ endDate: value ? value.format('YYYY-MM-DD') : '' })}
-            />
-          </Field>
-        </div>
+        {sale && (
+          <div className={form.row}>
+            <Field label={bc('termination.endDate')} required error={errors.endDate}>
+              <AppDatePicker
+                className={styles.date}
+                aria-label={bc('termination.endDate')}
+                format="DD-MM-YYYY"
+                placeholder="DD-MM-YYYY"
+                disabled={!editable}
+                status={errors.endDate ? 'error' : undefined}
+                value={values.endDate ? dayjs(values.endDate) : null}
+                onChange={(value) => change({ endDate: value ? value.format('YYYY-MM-DD') : '' })}
+              />
+            </Field>
+          </div>
+        )}
         {discontinued && (
           <div className={form.row}>
             <Field label={bc('discontinue.reason')}>
@@ -509,15 +495,7 @@ export function TerminationDraftSection({
         </div>
         <div className={form.row}>
           <Field label={bc('approval.history')}>
-            <div className={styles.readonlyBox}>
-              {rounds.length === 0
-                ? terminationDraftingText(d)
-                : rounds.map((item, index) => (
-                    <div key={item.atrzHstryId}>
-                      {approvalRoundText(item, index, d.tkcgEmpNm, false)}
-                    </div>
-                  ))}
-            </div>
+            {sale ? <div className={styles.readonlyBox}>{saleHistory()}</div> : purchaseHistory()}
           </Field>
         </div>
         <RejectionRow text={rejectionText(rounds)} />
@@ -528,11 +506,13 @@ export function TerminationDraftSection({
 
 /** Final Termination Confirmation: the signed copy, once the draft is approved. */
 export function TerminationFinalSection({
+  kind,
   number,
   detail: d,
   canUpload,
   onPreview,
 }: {
+  kind: BrokerageKind;
   number: number;
   detail: BrokerageContract;
   canUpload: boolean;
@@ -540,8 +520,9 @@ export function TerminationFinalSection({
 }) {
   const end = d.termination;
   const approved = isTerminationApproved(d);
+  const sale = kind === 'sale';
   const copy = useExecutedCopy(
-    'sale',
+    kind,
     {
       srvcCtrtCd: d.srvcCtrtCd,
       executedCopy: end?.executedCopy,
@@ -557,7 +538,7 @@ export function TerminationFinalSection({
       <SubTitle number={number} title={bc('termination.finalTitle')}>
         {approved && (
           <ActionButton
-            intent="secondary"
+            intent={sale ? 'secondary' : 'quaternary'}
             appearance="outlined"
             disabled={!canUpload}
             loading={copy.pending}
@@ -570,7 +551,7 @@ export function TerminationFinalSection({
       <div className={form.table}>
         {approved ? (
           <ExecutedCopyRows
-            kind="sale"
+            kind={kind}
             process="END"
             copy={copy}
             disabled={!canUpload}
@@ -579,7 +560,11 @@ export function TerminationFinalSection({
         ) : (
           <div className={form.row}>
             <Field label={bc('final.executedCopy')}>
-              <div className={styles.readonlyBox}>{bc('final.enterAfterDraft')}</div>
+              {sale ? (
+                <div className={styles.readonlyBox}>{bc('final.enterAfterDraft')}</div>
+              ) : (
+                <span className={styles.faint}>{bc('final.enterAfterDraft')}</span>
+              )}
             </Field>
           </div>
         )}

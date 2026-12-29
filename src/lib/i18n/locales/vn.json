@@ -1570,7 +1570,8 @@
         "contractHeading": "Hợp đồng môi giới mua khoản nợ xấu và tài sản bảo đảm",
         "reasonPlaceholder": "Ví dụ: giảm giá cho hội viên",
         "terminationHeading": "Biên bản thanh lý hợp đồng môi giới mua nợ",
-        "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng biên bản thanh lý (chấm dứt trước hạn)."
+        "confirmDiscontinue": "Dừng hợp đồng này? Hợp đồng sẽ được đóng bằng biên bản thanh lý (chấm dứt trước hạn).",
+        "confirmRegister": "Đăng ký kết quả mua bán? Trạng thái sẽ chuyển thành Đã mua bán xong và yêu cầu thanh toán phí sẽ được gửi cho khách hàng."
       },
       "sale": {
         "title": "Quản lý hợp đồng môi giới bán nợ",
@@ -1651,7 +1652,6 @@
       "approver": "Người phê duyệt",
       "chooseFile": "Chọn tệp",
       "download": "Tải xuống",
-      "entryNotAvailable": "Màn hình này chưa hỗ trợ nhập liệu cho bước này.",
       "period": {
         "executionDate": "Ngày ký kết",
         "untilSettlement": "đến khi thanh lý",

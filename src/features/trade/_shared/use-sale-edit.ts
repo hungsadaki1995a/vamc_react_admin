@@ -2,6 +2,7 @@ import { useState } from 'react';
 import dayjs from 'dayjs';
 import type {
   BrokerageContract,
+  BrokerageKind,
   SaveContractDraftRequest,
   TerminationRequest,
 } from '@/api/trade/brokerage-contract-api';
@@ -13,7 +14,8 @@ import type { DraftErrors, DraftForm } from './brokerage-contract-form';
 import { isoDate, terminationReasonCode } from './sale-contract-display';
 import type { SaleResultInput } from './use-sale-contract';
 
-// Form state of the sale brokerage Edit, steps 2–4. A form shows what the server holds until something is typed.
+// Form state of Edit, steps 2–4: the sale result and the termination confirmation (purchase and sale), and the
+// annex of a sale contract. A form shows what the server holds until something is typed.
 
 const required = (label: string) => text('messages.sys.fieldRequired', { label });
 const isFilled = (errors: object) => Object.values(errors).some(Boolean);
@@ -102,19 +104,22 @@ interface SaleValues {
   price: string;
   /** yyyy-MM-dd */
   date: string;
+  /** yyyy-MM-dd; purchase only. */
+  handover: string;
   buyer: string;
 }
 
-export function useSaleResultForm(d: BrokerageContract) {
+export function useSaleResultForm(d: BrokerageContract, kind: BrokerageKind) {
   const result = d.saleResult;
   const stored: SaleValues = {
     price: result?.rltrPrc == null ? '' : String(result.rltrPrc),
     date: isoDate(result?.trdCnclsDt),
+    handover: isoDate(result?.dlvrCmptnDt),
     buyer: result?.buyerNm ?? '',
   };
   const [typed, setTyped] = useState<SaleValues | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'price' | 'date', string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<'price' | 'date' | 'handover', string>>>({});
   const values = typed ?? stored;
 
   return {
@@ -132,14 +137,18 @@ export function useSaleResultForm(d: BrokerageContract) {
       const next = {
         price: Number(values.price) > 0 ? undefined : required(bc('finalPrice')),
         date: values.date ? undefined : required(bc('saleResult.contractDate')),
+        handover:
+          kind === 'sale' || values.handover ? undefined : required(bc('saleResult.deliveryDate')),
       };
       setErrors(next);
       return !isFilled(next);
     },
     input: (): SaleResultInput => ({
+      kind,
       id: d.srvcCtrtCd,
       price: values.price === '' ? undefined : Number(values.price),
       date: values.date || undefined,
+      handoverDate: kind === 'purchase' ? values.handover || undefined : undefined,
       buyer: values.buyer,
       file,
       fileUnqId: result?.tradeContractFile?.fileUnqId,
@@ -159,12 +168,14 @@ interface TerminationValues {
   approver: { empNo: string; empNm: string } | null;
 }
 
-export function useTerminationForm(d: BrokerageContract) {
+export function useTerminationForm(d: BrokerageContract, kind: BrokerageKind) {
   const end = d.termination;
+  /** A purchase contract takes no End Date: it ends on the approval date. */
+  const dated = kind === 'sale';
   const stored: TerminationValues = {
     reason: terminationReasonCode(d),
     // The End Date is proposed as today.
-    endDate: isoDate(end?.endDmy) || dayjs().format('YYYY-MM-DD'),
+    endDate: dated ? isoDate(end?.endDmy) || dayjs().format('YYYY-MM-DD') : '',
     approver: end?.atrzEmpNo
       ? { empNo: end.atrzEmpNo, empNm: end.atrzEmpNm ?? end.atrzEmpNo }
       : null,
@@ -186,7 +197,7 @@ export function useTerminationForm(d: BrokerageContract) {
     validate: () => {
       const next = {
         reason: values.reason ? undefined : required(bc('termination.reason')),
-        endDate: values.endDate ? undefined : required(bc('termination.endDate')),
+        endDate: !dated || values.endDate ? undefined : required(bc('termination.endDate')),
         approver: values.approver ? undefined : required(bc('approver')),
       };
       setErrors(next);
@@ -195,7 +206,7 @@ export function useTerminationForm(d: BrokerageContract) {
     body: (): TerminationRequest => ({
       endRsnCd: values.reason,
       atrzEmpNo: values.approver?.empNo,
-      endDt: values.endDate,
+      endDt: values.endDate || undefined,
     }),
   };
 }

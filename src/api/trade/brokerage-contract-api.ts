@@ -328,41 +328,48 @@ export const uploadExecutedCopy = (kind: ContractKind, id: string, body: Execute
 export const discontinueBrokerageContract = (kind: ContractKind, id: string, reason: string) =>
   apiPost<unknown>(`${contract(kind, id)}/discontinuation`, { reason });
 
-// ── Sale brokerage only: sale result, extension annex, termination confirmation ─
+// ── Sale result (purchase and sale brokerage) ─────────────────────────────────
 
 export interface SaleResultRequest {
   rltrPrc?: number;
   /** yyyy-MM-dd */
   trdCnclsDt?: string;
+  /** Handover date, yyyy-MM-dd; purchase only. */
+  dlvrCmptnDt?: string;
+  /** Sale only. */
   buyerNm?: string;
   /** File group of the sale contract; [Save] removes the stored file when left out. */
   trdCtrtFileUnqId?: string;
 }
 
 /** [Save] of the sale result: stores the values, changes no status. */
-export const saveSaleResult = (id: string, body: SaleResultRequest) =>
-  apiPut<BrokerageContract>(`${contract('sale', id)}/sale-result`, body);
+export const saveSaleResult = (kind: BrokerageKind, id: string, body: SaleResultRequest) =>
+  apiPut<BrokerageContract>(`${contract(kind, id)}/sale-result`, body);
 
-/** [Register Sale Result]: Sale Completed, NPLs sold, the fee request mailed. */
-export const registerSaleResult = (id: string, body: SaleResultRequest) =>
-  apiPost<BrokerageContract>(`${contract('sale', id)}/sale-result/registration`, body);
+/** [Register Sale Result]: Sale Completed and the fee request mailed (sale: NPLs sold too). */
+export const registerSaleResult = (kind: BrokerageKind, id: string, body: SaleResultRequest) =>
+  apiPost<BrokerageContract>(`${contract(kind, id)}/sale-result/registration`, body);
+
+// ── Extension annex (sale brokerage only) ─────────────────────────────────────
 
 /** [Extension Annex]: the annex is then edited like a contract, under its own code. */
 export const createExtensionAnnex = (id: string) =>
   apiPost<{ srvcCtrtCd: string }>(`${contract('sale', id)}/annexes`, {});
 
+// ── Termination confirmation ──────────────────────────────────────────────────
+
 export interface TerminationRequest {
   endRsnCd?: string;
   atrzEmpNo?: string;
-  /** yyyy-MM-dd */
+  /** yyyy-MM-dd; sale only. */
   endDt?: string;
 }
 
-export const saveTermination = (id: string, body: TerminationRequest) =>
-  apiPut<BrokerageContract>(`${contract('sale', id)}/termination`, body);
+export const saveTermination = (kind: ContractKind, id: string, body: TerminationRequest) =>
+  apiPut<BrokerageContract>(`${contract(kind, id)}/termination`, body);
 
-export const uploadTerminationCopy = (id: string, body: ExecutedCopyRequest) =>
-  apiPost<unknown>(`${contract('sale', id)}/termination/executed-copy`, body);
+export const uploadTerminationCopy = (kind: ContractKind, id: string, body: ExecutedCopyRequest) =>
+  apiPost<unknown>(`${contract(kind, id)}/termination/executed-copy`, body);
 
 /** [Paid]; the payment date (yyyy-MM-dd) is today when left out. */
 export const confirmBrokerageFee = (

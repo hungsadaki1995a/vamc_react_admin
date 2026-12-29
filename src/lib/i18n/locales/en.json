@@ -1570,7 +1570,8 @@
         "contractHeading": "Brokerage Contract for NPL and Collateral Purchase",
         "reasonPlaceholder": "For example, member discount",
         "terminationHeading": "Termination Confirmation of the Debt Purchase Brokerage Contract",
-        "confirmDiscontinue": "Discontinue this contract? It will be closed with a termination confirmation (early termination)."
+        "confirmDiscontinue": "Discontinue this contract? It will be closed with a termination confirmation (early termination).",
+        "confirmRegister": "Register the sale result? The status will change to Sale Completed and a fee payment request will be sent to the customer."
       },
       "sale": {
         "title": "Debt Sale Brokerage Contract Management",
@@ -1651,7 +1652,6 @@
       "approver": "Approver",
       "chooseFile": "Choose File",
       "download": "Download",
-      "entryNotAvailable": "Entry for this step is not available on this screen yet.",
       "period": {
         "executionDate": "Execution date",
         "untilSettlement": "until settlement",
