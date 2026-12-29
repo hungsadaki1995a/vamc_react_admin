@@ -19,6 +19,7 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -72,7 +73,13 @@ export default function ConsultingApplicationManagement() {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
   });
-  const search = toConsultingSearch(list.applied);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
+  useHomeFilterHandoff((params) => {
+    setTaskCd(typeof params.taskCd === 'string' ? params.taskCd : undefined);
+    // The Home count has no period limit.
+    list.search({ ...createInitialFilter(), period: null });
+  });
+  const search = { ...toConsultingSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const sort = toServerSort(list.sort);
   const { data, isFetching, refetch } = useTradeApplications(
     'consulting',
@@ -104,6 +111,7 @@ export default function ConsultingApplicationManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
@@ -310,6 +318,7 @@ export default function ConsultingApplicationManagement() {
 
       <SysSearchActions
         onReset={() => {
+          setTaskCd(undefined);
           if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}
