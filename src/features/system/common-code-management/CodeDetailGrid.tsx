@@ -343,7 +343,7 @@ export function CodeDetailGrid({
               variant="borderless"
               options={column.options}
               value={value ?? undefined}
-              placeholder="Select"
+              placeholder={t('system.select')}
               onChange={(v) => updateCell(row.rowKey, column.field, (v as GridValue) ?? null)}
             />
           );
@@ -403,10 +403,10 @@ export function CodeDetailGrid({
         canWrite && (
           <>
             <SysButton disabled={disabled} onClick={handleAddRow}>
-              Add Row
+              {t('system.addRow')}
             </SysButton>
             <SysButton disabled={disabled} onClick={handleDeleteRow}>
-              Delete Row
+              {t('system.deleteRow')}
             </SysButton>
           </>
         )
@@ -419,7 +419,7 @@ export function CodeDetailGrid({
             loading={saving}
             onClick={() => void handleSave()}
           >
-            Save
+            {t('common.save')}
           </SysButton>
         )
       }

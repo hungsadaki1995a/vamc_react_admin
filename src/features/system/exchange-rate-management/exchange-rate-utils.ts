@@ -17,7 +17,7 @@ export function formatRate(value?: number | null): string {
 /** AUTO → "Auto", otherwise the admin ID. */
 export function formatRunBy(runBy?: string | null): string {
   if (!runBy) return '-';
-  return runBy.toUpperCase() === 'AUTO' ? 'Auto' : runBy;
+  return runBy.toUpperCase() === 'AUTO' ? i18n.t('system.auto') : runBy;
 }
 
 const NUMBER = /^\d+$/;

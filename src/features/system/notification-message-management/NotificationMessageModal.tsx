@@ -21,7 +21,7 @@ import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage } from '@/utils/system-utils';
 import { useFieldErrors } from '@/hooks/use-field-errors';
-import { CHANNEL_OPTIONS, RECIPIENT_TYPE_OPTIONS } from './notification-message-constants';
+import { CHANNEL_OPTIONS, getRecipientTypeOptions } from './notification-message-constants';
 import {
   useNotificationMessage,
   useRecipientGroups,
@@ -87,7 +87,12 @@ export default function NotificationMessageModal({
 
   if (notiMsgId !== null && !detail) {
     return (
-      <SysFormModal width={1200} open title="Edit Notification Message" onCancel={onClose}>
+      <SysFormModal
+        width={1200}
+        open
+        title={t('system.editNotificationMessage')}
+        onCancel={onClose}
+      >
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.loading}>
             {isError ? t('messages.system.notificationMessage.loadFailed') : null}
@@ -210,7 +215,7 @@ function MessageForm({
 
   const headFields = (
     <>
-      <SysField label="Service Type" required error={errors.notiSrvcNm}>
+      <SysField label={t('system.serviceType')} required error={errors.notiSrvcNm}>
         <TextInput
           value={values.notiSrvcNm}
           maxLength={100}
@@ -219,7 +224,7 @@ function MessageForm({
           onChange={(e) => patch('notiSrvcNm', { notiSrvcNm: e.target.value })}
         />
       </SysField>
-      <SysField label="Channel" required error={errors.notiMediaSe}>
+      <SysField label={t('system.channel')} required error={errors.notiMediaSe}>
         <AppSelect<NotiChannel>
           className={styles.fullWidth}
           value={values.notiMediaSe}
@@ -233,15 +238,15 @@ function MessageForm({
 
   const restFields = (
     <>
-      <SysField label="Recipient Type" required error={errors.notiRcvrSeCd}>
+      <SysField label={t('system.recipientType')} required error={errors.notiRcvrSeCd}>
         <AppRadio.Group
           value={values.notiRcvrSeCd}
-          options={RECIPIENT_TYPE_OPTIONS}
+          options={getRecipientTypeOptions()}
           disabled={disabled}
           onChange={(e) => changeRecipientType(e.target.value as NotiRecipientType)}
         />
       </SysField>
-      <SysField label="Use" required error={errors.useYn}>
+      <SysField label={t('system.use')} required error={errors.useYn}>
         <AppRadio.Group
           value={values.useYn}
           options={getUseYnRadioOptions()}
@@ -249,11 +254,11 @@ function MessageForm({
           onChange={(e) => patch('useYn', { useYn: e.target.value as YesNo })}
         />
       </SysField>
-      <SysField label="Recipient" required={isAdmin} error={errors.roleGroupId}>
+      <SysField label={t('system.recipient')} required={isAdmin} error={errors.roleGroupId}>
         <AppSelect<string>
           className={styles.fullWidth}
           value={values.roleGroupId}
-          placeholder="Select"
+          placeholder={t('system.select')}
           options={recipients.options}
           loading={recipients.loading}
           disabled={disabled || !isAdmin}
@@ -262,7 +267,7 @@ function MessageForm({
           onChange={(roleGroupId) => patch('roleGroupId', { roleGroupId })}
         />
       </SysField>
-      <SysField label="Title Template" required span="full" error={errors.notiTtl}>
+      <SysField label={t('system.titleTemplate')} required span="full" error={errors.notiTtl}>
         <TextInput
           value={values.notiTtl}
           maxLength={256}
@@ -272,19 +277,19 @@ function MessageForm({
           onFocus={trackCaret('notiTtl')}
         />
       </SysField>
-      <SysField label="Content Template" required span="full" error={errors.notiCn}>
+      <SysField label={t('system.contentTemplate')} required span="full" error={errors.notiCn}>
         <div className={styles.contentCell}>
           <TextArea
             value={values.notiCn}
             rows={4}
-            placeholder="e.g. New membership request: {mbrName}"
+            placeholder={t('system.eGNewMembershipRequest')}
             disabled={disabled}
             onChange={(e) => patch('notiCn', { notiCn: e.target.value })}
             onSelect={trackCaret('notiCn')}
             onFocus={trackCaret('notiCn')}
           />
           <div className={styles.variableBar}>
-            <span className={styles.variableLabel}>Insert Variable</span>
+            <span className={styles.variableLabel}>{t('system.insertVariable')}</span>
             {variables.map((variable) => (
               <SysButton
                 key={variable.name}
@@ -292,7 +297,7 @@ function MessageForm({
                 disabled={disabled}
                 title={
                   variable.secret
-                    ? `${variable.description} (masked in the send history)`
+                    ? t('system.maskedVariable', { name: variable.description })
                     : variable.description
                 }
                 // Keep the caret in the template field.
@@ -305,7 +310,7 @@ function MessageForm({
           </div>
         </div>
       </SysField>
-      <SysField label="Remarks" span="full" error={errors.noteCn}>
+      <SysField label={t('system.remarks')} span="full" error={errors.noteCn}>
         <TextInput
           value={values.noteCn}
           maxLength={1000}
@@ -320,8 +325,10 @@ function MessageForm({
     <SysFormModal
       width={1200}
       open
-      title={isCreate ? 'Register Notification Message' : 'Edit Notification Message'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={
+        isCreate ? t('system.registerNotificationMessage') : t('system.editNotificationMessage')
+      }
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? handleSubmit : undefined}
       submitting={saveMessage.isPending}
       onCancel={onClose}
@@ -335,7 +342,7 @@ function MessageForm({
         </div>
       ) : (
         <SysFieldGrid columns={3}>
-          <SysField label="No.">
+          <SysField label={t('system.no')}>
             <TextInput value={item?.notiTmplCd ?? ''} placeholder="-" disabled />
           </SysField>
           {headFields}

@@ -13,7 +13,7 @@ import { errorMessage } from '@/utils/system-utils';
 import {
   EMAIL_PATTERN,
   EMP_NO_PATTERN,
-  EMP_STATUS_OPTIONS,
+  getEmpStatusOptions,
   MOBILE_PATTERN,
 } from './user-constants';
 import {
@@ -178,14 +178,14 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
   const leftActions =
     isEdit && canWrite ? (
       <SysButton look="danger" loading={deleteEmployee.isPending} onClick={handleDelete}>
-        Delete
+        {t('common.delete')}
       </SysButton>
     ) : undefined;
 
   const statusField = (
-    <SysField label="Status" required error={errors.empSttsCd}>
+    <SysField label={t('system.status')} required error={errors.empSttsCd}>
       <AppSelect<EmpStatus>
-        options={EMP_STATUS_OPTIONS}
+        options={getEmpStatusOptions()}
         value={form.empSttsCd || undefined}
         disabled={readOnly}
         onChange={(empSttsCd) => change({ empSttsCd })}
@@ -197,15 +197,15 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
     <SysFormModal
       open
       width={1200}
-      title={isEdit ? 'Edit User Information' : 'Register User Information'}
-      submitText={isEdit ? 'Edit' : 'Register'}
+      title={isEdit ? t('system.editUserInformation') : t('system.registerUserInformation')}
+      submitText={isEdit ? t('common.edit') : t('common.register')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createEmployee.isPending || updateEmployee.isPending}
       leftActions={leftActions}
       onCancel={onClose}
     >
       <SysFieldGrid columns={3}>
-        <SysField label="Employee No." required error={errors.empNo}>
+        <SysField label={t('system.employeeNo')} required error={errors.empNo}>
           <TextInput
             value={form.empNo}
             maxLength={10}
@@ -214,7 +214,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
             onChange={(e) => change({ empNo: e.target.value })}
           />
         </SysField>
-        <SysField label="Name" required error={errors.empNm}>
+        <SysField label={t('common.name')} required error={errors.empNm}>
           <TextInput
             value={form.empNm}
             maxLength={100}
@@ -223,7 +223,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
           />
         </SysField>
         {statusField}
-        <SysField label="Email" required error={errors.empEmlAddr}>
+        <SysField label={t('common.email')} required error={errors.empEmlAddr}>
           <TextInput
             type="email"
             value={form.empEmlAddr}
@@ -232,7 +232,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
             onChange={(e) => change({ empEmlAddr: e.target.value })}
           />
         </SysField>
-        <SysField label="Office Phone" error={errors.empTelno}>
+        <SysField label={t('system.officePhone')} error={errors.empTelno}>
           <TextInput
             type="tel"
             value={form.empTelno}
@@ -241,7 +241,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
             onChange={(e) => change({ empTelno: e.target.value })}
           />
         </SysField>
-        <SysField label="Mobile Number" required error={errors.empMoblTelno}>
+        <SysField label={t('system.mobileNumber')} required error={errors.empMoblTelno}>
           <TextInput
             type="tel"
             value={form.empMoblTelno}
@@ -251,13 +251,13 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
           />
         </SysField>
         {isEdit && (
-          <SysField label="Password" span={3}>
+          <SysField label={t('system.password')} span={3}>
             <SysButton
               disabled={readOnly}
               loading={resetPassword.isPending}
               onClick={handleResetPassword}
             >
-              Reset Password
+              {t('system.resetPassword')}
             </SysButton>
           </SysField>
         )}

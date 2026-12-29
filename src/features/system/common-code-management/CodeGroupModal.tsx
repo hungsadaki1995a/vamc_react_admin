@@ -76,15 +76,15 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Common Code Group' : 'Edit Common Code Group'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerCommonCodeGroup') : t('system.editCommonCodeGroup')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createGroup.isPending || updateGroup.isPending}
       onCancel={onClose}
       width={480}
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Group Code" required error={errors.groupCd}>
+        <SysField label={t('system.groupCode')} required error={errors.groupCd}>
           <TextInput
             value={values.groupCd}
             disabled={!isCreate}
@@ -92,21 +92,21 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
             onChange={(e) => change('groupCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Group Name" required error={errors.groupNm}>
+        <SysField label={t('system.groupName')} required error={errors.groupNm}>
           <TextInput
             value={values.groupNm}
             maxLength={100}
             onChange={(e) => change('groupNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Group Description" error={errors.groupExpln}>
+        <SysField label={t('system.groupDescription')} error={errors.groupExpln}>
           <TextInput
             value={values.groupExpln}
             maxLength={4000}
             onChange={(e) => change('groupExpln', e.target.value)}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
             options={getUseYnRadioOptions()}
             value={values.useYn}

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import TextInput from '@/components/inputs/TextInput';
@@ -42,11 +43,18 @@ import {
 // VPA09030201 Region Code Management: provinces / cities (left) + editable district codes (right).
 
 // Code Name takes the rest of the panel (frame VPA09030201).
-const DISTRICT_COLUMNS: GridColumn[] = [
-  { field: 'useYn', title: 'Use', kind: 'use', required: true, width: 92, sortable: true },
+const getDistrictColumns = (): GridColumn[] => [
+  {
+    field: 'useYn',
+    title: i18n.t('system.use'),
+    kind: 'use',
+    required: true,
+    width: 92,
+    sortable: true,
+  },
   {
     field: 'distCd',
-    title: 'District Code',
+    title: i18n.t('system.districtCode'),
     kind: 'text',
     required: true,
     isKey: true,
@@ -56,13 +64,19 @@ const DISTRICT_COLUMNS: GridColumn[] = [
   },
   {
     field: 'distNm',
-    title: 'Code Name',
+    title: i18n.t('system.codeNameLabel'),
     kind: 'text',
     required: true,
     maxLength: 40,
     sortable: true,
   },
-  { field: 'crtDt', title: 'Registered Date', kind: 'date', width: 140, sortable: true },
+  {
+    field: 'crtDt',
+    title: i18n.t('common.registeredDate'),
+    kind: 'date',
+    width: 140,
+    sortable: true,
+  },
 ];
 
 const INITIAL_FILTER: ProvinceSearch = { mctpvCd: '', mctpvNm: '' };
@@ -132,7 +146,7 @@ export default function RegionCodeManagement() {
   // Fixed layout fits the half-width panel (frame VPA09030201); long names are cut with an ellipsis.
   const columns: TableColumnsType<ProvinceItem> = [
     {
-      title: 'Use',
+      title: t('system.use'),
       dataIndex: 'useYn',
       sorter: true,
       align: 'center',
@@ -140,7 +154,7 @@ export default function RegionCodeManagement() {
       render: (v: string) => <UseBadge value={v} />,
     },
     {
-      title: 'Province / City Code',
+      title: t('system.provinceCityCode'),
       dataIndex: 'mctpvCd',
       sorter: true,
       width: '21%',
@@ -160,7 +174,7 @@ export default function RegionCodeManagement() {
       ),
     },
     {
-      title: 'Administrative Code',
+      title: t('system.administrativeCode'),
       dataIndex: 'admdstCd',
       sorter: true,
       width: '21%',
@@ -170,13 +184,13 @@ export default function RegionCodeManagement() {
         v === null || v === undefined ? '-' : String(v).padStart(2, '0'),
     },
     {
-      title: 'Province / City Name',
+      title: t('system.provinceCityName'),
       dataIndex: 'mctpvNm',
       sorter: true,
       ellipsis: { showTitle: true },
     },
     {
-      title: 'Registered Date',
+      title: t('common.registeredDate'),
       dataIndex: 'crtDt',
       sorter: true,
       align: 'center',
@@ -189,11 +203,15 @@ export default function RegionCodeManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="Region Code Management"
-        breadcrumb={['System Operation Management', 'Code Management', 'Region Code Management']}
+        title={t('system.regionCodeManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.codeManagement'),
+          t('system.regionCodeManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Province / City Code">
+        <SysFilterItem label={t('system.provinceCityCode')}>
           <TextInput
             value={list.draft.mctpvCd}
             allowClear
@@ -203,7 +221,7 @@ export default function RegionCodeManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Province / City Name">
+        <SysFilterItem label={t('system.provinceCityName')}>
           <TextInput
             value={list.draft.mctpvNm}
             allowClear
@@ -229,7 +247,7 @@ export default function RegionCodeManagement() {
         left={
           <div className={styles.pane}>
             <SysSectionHeader
-              title="Province / City"
+              title={t('system.provinceCity')}
               total={data?.totalElements ?? 0}
               actions={
                 <SysExcelButton
@@ -241,7 +259,7 @@ export default function RegionCodeManagement() {
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>
-                    New
+                    {t('common.new')}
                   </SysButton>
                 )
               }
@@ -271,12 +289,14 @@ export default function RegionCodeManagement() {
           <div className={styles.pane}>
             <CodeDetailGrid
               key={`${selected?.mctpvCd ?? ''}-${districtsQuery.dataUpdatedAt}`}
-              title={current ? `Districts in [${current.mctpvNm}]` : 'Districts'}
+              title={
+                current ? t('system.districtsIn', { name: current.mctpvNm }) : t('system.districts')
+              }
               disabled={!selected}
               emptyText={t('messages.system.regionCode.emptyDetail')}
               canWrite={canWrite}
               loading={districtsQuery.isFetching}
-              columns={DISTRICT_COLUMNS}
+              columns={getDistrictColumns()}
               rows={rows}
               newRowDefaults={{
                 useYn: 'Y',

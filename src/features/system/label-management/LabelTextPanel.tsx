@@ -101,14 +101,14 @@ export default function LabelTextPanel({
 
   const columns: TableColumnsType<TextRow> = [
     {
-      title: 'Language',
+      title: t('system.language'),
       dataIndex: 'langNm',
       width: '45%',
       render: (value: string, row) =>
-        row.langCd === DEFAULT_LANG_CD ? `${value} (default)` : value,
+        row.langCd === DEFAULT_LANG_CD ? t('system.defaultLanguage', { name: value }) : value,
     },
     {
-      title: 'Text',
+      title: t('system.text'),
       dataIndex: 'text',
       render: (value: string, row) => (
         <>
@@ -146,7 +146,7 @@ export default function LabelTextPanel({
       <SysSectionHeader
         title={
           <span className={styles.panelTitle}>
-            Text by Language
+            {t('system.textByLanguage')}
             {selected && (
               <>
                 <span className={styles.titleDivider} />
@@ -163,7 +163,7 @@ export default function LabelTextPanel({
               loading={updateLabel.isPending}
               onClick={save}
             >
-              Save
+              {t('common.save')}
             </SysButton>
           )
         }

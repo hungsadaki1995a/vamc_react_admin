@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
@@ -30,7 +31,7 @@ import {
 } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import {
-  FEE_METHOD_LABELS,
+  getFeeMethodLabels,
   feeCategoryLabel,
   feeValueText,
   formatFeeNumber,
@@ -62,10 +63,16 @@ function toSearch(filter: FeeFilter): FeeSearch {
 }
 
 // Column order of the v0.8 frame: Fee Code, Use, Type, Order, Item Name, Fee Item Content, Method, Currency, Fee, Minimum Amount, Registered Date.
-const columns: TableColumnsType<Fee> = [
-  { title: 'Fee Code', dataIndex: 'feeId', sorter: true, align: 'center', width: 130 },
+const getColumns = (): TableColumnsType<Fee> => [
   {
-    title: 'Use',
+    title: i18n.t('system.feeCode'),
+    dataIndex: 'feeId',
+    sorter: true,
+    align: 'center',
+    width: 130,
+  },
+  {
+    title: i18n.t('system.use'),
     dataIndex: 'useYn',
     sorter: true,
     align: 'center',
@@ -73,33 +80,33 @@ const columns: TableColumnsType<Fee> = [
     render: (v: YesNo) => <UseBadge value={v} />,
   },
   {
-    title: 'Type',
+    title: i18n.t('system.type'),
     dataIndex: 'category',
     sorter: true,
     width: 150,
     ellipsis: true,
     render: (_: string, row) => feeCategoryLabel(row),
   },
-  { title: 'Order', dataIndex: 'order', sorter: true, align: 'center', width: 76 },
-  { title: 'Item Name', dataIndex: 'name', sorter: true, width: 180, ellipsis: true },
+  { title: i18n.t('common.order'), dataIndex: 'order', sorter: true, align: 'center', width: 76 },
+  { title: i18n.t('system.itemName'), dataIndex: 'name', sorter: true, width: 180, ellipsis: true },
   // Takes the remaining width (fixed layout) and is ellipsized, as in the frame.
   {
-    title: 'Fee Item Content',
+    title: i18n.t('system.feeItemContent'),
     dataIndex: 'description',
     sorter: true,
     ellipsis: true,
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Method',
+    title: i18n.t('system.method'),
     dataIndex: 'method',
     sorter: true,
     width: 90,
-    render: (v: Fee['method'], row) => FEE_METHOD_LABELS[v] ?? row.methodNm ?? v,
+    render: (v: Fee['method'], row) => getFeeMethodLabels()[v] ?? row.methodNm ?? v,
   },
-  { title: 'Currency', dataIndex: 'currency', sorter: true, width: 96 },
+  { title: i18n.t('system.currency'), dataIndex: 'currency', sorter: true, width: 96 },
   {
-    title: 'Fee',
+    title: i18n.t('system.fee'),
     key: 'fee',
     sorter: true,
     align: 'right',
@@ -107,7 +114,7 @@ const columns: TableColumnsType<Fee> = [
     render: (_: unknown, row) => <span className={styles.numberCell}>{feeValueText(row)}</span>,
   },
   {
-    title: 'Minimum Amount',
+    title: i18n.t('system.minimumAmount'),
     dataIndex: 'minAmount',
     sorter: true,
     align: 'right',
@@ -115,7 +122,7 @@ const columns: TableColumnsType<Fee> = [
     render: (v?: number) => <span className={styles.numberCell}>{formatFeeNumber(v)}</span>,
   },
   {
-    title: 'Registered Date',
+    title: i18n.t('common.registeredDate'),
     dataIndex: 'crtDt',
     sorter: true,
     align: 'center',
@@ -128,7 +135,7 @@ const columns: TableColumnsType<Fee> = [
 type ModalState = { feeId: string | null } | null;
 
 export default function FeeManagement() {
-  useTranslation();
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<FeeFilter>(INITIAL_FILTER);
   const search = toSearch(list.applied);
@@ -139,25 +146,29 @@ export default function FeeManagement() {
   const total = data?.totalElements ?? 0;
   const typeOptions = useFeeTypeOptions();
   const typeFilterOptions = useMemo(
-    () => [{ value: ALL, label: 'All' }, ...typeOptions],
-    [typeOptions],
+    () => [{ value: ALL, label: t('common.all') }, ...typeOptions],
+    [typeOptions, t],
   );
 
   return (
     <SysPage>
       <SysTitleBar
-        title="Fee Management"
-        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Fee Management']}
+        title={t('system.feeManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.nplPlatformManagement'),
+          t('system.feeManagement'),
+        ]}
       />
       <SysFilterPanel className={styles.filterPanel}>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect
             value={list.draft.useYn}
             options={getUseYnFilterOptions()}
             onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Type">
+        <SysFilterItem label={t('system.type')}>
           <AppSelect
             value={list.draft.category}
             options={typeFilterOptions}
@@ -166,7 +177,7 @@ export default function FeeManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Registration Period">
+        <SysFilterItem label={t('system.registrationPeriod')}>
           <AppRangePicker
             className={styles.rangePicker}
             value={list.draft.period}
@@ -176,7 +187,7 @@ export default function FeeManagement() {
             onChange={(period) => list.setDraft({ period })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Item/Content">
+        <SysFilterItem label={t('system.itemContentLabel')}>
           <TextInput
             value={list.draft.keyword}
             allowClear
@@ -208,10 +219,10 @@ export default function FeeManagement() {
         primaryActions={
           // Frame: [Excel Download] | [Fee Schedule] [New]
           <>
-            <SysButton onClick={() => setScheduleOpen(true)}>Fee Schedule</SysButton>
+            <SysButton onClick={() => setScheduleOpen(true)}>{t('system.feeSchedule')}</SysButton>
             {canWrite && (
               <SysButton look="navy" onClick={() => setModal({ feeId: null })}>
-                New
+                {t('common.new')}
               </SysButton>
             )}
           </>
@@ -224,7 +235,7 @@ export default function FeeManagement() {
         // Fixed columns + at least 240px of Fee Item Content; fits without scrolling from a 1920px screen.
         tableLayout="fixed"
         scroll={{ x: 1440 }}
-        columns={columns}
+        columns={getColumns()}
         dataSource={data?.content ?? []}
         loading={isFetching}
         onRowClick={(fee) => setModal({ feeId: fee.feeId })}

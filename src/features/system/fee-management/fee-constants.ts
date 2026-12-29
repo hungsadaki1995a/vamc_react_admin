@@ -1,21 +1,26 @@
+import i18n from '@/lib/i18n';
 import { LEGACY_FEE_CATEGORY } from '@/api/system/fee-api';
 import type { Fee, FeeCategory, FeeCurrency, FeeMethod } from '@/api/system/fee-api';
 
 // Labels and formatting of Fee Management (v0.8 wording).
 
-export const FEE_CATEGORY_LABELS: Record<FeeCategory, string> = {
-  ANFE: 'Membership Fee',
-  PMDT: 'Purchase Brokerage',
-  DMDT: 'Sale Brokerage',
-  CNSLT: 'Consulting',
-};
+export const getFeeCategoryLabels = (): Record<FeeCategory, string> => ({
+  ANFE: i18n.t('system.membershipFee'),
+  PMDT: i18n.t('system.purchaseBrokerage'),
+  DMDT: i18n.t('system.saleBrokerage'),
+  CNSLT: i18n.t('system.consulting'),
+});
 
-export const FEE_METHOD_LABELS: Record<FeeMethod, string> = { FXAMT: 'Fixed', TRF: 'Rate' };
+export const getFeeMethodLabels = (): Record<FeeMethod, string> => ({
+  FXAMT: i18n.t('system.fixed'),
+  TRF: i18n.t('system.rate'),
+});
 
-export const FEE_METHOD_OPTIONS = (Object.keys(FEE_METHOD_LABELS) as FeeMethod[]).map((value) => ({
-  value,
-  label: FEE_METHOD_LABELS[value],
-}));
+export const getFeeMethodOptions = () =>
+  (Object.keys(getFeeMethodLabels()) as FeeMethod[]).map((value) => ({
+    value,
+    label: getFeeMethodLabels()[value],
+  }));
 
 export const FEE_CURRENCY_OPTIONS: { value: FeeCurrency; label: string }[] = [
   { value: 'VND', label: 'VND' },
@@ -26,10 +31,10 @@ export const isLegacyFee = (category?: string) => category === LEGACY_FEE_CATEGO
 
 /** Type label; a legacy `MDT` row keeps the server name. */
 export function feeCategoryLabel(fee: Pick<Fee, 'category' | 'categoryNm'>): string {
-  const label = FEE_CATEGORY_LABELS[fee.category as FeeCategory];
+  const label = getFeeCategoryLabels()[fee.category as FeeCategory];
   if (label) return label;
   const name = fee.categoryNm || fee.category;
-  return isLegacyFee(fee.category) ? `${name} (legacy)` : name;
+  return isLegacyFee(fee.category) ? i18n.t('system.legacyFee', { name }) : name;
 }
 
 /** Design number format: `.` thousands, `,` decimals (e.g. 2.000.000); `-` when empty. */

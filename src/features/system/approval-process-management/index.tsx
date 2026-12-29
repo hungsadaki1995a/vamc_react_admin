@@ -64,11 +64,16 @@ export default function ApprovalProcessManagement() {
   };
 
   const columns: TableColumnsType<ApprovalProcessItem> = [
-    { title: 'Process Code', dataIndex: 'atrzProcCd' },
-    { title: 'Process Name', dataIndex: 'atrzProcNm' },
-    { title: 'Steps', dataIndex: 'stepCount', align: 'center', render: (v?: number) => v ?? '-' },
+    { title: t('system.processCode'), dataIndex: 'atrzProcCd' },
+    { title: t('system.processName'), dataIndex: 'atrzProcNm' },
     {
-      title: 'Use',
+      title: t('system.steps'),
+      dataIndex: 'stepCount',
+      align: 'center',
+      render: (v?: number) => v ?? '-',
+    },
+    {
+      title: t('system.use'),
       dataIndex: 'useYn',
       align: 'center',
       render: (v: string, row) => (
@@ -83,19 +88,19 @@ export default function ApprovalProcessManagement() {
       ),
     },
     {
-      title: 'Registered By',
+      title: t('system.registeredBy'),
       dataIndex: 'crtBy',
       align: 'center',
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Registered Date',
+      title: t('common.registeredDate'),
       dataIndex: 'crtDt',
       align: 'center',
       render: (v?: string) => <DateTimeText value={v} dateOnly />,
     },
     {
-      title: 'Modified Date',
+      title: t('common.modifiedDate'),
       dataIndex: 'mdfcnDt',
       align: 'center',
       render: (v?: string) => <DateTimeText value={v} dateOnly />,
@@ -105,17 +110,17 @@ export default function ApprovalProcessManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="Approval Process Management"
+        title={t('system.approvalProcessManagement')}
         breadcrumb={[
-          'System Operation Management',
-          'System Management',
-          'Approval Process Management',
+          t('system.systemOperationManagement'),
+          t('system.systemManagement'),
+          t('system.approvalProcessManagement'),
         ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Code / Name">
+        <SysFilterItem label={t('system.codeName')}>
           <TextInput
-            placeholder="Process code or name"
+            placeholder={t('system.processCodeOrName')}
             value={list.draft.keyword}
             onChange={(e) => list.setDraft({ keyword: e.target.value })}
             onPressEnter={() => {
@@ -123,7 +128,7 @@ export default function ApprovalProcessManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect
             options={getUseYnFilterOptions()}
             value={list.draft.useYn}
@@ -146,7 +151,7 @@ export default function ApprovalProcessManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setOpenId(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

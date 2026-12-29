@@ -52,7 +52,7 @@ export default function FeeScheduleModal({ canWrite, onClose }: FeeScheduleModal
   // Only the first load waits: a background refetch must not unmount the form and drop what the user typed.
   if (!schedule) {
     return (
-      <SysFormModal open title="Fee Schedule" onCancel={onClose} width={700}>
+      <SysFormModal open title={t('system.feeSchedule')} onCancel={onClose} width={700}>
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.loading}>
             {isError ? t('messages.system.fee.scheduleLoadFailed') : null}
@@ -70,6 +70,7 @@ function FeeScheduleForm({
   canWrite,
   onClose,
 }: FeeScheduleModalProps & { schedule: FeeSchedule }) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const saveSchedule = useSaveFeeSchedule();
   const [values, setValues] = useState<FeeScheduleState>(() => toFormValues(schedule));
@@ -99,15 +100,15 @@ function FeeScheduleForm({
   return (
     <SysFormModal
       open
-      title="Fee Schedule"
-      submitText="Edit"
+      title={t('system.feeSchedule')}
+      submitText={t('common.edit')}
       onSubmit={canWrite ? () => void handleEdit() : undefined}
       submitting={saveSchedule.isPending}
       onCancel={onClose}
       width={700}
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Effective Date" required error={errors.effectiveDate}>
+        <SysField label={t('system.effectiveDate')} required error={errors.effectiveDate}>
           <AppDatePicker
             className={styles.fullWidth}
             value={values.effectiveDate}
@@ -116,15 +117,15 @@ function FeeScheduleForm({
             onChange={(effectiveDate) => patch({ effectiveDate })}
           />
         </SysField>
-        <SysField label="Basis">
+        <SysField label={t('system.basis')}>
           <TextInput
             value={values.basis}
             maxLength={500}
-            placeholder="e.g. decision number and date"
+            placeholder={t('system.eGDecisionNumberAndDate')}
             onChange={(e) => patch({ basis: e.target.value })}
           />
         </SysField>
-        <SysField label="Notes">
+        <SysField label={t('system.notes')}>
           <TextArea
             rows={8}
             value={values.notes}

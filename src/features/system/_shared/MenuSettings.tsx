@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
 import { useNotify } from '@/hooks/use-notify';
@@ -41,22 +42,31 @@ interface Selection {
 
 const MAX_DEPTH = 3;
 
-const SCREEN = {
-  W: {
-    title: 'Menu Settings',
-    breadcrumb: ['System Operation Management', 'NPL Platform Management', 'Menu Settings'],
-  },
-  A: {
-    title: 'Admin Menu Settings',
-    breadcrumb: ['System Operation Management', 'Admin Management', 'Admin Menu Settings'],
-  },
-} as const;
+const getScreen = () =>
+  ({
+    W: {
+      title: i18n.t('system.menuSettings'),
+      breadcrumb: [
+        i18n.t('system.systemOperationManagement'),
+        i18n.t('system.nplPlatformManagement'),
+        i18n.t('system.menuSettings'),
+      ],
+    },
+    A: {
+      title: i18n.t('system.adminMenuSettings'),
+      breadcrumb: [
+        i18n.t('system.systemOperationManagement'),
+        i18n.t('system.adminManagement'),
+        i18n.t('system.adminMenuSettings'),
+      ],
+    },
+  }) as const;
 
 const EMPTY_FORM = emptyMenuForm();
 
 export default function MenuSettings({ menuSeCd }: Props) {
   const { t } = useTranslation();
-  const screen = SCREEN[menuSeCd];
+  const screen = getScreen()[menuSeCd];
   const maxDepth = MAX_DEPTH;
   const { toast } = useNotify();
   const { guardDiscard: guardDiscardBase } = useSysDialogs();
@@ -193,7 +203,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
   const parentPath = parentNode ? [...parentNode.path, parentNode.menu].map(menuName) : [];
   const title = selectedNode
     ? menuName(selectedNode.menu)
-    : form.menuNmEn || form.menuNmVn || 'New Menu';
+    : form.menuNmEn || form.menuNmVn || t('system.newMenu');
   const location = [...parentPath, title].join(' > ');
 
   // Parent Menu Code / Menu Level / Menu Order: read-only, from the tree position ('-' parent for top menus).

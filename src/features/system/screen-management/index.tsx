@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -19,7 +20,7 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { businessName, SCREEN_TYPE_FILTER_OPTIONS } from './screen-constants';
+import { businessName, getScreenTypeFilterOptions } from './screen-constants';
 import { ScreenModal } from './ScreenModal';
 import { useBusinessOptions, useDownloadScreensExcel, useScreens } from './use-screens';
 import styles from './screen-management.module.scss';
@@ -35,6 +36,7 @@ const INITIAL_FILTER: ScreenSearch = {
 const EMPTY = '-';
 
 export default function ScreenManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<ScreenSearch>(INITIAL_FILTER);
   const [modalItem, setModalItem] = useState<ScreenItem | null | undefined>(undefined);
@@ -45,7 +47,7 @@ export default function ScreenManagement() {
   // Widths follow the design proportions; the fixed layout lets long text ellipsize instead of widening the table.
   const columns: TableColumnsType<ScreenItem> = [
     {
-      title: 'Type',
+      title: t('system.type'),
       dataIndex: 'sysSeCd',
       sorter: true,
       align: 'center',
@@ -53,14 +55,14 @@ export default function ScreenManagement() {
       render: (type?: ScreenType) =>
         type ? (
           <StatusBadge tone={type === 'W' ? 'blue' : 'gray'}>
-            {type === 'W' ? 'Web' : 'Admin'}
+            {type === 'W' ? t('system.web') : t('system.admin')}
           </StatusBadge>
         ) : (
           EMPTY
         ),
     },
     {
-      title: 'Business',
+      title: t('system.business'),
       dataIndex: 'menuCd',
       sorter: true,
       width: 170,
@@ -68,14 +70,14 @@ export default function ScreenManagement() {
       render: (_v, row) => businessName(row) ?? EMPTY,
     },
     {
-      title: 'Screen ID',
+      title: t('system.screenId'),
       dataIndex: 'scrnId',
       sorter: true,
       width: 130,
       ellipsis: true,
     },
     {
-      title: 'Screen Name',
+      title: t('system.screenName'),
       dataIndex: 'scrnNm',
       sorter: true,
       width: 200,
@@ -83,7 +85,7 @@ export default function ScreenManagement() {
       render: (v?: string) => v || EMPTY,
     },
     {
-      title: 'Component Path',
+      title: t('system.componentPath'),
       dataIndex: 'cmpntPathNm',
       sorter: true,
       width: 220,
@@ -91,7 +93,7 @@ export default function ScreenManagement() {
       render: (v?: string) => v || EMPTY,
     },
     {
-      title: 'Label Key',
+      title: t('system.labelKey'),
       dataIndex: 'lblCd',
       sorter: true,
       width: 170,
@@ -99,14 +101,14 @@ export default function ScreenManagement() {
       render: (v?: string) => v || EMPTY,
     },
     {
-      title: 'Popup',
+      title: t('system.popup'),
       dataIndex: 'popupYn',
       sorter: true,
       width: 80,
-      render: (v?: string) => (v === 'Y' ? 'Yes' : 'No'),
+      render: (v?: string) => (v === 'Y' ? t('system.yes') : t('system.noValue')),
     },
     {
-      title: 'Remarks',
+      title: t('system.remarks'),
       dataIndex: 'scrnExpln',
       sorter: true,
       ellipsis: true,
@@ -117,13 +119,17 @@ export default function ScreenManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="Screen Management"
-        breadcrumb={['System Operation Management', 'System Management', 'Screen Management']}
+        title={t('system.screenManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.systemManagement'),
+          t('system.screenManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Type">
+        <SysFilterItem label={t('system.type')}>
           <AppSelect
-            options={SCREEN_TYPE_FILTER_OPTIONS}
+            options={getScreenTypeFilterOptions()}
             value={list.draft.sysSeCd ?? ALL}
             // Business options depend on the type: a new type clears the business.
             onChange={(v) =>
@@ -134,16 +140,16 @@ export default function ScreenManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Business">
+        <SysFilterItem label={t('system.business')}>
           <AppSelect
             showSearch
             optionFilterProp="label"
-            options={[{ value: ALL, label: 'All' }, ...businessOptions]}
+            options={[{ value: ALL, label: t('common.all') }, ...businessOptions]}
             value={list.draft.menuCd ?? ALL}
             onChange={(v) => list.setDraft({ menuCd: String(v ?? ALL) })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Screen ID">
+        <SysFilterItem label={t('system.screenId')}>
           <TextInput
             value={list.draft.scrnId}
             maxLength={20}
@@ -154,7 +160,7 @@ export default function ScreenManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Screen Name">
+        <SysFilterItem label={t('system.screenName')}>
           <TextInput
             value={list.draft.scrnNm}
             maxLength={200}
@@ -196,7 +202,7 @@ export default function ScreenManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModalItem(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

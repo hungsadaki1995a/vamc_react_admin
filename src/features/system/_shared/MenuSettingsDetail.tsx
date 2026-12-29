@@ -62,7 +62,7 @@ export default function MenuSettingsDetail({
   const readOnly = !canWrite;
 
   const menuCodeField = (
-    <SysField label="Menu Code" required error={errors.menuCd}>
+    <SysField label={t('system.menuCode')} required error={errors.menuCd}>
       {/* Cannot be changed after saving. */}
       <TextInput
         value={form.menuCd}
@@ -74,7 +74,7 @@ export default function MenuSettingsDetail({
   );
 
   const activeField = (
-    <SysField label="Use" required span={2} error={errors.useYn}>
+    <SysField label={t('system.use')} required span={2} error={errors.useYn}>
       <AppRadio.Group
         options={getUseYnRadioOptions()}
         value={form.useYn}
@@ -86,7 +86,7 @@ export default function MenuSettingsDetail({
 
   const nameFields = (
     <>
-      <SysField label="Menu Name (VN)" required error={errors.menuNmVn}>
+      <SysField label={t('system.menuNameVn')} required error={errors.menuNmVn}>
         <TextInput
           value={form.menuNmVn}
           maxLength={1000}
@@ -94,7 +94,7 @@ export default function MenuSettingsDetail({
           onChange={(e) => onChange({ menuNmVn: e.target.value })}
         />
       </SysField>
-      <SysField label="Menu Name (EN)" required error={errors.menuNmEn}>
+      <SysField label={t('system.menuNameEn')} required error={errors.menuNmEn}>
         <TextInput
           value={form.menuNmEn}
           maxLength={1000}
@@ -106,7 +106,7 @@ export default function MenuSettingsDetail({
   );
 
   const labelKeyField = (
-    <SysField label="Label Key" required span={2} error={errors.lblCd}>
+    <SysField label={t('system.labelKey')} required span={2} error={errors.lblCd}>
       <TextInput
         value={form.lblCd}
         maxLength={100}
@@ -120,18 +120,20 @@ export default function MenuSettingsDetail({
     <div className={styles.detailPanel}>
       <div className={styles.detailHeader}>
         <h2 className={styles.detailTitle}>{title}</h2>
-        <p className={styles.detailLocation}>Location : {location || '-'}</p>
+        <p className={styles.detailLocation}>
+          {t('system.location')} {location || '-'}
+        </p>
       </div>
 
       <SysFieldGrid columns={2}>
         {menuCodeField}
-        <SysField label="Parent Menu Code">
+        <SysField label={t('system.parentMenuCode')}>
           <TextInput value={position.parentCd} disabled />
         </SysField>
-        <SysField label="Menu Level">
+        <SysField label={t('system.menuLevel')}>
           <TextInput value={String(position.level)} disabled />
         </SysField>
-        <SysField label="Menu Order">
+        <SysField label={t('system.menuOrder')}>
           <TextInput value={String(position.order)} disabled />
         </SysField>
         {nameFields}
@@ -142,10 +144,10 @@ export default function MenuSettingsDetail({
       {canWrite && (
         <div className={styles.detailFooter}>
           <SysButton look="outline" disabled={saving} onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </SysButton>
           <SysButton look="primary" loading={saving} onClick={onSave}>
-            Save
+            {t('common.save')}
           </SysButton>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -28,6 +29,7 @@ import styles from './terms-management.module.scss';
 const INITIAL_FILTER: TermsPolicySearch = { type: '', status: '' };
 
 export default function TermsManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<TermsPolicySearch>(INITIAL_FILTER);
   // undefined = closed, null = register, string = row opened.
@@ -36,17 +38,17 @@ export default function TermsManagement() {
   // Loaded once here and handed to the modal, so opening it needs no extra call.
   const { typeOptions, statusOptions } = useTermsCodes();
   const typeFilterOptions = useMemo(
-    () => [{ value: ALL, label: 'All' }, ...typeOptions],
-    [typeOptions],
+    () => [{ value: ALL, label: t('common.all') }, ...typeOptions],
+    [typeOptions, t],
   );
   const statusFilterOptions = useMemo(
-    () => [{ value: ALL, label: 'All' }, ...statusOptions],
-    [statusOptions],
+    () => [{ value: ALL, label: t('common.all') }, ...statusOptions],
+    [statusOptions, t],
   );
 
   const columns: TableColumnsType<TermsPolicyItem> = [
     {
-      title: 'Effective Date',
+      title: t('system.effectiveDate'),
       dataIndex: 'effectiveDate',
       sorter: true,
       align: 'center',
@@ -54,7 +56,7 @@ export default function TermsManagement() {
       render: (v?: string) => <DateTimeText value={v} dateOnly />,
     },
     {
-      title: 'Status',
+      title: t('system.status'),
       dataIndex: 'status',
       sorter: true,
       align: 'center',
@@ -69,7 +71,7 @@ export default function TermsManagement() {
         ),
     },
     {
-      title: 'Terms Type',
+      title: t('system.termsType'),
       dataIndex: 'type',
       sorter: true,
       align: 'center',
@@ -77,7 +79,7 @@ export default function TermsManagement() {
       render: (v: string) => codeLabel(typeOptions, v),
     },
     {
-      title: 'Language',
+      title: t('system.language'),
       dataIndex: 'languages',
       // Sorted on the server by whether an English version exists (VN before VN, EN when ascending).
       key: 'hasEn',
@@ -86,7 +88,7 @@ export default function TermsManagement() {
       render: (v?: string[]) => (v?.length ? v.join(', ') : '-'),
     },
     {
-      title: 'Registered By',
+      title: t('system.registeredBy'),
       dataIndex: 'crtByNm',
       key: 'crtByNm',
       sorter: true,
@@ -95,7 +97,7 @@ export default function TermsManagement() {
       render: (v: string | undefined, row) => v || row.crtBy || '-',
     },
     {
-      title: 'Registered Date',
+      title: t('common.registeredDate'),
       dataIndex: 'crtDt',
       sorter: true,
       width: 280,
@@ -106,18 +108,22 @@ export default function TermsManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Terms Management"
-        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Terms Management']}
+        title={t('system.termsManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.nplPlatformManagement'),
+          t('system.termsManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Terms Type">
+        <SysFilterItem label={t('system.termsType')}>
           <AppSelect
             options={typeFilterOptions}
             value={list.draft.type}
             onChange={(type) => list.setDraft({ type })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Status">
+        <SysFilterItem label={t('system.status')}>
           <AppSelect
             options={statusFilterOptions}
             value={list.draft.status}
@@ -140,7 +146,7 @@ export default function TermsManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setOpenId(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }
