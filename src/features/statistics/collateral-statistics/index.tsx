@@ -1,85 +1,152 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import StatsFilterBar from '../_shared/StatsFilterBar';
 import StatsPageHeader from '../_shared/StatsPageHeader';
 import StatsTable from '../_shared/StatsTable';
 import DualLineChart from '../_shared/charts/DualLineChart';
 import HorizontalBarChart from '../_shared/charts/HorizontalBarChart';
-import { exportStatsExcel } from '../_shared/statistics-excel';
 import { useStatisticsFilterStore } from '../_shared/statistics-filter-store';
-import { MOCK_COLLATERAL_ITEMS, getMockCollateralTrend } from '../_shared/statistics-mock';
-import type { HorizontalBarItem, StatsTableColumn } from '../_shared/statistics.types';
-import { formatNumber, granularityPrefix, resolveGranularity } from '../_shared/statistics-utils';
+import type {
+  DualLinePoint,
+  HorizontalBarItem,
+  StatsTableColumn,
+} from '../_shared/statistics.types';
+import {
+  chartUnitToGranularity,
+  formatNumber,
+  formatSeriesPeriod,
+  resolveGranularity,
+} from '../_shared/statistics-utils';
+import {
+  useCollateralStatistics,
+  useDownloadCollateralStatisticsExcel,
+  useSyncStatisticsPeriod,
+} from '../_shared/use-statistics';
 import styles from '../_shared/statistics.module.scss';
-
-const COLLATERAL_STATUS_COLUMNS: StatsTableColumn<HorizontalBarItem>[] = [
-  { key: 'item', title: 'Item', align: 'left', render: (r) => r.label },
-  {
-    key: 'count',
-    title: 'Count',
-    align: 'right',
-    render: (r) => r.displayLabel ?? formatNumber(r.value),
-  },
-];
 
 /** Collateral Statistics - List (VPA08030001). */
 export default function CollateralStatisticsPage() {
+  const { t } = useTranslation();
   const draft = useStatisticsFilterStore((s) => s.draft);
   const applied = useStatisticsFilterStore((s) => s.applied);
   const setDraft = useStatisticsFilterStore((s) => s.setDraft);
   const applySearch = useStatisticsFilterStore((s) => s.applySearch);
 
-  const granularity = useMemo(
+  const query = useMemo(
+    () => ({ fromDt: applied.startDate, toDt: applied.endDate }),
+    [applied.startDate, applied.endDate],
+  );
+  const { data, isFetching, refetch } = useCollateralStatistics(query);
+  const downloadExcel = useDownloadCollateralStatisticsExcel();
+  useSyncStatisticsPeriod(data?.period);
+
+  const fallbackGranularity = useMemo(
     () => resolveGranularity(applied.startDate, applied.endDate),
     [applied.startDate, applied.endDate],
   );
+  const granularity = chartUnitToGranularity(data?.period?.chartUnit, fallbackGranularity);
 
-  const trendPoints = useMemo(
-    () => getMockCollateralTrend(applied.startDate, applied.endDate, granularity),
-    [applied.startDate, applied.endDate, granularity],
+  const trendPoints = useMemo<DualLinePoint[]>(
+    () =>
+      (data?.series ?? []).map((pt) => {
+        const { axisLabel, tooltipPeriod } = formatSeriesPeriod(pt.period, granularity);
+        return {
+          axisLabel,
+          tooltipPeriod,
+          primary: pt.postedCount ?? 0,
+          secondary: pt.soldCount ?? 0,
+        };
+      }),
+    [data?.series, granularity],
   );
 
-  const handleDownloadExcel = () => {
-    exportStatsExcel(`collateral-statistics_${applied.startDate}_${applied.endDate}`, [
+  const barItems = useMemo<HorizontalBarItem[]>(
+    () =>
+      (data?.items ?? []).map((item) => {
+        const hasSplit = item.unapprovedCount != null;
+        return {
+          label: item.itemNm,
+          value: item.count ?? 0,
+          ...(hasSplit
+            ? {
+                splitValue: item.unapprovedCount ?? 0,
+                displayLabel: `${formatNumber(item.unapprovedCount ?? 0)} / ${formatNumber(item.count ?? 0)}`,
+              }
+            : {}),
+        };
+      }),
+    [data?.items],
+  );
+
+  const columns = useMemo<StatsTableColumn<HorizontalBarItem>[]>(
+    () => [
+      { key: 'item', title: t('statistics.columns.item'), align: 'left', render: (r) => r.label },
       {
-        name: 'Status by Item',
-        headers: ['Item', 'Count'],
-        rows: MOCK_COLLATERAL_ITEMS.map((r) => [r.label, r.displayLabel ?? r.value]),
+        key: 'count',
+        title: t('statistics.columns.count'),
+        align: 'right',
+        render: (r) => r.displayLabel ?? formatNumber(r.value),
       },
-    ]);
+    ],
+    [t],
+  );
+
+  const unitLabel = t(`statistics.granularity.${granularity}` as never) as unknown as string;
+  const asOfDate = data?.period?.asOfDt || applied.endDate;
+
+  const handleSearch = () => {
+    applySearch();
+    void refetch();
+  };
+
+  const handleDownloadExcel = () => {
+    downloadExcel.mutate(query);
   };
 
   return (
     <div className={styles.page}>
-      <StatsPageHeader title="Collateral Statistics" />
+      <StatsPageHeader title={t('statistics.screens.collateral')} />
 
       <StatsFilterBar
         draft={draft}
-        appliedEndDate={applied.endDate}
+        appliedEndDate={asOfDate}
+        dataStartDate={data?.period?.dataStartDt}
         onDraftChange={setDraft}
-        onSearch={applySearch}
+        onSearch={handleSearch}
         onDownloadExcel={handleDownloadExcel}
       />
 
-      <div className={styles.twoColGrid}>
-        <DualLineChart
-          title={`${granularityPrefix(granularity)} Posted and Sold Collateral`}
-          primaryLabel="Posted Collateral"
-          secondaryLabel="Sold Collateral"
-          points={trendPoints}
-        />
-        <HorizontalBarChart
-          title="Count by Item"
-          items={MOCK_COLLATERAL_ITEMS}
-          showApprovalLegend
-        />
-      </div>
+      <LoadingSpinner spinning={isFetching && !data}>
+        {data && !data.period?.aggregated ? (
+          <section className={styles.card}>
+            <p className={styles.cardSubtitle}>{t('dashboard.noAggregatedStats')}</p>
+          </section>
+        ) : (
+          <>
+            <div className={styles.twoColGrid}>
+              <DualLineChart
+                title={t('statistics.charts.postedSoldCollateral', { unit: unitLabel })}
+                primaryLabel={t('statistics.charts.postedCollateral')}
+                secondaryLabel={t('statistics.charts.soldCollateral')}
+                points={trendPoints}
+              />
+              <HorizontalBarChart
+                title={t('statistics.charts.countByItem')}
+                items={barItems}
+                showApprovalLegend
+              />
+            </div>
 
-      <StatsTable
-        title="Status by Item"
-        columns={COLLATERAL_STATUS_COLUMNS}
-        rows={MOCK_COLLATERAL_ITEMS}
-        rowKey={(r) => r.label}
-      />
+            <StatsTable
+              title={t('statistics.tables.statusByItem')}
+              columns={columns}
+              rows={barItems}
+              rowKey={(r) => r.label}
+            />
+          </>
+        )}
+      </LoadingSpinner>
     </div>
   );
 }

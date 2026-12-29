@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import type { StackedBarPoint } from '../statistics.types';
@@ -16,6 +17,7 @@ interface SingleLineChartProps {
  * (Figma node 5029-71682: last-point blue dot + value label on right, 2 horizontal dashed gridlines).
  */
 export default function SingleLineChart({ title, points }: SingleLineChartProps) {
+  const { t } = useTranslation();
   const totals = useMemo(
     () => points.map((p) => p.individual + p.foreigner + p.organization),
     [points],
@@ -27,7 +29,7 @@ export default function SingleLineChart({ title, points }: SingleLineChartProps)
       labels: points.map((p) => p.axisLabel),
       datasets: [
         {
-          label: 'Total',
+          label: t('statistics.legends.total'),
           data: totals,
           borderColor: STATS_COLORS.blue,
           backgroundColor: STATS_COLORS.blue,
@@ -41,7 +43,7 @@ export default function SingleLineChart({ title, points }: SingleLineChartProps)
         },
       ],
     }),
-    [points, totals, lastIdx],
+    [points, totals, lastIdx, t],
   );
 
   const lineDecorationsPlugin = useMemo<Plugin<'line'>>(
@@ -125,12 +127,13 @@ export default function SingleLineChart({ title, points }: SingleLineChartProps)
               const idx = items[0]?.dataIndex ?? 0;
               return points[idx]?.tooltipPeriod ?? '';
             },
-            label: (ctx) => ` Total: ${formatNumber(Number(ctx.raw ?? 0))}`,
+            label: (ctx) =>
+              ` ${t('statistics.legends.total')}: ${formatNumber(Number(ctx.raw ?? 0))}`,
           },
         },
       },
     }),
-    [points, totals],
+    [points, totals, t],
   );
 
   return (

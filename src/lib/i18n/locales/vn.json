@@ -2776,6 +2776,96 @@
       "platformUsage": "Tình hình sử dụng nền tảng"
     }
   },
+  "statistics": {
+    "breadcrumbRoot": "Thống kê",
+    "period": "Thời gian",
+    "viewBy": "Xem theo",
+    "search": "Tìm kiếm",
+    "downloadExcel": "Tải Excel",
+    "asOf": "Tính đến: {{date}} 24:00",
+    "maxRangeWarning": "Khoảng thời gian tìm kiếm tối đa là 5 năm.",
+    "presets": {
+      "7d": "7 ngày gần nhất",
+      "1m": "1 tháng",
+      "6m": "6 tháng",
+      "1y": "1 năm"
+    },
+    "viewByOptions": {
+      "institution": "Theo tổ chức tín dụng",
+      "province": "Theo tỉnh / thành phố",
+      "district": "Theo quận / huyện"
+    },
+    "granularity": {
+      "daily": "Theo ngày",
+      "monthly": "Theo tháng",
+      "yearly": "Theo năm"
+    },
+    "screens": {
+      "system": "Thống kê hệ thống",
+      "nplInfo": "Thống kê thông tin nợ xấu",
+      "collateral": "Thống kê tài sản bảo đảm",
+      "value": "Thống kê giá trị nợ xấu / tài sản",
+      "platformUsage": "Tình hình sử dụng nền tảng"
+    },
+    "charts": {
+      "userRegistrations": "Số người dùng đăng ký ({{unit}})",
+      "postedSoldNpls": "NPL đăng bán và đã bán ({{unit}})",
+      "postedSoldCollateral": "Tài sản bảo đảm đăng bán và đã bán ({{unit}})",
+      "valueTrend": "Tổng giá trị NPL và NPL đã bán / đã xử lý ({{unit}})",
+      "countByItem": "Số lượng theo mục",
+      "amountByValueItem": "Giá trị theo mục",
+      "top10Usage": "Top 10 đơn vị theo số lượng NPL và tài sản bảo đảm",
+      "postedNpls": "NPL đăng bán",
+      "soldNpls": "NPL đã bán",
+      "postedCollateral": "TSBĐ đăng bán",
+      "soldCollateral": "TSBĐ đã bán",
+      "totalNplAmount": "Tổng giá trị NPL",
+      "soldProcessedNplTotal": "Tổng NPL đã bán / đã xử lý",
+      "unitBillionVnd": "Đơn vị: tỷ VND",
+      "billionVndParen": "(tỷ VND)",
+      "billionVnd": "tỷ VND"
+    },
+    "tables": {
+      "systemStatus": "Tình trạng hệ thống",
+      "statusByItem": "Trạng thái theo mục",
+      "amountByItem": "Giá trị theo mục",
+      "statusByInstitution": "Tình hình theo tổ chức tín dụng",
+      "statusByProvince": "Tình hình theo tỉnh / thành phố",
+      "statusByDistrict": "Tình hình theo quận / huyện",
+      "specialBondsRatio": "Tỷ lệ trái phiếu đặc biệt đăng trên sàn",
+      "onlineAuction": "Đấu giá trực tuyến"
+    },
+    "columns": {
+      "type": "Loại",
+      "item": "Mục",
+      "count": "Số lượng",
+      "amountVnd": "Số tiền (VND)",
+      "institution": "Tổ chức tín dụng",
+      "province": "Tỉnh / Thành phố",
+      "district": "Quận / Huyện",
+      "nplCount": "Số lượng NPL",
+      "outstandingPrincipalVnd": "Dư nợ gốc (VND)",
+      "collateralCount": "Số lượng TSBĐ",
+      "appraisedCollateralValueVnd": "Giá trị thẩm định TSBĐ (VND)",
+      "vamcAssetNpls": "NPL tài sản VAMC",
+      "ofWhichListed": "Trong đó đang đăng",
+      "ratio": "Tỷ lệ",
+      "notices": "Thông báo",
+      "won": "Trúng đấu giá",
+      "failedDiscontinued": "Không thành / Đã dừng"
+    },
+    "legends": {
+      "individual": "Cá nhân",
+      "foreigner": "Người nước ngoài",
+      "organization": "Tổ chức",
+      "total": "Tổng",
+      "unapproved": "Chưa duyệt",
+      "countApproved": "Số lượng (Đã duyệt)",
+      "amount": "Số tiền",
+      "npl": "NPL",
+      "collateral": "TSBĐ"
+    }
+  },
   "member": {
     "title": "Quản lý thành viên",
     "activeTitle": "Quản lý thành viên hoạt động",
