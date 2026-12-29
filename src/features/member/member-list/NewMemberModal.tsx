@@ -1012,8 +1012,12 @@ function MemberFormModalContent({
                     ? values.overseasAddress
                     : values.resAddr?.daddr,
                 // Vietnamese individual: the residence is also the permanent address (same as the user web).
+                // Foreigner: the detail reads the overseas address from the permanent one, the residence in
+                // Vietnam from address line 2 when the member signed up on the user web.
                 ...(isForeigner
-                  ? {}
+                  ? foreignerAddressType === 'OVERSEAS'
+                    ? { prmntDaddr: values.overseasAddress }
+                    : { mbrDaddr2: values.resAddr?.daddr }
                   : {
                       prmntMctpvCd: values.resAddr?.mctpvCd,
                       prmntDistCd: values.resAddr?.distCd,
