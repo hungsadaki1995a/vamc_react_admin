@@ -20,6 +20,15 @@ export interface NplItem {
   rprsDbtrCd?: string;
   dbtrCnt?: number;
   cltrAstCnt?: number;
+  /** First creditor institution. */
+  crdtrNm?: string;
+  bndMtrySeCd?: string;
+  /** Balance Reference Date, ddMMyyyy. */
+  blncCrtrDmy?: string;
+  /** Internal debt classification of the latest evaluation. */
+  bndClsfGrdCd?: string;
+  /** Members who watchlisted the NPL. */
+  itrstCnt?: number;
   loanExcnDmy?: string;
   loanMtryDmy?: string;
   crncCd?: string;
