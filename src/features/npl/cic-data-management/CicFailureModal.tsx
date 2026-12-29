@@ -1,36 +1,48 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
 import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { SysTable } from '@/components/common/sys-ui/SysListUi';
-import { mockFailures } from './cic-mock-data';
-import type { BulkUpload, UploadFailure } from './cic-mock-data';
+import { SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
+import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
+import type { CicUpload, CicUploadError } from '@/api/npl/cic-api';
+import PanelLoadError from '../_shared/PanelLoadError';
 import { formatCount, orDash } from './cic-utils';
+import { useCicUploadErrors } from './use-cic-data';
 import styles from './cic-data-management.module.scss';
 
-// Failure Details (VPA040100P04): rows of an uploaded file that could not be converted, by sheet and row.
+// Failure Details (VPA040100P04): cells of an uploaded file that could not be applied, by sheet and row.
 
-const COLUMNS: TableColumnsType<UploadFailure> = [
-  { title: 'Sheet, Row', dataIndex: 'sheetRow', width: 140, align: 'center' },
-  { title: 'Item Name', dataIndex: 'itemName', width: 220, ellipsis: true },
+const SHEET_LABELS: Record<CicUploadError['cicShetSeCd'], string> = {
+  DEBT: 'Debt',
+  CLTR: 'Collateral Asset',
+};
+
+const COLUMNS: TableColumnsType<CicUploadError> = [
   {
-    title: 'Input Value',
-    dataIndex: 'inputValue',
-    width: 200,
-    ellipsis: true,
-    render: (value?: string) => orDash(value),
+    title: 'Sheet, Row',
+    key: 'sheetRow',
+    width: 160,
+    align: 'center',
+    render: (_, row) => `${SHEET_LABELS[row.cicShetSeCd] ?? row.cicShetSeCd} ${row.rowNo ?? ''}`,
   },
-  { title: 'Error Details', dataIndex: 'errorDetails', ellipsis: true },
+  { title: 'Item Name', dataIndex: 'itemNm', width: 220, ellipsis: true, render: orDash },
+  { title: 'Input Value', dataIndex: 'inptVl', width: 200, ellipsis: true, render: orDash },
+  { title: 'Error Details', dataIndex: 'errMsg', ellipsis: true, render: orDash },
 ];
 
 export default function CicFailureModal({
   upload,
   onClose,
 }: {
-  upload: BulkUpload;
+  upload: CicUpload;
   onClose: () => void;
 }) {
-  const failures = useMemo(() => mockFailures(upload), [upload]);
+  const [page, setPage] = useState(1);
+  const { data, error, isFetching, refetch } = useCicUploadErrors(upload.cicUpldId, {
+    page,
+    size: SYS_CODE_PAGE_SIZE,
+  });
+  const total = data?.totalElements ?? 0;
 
   return (
     <SysFormModal
@@ -42,20 +54,31 @@ export default function CicFailureModal({
       closeLook="outline"
     >
       <div className={styles.failureSummary}>
-        <FileTypeIcon name={upload.fileName} size={16} />
-        <span className={styles.selectedFileName}>{upload.fileName}</span>
+        <FileTypeIcon name={upload.orgnlFileNm ?? ''} size={16} />
+        <span className={styles.selectedFileName}>{upload.orgnlFileNm}</span>
+        {/* Rows, not cells: one row can have several errors below. */}
         <span className={styles.failureCount}>
-          {formatCount(failures.length)} failures out of {formatCount(upload.totalCount)}
+          {formatCount(upload.failNocs)} failures out of {formatCount(upload.totNocs)}
         </span>
       </div>
-      <SysTable<UploadFailure>
-        className={styles.failureTable}
-        tableLayout="fixed"
-        rowKey={(row) => `${row.sheetRow}:${row.itemName}`}
-        columns={COLUMNS}
-        dataSource={failures}
-        scroll={{ y: 380 }}
-      />
+      {error ? (
+        <PanelLoadError error={error} onRetry={() => void refetch()} />
+      ) : (
+        <>
+          <SysTable<CicUploadError>
+            className={styles.failureTable}
+            tableLayout="fixed"
+            rowKey="cicUpldErrId"
+            columns={COLUMNS}
+            dataSource={data?.content ?? []}
+            loading={isFetching}
+            scroll={{ y: 380 }}
+          />
+          {total > SYS_CODE_PAGE_SIZE && (
+            <SysPager page={page} pageSize={SYS_CODE_PAGE_SIZE} total={total} onChange={setPage} />
+          )}
+        </>
+      )}
     </SysFormModal>
   );
 }

@@ -12,80 +12,48 @@ import {
   SysTable,
 } from '@/components/common/sys-ui/SysListUi';
 import { SYS_CODE_PAGE_SIZE } from '@/config/sys-constants';
+import { usePagedList } from '@/hooks/use-paged-list';
 import { formatSysDateTime } from '@/utils/system-utils';
+import type { CicRow, CicRowSearch, CicSearchType } from '@/api/npl/cic-api';
+import { useCodeGroups } from '../_shared/use-code-groups';
 import CicRecordDetailModal from './CicRecordDetailModal';
 import CicRecordFormModal from './CicRecordFormModal';
-import type { CicRecord, CicSheetConfig } from './cic-fields';
-import { buildColumns, downloadRecords, matchesSearch } from './cic-utils';
-import type { CicSearch } from './cic-utils';
+import type { CicSheetConfig } from './cic-fields';
+import { CIC_CODE_GROUPS, buildColumns } from './cic-utils';
+import { useCicRows, useDownloadCicRows } from './use-cic-data';
 import styles from './cic-data-management.module.scss';
 
 // Debt / Collateral Asset tab (VPA04010001): CIC source data converted into the Integrated Form sheet, all its
 // columns in the same order under their header groups, scrolled sideways (no fixed columns).
 
-/** Register popup target: `null` = closed, `'new'` = register mode, a record = edit mode. */
-type FormTarget = CicRecord | 'new' | null;
+/** Register popup target: `null` = closed, `'new'` = register mode, a row = edit mode. */
+type FormTarget = CicRow | 'new' | null;
 
 interface CicRecordTabProps {
   config: CicSheetConfig;
-  records: CicRecord[];
-  onChange: (records: CicRecord[]) => void;
-  /** Latest applied batch (ISO), shown after the total. */
-  lastAppliedAt?: string;
   canWrite: boolean;
 }
 
-export default function CicRecordTab({
-  config,
-  records,
-  onChange,
-  lastAppliedAt,
-  canWrite,
-}: CicRecordTabProps) {
-  const initialSearch: CicSearch = { by: config.searchOptions[0].value, keyword: '' };
-  const [draft, setDraft] = useState<CicSearch>(initialSearch);
-  const [applied, setApplied] = useState<CicSearch>(initialSearch);
-  const [page, setPage] = useState(1);
-  const [detailId, setDetailId] = useState<string | null>(null);
-  const [formTarget, setFormTarget] = useState<FormTarget>(null);
-  const [downloading, setDownloading] = useState(false);
-
-  const columns = useMemo(() => buildColumns(config), [config]);
-  const rows = useMemo(
-    () => records.filter((record) => matchesSearch(record, applied)),
-    [records, applied],
+export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
+  const list = usePagedList<CicRowSearch>(
+    { searchType: config.searchOptions[0].value, keyword: '' },
+    { pageSize: SYS_CODE_PAGE_SIZE },
   );
-  const pageRows = rows.slice((page - 1) * SYS_CODE_PAGE_SIZE, page * SYS_CODE_PAGE_SIZE);
-  const detail = detailId ? records.find((record) => record.id === detailId) : undefined;
+  const search: CicRowSearch = { ...list.applied, keyword: list.applied.keyword.trim() };
+  const { data, isFetching, refetch } = useCicRows(config.sheet, search, list.pageQuery);
+  const downloadExcel = useDownloadCicRows(config.sheet);
+  const codes = useCodeGroups(CIC_CODE_GROUPS);
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const [formTarget, setFormTarget] = useState<FormTarget>(null);
 
-  const search = (next: CicSearch) => {
-    setApplied(next);
-    setPage(1);
+  const columns = useMemo(() => buildColumns(config, codes), [config, codes]);
+  const total = data?.page.totalElements ?? 0;
+
+  const handleSearch = () => {
+    if (!list.search()) void refetch();
   };
-
   const handleReset = () => {
-    setDraft(initialSearch);
-    search(initialSearch);
-  };
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      await downloadRecords(config, rows);
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  /** Register (new or C01 overwrite of the same key) / edit; the edited record stays open in the detail popup. */
-  const handleSaved = (saved: CicRecord) => {
-    const exists = records.some((record) => record.id === saved.id);
-    onChange(
-      exists
-        ? records.map((record) => (record.id === saved.id ? saved : record))
-        : [...records, saved],
-    );
-    setFormTarget(null);
+    if (!list.reset()) void refetch();
   };
 
   return (
@@ -93,34 +61,36 @@ export default function CicRecordTab({
       <SysFilterPanel>
         <SysFilterItem label="Search" span={2}>
           <div className={styles.searchBy}>
-            <AppSelect<string>
+            <AppSelect<CicSearchType>
               className={styles.searchBySelect}
-              value={draft.by}
+              value={list.draft.searchType}
               options={config.searchOptions}
-              onChange={(by) => setDraft((current) => ({ ...current, by }))}
+              onChange={(searchType) => list.setDraft({ searchType })}
             />
             <TextInput
               className={styles.searchByInput}
-              value={draft.keyword}
+              value={list.draft.keyword}
               allowClear
               maxLength={100}
-              onChange={(event) =>
-                setDraft((current) => ({ ...current, keyword: event.target.value }))
-              }
-              onPressEnter={() => search(draft)}
+              onChange={(event) => list.setDraft({ keyword: event.target.value })}
+              onPressEnter={handleSearch}
             />
           </div>
         </SysFilterItem>
       </SysFilterPanel>
-      <SysSearchActions onReset={handleReset} onSearch={() => search(draft)} />
+      <SysSearchActions onReset={handleReset} onSearch={handleSearch} loading={isFetching} />
       <SysSectionHeader
-        total={rows.length}
-        totalNote={lastAppliedAt ? `, Last applied ${formatSysDateTime(lastAppliedAt)}` : undefined}
+        total={total}
+        totalNote={
+          data?.lastAppliedDt
+            ? `, Last applied ${formatSysDateTime(data.lastAppliedDt)}`
+            : undefined
+        }
         actions={
           <SysExcelButton
-            onClick={() => void handleDownload()}
-            loading={downloading}
-            disabled={rows.length === 0}
+            onClick={() => downloadExcel.mutate({ ...search, ...list.sort })}
+            loading={downloadExcel.isPending}
+            disabled={total === 0}
           />
         }
         primaryActions={
@@ -132,38 +102,39 @@ export default function CicRecordTab({
         }
       />
       <div className={styles.listBody}>
-        <SysTable<CicRecord>
+        <SysTable<CicRow>
           fill
           className={styles.sheetTable}
-          rowKey="id"
+          rowKey={config.idField}
           columns={columns}
-          dataSource={pageRows}
-          onRowClick={(record) => setDetailId(record.id)}
+          dataSource={data?.page.content ?? []}
+          loading={isFetching}
+          sort={list.sort}
+          onSortChange={list.setSort}
+          onRowClick={(row) => setDetailId(Number(row[config.idField]))}
         />
         <SysPager
-          page={page}
+          page={list.page}
           pageSize={SYS_CODE_PAGE_SIZE}
-          total={rows.length}
-          onChange={setPage}
+          total={total}
+          onChange={list.setPage}
         />
       </div>
 
-      {detail && (
+      {detailId !== null && (
         <CicRecordDetailModal
           config={config}
-          record={detail}
+          id={detailId}
           canWrite={canWrite}
-          onEdit={() => setFormTarget(detail)}
+          onEdit={setFormTarget}
           onClose={() => setDetailId(null)}
         />
       )}
+      {/* Over the detail popup, which stays open and reloads after an edit. */}
       {formTarget && (
         <CicRecordFormModal
-          key={formTarget === 'new' ? 'new' : formTarget.id}
           config={config}
-          record={formTarget === 'new' ? undefined : formTarget}
-          records={records}
-          onSaved={handleSaved}
+          row={formTarget === 'new' ? undefined : formTarget}
           onClose={() => setFormTarget(null)}
         />
       )}
