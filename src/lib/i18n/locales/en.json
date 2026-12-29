@@ -2823,6 +2823,25 @@
     }
   },
   "statistics": {
+    "loadError": "Failed to load the statistics.",
+    "retry": "Retry",
+    "calendar": {
+      "today": "Today",
+      "selectMonth": "Click to select the entire month",
+      "previousStartMonth": "Previous month (start date)",
+      "nextStartMonth": "Next month (start date)",
+      "previousEndMonth": "Previous month (end date)",
+      "nextEndMonth": "Next month (end date)",
+      "weekdays": {
+        "sun": "SUN",
+        "mon": "MON",
+        "tue": "TUE",
+        "wed": "WED",
+        "thu": "THU",
+        "fri": "FRI",
+        "sat": "SAT"
+      }
+    },
     "breadcrumbRoot": "Statistics",
     "period": "Period",
     "viewBy": "View By",

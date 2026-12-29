@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import {
   downloadCollateralStatisticsExcel,
@@ -26,6 +25,7 @@ import { useApiDownload } from '@/hooks/use-api-action';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useLocaleStore } from '@/stores/locale-store';
 import { useStatisticsFilterStore } from './statistics-filter-store';
+import type { PeriodFilter } from './statistics.types';
 
 // Data hooks for the 5 Statistics screens (VPA08010001–VPA08050001).
 // All query keys include `locale` so switching VI/EN refetches server-localized labels immediately.
@@ -110,17 +110,13 @@ export function useDownloadPlatformUsageExcel() {
 }
 
 /**
- * Syncs the displayed period inputs when the backend clamps `fromDt`/`toDt`
- * to `dataStartDt` (e.g. default 6-month query when data starts more recently).
+ * Period shown in the filter bar. The server may clamp `fromDt` / `toDt` (e.g. to the first day with data), and
+ * each screen has its own first day, so the clamped period is only displayed: the shared filter keeps what was chosen.
  */
-export function useSyncStatisticsPeriod(period?: StatisticsPeriodMeta | null) {
-  const fromDt = period?.fromDt;
-  const toDt = period?.toDt;
-  useEffect(() => {
-    if (!fromDt || !toDt) return;
-    const { draft, setDraft } = useStatisticsFilterStore.getState();
-    if (draft.startDate !== fromDt || draft.endDate !== toDt) {
-      setDraft({ ...draft, startDate: fromDt, endDate: toDt });
-    }
-  }, [fromDt, toDt]);
+export function useDisplayedPeriod(period?: StatisticsPeriodMeta | null): PeriodFilter {
+  const draft = useStatisticsFilterStore((s) => s.draft);
+  const applied = useStatisticsFilterStore((s) => s.applied);
+  const isEdited = draft.startDate !== applied.startDate || draft.endDate !== applied.endDate;
+  if (isEdited || !period?.fromDt || !period.toDt) return draft;
+  return { ...draft, startDate: period.fromDt, endDate: period.toDt };
 }

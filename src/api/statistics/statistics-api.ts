@@ -25,6 +25,8 @@ export interface StatisticsPeriodMeta {
   asOfDt?: string | null;
   statsDt?: string | null;
   dataStartDt?: string | null;
+  /** Earliest `toDt` the server accepts (first closed day); null before the first aggregation. */
+  minToDt?: string | null;
   chartUnit?: StatsChartUnit | null;
   estimated?: boolean;
 }

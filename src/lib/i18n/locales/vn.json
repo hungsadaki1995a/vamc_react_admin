@@ -2823,6 +2823,25 @@
     }
   },
   "statistics": {
+    "loadError": "Không thể tải số liệu thống kê.",
+    "retry": "Thử lại",
+    "calendar": {
+      "today": "Hôm nay",
+      "selectMonth": "Bấm để chọn cả tháng",
+      "previousStartMonth": "Tháng trước (ngày bắt đầu)",
+      "nextStartMonth": "Tháng sau (ngày bắt đầu)",
+      "previousEndMonth": "Tháng trước (ngày kết thúc)",
+      "nextEndMonth": "Tháng sau (ngày kết thúc)",
+      "weekdays": {
+        "sun": "CN",
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7"
+      }
+    },
     "breadcrumbRoot": "Thống kê",
     "period": "Thời gian",
     "viewBy": "Xem theo",
@@ -2839,7 +2858,7 @@
     "viewByOptions": {
       "institution": "Theo tổ chức tín dụng",
       "province": "Theo tỉnh / thành phố",
-      "district": "Theo quận / huyện"
+      "district": "Theo phường / xã"
     },
     "granularity": {
       "daily": "Theo ngày",
@@ -2877,7 +2896,7 @@
       "amountByItem": "Giá trị theo mục",
       "statusByInstitution": "Tình hình theo tổ chức tín dụng",
       "statusByProvince": "Tình hình theo tỉnh / thành phố",
-      "statusByDistrict": "Tình hình theo quận / huyện",
+      "statusByDistrict": "Tình hình theo phường / xã",
       "specialBondsRatio": "Tỷ lệ trái phiếu đặc biệt đăng trên sàn",
       "onlineAuction": "Đấu giá trực tuyến"
     },
@@ -2888,7 +2907,7 @@
       "amountVnd": "Số tiền (VND)",
       "institution": "Tổ chức tín dụng",
       "province": "Tỉnh / Thành phố",
-      "district": "Quận / Huyện",
+      "district": "Phường / Xã",
       "nplCount": "Số lượng NPL",
       "outstandingPrincipalVnd": "Dư nợ gốc (VND)",
       "collateralCount": "Số lượng TSBĐ",
