@@ -122,6 +122,8 @@ export interface ContractTermination {
   /** CMPL fulfilled, CNCL early termination, EXPR expired. */
   endRsnCd?: string;
   docStatusCd?: string;
+  /** The draft can be started or changed (once the contract has its document number). */
+  editable?: boolean;
   atrzEmpNo?: string;
   atrzEmpNm?: string;
   sgnRqstDt?: string;

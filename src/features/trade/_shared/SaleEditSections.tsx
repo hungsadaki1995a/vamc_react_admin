@@ -441,6 +441,20 @@ export function TerminationDraftSection({
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
       <div className={form.table}>
+        {terminationForm.documentNoMissing && (
+          <div className={form.row}>
+            <Field label={bc('documentNo')} required error={errors.docNo}>
+              <TextInput
+                aria-label={bc('documentNo')}
+                maxLength={50}
+                disabled={!editable}
+                status={errors.docNo ? 'error' : undefined}
+                value={values.docNo}
+                onChange={(e) => change({ docNo: e.target.value })}
+              />
+            </Field>
+          </div>
+        )}
         <div className={form.row}>
           <Field label={bc('termination.reason')} required error={errors.reason}>
             <AppSelect<string>

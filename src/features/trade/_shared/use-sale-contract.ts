@@ -4,6 +4,7 @@ import {
   createExtensionAnnex,
   getBrokerageContract,
   registerSaleResult,
+  saveBrokerageContractDraft,
   saveSaleResult,
   saveTermination,
 } from '@/api/trade/brokerage-contract-api';
@@ -108,9 +109,25 @@ export const useRegisterSaleResult = () => useSaleResult(registerSaleResult);
 export const useCreateExtensionAnnex = () =>
   useApiAction(({ id }: { id: string }) => createExtensionAnnex(id), { invalidate: AFTER_WRITE });
 
+/** `documentNo`: the number a contract without one gets first. */
 export const useSaveTermination = () =>
   useApiAction(
-    ({ kind, id, body }: { kind: ContractKind; id: string; body: TerminationRequest }) =>
-      saveTermination(kind, id, body),
+    async ({
+      kind,
+      id,
+      documentNo,
+      body,
+    }: {
+      kind: ContractKind;
+      id: string;
+      documentNo?: string;
+      body: TerminationRequest;
+    }) => {
+      if (documentNo) {
+        const numbered = await saveBrokerageContractDraft(kind, id, { ctrDocNum: documentNo });
+        if (!numbered.success) throw new Error(numbered.message);
+      }
+      return saveTermination(kind, id, body);
+    },
     { invalidate: AFTER_WRITE },
   );
