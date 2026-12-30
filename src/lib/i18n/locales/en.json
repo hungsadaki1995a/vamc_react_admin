@@ -233,6 +233,18 @@
         "bodyVnRequired": "Body (VN) is required."
       },
       "orgChart": {
+        "title": "Organization Chart Management",
+        "contentManagement": "Content Management",
+        "aboutManagement": "About VAMC Management",
+        "chartImage": "Chart Image ({{lang}})",
+        "body": "Body ({{lang}})",
+        "preview": "Preview",
+        "upload": "Upload File",
+        "remove": "Remove {{label}}",
+        "dropImage": "Drop an image here.",
+        "noImage": "No image attached.",
+        "imageNotFound": "The image could not be found.",
+        "reuploadImage": "The image could not be found. Upload it again and save your changes.",
         "loadFailed": "The organization chart could not be loaded.",
         "invalidImage": "Only PNG, JPG, JPEG files of 10MB or less can be uploaded.",
         "imageVnRequired": "Organization Chart Image (VN) is required.",
