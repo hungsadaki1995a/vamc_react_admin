@@ -340,6 +340,9 @@ export default function LiveAuctionDetailPopup({
               >
                 <InfoTable>
                   <InfoRow>
+                    <InfoField label="Present">{summary.presentCount ?? 0}</InfoField>
+                  </InfoRow>
+                  <InfoRow>
                     <InfoField label="Participation Confirmed">
                       {summary.registeredCount ?? 0}
                     </InfoField>
@@ -366,7 +369,7 @@ export default function LiveAuctionDetailPopup({
                   </InfoRow>
                   <InfoRow>
                     <InfoField label="Participants">
-                      Bidding {summary.participatingCount ?? 0} / Participation Confirmed{' '}
+                      Present {summary.presentCount ?? 0} / Participation Confirmed{' '}
                       {summary.registeredCount ?? 0}
                     </InfoField>
                   </InfoRow>
@@ -508,7 +511,7 @@ function PhaseTimeLeft({
   return <>Time Left {countdownText(remaining)}</>;
 }
 
-/** Answer of the highest bidder. The server does not tell when it was given. */
+/** Answer of the highest bidder; no answer in time counts as a confirmation. */
 function AwardResponse({
   summary,
   receivedAt,
@@ -519,15 +522,16 @@ function AwardResponse({
   currency: string;
 }) {
   const resumed = summary.auctnPhsCd === 'RB' && isLiveStatus(summary.auctnSttsCd);
+  const answeredAt = summary.awrdRspnDt ? ` (${formatSysDateTime(summary.awrdRspnDt)})` : '';
   return (
     <InfoSection number={2} title="Award Response">
       <InfoTable>
         <InfoRow>
           <InfoField label="Award Response">
             {isAuctionEnded(summary.auctnSttsCd) ? (
-              'Confirmed'
+              `${summary.awrdRspnCd === 'NR' ? 'Confirmed automatically, no response' : 'Confirmed'}${answeredAt}`
             ) : resumed ? (
-              'Declined'
+              `Declined${answeredAt}`
             ) : (
               <>
                 Awaiting Response (<PhaseTimeLeft summary={summary} receivedAt={receivedAt} />)
@@ -538,8 +542,8 @@ function AwardResponse({
         {resumed && (
           <InfoRow>
             <InfoField label="Resumed">
-              Highest bid {moneyText(summary.currentHighestBid, currency)}, 3-minute resumption
-              (ends {timeText(summary.phsEndDt)})
+              Next highest price {moneyText(summary.nextHighestPrice, currency)}, 3-minute
+              resumption (ends {timeText(summary.phsEndDt)})
             </InfoField>
           </InfoRow>
         )}

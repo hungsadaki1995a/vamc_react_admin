@@ -22,8 +22,8 @@ import { useLiveParticipants, useReenterBidder, useResendRoomPassword } from './
 import styles from '../_shared/auction.module.scss';
 
 // Bidder Attendance of Live Auction Management Detail (VPA060503P01, step 2) with [Forced Removal] / [Re-entry] and
-// [Resend Bidding Room Password] to the selected bidders. The server decides which one a bidder allows; it does not
-// tell who is in the room, so "Present" is not shown.
+// [Resend Bidding Room Password] to the selected bidders. The server decides which one a bidder allows.
+// "Present" = entered the Bidding Room, whatever happened to the bidder later.
 
 const PAGE_SIZE = 10;
 
@@ -106,12 +106,19 @@ export default function LiveParticipants({
 
   const columns: TableColumnsType<BidderItem> = [
     { title: 'Bidder No.', dataIndex: 'bdrNo', width: 219, align: 'center', sorter: true },
-    { title: 'Login ID', dataIndex: 'lgnId', width: 219, render: (v?: string) => v || '-' },
+    {
+      title: 'Login ID',
+      dataIndex: 'lgnId',
+      width: 219,
+      sorter: true,
+      render: (v?: string) => v || '-',
+    },
     {
       title: 'Member Name',
       dataIndex: 'aplcntNm',
       width: 219,
       align: 'center',
+      sorter: true,
       render: (v?: string) => v || '-',
     },
     {
@@ -119,13 +126,16 @@ export default function LiveParticipants({
       dataIndex: 'ptcpRsltCd',
       width: 219,
       align: 'center',
-      render: (v?: string) => codeText(BIDDER_PARTICIPATION_RESULT, v),
+      sorter: true,
+      render: (v: string | undefined, row) =>
+        !v && row.entered ? 'Present' : codeText(BIDDER_PARTICIPATION_RESULT, v),
     },
     {
       title: 'Forced Removal',
-      key: 'actions',
+      key: 'removal',
       width: 219,
       align: 'center',
+      sorter: true,
       render: (_, row) => {
         if (canWrite && row.availableActions?.includes('REMOVE')) {
           return (
@@ -161,7 +171,7 @@ export default function LiveParticipants({
       />
       <StatusCounts
         items={[
-          { label: 'Bidding', count: summary.participatingCount },
+          { label: 'Present', count: summary.presentCount },
           { label: 'Participation Confirmed', count: summary.registeredCount },
         ]}
         action={
