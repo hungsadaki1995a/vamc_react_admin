@@ -77,7 +77,7 @@ export default function AuctionDetailPopup({
     <AuctionPopup
       title="Auction Registration Detail"
       onCancel={onClose}
-      cancelText={SYS_DIALOG_LABELS.close}
+      cancelText="Close"
       onSubmit={canWrite && auction ? () => onEdit(auctnNo) : undefined}
       submitText="Edit"
       submitDisabled={!auction?.editable && !auction?.postingEditable}

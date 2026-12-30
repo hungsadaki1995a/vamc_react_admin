@@ -212,7 +212,7 @@ export default function LiveAuctionDetailPopup({
       title="Live Auction Management Detail"
       headingActions={<SysButton onClick={() => setSubPopup('history')}>View History</SysButton>}
       onCancel={form ? closeForm : onClose}
-      cancelText={form ? SYS_DIALOG_LABELS.cancel : SYS_DIALOG_LABELS.close}
+      cancelText={form ? 'Cancel' : 'Close'}
       onSubmit={form ? () => void handleSave() : canEdit ? startEdit : undefined}
       submitText={form ? 'Save' : 'Edit'}
       submitting={saveFollowUp.isPending}
