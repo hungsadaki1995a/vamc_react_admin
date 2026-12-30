@@ -142,10 +142,7 @@ export default function AuctionFollowUpStep({
                   <>
                     {contractText(followUp)}
                     {!followUp.sgndCpySttsCd && (
-                      <span className={styles.muted}>
-                        {'  '}
-                        {t('auction.live.afterSignedCopy')}
-                      </span>
+                      <span className={styles.note}>{t('auction.live.afterSignedCopy')}</span>
                     )}
                   </>
                 )}

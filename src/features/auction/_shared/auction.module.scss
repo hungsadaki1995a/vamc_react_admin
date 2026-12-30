@@ -13,6 +13,7 @@ $text-faint: var(--color-gray-500, #a8b2c8);
 $blue: var(--color-blue-600, #005be2);
 $blue-line: var(--color-blue-500, #1876ff);
 $danger: var(--color-red-600, #e62e44);
+$icon: var(--color-navy-500, #666699);
 
 /* The bundled font is named "Pretendard Variable"; the antd theme asks for "Pretendard" and falls back. */
 @mixin design-font {
@@ -38,6 +39,12 @@ $danger: var(--color-red-600, #e62e44);
 }
 
 .muted {
+  color: $text-sub;
+}
+
+/* Note after a value. */
+.note {
+  margin-left: 9px;
   color: $text-sub;
 }
 
@@ -101,8 +108,18 @@ $danger: var(--color-red-600, #e62e44);
 
   letter-spacing: -0.02em;
 
+  /* The design draws the 1px frame inside the popup: 33px title bar, 1136px content, 32px / 24px sides. */
+  :global(.ant-modal-header) {
+    min-height: 32px;
+    padding-block: 7px 8px;
+  }
+
+  :global(.ant-modal-title) {
+    line-height: 16px;
+  }
+
   :global(.ant-modal-body) {
-    padding-bottom: 20px;
+    padding: 24px 31px 20px;
   }
 
   /* The root already pads the number by 11px. */
@@ -119,11 +136,24 @@ $danger: var(--color-red-600, #e62e44);
   }
 
   :global(.ant-modal-footer) {
-    padding: 0 32px 24px;
+    padding: 0 31px 23px;
     border-top: none;
   }
 
+  /* A title row with a button is as high as the button. */
+  [data-actions] {
+    min-height: 32px;
+
+    button {
+      margin: 0;
+    }
+  }
+
   @include bp.mobile {
+    :global(.ant-modal-body) {
+      padding: 16px 12px 20px;
+    }
+
     :global(.ant-modal-footer) {
       padding: 0 12px 16px;
     }
@@ -148,6 +178,37 @@ $danger: var(--color-red-600, #e62e44);
   flex-direction: column;
   gap: 20px;
   font-size: 13px;
+  /* antd's Spin around the block sets its own line height. */
+  line-height: 18px;
+}
+
+/* ── Summary ───────────────────────────────────────────────────────────── */
+/* Five texts of the same width; the line stands in the middle of the 41px between two of them. */
+.summary.summary {
+  grid-template-columns: calc((100% - 164px) / 5) repeat(4, minmax(0, 1fr));
+  padding-block: 18px;
+
+  > div > div {
+    padding-top: 0;
+  }
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    /* First of a line of two. */
+    > div:nth-child(odd) {
+      padding-left: 0;
+      border-left: none;
+    }
+  }
+}
+
+/* ── Step block title ──────────────────────────────────────────────────── */
+.popup [data-phase] button[aria-expanded] {
+  display: inline-flex;
+  padding: 0;
+  font-size: 16px;
+  color: $icon;
 }
 
 /* Title of a form document. */
@@ -330,9 +391,15 @@ $danger: var(--color-red-600, #e62e44);
   justify-content: center;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 43px;
+  min-height: 42px;
   padding: 5px 7px;
   overflow-wrap: anywhere;
+}
+
+/* 44px a row with its line; the first one also holds the top line of the table. */
+.row + .row .infoValue {
+  min-height: 43px;
+  padding-top: 6px;
 }
 
 .infoText {
@@ -403,7 +470,7 @@ $danger: var(--color-red-600, #e62e44);
 
 .counter {
   font-size: 12px;
-  line-height: 16px;
+  line-height: 18px;
   text-align: right;
   color: $text-faint;
 
@@ -655,6 +722,14 @@ $danger: var(--color-red-600, #e62e44);
     min-width: 0;
   }
 
+  > :global(.ant-select) {
+    padding-left: 7px;
+  }
+
+  > :global(.ant-input-affix-wrapper) {
+    padding-right: 7px;
+  }
+
   &[data-button] {
     gap: 8px;
   }
@@ -695,7 +770,22 @@ $danger: var(--color-red-600, #e62e44);
 .tableFrame {
   display: flex;
   flex-direction: column;
-  height: var(--frame-height, 316px);
+  height: var(--frame-height, 315px);
+
+  /* 34px header and 38px rows, also with a small button in the row. */
+  :global(.ant-table-thead > tr > th) {
+    height: 33px;
+    padding-block: 6px !important;
+  }
+
+  :global(.ant-table-tbody > tr.ant-table-row > td) {
+    padding-block: 6px !important;
+  }
+
+  /* The rows end above the frame: the last one keeps its line. */
+  :global(.ant-table-tbody > tr.ant-table-row:last-child > td) {
+    border-bottom: 1px solid $border-subtle !important;
+  }
 }
 
 .link {

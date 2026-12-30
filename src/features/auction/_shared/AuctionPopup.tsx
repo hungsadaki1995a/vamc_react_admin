@@ -83,7 +83,11 @@ export default function AuctionPopup({
     >
       <div ref={setContent} className={form.content}>
         {heading && (
-          <div className={form.titleRow} data-align={headingAlign}>
+          <div
+            className={form.titleRow}
+            data-align={headingAlign}
+            data-actions={headingActions ? '' : undefined}
+          >
             <h2>{heading}</h2>
             {headingActions}
           </div>

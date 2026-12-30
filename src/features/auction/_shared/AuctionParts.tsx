@@ -131,7 +131,7 @@ export interface SummaryItem {
 /** Grey card with the main values of a detail popup. */
 export function AuctionSummary({ items }: { items: SummaryItem[] }) {
   return (
-    <div className={form.summary}>
+    <div className={`${form.summary} ${styles.summary}`}>
       {items.map((item) => (
         <div key={item.label}>
           <span>{item.label}</span>
