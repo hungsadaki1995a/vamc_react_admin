@@ -4,6 +4,7 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import {
   closeLiveAuction,
+  extendAuction,
   getAuctionRecord,
   getBiddersByAuction,
   getLiveAuction,
@@ -14,6 +15,7 @@ import {
   openAuctionMinutes,
   reenterLiveBidder,
   removeLiveBidder,
+  resendRoomPassword,
   startLiveAuction,
   suspendAuction,
 } from '@/api/auction/auction-api';
@@ -159,8 +161,20 @@ export function useReenterBidder(auctnNo: string) {
   });
 }
 
+export function useResendRoomPassword(auctnNo: string) {
+  return useApiAction((bdrNos: string[]) => resendRoomPassword(auctnNo, bdrNos), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
 export function useOpenAuctionMinutes() {
   return useApiDownload(openAuctionMinutes);
+}
+
+export function useExtendAuction(auctnNo: string) {
+  return useApiAction((auctnEndDt: string) => extendAuction(auctnNo, auctnEndDt), {
+    invalidate: [LIVE_KEYS.domain],
+  });
 }
 
 export function useSuspendAuction() {

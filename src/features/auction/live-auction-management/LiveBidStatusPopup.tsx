@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { SysButton, SysTable } from '@/components/common/sys-ui/SysListUi';
-import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
+import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionBid } from '@/api/auction/auction-api';
@@ -19,11 +19,15 @@ import {
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
-import { useLiveMonitor, useNow, useSuspendAuction } from './use-live-auctions';
+import { useExtendAuction, useLiveMonitor, useNow, useSuspendAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Bid Status popup (VPA060503P03): figures and bid log of a running auction, refreshed by polling the
-// snapshot. [Extend] of the design has no API; [Suspend Auction] ends the auction and cancels its bids.
+// snapshot. [Extend] moves the end during the regular bidding; [Suspend Auction] ends the auction and cancels
+// its bids.
+
+/** Fixed on the server too. */
+const EXTENSION_MINUTES = 15;
 
 function bidColumns(currency: string): TableColumnsType<AuctionBid> {
   return [
@@ -74,6 +78,7 @@ export default function LiveBidStatusPopup({
   const { toast } = useNotify();
   const { confirm, alert } = useSysDialogs();
   const suspendAuction = useSuspendAuction();
+  const extendAuction = useExtendAuction(auctnNo);
 
   const summary = data?.summary;
   const live = isLiveStatus(summary?.auctnSttsCd);
@@ -88,6 +93,39 @@ export default function LiveBidStatusPopup({
   const phase = AUCTION_PHASE_LABELS[summary?.auctnPhsCd ?? ''];
   const remainingMs = endDt ? dayjs(endDt).valueOf() - serverNow : 0;
   const canSuspend = Boolean(summary?.availableActions?.includes('SUSPEND'));
+
+  const canExtend = Boolean(summary?.availableActions?.includes('EXTEND'));
+
+  const handleExtend = () => {
+    // The end the user confirms: the server refuses it when the auction was extended meanwhile.
+    const before = summary?.auctnEndDt;
+    if (!before) return;
+    confirm({
+      content: (
+        <>
+          <div>{AUCTION_MESSAGES.confirmExtend(EXTENSION_MINUTES)}</div>
+          <div>
+            {AUCTION_MESSAGES.extendEndTime(
+              formatSysDateTime(before),
+              formatSysDateTime(
+                dayjs(before).add(EXTENSION_MINUTES, 'minute').format('YYYY-MM-DDTHH:mm:ss'),
+              ),
+            )}
+          </div>
+        </>
+      ),
+      okText: 'Extend',
+      cancelText: SYS_DIALOG_LABELS.cancel,
+      onOk: async () => {
+        try {
+          await extendAuction.mutateAsync(before);
+          toast.success(SYS_MESSAGES.updated);
+        } catch (e) {
+          alert(errorMessage(e));
+        }
+      },
+    });
+  };
 
   const handleSuspend = () =>
     confirm({
@@ -157,6 +195,11 @@ export default function LiveBidStatusPopup({
                   label: live && phase ? phase : `Auction End (${formatSysDateTime(endDt)})`,
                   value: live ? countdownText(remainingMs) : '-',
                   tone: live && remainingMs < 60_000 ? 'danger' : undefined,
+                  action: canWrite && (
+                    <SysButton size="small" disabled={!canExtend} onClick={handleExtend}>
+                      Extend
+                    </SysButton>
+                  ),
                 },
               ]}
             />

@@ -488,7 +488,14 @@ export const refundBidderDeposit = (bdrNo: string, rfndCmptnDate: string) =>
 
 /** AUCTN_PHS_CD while in progress: RG bidding, AR award response (2 min), RB resumed bidding (3 min). */
 export type AuctionPhase = 'RG' | 'AR' | 'RB';
-export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND' | 'CERTIFICATE' | 'RECORD';
+export type LiveAuctionAction =
+  | 'START'
+  | 'CLOSE'
+  | 'EXTEND'
+  | 'SUSPEND'
+  | 'RESEND_ROOM_PASSWORD'
+  | 'CERTIFICATE'
+  | 'RECORD';
 
 /** One valid bid. */
 export interface AuctionBid {
@@ -594,8 +601,16 @@ export const removeLiveBidder = (auctnNo: string, bdrNo: string, reason: string)
 export const reenterLiveBidder = (auctnNo: string, bdrNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/re-enter`, {});
 
+/** Emails a new Bidding Room password to each bidder (1–500), all or nothing; the previous one stops working. */
+export const resendRoomPassword = (auctnNo: string, bdrNos: string[]) =>
+  apiPost<null>(`${live(auctnNo)}/room-password/resend`, { bdrNos });
+
 /** Opens the auction minutes (15-ĐDG, PDF) in a new tab; awarded auctions only. */
 export const openAuctionMinutes = (auctnNo: string) => openAttachment(`${live(auctnNo)}/minutes`);
+
+/** Regular bidding only: moves the end by 15 minutes. `auctnEndDt` is the end shown; 409 when it has changed. */
+export const extendAuction = (auctnNo: string, auctnEndDt: string) =>
+  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/extend`, { auctnEndDt });
 
 /** AN / IP / PS → CN: ends the auction and cancels its bids; it is held again through a re-notice. */
 export const suspendAuction = (auctnNo: string) =>

@@ -90,6 +90,8 @@ export interface InfoCard {
   label: string;
   value: ReactNode;
   tone?: 'primary' | 'danger';
+  /** Button next to the value. */
+  action?: ReactNode;
 }
 
 /** Bordered figure cards of the live monitor. */
@@ -99,9 +101,12 @@ export function InfoCards({ cards }: { cards: InfoCard[] }) {
       {cards.map((card) => (
         <div key={card.label} className={styles.card}>
           <span className={styles.cardLabel}>{card.label}</span>
-          <span className={styles.cardValue} data-tone={card.tone}>
-            {card.value ?? '-'}
-          </span>
+          <div className={styles.rowActions}>
+            <span className={styles.cardValue} data-tone={card.tone}>
+              {card.value ?? '-'}
+            </span>
+            {card.action}
+          </div>
         </div>
       ))}
     </div>

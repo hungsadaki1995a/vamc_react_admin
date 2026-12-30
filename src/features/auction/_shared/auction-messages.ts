@@ -11,6 +11,9 @@ export const AUCTION_MESSAGES = {
   get confirmSuspend() {
     return i18n.t('messages.auction.confirmSuspend');
   },
+  confirmExtend: (minutes: number) => i18n.t('messages.auction.confirmExtend', { minutes }),
+  extendEndTime: (before: string, after: string) =>
+    i18n.t('messages.auction.extendEndTime', { before, after }),
   get loadFailed() {
     return i18n.t('messages.auction.loadFailed');
   },
@@ -52,6 +55,14 @@ export const AUCTION_MESSAGES = {
     return i18n.t('messages.auction.confirmWithdraw');
   },
   confirmReenter: (bdrNo: string) => i18n.t('messages.auction.confirmReenter', { bdrNo }),
+  confirmResendPassword: (count: number) =>
+    i18n.t('messages.auction.confirmResendPassword', { count }),
+  get selectResendTargets() {
+    return i18n.t('messages.auction.selectResendTargets');
+  },
+  get passwordSent() {
+    return i18n.t('messages.auction.passwordSent');
+  },
   get removalReasonRequired() {
     return i18n.t('messages.auction.removalReasonRequired');
   },
