@@ -169,10 +169,15 @@ export default function PurchaseApplicationManagement() {
         ),
         column(t('trade.common.documentStatus'), 'documentStatus', 170, (row) => {
           const info = documentOf(row);
-          return info ? (
-            <StatusBadge color={info.color}>{common(`documentStatuses.${info.state}`)}</StatusBadge>
-          ) : (
-            '-'
+          if (!info) return '-';
+          // Figma: red here with the number of missing documents (orange without it in the sale list).
+          const missing = info.state === 'notReceived';
+          return (
+            <StatusBadge color={missing ? 'red' : info.color}>
+              {missing && row.missingDocumentCount
+                ? common('form.notReceivedCount', { count: row.missingDocumentCount })
+                : common(`documentStatuses.${info.state}`)}
+            </StatusBadge>
           );
         }),
         column(t('trade.common.action'), 'action', 160, (row) => {

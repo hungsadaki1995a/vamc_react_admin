@@ -108,6 +108,8 @@ export interface TradeApplicationListItem {
    */
   activePurchaseCtrtCd?: string;
   activePurchaseCtrtNo?: string;
+  /** Purchase only: required documents still missing while Additional Information Required. */
+  missingDocumentCount?: number;
   /** TODO(schema): list DTO omits member company/affiliation (`orgnzNm`). */
   atrzCmptnDt?: string;
   esntlDcmntScnFile?: string;
