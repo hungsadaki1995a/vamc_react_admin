@@ -6,6 +6,7 @@ import type {
   DepositChangeReasonType,
   DepositProcessing,
 } from '@/api/auction/auction-api';
+import { DEPOSIT_CHANGE_REASON_OPTIONS } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { EMPTY_FILE_DRAFT, fileCount } from '../_shared/file-draft';
 import type { FileDraft } from '../_shared/file-draft';
@@ -33,7 +34,10 @@ export interface BidderForm {
 }
 
 export type BidderFormErrors = Partial<
-  Record<'documents' | 'withdrawalReason' | 'changeType' | 'changeReason', string>
+  Record<
+    'documents' | 'withdrawalReason' | 'changeType' | 'changeReasonType' | 'changeReason',
+    string
+  >
 >;
 
 type Items = Pick<BidderForm, 'identityChecked' | 'documentSubmitted' | 'depositPaid' | 'feePaid'>;
@@ -57,6 +61,12 @@ export function toBidderForm(bidder: BidderItem): BidderForm {
   };
 }
 
+/** The server stores "<reason type>: " in front of the reason, within the same 1,000 characters. */
+function changeReasonMax(type?: DepositChangeReasonType): number {
+  const label = DEPOSIT_CHANGE_REASON_OPTIONS.find(({ value }) => value === type)?.label;
+  return label ? BIDDER_REASON_MAX - `${label}: `.length : BIDDER_REASON_MAX;
+}
+
 export function validateBidderForm(bidder: BidderItem, form: BidderForm): BidderFormErrors {
   const errors: BidderFormErrors = {};
   const filesChanged = form.documents.added.length + form.documents.removed.length > 0;
@@ -74,8 +84,17 @@ export function validateBidderForm(bidder: BidderItem, form: BidderForm): Bidder
   if (form.change && !form.change.type) {
     errors.changeType = AUCTION_MESSAGES.fieldRequired('Change Type');
   }
-  if (form.change && !form.change.reason.trim()) {
-    errors.changeReason = AUCTION_MESSAGES.fieldRequired('Change Reason');
+  if (form.change && !form.change.reasonType) {
+    errors.changeReasonType = AUCTION_MESSAGES.fieldRequired('Reason Type');
+  }
+  if (form.change) {
+    const reason = form.change.reason.trim();
+    const max = changeReasonMax(form.change.reasonType);
+    if (!reason) {
+      errors.changeReason = AUCTION_MESSAGES.fieldRequired('Change Reason');
+    } else if (reason.length > max) {
+      errors.changeReason = AUCTION_MESSAGES.maxLength(max);
+    }
   }
   return errors;
 }

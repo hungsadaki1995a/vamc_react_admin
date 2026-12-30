@@ -206,10 +206,13 @@ export const AUCTION_APPROVAL_OPTIONS = [
   ALL_OPTION,
   ...toOptions(AUCTION_APPROVAL_STATUS).filter(({ value }) => value !== 'DR'),
 ];
-/** Types a deposit can be changed to. */
-export const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(
-  ({ value }) => value !== 'RF',
-);
+const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(({ value }) => value !== 'RF');
+/** Types the deposit can be changed to: not the current one, and the contract deposit only for the winner. */
+export function depositChangeOptions(bidder: BidderItem) {
+  return DEPOSIT_CHANGE_OPTIONS.filter(({ value }) => value !== bidder.dpstPrcsCd).map(
+    (option) => ({ ...option, disabled: option.value === 'CV' && !bidder.winner }),
+  );
+}
 /** The two exceptions that allow [Change Processing]. */
 export const DEPOSIT_CHANGE_REASON_OPTIONS = [
   { value: 'FM', label: 'Force Majeure' },
