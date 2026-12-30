@@ -592,6 +592,8 @@
       "confirmStartLive": "Start live auction {{auctnNo}}?",
       "confirmCloseLive": "Close live auction {{auctnNo}}?",
       "confirmSuspend": "Suspend this auction?",
+      "confirmExtend": "Extend the auction End Time by {{minutes}} minutes?",
+      "extendEndTime": "End Time : {{before}} -> {{after}}",
       "confirmDeleteOne": "Delete this auction?",
       "loadFailed": "Unable to load the auction.",
       "approverRequired": "Please select an approver.",

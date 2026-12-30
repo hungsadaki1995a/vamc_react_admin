@@ -4,6 +4,7 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import {
   closeLiveAuction,
+  extendAuction,
   getAuctionRecord,
   getBiddersByAuction,
   getLiveAuction,
@@ -161,6 +162,12 @@ export function useReenterBidder(auctnNo: string) {
 
 export function useOpenAuctionMinutes() {
   return useApiDownload(openAuctionMinutes);
+}
+
+export function useExtendAuction(auctnNo: string) {
+  return useApiAction((auctnEndDt: string) => extendAuction(auctnNo, auctnEndDt), {
+    invalidate: [LIVE_KEYS.domain],
+  });
 }
 
 export function useSuspendAuction() {

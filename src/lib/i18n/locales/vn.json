@@ -592,6 +592,8 @@
       "confirmStartLive": "Bắt đầu phiên đấu giá trực tuyến {{auctnNo}}?",
       "confirmCloseLive": "Đóng phiên đấu giá trực tuyến {{auctnNo}}?",
       "confirmSuspend": "Tạm dừng phiên đấu giá này?",
+      "confirmExtend": "Gia hạn giờ kết thúc phiên đấu giá thêm {{minutes}} phút?",
+      "extendEndTime": "Giờ kết thúc : {{before}} -> {{after}}",
       "confirmDeleteOne": "Xoá phiên đấu giá này?",
       "loadFailed": "Không thể tải thông tin phiên đấu giá.",
       "approverRequired": "Vui lòng chọn người phê duyệt.",

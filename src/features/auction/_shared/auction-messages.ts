@@ -11,6 +11,9 @@ export const AUCTION_MESSAGES = {
   get confirmSuspend() {
     return i18n.t('messages.auction.confirmSuspend');
   },
+  confirmExtend: (minutes: number) => i18n.t('messages.auction.confirmExtend', { minutes }),
+  extendEndTime: (before: string, after: string) =>
+    i18n.t('messages.auction.extendEndTime', { before, after }),
   get loadFailed() {
     return i18n.t('messages.auction.loadFailed');
   },
