@@ -25,12 +25,12 @@ import {
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
-  DEPOSIT_CHANGE_OPTIONS,
   DEPOSIT_CHANGE_REASON_OPTIONS,
   DEPOSIT_PROCESSING,
   TASK_STATUS,
   bidderResultText,
   codeText,
+  depositChangeOptions,
   depositPaymentOf,
   depositReasonText,
   isAuctionEnded,
@@ -535,9 +535,7 @@ function BidderDetail({
                   <InfoField label="Change Type" required look="control" error={errors.changeType}>
                     <AppRadio.Group
                       value={processing.change.type}
-                      options={DEPOSIT_CHANGE_OPTIONS.filter(
-                        ({ value }) => value !== bidder.dpstPrcsCd,
-                      )}
+                      options={depositChangeOptions(bidder)}
                       onChange={(e) =>
                         changeProcessing({ type: e.target.value as DepositProcessing })
                       }
