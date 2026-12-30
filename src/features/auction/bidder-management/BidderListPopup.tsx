@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import ActionButton from '@/components/common/actions/ActionButton';
 import { SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
@@ -15,10 +17,11 @@ import {
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
-  BIDDER_SEARCH_TYPE_OPTIONS,
   DEPOSIT_PROCESSING,
   NOTICE_STATUS,
+  TASK_STATUS,
   auctionStatusOf,
+  bidderSearchTypeOptions,
   codeText,
   depositAmountOf,
   depositPaymentOf,
@@ -41,17 +44,23 @@ interface BidderFilter {
 
 const INITIAL_FILTER: BidderFilter = { searchType: 'APLCNT_NM', keyword: '' };
 
-const columns: TableColumnsType<BidderItem> = [
-  { title: 'Bidder No.', dataIndex: 'bdrNo', width: 150, align: 'center', sorter: true },
+const columnsOf = (t: TFunction): TableColumnsType<BidderItem> => [
   {
-    title: 'Login ID',
+    title: t('auction.fields.bidderNo'),
+    dataIndex: 'bdrNo',
+    width: 150,
+    align: 'center',
+    sorter: true,
+  },
+  {
+    title: t('auction.fields.loginId'),
     dataIndex: 'lgnId',
     width: 200,
     sorter: true,
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Member Name',
+    title: t('auction.fields.memberName'),
     dataIndex: 'aplcntNm',
     width: 150,
     align: 'center',
@@ -64,7 +73,7 @@ const columns: TableColumnsType<BidderItem> = [
     ),
   },
   {
-    title: 'Application Date',
+    title: t('auction.fields.applicationDate'),
     dataIndex: 'dcmntAplyDt',
     width: 150,
     align: 'center',
@@ -72,15 +81,15 @@ const columns: TableColumnsType<BidderItem> = [
     render: (v?: string) => formatSysDateTime(v),
   },
   {
-    title: 'Identity Check',
+    title: t('auction.fields.identityCheck'),
     dataIndex: 'idntyCnfmDt',
     width: 130,
     align: 'center',
     sorter: true,
-    render: (v?: string) => (v ? 'Completed' : '-'),
+    render: (v?: string) => (v ? codeText(TASK_STATUS, 'Y') : '-'),
   },
   {
-    title: 'Document Submission',
+    title: t('auction.fields.documentSubmission'),
     dataIndex: 'dcmntRcptSttsCd',
     width: 170,
     align: 'center',
@@ -88,7 +97,7 @@ const columns: TableColumnsType<BidderItem> = [
     render: (v?: string) => codeText(BIDDER_DOCUMENT_STATUS, v),
   },
   {
-    title: 'Deposit',
+    title: t('auction.fields.deposit'),
     dataIndex: 'gramtPrcsSeCd',
     width: 110,
     align: 'center',
@@ -96,7 +105,7 @@ const columns: TableColumnsType<BidderItem> = [
     render: (v?: string) => codeText(BIDDER_DEPOSIT_STATUS, depositPaymentOf(v)),
   },
   {
-    title: 'Participation Fee',
+    title: t('auction.fields.participationFee'),
     dataIndex: 'ptcpFeePayDt',
     width: 130,
     align: 'center',
@@ -105,7 +114,7 @@ const columns: TableColumnsType<BidderItem> = [
       row.ptcpFeeAmt ? codeText(BIDDER_DEPOSIT_STATUS, v ? 'PA' : 'UN') : '-',
   },
   {
-    title: 'Status',
+    title: t('auction.fields.status'),
     dataIndex: 'qlfcSttsCd',
     width: 170,
     align: 'center',
@@ -113,7 +122,7 @@ const columns: TableColumnsType<BidderItem> = [
     render: (v?: string) => codeText(BIDDER_QUALIFICATION, v),
   },
   {
-    title: 'Deposit Processing',
+    title: t('auction.fields.depositProcessing'),
     dataIndex: 'dpstPrcsCd',
     width: 200,
     align: 'center',
@@ -130,6 +139,7 @@ export interface BidderListPopupProps {
 }
 
 export default function BidderListPopup({ auction, canWrite, onClose }: BidderListPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
   const list = usePagedList<BidderFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
@@ -161,7 +171,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
   const refund = () =>
     confirm({
       content: AUCTION_MESSAGES.confirmRefundSelected(selected.length),
-      okText: 'Refund Completed',
+      okText: t('auction.actions.completeRefund'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -176,56 +186,56 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
     });
 
   return (
-    <AuctionPopup title="Bidder Management Detail" onCancel={onClose}>
-      <InfoSection number={1} title="Basic Information">
+    <AuctionPopup title={t('auction.titles.bidderList')} onCancel={onClose}>
+      <InfoSection number={1} title={t('auction.sections.basicInformation')}>
         <InfoTable>
           <InfoRow>
-            <InfoField label="Auction Staff in Charge" look="box" width={409}>
+            <InfoField label={t('auction.fields.auctionStaff')} look="box" width={409}>
               {auction.picNm || '-'}
             </InfoField>
-            <InfoField label="Notice Status" look="box" width={409}>
+            <InfoField label={t('auction.fields.noticeStatus')} look="box" width={409}>
               {codeText(NOTICE_STATUS, auction.noticeSttsCd)}
             </InfoField>
-            <InfoField label="Auction Status" look="box">
+            <InfoField label={t('auction.fields.auctionStatus')} look="box">
               {codeText(AUCTION_STATUS, auctionStatusOf(auction))}
             </InfoField>
           </InfoRow>
           <InfoRow>
-            <InfoField label="Auction No." look="box" width={409}>
+            <InfoField label={t('auction.fields.auctionNo')} look="box" width={409}>
               {auction.auctnNo}
             </InfoField>
-            <InfoField label="Auction Name" look="box">
+            <InfoField label={t('auction.fields.auctionName')} look="box">
               {auction.auctnNm}
             </InfoField>
           </InfoRow>
         </InfoTable>
       </InfoSection>
 
-      <InfoSection number={2} title="Auction Schedule">
+      <InfoSection number={2} title={t('auction.sections.schedule')}>
         <InfoTable>
           <InfoRow>
-            <InfoField label="Notice Start" look="box">
+            <InfoField label={t('auction.fields.noticeStart')} look="box">
               {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
             </InfoField>
-            <InfoField label="Application Deadline" look="box">
+            <InfoField label={t('auction.fields.applicationDeadline')} look="box">
               {formatSysDateTime(auction.aplyEndDt)}
             </InfoField>
           </InfoRow>
           <InfoRow>
-            <InfoField label="Auction Start" look="box">
+            <InfoField label={t('auction.fields.auctionStart')} look="box">
               {formatSysDateTime(auction.auctnBgngDt)}
             </InfoField>
-            <InfoField label="Auction End" look="box">
+            <InfoField label={t('auction.fields.auctionEnd')} look="box">
               {formatSysDateTime(auction.auctnEndDt)}
             </InfoField>
           </InfoRow>
         </InfoTable>
       </InfoSection>
 
-      <InfoSection number={3} title="Bidder Information">
+      <InfoSection number={3} title={t('auction.sections.bidderInformation')}>
         <PopupSearchField
-          label="bidders"
-          options={BIDDER_SEARCH_TYPE_OPTIONS}
+          label={t('auction.search.bidders')}
+          options={bidderSearchTypeOptions()}
           searchType={list.draft.searchType}
           keyword={list.draft.keyword}
           onChange={list.setDraft}
@@ -233,11 +243,11 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
         />
         <StatusCounts
           items={[
-            { label: 'Applied', count: summary?.appliedCount },
-            { label: 'Pending Approval', count: summary?.pendingCount },
-            { label: 'Participation Confirmed', count: summary?.confirmedCount },
-            { label: 'Not Approved', count: summary?.notApprovedCount },
-            { label: 'Participation Withdrawn', count: summary?.withdrawnCount },
+            { label: t('auction.fields.applied'), count: summary?.appliedCount },
+            { label: t('auction.qualification.AP'), count: summary?.pendingCount },
+            { label: t('auction.qualification.AV'), count: summary?.confirmedCount },
+            { label: t('auction.qualification.DQ'), count: summary?.notApprovedCount },
+            { label: t('auction.qualification.WD'), count: summary?.withdrawnCount },
           ]}
           action={
             canWrite && (
@@ -248,7 +258,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
                 loading={refundDeposits.isPending}
                 onClick={refund}
               >
-                Refund Completed
+                {t('auction.actions.completeRefund')}
               </ActionButton>
             )
           }
@@ -257,7 +267,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
           <SysTable<BidderItem>
             fill
             rowKey="bdrNo"
-            columns={columns}
+            columns={columnsOf(t)}
             dataSource={rows}
             loading={isFetching}
             scroll={{ x: 1598 }}

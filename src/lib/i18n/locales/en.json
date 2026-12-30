@@ -2297,6 +2297,398 @@
       }
     }
   },
+  "auction": {
+    "breadcrumb": {
+      "root": "Auction Management",
+      "online": "Online Auction Management"
+    },
+    "titles": {
+      "registration": "Auction Registration Management",
+      "bidder": "Bidder Management",
+      "live": "Live Auction Management",
+      "registerAuction": "Register Auction",
+      "editAuction": "Edit Auction",
+      "registrationDetail": "Auction Registration Detail",
+      "bidderList": "Bidder Management Detail",
+      "bidderDetail": "Bidder Detail",
+      "liveDetail": "Live Auction Management Detail",
+      "liveBidStatus": "Live Bid Status",
+      "collateralSearch": "Collateral Search",
+      "auctionSearch": "Auction Search",
+      "staffSearch": "Staff in Charge Search",
+      "application": "Application",
+      "participationApplication": "Auction Participation Application",
+      "auctionRecord": "Auction Record",
+      "winningCertificate": "Winning Bid Certificate"
+    },
+    "status": {
+      "AWAITING": "Awaiting Auction",
+      "IN_PROGRESS": "Auction in Progress",
+      "ENDED": "Auction End",
+      "COMPLETED": "Auction Completed"
+    },
+    "statusSearch": {
+      "ENDED": "Auction Ended"
+    },
+    "noticeStatus": {
+      "DRAFT": "Draft",
+      "OPEN": "Open for Application",
+      "CLOSED": "Notice Closed"
+    },
+    "approvalStatus": {
+      "DR": "Not Requested",
+      "RQ": "In Approval",
+      "AP": "Approved",
+      "RJ": "Rejected"
+    },
+    "result": {
+      "WON": "Won",
+      "FAILED": "Failed",
+      "SUSPENDED": "Suspended"
+    },
+    "collateralBlock": {
+      "LOCKED": "Sold, or a linked NPL is in a LOT, in brokerage or sold.",
+      "NO_NPL": "No NPL is linked to this collateral."
+    },
+    "documentStatus": {
+      "NR": "Not Submitted",
+      "RC": "Submitted"
+    },
+    "paymentStatus": {
+      "UN": "Not Paid",
+      "PA": "Paid"
+    },
+    "depositProcessing": {
+      "RP": "Refund Pending",
+      "RF": "Refund Completed",
+      "FF": "Forfeited",
+      "CV": "Contract Deposit Conversion"
+    },
+    "memberTypes": {
+      "P": "Individual",
+      "O": "Institution",
+      "F": "Foreigner"
+    },
+    "memberGrades": {
+      "T": "Temporary Member",
+      "G": "General Member",
+      "F": "Full Member"
+    },
+    "qualification": {
+      "AP": "Pending Approval",
+      "AV": "Participation Confirmed",
+      "DQ": "Not Approved",
+      "WD": "Participation Withdrawn"
+    },
+    "participationResult": {
+      "AB": "Absent",
+      "FR": "Forced Removal",
+      "BW": "Bid Withdrawn",
+      "AD": "Award Declined"
+    },
+    "bidCancel": {
+      "BW": "Withdrawn",
+      "FR": "Forced Removal",
+      "AD": "Award Declined",
+      "OTHER": "Cancelled"
+    },
+    "stepStatus": {
+      "Y": "Completed",
+      "N": "Not completed"
+    },
+    "taskStatus": {
+      "Y": "Completed",
+      "N": "Not Started"
+    },
+    "phases": {
+      "AR": "Awaiting Award Response",
+      "RB": "3-minute resumption"
+    },
+    "noticeTypes": {
+      "new": "New Notice",
+      "repeat": "Re-notice"
+    },
+    "yesNo": {
+      "Y": "Y",
+      "N": "N"
+    },
+    "reasonTypes": {
+      "FM": "Force Majeure",
+      "AE": "Administrator Error"
+    },
+    "signedCopyStatus": {
+      "RC": "Received",
+      "RJ": "Rejected",
+      "NONE": "Not Started"
+    },
+    "contractStatus": {
+      "SG": "Signed",
+      "RJ": "Rejected",
+      "NONE": "Not Started"
+    },
+    "changeItems": {
+      "RMVL": "Forced Removal",
+      "REENT": "Re-entry",
+      "EXTN": "Extension",
+      "IDNTY": "Identity Check",
+      "DCMNT": "Document Submission",
+      "DPST": "Deposit Payment",
+      "FEE": "Participation Fee Payment",
+      "WTHDR": "Participation Withdrawal",
+      "DPRCS": "Deposit Processing"
+    },
+    "fields": {
+      "auctionNo": "Auction No.",
+      "auctionName": "Auction Name",
+      "auctionStatus": "Auction Status",
+      "auctionResult": "Auction Result",
+      "noticeNo": "Notice No.",
+      "noticeStatus": "Notice Status",
+      "noticePeriod": "Notice Period",
+      "noticeStart": "Notice Start",
+      "applicationDeadline": "Application Deadline",
+      "auctionStart": "Auction Start",
+      "auctionEnd": "Auction End",
+      "auctionDate": "Auction Date",
+      "approval": "Approval",
+      "approvalStatus": "Approval Status",
+      "approvalNo": "Approval No.",
+      "approvalRound": "Approval Round",
+      "round": "Round {{round}}",
+      "approvalStage": "Approval Stage",
+      "approver": "Approver",
+      "requestDate": "Request Date",
+      "resultDate": "Result Date",
+      "rejectionReason": "Rejection Reason",
+      "display": "Display",
+      "staffInCharge": "Staff in Charge",
+      "auctionStaff": "Auction Staff in Charge",
+      "npl": "NPL",
+      "collateral": "Collateral",
+      "collateralCode": "Collateral Code",
+      "collateralName": "Collateral Name",
+      "collateralVn": "Collateral (VN)",
+      "collateralEn": "Collateral (EN)",
+      "collateralRegistration": "Collateral Registration",
+      "type": "Type",
+      "previousAuctionNo": "Previous Auction No.",
+      "startingPrice": "Starting Price",
+      "depositRate": "Deposit Rate",
+      "depositRatePercent": "Deposit Rate (%)",
+      "depositAmount": "Deposit Amount",
+      "deposit": "Deposit",
+      "participationFee": "Participation Fee",
+      "bidIncrement": "Bid Increment",
+      "thumbnail": "Register Thumbnail",
+      "rulesAndNotice": "Auction Rules, Notice",
+      "details": "Details",
+      "portalPosting": "Portal Posting",
+      "auctionDocuments": "Auction Documents",
+      "suspensionReason": "Suspension Reason",
+      "status": "Status",
+      "reason": "Reason",
+      "memo": "Memo",
+      "numberOfBidders": "Number of Bidders",
+      "bidderNo": "Bidder No.",
+      "bidder": "Bidder",
+      "loginId": "Login ID",
+      "memberName": "Member Name",
+      "applicationDate": "Application Date",
+      "identityCheck": "Identity Check",
+      "documentSubmission": "Document Submission",
+      "documents": "Documents",
+      "submittedDocuments": "Submitted Documents",
+      "depositPayment": "Deposit Payment",
+      "feePayment": "Fee Payment",
+      "depositProcessing": "Deposit Processing",
+      "refundOrForfeit": "Refund / Forfeit",
+      "withdrawalDate": "Withdrawal Request Date",
+      "withdrawalReason": "Withdrawal Reason",
+      "present": "Present",
+      "result": "Result",
+      "highestBid": "Highest Bid",
+      "finalHighestBid": "Final Highest Bid",
+      "currentHighestBid": "Current Highest Bid",
+      "processingType": "Processing Type",
+      "changeType": "Change Type",
+      "reasonType": "Reason Type",
+      "changeReason": "Change Reason",
+      "refundDeadline": "Refund Deadline",
+      "refundDate": "Refund Completion Date",
+      "applicationName": "Name",
+      "address": "Address",
+      "phoneEmail": "Phone / Email",
+      "representative": "Representative",
+      "idCardNumber": "ID Card Number",
+      "businessNumber": "Business Registration Number",
+      "auctionAsset": "Auction Asset",
+      "pledgeAgreement": "Pledge Agreement",
+      "winningBidder": "Winning Bidder",
+      "winningPrice": "Winning Price",
+      "roomOpen": "Bidding Room Open",
+      "bid": "Bid",
+      "bids": "Bids",
+      "bidCount": "Bid",
+      "awardResponse": "Award Response",
+      "minutesSignature": "Minutes Signature",
+      "confirmedBidders": "Participation Confirmed",
+      "applied": "Applied",
+      "participants": "Participants",
+      "resumed": "Resumed",
+      "signedCopy": "Signed Copy",
+      "contractSigning": "Contract Signing",
+      "processingStatus": "Processing Status",
+      "completionDate": "Completion Date",
+      "removalReason": "Removal Reason",
+      "rowNo": "No.",
+      "bidTime": "Bid Time",
+      "bidPrice": "Bid Price",
+      "cumulativeBids": "Cumulative Bids",
+      "untilStart": "Until Auction Start",
+      "changedAt": "Date",
+      "changeItem": "Change",
+      "changeDetails": "Details",
+      "changedBy": "Changed By",
+      "venue": "Auction Venue",
+      "totalBids": "Total Bids",
+      "balance": "Balance to Pay",
+      "lastBidTime": "Last Bid Time",
+      "awardTime": "Award Time"
+    },
+    "sections": {
+      "auctionInformation": "Auction Information",
+      "noticePosting": "Notice Posting",
+      "basicInformation": "Basic Information",
+      "amountConditions": "Amount, Bid Conditions",
+      "schedule": "Auction Schedule",
+      "additionalInformation": "Additional Information",
+      "preDisplayCheck": "Pre-display Check",
+      "bidderInformation": "Bidder Information",
+      "participationApplication": "Participation Application",
+      "participationApproval": "Participation Approval",
+      "applicationInformation": "Application Information",
+      "participationWithdrawal": "Participation Withdrawn",
+      "participationResult": "Auction Participation Result",
+      "applicant": "Applicant",
+      "appliedAsset": "Applied Asset",
+      "pledge": "Pledge",
+      "followUp": "Auction Follow-up",
+      "biddingRoom": "Bidding Room",
+      "liveStatus": "Live Status",
+      "bidderAttendance": "Bidder Attendance",
+      "bidLog": "Bid Log",
+      "minutesSignature": "Auction Minutes Signature",
+      "saleContract": "Sale and Purchase Contract",
+      "completion": "Auction Completed",
+      "bidRecords": "Bid Records"
+    },
+    "actions": {
+      "requestApproval": "Request Approval",
+      "attach": "Attachment",
+      "uploadFile": "Upload File",
+      "view": "View",
+      "download": "Download",
+      "viewHistory": "View History",
+      "viewApplication": "View Application",
+      "withdraw": "Withdraw",
+      "withdrawParticipation": "Participation Withdrawn",
+      "cancelWithdrawal": "Cancel Withdrawal",
+      "change": "Change",
+      "changeProcessing": "Change Processing",
+      "cancelChange": "Cancel Change",
+      "completeRefund": "Refund Completed",
+      "startAuction": "Start Auction",
+      "closeAuction": "Close Auction",
+      "suspendAuction": "Suspend Auction",
+      "completeAuction": "Auction Completed",
+      "extend": "Extend",
+      "resendPassword": "Resend Bidding Room Password",
+      "send": "Send",
+      "reenter": "Re-entry",
+      "forcedRemoval": "Forced Removal",
+      "viewRecord": "View Auction Record",
+      "viewMinutes": "View Auction Minutes",
+      "print": "Print"
+    },
+    "search": {
+      "placeholder": "Enter search term",
+      "criteria": "Search criteria",
+      "term": "Search term",
+      "target": "Search {{target}}",
+      "auctions": "auctions",
+      "bidders": "bidders",
+      "collaterals": "collaterals"
+    },
+    "files": {
+      "delete": "Delete {{name}}",
+      "view": "View {{name}}",
+      "download": "Download {{name}}",
+      "total": "Total {{n}}"
+    },
+    "dateTime": {
+      "date": "{{label}} date",
+      "hour": "{{label}} hour",
+      "minute": "{{label}} minute",
+      "hours": "{{value}} hours",
+      "minutes": "{{value}} minutes"
+    },
+    "form": {
+      "locked": "This auction can no longer be edited (approval in progress or auction ended).",
+      "renoticeCollateral": "A re-notice keeps the collateral of the previous auction.",
+      "registerCollateral": "Register a collateral",
+      "severalNpls": "The collateral secures several NPLs.",
+      "noFee": "0 = no participation fee",
+      "incrementPlaceholder": "Enter directly or select a preset button",
+      "inProgress": "In Progress",
+      "createdAfterApproval": "Created after approval",
+      "noticePostingApproval": "Auction Notice Posting",
+      "requestConfirmation": "I have checked the auction information and request approval to post the notice.",
+      "withdrawalBeforeDeadline": "Participation Withdrawal before the Application Deadline",
+      "identityChecked": "Identity Checked",
+      "lost": "Lost"
+    },
+    "application": {
+      "pledges": {
+        "1": "I have checked the auction asset documents and Auction Rules and apply voluntarily",
+        "2": "Participate by the auction method set by VAMC (online)",
+        "3": "Comply with the Auction Rules and related laws",
+        "4": "Not subject to the participation restrictions in Article 2, Clause 2 of the Auction Rules"
+      },
+      "purchasedFrom": "{{name}} (purchased by VAMC from {{creditor}})",
+      "withoutVat": "{{price}} (VAT not applied)",
+      "agreedOnline": "{{date}} (Online)"
+    },
+    "history": {
+      "endTime": "End Time : {{before}} → {{after}}",
+      "system": "System"
+    },
+    "live": {
+      "ends": "Ends {{time}}",
+      "ended": "Ended",
+      "winningBidder": "Winning Bidder {{name}}",
+      "participants": "Present {{present}} / Participation Confirmed {{confirmed}}",
+      "draw": "Draw",
+      "timeLeft": "Time Left {{time}}",
+      "confirmed": "Confirmed",
+      "confirmedAutomatically": "Confirmed automatically, no response",
+      "declined": "Declined",
+      "awaitingResponse": "Awaiting Response",
+      "resumption": "Next highest price {{price}}, 3-minute resumption (ends {{time}})",
+      "afterSignedCopy": "After the Signed Copy is received",
+      "bidTotal": "Total {{n}}",
+      "latestShown": "(latest {{n}} shown)",
+      "removeQuestion": "Remove this bidder?",
+      "target": "Target : {{bdrNo}} {{name}}",
+      "removalPlaceholder": "Enter removal reason"
+    },
+    "document": {
+      "round": "Round {{round}}",
+      "system": "VAMC Online Auction System",
+      "bidderNo": "(Bidder No. {{no}})",
+      "memberNo": "Member No. {{no}}",
+      "noBids": "No bids."
+    }
+  },
   "zalo": {
     "breadcrumb": {
       "root": "System Operation Management",

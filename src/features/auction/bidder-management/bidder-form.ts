@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import i18n from '@/lib/i18n';
 import type {
   BidderItem,
   BidderSaveRequest,
   DepositChangeReasonType,
   DepositProcessing,
 } from '@/api/auction/auction-api';
-import { DEPOSIT_CHANGE_REASON_OPTIONS } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { EMPTY_FILE_DRAFT, fileCount } from '../_shared/file-draft';
 import type { FileDraft } from '../_shared/file-draft';
@@ -61,10 +61,15 @@ export function toBidderForm(bidder: BidderItem): BidderForm {
   };
 }
 
+/** Names the server writes; always English, whatever the language of the screen. */
+const STORED_REASON_TYPES: Record<DepositChangeReasonType, string> = {
+  FM: 'Force Majeure',
+  AE: 'Administrator Error',
+};
+
 /** The server stores "<reason type>: " in front of the reason, within the same 1,000 characters. */
 function changeReasonMax(type?: DepositChangeReasonType): number {
-  const label = DEPOSIT_CHANGE_REASON_OPTIONS.find(({ value }) => value === type)?.label;
-  return label ? BIDDER_REASON_MAX - `${label}: `.length : BIDDER_REASON_MAX;
+  return type ? BIDDER_REASON_MAX - `${STORED_REASON_TYPES[type]}: `.length : BIDDER_REASON_MAX;
 }
 
 export function validateBidderForm(bidder: BidderItem, form: BidderForm): BidderFormErrors {
@@ -79,19 +84,21 @@ export function validateBidderForm(bidder: BidderItem, form: BidderForm): Bidder
     errors.documents = AUCTION_MESSAGES.bidderDocumentsMissing;
   }
   if (form.withdrawal && !form.withdrawal.reason.trim()) {
-    errors.withdrawalReason = AUCTION_MESSAGES.fieldRequired('Withdrawal Reason');
+    errors.withdrawalReason = AUCTION_MESSAGES.fieldRequired(
+      i18n.t('auction.fields.withdrawalReason'),
+    );
   }
   if (form.change && !form.change.type) {
-    errors.changeType = AUCTION_MESSAGES.fieldRequired('Change Type');
+    errors.changeType = AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.changeType'));
   }
   if (form.change && !form.change.reasonType) {
-    errors.changeReasonType = AUCTION_MESSAGES.fieldRequired('Reason Type');
+    errors.changeReasonType = AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.reasonType'));
   }
   if (form.change) {
     const reason = form.change.reason.trim();
     const max = changeReasonMax(form.change.reasonType);
     if (!reason) {
-      errors.changeReason = AUCTION_MESSAGES.fieldRequired('Change Reason');
+      errors.changeReason = AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.changeReason'));
     } else if (reason.length > max) {
       errors.changeReason = AUCTION_MESSAGES.maxLength(max);
     }

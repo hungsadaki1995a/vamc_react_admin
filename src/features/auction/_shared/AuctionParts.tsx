@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { search as searchIcon } from '@/assets/images';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import form from '@/features/trade/_shared/application-form.module.scss';
+import { numberText } from './auction-constants';
 import type { CodeBadgeSpec } from './auction-constants';
 import styles from './auction.module.scss';
 
@@ -46,6 +48,7 @@ export function AuctionSearchField<T extends string>({
   onChange,
   onSearch,
 }: AuctionSearchFieldProps<T>) {
+  const { t } = useTranslation();
   return (
     <div className={styles.searchBy}>
       <AppSelect<T>
@@ -56,7 +59,7 @@ export function AuctionSearchField<T extends string>({
       />
       <TextInput
         className={styles.searchByInput}
-        placeholder="Enter search term"
+        placeholder={t('auction.search.placeholder')}
         allowClear
         maxLength={100}
         value={keyword}
@@ -81,24 +84,25 @@ export function PopupSearchField<T extends string>({
   label: string;
   withButton?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={styles.popupSearch} data-button={withButton || undefined}>
       <AppSelect<T>
-        aria-label="Search criteria"
+        aria-label={t('auction.search.criteria')}
         value={searchType}
         options={options}
         onChange={(v) => onChange({ searchType: v })}
       />
       <TextInput
-        aria-label="Search term"
-        placeholder="Enter search term"
+        aria-label={t('auction.search.term')}
+        placeholder={t('auction.search.placeholder')}
         maxLength={100}
         value={keyword}
         suffix={
           <button
             type="button"
             className={styles.iconButton}
-            aria-label={`Search ${label}`}
+            aria-label={t('auction.search.target', { target: label })}
             onClick={onSearch}
           >
             <img src={searchIcon} alt="" width={16} height={16} />
@@ -109,7 +113,7 @@ export function PopupSearchField<T extends string>({
       />
       {withButton && (
         <SysButton look="navy" onClick={onSearch}>
-          Search
+          {t('common.search')}
         </SysButton>
       )}
     </div>
@@ -152,7 +156,7 @@ export function StatusCounts({
     <div className={styles.counts}>
       {items.map((item) => (
         <span key={item.label}>
-          {item.label} <strong>{(item.count ?? 0).toLocaleString('en-US')}</strong>
+          {item.label} <strong>{numberText(item.count ?? 0)}</strong>
         </span>
       ))}
       {action && <div className={styles.sectionActions}>{action}</div>}

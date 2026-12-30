@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { DragEvent, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { deleteDanger, download as downloadIcon, eye as eyeIcon } from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
 import FileTypeIcon from '@/components/common/file/FileTypeIcon';
@@ -31,6 +32,7 @@ function FileRow({
   onDownload?: () => void;
   onDelete?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <li className={styles.fileRow}>
       {!plain && <FileTypeIcon name={name} size={18} />}
@@ -39,20 +41,30 @@ function FileRow({
       </span>
       <span className={styles.fileActions}>
         {onDelete && (
-          <button type="button" aria-label={`Delete ${name}`} title="Delete" onClick={onDelete}>
+          <button
+            type="button"
+            aria-label={t('auction.files.delete', { name })}
+            title={t('common.delete')}
+            onClick={onDelete}
+          >
             <img src={deleteDanger} alt="" width={16} height={16} />
           </button>
         )}
         {onPreview && (
-          <button type="button" aria-label={`View ${name}`} title="View" onClick={onPreview}>
+          <button
+            type="button"
+            aria-label={t('auction.files.view', { name })}
+            title={t('auction.actions.view')}
+            onClick={onPreview}
+          >
             <img src={eyeIcon} alt="" width={16} height={16} />
           </button>
         )}
         {onDownload && (
           <button
             type="button"
-            aria-label={`Download ${name}`}
-            title="Download"
+            aria-label={t('auction.files.download', { name })}
+            title={t('auction.actions.download')}
             onClick={onDownload}
           >
             <img src={downloadIcon} alt="" width={16} height={16} />
@@ -102,6 +114,7 @@ export interface AuctionFileFieldProps {
 
 /** File picker with its checks. A single-file kind replaces its file. */
 function useFilePicker({ kind, files, draft, onChange }: AuctionFileFieldProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
   const { extensions, max } = FILE_LIMITS[kind];
@@ -146,7 +159,7 @@ function useFilePicker({ kind, files, draft, onChange }: AuctionFileFieldProps) 
         type="file"
         hidden
         multiple={!single}
-        aria-label={`Upload ${kind}`}
+        aria-label={t('auction.actions.uploadFile')}
         accept={extensions.map((extension) => `.${extension}`).join(',')}
         onChange={(e) => pick(Array.from(e.target.files ?? []))}
       />
@@ -188,6 +201,7 @@ function DraftFileList({
 
 /** File field of a table row: grey box with the files + [Attachment]; files can be dropped on it. */
 export function AuctionFileField(props: AuctionFileFieldProps) {
+  const { t } = useTranslation();
   const picker = useFilePicker(props);
   return (
     <>
@@ -202,7 +216,7 @@ export function AuctionFileField(props: AuctionFileFieldProps) {
           appearance="outlined"
           onClick={picker.open}
         >
-          Attachment
+          {t('auction.actions.attach')}
         </ActionButton>
       </div>
       {picker.error && <div className={styles.fieldError}>{picker.error}</div>}
@@ -223,11 +237,12 @@ function FileSection({
   error?: string;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <InfoSection
       title={
         <>
-          {title} <span className={styles.total}>Total {total}</span>
+          {title} <span className={styles.total}>{t('auction.files.total', { n: total })}</span>
         </>
       }
       actions={action}
@@ -270,13 +285,14 @@ export function AuctionFileAreaField({
   error,
   ...props
 }: AuctionFileFieldProps & { title: string; error?: string }) {
+  const { t } = useTranslation();
   const picker = useFilePicker(props);
   return (
     <FileSection
       title={title}
       total={fileCount(props.files, props.draft)}
       error={picker.error ?? error}
-      action={<SysButton onClick={picker.open}>Upload File</SysButton>}
+      action={<SysButton onClick={picker.open}>{t('auction.actions.uploadFile')}</SysButton>}
     >
       {picker.input}
       <div className={styles.fileArea} {...picker.dropZone}>

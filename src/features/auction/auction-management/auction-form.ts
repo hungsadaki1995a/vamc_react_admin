@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import i18n from '@/lib/i18n';
 import type {
   AuctionBidType,
   AuctionItem,
@@ -13,7 +14,10 @@ import { toEditorHtml } from '../_shared/rich-text';
 // Form state of the Auction Register / Edit popup (VPA060501P01) and its validation, which mirrors the
 // constraints of the backend AuctionRequest so a save is not answered with a 400.
 
-export const AUCTION_STEP_TITLES = ['Auction Information', 'Notice Posting'];
+export const auctionStepTitles = () => [
+  i18n.t('auction.sections.auctionInformation'),
+  i18n.t('auction.sections.noticePosting'),
+];
 
 export const API_DATE = 'YYYY-MM-DD';
 export const API_DATE_TIME = 'YYYY-MM-DDTHH:mm:ss';
@@ -214,30 +218,35 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
   const required = (field: AuctionFormField, label: string) =>
     put(field, values[field] ? undefined : AUCTION_MESSAGES.fieldRequired(label));
 
-  if (values.renotice) required('prntAuctnNo', 'Previous Auction No.');
+  if (values.renotice) required('prntAuctnNo', i18n.t('auction.fields.previousAuctionNo'));
   put(
     'auctnNm',
-    values.auctnNm.trim() ? undefined : AUCTION_MESSAGES.fieldRequired('Auction Name'),
+    values.auctnNm.trim()
+      ? undefined
+      : AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.auctionName')),
   );
   put('auctnNm', tooLong(values.auctnNm, AUCTION_FORM_LIMITS.auctnNm));
-  required('picNm', 'Auction Staff in Charge');
+  required('picNm', i18n.t('auction.fields.auctionStaff'));
   put('picNm', tooLong(values.picNm, AUCTION_FORM_LIMITS.picNm));
-  required('cltrAstCd', 'Collateral');
-  if (values.cltrAstCd) required('bndCd', 'NPL');
+  required('cltrAstCd', i18n.t('auction.fields.collateral'));
+  if (values.cltrAstCd) required('bndCd', i18n.t('auction.fields.npl'));
 
-  put('lowstBidPrc', amountError('Starting Price', values.lowstBidPrc));
+  put('lowstBidPrc', amountError(i18n.t('auction.fields.startingPrice'), values.lowstBidPrc));
   if (values.granteAmtRt === null) {
-    put('granteAmtRt', AUCTION_MESSAGES.fieldRequired('Deposit Rate'));
+    put('granteAmtRt', AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.depositRate')));
   } else if (values.granteAmtRt < 0 || values.granteAmtRt > 100) {
     put('granteAmtRt', AUCTION_MESSAGES.depositRateRange);
   }
-  put('ptcpFeeAmt', amountError('Participation Fee', values.ptcpFeeAmt, true));
-  put('lowstBidUntprc', amountError('Bid Increment', values.lowstBidUntprc));
+  put(
+    'ptcpFeeAmt',
+    amountError(i18n.t('auction.fields.participationFee'), values.ptcpFeeAmt, true),
+  );
+  put('lowstBidUntprc', amountError(i18n.t('auction.fields.bidIncrement'), values.lowstBidUntprc));
 
-  required('pbancBgngDt', 'Notice Start');
-  required('aplyEndDt', 'Application Deadline');
-  required('auctnBgngDt', 'Auction Start');
-  required('auctnEndDt', 'Auction End');
+  required('pbancBgngDt', i18n.t('auction.fields.noticeStart'));
+  required('aplyEndDt', i18n.t('auction.fields.applicationDeadline'));
+  required('auctnBgngDt', i18n.t('auction.fields.auctionStart'));
+  required('auctnEndDt', i18n.t('auction.fields.auctionEnd'));
 
   put('infoRlsCn', tooLong(values.infoRlsCn, AUCTION_FORM_LIMITS.infoRlsCn));
   return errors;

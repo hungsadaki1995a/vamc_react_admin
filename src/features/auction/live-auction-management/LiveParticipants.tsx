@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { SysButton, SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
@@ -10,7 +11,7 @@ import { errorMessage } from '@/utils/system-utils';
 import { PopupSearchField, StatusCounts } from '../_shared/AuctionParts';
 import {
   BIDDER_PARTICIPATION_RESULT,
-  BIDDER_SEARCH_TYPE_OPTIONS,
+  bidderSearchTypeOptions,
   codeText,
   isLiveStatus,
 } from '../_shared/auction-constants';
@@ -46,6 +47,7 @@ export default function LiveParticipants({
   canWrite,
   canResendPassword,
 }: LiveParticipantsProps) {
+  const { t } = useTranslation();
   const { auctnNo, auctnSttsCd } = summary;
   const { toast } = useNotify();
   const { confirm, alert } = useSysDialogs();
@@ -76,7 +78,7 @@ export default function LiveParticipants({
   const handleResend = () =>
     confirm({
       content: AUCTION_MESSAGES.confirmResendPassword(selected.length),
-      okText: 'Send',
+      okText: t('auction.actions.send'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -92,7 +94,7 @@ export default function LiveParticipants({
   const handleReenter = (bdrNo: string) =>
     confirm({
       content: AUCTION_MESSAGES.confirmReenter(bdrNo),
-      okText: 'Re-entry',
+      okText: t('auction.actions.reenter'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -105,16 +107,22 @@ export default function LiveParticipants({
     });
 
   const columns: TableColumnsType<BidderItem> = [
-    { title: 'Bidder No.', dataIndex: 'bdrNo', width: 219, align: 'center', sorter: true },
     {
-      title: 'Login ID',
+      title: t('auction.fields.bidderNo'),
+      dataIndex: 'bdrNo',
+      width: 219,
+      align: 'center',
+      sorter: true,
+    },
+    {
+      title: t('auction.fields.loginId'),
       dataIndex: 'lgnId',
       width: 219,
       sorter: true,
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Member Name',
+      title: t('auction.fields.memberName'),
       dataIndex: 'aplcntNm',
       width: 219,
       align: 'center',
@@ -122,16 +130,16 @@ export default function LiveParticipants({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Status',
+      title: t('auction.fields.status'),
       dataIndex: 'ptcpRsltCd',
       width: 219,
       align: 'center',
       sorter: true,
       render: (v: string | undefined, row) =>
-        !v && row.entered ? 'Present' : codeText(BIDDER_PARTICIPATION_RESULT, v),
+        !v && row.entered ? t('auction.fields.present') : codeText(BIDDER_PARTICIPATION_RESULT, v),
     },
     {
-      title: 'Forced Removal',
+      title: t('auction.actions.forcedRemoval'),
       key: 'removal',
       width: 219,
       align: 'center',
@@ -140,14 +148,14 @@ export default function LiveParticipants({
         if (canWrite && row.availableActions?.includes('REMOVE')) {
           return (
             <SysButton size="small" onClick={() => setRemoving(row)}>
-              Forced Removal
+              {t('auction.actions.forcedRemoval')}
             </SysButton>
           );
         }
         if (canWrite && row.availableActions?.includes('RE_ENTER')) {
           return (
             <SysButton size="small" onClick={() => handleReenter(row.bdrNo)}>
-              Re-entry
+              {t('auction.actions.reenter')}
             </SysButton>
           );
         }
@@ -157,10 +165,10 @@ export default function LiveParticipants({
   ];
 
   return (
-    <InfoSection number={2} title="Bidder Attendance">
+    <InfoSection number={2} title={t('auction.sections.bidderAttendance')}>
       <PopupSearchField
-        label="bidders"
-        options={BIDDER_SEARCH_TYPE_OPTIONS}
+        label={t('auction.search.bidders')}
+        options={bidderSearchTypeOptions()}
         searchType={list.draft.searchType}
         keyword={list.draft.keyword}
         onChange={list.setDraft}
@@ -171,13 +179,13 @@ export default function LiveParticipants({
       />
       <StatusCounts
         items={[
-          { label: 'Present', count: summary.presentCount },
-          { label: 'Participation Confirmed', count: summary.registeredCount },
+          { label: t('auction.fields.present'), count: summary.presentCount },
+          { label: t('auction.fields.confirmedBidders'), count: summary.registeredCount },
         ]}
         action={
           canWrite && (
             <SysButton disabled={!selected.length} onClick={handleResend}>
-              Resend Bidding Room Password
+              {t('auction.actions.resendPassword')}
             </SysButton>
           )
         }

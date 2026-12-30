@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
 import { infoCircle } from '@/assets/images';
@@ -9,18 +11,19 @@ import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionBid } from '@/api/auction/auction-api';
+import { codeLabel } from '@/lib/i18n/code-label';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { CodeBadge } from '../_shared/AuctionParts';
 import {
-  AUCTION_PHASE_LABELS,
   AUCTION_STATUS,
-  BID_CANCEL_LABELS,
   amountText,
   auctionStatusOf,
   byText,
   countdownText,
   isAuctionEnded,
   isLiveStatus,
+  numberText,
+  phaseText,
   FIGURE_COLUMN,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
@@ -37,11 +40,19 @@ import styles from '../_shared/auction.module.scss';
 /** Fixed on the server too. */
 const EXTENSION_MINUTES = 15;
 
-function bidColumns(cumulative: Map<number, number> | null): TableColumnsType<AuctionBid> {
+function bidColumns(
+  t: TFunction,
+  cumulative: Map<number, number> | null,
+): TableColumnsType<AuctionBid> {
   return [
-    { title: 'No.', dataIndex: 'bidNo', width: 80, sorter: (a, b) => a.bidNo - b.bidNo },
     {
-      title: 'Bid Time',
+      title: t('auction.fields.rowNo'),
+      dataIndex: 'bidNo',
+      width: 80,
+      sorter: (a, b) => a.bidNo - b.bidNo,
+    },
+    {
+      title: t('auction.fields.bidTime'),
       dataIndex: 'bidDt',
       width: 211,
       align: 'center',
@@ -49,21 +60,21 @@ function bidColumns(cumulative: Map<number, number> | null): TableColumnsType<Au
       render: (v?: string) => formatSysDateTime(v, { withSeconds: true }),
     },
     {
-      title: 'Bidder No.',
+      title: t('auction.fields.bidderNo'),
       dataIndex: 'bdrNo',
       width: 211,
       align: 'center',
       sorter: byText((bid) => bid.bdrNo),
     },
     {
-      title: 'Bidder',
+      title: t('auction.fields.bidder'),
       dataIndex: 'bidderNm',
       width: 211,
       sorter: byText((bid) => bid.bidderNm),
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Bid Price',
+      title: t('auction.fields.bidPrice'),
       dataIndex: 'bidAmt',
       width: 211,
       ...FIGURE_COLUMN,
@@ -71,12 +82,12 @@ function bidColumns(cumulative: Map<number, number> | null): TableColumnsType<Au
       render: (v: number | undefined, bid) => (
         <span className={styles.amount}>
           {amountText(v)}
-          {bid.cnclYn === 'Y' && ` ${BID_CANCEL_LABELS[bid.cnclSeCd ?? ''] ?? 'Cancelled'}`}
+          {bid.cnclYn === 'Y' && ` ${codeLabel('auction.bidCancel', bid.cnclSeCd ?? 'OTHER')}`}
         </span>
       ),
     },
     {
-      title: 'Cumulative Bids',
+      title: t('auction.fields.cumulativeBids'),
       key: 'cumulative',
       width: 211,
       ...FIGURE_COLUMN,
@@ -97,6 +108,7 @@ export default function LiveBidStatusPopup({
   canWrite,
   onClose,
 }: LiveBidStatusPopupProps) {
+  const { t } = useTranslation();
   const { data, isFetching, error, dataUpdatedAt } = useLiveMonitor(auctnNo);
   const now = useNow();
   const { toast } = useNotify();
@@ -111,7 +123,7 @@ export default function LiveBidStatusPopup({
   // The total counts valid bids only; the log also keeps the withdrawn ones.
   const validShown = data?.bids.filter((bid) => bid.cnclYn !== 'Y').length ?? 0;
   const logComplete = totalBids <= validShown;
-  const phase = AUCTION_PHASE_LABELS[summary?.auctnPhsCd ?? ''];
+  const phase = phaseText(summary?.auctnPhsCd);
   // Before the start the countdown runs to it; the award response and the resumption have their own end.
   const until = live ? (summary?.phsEndDt ?? summary?.auctnEndDt) : summary?.auctnBgngDt;
   const remainingMs =
@@ -137,7 +149,7 @@ export default function LiveBidStatusPopup({
           </div>
         </>
       ),
-      okText: 'Extend',
+      okText: t('auction.actions.extend'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -153,7 +165,7 @@ export default function LiveBidStatusPopup({
   const handleSuspend = () =>
     confirm({
       content: AUCTION_MESSAGES.confirmSuspend,
-      okText: 'Suspend Auction',
+      okText: t('auction.actions.suspendAuction'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       danger: true,
       onOk: async () => {
@@ -168,13 +180,13 @@ export default function LiveBidStatusPopup({
 
   const showExtend = canWrite && (
     <SysButton disabled={!canExtend} onClick={handleExtend}>
-      Extend
+      {t('auction.actions.extend')}
     </SysButton>
   );
 
   return (
     <AuctionPopup
-      title="Live Bid Status"
+      title={t('auction.titles.liveBidStatus')}
       heading={
         summary && (
           <span className={styles.monitorTitle}>
@@ -192,23 +204,35 @@ export default function LiveBidStatusPopup({
           <div className={styles.stack}>
             <div className={styles.monitor}>
               <div className={styles.cards}>
-                <Figure label="Starting Price">{amountText(summary.lowstBidPrc)}</Figure>
-                <Figure label={ended ? 'Final Highest Bid' : 'Highest Bid'}>
-                  {amountText(summary.currentHighestBid)}
-                </Figure>
-                <Figure label="Bids">{totalBids.toLocaleString('en-US')}</Figure>
-                <Figure label="Participants">
-                  Present {summary.presentCount ?? 0} / Participation Confirmed{' '}
-                  {summary.registeredCount ?? 0}
+                <Figure label={t('auction.fields.startingPrice')}>
+                  {amountText(summary.lowstBidPrc)}
                 </Figure>
                 <Figure
                   label={
-                    live ? (phase ?? 'Auction End') : ended ? 'Auction End' : 'Until Auction Start'
+                    ended ? t('auction.fields.finalHighestBid') : t('auction.fields.highestBid')
+                  }
+                >
+                  {amountText(summary.currentHighestBid)}
+                </Figure>
+                <Figure label={t('auction.fields.bids')}>{numberText(totalBids)}</Figure>
+                <Figure label={t('auction.fields.participants')}>
+                  {t('auction.live.participants', {
+                    present: numberText(summary.presentCount ?? 0),
+                    confirmed: numberText(summary.registeredCount ?? 0),
+                  })}
+                </Figure>
+                <Figure
+                  label={
+                    live
+                      ? (phase ?? t('auction.fields.auctionEnd'))
+                      : ended
+                        ? t('auction.fields.auctionEnd')
+                        : t('auction.fields.untilStart')
                   }
                   tone="danger"
                   action={showExtend}
                 >
-                  {ended ? 'Ended' : countdownText(remainingMs)}
+                  {ended ? t('auction.live.ended') : countdownText(remainingMs)}
                 </Figure>
               </div>
               <div className={styles.monitorFoot}>
@@ -219,7 +243,7 @@ export default function LiveBidStatusPopup({
                     disabled={!canSuspend}
                     onClick={handleSuspend}
                   >
-                    Suspend Auction
+                    {t('auction.actions.suspendAuction')}
                   </ActionButton>
                 )}
                 {error ? (
@@ -241,10 +265,12 @@ export default function LiveBidStatusPopup({
             <InfoSection
               title={
                 <>
-                  Bid Log{' '}
+                  {t('auction.sections.bidLog')}{' '}
                   <span className={styles.total}>
-                    Total {totalBids.toLocaleString('en-US')}
-                    {logComplete ? '' : ` (latest ${validShown} shown)`}
+                    {t('auction.live.bidTotal', { n: numberText(totalBids) })}
+                    {logComplete
+                      ? ''
+                      : ` ${t('auction.live.latestShown', { n: numberText(validShown) })}`}
                   </span>
                 </>
               }
@@ -256,7 +282,7 @@ export default function LiveBidStatusPopup({
                 <SysTable<AuctionBid>
                   fill
                   rowKey="bidNo"
-                  columns={bidColumns(logComplete ? cumulativeBids(data.bids) : null)}
+                  columns={bidColumns(t, logComplete ? cumulativeBids(data.bids) : null)}
                   dataSource={data.bids}
                   rowClassName={(bid) => (bid.cnclYn === 'Y' ? styles.cancelledRow : '')}
                 />

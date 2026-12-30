@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import { SysTable } from '@/components/common/sys-ui/SysListUi';
 import { useNotify } from '@/hooks/use-notify';
@@ -17,23 +19,23 @@ import styles from '../_shared/auction.module.scss';
 /** Most bidders one request accepts; the list has no pager so that the header selects everyone. */
 const MAX_TARGETS = 500;
 
-const columns: TableColumnsType<BidderItem> = [
+const columnsOf = (t: TFunction): TableColumnsType<BidderItem> => [
   {
-    title: 'Bidder No.',
+    title: t('auction.fields.bidderNo'),
     dataIndex: 'bdrNo',
     width: 205,
     align: 'center',
     sorter: byText((row) => row.bdrNo),
   },
   {
-    title: 'Login ID',
+    title: t('auction.fields.loginId'),
     dataIndex: 'lgnId',
     width: 205,
     sorter: byText((row) => row.lgnId),
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Member Name',
+    title: t('auction.fields.memberName'),
     dataIndex: 'aplcntNm',
     width: 205,
     align: 'center',
@@ -53,6 +55,7 @@ export default function ResendRoomPasswordPopup({
   auctnSttsCd,
   onClose,
 }: ResendRoomPasswordPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { alert } = useSysDialogs();
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -80,11 +83,11 @@ export default function ResendRoomPasswordPopup({
   return (
     <AuctionPopup
       width={720}
-      title="Resend Bidding Room Password"
+      title={t('auction.actions.resendPassword')}
       heading={null}
       onCancel={onClose}
       onSubmit={() => void handleSend()}
-      submitText="Send"
+      submitText={t('auction.actions.send')}
       submitDisabled={!selected.length}
       submitting={resendPassword.isPending}
     >
@@ -94,7 +97,7 @@ export default function ResendRoomPasswordPopup({
       ) : (
         <SysTable<BidderItem>
           rowKey="bdrNo"
-          columns={columns}
+          columns={columnsOf(t)}
           dataSource={rows}
           loading={isLoading}
           scroll={{ y: 360 }}

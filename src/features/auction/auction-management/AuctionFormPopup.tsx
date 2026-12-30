@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ConfigProvider } from 'antd';
 import type { Dayjs } from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
@@ -24,8 +25,15 @@ import {
   AUCTION_SCHEDULE_ERRORS,
 } from '@/api/auction/auction-api';
 import type { AuctionItem } from '@/api/auction/auction-api';
-import { apiErrorCode, errorMessage, formatAmount } from '@/utils/system-utils';
-import { NOTICE_TYPE_OPTIONS, YES_NO_OPTIONS, depositAmountOf } from '../_shared/auction-constants';
+import { apiErrorCode, errorMessage } from '@/utils/system-utils';
+import {
+  decimalSeparator,
+  noticeTypeOptions,
+  numberText,
+  parseNumber,
+  yesNoOptions,
+  depositAmountOf,
+} from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { AuctionFileField } from '../_shared/AuctionFiles';
 import AuctionPopup from '../_shared/AuctionPopup';
@@ -41,7 +49,7 @@ import {
 } from '../_shared/InfoTable';
 import {
   AUCTION_FORM_LIMITS,
-  AUCTION_STEP_TITLES,
+  auctionStepTitles,
   BID_INCREMENT_PRESETS,
   DEADLINE_HOUR,
   defaultDeadline,
@@ -83,8 +91,7 @@ const DIALOG_ERROR_CODES: string[] = [
 const POSTING_FIELDS: AuctionFormField[] = ['prtlPstgCnfmYn', 'auctnDcmntCnfmYn', 'expsrYn'];
 
 const amountFormatter = (v?: number | string) =>
-  v === undefined || v === null || v === '' ? '' : formatAmount(Number(v));
-const amountParser = (v?: string) => Number((v ?? '').replace(/,/g, ''));
+  v === undefined || v === null || v === '' ? '' : numberText(Number(v));
 
 export interface AuctionFormPopupProps {
   /** null = register. */
@@ -95,10 +102,11 @@ export interface AuctionFormPopupProps {
 }
 
 export default function AuctionFormPopup({ auctnNo, onClose, onSaved }: AuctionFormPopupProps) {
+  const { t } = useTranslation();
   const { data: detail, isFetching, isError } = useAuction(auctnNo);
   if (auctnNo !== null && !detail) {
     return (
-      <AuctionPopup title="Edit Auction" onCancel={onClose}>
+      <AuctionPopup title={t('auction.titles.editAuction')} onCancel={onClose}>
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.notice}>{isError ? AUCTION_MESSAGES.loadFailed : null}</div>
         </LoadingSpinner>
@@ -118,6 +126,7 @@ function AuctionForm({
   onClose: () => void;
   onSaved: (auctnNo: string) => void;
 }) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { alert } = useSysDialogs();
   const holidays = useCommonCodes(HOLIDAY_GROUP).map((code) => code.value);
@@ -273,7 +282,7 @@ function AuctionForm({
           value={values[field]}
           status={errors[field] ? 'error' : undefined}
           formatter={amountFormatter}
-          parser={amountParser}
+          parser={parseNumber}
           onChange={(v) => patch(field, { [field]: v ?? null })}
         />
       </div>
@@ -283,17 +292,13 @@ function AuctionForm({
 
   return (
     <AuctionPopup
-      title={auction ? 'Edit Auction' : 'Register Auction'}
+      title={auction ? t('auction.titles.editAuction') : t('auction.titles.registerAuction')}
       onCancel={onClose}
       onSubmit={editable ? () => void handleSubmit() : undefined}
-      submitText="Save"
+      submitText={t('common.save')}
       submitting={saveAuction.isPending || savePosting.isPending}
     >
-      {!editable && (
-        <div className={styles.warning}>
-          This auction can no longer be edited (approval in progress or auction ended).
-        </div>
-      )}
+      {!editable && <div className={styles.warning}>{t('auction.form.locked')}</div>}
 
       <AuctionSummaryCard auction={auction} picNm={values.picNm} />
       <AuctionStepCards
@@ -305,17 +310,17 @@ function AuctionForm({
       <CollapsibleBlock
         phase={posting ? 'completed' : 'current'}
         number={1}
-        title={AUCTION_STEP_TITLES[0]}
+        title={auctionStepTitles()[0]}
         open={blocks.isOpen(0)}
         onToggle={() => blocks.toggle(0)}
         blockRef={blocks.keepRef(0)}
       >
         <ConfigProvider componentDisabled={posting}>
-          <InfoSection number={1} title="Basic Information">
+          <InfoSection number={1} title={t('auction.sections.basicInformation')}>
             <InfoTable>
               <InfoRow>
                 <InfoField
-                  label="Type"
+                  label={t('auction.fields.type')}
                   required
                   look="control"
                   width={510}
@@ -324,12 +329,12 @@ function AuctionForm({
                   <div className={styles.inline}>
                     <AppRadio.Group
                       value={values.renotice}
-                      options={NOTICE_TYPE_OPTIONS}
+                      options={noticeTypeOptions()}
                       onChange={(e) => changeType(Boolean(e.target.value))}
                     />
                     <div className={styles.grow}>
                       <SearchBox
-                        label="Previous Auction No."
+                        label={t('auction.fields.previousAuctionNo')}
                         value={values.prntAuctnNo}
                         disabled={posting || !values.renotice}
                         invalid={Boolean(errors.prntAuctnNo)}
@@ -338,9 +343,14 @@ function AuctionForm({
                     </div>
                   </div>
                 </InfoField>
-                <InfoField label="Auction Name" required look="control" error={errors.auctnNm}>
+                <InfoField
+                  label={t('auction.fields.auctionName')}
+                  required
+                  look="control"
+                  error={errors.auctnNm}
+                >
                   <TextInput
-                    aria-label="Auction Name"
+                    aria-label={t('auction.fields.auctionName')}
                     value={values.auctnNm}
                     maxLength={AUCTION_FORM_LIMITS.auctnNm}
                     status={errors.auctnNm ? 'error' : undefined}
@@ -351,17 +361,17 @@ function AuctionForm({
             </InfoTable>
           </InfoSection>
 
-          <InfoSection number={2} title="Auction Information">
+          <InfoSection number={2} title={t('auction.sections.auctionInformation')}>
             <InfoTable>
               <InfoRow>
                 <InfoField
-                  label="Auction Staff in Charge"
+                  label={t('auction.fields.auctionStaff')}
                   required
                   look="control"
                   error={errors.picNm}
                 >
                   <SearchBox
-                    label="Auction Staff in Charge"
+                    label={t('auction.fields.auctionStaff')}
                     value={values.picNm}
                     disabled={posting}
                     invalid={Boolean(errors.picNm)}
@@ -371,20 +381,16 @@ function AuctionForm({
               </InfoRow>
               <InfoRow>
                 <InfoField
-                  label="Collateral Registration"
+                  label={t('auction.fields.collateralRegistration')}
                   required
                   look="control"
                   error={errors.cltrAstCd}
-                  hint={
-                    targetLocked && !posting
-                      ? 'A re-notice keeps the collateral of the previous auction.'
-                      : undefined
-                  }
+                  hint={targetLocked && !posting ? t('auction.form.renoticeCollateral') : undefined}
                 >
                   <SearchBox
-                    label="Collateral"
+                    label={t('auction.fields.collateral')}
                     value={values.cltrAstCd}
-                    placeholder="Register a collateral"
+                    placeholder={t('auction.form.registerCollateral')}
                     disabled={posting || targetLocked}
                     invalid={Boolean(errors.cltrAstCd)}
                     onOpen={() => setLookup('collateral')}
@@ -392,31 +398,31 @@ function AuctionForm({
                 </InfoField>
               </InfoRow>
               <InfoRow>
-                <InfoField label="Collateral Code" look="box">
+                <InfoField label={t('auction.fields.collateralCode')} look="box">
                   {values.cltrAstCd}
                 </InfoField>
               </InfoRow>
               <InfoRow>
-                <InfoField label="Collateral (VN)" look="box">
+                <InfoField label={t('auction.fields.collateralVn')} look="box">
                   {values.cltrAstNm}
                 </InfoField>
               </InfoRow>
               <InfoRow>
-                <InfoField label="Collateral (EN)" look="box">
+                <InfoField label={t('auction.fields.collateralEn')} look="box">
                   {collateralEngNm}
                 </InfoField>
               </InfoRow>
               {values.bndCds.length > 1 && (
                 <InfoRow>
                   <InfoField
-                    label="NPL"
+                    label={t('auction.fields.npl')}
                     required
                     look="control"
                     error={errors.bndCd}
-                    hint="The collateral secures several NPLs."
+                    hint={t('auction.form.severalNpls')}
                   >
                     <AppSelect
-                      aria-label="NPL"
+                      aria-label={t('auction.fields.npl')}
                       value={values.bndCd || undefined}
                       options={values.bndCds.map((code) => ({ value: code, label: code }))}
                       status={errors.bndCd ? 'error' : undefined}
@@ -428,11 +434,11 @@ function AuctionForm({
             </InfoTable>
           </InfoSection>
 
-          <InfoSection number={3} title="Amount, Bid Conditions">
+          <InfoSection number={3} title={t('auction.sections.amountConditions')}>
             <InfoTable>
               <InfoRow>
                 <InfoField
-                  label="Starting Price"
+                  label={t('auction.fields.startingPrice')}
                   required
                   look="control"
                   error={errors.lowstBidPrc}
@@ -440,7 +446,7 @@ function AuctionForm({
                   <div className={styles.inline}>{amountField('lowstBidPrc')}</div>
                 </InfoField>
                 <InfoField
-                  label="Deposit Rate (%)"
+                  label={t('auction.fields.depositRatePercent')}
                   required
                   look="control"
                   error={errors.granteAmtRt}
@@ -450,15 +456,16 @@ function AuctionForm({
                     min={0}
                     max={100}
                     precision={2}
+                    decimalSeparator={decimalSeparator()}
                     value={values.granteAmtRt}
                     status={errors.granteAmtRt ? 'error' : undefined}
                     onChange={(v) => patch('granteAmtRt', { granteAmtRt: v ?? null })}
                   />
                 </InfoField>
-                <InfoField label="Deposit Amount" look="control">
+                <InfoField label={t('auction.fields.depositAmount')} look="control">
                   <div className={styles.inline}>
                     <ReadonlyBox>
-                      {depositAmount === undefined ? '' : formatAmount(depositAmount)}
+                      {depositAmount === undefined ? '' : numberText(depositAmount)}
                     </ReadonlyBox>
                     <span className={styles.unit}>{currency}</span>
                   </div>
@@ -466,7 +473,7 @@ function AuctionForm({
               </InfoRow>
               <InfoRow>
                 <InfoField
-                  label="Participation Fee"
+                  label={t('auction.fields.participationFee')}
                   required
                   look="control"
                   error={errors.ptcpFeeAmt}
@@ -474,14 +481,14 @@ function AuctionForm({
                   <div className={styles.inline}>
                     {amountField('ptcpFeeAmt', {
                       fixed: true,
-                      placeholder: '0 = no participation fee',
+                      placeholder: t('auction.form.noFee'),
                     })}
                   </div>
                 </InfoField>
               </InfoRow>
               <InfoRow>
                 <InfoField
-                  label="Bid Increment"
+                  label={t('auction.fields.bidIncrement')}
                   required
                   look="control"
                   error={errors.lowstBidUntprc}
@@ -489,7 +496,7 @@ function AuctionForm({
                   <div className={styles.inline}>
                     {amountField('lowstBidUntprc', {
                       fixed: true,
-                      placeholder: 'Enter directly or select a preset button',
+                      placeholder: t('auction.form.incrementPlaceholder'),
                     })}
                     {BID_INCREMENT_PRESETS.map((amount) => (
                       <ActionButton
@@ -503,7 +510,7 @@ function AuctionForm({
                           })
                         }
                       >
-                        +{formatAmount(amount)} {currency}
+                        +{numberText(amount)} {currency}
                       </ActionButton>
                     ))}
                   </div>
@@ -512,25 +519,25 @@ function AuctionForm({
             </InfoTable>
           </InfoSection>
 
-          <InfoSection number={4} title="Auction Schedule">
+          <InfoSection number={4} title={t('auction.sections.schedule')}>
             <InfoTable>
               <InfoRow>
-                {dateTimeField('Notice Start', 'pbancBgngDt')}
-                {dateTimeField('Application Deadline', 'aplyEndDt')}
+                {dateTimeField(t('auction.fields.noticeStart'), 'pbancBgngDt')}
+                {dateTimeField(t('auction.fields.applicationDeadline'), 'aplyEndDt')}
               </InfoRow>
               <InfoRow>
-                {dateTimeField('Auction Start', 'auctnBgngDt')}
-                {dateTimeField('Auction End', 'auctnEndDt')}
+                {dateTimeField(t('auction.fields.auctionStart'), 'auctnBgngDt')}
+                {dateTimeField(t('auction.fields.auctionEnd'), 'auctnEndDt')}
               </InfoRow>
             </InfoTable>
           </InfoSection>
         </ConfigProvider>
 
-        <InfoSection number={5} title="Additional Information">
+        <InfoSection number={5} title={t('auction.sections.additionalInformation')}>
           <InfoTable>
             <InfoRow>
               <InfoField
-                label="Register Thumbnail"
+                label={t('auction.fields.thumbnail')}
                 look="control"
                 hint={AUCTION_MESSAGES.thumbnailHint}
               >
@@ -543,7 +550,7 @@ function AuctionForm({
               </InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Auction Rules, Notice" look="control">
+              <InfoField label={t('auction.fields.rulesAndNotice')} look="control">
                 <AuctionFileField
                   kind="DOCUMENT"
                   files={auction?.documentFiles}
@@ -553,10 +560,14 @@ function AuctionForm({
               </InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Details" look="control" error={errors.infoRlsCn}>
+              <InfoField
+                label={t('auction.fields.details')}
+                look="control"
+                error={errors.infoRlsCn}
+              >
                 <div className={styles.details}>
                   <RichTextEditor
-                    ariaLabel="Details"
+                    ariaLabel={t('auction.fields.details')}
                     maxLength={AUCTION_FORM_LIMITS.infoRlsCn}
                     value={values.infoRlsCn}
                     invalid={Boolean(errors.infoRlsCn)}
@@ -572,16 +583,16 @@ function AuctionForm({
       <CollapsibleBlock
         phase={posting ? 'current' : 'disabled'}
         number={2}
-        title={AUCTION_STEP_TITLES[1]}
+        title={auctionStepTitles()[1]}
         open={blocks.isOpen(1)}
         disabled={!posting}
         onToggle={() => blocks.toggle(1)}
         blockRef={blocks.keepRef(1)}
       >
-        <InfoSection number={1} title="Pre-display Check">
+        <InfoSection number={1} title={t('auction.sections.preDisplayCheck')}>
           <InfoTable>
             <InfoRow>
-              <InfoField label="Portal Posting" required>
+              <InfoField label={t('auction.fields.portalPosting')} required>
                 <AppCheckbox
                   checked={values.prtlPstgCnfmYn === 'Y'}
                   onChange={(e) => changeCheck('prtlPstgCnfmYn', e.target.checked)}
@@ -591,7 +602,11 @@ function AuctionForm({
               </InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Auction Documents" required error={errors.auctnDcmntCnfmYn}>
+              <InfoField
+                label={t('auction.fields.auctionDocuments')}
+                required
+                error={errors.auctnDcmntCnfmYn}
+              >
                 <AppCheckbox
                   checked={values.auctnDcmntCnfmYn === 'Y'}
                   onChange={(e) => changeCheck('auctnDcmntCnfmYn', e.target.checked)}
@@ -602,17 +617,17 @@ function AuctionForm({
             </InfoRow>
           </InfoTable>
         </InfoSection>
-        <InfoSection number={2} title="Display">
+        <InfoSection number={2} title={t('auction.fields.display')}>
           <InfoTable>
             <InfoRow>
               <InfoField
-                label="Display"
+                label={t('auction.fields.display')}
                 required
                 hint={checked ? undefined : AUCTION_MESSAGES.displayNotChecked}
               >
                 <AppRadio.Group
                   value={values.expsrYn}
-                  options={YES_NO_OPTIONS.map((option) =>
+                  options={yesNoOptions().map((option) =>
                     option.value === 'Y' && !checked ? { ...option, disabled: true } : option,
                   )}
                   onChange={(e) => patch('expsrYn', { expsrYn: e.target.value as 'Y' | 'N' })}
@@ -633,7 +648,7 @@ function AuctionForm({
       {lookup === 'staff' && (
         <EmployeeSearchPopup
           source={{ type: 'employees' }}
-          title="Staff in Charge Search"
+          title={t('auction.titles.staffSearch')}
           onSelect={(staff) => {
             patch('picNm', { picNm: staff.empNm });
             setLookup(null);

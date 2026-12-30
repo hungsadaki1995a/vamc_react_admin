@@ -1,4 +1,6 @@
 import dayjs from 'dayjs';
+import i18n from '@/lib/i18n';
+import { codeLabel } from '@/lib/i18n/code-label';
 import type { StatusBadgeColor, StatusBadgeVariant } from '@/components/common/badge/StatusBadge';
 import type {
   AuctionItem,
@@ -8,9 +10,13 @@ import type {
 } from '@/api/auction/auction-api';
 
 // Code → label / badge maps and small pure helpers shared by the three Online Auction Management screens.
-// Labels are the English texts of the screen design (v0.8) and of the code master (AUCTN_STTS_CD, …).
+// Labels are the locale groups `auction.*`, read when they are shown so that they follow the active language.
 
-export const AUCTION_BREADCRUMB = ['Auction Management', 'Online Auction Management'];
+export const auctionBreadcrumb = (title: string) => [
+  i18n.t('auction.breadcrumb.root'),
+  i18n.t('auction.breadcrumb.online'),
+  title,
+];
 
 /** Column of right-aligned figures under a centred heading. */
 export const FIGURE_COLUMN = {
@@ -32,13 +38,31 @@ export interface CodeBadgeSpec {
   variant?: StatusBadgeVariant;
 }
 
+/** Badge specs of the codes in the locale group `auction.<group>`. */
+export function badgeSpecs(
+  group: string,
+  looks: Record<string, Omit<CodeBadgeSpec, 'label'>>,
+): Record<string, CodeBadgeSpec> {
+  return Object.fromEntries(
+    Object.entries(looks).map(([code, look]) => [
+      code,
+      {
+        ...look,
+        get label() {
+          return codeLabel(`auction.${group}`, code);
+        },
+      },
+    ]),
+  );
+}
+
 /** Auction status of the design; each one groups several AUCTN_STTS_CD (`auctionStatusOf`). */
-export const AUCTION_STATUS: Record<string, CodeBadgeSpec> = {
-  AWAITING: { label: 'Awaiting Auction', color: 'gray', variant: 'filled' },
-  IN_PROGRESS: { label: 'Auction in Progress', color: 'blue', variant: 'filled' },
-  ENDED: { label: 'Auction End', color: 'orange', variant: 'filled' },
-  COMPLETED: { label: 'Auction Completed', color: 'navy', variant: 'filled' },
-};
+export const AUCTION_STATUS = badgeSpecs('status', {
+  AWAITING: { color: 'gray', variant: 'filled' },
+  IN_PROGRESS: { color: 'blue', variant: 'filled' },
+  ENDED: { color: 'orange', variant: 'filled' },
+  COMPLETED: { color: 'navy', variant: 'filled' },
+});
 
 /** Not listed: RD and PR, which come before the auction number is issued. */
 const AUCTION_STATUS_CODES: Record<string, string[]> = {
@@ -50,178 +74,149 @@ const AUCTION_STATUS_CODES: Record<string, string[]> = {
 };
 
 /** Notice status (`noticeSttsCd`). */
-export const NOTICE_STATUS: Record<string, CodeBadgeSpec> = {
-  DRAFT: { label: 'Draft', color: 'gray', variant: 'filled' },
-  OPEN: { label: 'Open for Application', color: 'blue', variant: 'filled' },
-  CLOSED: { label: 'Notice Closed', color: 'navy', variant: 'filled' },
-};
+export const NOTICE_STATUS = badgeSpecs('noticeStatus', {
+  DRAFT: { color: 'gray', variant: 'filled' },
+  OPEN: { color: 'blue', variant: 'filled' },
+  CLOSED: { color: 'navy', variant: 'filled' },
+});
 
 /** AUCTN_PBANC_STTS_CD — approval of the notice. Not requested shows "-" in lists (design). */
-export const AUCTION_APPROVAL_STATUS: Record<string, CodeBadgeSpec> = {
-  DR: { label: 'Not Requested', color: 'gray' },
-  RQ: { label: 'In Approval', color: 'gray' },
-  AP: { label: 'Approved', color: 'green' },
-  RJ: { label: 'Rejected', color: 'red' },
-};
+export const AUCTION_APPROVAL_STATUS = badgeSpecs('approvalStatus', {
+  DR: { color: 'gray' },
+  RQ: { color: 'gray' },
+  AP: { color: 'green' },
+  RJ: { color: 'red' },
+});
 
 /** Auction result of the design, derived from the status once the session has ended. */
-export const AUCTION_RESULT: Record<string, CodeBadgeSpec> = {
-  WON: { label: 'Won', color: 'green', variant: 'filled' },
-  FAILED: { label: 'Failed', color: 'orange', variant: 'filled' },
-  SUSPENDED: { label: 'Suspended', color: 'navy', variant: 'filled' },
-};
-
-/** Why the Collateral Search popup blocks a row. */
-export const COLLATERAL_BLOCK_REASONS: Record<string, string> = {
-  LOCKED: 'Sold, or a linked NPL is in a LOT, in brokerage or sold.',
-  NO_NPL: 'No NPL is linked to this collateral.',
-};
+export const AUCTION_RESULT = badgeSpecs('result', {
+  WON: { color: 'green', variant: 'filled' },
+  FAILED: { color: 'orange', variant: 'filled' },
+  SUSPENDED: { color: 'navy', variant: 'filled' },
+});
 
 /** DCMNT_RCPT_STTS_CD. */
-export const BIDDER_DOCUMENT_STATUS: Record<string, CodeBadgeSpec> = {
-  NR: { label: 'Not Submitted', color: 'gray' },
-  RC: { label: 'Submitted', color: 'green' },
-};
+export const BIDDER_DOCUMENT_STATUS = badgeSpecs('documentStatus', {
+  NR: { color: 'gray' },
+  RC: { color: 'green' },
+});
 
 /** GRAMT_PRCS_SE_CD. */
-export const BIDDER_DEPOSIT_STATUS: Record<string, CodeBadgeSpec> = {
-  UN: { label: 'Not Paid', color: 'gray' },
-  PA: { label: 'Paid', color: 'green' },
-};
+export const BIDDER_DEPOSIT_STATUS = badgeSpecs('paymentStatus', {
+  UN: { color: 'gray' },
+  PA: { color: 'green' },
+});
 
 /** Deposit processing (`dpstPrcsCd`). */
-export const DEPOSIT_PROCESSING: Record<string, CodeBadgeSpec> = {
-  RP: { label: 'Refund Pending', color: 'orange' },
-  RF: { label: 'Refund Completed', color: 'blue' },
-  FF: { label: 'Forfeited', color: 'red' },
-  CV: { label: 'Contract Deposit Conversion', color: 'green' },
-};
-
-/** MBR_TYPE_CD. */
-export const MEMBER_TYPE_LABELS: Record<string, string> = {
-  P: 'Individual',
-  O: 'Institution',
-  F: 'Foreigner',
-};
-
-/** MBR_GRD_CD. */
-const MEMBER_GRADE_LABELS: Record<string, string> = {
-  T: 'Temporary Member',
-  G: 'General Member',
-  F: 'Full Member',
-};
+export const DEPOSIT_PROCESSING = badgeSpecs('depositProcessing', {
+  RP: { color: 'orange' },
+  RF: { color: 'blue' },
+  FF: { color: 'red' },
+  CV: { color: 'green' },
+});
 
 /** "Individual Full Member"; empty when neither is known. */
 export function memberTypeText({
   mbrTypeCd,
   mbrGrdCd,
 }: Pick<BidderItem, 'mbrTypeCd' | 'mbrGrdCd'>): string {
-  return [MEMBER_TYPE_LABELS[mbrTypeCd ?? ''], MEMBER_GRADE_LABELS[mbrGrdCd ?? '']]
+  return [
+    codeLabel('auction.memberTypes', mbrTypeCd, ''),
+    codeLabel('auction.memberGrades', mbrGrdCd, ''),
+  ]
     .filter(Boolean)
     .join(' ');
 }
 
 /** QLFC_STTS_CD. */
-export const BIDDER_QUALIFICATION: Record<string, CodeBadgeSpec> = {
-  AP: { label: 'Pending Approval', color: 'blue', variant: 'filled' },
-  AV: { label: 'Participation Confirmed', color: 'green', variant: 'filled' },
-  DQ: { label: 'Not Approved', color: 'red', variant: 'filled' },
-  WD: { label: 'Participation Withdrawn', color: 'orange', variant: 'filled' },
-};
+export const BIDDER_QUALIFICATION = badgeSpecs('qualification', {
+  AP: { color: 'blue', variant: 'filled' },
+  AV: { color: 'green', variant: 'filled' },
+  DQ: { color: 'red', variant: 'filled' },
+  WD: { color: 'orange', variant: 'filled' },
+});
 
 /** PTCP_RSLT_CD. */
-export const BIDDER_PARTICIPATION_RESULT: Record<string, CodeBadgeSpec> = {
-  AB: { label: 'Absent', color: 'gray' },
-  FR: { label: 'Forced Removal', color: 'red' },
-  BW: { label: 'Bid Withdrawn', color: 'orange' },
-  AD: { label: 'Award Declined', color: 'orange' },
-};
-
-/** CNCL_SE_CD of a bid, shown after its price in the bid log. */
-export const BID_CANCEL_LABELS: Record<string, string> = {
-  BW: 'Withdrawn',
-  FR: 'Forced Removal',
-  AD: 'Award Declined',
-};
+export const BIDDER_PARTICIPATION_RESULT = badgeSpecs('participationResult', {
+  AB: { color: 'gray' },
+  FR: { color: 'red' },
+  BW: { color: 'orange' },
+  AD: { color: 'orange' },
+});
 
 /** Completed / not completed mark of the step cards and the pre-display check. */
-export const STEP_STATUS: Record<string, CodeBadgeSpec> = {
-  Y: { label: 'Completed', color: 'green' },
-  N: { label: 'Not completed', color: 'gray' },
-};
+export const STEP_STATUS = badgeSpecs('stepStatus', {
+  Y: { color: 'green' },
+  N: { color: 'gray' },
+});
 
 /** Same mark in Bidder Detail and Live Auction Management Detail. */
-export const TASK_STATUS: Record<string, CodeBadgeSpec> = {
-  Y: { label: 'Completed', color: 'green' },
-  N: { label: 'Not Started', color: 'gray' },
-};
+export const TASK_STATUS = badgeSpecs('taskStatus', {
+  Y: { color: 'green' },
+  N: { color: 'gray' },
+});
 
-/** Phases after the regular bidding (AUCTN_PHS_CD), shown under the auction status. */
-export const AUCTION_PHASE_LABELS: Record<string, string> = {
-  AR: 'Awaiting Award Response',
-  RB: '3-minute resumption',
-};
+/** Phase after the regular bidding (AUCTN_PHS_CD), shown under the auction status; undefined during the bidding. */
+export function phaseText(auctnPhsCd?: string | null): string | undefined {
+  return auctnPhsCd === 'AR' || auctnPhsCd === 'RB'
+    ? codeLabel('auction.phases', auctnPhsCd)
+    : undefined;
+}
 
 /** Search criteria of the lists; the first one is the default. */
-export const AUCTION_SEARCH_TYPE_OPTIONS: SearchTypeOption[] = [
-  { value: 'AUCTN_NM', label: 'Auction Name' },
-  { value: 'AUCTN_NO', label: 'Auction No.' },
-  { value: 'NTC_NO', label: 'Notice No.' },
+export const auctionSearchTypeOptions = (): SearchTypeOption[] => [
+  { value: 'AUCTN_NM', label: i18n.t('auction.fields.auctionName') },
+  { value: 'AUCTN_NO', label: i18n.t('auction.fields.auctionNo') },
+  { value: 'NTC_NO', label: i18n.t('auction.fields.noticeNo') },
 ];
 /** Search criteria of the Auction Search popup; the first one is the default. */
-export const RENOTICE_SEARCH_TYPE_OPTIONS: SearchTypeOption[] = [
-  { value: 'AUCTN_NO', label: 'Auction No.' },
-  { value: 'AUCTN_NM', label: 'Auction Name' },
+export const renoticeSearchTypeOptions = (): SearchTypeOption[] => [
+  { value: 'AUCTN_NO', label: i18n.t('auction.fields.auctionNo') },
+  { value: 'AUCTN_NM', label: i18n.t('auction.fields.auctionName') },
 ];
 
 /** Search criteria of the bidder list; the first one is the default. */
-export const BIDDER_SEARCH_TYPE_OPTIONS: { value: BidderSearchType; label: string }[] = [
-  { value: 'APLCNT_NM', label: 'Member Name' },
-  { value: 'BDR_NO', label: 'Bidder No.' },
-  { value: 'LGN_ID', label: 'Login ID' },
+export const bidderSearchTypeOptions = (): { value: BidderSearchType; label: string }[] => [
+  { value: 'APLCNT_NM', label: i18n.t('auction.fields.memberName') },
+  { value: 'BDR_NO', label: i18n.t('auction.fields.bidderNo') },
+  { value: 'LGN_ID', label: i18n.t('auction.fields.loginId') },
 ];
 
-export const NOTICE_TYPE_OPTIONS = [
-  { value: false, label: 'New Notice' },
-  { value: true, label: 'Re-notice' },
+export const noticeTypeOptions = () => [
+  { value: false, label: i18n.t('auction.noticeTypes.new') },
+  { value: true, label: i18n.t('auction.noticeTypes.repeat') },
 ];
 
-const ALL_OPTION = { value: '', label: 'All' };
+const allOption = () => ({ value: '', label: i18n.t('common.all') });
 
-function toOptions(specs: Record<string, { label: string } | string>) {
-  return Object.entries(specs).map(([value, spec]) => ({
-    value,
-    label: typeof spec === 'string' ? spec : spec.label,
-  }));
+function toOptions(specs: Record<string, CodeBadgeSpec>) {
+  return Object.entries(specs).map(([value, { label }]) => ({ value, label }));
 }
 
 /** The search calls the ended status by its full name (design). */
-export const AUCTION_STATUS_OPTIONS = [
-  ALL_OPTION,
-  ...toOptions({ ...AUCTION_STATUS, ENDED: 'Auction Ended' }),
+export const auctionStatusOptions = () => [
+  allOption(),
+  ...toOptions(AUCTION_STATUS).map((option) =>
+    option.value === 'ENDED' ? { ...option, label: i18n.t('auction.statusSearch.ENDED') } : option,
+  ),
 ];
-export const NOTICE_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(NOTICE_STATUS)];
+export const noticeStatusOptions = () => [allOption(), ...toOptions(NOTICE_STATUS)];
 /** Design: Not Requested is not a search condition. */
-export const AUCTION_APPROVAL_OPTIONS = [
-  ALL_OPTION,
+export const auctionApprovalOptions = () => [
+  allOption(),
   ...toOptions(AUCTION_APPROVAL_STATUS).filter(({ value }) => value !== 'DR'),
 ];
-const DEPOSIT_CHANGE_OPTIONS = toOptions(DEPOSIT_PROCESSING).filter(({ value }) => value !== 'RF');
 /** Types the deposit can be changed to: not the current one, and the contract deposit only for the winner. */
 export function depositChangeOptions(bidder: BidderItem) {
-  return DEPOSIT_CHANGE_OPTIONS.filter(({ value }) => value !== bidder.dpstPrcsCd).map(
-    (option) => ({ ...option, disabled: option.value === 'CV' && !bidder.winner }),
-  );
+  return toOptions(DEPOSIT_PROCESSING)
+    .filter(({ value }) => value !== 'RF' && value !== bidder.dpstPrcsCd)
+    .map((option) => ({ ...option, disabled: option.value === 'CV' && !bidder.winner }));
 }
 /** The two exceptions that allow [Change Processing]. */
-export const DEPOSIT_CHANGE_REASON_OPTIONS = [
-  { value: 'FM', label: 'Force Majeure' },
-  { value: 'AE', label: 'Administrator Error' },
-];
-export const YES_NO_OPTIONS = [
-  { value: 'Y', label: 'Y' },
-  { value: 'N', label: 'N' },
-];
+export const depositChangeReasonOptions = () =>
+  ['FM', 'AE'].map((value) => ({ value, label: codeLabel('auction.reasonTypes', value) }));
+export const yesNoOptions = () =>
+  ['Y', 'N'].map((value) => ({ value, label: codeLabel('auction.yesNo', value) }));
 
 /** Label of a code, the code itself when unknown, `-` when empty. */
 export function codeText(labels: Record<string, { label: string }>, code?: string | null) {
@@ -262,7 +257,7 @@ export function bidderResultText(bidder: BidderItem): string {
   if (bidder.ptcpRsltCd) return codeText(BIDDER_PARTICIPATION_RESULT, bidder.ptcpRsltCd);
   const result = auctionResultOf(bidder.auctnSttsCd);
   if (result !== 'WON') return codeText(AUCTION_RESULT, result);
-  return bidder.winner ? 'Won' : 'Lost';
+  return bidder.winner ? codeText(AUCTION_RESULT, 'WON') : i18n.t('auction.form.lost');
 }
 
 /** Why the deposit is processed that way: the reason entered, or the result it follows from. */
@@ -270,7 +265,7 @@ export function depositReasonText(bidder: BidderItem): string {
   if (bidder.grntePrcsRsn) return bidder.grntePrcsRsn;
   if (!bidder.dpstPrcsCd) return '-';
   return bidder.qlfcSttsCd === 'WD'
-    ? 'Participation Withdrawal before the Application Deadline'
+    ? i18n.t('auction.form.withdrawalBeforeDeadline')
     : bidderResultText(bidder);
 }
 
@@ -323,7 +318,7 @@ export function auctionNoText(auction: AuctionNumbers): string {
 
 /** Notice type of the design: a re-notice repeats an earlier auction. */
 export function noticeTypeText(auction: Pick<AuctionItem, 'prntAuctnNo'>): string {
-  return auction.prntAuctnNo ? 'Re-notice' : 'New Notice';
+  return i18n.t(`auction.noticeTypes.${auction.prntAuctnNo ? 'repeat' : 'new'}`);
 }
 
 /** "Collateral name (code)", falling back to the NPL when the auction has no collateral. */
@@ -337,10 +332,26 @@ export function nplText(auction: Pick<AuctionItem, 'bndCd' | 'bndNm'>): string {
   return [auction.bndCd, auction.bndNm].filter(Boolean).join(' · ') || '-';
 }
 
+const isVietnamese = () => i18n.language === 'vn';
+
+/** Number with the separators of the active language: 1,000.5 in English, 1.000,5 in Vietnamese. */
+export function numberText(value: number): string {
+  return value.toLocaleString(isVietnamese() ? 'vi-VN' : 'en-US', { maximumFractionDigits: 2 });
+}
+
+/** Decimal separator of the active language, for the number inputs. */
+export const decimalSeparator = () => (isVietnamese() ? ',' : '.');
+
+/** Number typed with the separators of the active language. */
+export function parseNumber(text = ''): number {
+  return Number(
+    isVietnamese() ? text.replaceAll('.', '').replace(',', '.') : text.replaceAll(',', ''),
+  );
+}
+
 /** Amount without its currency, `-` when empty. */
 export function amountText(value?: number | null): string {
-  if (value === undefined || value === null) return '-';
-  return Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return value === undefined || value === null ? '-' : numberText(Number(value));
 }
 
 /** Amount with its currency, `-` when empty. */

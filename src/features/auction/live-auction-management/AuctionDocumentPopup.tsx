@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '@/lib/i18n';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
@@ -10,6 +12,7 @@ import {
   codeText,
   moneyText,
   nplText,
+  numberText,
 } from '../_shared/auction-constants';
 import { useAuctionDocument } from './use-live-auctions';
 import type { AuctionDocumentKind } from './use-live-auctions';
@@ -18,10 +21,8 @@ import styles from '../_shared/auction.module.scss';
 // Auction Record and Winning Bid Certificate: the server returns the data (not a file), shown here as a
 // printable document. The auction minutes (15-ĐDG) are a PDF of the server, opened from the detail popup.
 
-const TITLES: Record<AuctionDocumentKind, string> = {
-  record: 'Auction Record',
-  certificate: 'Winning Bid Certificate',
-};
+const titleOf = (kind: AuctionDocumentKind) =>
+  i18n.t(kind === 'record' ? 'auction.titles.auctionRecord' : 'auction.titles.winningCertificate');
 
 export interface AuctionDocumentPopupProps {
   kind: AuctionDocumentKind;
@@ -34,23 +35,24 @@ export default function AuctionDocumentPopup({
   auctnNo,
   onClose,
 }: AuctionDocumentPopupProps) {
+  const { t } = useTranslation();
   const { data, isFetching, error } = useAuctionDocument(kind, auctnNo);
 
   return (
     <Popup
       open
       width={920}
-      title={TITLES[kind]}
+      title={titleOf(kind)}
       onCancel={onClose}
       footer={
         <div className={styles.rowActions}>
           {data && (
             <SysButton look="outline" onClick={() => window.print()}>
-              Print
+              {t('auction.actions.print')}
             </SysButton>
           )}
           <SysButton look="primary" onClick={onClose}>
-            Close
+            {t('common.close')}
           </SysButton>
         </div>
       }
@@ -75,91 +77,98 @@ function AuctionDocument({
   auctnNo: string;
   result: AuctionResult;
 }) {
+  const { t } = useTranslation();
   const auction = result.auction;
   const currency = auction?.crncCd ?? 'VND';
   const bids = result.bids ?? [];
   return (
     <div className={styles.document} data-auction-document>
-      <h2 className={styles.documentTitle}>{TITLES[kind]}</h2>
+      <h2 className={styles.documentTitle}>{titleOf(kind)}</h2>
       <div className={styles.documentSubtitle}>
         {auction?.auctnNo ?? auctnNo}
-        {auction?.auctnCycl ? ` · Round ${auction.auctnCycl}` : ''}
+        {auction?.auctnCycl
+          ? ` · ${t('auction.document.round', { round: auction.auctnCycl })}`
+          : ''}
       </div>
 
-      <div className={styles.documentSection}>Auction Information</div>
+      <div className={styles.documentSection}>{t('auction.sections.auctionInformation')}</div>
       <table className={styles.documentTable}>
         <tbody>
           <tr>
-            <th>Auction Name</th>
+            <th>{t('auction.fields.auctionName')}</th>
             <td>{auction?.auctnNm ?? '-'}</td>
           </tr>
           <tr>
-            <th>NPL</th>
+            <th>{t('auction.fields.npl')}</th>
             <td>{auction ? nplText(auction) : '-'}</td>
           </tr>
           <tr>
-            <th>Auction Asset</th>
+            <th>{t('auction.fields.auctionAsset')}</th>
             <td>{auction ? auctionTargetText(auction) : '-'}</td>
           </tr>
           <tr>
-            <th>Starting Price</th>
+            <th>{t('auction.fields.startingPrice')}</th>
             <td>{moneyText(auction?.lowstBidPrc, currency)}</td>
           </tr>
           <tr>
-            <th>Auction Date</th>
+            <th>{t('auction.fields.auctionDate')}</th>
             <td>
               {formatSysDateTime(auction?.actlBgngDt ?? auction?.auctnBgngDt)} ~{' '}
               {formatSysDateTime(auction?.actlEndDt ?? auction?.auctnEndDt)}
             </td>
           </tr>
           <tr>
-            <th>Auction Venue</th>
-            <td>VAMC Online Auction System</td>
+            <th>{t('auction.fields.venue')}</th>
+            <td>{t('auction.document.system')}</td>
           </tr>
         </tbody>
       </table>
 
-      <div className={styles.documentSection}>Result</div>
+      <div className={styles.documentSection}>{t('auction.fields.result')}</div>
       <table className={styles.documentTable}>
         <tbody>
           <tr>
-            <th>Result</th>
+            <th>{t('auction.fields.result')}</th>
             <td>{codeText(AUCTION_RESULT, auctionResultOf(result.auctnSttsCd))}</td>
           </tr>
           <tr>
-            <th>Participants</th>
-            <td>{result.participantCount ?? 0}</td>
+            <th>{t('auction.fields.participants')}</th>
+            <td>{numberText(result.participantCount ?? 0)}</td>
           </tr>
           <tr>
-            <th>Total Bids</th>
-            <td>{result.totalBidCount ?? 0}</td>
+            <th>{t('auction.fields.totalBids')}</th>
+            <td>{numberText(result.totalBidCount ?? 0)}</td>
           </tr>
           <tr>
-            <th>Winning Bidder</th>
+            <th>{t('auction.fields.winningBidder')}</th>
             <td>
               {result.winnerNm ?? '-'}
-              {result.winnerBdrNo ? ` (Bidder No. ${result.winnerBdrNo})` : ''}
-              {result.winnerMbrNo ? ` · Member No. ${result.winnerMbrNo}` : ''}
+              {result.winnerBdrNo
+                ? ` ${t('auction.document.bidderNo', { no: result.winnerBdrNo })}`
+                : ''}
+              {result.winnerMbrNo
+                ? ` · ${t('auction.document.memberNo', { no: result.winnerMbrNo })}`
+                : ''}
             </td>
           </tr>
           <tr>
-            <th>Winning Price</th>
+            <th>{t('auction.fields.winningPrice')}</th>
             <td>{moneyText(result.scsbdAmt, currency)}</td>
           </tr>
           <tr>
-            <th>Deposit</th>
+            <th>{t('auction.fields.deposit')}</th>
             <td>{moneyText(result.grnteAmt, currency)}</td>
           </tr>
           <tr>
-            <th>Balance to Pay</th>
+            <th>{t('auction.fields.balance')}</th>
             <td>{moneyText(result.balPayAmt, currency)}</td>
           </tr>
           <tr>
-            <th>Last Bid Time</th>
+            <th>{t('auction.fields.lastBidTime')}</th>
             <td>{formatSysDateTime(result.lastBidDt, { withSeconds: true })}</td>
           </tr>
           <tr>
-            <th>Award Time</th>
+            <th>{t('auction.fields.awardTime')}</th>
             <td>{formatSysDateTime(result.scsbdDt, { withSeconds: true })}</td>
           </tr>
         </tbody>
@@ -167,22 +176,22 @@ function AuctionDocument({
 
       {kind === 'record' && (
         <>
-          <div className={styles.documentSection}>Bid Records</div>
+          <div className={styles.documentSection}>{t('auction.sections.bidRecords')}</div>
           <table className={styles.documentTable} data-kind="bids">
             <thead>
               <tr>
-                <th>No.</th>
-                <th>Bid Time</th>
-                <th>Bidder No.</th>
-                <th>Bidder</th>
-                <th>Bid Price</th>
+                <th>{t('auction.fields.rowNo')}</th>
+                <th>{t('auction.fields.bidTime')}</th>
+                <th>{t('auction.fields.bidderNo')}</th>
+                <th>{t('auction.fields.bidder')}</th>
+                <th>{t('auction.fields.bidPrice')}</th>
               </tr>
             </thead>
             <tbody>
               {bids.length === 0 && (
                 <tr>
                   <td colSpan={5} data-align="center">
-                    No bids.
+                    {t('auction.document.noBids')}
                   </td>
                 </tr>
               )}

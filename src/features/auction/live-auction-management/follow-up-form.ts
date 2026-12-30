@@ -1,10 +1,13 @@
+import i18n from '@/lib/i18n';
 import type {
   AuctionFollowUp,
   AuctionFollowUpRequest,
   ContractSigning,
   SignedCopyStatus,
 } from '@/api/auction/auction-api';
+import { codeLabel } from '@/lib/i18n/code-label';
 import { formatSysDateTime } from '@/utils/system-utils';
+import { DEPOSIT_PROCESSING, codeText } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 
 // Pure helpers of the Auction Follow-up step (VPA060503P01 step 4).
@@ -50,8 +53,9 @@ export function toFollowUpRequest(form: FollowUpForm, won: boolean): AuctionFoll
 export function validateFollowUp(form: FollowUpForm, won: boolean): FollowUpErrors {
   const errors: FollowUpErrors = {};
   if (!won) return errors;
-  const reasonRequired = AUCTION_MESSAGES.fieldRequired('Rejection Reason');
-  if (!form.signedCopy) errors.signedCopy = AUCTION_MESSAGES.fieldRequired('Signed Copy');
+  const reasonRequired = AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.rejectionReason'));
+  if (!form.signedCopy)
+    errors.signedCopy = AUCTION_MESSAGES.fieldRequired(i18n.t('auction.fields.signedCopy'));
   if (form.signedCopy === 'RJ' && !form.signedCopyReason.trim()) {
     errors.signedCopyReason = reasonRequired;
   }
@@ -78,21 +82,24 @@ export function depositCountsText(followUp: AuctionFollowUp, form?: FollowUpForm
     followUp.conversionCount > 0
       ? 1
       : 0;
-  return [
-    `Refund Pending ${followUp.refundPendingCount}`,
-    `Refund Completed ${followUp.refundCompletedCount}`,
-    `Contract Deposit Conversion ${followUp.conversionCount - forfeits}`,
-    `Forfeited ${followUp.forfeitedCount + forfeits}`,
-  ].join(' / ');
+  const counts: [code: string, count: number][] = [
+    ['RP', followUp.refundPendingCount],
+    ['RF', followUp.refundCompletedCount],
+    ['CV', followUp.conversionCount - forfeits],
+    ['FF', followUp.forfeitedCount + forfeits],
+  ];
+  return counts
+    .map(([code, count]) => `${codeText(DEPOSIT_PROCESSING, code)} ${count}`)
+    .join(' / ');
 }
 
-export function signedCopyText(followUp: AuctionFollowUp): string {
-  if (followUp.sgndCpySttsCd === 'RJ') return 'Rejected';
-  if (followUp.sgndCpySttsCd !== 'RC') return 'Not Started';
-  return `Received (${formatSysDateTime(followUp.sgndCpyDt, { dateOnly: true })})`;
+export function signedCopyText({ sgndCpySttsCd, sgndCpyDt }: AuctionFollowUp): string {
+  const label = codeLabel('auction.signedCopyStatus', sgndCpySttsCd ?? 'NONE');
+  return sgndCpySttsCd === 'RC'
+    ? `${label} (${formatSysDateTime(sgndCpyDt, { dateOnly: true })})`
+    : label;
 }
 
-export function contractText(followUp: AuctionFollowUp): string {
-  if (followUp.ctrtSgnSttsCd === 'SG') return 'Signed';
-  return followUp.ctrtSgnSttsCd === 'RJ' ? 'Rejected' : 'Not Started';
+export function contractText({ ctrtSgnSttsCd }: AuctionFollowUp): string {
+  return codeLabel('auction.contractStatus', ctrtSgnSttsCd ?? 'NONE');
 }

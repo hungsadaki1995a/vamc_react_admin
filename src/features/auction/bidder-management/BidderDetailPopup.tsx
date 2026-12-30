@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import dayjs from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -25,12 +27,12 @@ import {
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
-  DEPOSIT_CHANGE_REASON_OPTIONS,
   DEPOSIT_PROCESSING,
   TASK_STATUS,
   bidderResultText,
   codeText,
   depositChangeOptions,
+  depositChangeReasonOptions,
   depositPaymentOf,
   depositReasonText,
   isAuctionEnded,
@@ -64,14 +66,18 @@ import styles from '../_shared/auction.module.scss';
 // Bidder Detail popup (VPA060502P03): application, approval and deposit processing of one bidder. View only until
 // [Edit]; one [Save] sends every input. The server decides what can be edited (`availableActions`).
 
-const SUBMITTED_OPTIONS = [
-  { value: false, label: 'Not Submitted' },
-  { value: true, label: 'Submitted' },
+const submittedOptions = () => [
+  { value: false, label: codeText(BIDDER_DOCUMENT_STATUS, 'NR') },
+  { value: true, label: codeText(BIDDER_DOCUMENT_STATUS, 'RC') },
 ];
-const STEP_TITLES = ['Participation Application', 'Participation Approval', 'Deposit Processing'];
-const PAID_OPTIONS = [
-  { value: false, label: 'Not Paid' },
-  { value: true, label: 'Paid' },
+const paidOptions = () => [
+  { value: false, label: codeText(BIDDER_DEPOSIT_STATUS, 'UN') },
+  { value: true, label: codeText(BIDDER_DEPOSIT_STATUS, 'PA') },
+];
+const stepTitlesOf = (t: TFunction) => [
+  t('auction.sections.participationApplication'),
+  t('auction.sections.participationApproval'),
+  t('auction.fields.depositProcessing'),
 ];
 
 export interface BidderDetailPopupProps {
@@ -84,10 +90,11 @@ export interface BidderDetailPopupProps {
 }
 
 export default function BidderDetailPopup(props: BidderDetailPopupProps) {
+  const { t } = useTranslation();
   const { data: bidder, isFetching, isError } = useBidder(props.bdrNo);
   if (bidder) return <BidderDetail {...props} bidder={bidder} />;
   return (
-    <AuctionPopup title="Bidder Detail" onCancel={props.onClose}>
+    <AuctionPopup title={t('auction.titles.bidderDetail')} onCancel={props.onClose}>
       <LoadingSpinner spinning={isFetching}>
         <div className={styles.notice}>{isError ? AUCTION_MESSAGES.loadFailed : null}</div>
       </LoadingSpinner>
@@ -102,6 +109,7 @@ function BidderDetail({
   currency = 'VND',
   onClose,
 }: BidderDetailPopupProps & { bidder: BidderItem }) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
   const saveBidder = useSaveBidder();
@@ -128,9 +136,10 @@ function BidderDetail({
   const alsoOpen = approval ? (current === 0 ? 1 : 0) : withdrawn ? 2 : undefined;
   const blocks = useStepBlocks(current, alsoOpen);
   const settling = current === 2 || withdrawn;
+  const stepTitles = stepTitlesOf(t);
   const block = (index: number) => ({
     number: index + 1,
-    title: STEP_TITLES[index],
+    title: stepTitles[index],
     phase: form && index === 2 && !settling ? ('disabled' as const) : phaseOf(index, current),
     open: blocks.isOpen(index),
     disabled: index === 2 && !settling,
@@ -179,7 +188,7 @@ function BidderDetail({
       content: form.withdrawal
         ? AUCTION_MESSAGES.confirmWithdraw
         : AUCTION_MESSAGES.confirmChangeProcessing,
-      okText: form.withdrawal ? 'Withdraw' : 'Change',
+      okText: form.withdrawal ? t('auction.actions.withdraw') : t('auction.actions.change'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       danger: Boolean(form.withdrawal),
       onOk: submit,
@@ -189,7 +198,7 @@ function BidderDetail({
   const handleRefund = (rfndCmptnDate: string) =>
     confirm({
       content: AUCTION_MESSAGES.confirmRefund,
-      okText: 'Refund Completed',
+      okText: t('auction.actions.completeRefund'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -221,7 +230,7 @@ function BidderDetail({
           <div className={styles.inline}>
             <AppRadio.Group
               value={approval[field]}
-              options={PAID_OPTIONS}
+              options={paidOptions()}
               onChange={(e) => patch({ [field]: Boolean(e.target.value) })}
             />
             <ReadonlyBox width={196}>{amount}</ReadonlyBox>
@@ -242,70 +251,80 @@ function BidderDetail({
 
   return (
     <AuctionPopup
-      title="Bidder Detail"
-      headingActions={<SysButton onClick={() => setSubPopup('history')}>View History</SysButton>}
+      title={t('auction.titles.bidderDetail')}
+      headingActions={
+        <SysButton onClick={() => setSubPopup('history')}>
+          {t('auction.actions.viewHistory')}
+        </SysButton>
+      }
       onCancel={form ? () => setForm(null) : onClose}
-      cancelText={form ? 'Cancel' : 'Close'}
+      cancelText={form ? t('common.cancel') : t('common.close')}
       onSubmit={form ? handleSave : canEdit ? startEdit : undefined}
-      submitText={form ? 'Save' : 'Edit'}
+      submitText={form ? t('common.save') : t('common.edit')}
       submitting={saveBidder.isPending}
     >
       <AuctionSummary
         items={[
           {
-            label: 'Bidder No.',
+            label: t('auction.fields.bidderNo'),
             value: bidder.bdrNo,
             badge: <CodeBadge specs={BIDDER_QUALIFICATION} code={bidder.qlfcSttsCd} />,
             sub: bidder.auctnNo,
           },
           {
-            label: 'Member Name',
+            label: t('auction.fields.memberName'),
             value: bidder.aplcntNm || '-',
             sub: memberTypeText(bidder),
           },
           {
-            label: 'Login ID',
+            label: t('auction.fields.loginId'),
             value: bidder.lgnId || '-',
             sub: (
               <span className={styles.nowrap}>
-                Application Date {formatSysDateTime(bidder.dcmntAplyDt)}
+                {t('auction.fields.applicationDate')} {formatSysDateTime(bidder.dcmntAplyDt)}
               </span>
             ),
           },
-          { label: 'Deposit', value: deposit },
-          { label: 'Participation Fee', value: fee },
+          { label: t('auction.fields.deposit'), value: deposit },
+          { label: t('auction.fields.participationFee'), value: fee },
         ]}
       />
       <StepCards
         onSelect={blocks.goTo}
         steps={[
           {
-            title: STEP_TITLES[0],
+            title: stepTitles[0],
             phase: phaseOf(0, current),
             items: [
-              { label: 'Identity Check', value: done(Boolean(bidder.idntyCnfmDt)) },
-              { label: 'Application', value: done(Boolean(bidder.dcmntAplyDt)) },
+              {
+                label: t('auction.fields.identityCheck'),
+                value: done(Boolean(bidder.idntyCnfmDt)),
+              },
+              { label: t('auction.titles.application'), value: done(Boolean(bidder.dcmntAplyDt)) },
             ],
           },
           {
-            title: STEP_TITLES[1],
+            title: stepTitles[1],
             phase: phaseOf(1, current),
             items: [
-              { label: 'Documents', value: done(bidder.dcmntRcptSttsCd === 'RC') },
-              { label: 'Deposit', value: done(paid === 'PA') },
               {
-                label: 'Participation Fee',
+                label: t('auction.fields.documents'),
+                value: done(bidder.dcmntRcptSttsCd === 'RC'),
+              },
+              { label: t('auction.fields.deposit'), value: done(paid === 'PA') },
+              {
+                label: t('auction.fields.participationFee'),
                 value: hasFee ? done(Boolean(bidder.ptcpFeePayDt)) : '-',
               },
             ],
           },
           {
-            title: STEP_TITLES[2],
+            title: stepTitles[2],
             phase: phaseOf(2, current),
             disabled: !settling,
             items: [
               {
-                label: 'Refund / Forfeit',
+                label: t('auction.fields.refundOrForfeit'),
                 value: bidder.dpstPrcsCd && (
                   <CodeBadge specs={DEPOSIT_PROCESSING} code={bidder.dpstPrcsCd} />
                 ),
@@ -318,20 +337,22 @@ function BidderDetail({
       <CollapsibleBlock {...block(0)}>
         <InfoSection
           number={1}
-          title="Application Information"
+          title={t('auction.sections.applicationInformation')}
           actions={
-            <SysButton onClick={() => setSubPopup('application')}>View Application</SysButton>
+            <SysButton onClick={() => setSubPopup('application')}>
+              {t('auction.actions.viewApplication')}
+            </SysButton>
           }
         >
           <InfoTable>
             <InfoRow>
-              <InfoField label="Identity Check" required={Boolean(approval)}>
+              <InfoField label={t('auction.fields.identityCheck')} required={Boolean(approval)}>
                 <AppCheckbox
                   disabled={!approval}
                   checked={approval ? approval.identityChecked : Boolean(bidder.idntyCnfmDt)}
                   onChange={(e) => patch({ identityChecked: e.target.checked })}
                 >
-                  Identity Checked
+                  {t('auction.form.identityChecked')}
                 </AppCheckbox>
               </InfoField>
             </InfoRow>
@@ -342,12 +363,15 @@ function BidderDetail({
       <CollapsibleBlock {...block(1)}>
         <InfoTable>
           <InfoRow>
-            <InfoField label="Document Submission" look={approval ? 'control' : 'text'}>
+            <InfoField
+              label={t('auction.fields.documentSubmission')}
+              look={approval ? 'control' : 'text'}
+            >
               {approval ? (
                 <div className={styles.inline}>
                   <AppRadio.Group
                     value={approval.documentSubmitted}
-                    options={SUBMITTED_OPTIONS}
+                    options={submittedOptions()}
                     onChange={(e) => patch({ documentSubmitted: Boolean(e.target.value) })}
                   />
                   <ReadonlyBox>{formatSysDateTime(bidder.dcmntRcptDt)}</ReadonlyBox>
@@ -362,32 +386,32 @@ function BidderDetail({
               )}
             </InfoField>
           </InfoRow>
-          {paymentRow('Deposit Payment', 'depositPaid', {
+          {paymentRow(t('auction.fields.depositPayment'), 'depositPaid', {
             isPaid: paid === 'PA',
-            amount: approval ? `Deposit ${deposit}` : deposit,
+            amount: approval ? `${t('auction.fields.deposit')} ${deposit}` : deposit,
             paidAt: bidder.grntePayDt,
           })}
           {hasFee ? (
-            paymentRow('Fee Payment', 'feePaid', {
+            paymentRow(t('auction.fields.feePayment'), 'feePaid', {
               isPaid: Boolean(bidder.ptcpFeePayDt),
-              amount: approval ? `Participation Fee ${fee}` : fee,
+              amount: approval ? `${t('auction.fields.participationFee')} ${fee}` : fee,
               paidAt: bidder.ptcpFeePayDt,
             })
           ) : (
             <InfoRow>
-              <InfoField label="Fee Payment">-</InfoField>
+              <InfoField label={t('auction.fields.feePayment')}>-</InfoField>
             </InfoRow>
           )}
           {bidder.qlfcSttsCd === 'DQ' && (
             <InfoRow>
-              <InfoField label="Reason">{bidder.dqRsn || '-'}</InfoField>
+              <InfoField label={t('auction.fields.reason')}>{bidder.dqRsn || '-'}</InfoField>
             </InfoRow>
           )}
         </InfoTable>
 
         {approval ? (
           <AuctionFileAreaField
-            title="Submitted Documents"
+            title={t('auction.fields.submittedDocuments')}
             kind="BIDDER"
             files={bidder.documentFiles}
             draft={approval.documents}
@@ -395,26 +419,31 @@ function BidderDetail({
             onChange={(documents) => patch({ documents })}
           />
         ) : (
-          <AuctionFileArea title="Submitted Documents" files={bidder.documentFiles} />
+          <AuctionFileArea
+            title={t('auction.fields.submittedDocuments')}
+            files={bidder.documentFiles}
+          />
         )}
 
         {withdrawn && (
-          <InfoSection title="Participation Withdrawn">
+          <InfoSection title={t('auction.sections.participationWithdrawal')}>
             <InfoTable>
               <InfoRow>
-                <InfoField label="Withdrawal Request Date">
+                <InfoField label={t('auction.fields.withdrawalDate')}>
                   {formatSysDateTime(bidder.wthdrRqstDt, { dateOnly: true })}
                 </InfoField>
               </InfoRow>
               <InfoRow>
-                <InfoField label="Withdrawal Reason">{bidder.wthdrRsn || '-'}</InfoField>
+                <InfoField label={t('auction.fields.withdrawalReason')}>
+                  {bidder.wthdrRsn || '-'}
+                </InfoField>
               </InfoRow>
             </InfoTable>
           </InfoSection>
         )}
         {form && can('WITHDRAW') && (
           <InfoSection
-            title="Participation Withdrawn"
+            title={t('auction.sections.participationWithdrawal')}
             actions={
               form.withdrawal ? (
                 <ActionButton
@@ -422,11 +451,11 @@ function BidderDetail({
                   appearance="outlined"
                   onClick={() => patch({ withdrawal: null })}
                 >
-                  Cancel Withdrawal
+                  {t('auction.actions.cancelWithdrawal')}
                 </ActionButton>
               ) : (
                 <SysButton onClick={() => patch({ withdrawal: { date: dayjs(), reason: '' } })}>
-                  Participation Withdrawn
+                  {t('auction.actions.withdrawParticipation')}
                 </SysButton>
               )
             }
@@ -434,9 +463,9 @@ function BidderDetail({
             {form.withdrawal && (
               <InfoTable>
                 <InfoRow>
-                  <InfoField label="Withdrawal Request Date" required look="control">
+                  <InfoField label={t('auction.fields.withdrawalDate')} required look="control">
                     <AppDatePicker
-                      aria-label="Withdrawal Request Date"
+                      aria-label={t('auction.fields.withdrawalDate')}
                       format={SYS_DATE_FORMAT}
                       allowClear={false}
                       maxDate={dayjs()}
@@ -450,13 +479,13 @@ function BidderDetail({
                 </InfoRow>
                 <InfoRow>
                   <InfoField
-                    label="Withdrawal Reason"
+                    label={t('auction.fields.withdrawalReason')}
                     required
                     look="control"
                     error={errors.withdrawalReason}
                   >
                     <CountedTextArea
-                      label="Withdrawal Reason"
+                      label={t('auction.fields.withdrawalReason')}
                       max={BIDDER_REASON_MAX}
                       value={form.withdrawal.reason}
                       invalid={Boolean(errors.withdrawalReason)}
@@ -473,28 +502,30 @@ function BidderDetail({
       </CollapsibleBlock>
 
       <CollapsibleBlock {...block(2)}>
-        <InfoSection number={1} title="Auction Participation Result">
+        <InfoSection number={1} title={t('auction.sections.participationResult')}>
           <InfoTable>
             <InfoRow>
-              <InfoField label="Present">
+              <InfoField label={t('auction.fields.present')}>
                 {ended && bidder.qlfcSttsCd === 'AV'
                   ? bidder.entered
-                    ? 'Present'
-                    : 'Absent'
+                    ? t('auction.fields.present')
+                    : t('auction.participationResult.AB')
                   : '-'}
               </InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Result">{bidderResultText(bidder)}</InfoField>
+              <InfoField label={t('auction.fields.result')}>{bidderResultText(bidder)}</InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Highest Bid">{moneyText(bidder.highestBid, currency)}</InfoField>
+              <InfoField label={t('auction.fields.highestBid')}>
+                {moneyText(bidder.highestBid, currency)}
+              </InfoField>
             </InfoRow>
           </InfoTable>
         </InfoSection>
         <InfoSection
           number={2}
-          title="Deposit Processing"
+          title={t('auction.fields.depositProcessing')}
           actions={
             processing && (
               <>
@@ -505,7 +536,9 @@ function BidderDetail({
                     patch({ change: processing.change ? null : { type: null, reason: '' } })
                   }
                 >
-                  {processing.change ? 'Cancel Change' : 'Change Processing'}
+                  {processing.change
+                    ? t('auction.actions.cancelChange')
+                    : t('auction.actions.changeProcessing')}
                 </ActionButton>
                 <ActionButton
                   intent="secondary"
@@ -514,7 +547,7 @@ function BidderDetail({
                   loading={refundDeposit.isPending}
                   onClick={() => handleRefund(processing.refundDate.format('YYYY-MM-DD'))}
                 >
-                  Refund Completed
+                  {t('auction.actions.completeRefund')}
                 </ActionButton>
               </>
             )
@@ -522,17 +555,22 @@ function BidderDetail({
         >
           <InfoTable>
             <InfoRow>
-              <InfoField label="Processing Type">
+              <InfoField label={t('auction.fields.processingType')}>
                 {codeText(DEPOSIT_PROCESSING, bidder.dpstPrcsCd)}
               </InfoField>
             </InfoRow>
             <InfoRow>
-              <InfoField label="Reason">{depositReasonText(bidder)}</InfoField>
+              <InfoField label={t('auction.fields.reason')}>{depositReasonText(bidder)}</InfoField>
             </InfoRow>
             {processing?.change && (
               <>
                 <InfoRow>
-                  <InfoField label="Change Type" required look="control" error={errors.changeType}>
+                  <InfoField
+                    label={t('auction.fields.changeType')}
+                    required
+                    look="control"
+                    error={errors.changeType}
+                  >
                     <AppRadio.Group
                       value={processing.change.type}
                       options={depositChangeOptions(bidder)}
@@ -544,14 +582,14 @@ function BidderDetail({
                 </InfoRow>
                 <InfoRow>
                   <InfoField
-                    label="Reason Type"
+                    label={t('auction.fields.reasonType')}
                     required
                     look="control"
                     error={errors.changeReasonType}
                   >
                     <AppRadio.Group
                       value={processing.change.reasonType}
-                      options={DEPOSIT_CHANGE_REASON_OPTIONS}
+                      options={depositChangeReasonOptions()}
                       onChange={(e) =>
                         changeProcessing({ reasonType: e.target.value as DepositChangeReasonType })
                       }
@@ -560,13 +598,13 @@ function BidderDetail({
                 </InfoRow>
                 <InfoRow>
                   <InfoField
-                    label="Change Reason"
+                    label={t('auction.fields.changeReason')}
                     required
                     look="control"
                     error={errors.changeReason}
                   >
                     <CountedTextArea
-                      label="Change Reason"
+                      label={t('auction.fields.changeReason')}
                       max={BIDDER_REASON_MAX}
                       value={processing.change.reason}
                       invalid={Boolean(errors.changeReason)}
@@ -577,15 +615,15 @@ function BidderDetail({
               </>
             )}
             <InfoRow>
-              <InfoField label="Refund Deadline">
+              <InfoField label={t('auction.fields.refundDeadline')}>
                 {formatSysDateTime(bidder.grnteRfndDueDt, { dateOnly: true })}
               </InfoField>
             </InfoRow>
             <InfoRow>
               {processing && can('DEPOSIT_REFUND') ? (
-                <InfoField label="Refund Completion Date" required look="control">
+                <InfoField label={t('auction.fields.refundDate')} required look="control">
                   <AppDatePicker
-                    aria-label="Refund Completion Date"
+                    aria-label={t('auction.fields.refundDate')}
                     format={SYS_DATE_FORMAT}
                     allowClear={false}
                     maxDate={dayjs()}
@@ -594,7 +632,7 @@ function BidderDetail({
                   />
                 </InfoField>
               ) : (
-                <InfoField label="Refund Completion Date">
+                <InfoField label={t('auction.fields.refundDate')}>
                   {bidder.dpstPrcsCd === 'RF'
                     ? formatSysDateTime(bidder.grntePrcsDt, { dateOnly: true })
                     : '-'}

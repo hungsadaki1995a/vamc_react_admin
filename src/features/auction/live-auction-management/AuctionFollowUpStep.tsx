@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import AppRadio from '@/components/inputs/AppRadio';
 import type { AuctionFollowUp } from '@/api/auction/auction-api';
+import { codeLabel } from '@/lib/i18n/code-label';
 import { formatSysDateTime } from '@/utils/system-utils';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { CountedTextArea, InfoField, InfoRow, InfoSection, InfoTable } from '../_shared/InfoTable';
@@ -19,14 +21,10 @@ import styles from '../_shared/auction.module.scss';
 // Step 4 of the Live Auction Management Detail popup (VPA060503P01): signed copy of the minutes, sale and
 // purchase contract, deposit counts and completion. The popup owns the form and the requests.
 
-const SIGNED_COPY_OPTIONS = [
-  { value: 'RC', label: 'Received' },
-  { value: 'RJ', label: 'Rejected' },
-];
-const CONTRACT_OPTIONS = [
-  { value: 'SG', label: 'Signed' },
-  { value: 'RJ', label: 'Rejected' },
-];
+const signedCopyOptions = () =>
+  ['RC', 'RJ'].map((value) => ({ value, label: codeLabel('auction.signedCopyStatus', value) }));
+const contractOptions = () =>
+  ['SG', 'RJ'].map((value) => ({ value, label: codeLabel('auction.contractStatus', value) }));
 
 export interface AuctionFollowUpStepProps {
   followUp: AuctionFollowUp;
@@ -50,6 +48,7 @@ export default function AuctionFollowUpStep({
   onComplete,
   onViewMinutes,
 }: AuctionFollowUpStepProps) {
+  const { t } = useTranslation();
   const { won } = followUp;
   const editing = form !== null;
   const signedCopy = form ? form.signedCopy : followUp.sgndCpySttsCd;
@@ -92,20 +91,24 @@ export default function AuctionFollowUpStep({
       {won && (
         <InfoSection
           number={1}
-          title="Auction Minutes Signature"
+          title={t('auction.sections.minutesSignature')}
           actions={
             <SysButton loading={minutesLoading} onClick={onViewMinutes}>
-              View Auction Minutes
+              {t('auction.actions.viewMinutes')}
             </SysButton>
           }
         >
           <InfoTable>
             <InfoRow>
-              <InfoField label="Signed Copy" required={editing} error={errors.signedCopy}>
+              <InfoField
+                label={t('auction.fields.signedCopy')}
+                required={editing}
+                error={errors.signedCopy}
+              >
                 {form ? (
                   <AppRadio.Group
                     value={form.signedCopy}
-                    options={SIGNED_COPY_OPTIONS}
+                    options={signedCopyOptions()}
                     onChange={(e) => onChange({ signedCopy: e.target.value })}
                   />
                 ) : (
@@ -114,20 +117,24 @@ export default function AuctionFollowUpStep({
               </InfoField>
             </InfoRow>
             {signedCopy === 'RJ' &&
-              textRow('Rejection Reason', 'signedCopyReason', followUp.sgndCpyRjctRsn)}
+              textRow(
+                t('auction.fields.rejectionReason'),
+                'signedCopyReason',
+                followUp.sgndCpyRjctRsn,
+              )}
           </InfoTable>
         </InfoSection>
       )}
 
       {showContract && (
-        <InfoSection number={2} title="Sale and Purchase Contract">
+        <InfoSection number={2} title={t('auction.sections.saleContract')}>
           <InfoTable>
             <InfoRow>
-              <InfoField label="Contract Signing" required={editing}>
+              <InfoField label={t('auction.fields.contractSigning')} required={editing}>
                 {form ? (
                   <AppRadio.Group
                     value={form.contract}
-                    options={CONTRACT_OPTIONS}
+                    options={contractOptions()}
                     disabled={form.signedCopy !== 'RC'}
                     onChange={(e) => onChange({ contract: e.target.value })}
                   />
@@ -135,7 +142,10 @@ export default function AuctionFollowUpStep({
                   <>
                     {contractText(followUp)}
                     {!followUp.sgndCpySttsCd && (
-                      <span className={styles.muted}>{'  '}After the Signed Copy is received</span>
+                      <span className={styles.muted}>
+                        {'  '}
+                        {t('auction.live.afterSignedCopy')}
+                      </span>
                     )}
                   </>
                 )}
@@ -143,22 +153,28 @@ export default function AuctionFollowUpStep({
             </InfoRow>
             {signedCopy === 'RC' &&
               contract === 'RJ' &&
-              textRow('Rejection Reason', 'contractReason', followUp.ctrtSgnRjctRsn)}
+              textRow(
+                t('auction.fields.rejectionReason'),
+                'contractReason',
+                followUp.ctrtSgnRjctRsn,
+              )}
           </InfoTable>
         </InfoSection>
       )}
 
-      <InfoSection number={depositNumber} title="Deposit">
+      <InfoSection number={depositNumber} title={t('auction.fields.deposit')}>
         <InfoTable>
           <InfoRow>
-            <InfoField label="Processing Status">{depositCountsText(followUp, form)}</InfoField>
+            <InfoField label={t('auction.fields.processingStatus')}>
+              {depositCountsText(followUp, form)}
+            </InfoField>
           </InfoRow>
         </InfoTable>
       </InfoSection>
 
       <InfoSection
         number={depositNumber + 1}
-        title="Auction Completed"
+        title={t('auction.sections.completion')}
         actions={
           editing && (
             <>
@@ -172,7 +188,7 @@ export default function AuctionFollowUpStep({
                 loading={completing}
                 onClick={onComplete}
               >
-                Auction Completed
+                {t('auction.actions.completeAuction')}
               </ActionButton>
             </>
           )
@@ -181,10 +197,12 @@ export default function AuctionFollowUpStep({
         <InfoTable>
           {followUp.cmptnDt && (
             <InfoRow>
-              <InfoField label="Completion Date">{formatSysDateTime(followUp.cmptnDt)}</InfoField>
+              <InfoField label={t('auction.fields.completionDate')}>
+                {formatSysDateTime(followUp.cmptnDt)}
+              </InfoField>
             </InfoRow>
           )}
-          {textRow('Memo', 'memo', followUp.cmptnMemoCn)}
+          {textRow(t('auction.fields.memo'), 'memo', followUp.cmptnMemoCn)}
         </InfoTable>
       </InfoSection>
     </>
