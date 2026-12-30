@@ -1,7 +1,4 @@
-import { useMemo } from 'react';
-import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,29 +16,37 @@ import styles from './overview-management.module.scss';
 // Overview Management (VPA07100401): body of user About > About VAMC > Overview (VPW03010201).
 // Saved content applies to the user screen immediately; Body (EN) falls back to Body (VN) there.
 
-const getTitle = () => i18n.t('content.overviewManagement');
-const getBreadcrumb = () => [
-  i18n.t('content.contentManagement'),
-  i18n.t('content.aboutVamcManagement'),
-  getTitle(),
-];
-
-function createOverviewSchema(t: TFunction) {
-  return z.object({
-    bodyVn: z.string().trim().min(1, t('messages.content.overview.bodyVnRequired')),
-    bodyEn: z.string(),
+// Treat empty paragraphs, spaces and line breaks as blank without discarding media-only bodies.
+const bodySchema = z
+  .string()
+  .trim()
+  .transform((html) => {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const { content } = template;
+    return content.textContent?.trim() || content.querySelector('img, iframe, table, hr')
+      ? html
+      : '';
   });
-}
 
-type OverviewFormValues = z.infer<ReturnType<typeof createOverviewSchema>>;
+const overviewSchema = z.object({
+  bodyVn: bodySchema.pipe(z.string().min(1)),
+  bodyEn: bodySchema,
+});
+
+type OverviewFormValues = z.infer<typeof overviewSchema>;
 
 export default function OverviewManagement() {
   const { t } = useTranslation();
   const { data, isError } = useAboutOverview();
+  const title = t('content.overviewManagement');
 
   return (
     <SysPage>
-      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
+      <SysTitleBar
+        title={title}
+        breadcrumb={[t('content.contentManagement'), t('content.aboutVamcManagement'), title]}
+      />
       {data ? (
         <OverviewForm key={data.pstNo ?? 'new'} overview={data} />
       ) : isError ? (
@@ -56,15 +61,16 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
   const { canWrite } = useMenuPermission();
   const { toast } = useNotify();
   const save = useSaveAboutOverview();
-  const schema = useMemo(() => createOverviewSchema(t), [t]);
+  const bodyVnLabel = t('content.bodyVn');
+  const bodyEnLabel = t('content.bodyEn');
 
   const {
     control,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<OverviewFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(overviewSchema),
     defaultValues: {
       bodyVn: overview.bodyVn ?? '',
       bodyEn: overview.bodyEn ?? '',
@@ -98,13 +104,21 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
   return (
     <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
       <SysFieldGrid columns={1}>
-        <SysField label={t('content.bodyVn')} required error={errors.bodyVn?.message}>
+        <SysField
+          label={bodyVnLabel}
+          required
+          error={
+            errors.bodyVn?.type === 'too_small'
+              ? t('messages.content.overview.bodyVnRequired')
+              : errors.bodyVn?.message
+          }
+        >
           <Controller
             name="bodyVn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel={t('content.bodyVn')}
+                ariaLabel={bodyVnLabel}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyVn}
@@ -113,13 +127,13 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
             )}
           />
         </SysField>
-        <SysField label={t('content.bodyEn')} error={errors.bodyEn?.message}>
+        <SysField label={bodyEnLabel} error={errors.bodyEn?.message}>
           <Controller
             name="bodyEn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel={t('content.bodyEn')}
+                ariaLabel={bodyEnLabel}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyEn}
@@ -133,7 +147,7 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
         <div className={styles.footer}>
           <SysButton
             look="primary"
-            disabled={save.isPending}
+            disabled={save.isPending || !isDirty}
             onClick={() => void handleSubmit(onValidSubmit)()}
           >
             {t('common.save')}

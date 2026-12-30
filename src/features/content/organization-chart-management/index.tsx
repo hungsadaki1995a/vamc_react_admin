@@ -1,7 +1,5 @@
-import { useMemo, useState } from 'react';
-import i18n from '@/lib/i18n';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,54 +7,61 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { ABOUT_PAGE_ERRORS } from '@/api/contents/about-page-api';
 import type { AboutOrgChart } from '@/api/contents/about-page-api';
-import {
-  originalFileName,
-  useUploadContentImage,
-} from '@/features/content/_shared/use-content-files';
+import { ApiError } from '@/lib/api/error';
 import { SysButton, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-utils';
 import RichTextEditor from '../_shared/RichTextEditor';
+import { originalFileName } from '../_shared/use-content-files';
 import { isValidChartImage } from './chart-image';
 import ChartImageField from './ChartImageField';
 import {
   useAboutOrgChart,
   useImagePreviewUrl,
   useSaveAboutOrgChart,
+  useUploadChartImage,
 } from './use-organization-chart';
 import styles from './organization-chart-management.module.scss';
 
 // Organization Chart Management (VPA07100101): chart images and body of user About > About VAMC >
 // Organization Chart (VPW03010601). Image (VN) and Body (VN) are required; EN values fall back to VN there.
 
-const getTitle = () => i18n.t('content.organizationChartManagement');
-const getBreadcrumb = () => [
-  i18n.t('content.contentManagement'),
-  i18n.t('content.aboutVamcManagement'),
-  getTitle(),
-];
-
 type ImageKey = 'chartImageVnFileId' | 'chartImageEnFileId';
-
-function createOrgChartSchema(t: TFunction) {
-  return z.object({
-    chartImageVnFileId: z.string().min(1, t('messages.content.orgChart.imageVnRequired')),
-    chartImageEnFileId: z.string(),
-    bodyVn: z.string().trim().min(1, t('messages.content.orgChart.bodyVnRequired')),
-    bodyEn: z.string(),
-  });
+interface ImageInfo {
+  name: string;
+  fileSeq?: number;
 }
 
-type OrgChartFormValues = z.infer<ReturnType<typeof createOrgChartSchema>>;
+function savedImageInfo(file: AboutOrgChart['chartImageVn']): ImageInfo {
+  return { name: file?.fileNm ? originalFileName(file.fileNm) : '', fileSeq: file?.fileSeq };
+}
+
+// Translate local errors at render time so switching languages preserves the draft and its errors.
+const orgChartSchema = z.object({
+  chartImageVnFileId: z.string().min(1, 'imageVnRequired'),
+  chartImageEnFileId: z.string(),
+  bodyVn: z.string().trim().min(1, 'bodyVnRequired'),
+  bodyEn: z.string(),
+});
+
+type OrgChartFormValues = z.infer<typeof orgChartSchema>;
 
 export default function OrganizationChartManagement() {
   const { t } = useTranslation();
   const { data, isError } = useAboutOrgChart();
+  const title = t('messages.content.orgChart.title');
 
   return (
     <SysPage>
-      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
+      <SysTitleBar
+        title={title}
+        breadcrumb={[
+          t('messages.content.orgChart.contentManagement'),
+          t('messages.content.orgChart.aboutManagement'),
+          title,
+        ]}
+      />
       {data ? (
         <OrgChartForm key={data.pstNo ?? 'new'} chart={data} />
       ) : isError ? (
@@ -71,13 +76,16 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
   const { canWrite } = useMenuPermission();
   const { toast } = useNotify();
   const save = useSaveAboutOrgChart();
-  const upload = useUploadContentImage('ABOUT');
+  const upload = useUploadChartImage();
   const preview = useImagePreviewUrl();
-  const schema = useMemo(() => createOrgChartSchema(t), [t]);
-  const [fileNames, setFileNames] = useState<Record<ImageKey, string>>({
-    chartImageVnFileId: chart.chartImageVn ? originalFileName(chart.chartImageVn.fileNm) : '',
-    chartImageEnFileId: chart.chartImageEn ? originalFileName(chart.chartImageEn.fileNm) : '',
-  });
+  const [images, setImages] = useState<Record<ImageKey, ImageInfo>>(() => ({
+    chartImageVnFileId: savedImageInfo(chart.chartImageVn),
+    chartImageEnFileId: savedImageInfo(chart.chartImageEn),
+  }));
+  const imageVnLabel = t('messages.content.orgChart.chartImage', { lang: 'VN' });
+  const imageEnLabel = t('messages.content.orgChart.chartImage', { lang: 'EN' });
+  const bodyVnLabel = t('messages.content.orgChart.body', { lang: 'VN' });
+  const bodyEnLabel = t('messages.content.orgChart.body', { lang: 'EN' });
 
   const {
     control,
@@ -88,7 +96,7 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
     getValues,
     formState: { errors },
   } = useForm<OrgChartFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(orgChartSchema),
     defaultValues: {
       chartImageVnFileId: chart.chartImageVnFileId ?? '',
       chartImageEnFileId: chart.chartImageEnFileId ?? '',
@@ -97,16 +105,32 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
     },
   });
 
+  const fieldError = (key: keyof OrgChartFormValues) => {
+    const message = errors[key]?.message;
+    if (
+      message === 'imageVnRequired' ||
+      message === 'bodyVnRequired' ||
+      message === 'invalidImage'
+    ) {
+      return t(`messages.content.orgChart.${message}`);
+    }
+    return message;
+  };
+
+  const changeImage = (key: ImageKey, fileId: string, image: ImageInfo) => {
+    setValue(key, fileId, { shouldDirty: true, shouldValidate: true });
+    setImages((prev) => ({ ...prev, [key]: image }));
+  };
+
   const uploadImage = async (key: ImageKey, file: File) => {
     if (!isValidChartImage(file)) {
-      setError(key, { type: 'manual', message: t('messages.content.orgChart.invalidImage') });
+      setError(key, { type: 'manual', message: 'invalidImage' });
       return;
     }
     clearErrors(key);
     try {
-      const fileId = await upload.mutateAsync(file);
-      setValue(key, fileId, { shouldDirty: true, shouldValidate: true });
-      setFileNames((prev) => ({ ...prev, [key]: file.name }));
+      const group = await upload.mutateAsync(file);
+      changeImage(key, group.fileUnqId, { name: file.name, fileSeq: group.files?.[0]?.fileSeq });
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -117,11 +141,21 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
     if (!fileId) return;
     // Open the window in the click handler so the popup is not blocked, then load the image
     const win = window.open('', '_blank');
+    if (win) win.opener = null;
     try {
-      const url = await preview.mutateAsync(fileId);
+      const url = await preview.mutateAsync({ fileId, fileSeq: images[key].fileSeq });
       if (win) win.location.href = url;
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       win?.close();
+      if (error instanceof ApiError && error.isNotFound) {
+        toast.error(
+          canWrite
+            ? t('messages.content.orgChart.reuploadImage')
+            : t('messages.content.orgChart.imageNotFound'),
+        );
+        return;
+      }
       toast.error(errorMessage(error));
     }
   };
@@ -137,10 +171,7 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
       toast.success(SYS_MESSAGES.updated);
     } catch (error) {
       if (apiErrorCode(error) === ABOUT_PAGE_ERRORS.imageInvalid) {
-        setError('chartImageVnFileId', {
-          type: 'server',
-          message: t('messages.content.orgChart.invalidImage'),
-        });
+        setError('chartImageVnFileId', { type: 'server', message: 'invalidImage' });
         return;
       }
       const validation = apiValidationErrors(error);
@@ -168,12 +199,13 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
       render={({ field }) => (
         <ChartImageField
           ariaLabel={label}
-          fileName={fileNames[key]}
+          fileName={images[key].name}
           hasFile={!!field.value}
           disabled={!canWrite}
-          uploading={upload.isPending}
+          busy={upload.isPending || save.isPending}
           previewing={preview.isPending}
           onFile={(file) => void uploadImage(key, file)}
+          onRemove={() => changeImage(key, '', { name: '' })}
           onPreview={() => void openPreview(key)}
         />
       )}
@@ -183,23 +215,19 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
   return (
     <form className={styles.form} noValidate onSubmit={(e) => e.preventDefault()}>
       <SysFieldGrid columns={1} labelWidth={130}>
-        <SysField
-          label={t('content.chartImageVn')}
-          required
-          error={errors.chartImageVnFileId?.message}
-        >
-          {imageField('chartImageVnFileId', t('content.chartImageVn'))}
+        <SysField label={imageVnLabel} required error={fieldError('chartImageVnFileId')}>
+          {imageField('chartImageVnFileId', imageVnLabel)}
         </SysField>
-        <SysField label={t('content.chartImageEn')} error={errors.chartImageEnFileId?.message}>
-          {imageField('chartImageEnFileId', t('content.chartImageEn'))}
+        <SysField label={imageEnLabel} error={fieldError('chartImageEnFileId')}>
+          {imageField('chartImageEnFileId', imageEnLabel)}
         </SysField>
-        <SysField label={t('content.bodyVn')} required error={errors.bodyVn?.message}>
+        <SysField label={bodyVnLabel} required error={fieldError('bodyVn')}>
           <Controller
             name="bodyVn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel={t('content.bodyVn')}
+                ariaLabel={bodyVnLabel}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyVn}
@@ -208,13 +236,13 @@ function OrgChartForm({ chart }: { chart: AboutOrgChart }) {
             )}
           />
         </SysField>
-        <SysField label={t('content.bodyEn')} error={errors.bodyEn?.message}>
+        <SysField label={bodyEnLabel} error={fieldError('bodyEn')}>
           <Controller
             name="bodyEn"
             control={control}
             render={({ field }) => (
               <RichTextEditor
-                ariaLabel={t('content.bodyEn')}
+                ariaLabel={bodyEnLabel}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyEn}
