@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import Popup from '@/components/common/popup/Popup';
 import form from '@/features/trade/_shared/application-form.module.scss';
@@ -49,7 +48,6 @@ export default function AuctionPopup({
   extraActions,
   children,
 }: AuctionPopupProps) {
-  const { t } = useTranslation();
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   // The scrollbar narrows the content, not the footer: the buttons move by its width to stay on the table edge.
   const scrollbarWidth = useScrollbarWidth(content);
@@ -66,7 +64,7 @@ export default function AuctionPopup({
           {leftActions && <div className={styles.footerLeft}>{leftActions}</div>}
           {extraActions}
           <SysButton look="outline" onClick={onCancel}>
-            {cancelText ?? t(onSubmit ? 'common.cancel' : 'common.close')}
+            {cancelText ?? (onSubmit ? 'Cancel' : 'Close')}
           </SysButton>
           {onSubmit && (
             <SysButton
@@ -75,7 +73,7 @@ export default function AuctionPopup({
               disabled={submitDisabled}
               onClick={onSubmit}
             >
-              {submitText ?? t('common.save')}
+              {submitText ?? 'Save'}
             </SysButton>
           )}
         </div>

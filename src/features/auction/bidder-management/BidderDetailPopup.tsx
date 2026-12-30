@@ -245,7 +245,7 @@ function BidderDetail({
       title="Bidder Detail"
       headingActions={<SysButton onClick={() => setSubPopup('history')}>View History</SysButton>}
       onCancel={form ? () => setForm(null) : onClose}
-      cancelText={form ? SYS_DIALOG_LABELS.cancel : SYS_DIALOG_LABELS.close}
+      cancelText={form ? 'Cancel' : 'Close'}
       onSubmit={form ? handleSave : canEdit ? startEdit : undefined}
       submitText={form ? 'Save' : 'Edit'}
       submitting={saveBidder.isPending}

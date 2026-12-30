@@ -1,7 +1,6 @@
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
-import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
 import type { AuctionResult } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import {
@@ -51,7 +50,7 @@ export default function AuctionDocumentPopup({
             </SysButton>
           )}
           <SysButton look="primary" onClick={onClose}>
-            {SYS_DIALOG_LABELS.close}
+            Close
           </SysButton>
         </div>
       }
