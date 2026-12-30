@@ -27,9 +27,9 @@ import {
 import type { AuctionItem } from '@/api/auction/auction-api';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import {
-  decimalSeparator,
+  DECIMAL_SEPARATOR,
+  amountText,
   noticeTypeOptions,
-  numberText,
   parseNumber,
   yesNoOptions,
   depositAmountOf,
@@ -91,7 +91,7 @@ const DIALOG_ERROR_CODES: string[] = [
 const POSTING_FIELDS: AuctionFormField[] = ['prtlPstgCnfmYn', 'auctnDcmntCnfmYn', 'expsrYn'];
 
 const amountFormatter = (v?: number | string) =>
-  v === undefined || v === null || v === '' ? '' : numberText(Number(v));
+  v === undefined || v === null || v === '' ? '' : amountText(Number(v));
 
 export interface AuctionFormPopupProps {
   /** null = register. */
@@ -456,7 +456,7 @@ function AuctionForm({
                     min={0}
                     max={100}
                     precision={2}
-                    decimalSeparator={decimalSeparator()}
+                    decimalSeparator={DECIMAL_SEPARATOR}
                     value={values.granteAmtRt}
                     status={errors.granteAmtRt ? 'error' : undefined}
                     onChange={(v) => patch('granteAmtRt', { granteAmtRt: v ?? null })}
@@ -465,7 +465,7 @@ function AuctionForm({
                 <InfoField label={t('auction.fields.depositAmount')} look="control">
                   <div className={styles.inline}>
                     <ReadonlyBox>
-                      {depositAmount === undefined ? '' : numberText(depositAmount)}
+                      {depositAmount === undefined ? '' : amountText(depositAmount)}
                     </ReadonlyBox>
                     <span className={styles.unit}>{currency}</span>
                   </div>
@@ -510,7 +510,7 @@ function AuctionForm({
                           })
                         }
                       >
-                        +{numberText(amount)} {currency}
+                        +{amountText(amount)} {currency}
                       </ActionButton>
                     ))}
                   </div>

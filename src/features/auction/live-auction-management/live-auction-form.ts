@@ -72,11 +72,3 @@ export function cumulativeBids(bids: AuctionBid[]): Map<number, number> {
   }
   return result;
 }
-
-/** Judged by the server clock; an auction suspended before its room opened never had one. */
-export function isRoomOpened(summary: LiveAuctionSummary): boolean {
-  if (summary.actlBgngDt) return true;
-  const until = isAuctionEnded(summary.auctnSttsCd) ? summary.actlEndDt : summary.serverTime;
-  const openAt = roomOpenAt(summary.auctnBgngDt);
-  return Boolean(openAt && until) && !dayjs(until).isBefore(dayjs(openAt));
-}

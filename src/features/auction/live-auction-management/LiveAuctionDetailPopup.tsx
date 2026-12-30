@@ -33,14 +33,13 @@ import AuctionPopup from '../_shared/AuctionPopup';
 import { InfoField, InfoRow, InfoSection, InfoTable, ReadonlyBox } from '../_shared/InfoTable';
 import { StepCards } from '../_shared/StepCards';
 import { phaseOf } from '../_shared/step-phase';
-import AuctionDocumentPopup from './AuctionDocumentPopup';
 import AuctionFollowUpStep from './AuctionFollowUpStep';
 import AuctionHistoryPopup from './AuctionHistoryPopup';
 import LiveBidStatusPopup from './LiveBidStatusPopup';
 import LiveParticipants from './LiveParticipants';
 import { toFollowUpForm, toFollowUpRequest, validateFollowUp } from './follow-up-form';
 import type { FollowUpErrors, FollowUpForm } from './follow-up-form';
-import { currentStepOf, isRoomOpened, roomOpenAt, serverNowOf } from './live-auction-form';
+import { currentStepOf, roomOpenAt, serverNowOf } from './live-auction-form';
 import ResendRoomPasswordPopup from './ResendRoomPasswordPopup';
 import {
   useAuctionFollowUp,
@@ -52,15 +51,14 @@ import {
   useSaveFollowUp,
   useStartLiveAuction,
 } from './use-live-auctions';
-import type { AuctionDocumentKind } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management Detail popup (VPA060503P01): four steps, the current one open, and the session controls
-// the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status,
+// the server offers (`availableActions`: START, CLOSE). [Suspend Auction] is in Live Bid Status,
 // [Forced Removal] / [Re-entry] / [Resend Bidding Room Password] in the participant list. [Edit] opens the input of
 // step 4, Auction Follow-up, until the auction is completed.
 
-type SubPopup = 'monitor' | 'history' | 'resend' | AuctionDocumentKind | null;
+type SubPopup = 'monitor' | 'history' | 'resend' | null;
 
 const stepTitlesOf = (t: TFunction) => [
   codeText(AUCTION_STATUS, 'AWAITING'),
@@ -294,7 +292,14 @@ export default function LiveAuctionDetailPopup({
             <StepCards
               onSelect={blocks.goTo}
               steps={[
-                [{ label: t('auction.fields.roomOpen'), value: done(isRoomOpened(summary)) }],
+                [
+                  { label: t('auction.fields.roomOpen'), value: null },
+                  {
+                    label: t('auction.fields.present'),
+                    // `presentCount` counts everyone who entered the room, also after they left.
+                    value: done(current > 0 && (summary.presentCount ?? 0) > 0),
+                  },
+                ],
                 [
                   {
                     label: t('auction.fields.bid'),
@@ -422,26 +427,14 @@ export default function LiveAuctionDetailPopup({
                 number={1}
                 title={t('auction.fields.auctionResult')}
                 actions={
-                  <>
-                    {can('RECORD') && (
-                      <SysButton onClick={() => setSubPopup('record')}>
-                        {t('auction.actions.viewRecord')}
-                      </SysButton>
-                    )}
-                    {can('CERTIFICATE') && (
-                      <>
-                        <SysButton onClick={() => setSubPopup('certificate')}>
-                          {t('auction.titles.winningCertificate')}
-                        </SysButton>
-                        <SysButton
-                          loading={openMinutes.isPending}
-                          onClick={() => openMinutes.mutate(auctnNo)}
-                        >
-                          {t('auction.actions.viewMinutes')}
-                        </SysButton>
-                      </>
-                    )}
-                  </>
+                  won && (
+                    <SysButton
+                      loading={openMinutes.isPending}
+                      onClick={() => openMinutes.mutate(auctnNo)}
+                    >
+                      {t('auction.actions.viewMinutes')}
+                    </SysButton>
+                  )
                 }
               >
                 <InfoTable>
@@ -523,9 +516,6 @@ export default function LiveAuctionDetailPopup({
           auctnSttsCd={summary?.auctnSttsCd}
           onClose={() => setSubPopup(null)}
         />
-      )}
-      {(subPopup === 'record' || subPopup === 'certificate') && (
-        <AuctionDocumentPopup kind={subPopup} auctnNo={auctnNo} onClose={() => setSubPopup(null)} />
       )}
     </AuctionPopup>
   );

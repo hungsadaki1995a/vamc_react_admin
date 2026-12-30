@@ -701,13 +701,6 @@ $row-active: var(--color-gray-200, #dee2ea);
   color: $danger;
 }
 
-.rowActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
 /* ── Search, counts and table inside a popup ───────────────────────────── */
 .popupSearch {
   display: flex;
@@ -976,105 +969,4 @@ $row-active: var(--color-gray-200, #dee2ea);
   align-items: center;
   margin-left: auto;
   color: $blue;
-}
-
-/* ── Printable record / certificate ────────────────────────────────────── */
-.document {
-  padding: 24px 28px;
-  border: 1px solid var(--color-border, #e2e5eb);
-  background: var(--color-bg-container, #fff);
-  color: var(--color-text-primary, #1f2329);
-}
-
-.documentTitle {
-  margin: 0 0 4px;
-  font-size: var(--font-size-h3, 18px);
-  font-weight: 700;
-  text-align: center;
-}
-
-.documentSubtitle {
-  margin-bottom: 20px;
-  text-align: center;
-  color: var(--color-text-secondary, #64748b);
-}
-
-.documentSection {
-  margin: 16px 0 8px;
-  font-weight: 700;
-}
-
-.documentTable {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 6px 10px;
-    border: 1px solid var(--color-border, #e2e5eb);
-    text-align: left;
-    vertical-align: top;
-  }
-
-  th {
-    width: 180px;
-    background: var(--color-bg-subtle, #f5f6f8);
-    font-weight: 600;
-  }
-}
-
-.documentTable[data-kind='bids'] {
-  th {
-    width: auto;
-    text-align: center;
-  }
-
-  td[data-align='right'] {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  td[data-align='center'] {
-    text-align: center;
-  }
-}
-
-// [Print] of the record / certificate: only the document of the open popup goes to paper.
-@media print {
-  :global(body:has([data-auction-document])) {
-    > :global(*:not(:has([data-auction-document]))),
-    :global(.ant-modal-mask),
-    :global(.ant-modal-header),
-    :global(.ant-modal-footer),
-    :global(.ant-modal-close),
-    :global(.ant-modal-root:not(:has([data-auction-document]))) {
-      display: none !important;
-    }
-
-    :global(.ant-modal-wrap) {
-      position: static;
-      overflow: visible;
-    }
-
-    :global(.ant-modal) {
-      width: 100% !important;
-      max-width: none;
-      margin: 0;
-      padding: 0;
-      top: 0;
-    }
-
-    :global(.ant-modal-container),
-    :global(.ant-modal-body) {
-      max-height: none !important;
-      padding: 0;
-      overflow: visible !important;
-      box-shadow: none;
-    }
-  }
-
-  .document {
-    border: none;
-    padding: 0;
-  }
 }

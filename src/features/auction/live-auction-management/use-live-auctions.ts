@@ -8,13 +8,11 @@ import {
   extendAuction,
   getAuctionFollowUp,
   getAuctionHistory,
-  getAuctionRecord,
   getBiddersByAuction,
   getLiveAuction,
   getLiveAuctionBids,
   getLiveAuctionSnapshot,
   getLiveAuctions,
-  getWinningBidCertificate,
   openAuctionMinutes,
   reenterLiveBidder,
   removeLiveBidder,
@@ -30,7 +28,6 @@ import type {
   AuctionFollowUp,
   AuctionFollowUpRequest,
   AuctionItem,
-  AuctionResult,
   BidderItem,
   BidderSearch,
   LiveAuctionSummary,
@@ -59,8 +56,6 @@ const LIVE_KEYS = {
   followUp: (auctnNo: string) => ['auction', 'live-auctions', 'follow-up', auctnNo] as const,
   history: (auctnNo: string) => ['auction', 'live-auctions', 'history', auctnNo] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
-  result: (kind: AuctionDocumentKind, auctnNo: string) =>
-    ['auction', 'live-auctions', kind, auctnNo] as const,
 };
 
 /** Interval of a query that follows the session: fast while running, slow while announced, off afterwards. */
@@ -220,17 +215,6 @@ export function useAuctionHistory(auctnNo: string) {
     LIVE_KEYS.history(auctnNo),
     () => getAuctionHistory(auctnNo),
     { gcTime: 0 },
-  );
-}
-
-export type AuctionDocumentKind = 'record' | 'certificate';
-
-/** Data of the auction record or of the winning bid certificate. */
-export function useAuctionDocument(kind: AuctionDocumentKind, auctnNo: string) {
-  return useApiQuery<AuctionResult>(
-    LIVE_KEYS.result(kind, auctnNo),
-    () => (kind === 'record' ? getAuctionRecord(auctnNo) : getWinningBidCertificate(auctnNo)),
-    { gcTime: 0, retry: false },
   );
 }
 
