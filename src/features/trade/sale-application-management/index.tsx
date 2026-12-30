@@ -242,6 +242,7 @@ export default function SaleApplicationManagement() {
             if (action === 'ASSIGN_STAFF') {
               return (
                 <ActionButton
+                  className={styles.rowAction}
                   size="small"
                   intent="quaternary"
                   appearance="outlined"
@@ -257,6 +258,7 @@ export default function SaleApplicationManagement() {
             if (action === 'REQUEST_APPROVAL') {
               return (
                 <ActionButton
+                  className={styles.rowAction}
                   size="small"
                   intent="quaternary"
                   appearance="outlined"

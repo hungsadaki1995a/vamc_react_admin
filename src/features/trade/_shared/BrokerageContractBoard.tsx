@@ -189,7 +189,7 @@ export default function BrokerageContractBoard({
     {
       title: t('trade.common.progress'),
       children: [
-        column(bc('progressStatus'), 'progressLabelCd', 190, (row) => {
+        column(bc('progressStatus'), 'progressLabelCd', 180, (row) => {
           const code = row.progressLabelCd;
           return code ? (
             <StatusBadge color={PROGRESS[code][1]} variant="filled">
@@ -199,19 +199,20 @@ export default function BrokerageContractBoard({
             '-'
           );
         }),
-        column(t('trade.common.document'), 'documentCd', 200, (row) =>
+        column(t('trade.common.document'), 'documentCd', 210, (row) =>
           documentText(row.documentCd),
         ),
-        column(t('trade.common.documentStatus'), 'documentStatusCd', 170, (row) => {
+        column(t('trade.common.documentStatus'), 'documentStatusCd', 150, (row) => {
           const state = documentState(row.documentStatusCd);
           return state ? <StatusBadge color={state.color}>{state.text}</StatusBadge> : '-';
         }),
-        column(t('trade.common.action'), 'actionCd', 190, (row) => {
+        column(t('trade.common.action'), 'actionCd', 150, (row) => {
           // The server sends an action to the staff in charge only.
           const label = canWrite ? actionText(row) : null;
           if (!label) return '-';
           return (
             <ActionButton
+              className={listStyles.rowAction}
               size="small"
               intent="quaternary"
               appearance="outlined"
@@ -227,7 +228,7 @@ export default function BrokerageContractBoard({
       ],
     },
     column(bc('contractNo'), 'srvcCtrtNo', 150, (row) => row.srvcCtrtNo || '-'),
-    column(bc('contract'), 'executedCopyYn', 100, (row) =>
+    column(bc('contract'), 'executedCopyYn', 90, (row) =>
       row.executedCopyYn === 'Y' ? (
         <button
           type="button"
@@ -244,12 +245,12 @@ export default function BrokerageContractBoard({
         '-'
       ),
     ),
-    column(bc('endDate'), 'ctrtEndDmy', 190, endDate, kind === 'sale' ? 'left' : 'center'),
+    column(bc('endDate'), 'ctrtEndDmy', 160, endDate, kind === 'sale' ? 'left' : 'center'),
     ...(kind === 'sale'
-      ? [column(bc('contractType'), 'ctrtSeCd', 200, (row) => contractTypeText(row.ctrtSeCd))]
+      ? [column(bc('contractType'), 'ctrtSeCd', 190, (row) => contractTypeText(row.ctrtSeCd))]
       : []),
-    column(bc('counterparty'), 'mbrNm', 180, (row) => row.mbrNm || '-', 'left'),
-    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-'),
+    column(bc('counterparty'), 'mbrNm', 130, (row) => row.mbrNm || '-', 'left'),
+    column(t('trade.common.memberCode'), 'mbrNo', 130, (row) => row.mbrNo || '-'),
     column(
       t('trade.common.companyAffiliation'),
       'companyNm',
@@ -257,10 +258,16 @@ export default function BrokerageContractBoard({
       (row) => row.companyNm || '-',
       'left',
     ),
-    column(t('trade.common.nplLotCode'), 'bndCd', 200, (row) => row.bndLotCd || row.bndCd || '-'),
-    column(priceLabel(kind), 'prpPrc', 210, (row) => moneyText(row.prpPrc, row.crncCd), 'right'),
-    column(bc('finalPrice'), 'rltrPrc', 180, (row) => moneyText(row.finalPrc, row.crncCd), 'right'),
-    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-', 'left'),
+    column(t('trade.common.nplLotCode'), 'bndCd', 180, (row) => row.bndLotCd || row.bndCd || '-'),
+    column(
+      priceLabel(kind),
+      'prpPrc',
+      kind === 'purchase' ? 200 : 160,
+      (row) => moneyText(row.prpPrc, row.crncCd),
+      'right',
+    ),
+    column(bc('finalPrice'), 'rltrPrc', 160, (row) => moneyText(row.finalPrc, row.crncCd), 'right'),
+    column(common('detail.staffInCharge'), 'tkcgEmpNm', 150, (row) => row.tkcgEmpNm || '-', 'left'),
   ];
 
   const progressOptions: { value: ProgressFilter; label: string }[] = [
