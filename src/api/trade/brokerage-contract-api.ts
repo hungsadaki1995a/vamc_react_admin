@@ -105,6 +105,16 @@ export interface ContractFeeInstallment {
   enabled?: boolean;
 }
 
+/** Sale result registered on the purchase brokerage contract of the same NPL. */
+export interface PurchaseResult {
+  srvcCtrtCd?: string;
+  srvcCtrtNo?: string;
+  crncCd?: string;
+  /** Left out when one contract is on a LOT and the other on a single NPL of it. */
+  rltrPrc?: number | null;
+  trdCnclsDt?: string;
+}
+
 export interface SaleResult {
   rltrPrc?: number | null;
   trdCnclsDt?: string;
@@ -115,6 +125,11 @@ export interface SaleResult {
   registeredAt?: string;
   /** The values can still be changed: in progress and, once registered, the fee not collected in full. */
   editable?: boolean;
+  /**
+   * Sale brokerage only: the NPL was bought through this purchase contract. It prefills the sale result, and the
+   * contract can then only be closed as Completed.
+   */
+  purchaseResult?: PurchaseResult | null;
 }
 
 export interface ContractTermination {
