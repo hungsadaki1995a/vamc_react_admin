@@ -93,7 +93,7 @@ function SaleApprovalRequestModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { data: detail, isError } = useTradeApplication('sale', row.srvcAplyId);
+  const { data: detail, isError } = useTradeApplication('sale', row.srvcAplyId, true);
 
   if (!detail) {
     return (
