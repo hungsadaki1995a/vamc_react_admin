@@ -7,7 +7,7 @@ import { useNotify } from '@/hooks/use-notify';
 import type { YesNo } from '@/api/system/code-group-api';
 import type { ProvinceItem } from '@/api/system/location-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -77,15 +77,15 @@ export function ProvinceModal({ item, canWrite, onClose }: ProvinceModalProps) {
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Province / City Code' : 'Edit Province / City Code'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerProvinceCityCode') : t('system.editProvinceCityCode')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createProvince.isPending || updateProvince.isPending}
       onCancel={onClose}
       width={480}
     >
       <SysFieldGrid columns={1} labelWidth={150}>
-        <SysField label="Province / City Code" required error={errors.mctpvCd}>
+        <SysField label={t('system.provinceCityCode')} required error={errors.mctpvCd}>
           <TextInput
             value={values.mctpvCd}
             disabled={!isCreate}
@@ -93,14 +93,14 @@ export function ProvinceModal({ item, canWrite, onClose }: ProvinceModalProps) {
             onChange={(e) => change('mctpvCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Province / City Name" required error={errors.mctpvNm}>
+        <SysField label={t('system.provinceCityName')} required error={errors.mctpvNm}>
           <TextInput
             value={values.mctpvNm}
             maxLength={40}
             onChange={(e) => change('mctpvNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Administrative Code" required error={errors.admdstCd}>
+        <SysField label={t('system.administrativeCode')} required error={errors.admdstCd}>
           <Spinbox
             value={values.admdstCd}
             disabled={!isCreate}
@@ -110,9 +110,9 @@ export function ProvinceModal({ item, canWrite, onClose }: ProvinceModalProps) {
             onChange={(v) => change('admdstCd', typeof v === 'number' ? v : null)}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             onChange={(e) => change('useYn', e.target.value as YesNo)}
           />

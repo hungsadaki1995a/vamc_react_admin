@@ -166,7 +166,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
   return (
     <>
       <SysFilterPanel>
-        <SysFilterItem label="Upload Time">
+        <SysFilterItem label="Upload Time" span={2}>
           <AppRangePicker
             className={styles.rangePicker}
             value={list.draft.period}

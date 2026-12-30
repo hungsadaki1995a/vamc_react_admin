@@ -12,7 +12,7 @@ import { TRADE_CONTRACT_KIND, tradeProcessCode } from '@/api/trade/trade-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import { errorMessage } from '@/utils/system-utils';
 import { CollapsibleBlock } from './ApplicationFields';
-import { common } from './application-display';
+import { common, moneyText } from './application-display';
 import { ContractStepper, ContractSummary, SubTitle } from './BrokerageContractParts';
 import BrokerageContractHistory from './BrokerageContractHistory';
 import BrokerageContractView from './BrokerageContractView';
@@ -64,6 +64,7 @@ import { useContractApprovalHistories } from './use-trade-contract-actions';
 import type { ContractFocus } from './BrokerageContractForm';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
+import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
 // termination confirmation and the extension annex of a sale contract. Purchase design 5029:170718, 5029:171008,
@@ -171,7 +172,9 @@ export default function ContractStepsEdit({
   const terminationEditable =
     step === 3 &&
     canWrite &&
-    (terminationStatus === 'NOT_STARTED' || can('SAVE_TERMINATION')) &&
+    (terminationStatus === 'NOT_STARTED' ||
+      can('SAVE_TERMINATION') ||
+      terminationForm.documentNoMissing) &&
     !isTerminationApproved(d) &&
     terminationStatus !== 'IN_APPROVAL';
 
@@ -220,8 +223,25 @@ export default function ContractStepsEdit({
 
   const register = () => {
     if (!resultForm.validate()) return;
+    const purchase = d.saleResult?.purchaseResult;
+    const { differs } = resultForm;
     dialog.confirm({
-      content: bc(sale ? 'messages.confirmRegister' : 'purchase.confirmRegister'),
+      content: (
+        <>
+          {bc(sale ? 'messages.confirmRegister' : 'purchase.confirmRegister')}
+          {purchase && (differs.price || differs.date) && (
+            <div className={styles.warning} role="alert">
+              {bc('saleResult.differs', { no: purchase.srvcCtrtNo || purchase.srvcCtrtCd })}
+              {differs.price && (
+                <div>{`${bc('finalPrice')}: ${moneyText(purchase.rltrPrc, purchase.crncCd)}`}</div>
+              )}
+              {differs.date && (
+                <div>{`${bc('saleResult.contractDate')}: ${anyDate(purchase.trdCnclsDt)}`}</div>
+              )}
+            </div>
+          )}
+        </>
+      ),
       okText: bc('confirm.register'),
       onOk: async () => {
         const done = await run(
@@ -260,7 +280,13 @@ export default function ContractStepsEdit({
     let work: () => Promise<unknown>;
     if (step === 3) {
       if (!terminationForm.validate()) return;
-      work = () => saveEnd.mutateAsync({ kind, id, body: terminationForm.body() });
+      work = () =>
+        saveEnd.mutateAsync({
+          kind,
+          id,
+          documentNo: terminationForm.documentNo(),
+          body: terminationForm.body(),
+        });
     } else {
       // A purchase contract stores its sale result on every [Save], a sale contract only what was typed.
       const withResult = resultEditable && (!sale || resultForm.dirty);
@@ -528,7 +554,7 @@ export default function ContractStepsEdit({
           kind={kind}
           detail={d}
           member={member}
-          documentNo={d.ctrDocNum}
+          documentNo={terminationForm.documentNo() ?? d.ctrDocNum}
           termination={{
             reason: terminationReasonText(terminationForm.values.reason),
             endDate: sale ? anyDate(terminationForm.values.endDate) : undefined,

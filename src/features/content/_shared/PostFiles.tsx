@@ -136,8 +136,8 @@ export function AttachmentSection({
             <button
               type="button"
               className={postStyles.fileAction}
-              title="Delete"
-              aria-label={`Delete ${name}`}
+              title={t('common.delete')}
+              aria-label={t('content.deleteFile', { name })}
               onClick={onDelete}
             >
               <img src={deleteDanger} alt="" width={16} height={16} />
@@ -148,8 +148,8 @@ export function AttachmentSection({
         <button
           type="button"
           className={postStyles.fileAction}
-          title="Download"
-          aria-label={`Download ${name}`}
+          title={t('content.download')}
+          aria-label={t('content.downloadFile', { name })}
           onClick={onDownload}
         >
           <img src={downloadIcon} alt="" width={16} height={16} />
@@ -161,8 +161,10 @@ export function AttachmentSection({
   return (
     <section className={postStyles.attachments}>
       <div className={postStyles.attachmentsHeader}>
-        <span className={postStyles.attachmentsTitle}>Attachments</span>
-        <span className={postStyles.attachmentsTotal}>Total {total}</span>
+        <span className={postStyles.attachmentsTitle}>{t('content.attachments')}</span>
+        <span className={postStyles.attachmentsTotal}>
+          {t('common.total')} {total}
+        </span>
         <input
           ref={input}
           type="file"
@@ -176,7 +178,7 @@ export function AttachmentSection({
           disabled={disabled}
           onClick={() => input.current?.click()}
         >
-          Upload File
+          {t('content.uploadFile')}
         </SysButton>
       </div>
       <div
@@ -254,7 +256,7 @@ export function ThumbnailField({
   const savedName = group?.files[0]
     ? originalFileName(group.files[0].fileNm)
     : fileUnqId
-      ? 'Image registered'
+      ? t('content.imageRegistered')
       : '';
   const name = pending?.name ?? savedName;
 
@@ -276,7 +278,7 @@ export function ThumbnailField({
       <div className={postStyles.thumbnailRow}>
         <TextInput
           readOnly
-          placeholder="Register an image"
+          placeholder={t('content.registerAnImage')}
           value={name}
           className={postStyles.thumbnailName}
         />
@@ -292,7 +294,7 @@ export function ThumbnailField({
           disabled={disabled}
           onClick={() => input.current?.click()}
         >
-          Upload File
+          {t('content.uploadFile')}
         </SysButton>
       </div>
       {error ? (
@@ -342,11 +344,11 @@ export function ImageField({ fileUnqId, pending, disabled, onPick, onRemove }: I
           onChange={(e) => handlePick(e.target.files)}
         />
         <ActionButton size="small" disabled={disabled} onClick={() => input.current?.click()}>
-          Attach image
+          {t('content.attachImage')}
         </ActionButton>
         {hasImage && !disabled && (
           <a className={styles.textDanger} onClick={onRemove}>
-            <DeleteOutlined /> Remove
+            <DeleteOutlined /> {t('content.remove')}
           </a>
         )}
         {!hasImage && (

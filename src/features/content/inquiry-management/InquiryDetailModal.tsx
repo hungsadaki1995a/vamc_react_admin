@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
 import { download } from '@/assets/images';
@@ -27,11 +28,14 @@ interface InquiryDetailModalProps {
   onClose: () => void;
 }
 
-const CHANNEL_LABELS: Record<string, string> = { EMAIL: 'Email', ZALO: 'Zalo' };
+const getChannelLabels = (): Record<string, string> => ({
+  EMAIL: i18n.t('common.email'),
+  ZALO: 'Zalo',
+});
 
 /** "Email, Zalo" — the channels used once answered, the ones the answer will use before; "-" when none. */
 function channelText(channels?: NotificationChannel[]): string {
-  const labels = (channels ?? []).map((code) => CHANNEL_LABELS[code] ?? code);
+  const labels = (channels ?? []).map((code) => getChannelLabels()[code] ?? code);
   return labels.length > 0 ? labels.join(', ') : '-';
 }
 
@@ -93,11 +97,11 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
   return (
     <SysFormModal
       open
-      title="Direct Inquiry Answer"
+      title={t('content.directInquiryAnswer')}
       width={1200}
       onCancel={close}
       onSubmit={canAnswer ? handleAnswer : undefined}
-      submitText="Answer"
+      submitText={t('content.sendAnswer')}
       submitting={answerInquiry.isPending}
     >
       {loadError ? (
@@ -111,20 +115,20 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
         </LoadingSpinner>
       ) : (
         <SysFieldGrid columns={2}>
-          <SysField label="Inquiry Type">{detail.categoryNm || '-'}</SysField>
+          <SysField label={t('content.inquiryType')}>{detail.categoryNm || '-'}</SysField>
           {/* Login ID of General / Full members; "-" for non-members and Temporary members. */}
-          <SysField label="Customer">{detail.customerLoginId || '-'}</SysField>
-          <SysField label="Inquirer">{detail.inquirerNm || '-'}</SysField>
-          <SysField label="Email, Mobile">{contact}</SysField>
-          <SysField label="Answer Notification">
+          <SysField label={t('content.customer')}>{detail.customerLoginId || '-'}</SysField>
+          <SysField label={t('content.inquirer')}>{detail.inquirerNm || '-'}</SysField>
+          <SysField label={t('content.emailMobile')}>{contact}</SysField>
+          <SysField label={t('content.answerNotification')}>
             {channelText(detail.notificationChannels)}
           </SysField>
-          <SysField label="Registered Date">{formatSysDateTime(detail.crtDt)}</SysField>
-          <SysField label="Inquiry Title" span="full">
+          <SysField label={t('common.registeredDate')}>{formatSysDateTime(detail.crtDt)}</SysField>
+          <SysField label={t('content.inquiryTitle')} span="full">
             {detail.title || '-'}
           </SysField>
           {attachments.length > 0 && (
-            <SysField label="Attachments" span="full">
+            <SysField label={t('content.attachments')} span="full">
               <ul className={styles.files}>
                 {attachments.map((file) => (
                   <li key={`${file.fileUnqId}-${file.fileSeq}`} className={styles.file}>
@@ -134,8 +138,10 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
                     <button
                       type="button"
                       className={styles.download}
-                      title="Download"
-                      aria-label={`Download ${originalFileName(file.fileNm)}`}
+                      title={t('content.download')}
+                      aria-label={t('content.downloadFile', {
+                        name: originalFileName(file.fileNm),
+                      })}
                       onClick={() => handleDownload(file)}
                     >
                       <img src={download} alt="" width={16} height={16} />
@@ -145,10 +151,10 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
               </ul>
             </SysField>
           )}
-          <SysField label="Inquiry Content" span="full">
+          <SysField label={t('content.inquiryContent')} span="full">
             <div className={styles.content}>{detail.content || ''}</div>
           </SysField>
-          <SysField label="Answer" required={!answered} span="full" error={error}>
+          <SysField label={t('content.answer')} required={!answered} span="full" error={error}>
             {answered ? (
               <div
                 className={styles.answer}
@@ -159,8 +165,8 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
             ) : (
               <div className={styles.answerEditor}>
                 <RichTextEditor
-                  ariaLabel="Answer"
-                  placeholder="Enter the answer."
+                  ariaLabel={t('content.answer')}
+                  placeholder={t('content.enterTheAnswer')}
                   invalid={Boolean(error)}
                   value={answerText}
                   onChange={(html) => {

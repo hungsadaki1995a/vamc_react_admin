@@ -1,5 +1,7 @@
 import { useOwnPageTitle } from '@/components/layout/page-header-slot-context';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/lib/i18n';
 import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import ActionButton from '@/components/common/actions/ActionButton';
 import Pagination from '@/components/common/pagination/Pagination';
@@ -26,19 +28,20 @@ interface SysPageHeaderProps {
 export function SysPageHeader({
   breadcrumb,
   title,
-  resetLabel = 'Reset',
-  searchLabel = 'Search',
+  resetLabel = i18n.t('common.reset'),
+  searchLabel = i18n.t('common.search'),
   onReset,
   onSearch,
   filterCollapsed,
   onToggleFilter,
 }: SysPageHeaderProps) {
   // The page draws its own title and breadcrumb (design): hide the shared tab header row.
+  const { t } = useTranslation();
   useOwnPageTitle();
   return (
     <>
       <div className={styles.breadcrumb}>
-        <span>Home</span>
+        <span>{t('common.home')}</span>
         {breadcrumb.map((item, index) => (
           <span key={item} className={styles.contents}>
             <span className={styles.breadcrumbSeparator}>&gt;</span>

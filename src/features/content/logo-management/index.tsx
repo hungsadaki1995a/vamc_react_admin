@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -22,8 +23,12 @@ import styles from './logo-management.module.scss';
 // Logo Management (VPA07060201), menu A07060200: the user header logo.
 // Design: "Current Logo" preview + "Logo File*" (PNG / SVG, max 2MB, recommended 300 × 88) + [Save] (applied at once).
 
-const TITLE = 'Logo Management';
-const BREADCRUMB = ['Content Management', 'Site Display Management', TITLE];
+const getTitle = () => i18n.t('content.logoManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.siteDisplayManagement'),
+  getTitle(),
+];
 
 const LOGO_EXTENSIONS = ['png', 'svg'];
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
@@ -42,7 +47,7 @@ export default function LogoManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <LogoForm key={data.logoId ?? 'new'} logo={data} />
       ) : (
@@ -104,7 +109,7 @@ function LogoForm({ logo }: { logo: LogoSetting }) {
   return (
     <form noValidate onSubmit={(e) => e.preventDefault()}>
       <SysFieldGrid columns={1}>
-        <SysField label="Current Logo">
+        <SysField label={t('content.currentLogo')}>
           <div className={styles.preview} data-empty={preview ? undefined : true}>
             {preview ? (
               <img
@@ -120,7 +125,7 @@ function LogoForm({ logo }: { logo: LogoSetting }) {
             )}
           </div>
         </SysField>
-        <SysField label="Logo File" required error={errors.imageFileId?.message}>
+        <SysField label={t('content.logoFile')} required error={errors.imageFileId?.message}>
           <Controller
             name="imageFileId"
             control={control}

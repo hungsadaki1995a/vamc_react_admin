@@ -5,11 +5,10 @@ import Popup from '@/components/common/popup/Popup';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
+import { PASSWORD_POLICY_REGEX } from '../password-policy';
 import { useChangePassword } from './use-change-password';
 
 // Change Password popup (VPA01000001) — PUT /api/auth/password (RSA-OAEP encrypted).
-
-const PASSWORD_POLICY_REGEX = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d\s]).{8,72}$/;
 
 interface FormValues {
   currentPassword: string;
@@ -87,7 +86,7 @@ export default function ChangePasswordModal({
         void handleConfirm();
       }}
       onCancel={handleClose}
-      confirmText={t('common.change', 'Change')}
+      confirmText={t('auth.changePassword.submit')}
       cancelText={t('messages.dialog.cancel', 'Cancel')}
       confirmLoading={mutation.isPending}
       confirmDisabled={isSubmitDisabled}
@@ -107,13 +106,13 @@ export default function ChangePasswordModal({
       )}
       <Form form={form} layout="vertical" autoComplete="off">
         <Form.Item
-          label="Current Password"
+          label={t('auth.changePassword.currentLabel')}
           name="currentPassword"
-          rules={[{ required: true, message: 'Please enter your current password.' }]}
+          rules={[{ required: true, message: t('auth.changePassword.currentRequired') }]}
         >
           <TextInput
             variant="password"
-            placeholder="Enter current password"
+            placeholder={t('auth.changePassword.currentPlaceholder')}
             autoComplete="current-password"
             onChange={() => {
               if (serverError) setServerError(null);
@@ -122,36 +121,34 @@ export default function ChangePasswordModal({
         </Form.Item>
 
         <Form.Item
-          label="New Password"
+          label={t('auth.findPassword.newPasswordLabel')}
           name="newPassword"
           dependencies={['currentPassword']}
           rules={[
             { required: true, message: t('auth.initialPassword.newPasswordRequired') },
             {
               pattern: PASSWORD_POLICY_REGEX,
-              message: t('auth.initialPassword.newPasswordRule'),
+              message: t('auth.findPassword.newPasswordRule'),
             },
             ({ getFieldValue }) => ({
               validator(_, value: string) {
                 if (!value || getFieldValue('currentPassword') !== value) {
                   return Promise.resolve();
                 }
-                return Promise.reject(
-                  new Error('New password must be different from the current password.'),
-                );
+                return Promise.reject(new Error(t('auth.changePassword.sameAsCurrent')));
               },
             }),
           ]}
         >
           <TextInput
             variant="password"
-            placeholder="Enter new password"
+            placeholder={t('auth.findPassword.newPasswordPlaceholder')}
             autoComplete="new-password"
           />
         </Form.Item>
 
         <Form.Item
-          label="Confirm New Password"
+          label={t('auth.findPassword.confirmPasswordLabel')}
           name="confirmPassword"
           dependencies={['newPassword']}
           rules={[
@@ -168,7 +165,7 @@ export default function ChangePasswordModal({
         >
           <TextInput
             variant="password"
-            placeholder="Re-enter new password"
+            placeholder={t('auth.findPassword.confirmPasswordPlaceholder')}
             autoComplete="new-password"
           />
         </Form.Item>

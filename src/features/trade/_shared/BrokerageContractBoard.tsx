@@ -102,6 +102,9 @@ export default function BrokerageContractBoard({
     const staff = params.assignedToMe ? (me?.usrNm ?? '') : '';
     list.search({
       ...createContractFilter(),
+      // The Home count has no period or progress limit.
+      period: null,
+      progress: 'ALL',
       document,
       staff,
     });

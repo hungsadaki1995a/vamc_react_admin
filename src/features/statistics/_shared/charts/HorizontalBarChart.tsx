@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import type { HorizontalBarItem, ValueBarGroup } from '../statistics.types';
-import { formatNumber } from '../statistics-utils';
+import { formatNumber, wrapLabel } from '../statistics-utils';
 import { DARK_TOOLTIP_BASE, STATS_COLORS } from './chart-setup';
 import styles from '../statistics.module.scss';
+
+/** Longer item names wrap: the axis cuts what does not fit. */
+const AXIS_LABEL_MAX_CHARS = 30;
 
 interface HorizontalBarListProps {
   items: HorizontalBarItem[];
@@ -105,6 +108,9 @@ function HorizontalBarCanvas({
             color: STATS_COLORS.valueText,
             font: { size: 11 },
             autoSkip: false,
+            callback(value) {
+              return wrapLabel(this.getLabelForValue(Number(value)), AXIS_LABEL_MAX_CHARS);
+            },
           },
         },
       },

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -27,9 +28,9 @@ const byText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');
 /** Popup state: closed, register (null) or edit (row). */
 type ModalState = { banner: Banner | null } | null;
 
-const columns: TableColumnsType<Banner> = [
+const getColumns = (): TableColumnsType<Banner> => [
   {
-    title: 'Order',
+    title: i18n.t('common.order'),
     dataIndex: 'order',
     key: 'order',
     width: 80,
@@ -37,21 +38,21 @@ const columns: TableColumnsType<Banner> = [
     sorter: (a, b) => (a.order ?? 0) - (b.order ?? 0),
   },
   {
-    title: 'Image',
+    title: i18n.t('content.image'),
     key: 'image',
     width: 200,
     align: 'center',
     render: (_v, row) => <BannerThumb fileUnqId={row.imageFileId} alt={row.title} />,
   },
   {
-    title: 'Banner Title',
+    title: i18n.t('content.bannerTitle'),
     dataIndex: 'title',
     key: 'title',
     ellipsis: true,
     sorter: (a, b) => byText(a.title, b.title),
   },
   {
-    title: 'Modified Date',
+    title: i18n.t('common.modifiedDate'),
     dataIndex: 'mdfcnDt',
     key: 'mdfcnDt',
     width: 130,
@@ -60,7 +61,7 @@ const columns: TableColumnsType<Banner> = [
     render: (v: string | undefined, row) => <DateTimeText value={v ?? row.crtDt} />,
   },
   {
-    title: 'Modified By',
+    title: i18n.t('common.modifiedBy'),
     dataIndex: 'mdfcnBy',
     key: 'mdfcnBy',
     width: 130,
@@ -81,14 +82,18 @@ export default function BannerManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Banner Management"
-        breadcrumb={['Content Management', 'Site Display Management', 'Banner Management']}
+        title={t('content.bannerManagement')}
+        breadcrumb={[
+          t('content.contentManagement'),
+          t('content.siteDisplayManagement'),
+          t('content.bannerManagement'),
+        ]}
       />
       <div className={styles.sectionHeader}>
         <div className={styles.sectionTitle}>
-          <span>Search Results</span>
+          <span>{t('common.searchResults')}</span>
           <span className={styles.sectionTotal}>
-            Total <strong>{total}</strong> / Max {BANNER_MAX}
+            {t('common.total')} <strong>{total}</strong> {t('content.max')} {BANNER_MAX}
           </span>
           {error && <span className={styles.errorText}>{error.message}</span>}
         </div>
@@ -98,7 +103,7 @@ export default function BannerManagement() {
             disabled={total >= BANNER_MAX}
             onClick={() => setModal({ banner: null })}
           >
-            New
+            {t('common.new')}
           </SysButton>
         )}
       </div>
@@ -108,7 +113,7 @@ export default function BannerManagement() {
           banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable
         }
         tableLayout="fixed"
-        columns={columns}
+        columns={getColumns()}
         dataSource={banners}
         loading={isFetching}
         locale={{ emptyText: t('messages.content.banner.empty') }}

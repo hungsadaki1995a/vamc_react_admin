@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { search as searchIcon } from '@/assets/images';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -125,7 +126,13 @@ function CicAmountInput({
       maxLength={24}
       disabled={disabled}
       value={editing || !value ? value.replace('.', ',') : formatAmount(value)}
-      onFocus={() => setEditing(true)}
+      onFocus={(event) => {
+        const input = event.target;
+        const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length;
+        // Swap to plain digits at once and keep a Tab-in selection, so typing replaces the whole amount.
+        flushSync(() => setEditing(true));
+        if (allSelected) input.select();
+      }}
       onBlur={() => setEditing(false)}
       onChange={(event) => onChange(parseAmount(event.target.value))}
     />

@@ -1,28 +1,32 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import dayjs, { type Dayjs } from 'dayjs';
 import { Popover } from 'antd';
 import { CalendarOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { DATA_START_DATE, formatDisplayDate, getYesterday } from './statistics-utils';
 import styles from './statistics.module.scss';
 
-const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 interface StatsPeriodPickerProps {
   startDate: string;
   endDate: string;
   /** Earliest date with data returned by backend (`period.dataStartDt`). */
   dataStartDate?: string | null;
+  /** Earliest end date accepted by backend (`period.minToDt`); without it only the data start limits the end. */
+  minEndDate?: string | null;
   onChange: (startDate: string, endDate: string) => void;
 }
 
 interface MonthGridProps {
-  paneLabel: string;
+  previousLabel: string;
+  nextLabel: string;
   month: Dayjs;
   selectedDate: Dayjs;
-  rangeStart: Dayjs;
-  rangeEnd: Dayjs;
   minDate: Dayjs;
   maxDate: Dayjs;
+  /** False when the whole month is outside the period the server accepts. */
+  canSelectMonth: boolean;
   onMonthChange: (next: Dayjs) => void;
   onSelectDay: (day: Dayjs) => void;
   onSelectWholeMonth: (month: Dayjs) => void;
@@ -36,15 +40,18 @@ function buildMonthCells(month: Dayjs): Dayjs[] {
 }
 
 function MonthGrid({
-  paneLabel,
+  previousLabel,
+  nextLabel,
   month,
   selectedDate,
   minDate,
   maxDate,
+  canSelectMonth,
   onMonthChange,
   onSelectDay,
   onSelectWholeMonth,
-}: Omit<MonthGridProps, 'rangeStart' | 'rangeEnd'>) {
+}: MonthGridProps) {
+  const { t } = useTranslation();
   const cells = useMemo(() => buildMonthCells(month), [month]);
 
   return (
@@ -53,7 +60,7 @@ function MonthGrid({
         <button
           type="button"
           className={styles.calendarNavBtn}
-          aria-label={`Previous ${paneLabel} month`}
+          aria-label={previousLabel}
           onClick={() => onMonthChange(month.subtract(1, 'month'))}
         >
           <LeftOutlined />
@@ -61,7 +68,8 @@ function MonthGrid({
         <button
           type="button"
           className={styles.calendarMonthBtn}
-          title="Click to select the entire month"
+          title={t('statistics.calendar.selectMonth')}
+          disabled={!canSelectMonth}
           onClick={() => onSelectWholeMonth(month)}
         >
           {month.format('MM-YYYY')}
@@ -69,7 +77,7 @@ function MonthGrid({
         <button
           type="button"
           className={styles.calendarNavBtn}
-          aria-label={`Next ${paneLabel} month`}
+          aria-label={nextLabel}
           onClick={() => onMonthChange(month.add(1, 'month'))}
         >
           <RightOutlined />
@@ -79,7 +87,7 @@ function MonthGrid({
       <div className={styles.calendarWeekdays}>
         {WEEKDAYS.map((day, idx) => (
           <span key={day} className={idx === 0 ? styles.weekdaySun : undefined}>
-            {day}
+            {t(`statistics.calendar.weekdays.${day}`)}
           </span>
         ))}
       </div>
@@ -118,7 +126,7 @@ function MonthGrid({
           className={styles.todayBtn}
           onClick={() => onMonthChange(dayjs().startOf('month'))}
         >
-          Today
+          {t('statistics.calendar.today')}
         </button>
       </div>
     </div>
@@ -135,8 +143,10 @@ export default function StatsPeriodPicker({
   startDate,
   endDate,
   dataStartDate,
+  minEndDate,
   onChange,
 }: StatsPeriodPickerProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [startMonth, setStartMonth] = useState<Dayjs>(() => dayjs(startDate).startOf('month'));
   const [endMonth, setEndMonth] = useState<Dayjs>(() => dayjs(endDate).startOf('month'));
@@ -145,6 +155,10 @@ export default function StatsPeriodPicker({
     const parsed = dataStartDate ? dayjs(dataStartDate) : null;
     return parsed?.isValid() ? parsed : dayjs(DATA_START_DATE);
   }, [dataStartDate]);
+  const minEndDay = useMemo(() => {
+    const parsed = minEndDate ? dayjs(minEndDate) : null;
+    return parsed?.isValid() && parsed.isAfter(minDate, 'day') ? parsed : minDate;
+  }, [minEndDate, minDate]);
   const maxDate = useMemo(() => getYesterday(), []);
   const startDay = useMemo(() => dayjs(startDate), [startDate]);
   const endDay = useMemo(() => dayjs(endDate), [endDate]);
@@ -157,10 +171,15 @@ export default function StatsPeriodPicker({
     setOpen(nextOpen);
   };
 
+  const canSelectMonth = (month: Dayjs) =>
+    !month.startOf('month').isAfter(maxDate, 'day') &&
+    !month.endOf('month').isBefore(minEndDay, 'day');
+
   const handleSelectStart = (day: Dayjs) => {
     const nextStart = day.format('YYYY-MM-DD');
-    const nextEnd = day.isAfter(endDay, 'day') ? nextStart : endDate;
-    onChange(nextStart, nextEnd);
+    let nextEnd = day.isAfter(endDay, 'day') ? day : endDay;
+    if (nextEnd.isBefore(minEndDay, 'day')) nextEnd = minEndDay;
+    onChange(nextStart, nextEnd.format('YYYY-MM-DD'));
   };
 
   const handleSelectEnd = (day: Dayjs) => {
@@ -170,9 +189,9 @@ export default function StatsPeriodPicker({
   };
 
   const handleSelectWholeMonth = (month: Dayjs) => {
+    if (!canSelectMonth(month)) return;
     let first = month.startOf('month');
     if (first.isBefore(minDate, 'day')) first = minDate;
-    if (first.isAfter(maxDate, 'day')) return;
 
     let last = month.endOf('month').startOf('day');
     if (last.isAfter(maxDate, 'day')) last = maxDate;
@@ -186,8 +205,10 @@ export default function StatsPeriodPicker({
   const content = (
     <div className={styles.calendarPopover}>
       <MonthGrid
-        paneLabel="Start Date"
+        previousLabel={t('statistics.calendar.previousStartMonth')}
+        nextLabel={t('statistics.calendar.nextStartMonth')}
         month={startMonth}
+        canSelectMonth={canSelectMonth(startMonth)}
         selectedDate={startDay}
         minDate={minDate}
         maxDate={maxDate}
@@ -196,10 +217,12 @@ export default function StatsPeriodPicker({
         onSelectWholeMonth={handleSelectWholeMonth}
       />
       <MonthGrid
-        paneLabel="End Date"
+        previousLabel={t('statistics.calendar.previousEndMonth')}
+        nextLabel={t('statistics.calendar.nextEndMonth')}
         month={endMonth}
+        canSelectMonth={canSelectMonth(endMonth)}
         selectedDate={endDay}
-        minDate={minDate}
+        minDate={minEndDay}
         maxDate={maxDate}
         onMonthChange={setEndMonth}
         onSelectDay={handleSelectEnd}

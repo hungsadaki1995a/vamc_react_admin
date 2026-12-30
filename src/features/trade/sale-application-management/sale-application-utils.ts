@@ -232,13 +232,9 @@ export interface SaleInfo {
   principal: number;
   /** Percent, rounded to 2 decimals; undefined without an asking price or principal. */
   discountRate?: number;
-  /** Asking price × 2%. */
-  estimatedFee?: number;
 }
 
-export const FEE_RATE = 0.02;
-
-/** Discount rate = (principal − asking price) / principal; estimated fee = asking price × 2%. */
+/** Discount rate = (principal − asking price) / principal. */
 export function computeSaleInfo(
   npls: { prnBlnc?: number }[] | undefined,
   askingPrice?: number | null,
@@ -251,8 +247,6 @@ export function computeSaleInfo(
       hasPrice && principal > 0
         ? Math.round(((principal - askingPrice) / principal) * 10000) / 100
         : undefined,
-    // shortcut: no minimum fee, Fee Management values are not exposed to this screen; add when the API sends it.
-    estimatedFee: hasPrice ? Math.round(askingPrice * FEE_RATE) : undefined,
   };
 }
 

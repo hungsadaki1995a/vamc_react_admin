@@ -122,7 +122,9 @@ export default function ConsultingFormPopup({
   const { status, closed, pendingApproval } = rights;
   const canUpdate = rights.update;
   const canStaff = rights.staff;
-  const canDocuments = rights.documents;
+  const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
+  // Registering for another staff in charge: only that person may save the document check afterwards.
+  const canDocuments = rights.documents && (isEdit || !staff || isMe(staff));
   const canDiscontinue = rights.discontinue;
   const approval = d ? approvalOf(d) : null;
   const rejected = d?.approvalStage === 'REJECTED';
@@ -167,6 +169,7 @@ export default function ConsultingFormPopup({
       if (!fee) next.item = t('messages.trade.consultingItemRequired');
       if (!purpose.trim()) next.purpose = t('messages.trade.consultingPurposeRequired');
     }
+    if (!isEdit && documents.changed && !staff) next.staff = t('messages.trade.staffForDocuments');
     setErrors(next);
     const invalidContact = contactError(contact);
     if (invalidContact) toast.error(invalidContact);
@@ -445,6 +448,9 @@ export default function ConsultingFormPopup({
             <div className={form.row}>
               <Field label={common('form.receivedDocuments')}>
                 <DocumentChecklist documents={documents} disabled={!canDocuments} />
+                {!isEdit && !canDocuments && (
+                  <div className={form.hint}>{t('messages.trade.documentsByStaffOnly')}</div>
+                )}
               </Field>
             </div>
             {!documents.request.complete && (
@@ -489,6 +495,7 @@ export default function ConsultingFormPopup({
                   placeholder={common('form.selectStaff')}
                   value={staff?.name}
                   disabled={!canStaff}
+                  invalid={!!errors.staff}
                   clearLabel={clearLabel}
                   onOpen={() => setSub('staff')}
                   // An assigned application always keeps a staff in charge.
@@ -774,8 +781,11 @@ export default function ConsultingFormPopup({
           onClose={() => setSub(null)}
           onSelect={(employee) => {
             const person = { no: employee.empNo, name: employee.empNm };
-            if (sub === 'staff') setStaff(person);
-            else setApprover(person);
+            if (sub === 'staff') {
+              setStaff(person);
+              clearError('staff');
+              if (!isEdit && !isMe(person)) documents.clear();
+            } else setApprover(person);
             setSub(null);
           }}
         />

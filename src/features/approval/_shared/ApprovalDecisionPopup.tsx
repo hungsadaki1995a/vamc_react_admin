@@ -12,7 +12,7 @@ import { codeLabel } from '@/lib/i18n/code-label';
 import { formatDateTime } from '@/utils/date-format';
 import { errorMessage } from '@/utils/system-utils';
 import { ApprovalSummary } from './ApprovalParts';
-import { targetSummaryRows } from './approval-target';
+import { requestOf, targetSummaryRows } from './approval-target';
 import type { ApprovalDetailRow } from './ApprovalParts';
 import { useApprovalDetail, useApproveApproval, useRejectApproval } from './use-approval';
 import styles from './approval-popups.module.scss';
@@ -61,7 +61,7 @@ export default function ApprovalDecisionPopup({
     stage === 'SIGN' || stage === 'END_SIGN'
       ? t('approval.decision.signingComplete')
       : t('approval.decision.confirm');
-  const requester = session?.steps?.find((s) => s.empNo === session.rtsoEmpNo)?.empNm;
+  const request = requestOf(session);
 
   const switchTo = (next: ApprovalDecision) => {
     setDecision(next);
@@ -135,9 +135,7 @@ export default function ApprovalDecisionPopup({
             },
             {
               label: t('approval.fields.requester'),
-              value: session?.rtsoEmpNo
-                ? `${requester ?? session.rtsoEmpNo} · ${formatDateTime(session.rtsoDt)}`
-                : '-',
+              value: request ? `${request.by} · ${formatDateTime(request.at)}` : '-',
             },
             {
               label: t('approval.fields.approver'),

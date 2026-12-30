@@ -8,7 +8,9 @@ import {
   getMember,
   createMember,
   updateMember,
+  suspend,
   unlock,
+  unsuspend,
   resendTemporaryPassword,
   getActiveProvinces,
   getActiveDistrictsByProvince,
@@ -484,6 +486,7 @@ export function useExportMembers() {
  * Custom hook to fetch complete member details using `getMember` API.
  * `unmask` returns the decrypted phone, e-mail and ID numbers (`raw*` fields) for the edit popup;
  * the server allows it only for employees with write permission on the member menus.
+ * Always read again when a popup opens: a colleague may have changed the member in the meantime.
  */
 export function useMemberDetail(mbrNo?: string, enabled = true, unmask = false) {
   return useQuery<MemberDetailResponse | null>({
@@ -498,6 +501,9 @@ export function useMemberDetail(mbrNo?: string, enabled = true, unmask = false) 
       return res.data?.data ?? null;
     },
     enabled: enabled && Boolean(mbrNo),
+    staleTime: 0,
+    // The edit form takes its values once, so it must not start from an earlier copy
+    ...(unmask && { gcTime: 0 }),
   });
 }
 
@@ -512,6 +518,24 @@ export function useUnlockMember() {
       return res.data;
     },
     onSuccess: (_data, mbrNo) => {
+      queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+    },
+  });
+}
+
+/** Suspends an active member (`PUT /api/v1/members/{mbrNo}/suspend`) or reactivates it (`.../unsuspend`). */
+export function useMemberSuspension() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    /** `reason` = suspend, without it = unsuspend. */
+    mutationFn: async ({ mbrNo, reason }: { mbrNo: string; reason?: string }) => {
+      const res = reason
+        ? await suspend({ path: { mbrNo }, body: { reason }, throwOnError: true })
+        : await unsuspend({ path: { mbrNo }, throwOnError: true });
+      return res.data;
+    },
+    onSuccess: (_data, { mbrNo }) => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
       queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
     },

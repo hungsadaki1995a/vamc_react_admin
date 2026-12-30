@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
@@ -63,7 +64,7 @@ function toSearch(filter: UserFilter): ZaloUserSearch {
 function buildColumns(t: TFunction, page: number, total: number): TableColumnsType<ZaloUser> {
   return [
     {
-      title: 'No',
+      title: i18n.t('common.no'),
       key: 'no',
       align: 'center',
       width: 50,

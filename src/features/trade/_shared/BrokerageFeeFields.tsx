@@ -230,7 +230,8 @@ export default function BrokerageFeeFields({
                         <AppRadio value="Y">{bc('fee.vatIncluded')}</AppRadio>
                         <AppRadio value="N">{bc('fee.vatExcluded')}</AppRadio>
                       </AppRadio.Group>
-                      {kind === 'purchase' && (
+                      {(kind === 'purchase' ||
+                        (kind === 'sale' && d.feeTerms?.estimatedFee != null)) && (
                         <span className={styles.faint}>
                           {bc('fee.estimated', {
                             amount: moneyText(d.feeTerms?.estimatedFee, currency),

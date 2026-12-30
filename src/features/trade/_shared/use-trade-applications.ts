@@ -57,12 +57,12 @@ export function useTradeApplications(
   );
 }
 
-/** One service application; skipped while `id` is empty. */
-export function useTradeApplication(kind: TradeAppKind, id: string | null) {
+/** One service application; skipped while `id` is empty. `fresh` reads it again on mount even when cached. */
+export function useTradeApplication(kind: TradeAppKind, id: string | null, fresh = false) {
   return useApiQuery<TradeApplicationDetail>(
     TRADE_APPLICATION_KEYS.detail(kind, id),
     () => getTradeApplication(kind, id as string),
-    { enabled: !!id },
+    { enabled: !!id, refetchOnMount: fresh ? 'always' : true },
   );
 }
 

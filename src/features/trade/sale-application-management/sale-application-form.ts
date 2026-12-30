@@ -149,6 +149,9 @@ export interface LinkedCollateral {
   category?: string;
   appraisedValue?: number;
   currency?: string;
+  legalStatusCd?: string;
+  /** Free text of the legal status "Other". */
+  legalStatusText?: string;
 }
 
 export interface LinkedNpl {
@@ -178,16 +181,18 @@ const sumPrincipal = (npls: LinkedNpl[]) =>
     ? npls.reduce((sum, npl) => sum + (npl.principal ?? 0), 0)
     : undefined;
 
-/** NPLs of a stored application. Debtor, overdue interest, appraised value and legal status: TODO(schema). */
+/** NPLs of a stored application. */
 export function linkedFromApplication(detail: TradeApplicationDetail): LinkedTarget | null {
   const npls = (detail.npls ?? []).map((npl): LinkedNpl => {
     const collaterals = npl.collaterals ?? [];
     return {
       code: npl.bndCd ?? '-',
       name: npl.bndNm,
-      branch: npl.crdtrNm,
+      debtor: npl.dbtrNm || npl.dbtrCd,
+      branch: npl.crdtrBrnchNm || npl.crdtrNm,
       principal: npl.prnBlnc ?? undefined,
       currency: npl.crncCd,
+      overdueInterest: npl.ovdIntAmt ?? undefined,
       listed: npl.expsrYn === 'Y',
       collateralCount: collaterals.length,
       collaterals: collaterals.map((c) => ({
@@ -196,13 +201,22 @@ export function linkedFromApplication(detail: TradeApplicationDetail): LinkedTar
         category: c.cltrAstLclsfCd
           ? codeLabel('trade.collateralCategories', c.cltrAstLclsfCd)
           : undefined,
+        appraisedValue: c.rcntCltrWrthAmt ?? undefined,
+        currency: c.crncCd,
+        legalStatusCd: c.cltrAstLglSttsCd,
+        legalStatusText: c.cltrAstLglSttsEtcCn,
       })),
     };
   });
   if (npls.length === 0) return null;
   const isLot = detail.bndLotYn === 'Y' || !!detail.bndLotId;
   return {
-    lot: isLot ? { code: detail.bndLotId ?? '-', name: detail.bndLotNm } : undefined,
+    lot: isLot
+      ? {
+          code: detail.lot?.bndLotNo || detail.bndLotId || '-',
+          name: detail.lot?.bndLotNm ?? detail.bndLotNm,
+        }
+      : undefined,
     principal: sumPrincipal(npls),
     currency: npls[0].currency,
     npls,

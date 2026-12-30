@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
@@ -37,9 +38,9 @@ import styles from './inquiry-management.module.scss';
 const PAGE_SIZE = 16;
 const ALL = 'ALL';
 
-const ANSWER_STATUS_OPTIONS = [
-  { value: 'ANSWERED', label: 'Answered' },
-  { value: 'UNANSWERED', label: 'Unanswered' },
+const getAnswerStatusOptions = () => [
+  { value: 'ANSWERED', label: i18n.t('content.answered') },
+  { value: 'UNANSWERED', label: i18n.t('content.unanswered') },
 ];
 
 type Period = [Dayjs | null, Dayjs | null] | null;
@@ -70,10 +71,11 @@ function toParams(filter: InquiryFilter) {
 }
 
 function AnswerBadge({ status }: { status?: string }) {
+  const { t } = useTranslation();
   return (status ?? '').toUpperCase() === 'ANSWERED' ? (
-    <StatusBadge tone="blue">Answered</StatusBadge>
+    <StatusBadge tone="blue">{t('content.answered')}</StatusBadge>
   ) : (
-    <StatusBadge tone="red">Unanswered</StatusBadge>
+    <StatusBadge tone="red">{t('content.unanswered')}</StatusBadge>
   );
 }
 
@@ -81,7 +83,7 @@ function AnswerBadge({ status }: { status?: string }) {
  * Design column set and alignment. Every column sorts on the server (`sorter: true`, key = API sort field);
  * the encrypted customer login ID is sorted in memory by the API.
  */
-const COLUMNS: TableColumnsType<InquiryItem> = [
+const getColumns = (): TableColumnsType<InquiryItem> => [
   {
     title: 'ID',
     dataIndex: 'pstNo',
@@ -92,7 +94,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string) => <span className={styles.idLink}>{value ?? '-'}</span>,
   },
   {
-    title: 'Answer Status',
+    title: i18n.t('content.answerStatus'),
     dataIndex: 'answerStatus',
     key: 'answerStatus',
     width: 120,
@@ -101,7 +103,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string) => <AnswerBadge status={value} />,
   },
   {
-    title: 'Inquiry Type',
+    title: i18n.t('content.inquiryType'),
     dataIndex: 'categoryNm',
     key: 'category',
     width: 170,
@@ -110,14 +112,14 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string) => value || '-',
   },
   {
-    title: 'Title',
+    title: i18n.t('common.title'),
     dataIndex: 'title',
     key: 'title',
     ellipsis: true,
     sorter: true,
   },
   {
-    title: 'Attachments',
+    title: i18n.t('content.attachments'),
     dataIndex: 'attachmentCount',
     key: 'attachmentCount',
     width: 120,
@@ -126,7 +128,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: number) => value ?? 0,
   },
   {
-    title: 'Registered Date',
+    title: i18n.t('common.registeredDate'),
     dataIndex: 'crtDt',
     key: 'crtDt',
     width: 135,
@@ -135,7 +137,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string) => <DateTimeText value={value} />,
   },
   {
-    title: 'Customer',
+    title: i18n.t('content.customer'),
     dataIndex: 'customerLoginId',
     key: 'customer',
     width: 150,
@@ -145,7 +147,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string) => value || '-',
   },
   {
-    title: 'Answered Date',
+    title: i18n.t('content.answeredDate'),
     dataIndex: 'answeredAt',
     key: 'answeredAt',
     width: 135,
@@ -154,7 +156,7 @@ const COLUMNS: TableColumnsType<InquiryItem> = [
     render: (value?: string | null) => <DateTimeText value={value} />,
   },
   {
-    title: 'Answered By',
+    title: i18n.t('content.answeredBy'),
     dataIndex: 'ansEmpNo',
     key: 'ansEmpNo',
     width: 130,
@@ -178,7 +180,7 @@ export default function InquiryManagement() {
     });
   });
   const typeCodes = useCommonCodes('INQRY_SE_CD');
-  const typeOptions = [{ value: ALL, label: 'All' }, ...typeCodes];
+  const typeOptions = [{ value: ALL, label: t('common.all') }, ...typeCodes];
   const params = toParams(list.applied);
   const { items, total, isFetching, refetch } = useInquiries({
     page: list.page,
@@ -217,25 +219,25 @@ export default function InquiryManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Direct Inquiry Management"
-        breadcrumb={['Content Management', 'Direct Inquiry Management']}
+        title={t('content.directInquiryManagement')}
+        breadcrumb={[t('content.contentManagement'), t('content.directInquiryManagement')]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Answer Status">
+        <SysFilterItem label={t('content.answerStatus')}>
           <AppSelect
             value={list.draft.answerStatus}
-            options={ANSWER_STATUS_OPTIONS}
+            options={getAnswerStatusOptions()}
             onChange={(answerStatus) => list.setDraft({ answerStatus: String(answerStatus) })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Inquiry Type">
+        <SysFilterItem label={t('content.inquiryType')}>
           <AppSelect
             value={list.draft.category}
             options={typeOptions}
             onChange={(category) => list.setDraft({ category: String(category) })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Inquiry Period">
+        <SysFilterItem label={t('content.inquiryPeriod')} span={2}>
           <AppRangePicker
             className={styles.period}
             value={list.draft.period}
@@ -247,7 +249,7 @@ export default function InquiryManagement() {
             onChange={(period) => list.setDraft({ period: period as Period })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Title">
+        <SysFilterItem label={t('common.title')}>
           <TextInput
             value={list.draft.keyword}
             allowClear
@@ -279,7 +281,7 @@ export default function InquiryManagement() {
         className={styles.listTable}
         fill
         tableLayout="fixed"
-        columns={COLUMNS}
+        columns={getColumns()}
         dataSource={items}
         loading={isFetching}
         onRowClick={setSelected}

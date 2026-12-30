@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -18,7 +20,7 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { ALL, SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { ALL, SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import FormModal from './FormModal';
 import { useDownloadFormExcel, useForms } from './use-forms';
@@ -32,15 +34,15 @@ interface FormFilter {
   formNm: string;
 }
 
-const LANG_FILTER_OPTIONS: { value: FormLang | ''; label: string }[] = [
-  { value: ALL, label: 'All' },
+const getLangFilterOptions = (): { value: FormLang | ''; label: string }[] => [
+  { value: ALL, label: i18n.t('common.all') },
   { value: 'VN', label: 'VN' },
   { value: 'EN', label: 'EN' },
 ];
 
-const columns: TableColumnsType<FormItem> = [
+const getColumns = (): TableColumnsType<FormItem> => [
   {
-    title: 'Form No.',
+    title: i18n.t('system.formNo'),
     dataIndex: 'formNo',
     key: 'formNo',
     align: 'center',
@@ -48,7 +50,7 @@ const columns: TableColumnsType<FormItem> = [
     width: 100,
   },
   {
-    title: 'Use',
+    title: i18n.t('system.use'),
     dataIndex: 'useYn',
     key: 'useYn',
     align: 'center',
@@ -57,7 +59,7 @@ const columns: TableColumnsType<FormItem> = [
     render: (v: YesNo) => <UseBadge value={v} />,
   },
   {
-    title: 'Language',
+    title: i18n.t('system.language'),
     dataIndex: 'langCd',
     key: 'langCd',
     align: 'center',
@@ -65,9 +67,15 @@ const columns: TableColumnsType<FormItem> = [
     width: 110,
   },
   // Form Name and File share the rest of the width equally (fixed layout), long values are ellipsized.
-  { title: 'Form Name', dataIndex: 'formNm', key: 'formNm', sorter: true, ellipsis: true },
   {
-    title: 'File',
+    title: i18n.t('system.formName'),
+    dataIndex: 'formNm',
+    key: 'formNm',
+    sorter: true,
+    ellipsis: true,
+  },
+  {
+    title: i18n.t('system.file'),
     dataIndex: 'fileUrl',
     key: 'fileUrl',
     sorter: true,
@@ -75,7 +83,7 @@ const columns: TableColumnsType<FormItem> = [
     render: (v?: string | null) => v || '-',
   },
   {
-    title: 'Registered Date',
+    title: i18n.t('common.registeredDate'),
     dataIndex: 'crtDt',
     key: 'crtDt',
     align: 'center',
@@ -84,7 +92,7 @@ const columns: TableColumnsType<FormItem> = [
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Modified Date',
+    title: i18n.t('common.modifiedDate'),
     dataIndex: 'mdfcnDt',
     key: 'mdfcnDt',
     align: 'center',
@@ -102,6 +110,7 @@ function toSearch(filter: FormFilter): FormSearch {
 type ModalState = { form: FormItem | null } | null;
 
 export default function FormManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<FormFilter>({ useYn: ALL, langCd: ALL, formNm: '' });
   const search = toSearch(list.applied);
@@ -113,25 +122,29 @@ export default function FormManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="Form Management"
-        breadcrumb={['System Operation Management', 'NPL Platform Management', 'Form Management']}
+        title={t('system.formManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.nplPlatformManagement'),
+          t('system.formManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect
             value={list.draft.useYn}
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             onChange={(useYn) => list.setDraft({ useYn: String(useYn ?? '') as YesNo | '' })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Language">
+        <SysFilterItem label={t('system.language')}>
           <AppSelect
             value={list.draft.langCd}
-            options={LANG_FILTER_OPTIONS}
+            options={getLangFilterOptions()}
             onChange={(langCd) => list.setDraft({ langCd: String(langCd ?? '') as FormLang | '' })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Form Name">
+        <SysFilterItem label={t('system.formName')}>
           <TextInput
             value={list.draft.formNm}
             allowClear
@@ -171,7 +184,7 @@ export default function FormManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModal({ form: null })}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }
@@ -182,7 +195,7 @@ export default function FormManagement() {
         fill
         // Fixed layout without scroll.x: the columns fit the frame (no horizontal scroll), Form Name / File ellipsize.
         tableLayout="fixed"
-        columns={columns}
+        columns={getColumns()}
         dataSource={data?.content ?? []}
         loading={isFetching}
         onRowClick={(form) => setModal({ form })}
