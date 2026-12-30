@@ -77,6 +77,7 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'noticeSttsCd',
     width: 129,
     align: 'center',
+    sorter: true,
     render: (v?: string) => <CodeBadge specs={NOTICE_STATUS} code={v} />,
   },
   {
@@ -84,6 +85,7 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'pbancSttsCd',
     width: 130,
     align: 'center',
+    sorter: true,
     // Design: "-" while approval is not requested.
     render: (v?: string) =>
       v && v !== 'DR' ? <CodeBadge specs={AUCTION_APPROVAL_STATUS} code={v} /> : '-',
@@ -98,9 +100,10 @@ const columns: TableColumnsType<AuctionItem> = [
   },
   {
     title: 'Auction Result',
-    key: 'result',
+    key: 'auctnResult',
     width: 131,
     align: 'center',
+    sorter: true,
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
@@ -110,6 +113,7 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'ntcNo',
     width: 150,
     align: 'center',
+    sorter: true,
     render: (v?: string) => v || '-',
   },
   {
@@ -131,6 +135,7 @@ const columns: TableColumnsType<AuctionItem> = [
     title: 'Collateral',
     dataIndex: 'cltrAstCd',
     width: 150,
+    sorter: true,
     render: (v: string | undefined, row) => <span title={row.cltrAstNm}>{v || '-'}</span>,
   },
   {
@@ -145,12 +150,14 @@ const columns: TableColumnsType<AuctionItem> = [
     title: 'Notice Start',
     dataIndex: 'pbancBgngDt',
     width: 150,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
     title: 'Application Deadline',
     dataIndex: 'aplyEndDt',
     width: 150,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
@@ -164,6 +171,7 @@ const columns: TableColumnsType<AuctionItem> = [
     title: 'Auction End',
     dataIndex: 'auctnEndDt',
     width: 150,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
@@ -171,12 +179,14 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'expsrYn',
     width: 90,
     align: 'center',
+    sorter: true,
     render: (v?: string) => v ?? '-',
   },
   {
     title: 'Staff in Charge',
     dataIndex: 'picNm',
     width: 150,
+    sorter: true,
     render: (v?: string) => v || '-',
   },
 ];

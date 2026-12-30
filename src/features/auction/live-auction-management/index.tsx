@@ -76,9 +76,10 @@ const columns: TableColumnsType<AuctionItem> = [
   },
   {
     title: 'Auction Result',
-    key: 'result',
+    key: 'auctnResult',
     width: 130,
     align: 'center',
+    sorter: true,
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
@@ -88,6 +89,7 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'ntcNo',
     width: 150,
     align: 'center',
+    sorter: true,
     render: (v?: string) => v || '-',
   },
   {
@@ -109,12 +111,14 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'lowstBidPrc',
     width: 160,
     ...FIGURE_COLUMN,
+    sorter: true,
     render: (v?: number) => <span className={styles.amount}>{amountText(v)}</span>,
   },
   {
     title: 'Collateral',
     dataIndex: 'cltrAstCd',
     width: 150,
+    sorter: true,
     render: (v: string | undefined, row) => <span title={row.cltrAstNm}>{v || '-'}</span>,
   },
   {
@@ -122,18 +126,21 @@ const columns: TableColumnsType<AuctionItem> = [
     dataIndex: 'bidderCount',
     width: 130,
     align: 'center',
+    sorter: true,
     render: (v?: number) => v ?? 0,
   },
   {
     title: 'Auction Start',
     dataIndex: 'auctnBgngDt',
     width: 150,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
     title: 'Auction End',
     dataIndex: 'auctnEndDt',
     width: 149,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
 ];
