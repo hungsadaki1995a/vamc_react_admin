@@ -58,6 +58,8 @@ const LIVE_KEYS = {
   detail: (auctnNo: string) => ['auction', 'live-auctions', 'detail', auctnNo] as const,
   participants: (auctnNo: string, search: ParticipantSearch, query: PageQuery) =>
     ['auction', 'live-auctions', 'participants', auctnNo, search, query] as const,
+  allParticipants: (auctnNo: string) =>
+    ['auction', 'live-auctions', 'participants', auctnNo, 'all'] as const,
   followUp: (auctnNo: string) => ['auction', 'live-auctions', 'follow-up', auctnNo] as const,
   history: (auctnNo: string) => ['auction', 'live-auctions', 'history', auctnNo] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
@@ -106,6 +108,33 @@ export function useLiveParticipants(
       placeholderData: keepPreviousData,
       refetchInterval: pollInterval(auctnSttsCd) && WAITING_POLL_MS,
     },
+  );
+}
+
+/** Largest page the server returns. */
+const MAX_PAGE_SIZE = 100;
+
+/** Every confirmed bidder of the auction, read page by page: for a list without a pager. */
+export function useAllLiveParticipants(auctnNo: string, auctnSttsCd: string | undefined) {
+  return useApiQuery<BidderItem[]>(
+    LIVE_KEYS.allParticipants(auctnNo),
+    async () => {
+      const read = (page: number) =>
+        getBiddersByAuction(auctnNo, { qlfcSttsCd: 'AV' }, { page, size: MAX_PAGE_SIZE });
+      const first = await read(1);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max((first.data?.totalPages ?? 1) - 1, 0) }, (_, i) =>
+          read(i + 2),
+        ),
+      );
+      const pages = [first, ...rest];
+      // A page that failed fails the list: a missing bidder would not be noticed.
+      const failed = pages.find((page) => !page.success || !page.data);
+      return failed
+        ? { ...failed, data: undefined }
+        : { ...first, data: pages.flatMap((page) => page.data?.content ?? []) };
+    },
+    { gcTime: 0, refetchInterval: pollInterval(auctnSttsCd) && WAITING_POLL_MS },
   );
 }
 
