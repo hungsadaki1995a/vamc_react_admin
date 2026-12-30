@@ -1,4 +1,27 @@
-// Shared look of the Online Auction Management popups (summary header, info cards, monitor, printable record).
+// Look of the Online Auction Management screens (Screen Design v0.8). The popup frame, the summary, the step cards and
+// the step blocks come from the application popups (`features/trade/_shared`).
+
+@use '@/styles/breakpoints' as bp;
+
+$border: var(--color-navy-200, #d1d1e0);
+$border-subtle: var(--color-navy-100, #eaeaf1);
+$surface: var(--color-navy-50, #f6f6f9);
+$text: var(--color-gray-900, #3a404a);
+$text-body: var(--color-gray-800, #545c6d);
+$text-sub: var(--color-gray-700, #6f7b95);
+$text-faint: var(--color-gray-500, #a8b2c8);
+$blue: var(--color-blue-600, #005be2);
+$blue-line: var(--color-blue-500, #1876ff);
+$danger: var(--color-red-600, #e62e44);
+
+/* The bundled font is named "Pretendard Variable"; the antd theme asks for "Pretendard" and falls back. */
+@mixin design-font {
+  font-family: var(--font-sans);
+
+  :global([class*='ant-']) {
+    font-family: inherit;
+  }
+}
 
 .nowrap {
   white-space: nowrap;
@@ -15,104 +38,132 @@
 }
 
 .muted {
-  color: var(--color-text-secondary, #64748b);
+  color: $text-sub;
 }
 
-.rangePicker {
-  width: 100%;
+/* Result table of the lists. */
+.list {
+  @include design-font;
+
+  letter-spacing: -0.02em;
 }
 
-.fill {
-  width: 100%;
+/* ── Search conditions of the lists ────────────────────────────────────── */
+/* Fixed-width conditions side by side; the search term takes the second row. */
+.filter.filter {
+  @include design-font;
+
+  letter-spacing: -0.02em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 12px 20px;
+
+  > div > span:first-child {
+    min-width: 72px;
+  }
+
+  > div:last-child {
+    flex: 1 0 100%;
+  }
+
+  > div > div > :global(.ant-select) {
+    flex: 0 0 288px;
+    width: 288px;
+  }
 }
 
-/* ── Search criteria select + term ─────────────────────────────────────── */
+.rangePicker.rangePicker {
+  flex: 0 0 288px;
+  width: 288px;
+}
+
 .searchBy {
   display: flex;
-  gap: 8px;
-  width: 100%;
+  gap: 4px;
 }
 
 .searchBySelect {
-  flex: 0 0 150px;
+  flex: none;
+  width: 128px;
 }
 
 .searchByInput {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  width: 288px;
 }
 
-/* ── Summary header of the detail popups ───────────────────────────────── */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(var(--summary-cols, 5), minmax(0, 1fr));
-  margin-bottom: 16px;
-  padding: 16px 8px;
-  border-radius: 8px;
-  background: var(--color-bg-subtle, #f5f6f8);
-}
+/* ── Popup frame ───────────────────────────────────────────────────────── */
+/* The buttons follow the content: no line above them. */
+.popup.popup {
+  @include design-font;
 
-.summaryItem {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 16px;
-  border-left: 1px solid var(--color-border, #e2e5eb);
+  letter-spacing: -0.02em;
 
-  &:first-child {
-    border-left: none;
+  :global(.ant-modal-body) {
+    padding-bottom: 20px;
+  }
+
+  /* The root already pads the number by 11px. */
+  :global(.ant-input-number.ant-input-number .ant-input-number-input) {
+    padding: 0;
+  }
+
+  :global(.ant-input-number-disabled.ant-input-number .ant-input-number-input) {
+    color: $text-faint;
+  }
+
+  :global(.ant-radio-wrapper-disabled) {
+    color: $text-body;
+  }
+
+  :global(.ant-modal-footer) {
+    padding: 0 32px 24px;
+    border-top: none;
+  }
+
+  @include bp.mobile {
+    :global(.ant-modal-footer) {
+      padding: 0 12px 16px;
+    }
   }
 }
 
-.summaryLabel {
-  font-size: var(--font-size-b3, 12px);
-  color: var(--color-text-secondary, #64748b);
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
 }
 
-.summaryValue {
-  font-weight: 600;
-  color: var(--color-text-primary, #1f2329);
-  word-break: break-word;
+.footerLeft {
+  margin-right: auto;
 }
 
-.summarySub {
-  font-size: var(--font-size-b3, 12px);
-  color: var(--color-text-secondary, #64748b);
+/* Blocks inside a loading wrapper keep the 20px of the popup. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 13px;
 }
 
 /* ── Step cards ────────────────────────────────────────────────────────── */
-.steps {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
+.steps.steps {
+  grid-template-columns: repeat(var(--step-count, 4), minmax(0, 1fr));
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.step {
+.stepItems {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 6px;
-  min-width: 0;
-  padding: 12px 16px;
-  border: 1px solid var(--color-border, #e2e5eb);
-  border-radius: 8px;
-  background: var(--color-bg-container, #fff);
-  color: var(--color-text-primary, #1f2329);
-  font: inherit;
-  text-align: left;
-
-  &:enabled {
-    cursor: pointer;
-  }
-
-  &[aria-expanded='true'] {
-    border-color: var(--color-primary, #1d4ed8);
-  }
-}
-
-.stepTitle {
-  font-weight: 700;
+  padding-top: 10px;
+  border-top: 1px solid $border-subtle;
 }
 
 .stepItem {
@@ -120,82 +171,279 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
+  min-height: 20px;
 }
 
-/* Keeps the character counter inside its row. */
-.counted {
-  margin-bottom: 20px;
+[data-phase='current'] .stepItem,
+[data-phase='completed'] .stepItem {
+  color: $text-body;
 }
 
-/* ── Files ─────────────────────────────────────────────────────────────── */
-.files {
-  width: 100%;
-}
-
-.fileList {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.files .fileList {
-  margin-top: 8px;
-}
-
-.fileRow {
-  display: flex;
+/* ── Numbered sections, label / value tables ───────────────────────────── */
+/* 8px under the title row, against the 4px of the application popups. */
+.section.section {
   gap: 8px;
-  align-items: center;
-  min-height: 28px;
+}
 
-  button {
-    display: inline-flex;
-    flex: none;
-    padding: 4px;
-    border: none;
-    background: none;
-    cursor: pointer;
+.sectionTitle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+
+  h4 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 600;
+    line-height: 20px;
+    color: #222222;
   }
 }
 
-.fileName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.sectionNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: $text-body;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
 }
 
-/* ── Form helpers ──────────────────────────────────────────────────────── */
-.inline {
+.sectionActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  width: 100%;
+  justify-content: flex-end;
+  margin-left: auto;
 }
 
-.inlineGrow {
-  flex: 1;
+/* "| Total n" after a section title. */
+.total {
+  padding-left: 8px;
+  border-left: 1px solid $border;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.row {
+  display: flex;
+
+  + .row {
+    border-top: 1px solid $border;
+  }
+
+  @include bp.tablet {
+    flex-direction: column;
+  }
+}
+
+.infoField {
+  display: flex;
+  flex: var(--field-flex, 1 1 0);
   min-width: 0;
+
+  + .infoField {
+    border-left: 1px solid $border;
+  }
+
+  @include bp.tablet {
+    flex: none;
+
+    + .infoField {
+      border-top: 1px solid $border;
+      border-left: none;
+    }
+  }
+}
+
+.infoLabel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: 140px;
+  padding: 5px 9px;
+  border-right: 1px solid $border-subtle;
+  background: $surface;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #757575;
+
+  em {
+    font-style: normal;
+    color: $danger;
+  }
+}
+
+.infoValue {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 43px;
+  padding: 5px 7px;
+  overflow-wrap: anywhere;
+}
+
+.infoText {
+  padding: 0 4px;
+  white-space: pre-wrap;
+}
+
+/* ── Read-only box, search box ─────────────────────────────────────────── */
+.box {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  padding: 7px 11px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: $surface;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: inherit;
+  text-align: left;
+  color: $text-body;
+}
+
+.searchBox {
+  width: 100%;
+  padding-right: 7px;
+  cursor: pointer;
+
+  > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: $blue-line;
+    outline: none;
+  }
+
+  &:disabled {
+    color: $text-faint;
+    cursor: not-allowed;
+  }
+
+  &[data-invalid] {
+    border-color: $danger;
+  }
+}
+
+/* ── Inputs ────────────────────────────────────────────────────────────── */
+.counted {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  textarea {
+    min-height: 138px;
+  }
+}
+
+.counter {
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: $text-faint;
+
+  em {
+    font-style: normal;
+    color: $blue;
+  }
+}
+
+.dateTime {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+
+  /* Radio buttons in front of a box. */
+  > :global(.ant-radio-group) {
+    flex: none;
+  }
 }
 
 .unit {
   flex: none;
-  color: var(--color-text-secondary, #64748b);
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-body;
 }
 
 .amountInput {
-  flex: 1;
-  min-width: 120px;
+  flex: 1 1 0;
+  min-width: 0;
 
-  :global(.ant-input-number-input) {
-    text-align: right;
+  &[data-fixed] {
+    flex: 0 0 252px;
   }
 }
 
-.currencyInput {
-  flex: none;
-  width: 80px;
+.fill {
+  width: 100%;
+}
+
+/* The arrows of the rate stay visible, as drawn. */
+.rate {
+  :global(.ant-input-number-actions) {
+    display: flex;
+    width: 26px;
+    opacity: 1;
+  }
+}
+
+/* Navy text in a light frame: [Attachment] and the bid increment presets. */
+.lightButton.lightButton:global(.ant-btn.ant-btn):not(:disabled) {
+  border-color: $border;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Height of the Details editor. */
+.details textarea {
+  min-height: 246px;
 }
 
 .multiline {
@@ -203,21 +451,47 @@
   word-break: break-word;
 }
 
-.notice {
-  margin-bottom: 12px;
+.notice,
+.warning {
   padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--color-bg-subtle, #f5f6f8);
-  color: var(--color-text-secondary, #64748b);
+  border: 1px solid $border-subtle;
+  border-radius: 4px;
+  background: $surface;
+  color: $text-sub;
 }
 
 .warning {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-warning-border, #fed7aa);
-  border-radius: 6px;
-  background: var(--color-warning-bg, #fff7ed);
-  color: var(--color-warning-text, #9a3412);
+  border-color: var(--color-orange-200, #ffbf7f);
+  background: var(--color-orange-50, #fff2e6);
+  color: var(--color-orange-700, #ce4f00);
+}
+
+/* First line of a small popup. */
+.lead {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: $text-sub;
+}
+
+.leadBelowTitle {
+  margin-top: -12px;
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  textarea {
+    min-height: 108px;
+  }
+}
+
+.reasonLabel {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .field {
@@ -232,99 +506,250 @@
 
 .required::after {
   content: ' *';
-  color: var(--color-danger, #dc2626);
+  color: $danger;
+}
+
+.fieldHint,
+.fieldError {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.fieldHint {
+  color: $text-sub;
 }
 
 .fieldError {
-  margin-top: 4px;
-  font-size: var(--font-size-b3, 12px);
-  color: var(--color-danger, #dc2626);
+  color: $danger;
 }
 
 .rowActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.toolbar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin: 12px 0 8px;
-}
-
-.toolbarGroup {
-  display: flex;
   gap: 8px;
   align-items: center;
 }
 
-.statusSelect {
-  width: 220px;
-}
-
-.pager {
+/* ── Search, counts and table inside a popup ───────────────────────────── */
+.popupSearch {
   display: flex;
-  justify-content: center;
-  margin-top: 12px;
+  gap: 4px;
+
+  > :first-child {
+    flex: none;
+    width: 132px;
+  }
+
+  > :nth-child(2) {
+    flex: 0 1 280px;
+    min-width: 0;
+  }
+
+  &[data-button] {
+    gap: 8px;
+  }
 }
 
-/* ── Live monitor cards ────────────────────────────────────────────────── */
+.iconButton {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: $text-body;
+
+  > span + span {
+    padding-left: 12px;
+    border-left: 1px solid $border-subtle;
+  }
+
+  strong {
+    margin-left: 2px;
+    font-weight: 600;
+    color: $text;
+  }
+}
+
+/* A `fill` table takes this height and scrolls inside. */
+.tableFrame {
+  display: flex;
+  flex-direction: column;
+  height: var(--frame-height, 316px);
+}
+
+.link {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: $blue-line;
+  cursor: pointer;
+}
+
+/* ── Files ─────────────────────────────────────────────────────────────── */
+.fileList {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+
+  button {
+    display: inline-flex;
+    padding: 0 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+
+    + button {
+      border-left: 1px solid $border-subtle;
+    }
+  }
+}
+
+/* File field of a table row: grey box + [Attachment]. */
+.attachment {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  width: 100%;
+
+  .box {
+    padding-block: 3px;
+  }
+}
+
+/* Drop area of Submitted Documents: the icons stand at the right edge. */
+.fileArea {
+  box-sizing: border-box;
+  min-height: 142px;
+  padding: 10px 11px 10px 15px;
+  border: 1px dashed $border;
+  border-radius: 4px;
+
+  .fileActions {
+    margin-left: auto;
+  }
+}
+
+/* ── Live monitor ──────────────────────────────────────────────────────── */
+.monitorTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: $surface;
+}
+
+/* One white card, a line between the figures. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(var(--card-cols, 5), minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(3, minmax(0, 196fr)) max-content 196px;
+  padding: 16px 0;
+  border-radius: 8px;
+  background: #ffffff;
+
+  @include bp.tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 0;
+  }
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border, #e2e5eb);
-  border-radius: 8px;
-  background: var(--color-bg-container, #fff);
+  padding: 0 16px;
+
+  + .card {
+    border-left: 1px solid $border;
+  }
+
+  > span {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    color: $text-sub;
+  }
+
+  > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+  }
+
+  strong {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 26px;
+    overflow-wrap: anywhere;
+  }
+
+  strong[data-tone='danger'] {
+    color: $danger;
+  }
 }
 
-.cardLabel {
-  font-size: var(--font-size-b3, 12px);
-  color: var(--color-text-secondary, #64748b);
-}
-
-.cardValue {
-  font-size: var(--font-size-h4, 16px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-primary, #1f2329);
-  word-break: break-word;
-}
-
-.cardValue[data-tone='primary'] {
-  color: var(--color-primary, #1d4ed8);
-}
-
-.cardValue[data-tone='danger'] {
-  color: var(--color-danger, #dc2626);
-}
-
-.monitorHeader {
+.monitorFoot {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
-  margin-bottom: 12px;
-  font-weight: 600;
 }
 
-.monitorState {
+.monitorInfo {
+  display: flex;
+  gap: 4px;
+  align-items: center;
   margin-left: auto;
-  font-size: var(--font-size-b3, 12px);
-  font-weight: 400;
-  color: var(--color-text-secondary, #64748b);
+  color: $blue;
 }
 
 /* ── Printable record / certificate ────────────────────────────────────── */

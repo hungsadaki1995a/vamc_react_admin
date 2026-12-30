@@ -1,11 +1,14 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { search as searchIcon } from '@/assets/images';
 import StatusBadge from '@/components/common/badge/StatusBadge';
+import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
+import form from '@/features/trade/_shared/application-form.module.scss';
 import type { CodeBadgeSpec } from './auction-constants';
 import styles from './auction.module.scss';
 
-// Small display blocks shared by the auction popups.
+// Small display blocks shared by the auction screens.
 
 /** Badge of a code; the raw code when it is unknown, `emptyText` when there is none. */
 export function CodeBadge({
@@ -35,7 +38,7 @@ interface AuctionSearchFieldProps<T extends string> {
   onSearch: () => void;
 }
 
-/** Search criteria select + search term. */
+/** Search criteria select + search term of the lists. */
 export function AuctionSearchField<T extends string>({
   options,
   searchType,
@@ -64,51 +67,95 @@ export function AuctionSearchField<T extends string>({
   );
 }
 
+/** Search row inside a popup: the magnifier in the input searches, and the [Search] button of `withButton`. */
+export function PopupSearchField<T extends string>({
+  label,
+  options,
+  searchType,
+  keyword,
+  withButton,
+  onChange,
+  onSearch,
+}: AuctionSearchFieldProps<T> & {
+  /** What is searched, for screen readers. */
+  label: string;
+  withButton?: boolean;
+}) {
+  return (
+    <div className={styles.popupSearch} data-button={withButton || undefined}>
+      <AppSelect<T>
+        aria-label="Search criteria"
+        value={searchType}
+        options={options}
+        onChange={(v) => onChange({ searchType: v })}
+      />
+      <TextInput
+        aria-label="Search term"
+        placeholder="Enter search term"
+        maxLength={100}
+        value={keyword}
+        suffix={
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={`Search ${label}`}
+            onClick={onSearch}
+          >
+            <img src={searchIcon} alt="" width={16} height={16} />
+          </button>
+        }
+        onChange={(e) => onChange({ keyword: e.target.value })}
+        onPressEnter={onSearch}
+      />
+      {withButton && (
+        <SysButton look="navy" onClick={onSearch}>
+          Search
+        </SysButton>
+      )}
+    </div>
+  );
+}
+
 export interface SummaryItem {
   label: string;
   value: ReactNode;
-  /** Second line under the value (badge, secondary text). */
+  badge?: ReactNode;
+  /** Small text under the value. */
   sub?: ReactNode;
 }
 
-/** Grey summary header of the detail popups (design "Summary Card"). */
+/** Grey card with the main values of a detail popup. */
 export function AuctionSummary({ items }: { items: SummaryItem[] }) {
   return (
-    <div className={styles.summary} style={{ '--summary-cols': items.length } as CSSProperties}>
+    <div className={form.summary}>
       {items.map((item) => (
-        <div key={item.label} className={styles.summaryItem}>
-          <span className={styles.summaryLabel}>{item.label}</span>
-          <span className={styles.summaryValue}>{item.value ?? '-'}</span>
-          {item.sub && <span className={styles.summarySub}>{item.sub}</span>}
+        <div key={item.label}>
+          <span>{item.label}</span>
+          <strong>{item.value ?? '-'}</strong>
+          {item.badge && <div className={form.badges}>{item.badge}</div>}
+          {item.sub && <small>{item.sub}</small>}
         </div>
       ))}
     </div>
   );
 }
 
-export interface InfoCard {
-  label: string;
-  value: ReactNode;
-  tone?: 'primary' | 'danger';
-  /** Button next to the value. */
+/** "Applied 5 | Pending Approval 1 | …" above a popup table, with the table buttons on the right. */
+export function StatusCounts({
+  items,
+  action,
+}: {
+  items: { label: string; count?: number }[];
   action?: ReactNode;
-}
-
-/** Bordered figure cards of the live monitor. */
-export function InfoCards({ cards }: { cards: InfoCard[] }) {
+}) {
   return (
-    <div className={styles.cards} style={{ '--card-cols': cards.length } as CSSProperties}>
-      {cards.map((card) => (
-        <div key={card.label} className={styles.card}>
-          <span className={styles.cardLabel}>{card.label}</span>
-          <div className={styles.rowActions}>
-            <span className={styles.cardValue} data-tone={card.tone}>
-              {card.value ?? '-'}
-            </span>
-            {card.action}
-          </div>
-        </div>
+    <div className={styles.counts}>
+      {items.map((item) => (
+        <span key={item.label}>
+          {item.label} <strong>{(item.count ?? 0).toLocaleString('en-US')}</strong>
+        </span>
       ))}
+      {action && <div className={styles.sectionActions}>{action}</div>}
     </div>
   );
 }

@@ -23,11 +23,11 @@ import {
   AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
   AUCTION_STATUS_OPTIONS,
+  amountText,
+  FIGURE_COLUMN,
   auctionResultOf,
   auctionStatusCodes,
   auctionStatusOf,
-  auctionTargetText,
-  moneyText,
 } from '../_shared/auction-constants';
 import NoticeFilterItems from '../_shared/NoticeFilterItems';
 import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
@@ -69,7 +69,7 @@ const columns: TableColumnsType<AuctionItem> = [
   {
     title: 'Auction Status',
     dataIndex: 'auctnSttsCd',
-    width: 150,
+    width: 129,
     align: 'center',
     sorter: true,
     render: (_v, row) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(row)} />,
@@ -77,7 +77,7 @@ const columns: TableColumnsType<AuctionItem> = [
   {
     title: 'Auction Result',
     key: 'result',
-    width: 120,
+    width: 130,
     align: 'center',
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
@@ -86,31 +86,41 @@ const columns: TableColumnsType<AuctionItem> = [
   {
     title: 'Notice No.',
     dataIndex: 'ntcNo',
-    width: 130,
+    width: 150,
     align: 'center',
     render: (v?: string) => v || '-',
   },
-  { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center', sorter: true },
-  { title: 'Auction Name', dataIndex: 'auctnNm', sorter: true },
+  {
+    title: 'Auction No.',
+    dataIndex: 'auctnNo',
+    width: 150,
+    align: 'center',
+    sorter: true,
+  },
+  {
+    title: 'Auction Name',
+    width: 252,
+    ellipsis: true,
+    dataIndex: 'auctnNm',
+    sorter: true,
+  },
   {
     title: 'Starting Price',
     dataIndex: 'lowstBidPrc',
-    width: 170,
-    align: 'right',
-    render: (v: number | undefined, row) => (
-      <span className={styles.amount}>{moneyText(v, row.crncCd)}</span>
-    ),
+    width: 160,
+    ...FIGURE_COLUMN,
+    render: (v?: number) => <span className={styles.amount}>{amountText(v)}</span>,
   },
   {
     title: 'Collateral',
-    key: 'collateral',
-    width: 220,
-    render: (_v, row) => auctionTargetText(row),
+    dataIndex: 'cltrAstCd',
+    width: 150,
+    render: (v: string | undefined, row) => <span title={row.cltrAstNm}>{v || '-'}</span>,
   },
   {
     title: 'Number of Bidders',
     dataIndex: 'bidderCount',
-    width: 150,
+    width: 130,
     align: 'center',
     render: (v?: number) => v ?? 0,
   },
@@ -118,17 +128,16 @@ const columns: TableColumnsType<AuctionItem> = [
     title: 'Auction Start',
     dataIndex: 'auctnBgngDt',
     width: 150,
-    align: 'center',
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
     title: 'Auction End',
     dataIndex: 'auctnEndDt',
-    width: 150,
-    align: 'center',
+    width: 149,
     render: (v?: string) => <DateTimeText value={v} />,
   },
 ];
+const TABLE_WIDTH = 1550;
 
 export default function LiveAuctionManagement() {
   const { canWrite } = useMenuPermission();
@@ -153,7 +162,7 @@ export default function LiveAuctionManagement() {
   return (
     <SysPage>
       <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
-      <SysFilterPanel columns={4}>
+      <SysFilterPanel className={styles.filter}>
         <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
         <SysFilterItem label="Auction Status">
           <AppSelect
@@ -162,7 +171,7 @@ export default function LiveAuctionManagement() {
             onChange={(v) => list.setDraft({ status: String(v ?? '') })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Search" span={2}>
+        <SysFilterItem label="Search">
           <AuctionSearchField
             options={AUCTION_SEARCH_TYPE_OPTIONS}
             searchType={list.draft.searchType}
@@ -181,11 +190,13 @@ export default function LiveAuctionManagement() {
       />
       <SysSectionHeader total={total} />
       <SysTable<AuctionItem>
+        fill
+        className={styles.list}
         rowKey="auctnNo"
         columns={columns}
         dataSource={rows}
         loading={isFetching}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: TABLE_WIDTH }}
         sort={list.sort}
         onSortChange={list.setSort}
         onRowClick={open}

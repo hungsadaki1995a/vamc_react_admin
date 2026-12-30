@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
-import Popup from '@/components/common/popup/Popup';
 import { SysTable } from '@/components/common/sys-ui/SysListUi';
-import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BidderItem } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
+import { byText } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import AuctionPopup from '../_shared/AuctionPopup';
 import { canReceiveRoomPassword } from './live-auction-form';
 import { useLiveParticipants, useResendRoomPassword } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
@@ -18,12 +18,26 @@ import styles from '../_shared/auction.module.scss';
 const MAX_TARGETS = 500;
 
 const columns: TableColumnsType<BidderItem> = [
-  { title: 'Bidder No.', dataIndex: 'bdrNo', width: 170, align: 'center' },
-  { title: 'Login ID', dataIndex: 'lgnId', render: (v?: string) => v || '-' },
+  {
+    title: 'Bidder No.',
+    dataIndex: 'bdrNo',
+    width: 205,
+    align: 'center',
+    sorter: byText((row) => row.bdrNo),
+  },
+  {
+    title: 'Login ID',
+    dataIndex: 'lgnId',
+    width: 205,
+    sorter: byText((row) => row.lgnId),
+    render: (v?: string) => v || '-',
+  },
   {
     title: 'Member Name',
     dataIndex: 'aplcntNm',
+    width: 205,
     align: 'center',
+    sorter: byText((row) => row.aplcntNm),
     render: (v?: string) => v || '-',
   },
 ];
@@ -42,10 +56,12 @@ export default function ResendRoomPasswordPopup({
   const { toast } = useNotify();
   const { alert } = useSysDialogs();
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const { data, isLoading, error } = useLiveParticipants(auctnNo, auctnSttsCd, {
-    page: 1,
-    size: MAX_TARGETS,
-  });
+  const { data, isLoading, error } = useLiveParticipants(
+    auctnNo,
+    auctnSttsCd,
+    {},
+    { page: 1, size: MAX_TARGETS },
+  );
   const resendPassword = useResendRoomPassword(auctnNo);
   const rows = (data?.content ?? []).filter(canReceiveRoomPassword);
   // A bidder who left the list meanwhile leaves the selection.
@@ -62,19 +78,17 @@ export default function ResendRoomPasswordPopup({
   };
 
   return (
-    <Popup
-      open
+    <AuctionPopup
       width={720}
       title="Resend Bidding Room Password"
-      footerAlign="right"
+      heading={null}
       onCancel={onClose}
-      cancelText={SYS_DIALOG_LABELS.cancel}
-      onConfirm={() => void handleSend()}
-      confirmText="Send"
-      confirmDisabled={!selected.length}
-      confirmLoading={resendPassword.isPending}
+      onSubmit={() => void handleSend()}
+      submitText="Send"
+      submitDisabled={!selected.length}
+      submitting={resendPassword.isPending}
     >
-      <div className={styles.field}>{AUCTION_MESSAGES.selectResendTargets}</div>
+      <div className={styles.lead}>{AUCTION_MESSAGES.selectResendTargets}</div>
       {error && !data ? (
         <div className={styles.notice}>{errorMessage(error)}</div>
       ) : (
@@ -85,11 +99,12 @@ export default function ResendRoomPasswordPopup({
           loading={isLoading}
           scroll={{ y: 360 }}
           rowSelection={{
+            columnWidth: 38,
             selectedRowKeys: selected,
             onChange: (keys) => setSelectedKeys(keys.map(String)),
           }}
         />
       )}
-    </Popup>
+    </AuctionPopup>
   );
 }

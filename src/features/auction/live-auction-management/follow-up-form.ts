@@ -61,7 +61,7 @@ export function validateFollowUp(form: FollowUpForm, won: boolean): FollowUpErro
   return errors;
 }
 
-/** [Complete Auction] is active: both results selected, a rejected copy, or nobody won. */
+/** [Auction Completed] is active: both results selected, a rejected copy, or nobody won. */
 export function canComplete(form: FollowUpForm, won: boolean): boolean {
   return !won || form.signedCopy === 'RJ' || (form.signedCopy === 'RC' && form.contract !== null);
 }
@@ -94,8 +94,5 @@ export function signedCopyText(followUp: AuctionFollowUp): string {
 
 export function contractText(followUp: AuctionFollowUp): string {
   if (followUp.ctrtSgnSttsCd === 'SG') return 'Signed';
-  if (followUp.ctrtSgnSttsCd === 'RJ') return 'Rejected';
-  return followUp.sgndCpySttsCd === 'RC'
-    ? 'Not Started'
-    : 'Not Started — After the Signed Copy is received';
+  return followUp.ctrtSgnSttsCd === 'RJ' ? 'Rejected' : 'Not Started';
 }

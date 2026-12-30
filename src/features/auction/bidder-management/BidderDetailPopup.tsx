@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
+import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
-import {
-  SysField,
-  SysFieldGrid,
-  SysFormModal,
-  SysFormSection,
-} from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppRadio from '@/components/inputs/AppRadio';
-import TextArea from '@/components/inputs/TextArea';
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
+import { CollapsibleBlock } from '@/features/trade/_shared/ApplicationFields';
+import { useStepBlocks } from '@/features/trade/_shared/use-step-blocks';
 import type {
   BidderAction,
   BidderItem,
@@ -23,9 +19,8 @@ import type {
   DepositProcessing,
 } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
-import { AuctionFileField, AuctionFileList } from '../_shared/AuctionFiles';
+import { AuctionFileArea, AuctionFileAreaField } from '../_shared/AuctionFiles';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
-import { StepCards } from '../_shared/StepCards';
 import {
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
@@ -33,14 +28,26 @@ import {
   DEPOSIT_CHANGE_OPTIONS,
   DEPOSIT_CHANGE_REASON_OPTIONS,
   DEPOSIT_PROCESSING,
-  STEP_STATUS,
+  TASK_STATUS,
   bidderResultText,
+  codeText,
   depositPaymentOf,
   depositReasonText,
   isAuctionEnded,
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import AuctionPopup from '../_shared/AuctionPopup';
+import {
+  CountedTextArea,
+  InfoField,
+  InfoRow,
+  InfoSection,
+  InfoTable,
+  ReadonlyBox,
+} from '../_shared/InfoTable';
+import { StepCards } from '../_shared/StepCards';
+import { phaseOf } from '../_shared/step-phase';
 import {
   BIDDER_REASON_MAX,
   toBidderForm,
@@ -58,6 +65,7 @@ const SUBMITTED_OPTIONS = [
   { value: false, label: 'Not Submitted' },
   { value: true, label: 'Submitted' },
 ];
+const STEP_TITLES = ['Participation Application', 'Participation Approval', 'Deposit Processing'];
 const PAID_OPTIONS = [
   { value: false, label: 'Not Paid' },
   { value: true, label: 'Paid' },
@@ -76,11 +84,11 @@ export default function BidderDetailPopup(props: BidderDetailPopupProps) {
   const { data: bidder, isFetching, isError } = useBidder(props.bdrNo);
   if (bidder) return <BidderDetail {...props} bidder={bidder} />;
   return (
-    <SysFormModal open title="Bidder Detail" width={980} onCancel={props.onClose}>
+    <AuctionPopup title="Bidder Detail" onCancel={props.onClose}>
       <LoadingSpinner spinning={isFetching}>
         <div className={styles.notice}>{isError ? AUCTION_MESSAGES.loadFailed : null}</div>
       </LoadingSpinner>
-    </SysFormModal>
+    </AuctionPopup>
   );
 }
 
@@ -98,22 +106,34 @@ function BidderDetail({
   /** null = view mode. */
   const [form, setForm] = useState<BidderForm | null>(null);
   const [errors, setErrors] = useState<BidderFormErrors>({});
-  /** Expanded step blocks; null = the steps in work. */
-  const [steps, setSteps] = useState<number[] | null>(null);
 
   const can = (action: BidderAction) =>
     canWrite && Boolean(bidder.availableActions?.includes(action));
   const canEdit = can('EDIT_APPROVAL') || can('CHANGE_PROCESSING');
   const ended = isAuctionEnded(bidder.auctnSttsCd);
-  const expanded = steps ?? (ended || bidder.qlfcSttsCd === 'WD' ? [2] : [0, 1]);
-  const toggleStep = (index: number) =>
-    setSteps(expanded.includes(index) ? expanded.filter((i) => i !== index) : [...expanded, index]);
-
   const approval = can('EDIT_APPROVAL') ? form : null;
   const processing = can('CHANGE_PROCESSING') ? form : null;
   const hasFee = Boolean(bidder.ptcpFeeAmt);
   const deposit = moneyText(bidder.grnteAmt ?? depositDue, currency);
   const fee = moneyText(bidder.ptcpFeeAmt, currency);
+
+  // Applied → checked → settled. The deposit of a withdrawal is settled before the auction ends.
+  const withdrawn = bidder.qlfcSttsCd === 'WD';
+  const current = ended || bidder.qlfcSttsCd === 'DQ' ? 2 : withdrawn || bidder.idntyCnfmDt ? 1 : 0;
+  // The approval is edited together with the identity check.
+  const alsoOpen = approval ? (current === 0 ? 1 : 0) : withdrawn ? 2 : undefined;
+  const blocks = useStepBlocks(current, alsoOpen);
+  const settling = current === 2 || withdrawn;
+  const block = (index: number) => ({
+    number: index + 1,
+    title: STEP_TITLES[index],
+    phase: form && index === 2 && !settling ? ('disabled' as const) : phaseOf(index, current),
+    open: blocks.isOpen(index),
+    disabled: index === 2 && !settling,
+    onToggle: () => blocks.toggle(index),
+    blockRef: blocks.keepRef(index),
+  });
+
   const patch = (next: Partial<BidderForm>) => {
     setErrors({});
     setForm((prev) => prev && { ...prev, ...next });
@@ -121,7 +141,6 @@ function BidderDetail({
 
   const startEdit = () => {
     setErrors({});
-    setSteps(can('EDIT_APPROVAL') ? [0, 1] : [2]);
     setForm(toBidderForm(bidder));
   };
 
@@ -134,7 +153,6 @@ function BidderDetail({
         documents: form.documents,
       });
       toast.success(SYS_MESSAGES.updated);
-      setSteps(null);
       setForm(null);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -145,7 +163,10 @@ function BidderDetail({
     if (!form) return;
     const invalid = validateBidderForm(bidder, form);
     setErrors(invalid);
-    if (Object.keys(invalid).length > 0) return;
+    if (Object.keys(invalid).length > 0) {
+      blocks.goTo(invalid.changeType || invalid.changeReason ? 2 : 1);
+      return;
+    }
     if (!form.withdrawal && !form.change) {
       void submit();
       return;
@@ -178,73 +199,88 @@ function BidderDetail({
     });
 
   const done = (completed: boolean) => (
-    <CodeBadge specs={STEP_STATUS} code={completed ? 'Y' : 'N'} />
+    <CodeBadge specs={TASK_STATUS} code={completed ? 'Y' : 'N'} />
   );
   const paid = depositPaymentOf(bidder.gramtPrcsSeCd);
   const changeProcessing = (values: Partial<NonNullable<BidderForm['change']>>) =>
     patch({ change: { type: null, reason: '', ...form?.change, ...values } });
 
-  const reasonArea = (value: string, invalid: boolean, onChange: (reason: string) => void) => (
-    <TextArea
-      className={styles.counted}
-      rows={3}
-      showCount
-      maxLength={BIDDER_REASON_MAX}
-      value={value}
-      status={invalid ? 'error' : undefined}
-      onChange={(e) => onChange(e.target.value)}
-    />
+  /** Status, amount and date of one payment. */
+  const paymentRow = (
+    label: string,
+    field: 'depositPaid' | 'feePaid',
+    { isPaid, amount, paidAt }: { isPaid: boolean; amount: string; paidAt?: string },
+  ) => (
+    <InfoRow>
+      <InfoField label={label} look={approval ? 'control' : 'text'}>
+        {approval ? (
+          <div className={styles.inline}>
+            <AppRadio.Group
+              value={approval[field]}
+              options={PAID_OPTIONS}
+              onChange={(e) => patch({ [field]: Boolean(e.target.value) })}
+            />
+            <ReadonlyBox width={196}>{amount}</ReadonlyBox>
+            <ReadonlyBox>{formatSysDateTime(paidAt)}</ReadonlyBox>
+          </div>
+        ) : (
+          [
+            codeText(BIDDER_DEPOSIT_STATUS, isPaid ? 'PA' : 'UN'),
+            amount,
+            paidAt && formatSysDateTime(paidAt),
+          ]
+            .filter(Boolean)
+            .join(' ')
+        )}
+      </InfoField>
+    </InfoRow>
   );
 
   return (
-    <SysFormModal
-      open
+    <AuctionPopup
       title="Bidder Detail"
-      width={980}
       onCancel={form ? () => setForm(null) : onClose}
-      onSubmit={form ? handleSave : undefined}
-      submitText="Save"
+      cancelText={form ? SYS_DIALOG_LABELS.cancel : SYS_DIALOG_LABELS.close}
+      onSubmit={form ? handleSave : canEdit ? startEdit : undefined}
+      submitText={form ? 'Save' : 'Edit'}
       submitting={saveBidder.isPending}
-      extraActions={
-        !form &&
-        canEdit && (
-          <SysButton look="outline" onClick={startEdit}>
-            Edit
-          </SysButton>
-        )
-      }
     >
       <AuctionSummary
         items={[
           {
             label: 'Bidder No.',
             value: bidder.bdrNo,
-            sub: <CodeBadge specs={BIDDER_QUALIFICATION} code={bidder.qlfcSttsCd} />,
+            badge: <CodeBadge specs={BIDDER_QUALIFICATION} code={bidder.qlfcSttsCd} />,
+            sub: bidder.auctnNo,
           },
-          { label: 'Auction No.', value: bidder.auctnNo },
           { label: 'Member Name', value: bidder.aplcntNm || '-' },
           {
             label: 'Login ID',
             value: bidder.lgnId || '-',
-            sub: formatSysDateTime(bidder.dcmntAplyDt),
+            sub: (
+              <span className={styles.nowrap}>
+                Application Date {formatSysDateTime(bidder.dcmntAplyDt)}
+              </span>
+            ),
           },
           { label: 'Deposit', value: deposit },
           { label: 'Participation Fee', value: fee },
         ]}
       />
       <StepCards
-        expanded={expanded}
-        onToggle={toggleStep}
+        onSelect={blocks.goTo}
         steps={[
           {
-            title: 'Participation Application',
+            title: STEP_TITLES[0],
+            phase: phaseOf(0, current),
             items: [
               { label: 'Identity Check', value: done(Boolean(bidder.idntyCnfmDt)) },
               { label: 'Application', value: done(Boolean(bidder.dcmntAplyDt)) },
             ],
           },
           {
-            title: 'Participation Approval',
+            title: STEP_TITLES[1],
+            phase: phaseOf(1, current),
             items: [
               { label: 'Documents', value: done(bidder.dcmntRcptSttsCd === 'RC') },
               { label: 'Deposit', value: done(paid === 'PA') },
@@ -255,248 +291,305 @@ function BidderDetail({
             ],
           },
           {
-            title: 'Deposit Processing',
+            title: STEP_TITLES[2],
+            phase: phaseOf(2, current),
+            disabled: !settling,
             items: [
               {
-                label: 'Processing Type',
-                value: <CodeBadge specs={DEPOSIT_PROCESSING} code={bidder.dpstPrcsCd} />,
+                label: 'Refund / Forfeit',
+                value: bidder.dpstPrcsCd && (
+                  <CodeBadge specs={DEPOSIT_PROCESSING} code={bidder.dpstPrcsCd} />
+                ),
               },
             ],
           },
         ]}
       />
 
-      {expanded.includes(0) && (
-        <SysFormSection title="Participation Application">
-          <SysFieldGrid columns={2} labelWidth={170}>
-            <SysField label="Phone">{bidder.aplcntTelno || '-'}</SysField>
-            <SysField label="E-mail">{bidder.aplcntEmlAddr || '-'}</SysField>
-            <SysField label="Identity Check" required={Boolean(approval)} span="full">
-              {approval ? (
+      <CollapsibleBlock {...block(0)}>
+        <InfoSection number={1} title="Application Information">
+          <InfoTable>
+            <InfoRow>
+              <InfoField label="Identity Check" required={Boolean(approval)}>
                 <AppCheckbox
-                  checked={approval.identityChecked}
+                  disabled={!approval}
+                  checked={approval ? approval.identityChecked : Boolean(bidder.idntyCnfmDt)}
                   onChange={(e) => patch({ identityChecked: e.target.checked })}
                 >
                   Identity Checked
                 </AppCheckbox>
-              ) : (
-                <>
-                  {done(Boolean(bidder.idntyCnfmDt))}{' '}
-                  {bidder.idntyCnfmDt && formatSysDateTime(bidder.idntyCnfmDt)}
-                </>
-              )}
-            </SysField>
-          </SysFieldGrid>
-        </SysFormSection>
-      )}
+              </InfoField>
+            </InfoRow>
+            <InfoRow>
+              <InfoField label="Phone">{bidder.aplcntTelno || '-'}</InfoField>
+              <InfoField label="E-mail">{bidder.aplcntEmlAddr || '-'}</InfoField>
+            </InfoRow>
+          </InfoTable>
+        </InfoSection>
+      </CollapsibleBlock>
 
-      {expanded.includes(1) && (
-        <SysFormSection title="Participation Approval">
-          <SysFieldGrid columns={1} labelWidth={170}>
-            <SysField label="Document Submission">
-              <div className={styles.inline}>
-                {approval ? (
+      <CollapsibleBlock {...block(1)}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label="Document Submission" look={approval ? 'control' : 'text'}>
+              {approval ? (
+                <div className={styles.inline}>
                   <AppRadio.Group
                     value={approval.documentSubmitted}
                     options={SUBMITTED_OPTIONS}
                     onChange={(e) => patch({ documentSubmitted: Boolean(e.target.value) })}
                   />
-                ) : (
-                  <CodeBadge specs={BIDDER_DOCUMENT_STATUS} code={bidder.dcmntRcptSttsCd} />
-                )}
-                {bidder.dcmntRcptDt && formatSysDateTime(bidder.dcmntRcptDt)}
-              </div>
-            </SysField>
-            <SysField label="Deposit Payment">
-              <div className={styles.inline}>
-                {approval ? (
-                  <AppRadio.Group
-                    value={approval.depositPaid}
-                    options={PAID_OPTIONS}
-                    onChange={(e) => patch({ depositPaid: Boolean(e.target.value) })}
-                  />
-                ) : (
-                  <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={paid} />
-                )}
-                <span>{deposit}</span>
-                {bidder.grntePayDt && formatSysDateTime(bidder.grntePayDt)}
-              </div>
-            </SysField>
-            <SysField label="Participation Fee Payment">
-              {hasFee ? (
-                <div className={styles.inline}>
-                  {approval ? (
-                    <AppRadio.Group
-                      value={approval.feePaid}
-                      options={PAID_OPTIONS}
-                      onChange={(e) => patch({ feePaid: Boolean(e.target.value) })}
-                    />
-                  ) : (
-                    <CodeBadge
-                      specs={BIDDER_DEPOSIT_STATUS}
-                      code={bidder.ptcpFeePayDt ? 'PA' : 'UN'}
-                    />
-                  )}
-                  <span>{fee}</span>
-                  {bidder.ptcpFeePayDt && formatSysDateTime(bidder.ptcpFeePayDt)}
+                  <ReadonlyBox>{formatSysDateTime(bidder.dcmntRcptDt)}</ReadonlyBox>
                 </div>
               ) : (
-                '-'
+                [
+                  codeText(BIDDER_DOCUMENT_STATUS, bidder.dcmntRcptSttsCd),
+                  bidder.dcmntRcptDt && formatSysDateTime(bidder.dcmntRcptDt),
+                ]
+                  .filter(Boolean)
+                  .join(' ')
               )}
-            </SysField>
-            <SysField label="Submitted Documents" error={errors.documents}>
-              {approval ? (
-                <AuctionFileField
-                  kind="BIDDER"
-                  files={bidder.documentFiles}
-                  draft={approval.documents}
-                  onChange={(documents) => patch({ documents })}
-                />
-              ) : (
-                <AuctionFileList files={bidder.documentFiles} />
-              )}
-            </SysField>
-            {bidder.qlfcSttsCd === 'DQ' && (
-              <SysField label="Reason">
-                <span className={styles.multiline}>{bidder.dqRsn || '-'}</span>
-              </SysField>
-            )}
-            {bidder.qlfcSttsCd === 'WD' && (
-              <>
-                <SysField label="Withdrawal Request Date">
-                  {formatSysDateTime(bidder.wthdrRqstDt, { dateOnly: true })}
-                </SysField>
-                <SysField label="Withdrawal Reason">
-                  <span className={styles.multiline}>{bidder.wthdrRsn || '-'}</span>
-                </SysField>
-              </>
-            )}
-            {form?.withdrawal && (
-              <>
-                <SysField label="Withdrawal Request Date" required>
-                  <AppDatePicker
-                    format={SYS_DATE_FORMAT}
-                    allowClear={false}
-                    maxDate={dayjs()}
-                    value={form.withdrawal.date}
-                    onChange={(date) =>
-                      date && patch({ withdrawal: { date, reason: form.withdrawal?.reason ?? '' } })
-                    }
-                  />
-                </SysField>
-                <SysField label="Withdrawal Reason" required error={errors.withdrawalReason}>
-                  {reasonArea(form.withdrawal.reason, Boolean(errors.withdrawalReason), (reason) =>
-                    patch({ withdrawal: { date: form.withdrawal?.date ?? dayjs(), reason } }),
-                  )}
-                </SysField>
-              </>
-            )}
-          </SysFieldGrid>
-          {form && can('WITHDRAW') && (
-            <div className={styles.toolbar}>
-              <SysButton
-                look={form.withdrawal ? 'default' : 'danger'}
-                onClick={() =>
-                  patch({ withdrawal: form.withdrawal ? null : { date: dayjs(), reason: '' } })
-                }
-              >
-                {form.withdrawal ? 'Cancel Withdrawal' : 'Withdraw Participation'}
-              </SysButton>
-            </div>
+            </InfoField>
+          </InfoRow>
+          {paymentRow('Deposit Payment', 'depositPaid', {
+            isPaid: paid === 'PA',
+            amount: approval ? `Deposit ${deposit}` : deposit,
+            paidAt: bidder.grntePayDt,
+          })}
+          {hasFee ? (
+            paymentRow('Fee Payment', 'feePaid', {
+              isPaid: Boolean(bidder.ptcpFeePayDt),
+              amount: approval ? `Participation Fee ${fee}` : fee,
+              paidAt: bidder.ptcpFeePayDt,
+            })
+          ) : (
+            <InfoRow>
+              <InfoField label="Fee Payment">-</InfoField>
+            </InfoRow>
           )}
-        </SysFormSection>
-      )}
+          {bidder.qlfcSttsCd === 'DQ' && (
+            <InfoRow>
+              <InfoField label="Reason">{bidder.dqRsn || '-'}</InfoField>
+            </InfoRow>
+          )}
+        </InfoTable>
 
-      {expanded.includes(2) && (
-        <SysFormSection
+        {approval ? (
+          <AuctionFileAreaField
+            title="Submitted Documents"
+            kind="BIDDER"
+            files={bidder.documentFiles}
+            draft={approval.documents}
+            error={errors.documents}
+            onChange={(documents) => patch({ documents })}
+          />
+        ) : (
+          <AuctionFileArea title="Submitted Documents" files={bidder.documentFiles} />
+        )}
+
+        {withdrawn && (
+          <InfoSection title="Participation Withdrawn">
+            <InfoTable>
+              <InfoRow>
+                <InfoField label="Withdrawal Request Date">
+                  {formatSysDateTime(bidder.wthdrRqstDt, { dateOnly: true })}
+                </InfoField>
+              </InfoRow>
+              <InfoRow>
+                <InfoField label="Withdrawal Reason">{bidder.wthdrRsn || '-'}</InfoField>
+              </InfoRow>
+            </InfoTable>
+          </InfoSection>
+        )}
+        {form && can('WITHDRAW') && (
+          <InfoSection
+            title="Participation Withdrawn"
+            actions={
+              form.withdrawal ? (
+                <ActionButton
+                  intent="secondary"
+                  appearance="outlined"
+                  onClick={() => patch({ withdrawal: null })}
+                >
+                  Cancel Withdrawal
+                </ActionButton>
+              ) : (
+                <SysButton onClick={() => patch({ withdrawal: { date: dayjs(), reason: '' } })}>
+                  Participation Withdrawn
+                </SysButton>
+              )
+            }
+          >
+            {form.withdrawal && (
+              <InfoTable>
+                <InfoRow>
+                  <InfoField label="Withdrawal Request Date" required look="control">
+                    <AppDatePicker
+                      aria-label="Withdrawal Request Date"
+                      format={SYS_DATE_FORMAT}
+                      allowClear={false}
+                      maxDate={dayjs()}
+                      value={form.withdrawal.date}
+                      onChange={(date) =>
+                        date &&
+                        patch({ withdrawal: { date, reason: form.withdrawal?.reason ?? '' } })
+                      }
+                    />
+                  </InfoField>
+                </InfoRow>
+                <InfoRow>
+                  <InfoField
+                    label="Withdrawal Reason"
+                    required
+                    look="control"
+                    error={errors.withdrawalReason}
+                  >
+                    <CountedTextArea
+                      label="Withdrawal Reason"
+                      max={BIDDER_REASON_MAX}
+                      value={form.withdrawal.reason}
+                      invalid={Boolean(errors.withdrawalReason)}
+                      onChange={(reason) =>
+                        patch({ withdrawal: { date: form.withdrawal?.date ?? dayjs(), reason } })
+                      }
+                    />
+                  </InfoField>
+                </InfoRow>
+              </InfoTable>
+            )}
+          </InfoSection>
+        )}
+      </CollapsibleBlock>
+
+      <CollapsibleBlock {...block(2)}>
+        <InfoSection number={1} title="Auction Participation Result">
+          <InfoTable>
+            <InfoRow>
+              <InfoField label="Present">
+                {ended && bidder.qlfcSttsCd === 'AV'
+                  ? bidder.entered
+                    ? 'Present'
+                    : 'Absent'
+                  : '-'}
+              </InfoField>
+            </InfoRow>
+            <InfoRow>
+              <InfoField label="Result">{bidderResultText(bidder)}</InfoField>
+            </InfoRow>
+            <InfoRow>
+              <InfoField label="Highest Bid">{moneyText(bidder.highestBid, currency)}</InfoField>
+            </InfoRow>
+          </InfoTable>
+        </InfoSection>
+        <InfoSection
+          number={2}
           title="Deposit Processing"
           actions={
             processing && (
-              <div className={styles.rowActions}>
-                <SysButton
+              <>
+                <ActionButton
+                  intent="secondary"
+                  appearance="outlined"
                   onClick={() =>
                     patch({ change: processing.change ? null : { type: null, reason: '' } })
                   }
                 >
                   {processing.change ? 'Cancel Change' : 'Change Processing'}
-                </SysButton>
-                <SysButton
-                  look="navy"
+                </ActionButton>
+                <ActionButton
+                  intent="secondary"
+                  appearance="outlined"
                   disabled={!can('DEPOSIT_REFUND') || Boolean(processing.change)}
                   loading={refundDeposit.isPending}
                   onClick={() => handleRefund(processing.refundDate.format('YYYY-MM-DD'))}
                 >
                   Refund Completed
-                </SysButton>
-              </div>
+                </ActionButton>
+              </>
             )
           }
         >
-          <SysFieldGrid columns={2} labelWidth={170}>
-            <SysField label="Attendance">
-              {ended && bidder.qlfcSttsCd === 'AV' ? (bidder.entered ? 'Present' : 'Absent') : '-'}
-            </SysField>
-            <SysField label="Result">{bidderResultText(bidder)}</SysField>
-            <SysField label="Highest Bid" span="full">
-              {moneyText(bidder.highestBid, currency)}
-            </SysField>
-            <SysField label="Processing Type">
-              <CodeBadge specs={DEPOSIT_PROCESSING} code={bidder.dpstPrcsCd} />
-            </SysField>
-            <SysField label="Reason">
-              <span className={styles.multiline}>{depositReasonText(bidder)}</span>
-            </SysField>
+          <InfoTable>
+            <InfoRow>
+              <InfoField label="Processing Type">
+                {codeText(DEPOSIT_PROCESSING, bidder.dpstPrcsCd)}
+              </InfoField>
+            </InfoRow>
+            <InfoRow>
+              <InfoField label="Reason">{depositReasonText(bidder)}</InfoField>
+            </InfoRow>
             {processing?.change && (
               <>
-                <SysField label="Change Type" required span="full" error={errors.changeType}>
-                  <AppRadio.Group
-                    value={processing.change.type}
-                    options={DEPOSIT_CHANGE_OPTIONS.filter(
-                      ({ value }) => value !== bidder.dpstPrcsCd,
-                    )}
-                    onChange={(e) =>
-                      changeProcessing({ type: e.target.value as DepositProcessing })
-                    }
-                  />
-                </SysField>
-                <SysField label="Reason Type" span="full">
-                  <AppRadio.Group
-                    value={processing.change.reasonType}
-                    options={DEPOSIT_CHANGE_REASON_OPTIONS}
-                    onChange={(e) =>
-                      changeProcessing({ reasonType: e.target.value as DepositChangeReasonType })
-                    }
-                  />
-                </SysField>
-                <SysField label="Change Reason" required span="full" error={errors.changeReason}>
-                  {reasonArea(processing.change.reason, Boolean(errors.changeReason), (reason) =>
-                    changeProcessing({ reason }),
-                  )}
-                </SysField>
+                <InfoRow>
+                  <InfoField label="Change Type" required look="control" error={errors.changeType}>
+                    <AppRadio.Group
+                      value={processing.change.type}
+                      options={DEPOSIT_CHANGE_OPTIONS.filter(
+                        ({ value }) => value !== bidder.dpstPrcsCd,
+                      )}
+                      onChange={(e) =>
+                        changeProcessing({ type: e.target.value as DepositProcessing })
+                      }
+                    />
+                  </InfoField>
+                </InfoRow>
+                <InfoRow>
+                  <InfoField label="Reason Type" look="control">
+                    <AppRadio.Group
+                      value={processing.change.reasonType}
+                      options={DEPOSIT_CHANGE_REASON_OPTIONS}
+                      onChange={(e) =>
+                        changeProcessing({ reasonType: e.target.value as DepositChangeReasonType })
+                      }
+                    />
+                  </InfoField>
+                </InfoRow>
+                <InfoRow>
+                  <InfoField
+                    label="Change Reason"
+                    required
+                    look="control"
+                    error={errors.changeReason}
+                  >
+                    <CountedTextArea
+                      label="Change Reason"
+                      max={BIDDER_REASON_MAX}
+                      value={processing.change.reason}
+                      invalid={Boolean(errors.changeReason)}
+                      onChange={(reason) => changeProcessing({ reason })}
+                    />
+                  </InfoField>
+                </InfoRow>
               </>
             )}
-            <SysField label="Refund Deadline">
-              {formatSysDateTime(bidder.grnteRfndDueDt, { dateOnly: true })}
-            </SysField>
-            <SysField label="Refund Completion Date">
+            <InfoRow>
+              <InfoField label="Refund Deadline">
+                {formatSysDateTime(bidder.grnteRfndDueDt, { dateOnly: true })}
+              </InfoField>
+            </InfoRow>
+            <InfoRow>
               {processing && can('DEPOSIT_REFUND') ? (
-                <AppDatePicker
-                  className={styles.fill}
-                  format={SYS_DATE_FORMAT}
-                  allowClear={false}
-                  maxDate={dayjs()}
-                  value={processing.refundDate}
-                  onChange={(date) => date && patch({ refundDate: date })}
-                />
-              ) : bidder.dpstPrcsCd === 'RF' ? (
-                formatSysDateTime(bidder.grntePrcsDt, { dateOnly: true })
+                <InfoField label="Refund Completion Date" required look="control">
+                  <AppDatePicker
+                    aria-label="Refund Completion Date"
+                    format={SYS_DATE_FORMAT}
+                    allowClear={false}
+                    maxDate={dayjs()}
+                    value={processing.refundDate}
+                    onChange={(date) => date && patch({ refundDate: date })}
+                  />
+                </InfoField>
               ) : (
-                '-'
+                <InfoField label="Refund Completion Date">
+                  {bidder.dpstPrcsCd === 'RF'
+                    ? formatSysDateTime(bidder.grntePrcsDt, { dateOnly: true })
+                    : '-'}
+                </InfoField>
               )}
-            </SysField>
-          </SysFieldGrid>
-        </SysFormSection>
-      )}
-    </SysFormModal>
+            </InfoRow>
+          </InfoTable>
+        </InfoSection>
+      </CollapsibleBlock>
+    </AuctionPopup>
   );
 }
