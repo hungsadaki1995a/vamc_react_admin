@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import Popup from '@/components/common/popup/Popup';
 import form from '@/features/trade/_shared/application-form.module.scss';
+import { useScrollbarWidth } from './use-scrollbar-width';
 import styles from './auction.module.scss';
 
 export interface AuctionPopupProps {
@@ -48,6 +50,9 @@ export default function AuctionPopup({
   children,
 }: AuctionPopupProps) {
   const { t } = useTranslation();
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  // The scrollbar narrows the content, not the footer: the buttons move by its width to stay on the table edge.
+  const scrollbarWidth = useScrollbarWidth(content);
   return (
     <Popup
       open
@@ -57,7 +62,7 @@ export default function AuctionPopup({
       className={`${form.popup} ${styles.popup}`}
       onCancel={onCancel}
       footer={
-        <div className={styles.footer}>
+        <div className={styles.footer} style={{ paddingRight: scrollbarWidth }}>
           {leftActions && <div className={styles.footerLeft}>{leftActions}</div>}
           {extraActions}
           <SysButton look="outline" onClick={onCancel}>
@@ -76,7 +81,7 @@ export default function AuctionPopup({
         </div>
       }
     >
-      <div className={form.content}>
+      <div ref={setContent} className={form.content}>
         {heading && (
           <div className={form.titleRow} data-align={headingAlign}>
             <h2>{heading}</h2>
