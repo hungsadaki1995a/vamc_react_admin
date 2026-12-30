@@ -168,7 +168,7 @@ function BidderDetail({
     const invalid = validateBidderForm(bidder, form);
     setErrors(invalid);
     if (Object.keys(invalid).length > 0) {
-      blocks.goTo(invalid.changeType || invalid.changeReason ? 2 : 1);
+      blocks.goTo(invalid.changeType || invalid.changeReasonType || invalid.changeReason ? 2 : 1);
       return;
     }
     if (!form.withdrawal && !form.change) {
@@ -543,7 +543,12 @@ function BidderDetail({
                   </InfoField>
                 </InfoRow>
                 <InfoRow>
-                  <InfoField label="Reason Type" look="control">
+                  <InfoField
+                    label="Reason Type"
+                    required
+                    look="control"
+                    error={errors.changeReasonType}
+                  >
                     <AppRadio.Group
                       value={processing.change.reasonType}
                       options={DEPOSIT_CHANGE_REASON_OPTIONS}
