@@ -363,6 +363,10 @@ export interface BidderItem {
   mbrNo?: string;
   lgnId?: string;
   aplcntNm?: string;
+  /** Detail only: P individual, O institution / organization, F foreigner. */
+  mbrTypeCd?: string;
+  /** Detail only: T temporary, G general, F full member. */
+  mbrGrdCd?: string;
   aplcntTelno?: string;
   aplcntEmlAddr?: string;
   dcmntAplyDt?: string;
@@ -396,9 +400,10 @@ export interface BidderItem {
   dqRsn?: string;
   dqDt?: string;
   bidCount?: number;
-  /** Detail only: Submitted Documents, entered the Bidding Room, highest valid bid, won the auction. */
-  documentFiles?: AuctionFile[];
+  /** Entered the Bidding Room at least once. */
   entered?: boolean;
+  /** Detail only: Submitted Documents, highest valid bid, won the auction. */
+  documentFiles?: AuctionFile[];
   highestBid?: number;
   winner?: boolean;
   auctnSttsCd?: AuctionStatus;
@@ -450,6 +455,49 @@ export const getBiddersByAuction = (auctnNo: string, search: BidderSearch, query
 
 export const getBidderSummary = (auctnNo: string) =>
   apiGet<BidderStatusSummary>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/summary`);
+
+/** Identity document or business registration of an applicant. */
+export interface BidderDocument {
+  number?: string;
+  issuingAuthority?: string;
+  /** dd/MM/yyyy. */
+  issueDate?: string;
+}
+
+/** Application form (08-BĐG) as the bidder agreed to it. */
+export interface BidderApplication {
+  bdrNo: string;
+  pldgAgreDt?: string;
+  /** false = older application: only the name, phone and e-mail are as submitted, the rest is the current profile. */
+  asSubmitted?: boolean;
+  applicant?: {
+    /** P individual, O institution / organization, F foreigner. */
+    memberType?: string;
+    name?: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    representativeName?: string;
+    /** Of the member, or of the legal representative. */
+    identity?: BidderDocument;
+    businessRegistration?: BidderDocument;
+  };
+  auctnNo?: string;
+  auctnNm?: string;
+  bndCd?: string;
+  bndNm?: string;
+  /** Creditor the NPL was purchased from. */
+  crdtrNm?: string;
+  lowstBidPrc?: number;
+  crncCd?: string;
+}
+
+export const getBidderApplication = (bdrNo: string) =>
+  apiGet<BidderApplication>(`${bidder(bdrNo)}/application`);
+
+/** Changes of one bidder, newest first. */
+export const getBidderHistory = (bdrNo: string) =>
+  apiGet<AuctionChange[]>(`${bidder(bdrNo)}/history`);
 
 /** All or nothing: every bidder must be Refund Pending. Answers the number refunded. */
 export const refundBidderDeposits = (auctnNo: string, bdrNos: string[]) =>
@@ -523,6 +571,8 @@ export interface LiveAuctionSummary {
   currentHighestBid?: number;
   totalBids?: number;
   lowstBidPrc?: number;
+  /** Bidders who entered the Bidding Room, whatever happened to them later. */
+  presentCount?: number;
   /** Bidders who placed at least one bid / approved bidders. */
   participatingCount?: number;
   registeredCount?: number;
@@ -535,6 +585,11 @@ export interface LiveAuctionSummary {
   auctnPhsCd?: AuctionPhase;
   /** End of the phase, for the countdown. */
   phsEndDt?: string;
+  /** Answer of the highest bidder: CF confirmed, NR no answer in time (awarded), DC declined. */
+  awrdRspnCd?: string;
+  awrdRspnDt?: string;
+  /** Resumed bidding: highest price left after the declined one. */
+  nextHighestPrice?: number;
   /** HB highest bid, DR draw. */
   awrdMthCd?: string;
   /** Winning price. */
@@ -606,10 +661,13 @@ export interface AuctionFollowUpRequest {
 
 /** One row of [View History]. */
 export interface AuctionChange {
-  /** RMVL forced removal, REENT re-entry, EXTN extension. */
+  /**
+   * Auction: RMVL forced removal, REENT re-entry, EXTN extension. Bidder: also IDNTY, DCMNT, DPST, FEE, WTHDR and
+   * DPRCS (`BIDDER_CHANGES`).
+   */
   chgItemCd: string;
   bdrNo?: string;
-  /** End time before / after an extension. */
+  /** End time before / after an extension; status code of a bidder change. */
   bfrVal?: string;
   aftVal?: string;
   chgRsn?: string;
