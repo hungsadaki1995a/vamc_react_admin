@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import type { ApprovalDetail } from '@/api/common/approval-api';
+import type { ContractTermination } from '@/api/trade/brokerage-contract-api';
 import type { TradeApplicationDetail, TradeAppKind } from '@/api/trade/trade-api';
 import { useMemberDetail } from '@/features/member/member-list/use-members';
 import { useCollateralAsset } from '@/features/npl/collateral-asset-management/use-collateral-assets';
@@ -304,11 +305,17 @@ function ApplicationDetails({ row, session, onView, showNotice }: DetailProps) {
 }
 
 /** Key of `approval.management.notices` of a contract document. */
-const contractNotice = (document: ApprovalListItem['document']) =>
+const contractNotice = (
+  document: ApprovalListItem['document'],
+  termination?: ContractTermination | null,
+) =>
   document === 'extensionAnnex'
     ? 'extensionAnnex'
     : document === 'draftTermination'
-      ? 'draftTermination'
+      ? // Never signed: the approval closes the contract, no signature is asked for.
+        termination?.finalBlockShown === false
+        ? 'draftTerminationUnsigned'
+        : 'draftTermination'
       : document === 'consultingReport'
         ? 'consultingReport'
         : 'draftContract';
@@ -329,7 +336,14 @@ function BrokerageContractDetails({ row, session, onView, showNotice }: DetailPr
         <ViewDocument
           name={t(`approval.management.shortDocuments.${row.document}`)}
           disabled={!id}
-          onView={() => onView({ type: 'contract', kind, id: id as string })}
+          onView={() =>
+            onView({
+              type: 'contract',
+              kind,
+              id: id as string,
+              termination: row.document === 'draftTermination',
+            })
+          }
         />
       ),
     },
@@ -352,7 +366,13 @@ function BrokerageContractDetails({ row, session, onView, showNotice }: DetailPr
     });
   }
 
-  return <Section notice={contractNotice(row.document)} showNotice={showNotice} cells={cells} />;
+  return (
+    <Section
+      notice={contractNotice(row.document, contract?.termination)}
+      showNotice={showNotice}
+      cells={cells}
+    />
+  );
 }
 
 function ConsultingContractDetails({ row, session, onView, showNotice }: DetailProps) {
@@ -371,7 +391,7 @@ function ConsultingContractDetails({ row, session, onView, showNotice }: DetailP
 
   return (
     <Section
-      notice={contractNotice(row.document)}
+      notice={contractNotice(row.document, contract?.termination)}
       showNotice={showNotice}
       cells={[
         { label: field('contractNo'), value: contract?.srvcCtrtNo ?? row.item.srvcCtrtNo },
@@ -391,7 +411,12 @@ function ConsultingContractDetails({ row, session, onView, showNotice }: DetailP
                         name: file.fileNm ?? 'consulting-report',
                       }),
                     )
-                  : onView({ type: 'contract', kind: 'consulting', id: id as string })
+                  : onView({
+                      type: 'contract',
+                      kind: 'consulting',
+                      id: id as string,
+                      termination: row.document === 'draftTermination',
+                    })
               }
             />
           ),
@@ -424,14 +449,13 @@ function AuctionDetails({ row, onView, showNotice }: DetailProps) {
   const field = useField();
   const auctnNo = row.item.atrzTrgtId;
   const { data: auction } = useAuction(auctnNo ?? null);
-  const cycle = auction?.auctnCycl;
 
   return (
     <Section
       notice="auctionNotice"
       showNotice={showNotice}
       cells={[
-        { label: field('noticeNo'), value: auctnNo },
+        { label: field('noticeNo'), value: auction?.ntcNo ?? auctnNo },
         {
           label: field('approvalDocument'),
           value: (
@@ -453,7 +477,9 @@ function AuctionDetails({ row, onView, showNotice }: DetailProps) {
         },
         {
           label: field('noticeType'),
-          value: cycle && t(`approval.management.noticeTypes.${cycle > 1 ? 'repeat' : 'new'}`),
+          value:
+            auction &&
+            t(`approval.management.noticeTypes.${auction.prntAuctnNo ? 'repeat' : 'new'}`),
         },
         { label: field('startingPrice'), value: moneyText(auction?.bgngPrc, auction?.crncCd) },
         { label: field('auctionDateTime'), value: dateTimeText(auction?.auctnBgngDt) },

@@ -7,6 +7,7 @@ import type {
 } from '@/api/statistics/statistics-api';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import StatsFilterBar from '../_shared/StatsFilterBar';
+import StatsLoadError from '../_shared/StatsLoadError';
 import StatsPageHeader from '../_shared/StatsPageHeader';
 import StatsTable from '../_shared/StatsTable';
 import GroupedHorizontalBarChart from '../_shared/charts/GroupedHorizontalBarChart';
@@ -14,9 +15,9 @@ import { useStatisticsFilterStore } from '../_shared/statistics-filter-store';
 import type { StatsTableColumn, Top10UsageRow, ViewByMode } from '../_shared/statistics.types';
 import { formatNumber, formatPercent } from '../_shared/statistics-utils';
 import {
+  useDisplayedPeriod,
   useDownloadPlatformUsageExcel,
   usePlatformUsageStatistics,
-  useSyncStatisticsPeriod,
 } from '../_shared/use-statistics';
 import styles from '../_shared/statistics.module.scss';
 
@@ -56,7 +57,6 @@ const EMPTY_AUCTION: OnlineAuctionStatsDto = {
 /** Platform Usage Status - List (VPA08050001). */
 export default function PlatformUsageStatusPage() {
   const { t } = useTranslation();
-  const draft = useStatisticsFilterStore((s) => s.draft);
   const applied = useStatisticsFilterStore((s) => s.applied);
   const setDraft = useStatisticsFilterStore((s) => s.setDraft);
   const draftViewBy = useStatisticsFilterStore((s) => s.draftViewBy);
@@ -73,9 +73,10 @@ export default function PlatformUsageStatusPage() {
     }),
     [applied.startDate, applied.endDate, metaKeys.apiValue],
   );
-  const { data, isFetching, refetch } = usePlatformUsageStatistics(query);
+  const { data, error, isError, isFetching, isPlaceholderData, refetch } =
+    usePlatformUsageStatistics(query);
   const downloadExcel = useDownloadPlatformUsageExcel();
-  useSyncStatisticsPeriod(data?.period);
+  const period = useDisplayedPeriod(isPlaceholderData ? null : data?.period);
 
   const colTitle = t(metaKeys.colKey as never) as unknown as string;
   const tableTitle = t(metaKeys.tableKey as never) as unknown as string;
@@ -202,9 +203,10 @@ export default function PlatformUsageStatusPage() {
       <StatsPageHeader title={t('statistics.screens.platformUsage')} />
 
       <StatsFilterBar
-        draft={draft}
+        draft={period}
         appliedEndDate={asOfDate}
         dataStartDate={data?.period?.dataStartDt}
+        minEndDate={data?.period?.minToDt}
         onDraftChange={setDraft}
         onSearch={handleSearch}
         onDownloadExcel={handleDownloadExcel}
@@ -213,7 +215,9 @@ export default function PlatformUsageStatusPage() {
       />
 
       <LoadingSpinner spinning={isFetching && !data}>
-        {data && !data.period?.aggregated ? (
+        {isError ? (
+          <StatsLoadError error={error} onRetry={() => void refetch()} />
+        ) : data && !data.period?.aggregated ? (
           <section className={styles.card}>
             <p className={styles.cardSubtitle}>{t('dashboard.noAggregatedStats')}</p>
           </section>

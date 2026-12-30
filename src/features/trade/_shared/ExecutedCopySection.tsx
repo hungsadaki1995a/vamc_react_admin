@@ -1,8 +1,9 @@
 import ActionButton from '@/components/common/actions/ActionButton';
-import type { ContractKind } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, ContractKind } from '@/api/trade/brokerage-contract-api';
 import { SubTitle } from './BrokerageContractParts';
 import { bc } from './brokerage-contract-display';
 import ExecutedCopyRows from './ExecutedCopyRows';
+import SignDocumentRow from './SignDocumentRow';
 import { useExecutedCopy } from './use-executed-copy';
 import type { ExecutedCopySource } from './use-executed-copy';
 import form from './application-form.module.scss';
@@ -23,7 +24,7 @@ export default function ExecutedCopySection({
   onPreview,
 }: {
   kind: ContractKind;
-  detail: ExecutedCopySource;
+  detail: ExecutedCopySource & Pick<BrokerageContract, 'draftDocument' | 'availableActions'>;
   number: number;
   /** Shown but not usable yet (before the draft is approved), with `note` saying why. */
   disabled?: boolean;
@@ -49,6 +50,13 @@ export default function ExecutedCopySection({
       </SubTitle>
       {note && <div className={styles.lockNote}>{note}</div>}
       <div className={form.table}>
+        <SignDocumentRow
+          kind={kind}
+          id={detail.srvcCtrtCd}
+          stored={detail.draftDocument}
+          canUpload={!!detail.availableActions?.includes('UPLOAD_DRAFT_DOCUMENT')}
+          onPreview={onPreview}
+        />
         <ExecutedCopyRows
           kind={kind}
           copy={copy}

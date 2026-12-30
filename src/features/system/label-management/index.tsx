@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { Upload } from 'antd';
 import type { TableColumnsType } from 'antd';
@@ -54,10 +55,10 @@ const INITIAL_FILTER: LabelFilter = {
   missingOnly: false,
 };
 
-const TYPE_FILTER_OPTIONS = [
-  { value: '', label: 'All' },
-  { value: 'W', label: 'Web' },
-  { value: 'A', label: 'Admin' },
+const getTypeFilterOptions = () => [
+  { value: '', label: i18n.t('common.all') },
+  { value: 'W', label: i18n.t('system.web') },
+  { value: 'A', label: i18n.t('system.admin') },
 ];
 
 /** Edit popup target: `null` = closed, `'new'` = register mode. */
@@ -170,22 +171,23 @@ export default function LabelManagement() {
 
   const columns: TableColumnsType<LabelListItem> = [
     {
-      title: 'Type',
+      title: t('system.type'),
       dataIndex: 'sysSeCd',
       sorter: true,
       width: 68,
       // No Type = shared by both apps or not classified (legacy labels).
-      render: (value?: string | null) => (value === 'W' ? 'Web' : value === 'A' ? 'Admin' : '-'),
+      render: (value?: string | null) =>
+        value === 'W' ? t('system.web') : value === 'A' ? t('system.admin') : '-',
     },
     {
-      title: 'Scope',
+      title: t('system.scope'),
       dataIndex: 'scopeCd',
       sorter: true,
       width: 76,
-      render: (value: string) => (value === 'C' ? 'Common' : 'Business'),
+      render: (value: string) => (value === 'C' ? t('system.common') : t('system.business')),
     },
     {
-      title: 'Label Key',
+      title: t('system.labelKey'),
       dataIndex: 'lblKey',
       sorter: true,
       ellipsis: true,
@@ -204,29 +206,35 @@ export default function LabelManagement() {
       ),
     },
     {
-      title: 'Description',
+      title: t('system.description'),
       dataIndex: 'lblExpln',
       width: 100,
       ellipsis: true,
       sorter: true,
     },
     {
-      title: 'Translation',
+      title: t('system.translation'),
       dataIndex: 'missingCnt',
       sorter: true,
       width: 110,
       render: (value: number) =>
-        value > 0 ? <span className={styles.missing}>Missing {value}</span> : 'Complete',
+        value > 0 ? (
+          <span className={styles.missing}>
+            {t('system.missing')} {value}
+          </span>
+        ) : (
+          t('system.complete')
+        ),
     },
     {
-      title: 'Modified Date',
+      title: t('common.modifiedDate'),
       dataIndex: 'mdfcnDt',
       sorter: true,
       width: 132,
       render: (value?: string) => <DateTimeText value={value} />,
     },
     {
-      title: 'Modified By',
+      title: t('common.modifiedBy'),
       dataIndex: 'mdfcnBy',
       width: 110,
       ellipsis: true,
@@ -240,18 +248,22 @@ export default function LabelManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="i18n Label Management"
-        breadcrumb={['System Operation Management', 'System Management', 'i18n Label Management']}
+        title={t('system.i18nLabelManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.systemManagement'),
+          t('system.i18nLabelManagement'),
+        ]}
       />
       <SysFilterPanel flat className={styles.filter}>
-        <SysFilterItem label="Type">
+        <SysFilterItem label={t('system.type')}>
           <AppSelect
-            options={TYPE_FILTER_OPTIONS}
+            options={getTypeFilterOptions()}
             value={list.draft.sysSeCd}
             onChange={(value) => list.setDraft({ sysSeCd: String(value ?? '') })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Label Key">
+        <SysFilterItem label={t('system.labelKey')}>
           <TextInput
             value={list.draft.lblKey}
             maxLength={100}
@@ -264,7 +276,7 @@ export default function LabelManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Text">
+        <SysFilterItem label={t('system.text')}>
           <TextInput
             value={list.draft.keyword}
             maxLength={100}
@@ -277,13 +289,13 @@ export default function LabelManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Translation Status">
+        <SysFilterItem label={t('system.translationStatus')}>
           <AppCheckbox
             className={styles.missingCheck}
             checked={list.draft.missingOnly}
             onChange={(e) => list.setDraft({ missingOnly: e.target.checked })}
           >
-            Show missing translations only
+            {t('system.showMissingTranslationsOnly')}
           </AppCheckbox>
         </SysFilterItem>
       </SysFilterPanel>
@@ -308,7 +320,8 @@ export default function LabelManagement() {
             <SysSectionHeader
               // The design titles the list with the Type filter value ("All | Total n").
               title={
-                TYPE_FILTER_OPTIONS.find((o) => o.value === list.applied.sysSeCd)?.label ?? 'All'
+                getTypeFilterOptions().find((o) => o.value === list.applied.sysSeCd)?.label ??
+                t('common.all')
               }
               total={total}
               actions={
@@ -324,7 +337,7 @@ export default function LabelManagement() {
                         }}
                       >
                         <SysButton icon={<UploadOutlined />} loading={upload.isPending}>
-                          Excel Upload
+                          {t('system.excelUpload')}
                         </SysButton>
                       </Upload>
                     </>
@@ -339,7 +352,7 @@ export default function LabelManagement() {
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setEditTarget('new')}>
-                    New
+                    {t('common.new')}
                   </SysButton>
                 )
               }

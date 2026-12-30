@@ -36,6 +36,7 @@ import {
 } from './sale-contract-display';
 import type { AnyContract } from './sale-contract-display';
 import { AnnexTable, Note, RejectionRow, SaleContractFileField } from './SaleContractParts';
+import SignDocumentRow from './SignDocumentRow';
 import { useExecutedCopy } from './use-executed-copy';
 import type { ContractAnnex } from './use-sale-contract';
 import type { AnnexFormState, SaleResultFormState, TerminationFormState } from './use-sale-edit';
@@ -192,6 +193,13 @@ export function AnnexEditSection({
                     ))}
             </Field>
           </div>
+          <SignDocumentRow
+            kind="sale"
+            id={annex.srvcCtrtCd}
+            stored={annex.draftDocument}
+            canUpload={!!annex.availableActions?.includes('UPLOAD_DRAFT_DOCUMENT')}
+            onPreview={onPreview}
+          />
           <ExecutedCopyRows
             kind="sale"
             process="ANX"
@@ -433,6 +441,20 @@ export function TerminationDraftSection({
       </SubTitle>
       {inApproval && <Note icon="locked">{bc('draft.locked')}</Note>}
       <div className={form.table}>
+        {terminationForm.documentNoMissing && (
+          <div className={form.row}>
+            <Field label={bc('documentNo')} required error={errors.docNo}>
+              <TextInput
+                aria-label={bc('documentNo')}
+                maxLength={50}
+                disabled={!editable}
+                status={errors.docNo ? 'error' : undefined}
+                value={values.docNo}
+                onChange={(e) => change({ docNo: e.target.value })}
+              />
+            </Field>
+          </div>
+        )}
         <div className={form.row}>
           <Field label={bc('termination.reason')} required error={errors.reason}>
             <AppSelect<string>
@@ -542,13 +564,23 @@ export function TerminationFinalSection({
       </SubTitle>
       <div className={form.table}>
         {approved ? (
-          <ExecutedCopyRows
-            kind={kind}
-            process="END"
-            copy={copy}
-            disabled={!canUpload}
-            onPreview={onPreview}
-          />
+          <>
+            <SignDocumentRow
+              kind={kind}
+              id={d.srvcCtrtCd}
+              stored={end?.draftDocument}
+              canUpload={!!d.availableActions?.includes('UPLOAD_TERMINATION_DRAFT')}
+              termination
+              onPreview={onPreview}
+            />
+            <ExecutedCopyRows
+              kind={kind}
+              process="END"
+              copy={copy}
+              disabled={!canUpload}
+              onPreview={onPreview}
+            />
+          </>
         ) : (
           <div className={form.row}>
             <Field label={bc('final.executedCopy')}>

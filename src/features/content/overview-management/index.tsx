@@ -39,17 +39,13 @@ type OverviewFormValues = z.infer<typeof overviewSchema>;
 export default function OverviewManagement() {
   const { t } = useTranslation();
   const { data, isError } = useAboutOverview();
-  const title = t('content.overview.title');
+  const title = t('content.overviewManagement');
 
   return (
     <SysPage>
       <SysTitleBar
         title={title}
-        breadcrumb={[
-          t('content.overview.contentManagement'),
-          t('content.overview.aboutVamc'),
-          title,
-        ]}
+        breadcrumb={[t('content.contentManagement'), t('content.aboutVamcManagement'), title]}
       />
       {data ? (
         <OverviewForm key={data.pstNo ?? 'new'} overview={data} />
@@ -65,9 +61,8 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
   const { canWrite } = useMenuPermission();
   const { toast } = useNotify();
   const save = useSaveAboutOverview();
-  const bodyVnLabel = t('content.overview.bodyVn');
-  const bodyEnLabel = t('content.overview.bodyEn');
-  const toolbarLabels = t('content.editor', { returnObjects: true });
+  const bodyVnLabel = t('content.bodyVn');
+  const bodyEnLabel = t('content.bodyEn');
 
   const {
     control,
@@ -124,7 +119,6 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
             render={({ field }) => (
               <RichTextEditor
                 ariaLabel={bodyVnLabel}
-                toolbarLabels={toolbarLabels}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyVn}
@@ -140,7 +134,6 @@ function OverviewForm({ overview }: { overview: AboutOverview }) {
             render={({ field }) => (
               <RichTextEditor
                 ariaLabel={bodyEnLabel}
-                toolbarLabels={toolbarLabels}
                 value={field.value}
                 disabled={!canWrite}
                 invalid={!!errors.bodyEn}

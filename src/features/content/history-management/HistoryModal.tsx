@@ -78,7 +78,7 @@ export default function HistoryModal({ pstNo, canWrite, onClose }: HistoryModalP
 
   if (pstNo !== null && !data) {
     return (
-      <SysFormModal width={1200} open title="Edit History" onCancel={onClose}>
+      <SysFormModal width={1200} open title={t('content.editHistory')} onCancel={onClose}>
         {isError ? <div>{t('messages.content.history.loadFailed')}</div> : null}
       </SysFormModal>
     );
@@ -163,11 +163,11 @@ function HistoryForm({
 
   const counter = (value = '') => (
     <span className={styles.counter}>
-      {value.length} / {CONTENT_MAX} characters
+      {value.length} / {CONTENT_MAX} {t('content.characters')}
     </span>
   );
 
-  const title = isCreate ? 'Register History' : 'Edit History';
+  const title = isCreate ? t('content.registerHistory') : t('content.editHistory');
 
   return (
     <SysFormModal
@@ -191,17 +191,17 @@ function HistoryForm({
       }
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Year" required error={errors.year?.message}>
+        <SysField label={t('content.year')} required error={errors.year?.message}>
           <Controller
             name="year"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label="Year"
+                aria-label={t('content.year')}
                 value={field.value}
                 maxLength={4}
                 inputMode="numeric"
-                placeholder="e.g. 2014"
+                placeholder={t('common.exampleValue', { value: '2014' })}
                 disabled={!canWrite}
                 onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
                 onBlur={field.onBlur}
@@ -209,16 +209,16 @@ function HistoryForm({
             )}
           />
         </SysField>
-        <SysField label="Period Label (VN)" required error={errors.periodVn?.message}>
+        <SysField label={t('content.periodLabelVn')} required error={errors.periodVn?.message}>
           <Controller
             name="periodVn"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label="Period Label (VN)"
+                aria-label={t('content.periodLabelVn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder="e.g. Năm 2013"
+                placeholder={t('common.exampleValue', { value: 'Năm 2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -226,16 +226,16 @@ function HistoryForm({
             )}
           />
         </SysField>
-        <SysField label="Period Label (EN)" error={errors.periodEn?.message}>
+        <SysField label={t('content.periodLabelEn')} error={errors.periodEn?.message}>
           <Controller
             name="periodEn"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label="Period Label (EN)"
+                aria-label={t('content.periodLabelEn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder="e.g. 2013"
+                placeholder={t('common.exampleValue', { value: '2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -244,7 +244,7 @@ function HistoryForm({
           />
         </SysField>
         <SysField
-          label="Content (VN)"
+          label={t('common.contentVn')}
           required
           error={errors.contentVn?.message}
           hint={counter(contentVn)}
@@ -254,7 +254,7 @@ function HistoryForm({
             control={control}
             render={({ field }) => (
               <TextArea
-                aria-label="Content (VN)"
+                aria-label={t('common.contentVn')}
                 className={styles.content}
                 rows={3}
                 value={field.value}
@@ -266,13 +266,17 @@ function HistoryForm({
             )}
           />
         </SysField>
-        <SysField label="Content (EN)" error={errors.contentEn?.message} hint={counter(contentEn)}>
+        <SysField
+          label={t('common.contentEn')}
+          error={errors.contentEn?.message}
+          hint={counter(contentEn)}
+        >
           <Controller
             name="contentEn"
             control={control}
             render={({ field }) => (
               <TextArea
-                aria-label="Content (EN)"
+                aria-label={t('common.contentEn')}
                 className={styles.content}
                 rows={3}
                 value={field.value}

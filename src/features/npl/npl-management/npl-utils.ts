@@ -28,17 +28,10 @@ export const NPL_STATUS: Record<string, string> = {
   [SOLD]: 'Sale Completed',
 };
 
-/** NPL_AST_SE_CD. The server does not tell sale brokerage from purchase brokerage yet (both are P). */
+/** NPL_AST_SE_CD: labels come from the code group. */
 export const VAMC_ASSET = 'V';
 /** Not offered in the Asset Category filter. */
 export const MEMBER_REGISTERED = 'M';
-const ASSET_CATEGORY: Record<string, string> = {
-  [VAMC_ASSET]: 'VAMC Asset',
-  P: 'Brokerage',
-  D: 'DATC',
-};
-
-export const assetCategory = (code?: string) => (code ? (ASSET_CATEGORY[code] ?? code) : '-');
 
 export type DisclosureStatus = 'before' | 'open' | 'suspended' | 'sold';
 
@@ -57,14 +50,8 @@ export const DISCLOSURE_BY_CODE: Record<string, DisclosureStatus> = {
   SC: 'sold',
 };
 
-/** Disclosure status from the server flags: sold > shown on the platform > published before but hidden now. */
-export function disclosureStatus(
-  npl: Pick<NplItem, 'bndSttsCd' | 'expsrYn' | 'pblntYn'>,
-): DisclosureStatus {
-  if (npl.bndSttsCd === SOLD) return 'sold';
-  if (npl.expsrYn === 'Y') return 'open';
-  return npl.pblntYn === 'Y' ? 'suspended' : 'before';
-}
+export const disclosureStatus = (npl: Pick<NplItem, 'expsrSttsCd'>): DisclosureStatus =>
+  DISCLOSURE_BY_CODE[npl.expsrSttsCd ?? ''] ?? 'before';
 
 // ── Search ───────────────────────────────────────────────────────────────────
 
@@ -165,25 +152,58 @@ export function displayValue(key: NplFieldKey, values: NplValues): string {
 const text = (value?: number | null) =>
   value === undefined || value === null ? undefined : String(value);
 
-/** Items the server does not return yet stay empty (shown as `-`). */
-export function toNplValues(npl: NplDetail): NplValues {
-  const grade = npl.evaluation?.bndClsfGrdCd;
+/** Code options by group (`useNplFormCodes`). */
+export type NplCodes = Record<string, { value: string; label: string }[]>;
+
+/** Detail popup values; empty items are shown as `-`. */
+export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
+  const label = (key: NplFieldKey, code?: string) => {
+    const { group }: NplField = NPL_FIELDS[key];
+    if (!code) return undefined;
+    return codes[group ?? '']?.find((option) => option.value === code)?.label ?? code;
+  };
+  const contracts = (npl.relatedContracts ?? []).flatMap(({ srvcCtrtNo }) => srvcCtrtNo || []);
   return {
     nplCd: npl.bndCd,
-    category: npl.nplAstSeCd ? assetCategory(npl.nplAstSeCd) : undefined,
+    category: label('category', npl.nplAstSeCd),
     nplNm: npl.bndNm,
     nplEngNm: npl.bndEngNm,
     nplStatus: npl.bndSttsCd ? (NPL_STATUS[npl.bndSttsCd] ?? npl.bndSttsCd) : undefined,
     loanCtrtNo: npl.loanCtrtNo,
+    assumAgrNo: npl.daaNum,
+    creditExtTp: label('creditExtTp', npl.loanCtrtTypeCd),
+    lendingMethod: label('lendingMethod', npl.lndMthCd),
+    interestRate: text(npl.lonInrRat),
+    creditTerm: label('creditTerm', npl.bndMtrySeCd),
+    loanCtrtDt: formatDmyDash(npl.lonCtrDmy),
     loanDisbDt: formatDmyDash(npl.loanExcnDmy),
+    assumEndDt: formatDmyDash(npl.loanMtryDmy),
+    purposeIndustry: label('purposeIndustry', npl.prpIndCd),
+    purposeSector: label('purposeSector', npl.prpSctCd),
+    purposeDesc: npl.prpDsc,
+    balanceDt: formatDmyDash(npl.blncCrtrDmy),
     currency: npl.crncCd,
-    outstanding: text(totalPrincipal(npl)),
+    outstanding: text(npl.prnBlnc ?? totalPrincipal(npl)),
+    overduePrin: text(npl.ovdPrnAmt),
     prinOverdueDt: formatDmyDash(npl.argBgngDmy),
+    restructCnt: text(npl.rstCnt),
+    overdueInt: text(npl.ovdIntAmt),
+    intOverdueDt: formatDmyDash(npl.intOvdDmy),
+    restructPrin: text(npl.rstPrnAmt),
     provision: text(npl.unsdBddbtApamt),
-    internalClass: grade && /^[1-5]$/.test(grade) ? `Grade ${grade}` : (grade ?? undefined),
+    restructInt: text(npl.rstIntAmt),
+    internalClass: label('internalClass', npl.evaluation?.bndClsfGrdCd),
+    cicClass: label('cicClass', npl.cicClsCd),
+    resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),
+    resolutionDesc: npl.bndPrcsMsrsCn,
     disclosureStatus: DISCLOSURE_STATUS[disclosureStatus(npl)].label,
+    disclosureStartDt: formatDmyDash(npl.expsrBgngDmy),
     disclosureEndDt: formatDmyDash(npl.pblntEndDmy),
+    contractNo: contracts.join(', ') || undefined,
     lotNo: npl.lot?.bndLotNo ?? npl.lot?.bndLotId,
+    proposedPrice: text(npl.prpDspslPrc),
+    saleDt: formatDmyDash(npl.dspslCmptnDmy),
+    finalPrice: text(npl.lastDspslPrc),
   };
 }
 

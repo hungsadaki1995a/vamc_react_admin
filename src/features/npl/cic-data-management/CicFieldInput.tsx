@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { search as searchIcon } from '@/assets/images';
+import AppDatePicker from '@/components/inputs/AppDatePicker';
+import AppSelect from '@/components/inputs/AppSelect';
+import TextInput from '@/components/inputs/TextInput';
+import type { CodeSelectOption } from '@/hooks/use-common-codes';
+import type { CicField } from './cic-fields';
+import {
+  CIC_DATE_FORMAT,
+  formatAmount,
+  parseAmount,
+  parseCicDate,
+  parseDecimal,
+  toCicDate,
+} from './cic-utils';
+import styles from './cic-data-management.module.scss';
+
+// Input of one Integrated Form item in the register/edit popup, by field type.
+
+interface CicFieldInputProps {
+  field: CicField;
+  value: string;
+  disabled: boolean;
+  /** Options of a select item. */
+  options: CodeSelectOption[];
+  onChange: (value: string) => void;
+  /** Branch code: opens Creditor Search. */
+  onPickBranch: () => void;
+}
+
+const SELECT_TYPES: CicField['type'][] = ['code', 'option', 'province', 'ward'];
+/** Longer lists can be searched by name (economic sectors, provinces, wards…). */
+const SEARCHABLE_FROM = 12;
+
+export default function CicFieldInput({
+  field,
+  value,
+  disabled,
+  options,
+  onChange,
+  onPickBranch,
+}: CicFieldInputProps) {
+  const { type = 'text' } = field;
+  if (SELECT_TYPES.includes(type)) {
+    return (
+      <AppSelect<string>
+        value={value || undefined}
+        placeholder="Select"
+        allowClear={!field.required}
+        showSearch={options.length >= SEARCHABLE_FROM ? { optionFilterProp: 'label' } : false}
+        disabled={disabled || options.length === 0}
+        options={options}
+        onChange={(next) => onChange(next ?? '')}
+      />
+    );
+  }
+  switch (type) {
+    case 'date':
+      return (
+        <AppDatePicker
+          value={parseCicDate(value)}
+          format={CIC_DATE_FORMAT}
+          placeholder={CIC_DATE_FORMAT}
+          disabled={disabled}
+          onChange={(date) => onChange(toCicDate(date))}
+        />
+      );
+    case 'branch':
+      // Not typed: set only from Creditor Search, opened by the magnifier.
+      return (
+        <TextInput
+          readOnly
+          value={value}
+          placeholder="Search Financial Institution"
+          disabled={disabled}
+          suffix={
+            !disabled && (
+              <button
+                type="button"
+                className={styles.searchIcon}
+                aria-label="Search Financial Institution"
+                onClick={onPickBranch}
+              >
+                <img src={searchIcon} alt="" width={16} height={16} />
+              </button>
+            )
+          }
+        />
+      );
+    case 'amount':
+      return <CicAmountInput value={value} disabled={disabled} onChange={onChange} />;
+    case 'readonly':
+      return <TextInput value={value} disabled />;
+    default:
+      return (
+        <TextInput
+          value={value}
+          placeholder="Enter"
+          inputMode={type === 'text' ? undefined : type === 'decimal' ? 'decimal' : 'numeric'}
+          // Counts are int32 on the server.
+          maxLength={type === 'count' ? 9 : (field.max ?? 24)}
+          disabled={disabled}
+          onChange={(event) => onChange(cleanText(type, event.target.value))}
+        />
+      );
+  }
+}
+
+function cleanText(type: CicField['type'], text: string): string {
+  if (type === 'decimal') return parseDecimal(text);
+  return type === 'count' || type === 'digits' ? text.replace(/\D/g, '') : text;
+}
+
+/** Amount shown as 1.067,5, without thousands separators while it is being typed. */
+function CicAmountInput({
+  value,
+  disabled,
+  onChange,
+}: Pick<CicFieldInputProps, 'value' | 'disabled' | 'onChange'>) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <TextInput
+      inputMode="decimal"
+      placeholder="Enter"
+      maxLength={24}
+      disabled={disabled}
+      value={editing || !value ? value.replace('.', ',') : formatAmount(value)}
+      onFocus={(event) => {
+        const input = event.target;
+        const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length;
+        // Swap to plain digits at once and keep a Tab-in selection, so typing replaces the whole amount.
+        flushSync(() => setEditing(true));
+        if (allSelected) input.select();
+      }}
+      onBlur={() => setEditing(false)}
+      onChange={(event) => onChange(parseAmount(event.target.value))}
+    />
+  );
+}

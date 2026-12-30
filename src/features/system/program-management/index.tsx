@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -17,9 +18,9 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
-import { PROGRAM_TYPE_FILTER_OPTIONS, programTypeLabel } from './program-constants';
+import { getProgramTypeFilterOptions, programTypeLabel } from './program-constants';
 import { ProgramModal } from './ProgramModal';
 import { useDownloadProgramsExcel, usePrograms } from './use-programs';
 import styles from './program-management.module.scss';
@@ -34,6 +35,7 @@ const INITIAL_FILTER: ProgramSearch = {
 };
 
 export default function ProgramManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<ProgramSearch>(INITIAL_FILTER);
   const [modalItem, setModalItem] = useState<ProgramItem | null | undefined>(undefined);
@@ -42,26 +44,26 @@ export default function ProgramManagement() {
 
   const columns: TableColumnsType<ProgramItem> = [
     {
-      title: 'Use',
+      title: t('system.use'),
       dataIndex: 'useYn',
       sorter: true,
       align: 'center',
-      width: 80,
+      width: 92,
       render: (v: string) => <UseBadge value={v} />,
     },
-    { title: 'Menu Code', dataIndex: 'menuCd', sorter: true, width: 200 },
-    { title: 'Program Code', dataIndex: 'prgrmCd', sorter: true, width: 200 },
+    { title: t('system.menuCode'), dataIndex: 'menuCd', sorter: true, width: 200 },
+    { title: t('system.programCode'), dataIndex: 'prgrmCd', sorter: true, width: 200 },
     {
-      title: 'Type',
+      title: t('system.type'),
       dataIndex: 'prgrmSeCd',
       sorter: true,
       width: 90,
       render: (v: string) => programTypeLabel(v),
     },
-    { title: 'Order', dataIndex: 'prgrmSeq', sorter: true, width: 80 },
-    { title: 'Program Name', dataIndex: 'prgrmNm', sorter: true, width: 240 },
+    { title: t('common.order'), dataIndex: 'prgrmSeq', sorter: true, width: 80 },
+    { title: t('system.programName'), dataIndex: 'prgrmNm', sorter: true, width: 240 },
     {
-      title: 'Program Description',
+      title: t('system.programDescription'),
       dataIndex: 'prgrmExpln',
       sorter: true,
       render: (v?: string) => <span className={styles.ellipsis}>{v || '-'}</span>,
@@ -71,20 +73,24 @@ export default function ProgramManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="Program Management"
-        breadcrumb={['System Operation Management', 'System Management', 'Program Management']}
+        title={t('system.programManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.systemManagement'),
+          t('system.programManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             value={list.draft.useYn}
             onChange={(useYn) => list.setDraft({ useYn: (useYn ?? '') as ProgramSearch['useYn'] })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Type">
+        <SysFilterItem label={t('system.type')}>
           <AppSelect
-            options={PROGRAM_TYPE_FILTER_OPTIONS}
+            options={getProgramTypeFilterOptions()}
             value={list.draft.prgrmSeCd}
             onChange={(prgrmSeCd) =>
               list.setDraft({
@@ -93,7 +99,7 @@ export default function ProgramManagement() {
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Program Code">
+        <SysFilterItem label={t('system.programCode')}>
           <TextInput
             value={list.draft.prgrmCd}
             allowClear
@@ -103,7 +109,7 @@ export default function ProgramManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Program Name">
+        <SysFilterItem label={t('system.programName')}>
           <TextInput
             value={list.draft.prgrmNm}
             allowClear
@@ -136,7 +142,7 @@ export default function ProgramManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModalItem(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

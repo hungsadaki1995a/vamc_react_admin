@@ -1,8 +1,5 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import AppDatePicker from '@/components/inputs/AppDatePicker';
-import AppSelect from '@/components/inputs/AppSelect';
-import TextInput from '@/components/inputs/TextInput';
 import {
   SysField,
   SysFieldGrid,
@@ -10,167 +7,139 @@ import {
   SysFormSection,
 } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
+import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
-import type { CicField, CicRecord, CicSheetConfig } from './cic-fields';
+import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-utils';
+import type { CicRow } from '@/api/npl/cic-api';
+import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
+import { useCodeGroups } from '../_shared/use-code-groups';
+import { useDistricts, useProvinces } from '../collateral-asset-management/use-collateral-assets';
+import CicFieldInput from './CicFieldInput';
+import type { CicSheetConfig, CicValues } from './cic-fields';
 import {
-  CIC_DATE_FORMAT,
+  CIC_CODE_GROUPS,
   CIC_LABEL_WIDTH,
   CIC_POPUP_WIDTH,
-  parseCicDate,
-  sameKey,
+  fieldOptions,
+  storedLabel,
+  toCicRequest,
+  toCicValues,
   visibleSections,
 } from './cic-utils';
+import { useSaveCicRow } from './use-cic-data';
 
 // CIC Data Register/Edit (VPA040100P02): the Integrated Form debt (50) / collateral asset (61) columns.
 // No. is auto-numbered; the key (debt: Credit Institution Branch Code + Loan Contract No. + Debt Assumption
 // Agreement No. / collateral: Credit Institution Branch Code + Credit Collateral Code + Credit Contract No.) is
 // required and read only in edit mode. Registering an existing key overwrites it after C01 (last applied wins).
 
-/** Numbers: digits, thousands / decimal separators and a minus sign. */
-const NUMBER_DISALLOWED = /[^0-9.,-]/g;
-const TEXT_MAX = 200;
+/** 409: the key is registered already. */
+const KEY_DUPLICATE = 'CIC010';
 
 interface CicRecordFormModalProps {
   config: CicSheetConfig;
   /** Edit mode; omitted = register mode. */
-  record?: CicRecord;
-  /** Current rows, for the next No. and the duplicate key check. */
-  records: CicRecord[];
-  onSaved: (record: CicRecord) => void;
+  row?: CicRow;
   onClose: () => void;
 }
 
-export default function CicRecordFormModal({
-  config,
-  record,
-  records,
-  onSaved,
-  onClose,
-}: CicRecordFormModalProps) {
+export default function CicRecordFormModal({ config, row, onClose }: CicRecordFormModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
-  const editing = Boolean(record);
-  const [values, setValues] = useState<Record<string, string>>(record?.values ?? {});
+  const [values, setValues] = useState<CicValues>(() => toCicValues(config, row));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [picking, setPicking] = useState(false);
+
+  const codes = useCodeGroups(CIC_CODE_GROUPS);
+  const provinces = useProvinces();
+  const wards = useDistricts(values.mctpvCd);
+  const save = useSaveCicRow(config.sheet);
 
   const sections = visibleSections(config, values);
+  const isKey = (key: string) => config.keyFields.includes(key);
+  const isRequired = (key: string) => Boolean(config.fields[key].required);
 
-  const change = (key: string, value: string) => {
-    setValues((current) => ({ ...current, [key]: value }));
-    if (errors[key]) setErrors(({ [key]: _cleared, ...rest }) => rest);
+  const change = (patch: CicValues) => {
+    setValues((current) => ({ ...current, ...patch }));
+    setErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => !(key in patch))),
+    );
   };
 
-  /** E01 for every empty required (*) item of the shown areas, under its field. */
+  const changeField = (key: string, value: string) => {
+    // The ward belongs to the province: a changed province clears it.
+    if (key === 'mctpvCd') change({ mctpvCd: value, distCd: '', wardCd: '' });
+    else change({ [key]: value });
+  };
+
+  /** E01 for every empty required (*) item of the shown areas; the key of an edited row cannot change. */
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    for (const section of sections) {
-      for (const key of section.fields) {
-        const field = config.fields[key];
-        const required = field.required || config.keyFields.includes(key);
-        if (required && !(values[key] ?? '').trim()) {
-          next[key] = t('messages.npl.cicRequired', { item: field.formLabel ?? field.label });
-        }
-      }
+    for (const key of sections.flatMap((section) => section.fields)) {
+      if (!isRequired(key) || (row && isKey(key)) || (values[key] ?? '').trim()) continue;
+      const { formLabel, label } = config.fields[key];
+      next[key] = t('messages.npl.cicRequired', { item: formLabel ?? label });
     }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  /** Values of the shown areas only: a changed Customer Type / Collateral Type Code drops the other area. */
-  const shownValues = (): Record<string, string> => {
-    const shown = new Set(sections.flatMap((section) => section.fields));
-    return Object.fromEntries(
-      Object.entries(values)
-        .filter(([key, value]) => shown.has(key) && value.trim() !== '')
-        .map(([key, value]) => [key, value.trim()]),
-    );
-  };
-
-  const handleSubmit = () => {
-    if (!validate()) return;
-    const saved = shownValues();
-    if (record) {
-      onSaved({ ...record, values: saved });
-      toast.success(SYS_MESSAGES.updated);
-      return;
-    }
-    const existing = records.find((candidate) =>
-      sameKey(candidate.values, saved, config.keyFields),
-    );
-    if (existing) {
-      // C01: same key already registered → overwrite with the entered values.
-      dialog.confirm({
-        content: t('messages.npl.cicOverwrite'),
-        okText: t('messages.npl.cicOverwriteOk'),
-        cancelText: t('common.cancel'),
-        onOk: () => {
-          onSaved({ ...existing, values: saved });
-          toast.success(SYS_MESSAGES.updated);
-        },
+  const submit = async (overwrite: boolean) => {
+    try {
+      await save.mutateAsync({
+        id: row && Number(row[config.idField]),
+        row: toCicRequest(config, values),
+        overwrite,
       });
-      return;
+      onClose();
+      toast.success(row || overwrite ? SYS_MESSAGES.updated : SYS_MESSAGES.registered);
+    } catch (error) {
+      if (!overwrite && apiErrorCode(error) === KEY_DUPLICATE) {
+        // C01: same key already registered → overwrite with the entered values.
+        dialog.confirm({
+          content: t('messages.npl.cicOverwrite'),
+          okText: t('messages.npl.cicOverwriteOk'),
+          cancelText: t('common.cancel'),
+          onOk: () => submit(true),
+        });
+        return;
+      }
+      setErrors(apiValidationErrors(error) ?? {});
+      toast.error(errorMessage(error));
     }
-    const nextNo = records.reduce((max, candidate) => Math.max(max, candidate.no), 0) + 1;
-    onSaved({ id: `${config.sheet}-${Date.now()}`, no: nextNo, values: saved });
-    toast.success(SYS_MESSAGES.registered);
   };
 
-  const renderControl = (key: string, field: CicField) => {
-    if (key === 'no') {
-      return (
-        <TextInput value={record ? String(record.no) : ''} placeholder="Auto-numbered" disabled />
-      );
+  const selectOptions = (key: string): CodeSelectOption[] => {
+    const field = config.fields[key];
+    const value = values[key];
+    let options: CodeSelectOption[];
+    if (field.type === 'province') {
+      options = (provinces.data ?? []).map((item) => ({
+        value: item.mctpvCd,
+        label: item.mctpvNm,
+      }));
+    } else if (field.type === 'ward') {
+      options = values.mctpvCd
+        ? (wards.data ?? []).map((item) => ({ value: item.distCd, label: item.distNm }))
+        : [];
+    } else {
+      options = fieldOptions(field, codes);
     }
-    const value = values[key] ?? '';
-    const disabled = editing && config.keyFields.includes(key);
-    if (field.type === 'select') {
-      return (
-        <AppSelect<string>
-          value={value || undefined}
-          placeholder="Select"
-          allowClear
-          disabled={disabled}
-          options={(field.options ?? []).map((option) => ({ value: option, label: option }))}
-          onChange={(next) => change(key, next ?? '')}
-        />
-      );
-    }
-    if (field.type === 'date') {
-      return (
-        <AppDatePicker
-          value={parseCicDate(value)}
-          format={CIC_DATE_FORMAT}
-          placeholder="DD-MM-YYYY"
-          disabled={disabled}
-          onChange={(date) => change(key, date ? date.format(CIC_DATE_FORMAT) : '')}
-        />
-      );
-    }
-    return (
-      <TextInput
-        value={value}
-        placeholder="Enter"
-        maxLength={TEXT_MAX}
-        disabled={disabled}
-        onChange={(event) =>
-          change(
-            key,
-            field.type === 'number'
-              ? event.target.value.replace(NUMBER_DISALLOWED, '')
-              : event.target.value,
-          )
-        }
-      />
-    );
+    return value && !options.some((option) => option.value === value)
+      ? [{ value, label: storedLabel(row, key, value) }, ...options]
+      : options;
   };
 
   return (
     <SysFormModal
       open
-      title={editing ? 'CIC Data Edit' : 'CIC Data Register'}
+      title={row ? 'CIC Data Edit' : 'CIC Data Register'}
       width={CIC_POPUP_WIDTH}
-      submitText={editing ? 'Edit' : 'Register'}
-      onSubmit={handleSubmit}
+      submitText={row ? 'Edit' : 'Register'}
+      submitting={save.isPending}
+      onSubmit={() => {
+        if (validate()) void submit(false);
+      }}
       onCancel={onClose}
     >
       {sections.map((section) => (
@@ -182,10 +151,17 @@ export default function CicRecordFormModal({
                 <SysField
                   key={key}
                   label={field.formLabel ?? field.label}
-                  required={field.required || config.keyFields.includes(key)}
+                  required={isRequired(key)}
                   error={errors[key]}
                 >
-                  {renderControl(key, field)}
+                  <CicFieldInput
+                    field={field}
+                    value={values[key] ?? (key === 'rowNo' ? 'Auto-numbered' : '')}
+                    disabled={Boolean(row) && isKey(key)}
+                    options={selectOptions(key)}
+                    onChange={(value) => changeField(key, value)}
+                    onPickBranch={() => setPicking(true)}
+                  />
                 </SysField>
               );
             })}
@@ -194,6 +170,17 @@ export default function CicRecordFormModal({
           </SysFieldGrid>
         </SysFormSection>
       ))}
+
+      {picking && (
+        <CreditorSearchPopup
+          linkedBranchCd={values.fnstBrnchCd || undefined}
+          onClose={() => setPicking(false)}
+          onSelect={({ fnstBrnchCd, fnstBrnchNm }) => {
+            change({ fnstBrnchCd: String(fnstBrnchCd ?? ''), fnstBrnchNm: fnstBrnchNm ?? '' });
+            setPicking(false);
+          }}
+        />
+      )}
     </SysFormModal>
   );
 }

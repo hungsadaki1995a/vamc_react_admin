@@ -93,7 +93,7 @@ function SaleApprovalRequestModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { data: detail, isError } = useTradeApplication('sale', row.srvcAplyId);
+  const { data: detail, isError } = useTradeApplication('sale', row.srvcAplyId, true);
 
   if (!detail) {
     return (
@@ -136,6 +136,8 @@ export default function SaleApplicationManagement() {
     const receiver = params.assignedToMe ? (me?.usrNm ?? '') : '';
     list.search({
       ...createInitialFilter(),
+      // The Home count has no period limit.
+      period: null,
       status,
       channel,
       receiver,

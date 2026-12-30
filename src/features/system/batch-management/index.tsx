@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import type { BatchJobItem, BatchJobSearch } from '@/api/system/batch-api';
-import { SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import {
   DateTimeText,
   ResultBadge,
@@ -23,7 +25,7 @@ import {
 import { usePagedList } from '@/hooks/use-paged-list';
 import BatchHistoryModal from './BatchHistoryModal';
 import BatchJobModal from './BatchJobModal';
-import { BATCH_BREADCRUMB, toResult } from './batch-utils';
+import { getBatchBreadcrumb, toResult } from './batch-utils';
 import { useBatchJobs, useDownloadBatchJobs } from './use-batch-jobs';
 import styles from './batch-management.module.scss';
 
@@ -31,19 +33,25 @@ import styles from './batch-management.module.scss';
 type EditTarget = BatchJobItem | 'new' | null;
 
 // Fixed layout: every column keeps its width and Description ellipsizes, so all 8 columns stay visible (design).
-const COLUMNS: TableColumnsType<BatchJobItem> = [
+const getColumns = (): TableColumnsType<BatchJobItem> => [
   {
-    title: 'Use',
+    title: i18n.t('system.use'),
     dataIndex: 'scheduleVtlzYn',
     sorter: true,
-    width: 80,
+    width: 92,
     align: 'center',
     render: (value: boolean) => <UseBadge value={value} />,
   },
-  { title: 'Job Name', dataIndex: 'btchJobNm', sorter: true, width: 320, ellipsis: true },
-  { title: 'Description', dataIndex: 'jobExpln', sorter: true, ellipsis: true },
   {
-    title: 'Cron',
+    title: i18n.t('system.jobName'),
+    dataIndex: 'btchJobNm',
+    sorter: true,
+    width: 320,
+    ellipsis: true,
+  },
+  { title: i18n.t('system.description'), dataIndex: 'jobExpln', sorter: true, ellipsis: true },
+  {
+    title: i18n.t('system.cron'),
     dataIndex: 'cronExpression',
     sorter: true,
     width: 200,
@@ -51,14 +59,14 @@ const COLUMNS: TableColumnsType<BatchJobItem> = [
     render: (value?: string) => value || '-',
   },
   {
-    title: 'Last Run',
+    title: i18n.t('system.lastRun'),
     dataIndex: 'lastExcnAt',
     sorter: true,
     width: 160,
     render: (value?: string) => <DateTimeText value={value} seconds />,
   },
   {
-    title: 'Latest Result',
+    title: i18n.t('system.latestResult'),
     dataIndex: 'lastBtchStts',
     sorter: true,
     width: 120,
@@ -66,7 +74,7 @@ const COLUMNS: TableColumnsType<BatchJobItem> = [
     render: (value?: string) => <ResultBadge value={toResult(value)} />,
   },
   {
-    title: 'Modified Date',
+    title: i18n.t('common.modifiedDate'),
     key: 'mdfcnDt',
     sorter: true,
     width: 160,
@@ -77,6 +85,7 @@ const COLUMNS: TableColumnsType<BatchJobItem> = [
 
 /** Batch Management - List (VPA09040401, menu A09040400). */
 export default function BatchManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
 
   const list = usePagedList<BatchJobSearch>({ useYn: '', btchJobNm: '' });
@@ -90,16 +99,16 @@ export default function BatchManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title="Batch Management" breadcrumb={BATCH_BREADCRUMB} />
+      <SysTitleBar title={t('system.batchManagement')} breadcrumb={getBatchBreadcrumb()} />
       <SysFilterPanel>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             value={list.draft.useYn}
             onChange={(useYn) => list.setDraft({ useYn: (useYn ?? '') as BatchJobSearch['useYn'] })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Job Name">
+        <SysFilterItem label={t('system.jobName')}>
           <TextInput
             value={list.draft.btchJobNm}
             maxLength={100}
@@ -132,7 +141,7 @@ export default function BatchManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setEditTarget('new')}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }
@@ -142,7 +151,7 @@ export default function BatchManagement() {
           fill
           tableLayout="fixed"
           rowKey="btchJobNm"
-          columns={COLUMNS}
+          columns={getColumns()}
           dataSource={data?.content ?? []}
           loading={isFetching && !data}
           onRowClick={setEditTarget}

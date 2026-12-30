@@ -34,11 +34,21 @@ export type AnyContract = Omit<BrokerageContract, 'progressLabelCd' | 'documentC
 const isDiscontinued = (d: AnyContract) => d.progressLabelCd === 'DISCONTINUED';
 const saleRegistered = (d: Contract) => !!d.saleResult?.registered;
 export const isFeeSkipped = (d: Contract) => !!d.feePayments?.skipped || d.feeTerms?.feeYn === 'N';
-const isFeeDone = (d: Contract) => isFeeSkipped(d) || !!d.feePayments?.allPaid;
+/** A contract without a fee can still wait for the fee of an extension annex: the server then says not all paid. */
+const isExtensionFeeOpen = (d: Contract) => isFeeSkipped(d) && d.feePayments?.allPaid === false;
+const isFeeDone = (d: Contract) =>
+  (isFeeSkipped(d) && !isExtensionFeeOpen(d)) || !!d.feePayments?.allPaid;
 
-/** Past the end date with no annex being prepared: only the termination confirmation is left. */
+/** Its NPL was bought through a purchase contract: a sale contract is then only closed as Completed. */
+const isBought = (d: AnyContract) => !!d.saleResult?.purchaseResult;
+
+/**
+ * Past the end date with no annex being prepared: only the termination confirmation is left. Not once the NPL is
+ * bought, whose sale result is still to be registered, unless the confirmation is already approved.
+ */
 export const isExpired = (d: AnyContract) =>
   d.progressLabelCd === 'IN_PROGRESS' &&
+  (!isBought(d) || isTerminationApproved(d)) &&
   !isMasterAnnex(d.ctrtSeCd) &&
   d.documentCd !== 'EXTENSION_ANNEX' &&
   (d.extensionBlockedCd === 'EXPIRED' || (d.remainingDays != null && d.remainingDays < 0));
@@ -121,13 +131,15 @@ export function stepLines(kind: BrokerageKind, d: Contract, index: number): Step
     return lines;
   }
   if (index === 2) {
-    const state = isFeeSkipped(d)
-      ? 'SKIPPED'
-      : d.feePayments?.allPaid
-        ? 'PAID'
-        : d.feePayments?.items?.length
-          ? 'UNPAID'
-          : 'NOT_STARTED';
+    const state = isExtensionFeeOpen(d)
+      ? 'UNPAID'
+      : isFeeSkipped(d)
+        ? 'SKIPPED'
+        : d.feePayments?.allPaid
+          ? 'PAID'
+          : d.feePayments?.items?.length
+            ? 'UNPAID'
+            : 'NOT_STARTED';
     return [line('FEE', state)];
   }
   return [line('TERMINATION', d.termination?.docStatusCd || 'NOT_STARTED')];
@@ -263,6 +275,13 @@ export function discontinuationText(d: AnyContract) {
   return who ? `${info.reason} (${bc('discontinue.by', { who })})` : info.reason;
 }
 
+/** The stored termination record, as its sheet shows it; only a sale contract has an End Date. */
+export const storedTermination = (d: AnyContract, sale = false) => ({
+  reason: terminationReasonText(terminationReasonCode(d)),
+  endDate: sale ? anyDate(d.termination?.endDmy) : undefined,
+  discontinuation: isDiscontinued(d) ? discontinuationText(d) : undefined,
+});
+
 // ── Listing ──────────────────────────────────────────────────────────────────
 
 export function listingInfo(d: Contract) {
@@ -376,13 +395,6 @@ const withVat = (amount: number, terms: FeeTerms, currency: string) =>
 /** Brokerage Fee row of the fee confirmation. */
 export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
   const terms = d.feeTerms;
-  if (isFeeSkipped(d))
-    return {
-      main: bc('fee.no'),
-      faint: terms?.feeExmptRsn,
-      notes: [],
-    };
-
   const executed = annexes.filter((annex) => annexState(annex) === 'COMPLETED');
   const extensions = executed.flatMap((annex, index) =>
     annex.feeTerms?.feeYn === 'Y'
@@ -391,6 +403,13 @@ export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
         ]
       : [],
   );
+
+  if (isFeeSkipped(d))
+    return {
+      main: bc('fee.no'),
+      faint: terms?.feeExmptRsn,
+      notes: extensions,
+    };
 
   if (terms?.feeUnfxYn !== 'Y') return { main: feeText(terms), notes: extensions };
 

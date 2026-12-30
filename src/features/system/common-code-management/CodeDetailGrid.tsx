@@ -14,7 +14,7 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import type { SortState } from '@/hooks/use-paged-list';
 import { SYS_MESSAGES } from '@/config/sys-messages';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import styles from './code-detail-grid.module.scss';
@@ -324,7 +324,7 @@ export function CodeDetailGrid({
               size="small"
               className={styles.control}
               status={status}
-              options={USE_YN_RADIO_OPTIONS}
+              options={getUseYnRadioOptions()}
               variant="borderless"
               labelRender={({ value: v }) => <UseBadge value={v as string} />}
               suffixIcon={null}
@@ -343,7 +343,7 @@ export function CodeDetailGrid({
               variant="borderless"
               options={column.options}
               value={value ?? undefined}
-              placeholder="Select"
+              placeholder={t('system.select')}
               onChange={(v) => updateCell(row.rowKey, column.field, (v as GridValue) ?? null)}
             />
           );
@@ -403,10 +403,10 @@ export function CodeDetailGrid({
         canWrite && (
           <>
             <SysButton disabled={disabled} onClick={handleAddRow}>
-              Add Row
+              {t('system.addRow')}
             </SysButton>
             <SysButton disabled={disabled} onClick={handleDeleteRow}>
-              Delete Row
+              {t('system.deleteRow')}
             </SysButton>
           </>
         )
@@ -419,7 +419,7 @@ export function CodeDetailGrid({
             loading={saving}
             onClick={() => void handleSave()}
           >
-            Save
+            {t('common.save')}
           </SysButton>
         )
       }

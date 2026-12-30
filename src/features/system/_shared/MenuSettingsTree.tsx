@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties, DragEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import {
   FileOutlined,
@@ -104,6 +105,7 @@ export default function MenuSettingsTree({
   onAddTop,
   onMove,
 }: MenuSettingsTreeProps) {
+  const { t } = useTranslation();
   const [dragCd, setDragCd] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const draggable = canWrite && !moving;
@@ -173,7 +175,7 @@ export default function MenuSettingsTree({
           <button
             type="button"
             className={styles.treeToggle}
-            aria-label={open ? 'Collapse' : 'Expand'}
+            aria-label={open ? t('system.collapse') : t('system.expand')}
             onClick={(event) => {
               event.stopPropagation();
               onToggle(menu.menuCd);
@@ -214,7 +216,7 @@ export default function MenuSettingsTree({
           <FileOutlined />
         </span>
         <span className={styles.treeName} data-inactive={row.useYn !== 'Y' || undefined}>
-          {row.name || 'New Menu'}
+          {row.name || t('system.newMenu')}
         </span>
         <UseBadge value={row.useYn} />
       </div>
@@ -226,14 +228,16 @@ export default function MenuSettingsTree({
   return (
     <div className={styles.treePanel}>
       <div className={styles.treeToolbar}>
-        <SysButton onClick={onToggleAll}>{allExpanded ? 'Collapse All' : 'Expand All'}</SysButton>
+        <SysButton onClick={onToggleAll}>
+          {allExpanded ? t('system.collapseAll') : t('system.expandAll')}
+        </SysButton>
         {canWrite && (
           <div className={styles.treeToolbarRight}>
             <SysButton disabled={addSubDisabled} onClick={onAddSub}>
-              Add Sub Menu
+              {t('system.addSubMenu')}
             </SysButton>
             <SysButton look="navy" onClick={onAddTop}>
-              Add Top Menu
+              {t('system.addTopMenu')}
             </SysButton>
           </div>
         )}
@@ -248,7 +252,7 @@ export default function MenuSettingsTree({
             </div>
           ))}
           {!loading && visible.length === 0 && !draft && (
-            <div className={styles.treeEmpty}>No menus.</div>
+            <div className={styles.treeEmpty}>{t('system.noMenus')}</div>
           )}
         </div>
       </LoadingSpinner>

@@ -50,13 +50,14 @@ import {
 import {
   useCheckNplDeletion,
   useNpl,
+  useNplFormCodes,
   useRequestNplDeletion,
   useSuspendDisclosure,
 } from './use-npls';
 import styles from './npl-management.module.scss';
 
 // NPL Details (VPA040200P02). An NPL in a LOT shows one tab per NPL of the LOT, the first one at first; a single NPL
-// has no LOT area. Items the server does not return yet are shown as "-".
+// has no LOT area. Empty items are shown as "-".
 
 /** Blocking codes of the deletion check (the first one is shown). */
 const BLOCKING_MESSAGES = {
@@ -106,6 +107,7 @@ export default function NplDetailModal({
   const openDebtor = useOpenDetail(DEBTOR_MENU);
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
   const collateralTypes = useCommonCodes('CLTR_AST_TYPE_CD');
+  const codes = useNplFormCodes();
   const suspend = useSuspendDisclosure();
   const checkDeletion = useCheckNplDeletion();
   const requestDeletion = useRequestNplDeletion();
@@ -120,6 +122,8 @@ export default function NplDetailModal({
   const failed = clicked.error ?? active.error;
   // [Edit] and [Request Deletion]: locked while a deletion request waits for approval, and once deleted.
   const locked = !npl || Boolean(npl.deletionRequest) || npl.delYn === 'Y';
+  // An auction locks [Edit]; once awarded it opens again to record the Sale Information.
+  const inAuction = npl?.inAuctnYn === 'Y' && npl.auctnAwrdYn !== 'Y';
 
   /** Closes the popup first: it would stay on top of the opened screen. */
   const follow = (open: (key: string) => void, key: string) => {
@@ -215,7 +219,7 @@ export default function NplDetailModal({
   ];
 
   const renderBody = (detail: NplDetail) => {
-    const values = toNplValues(detail);
+    const values = toNplValues(detail, codes);
     const creditor = toCreditor(detail);
     const debtor = detail.debtors?.[0];
     const debtorCd = debtor?.dbtrCd;
@@ -331,7 +335,7 @@ export default function NplDetailModal({
         width={NPL_POPUP_WIDTH}
         submitText="Edit"
         cancelText="Close"
-        submitDisabled={locked}
+        submitDisabled={locked || inAuction}
         onSubmit={canWrite ? () => npl && onEdit(npl) : undefined}
         onCancel={onClose}
         leftActions={

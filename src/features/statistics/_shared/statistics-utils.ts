@@ -17,10 +17,7 @@ export function getYesterday(): Dayjs {
   return dayjs().subtract(1, 'day').startOf('day');
 }
 
-export function getPresetRange(
-  preset: QuickRangePreset,
-  dataStartDate?: string | null,
-): PeriodFilter {
+export function getPresetRange(preset: QuickRangePreset): PeriodFilter {
   const end = getYesterday();
   let start: Dayjs;
 
@@ -39,7 +36,7 @@ export function getPresetRange(
       break;
   }
 
-  const minDate = dayjs(dataStartDate || DATA_START_DATE);
+  const minDate = dayjs(DATA_START_DATE);
   if (minDate.isValid() && start.isBefore(minDate)) {
     start = minDate;
   }
@@ -123,10 +120,32 @@ export function formatAsOfTimestamp(isoEndDate: string): string {
   return `As of : ${formatDisplayDate(isoEndDate)} 24:00`;
 }
 
+const NUMBER_FORMAT = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+const PERCENT_FORMAT = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** Vietnamese separators in both languages, as on Admin Home (e.g. 1.102). */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(value));
+  return NUMBER_FORMAT.format(Math.round(value));
 }
 
+/** e.g. 25,0 % */
 export function formatPercent(value: number): string {
-  return `${value.toFixed(1)} %`;
+  return `${PERCENT_FORMAT.format(value)} %`;
+}
+
+/** Splits a long chart label at spaces into lines of about `maxChars` characters. */
+export function wrapLabel(label: string, maxChars: number): string[] {
+  const lines: string[] = [];
+  for (const word of label.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 1 + word.length <= maxChars) {
+      lines[lines.length - 1] = `${last} ${word}`;
+    } else {
+      lines.push(word);
+    }
+  }
+  return lines;
 }

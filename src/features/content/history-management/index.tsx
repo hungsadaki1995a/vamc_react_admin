@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -21,13 +22,17 @@ import styles from './history-management.module.scss';
 // History Management - List (VPA07100201): timeline items of user About > About VAMC > History.
 // Default order = year ascending (same as the user timeline); header click sorts; row click opens the edit popup.
 
-const TITLE = 'History Management';
-const BREADCRUMB = ['Content Management', 'About VAMC Management', TITLE];
+const getTitle = () => i18n.t('content.historyManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
 const DEFAULT_SORT = { sortBy: 'year', sortDirection: 'ASC' as const };
 
-const columns: TableColumnsType<AboutHistory> = [
+const getColumns = (): TableColumnsType<AboutHistory> => [
   {
-    title: 'No',
+    title: i18n.t('common.no'),
     dataIndex: 'no',
     sorter: true,
     align: 'center',
@@ -35,14 +40,14 @@ const columns: TableColumnsType<AboutHistory> = [
     render: (v: number) => <span className={styles.noCell}>{v}</span>,
   },
   {
-    title: 'Year',
+    title: i18n.t('content.year'),
     dataIndex: 'year',
     sorter: true,
     align: 'center',
     width: 80,
   },
   {
-    title: 'Period Label (VN)',
+    title: i18n.t('content.periodLabelVn'),
     dataIndex: 'periodVn',
     sorter: true,
     align: 'center',
@@ -50,14 +55,14 @@ const columns: TableColumnsType<AboutHistory> = [
     ellipsis: true,
   },
   {
-    title: 'Content (VN)',
+    title: i18n.t('common.contentVn'),
     dataIndex: 'contentVn',
     sorter: true,
     ellipsis: true,
     onHeaderCell: () => ({ className: styles.centerHeader }),
   },
   {
-    title: 'Modified Date',
+    title: i18n.t('common.modifiedDate'),
     dataIndex: 'mdfcnDt',
     sorter: true,
     align: 'center',
@@ -65,7 +70,7 @@ const columns: TableColumnsType<AboutHistory> = [
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Modified By',
+    title: i18n.t('common.modifiedBy'),
     dataIndex: 'mdfcnBy',
     sorter: true,
     width: 130,
@@ -87,7 +92,7 @@ export default function HistoryManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       <SysSectionHeader
         total={total}
         primaryActions={
@@ -104,7 +109,7 @@ export default function HistoryManagement() {
           className={styles.list}
           fill
           tableLayout="fixed"
-          columns={columns}
+          columns={getColumns()}
           dataSource={data?.content ?? []}
           onRowClick={(row) => setModal({ pstNo: row.pstNo })}
           sort={list.sort}

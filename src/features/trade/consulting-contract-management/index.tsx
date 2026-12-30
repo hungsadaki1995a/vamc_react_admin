@@ -20,6 +20,7 @@ import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { useDetailHandoff } from '@/hooks/use-detail-handoff';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -87,7 +88,13 @@ export default function ConsultingContractManagement() {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: CONTRACT_DEFAULT_SORT,
   });
-  const search = toSearch(list.applied);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
+  useHomeFilterHandoff((params) => {
+    setTaskCd(typeof params.taskCd === 'string' ? params.taskCd : undefined);
+    // The Home count has no period or progress limit.
+    list.search({ ...createFilter(), period: null, progress: 'ALL' });
+  });
+  const search = { ...toSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const sort = toContractSort(list.sort);
   const { data, isFetching, refetch } = useConsultingContracts(search, {
     page: list.page,
@@ -122,6 +129,7 @@ export default function ConsultingContractManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
@@ -316,6 +324,7 @@ export default function ConsultingContractManagement() {
 
       <SysSearchActions
         onReset={() => {
+          setTaskCd(undefined);
           if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}

@@ -1,26 +1,28 @@
+import i18n from '@/lib/i18n';
 import { ALL } from '@/config/sys-constants';
+import { menuName } from '../_shared/menu-tree';
 import type { ScreenItem, ScreenType } from '@/api/system/program-screen-api';
 
 export type { ScreenType };
 
-export const SCREEN_TYPE_OPTIONS: { value: ScreenType; label: string }[] = [
-  { value: 'W', label: 'Web' },
-  { value: 'A', label: 'Admin' },
+export const getScreenTypeOptions = (): { value: ScreenType; label: string }[] => [
+  { value: 'W', label: i18n.t('system.web') },
+  { value: 'A', label: i18n.t('system.admin') },
 ];
 
-export const SCREEN_TYPE_FILTER_OPTIONS: { value: '' | ScreenType; label: string }[] = [
-  { value: ALL, label: 'All' },
-  ...SCREEN_TYPE_OPTIONS,
+export const getScreenTypeFilterOptions = (): { value: '' | ScreenType; label: string }[] => [
+  { value: ALL, label: i18n.t('common.all') },
+  ...getScreenTypeOptions(),
 ];
 
-export const POPUP_OPTIONS = [
-  { value: 'Y', label: 'Yes' },
-  { value: 'N', label: 'No' },
+export const getPopupOptions = () => [
+  { value: 'Y', label: i18n.t('system.yes') },
+  { value: 'N', label: i18n.t('system.noValue') },
 ];
 
 /** Business (1Depth menu) name shown in the list. */
 export function businessName(
   row: Pick<ScreenItem, 'menuCd' | 'menuNmEn' | 'menuNmVn'>,
 ): string | undefined {
-  return row.menuNmEn || row.menuNmVn || row.menuCd;
+  return menuName(row) || undefined;
 }

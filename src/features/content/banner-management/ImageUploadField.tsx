@@ -81,7 +81,7 @@ export default function ImageUploadField({
         loading={uploading}
         onClick={() => input.current?.click()}
       >
-        Upload File
+        {t('content.uploadFile')}
       </SysButton>
     </>
   );

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { BatchHistoryItem } from '@/api/system/batch-api';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
@@ -25,6 +26,7 @@ const HISTORY_MODAL_WIDTH = 500;
 
 /** Batch Management - Execution History (VPA090404P02), read-only. Mount with `key={jobName}`. */
 export default function BatchHistoryModal({ jobName, onClose }: BatchHistoryModalProps) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [sort, setSortState] = useState<SortState>();
   const pageQuery = useMemo(
@@ -43,20 +45,20 @@ export default function BatchHistoryModal({ jobName, onClose }: BatchHistoryModa
 
   const columns: TableColumnsType<BatchHistoryItem> = [
     {
-      title: 'No',
+      title: t('common.no'),
       key: 'no',
       width: 70,
       // Row number in the current order (newest first by default), from 1 as in the design.
       render: (_value, _row, index) => (page - 1) * SYS_PAGE_SIZE + index + 1,
     },
     {
-      title: 'Run At',
+      title: t('system.runAt'),
       dataIndex: 'bgngDt',
       sorter: true,
       render: (value?: string) => <DateTimeText value={value} seconds />,
     },
     {
-      title: 'Result',
+      title: t('system.result'),
       dataIndex: 'btchStts',
       sorter: true,
       width: 90,
@@ -68,7 +70,7 @@ export default function BatchHistoryModal({ jobName, onClose }: BatchHistoryModa
   return (
     <SysFormModal
       open
-      title="Batch Execution History"
+      title={t('system.batchExecutionHistory')}
       onCancel={onClose}
       width={HISTORY_MODAL_WIDTH}
     >
@@ -76,17 +78,17 @@ export default function BatchHistoryModal({ jobName, onClose }: BatchHistoryModa
       <div className={styles.jobInfo}>
         <div className={styles.jobInfoRow}>
           <span className={styles.jobInfoItem}>
-            <span className={styles.jobInfoLabel}>Job Name</span>
+            <span className={styles.jobInfoLabel}>{t('system.jobName')}</span>
             <span className={styles.jobInfoValue}>{jobName}</span>
           </span>
         </div>
         <div className={styles.jobInfoRow}>
           <span className={styles.jobInfoItem}>
-            <span className={styles.jobInfoLabel}>Cron</span>
+            <span className={styles.jobInfoLabel}>{t('system.cron')}</span>
             <span className={styles.jobInfoValue}>{job?.cronExpression || '-'}</span>
           </span>
           <span className={styles.jobInfoItem}>
-            <span className={styles.jobInfoLabel}>Use</span>
+            <span className={styles.jobInfoLabel}>{t('system.use')}</span>
             {job ? <UseBadge value={job.scheduleVtlzYn} /> : '-'}
           </span>
         </div>

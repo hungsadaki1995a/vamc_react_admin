@@ -49,15 +49,12 @@ import {
 } from './brokerage-contract-display';
 import { feeSchedule, feeText } from './brokerage-contract-form';
 import {
-  anyDate,
   approvedOn,
   contractPhase,
-  discontinuationText,
   isExpired,
   isStepReached,
   rejectionText,
-  terminationReasonCode,
-  terminationReasonText,
+  storedTermination,
 } from './sale-contract-display';
 import {
   FeeBlock,
@@ -524,11 +521,7 @@ function Details({
           detail={d}
           member={member}
           documentNo={d.ctrDocNum}
-          termination={{
-            reason: terminationReasonText(terminationReasonCode(d)),
-            endDate: sale ? anyDate(termination?.endDmy) : undefined,
-            discontinuation: discontinued ? discontinuationText(d) : undefined,
-          }}
+          termination={storedTermination(d, sale)}
           print={sub === 'terminationPrint'}
           onClose={close}
         />

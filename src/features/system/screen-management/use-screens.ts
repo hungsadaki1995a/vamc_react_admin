@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
@@ -13,6 +12,7 @@ import type { ScreenItem, ScreenRequest, ScreenSearch } from '@/api/system/progr
 import { getMenuOptions } from '@/api/system/menu-setting-api';
 import type { MenuOption } from '@/api/system/menu-setting-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
+import { menuName } from '../_shared/menu-tree';
 import type { ScreenType } from './screen-constants';
 
 // Data hooks of Screen Management (menu A09040200).
@@ -42,10 +42,8 @@ export function useBusinessOptions(menuSeCd: ScreenType | '') {
     () => getMenuOptions({ menuSeCd: menuSeCd || undefined }),
     { staleTime: 5 * 60 * 1000 },
   );
-  return useMemo(
-    () => data.map((m) => ({ value: m.menuCd, label: m.menuNmEn || m.menuNmVn || m.menuCd })),
-    [data],
-  );
+  // Not memoized: the labels follow the page language.
+  return data.map((m) => ({ value: m.menuCd, label: menuName(m) }));
 }
 
 export function useDownloadScreensExcel() {

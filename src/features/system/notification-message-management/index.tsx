@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
-import { NOTI_CHANNEL_LABELS, NOTI_RECIPIENT_LABELS } from '@/api/system/notification-api';
+import { NOTI_CHANNEL_LABELS, getNotiRecipientLabels } from '@/api/system/notification-api';
 import type {
   NotiChannel,
   NotiRecipientType,
@@ -24,11 +25,11 @@ import {
   SysTitleBar,
   UseBadge,
 } from '@/components/common/sys-ui/SysListUi';
-import { ALL, SYS_PAGE_SIZE, USE_YN_FILTER_OPTIONS } from '@/config/sys-constants';
+import { ALL, SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import {
-  CHANNEL_FILTER_OPTIONS,
-  RECIPIENT_TYPE_FILTER_OPTIONS,
+  getChannelFilterOptions,
+  getRecipientTypeFilterOptions,
 } from './notification-message-constants';
 import NotificationMessageModal from './NotificationMessageModal';
 import {
@@ -61,6 +62,7 @@ function toSearch(filter: MessageFilter): NotificationMessageSearch {
 type ModalState = { notiMsgId: string | null } | null;
 
 export default function NotificationMessageManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<MessageFilter>(INITIAL_FILTER);
   const search = toSearch(list.applied);
@@ -72,16 +74,16 @@ export default function NotificationMessageManagement() {
   const columns = useMemo<TableColumnsType<NotificationMessageItem>>(
     () => [
       {
-        title: 'Use',
+        title: t('system.use'),
         dataIndex: 'useYn',
         key: 'useYn',
         align: 'center',
-        width: 80,
+        width: 92,
         sorter: true,
         render: (v: YesNo) => <UseBadge value={v} />,
       },
       {
-        title: 'No.',
+        title: t('system.no'),
         dataIndex: 'notiTmplCd',
         key: 'notiTmplCd',
         width: 130,
@@ -89,7 +91,7 @@ export default function NotificationMessageManagement() {
         render: (v?: string) => v || '-',
       },
       {
-        title: 'Service Type',
+        title: t('system.serviceType'),
         dataIndex: 'notiSrvcNm',
         key: 'notiSrvcNm',
         width: 160,
@@ -98,7 +100,7 @@ export default function NotificationMessageManagement() {
         render: (v?: string) => v || '-',
       },
       {
-        title: 'Channel',
+        title: t('system.channel'),
         dataIndex: 'notiMediaSe',
         key: 'notiMediaSe',
         width: 100,
@@ -106,15 +108,15 @@ export default function NotificationMessageManagement() {
         render: (v: NotiChannel) => NOTI_CHANNEL_LABELS[v] ?? v,
       },
       {
-        title: 'Recipient Type',
+        title: t('system.recipientType'),
         dataIndex: 'notiRcvrSeCd',
         key: 'notiRcvrSeCd',
         width: 120,
         sorter: true,
-        render: (v?: NotiRecipientType) => (v ? NOTI_RECIPIENT_LABELS[v] : '-'),
+        render: (v?: NotiRecipientType) => (v ? getNotiRecipientLabels()[v] : '-'),
       },
       {
-        title: 'Recipient',
+        title: t('system.recipient'),
         dataIndex: 'roleGroupNm',
         key: 'roleGroupNm',
         width: 150,
@@ -124,52 +126,52 @@ export default function NotificationMessageManagement() {
           row.notiRcvrSeCd === 'EMP' ? (v ?? row.roleGroupId ?? '-') : '-',
       },
       {
-        title: 'Title Template',
+        title: t('system.titleTemplate'),
         dataIndex: 'notiTtl',
         key: 'notiTtl',
         sorter: true,
         ellipsis: true,
       },
     ],
-    [],
+    [t],
   );
 
   return (
     <SysPage>
       <SysTitleBar
-        title="Notification Message Management"
+        title={t('system.notificationMessageManagement')}
         breadcrumb={[
-          'System Operation Management',
-          'Notification Management',
-          'Notification Message Management',
+          t('system.systemOperationManagement'),
+          t('system.notificationManagement'),
+          t('system.notificationMessageManagement'),
         ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Use">
+        <SysFilterItem label={t('system.use')}>
           <AppSelect<YesNo | ''>
             value={list.draft.useYn}
-            options={USE_YN_FILTER_OPTIONS}
+            options={getUseYnFilterOptions()}
             onChange={(useYn) => list.setDraft({ useYn })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Channel">
+        <SysFilterItem label={t('system.channel')}>
           <AppSelect<NotiChannel | ''>
             value={list.draft.channel}
-            options={CHANNEL_FILTER_OPTIONS}
+            options={getChannelFilterOptions()}
             onChange={(channel) => list.setDraft({ channel })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Recipient Type">
+        <SysFilterItem label={t('system.recipientType')}>
           <AppSelect<NotiRecipientType | ''>
             value={list.draft.recipientType}
-            options={RECIPIENT_TYPE_FILTER_OPTIONS}
+            options={getRecipientTypeFilterOptions()}
             onChange={(recipientType) => list.setDraft({ recipientType })}
           />
         </SysFilterItem>
-        <SysFilterItem label="No.">
+        <SysFilterItem label={t('system.no')}>
           <TextInput
             value={list.draft.no}
-            placeholder="No. or Service Type"
+            placeholder={t('system.noOrServiceType')}
             allowClear
             maxLength={100}
             onChange={(e) => list.setDraft({ no: e.target.value })}
@@ -200,7 +202,7 @@ export default function NotificationMessageManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModal({ notiMsgId: null })}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

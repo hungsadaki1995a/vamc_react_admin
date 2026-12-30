@@ -8,10 +8,10 @@ const ISO_DATE_TIME =
   /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
 
 /**
- * UTC offset of zone-less server timestamps (`requestedAt`, `processedAt`, `prcsDt`, `crtDt`, …): they come from
- * the DB clock, which runs in UTC. Change it here if a server runs its DB in another zone.
+ * UTC offset of zone-less server timestamps (`requestedAt`, `processedAt`, `prcsDt`, `crtDt`, …): the backend
+ * sends Vietnam time (JVM, Jackson and DB session are all Asia/Ho_Chi_Minh). Change it here if that changes.
  */
-export const SERVER_UTC_OFFSET_MINUTES = 0;
+export const SERVER_UTC_OFFSET_MINUTES = 7 * 60;
 /** Timestamps are displayed in Vietnam time (UTC+7, no daylight saving). */
 export const DISPLAY_UTC_OFFSET_MINUTES = 7 * 60;
 

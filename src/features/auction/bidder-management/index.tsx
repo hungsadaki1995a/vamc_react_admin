@@ -1,191 +1,215 @@
-import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
-import ActionButton from '@/components/common/actions/ActionButton';
-import DataTable from '@/components/common/table/DataTable';
-import TextInput from '@/components/inputs/TextInput';
-import { useNotify } from '@/hooks/use-notify';
+import AppSelect from '@/components/inputs/AppSelect';
+import {
+  DateTimeText,
+  SysFilterItem,
+  SysFilterPanel,
+  SysPage,
+  SysPager,
+  SysSearchActions,
+  SysSectionHeader,
+  SysTable,
+  SysTitleBar,
+} from '@/components/common/sys-ui/SysListUi';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
-import type { AuctionItem, BidderItem } from '@/api/auction/auction-api';
-import { SysPageHeader, SysPagination } from '@/components/common/sys-ui/SystemUi';
-import { SYS_MESSAGES } from '@/config/sys-messages';
-import { errorMessage } from '@/utils/system-utils';
-import styles from '@/components/common/sys-ui/system-page.module.scss';
-import { isSameQuery } from '@/utils/query-utils';
-import { useApproveBidder, useBidderAuctions, useBidders, useRejectBidder } from './use-bidders';
-import type { BidderAuctionSearch } from './use-bidders';
+import { usePagedList } from '@/hooks/use-paged-list';
+import type { AuctionBoardSearch, AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
+import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
+import {
+  AUCTION_BREADCRUMB,
+  AUCTION_PAGE_SIZE,
+  AUCTION_RESULT,
+  AUCTION_SEARCH_TYPE_OPTIONS,
+  AUCTION_STATUS,
+  AUCTION_STATUS_OPTIONS,
+  NOTICE_STATUS,
+  auctionResultOf,
+  auctionStatusCodes,
+  auctionStatusOf,
+  bidderCountText,
+} from '../_shared/auction-constants';
+import NoticeFilterItems from '../_shared/NoticeFilterItems';
+import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
+import type { NoticeFilter } from '../_shared/notice-filter';
+import BidderListPopup from './BidderListPopup';
+import { useBidderAuctions, useOpenBidderAuction } from './use-bidders';
 
-const PAGE_SIZE = 15;
+// Bidder Management - List (VPA06050201): auctions whose notice was posted; a row opens its bidders.
 
-/** Bidder Management (menu A06020000). */
+const TITLE = 'Bidder Management';
+
+interface BoardFilter extends NoticeFilter {
+  status: string;
+  searchType: AuctionSearchType;
+  keyword: string;
+  /** Pending task opened from Admin Home; not shown in the panel, cleared by [Search] / [Reset]. */
+  taskCd?: string;
+}
+
+const INITIAL_FILTER: BoardFilter = {
+  ...INITIAL_NOTICE_FILTER,
+  status: '',
+  searchType: 'AUCTN_NM',
+  keyword: '',
+};
+
+function toSearch(filter: BoardFilter): AuctionBoardSearch {
+  return {
+    ...toNoticeSearch(filter),
+    auctnSttsCds: auctionStatusCodes(filter.status),
+    searchType: filter.searchType,
+    keyword: filter.keyword.trim() || undefined,
+    taskCd: filter.taskCd,
+  };
+}
+
+const columns: TableColumnsType<AuctionItem> = [
+  {
+    title: 'Notice Status',
+    dataIndex: 'noticeSttsCd',
+    width: 170,
+    align: 'center',
+    render: (v?: string) => <CodeBadge specs={NOTICE_STATUS} code={v} />,
+  },
+  {
+    title: 'Auction Status',
+    dataIndex: 'auctnSttsCd',
+    width: 150,
+    align: 'center',
+    sorter: true,
+    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
+  },
+  {
+    title: 'Auction Result',
+    key: 'result',
+    width: 120,
+    align: 'center',
+    render: (_v, row) => (
+      <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
+    ),
+  },
+  {
+    title: 'Notice No.',
+    dataIndex: 'ntcNo',
+    width: 130,
+    align: 'center',
+    render: (v?: string) => v || '-',
+  },
+  { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center', sorter: true },
+  { title: 'Auction Name', dataIndex: 'auctnNm', sorter: true },
+  {
+    title: 'Number of Bidders',
+    dataIndex: 'bidderCount',
+    width: 150,
+    align: 'center',
+    render: (_v, row) => bidderCountText(row),
+  },
+  {
+    title: 'Notice Start',
+    dataIndex: 'pbancBgngDt',
+    width: 150,
+    align: 'center',
+    render: (v?: string) => <DateTimeText value={v} />,
+  },
+  {
+    title: 'Application Deadline',
+    dataIndex: 'aplyEndDt',
+    width: 160,
+    align: 'center',
+    render: (v?: string) => <DateTimeText value={v} />,
+  },
+  {
+    title: 'Auction Start',
+    dataIndex: 'auctnBgngDt',
+    width: 150,
+    align: 'center',
+    render: (v?: string) => <DateTimeText value={v} />,
+  },
+  {
+    title: 'Auction End',
+    dataIndex: 'auctnEndDt',
+    width: 150,
+    align: 'center',
+    render: (v?: string) => <DateTimeText value={v} />,
+  },
+];
+
 export default function BidderManagement() {
-  const { toast } = useNotify();
   const { canWrite } = useMenuPermission();
+  const list = usePagedList<BoardFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
+  const { data, isFetching, refetch } = useBidderAuctions(toSearch(list.applied), list.pageQuery);
 
-  const [keyword, setKeyword] = useState('');
-  const [applied, setApplied] = useState<BidderAuctionSearch>({});
-  const [page, setPage] = useState(1);
-  const [selectedAuction, setSelectedAuction] = useState<string | null>(null);
-  const [bidderPage, setBidderPage] = useState(1);
-
-  const {
-    data: auctData,
-    isFetching: auctLoading,
-    refetch,
-  } = useBidderAuctions(applied, page, PAGE_SIZE);
-
-  /** Same query on page 1 keeps the key, so reload it explicitly (the button always searches). */
-  const applySearch = (next: BidderAuctionSearch) => {
-    if (page === 1 && isSameQuery(next, applied)) void refetch();
-    setApplied(next);
-    setPage(1);
+  const rows = data?.content ?? [];
+  const total = data?.totalElements ?? 0;
+  const { selected, open, close } = useOpenBidderAuction(data?.content);
+  // Pre-filter handed off from Admin Home My Pending Tasks (VPA01000001).
+  useHomeFilterHandoff((params) => {
+    close();
+    list.search({
+      ...INITIAL_FILTER,
+      taskCd: typeof params.taskCd === 'string' ? params.taskCd : undefined,
+    });
+  });
+  const handleSearch = () => {
+    if (!list.search({ taskCd: undefined })) void refetch();
   };
-  const { data: bidderData, isFetching: bidderLoading } = useBidders(
-    selectedAuction,
-    bidderPage,
-    PAGE_SIZE,
-  );
-  const approveBidder = useApproveBidder();
-  const rejectBidder = useRejectBidder();
-
-  const auctions = auctData?.content ?? [];
-  const totalAuctions = auctData?.totalElements ?? 0;
-  const bidders = bidderData?.content ?? [];
-  const totalBidders = bidderData?.totalElements ?? 0;
-
-  const handleAction = async (bdrNo: string, action: 'approve' | 'reject') => {
-    try {
-      if (action === 'approve') await approveBidder.mutateAsync(bdrNo);
-      else await rejectBidder.mutateAsync(bdrNo);
-      toast.success(SYS_MESSAGES.updated);
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
-  };
-
-  const auctColumns: TableColumnsType<AuctionItem> = [
-    { title: 'Auction No', dataIndex: 'auctnNo', width: 130 },
-    { title: 'Auction Name', dataIndex: 'auctnNm' },
-    { title: 'Status', dataIndex: 'auctnSttsCd', width: 100, align: 'center' },
-  ];
-
-  const bidderColumns: TableColumnsType<BidderItem> = [
-    { title: 'Bidder No', dataIndex: 'bdrNo', width: 130 },
-    { title: 'Applicant', dataIndex: 'aplcntNm', width: 160 },
-    {
-      title: 'Status',
-      dataIndex: 'qlfcSttsCd',
-      width: 100,
-      align: 'center',
-      render: (v?: string) => v || '-',
-    },
-    {
-      title: 'Deposit',
-      dataIndex: 'grnteAmt',
-      width: 110,
-      align: 'right',
-      render: (v?: number) => v?.toLocaleString() ?? '-',
-    },
-    {
-      title: 'Actions',
-      key: 'act',
-      width: 150,
-      align: 'center',
-      render: (_v, r) => (
-        <div className={`${styles.actions} ${styles.centered}`}>
-          <ActionButton
-            size="small"
-            intent="secondary"
-            appearance="filled"
-            disabled={!canWrite}
-            onClick={() => void handleAction(r.bdrNo, 'approve')}
-          >
-            Approve
-          </ActionButton>
-          <ActionButton
-            size="small"
-            intent="danger"
-            disabled={!canWrite}
-            onClick={() => void handleAction(r.bdrNo, 'reject')}
-          >
-            Reject
-          </ActionButton>
-        </div>
-      ),
-    },
-  ];
 
   return (
-    <div className={styles.container}>
-      <SysPageHeader
-        breadcrumb={['Auction Management', 'Bidder Management']}
-        title="Bidder Management"
+    <SysPage>
+      <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
+      <SysFilterPanel columns={4}>
+        <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
+        <SysFilterItem label="Auction Status">
+          <AppSelect
+            value={list.draft.status}
+            options={AUCTION_STATUS_OPTIONS}
+            onChange={(v) => list.setDraft({ status: String(v ?? '') })}
+          />
+        </SysFilterItem>
+        <SysFilterItem label="Search" span={2}>
+          <AuctionSearchField
+            options={AUCTION_SEARCH_TYPE_OPTIONS}
+            searchType={list.draft.searchType}
+            keyword={list.draft.keyword}
+            onChange={list.setDraft}
+            onSearch={handleSearch}
+          />
+        </SysFilterItem>
+      </SysFilterPanel>
+      <SysSearchActions
         onReset={() => {
-          setKeyword('');
-          applySearch({});
+          if (!list.reset()) void refetch();
         }}
-        onSearch={() => applySearch({ keyword: keyword.trim() || undefined })}
+        onSearch={handleSearch}
+        loading={isFetching}
       />
-      <div className={styles.filterCard}>
-        <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Auction</span>
-          <TextInput
-            className={styles.filterInput}
-            placeholder="Auction no or name"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onPressEnter={() => applySearch({ keyword: keyword.trim() || undefined })}
-            allowClear
-          />
-        </div>
-      </div>
+      <SysSectionHeader total={total} />
+      <SysTable<AuctionItem>
+        rowKey="auctnNo"
+        columns={columns}
+        dataSource={rows}
+        loading={isFetching}
+        scroll={{ x: 'max-content' }}
+        sort={list.sort}
+        onSortChange={list.setSort}
+        onRowClick={open}
+      />
+      <SysPager
+        page={list.page}
+        pageSize={AUCTION_PAGE_SIZE}
+        total={total}
+        onChange={list.setPage}
+      />
 
-      <div className={styles.twoPaneWide}>
-        <div className={styles.card}>
-          <span className={styles.cardTitle}>Auctions ({totalAuctions})</span>
-          <div className={styles.tableWrapper}>
-            <DataTable<AuctionItem>
-              rowKey="auctnNo"
-              columns={auctColumns}
-              dataSource={auctions}
-              loading={auctLoading}
-              rowClassName={(r) => (r.auctnNo === selectedAuction ? styles.rowSelected : '')}
-              onRow={(r) => ({
-                onClick: () => {
-                  setSelectedAuction(r.auctnNo);
-                  setBidderPage(1);
-                },
-              })}
-            />
-          </div>
-          <SysPagination
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={totalAuctions}
-            onChange={setPage}
-          />
-        </div>
-
-        <div className={styles.card}>
-          <span className={styles.cardTitle}>
-            Bidders {selectedAuction ? `(${selectedAuction})` : ''}
-          </span>
-          <div className={styles.tableWrapper}>
-            <DataTable<BidderItem>
-              rowKey="bdrNo"
-              columns={bidderColumns}
-              dataSource={bidders}
-              loading={bidderLoading}
-              scroll={{ x: 'max-content' }}
-            />
-          </div>
-          <SysPagination
-            page={bidderPage}
-            pageSize={PAGE_SIZE}
-            total={totalBidders}
-            onChange={setBidderPage}
-          />
-        </div>
-      </div>
-    </div>
+      {selected && (
+        <BidderListPopup
+          key={selected.auctnNo}
+          auction={selected}
+          canWrite={canWrite}
+          onClose={close}
+        />
+      )}
+    </SysPage>
   );
 }

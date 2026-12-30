@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
@@ -31,7 +32,6 @@ import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import TextAlign from '@tiptap/extension-text-align';
 import Youtube from '@tiptap/extension-youtube';
-import en from '@/lib/i18n/locales/en.json';
 import styles from './rich-text-editor.module.scss';
 
 // Rich text editor of the content pages (About VAMC Overview / Organization Chart bodies).
@@ -47,8 +47,6 @@ interface RichTextEditorProps {
   invalid?: boolean;
   /** Accessible name of the editing area. */
   ariaLabel?: string;
-  /** Screens can supply localized tool names and URL prompts. */
-  toolbarLabels?: typeof en.content.editor;
   /** Max number of text characters (markup not counted); typing or pasting past it is refused. */
   maxLength?: number;
 }
@@ -119,15 +117,8 @@ function Tool({ title, icon, active, disabled, onClick }: ToolProps) {
   );
 }
 
-function Toolbar({
-  editor,
-  disabled,
-  labels,
-}: {
-  editor: Editor;
-  disabled: boolean;
-  labels: typeof en.content.editor;
-}) {
+function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+  const { t } = useTranslation();
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -152,45 +143,48 @@ function Toolbar({
   const chain = () => editor.chain().focus();
 
   const setLink = () => {
-    const url = askUrl(labels.linkUrl, editor.getAttributes('link').href as string | undefined);
+    const url = askUrl(
+      t('content.linkUrl'),
+      editor.getAttributes('link').href as string | undefined,
+    );
     if (url === null) return;
     if (url === '') chain().extendMarkRange('link').unsetLink().run();
     else chain().extendMarkRange('link').setLink({ href: url }).run();
   };
   const addImage = () => {
-    const url = askUrl(labels.imageUrl);
+    const url = askUrl(t('content.imageUrl'));
     if (url) chain().setImage({ src: url }).run();
   };
   const addVideo = () => {
-    const url = askUrl(labels.youtubeUrl);
+    const url = askUrl(t('content.youTubeUrl'));
     if (url) chain().setYoutubeVideo({ src: url }).run();
   };
 
   return (
-    <div className={styles.toolbar} role="toolbar" aria-label={labels.formatting}>
+    <div className={styles.toolbar} role="toolbar" aria-label={t('content.formatting')}>
       <Tool
-        title={labels.bold}
+        title={t('content.bold')}
         icon={<BoldOutlined />}
         active={state.bold}
         disabled={disabled}
         onClick={() => chain().toggleBold().run()}
       />
       <Tool
-        title={labels.italic}
+        title={t('content.italic')}
         icon={<ItalicOutlined />}
         active={state.italic}
         disabled={disabled}
         onClick={() => chain().toggleItalic().run()}
       />
       <Tool
-        title={labels.underline}
+        title={t('content.underline')}
         icon={<UnderlineOutlined />}
         active={state.underline}
         disabled={disabled}
         onClick={() => chain().toggleUnderline().run()}
       />
       <Tool
-        title={labels.strike}
+        title={t('content.strikethrough')}
         icon={<StrikethroughOutlined />}
         active={state.strike}
         disabled={disabled}
@@ -198,7 +192,7 @@ function Toolbar({
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.heading}
+        title={t('content.heading')}
         icon={<span className={styles.glyph}>H</span>}
         active={state.heading}
         disabled={disabled}
@@ -206,21 +200,21 @@ function Toolbar({
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.bulletList}
+        title={t('content.bulletList')}
         icon={<UnorderedListOutlined />}
         active={state.bulletList}
         disabled={disabled}
         onClick={() => chain().toggleBulletList().run()}
       />
       <Tool
-        title={labels.orderedList}
+        title={t('content.numberedList')}
         icon={<OrderedListOutlined />}
         active={state.orderedList}
         disabled={disabled}
         onClick={() => chain().toggleOrderedList().run()}
       />
       <Tool
-        title={labels.taskList}
+        title={t('content.checklist')}
         icon={<CheckSquareOutlined />}
         active={state.taskList}
         disabled={disabled}
@@ -228,21 +222,21 @@ function Toolbar({
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.alignLeft}
+        title={t('content.alignLeft')}
         icon={<AlignLeftOutlined />}
         active={state.left}
         disabled={disabled}
         onClick={() => chain().setTextAlign('left').run()}
       />
       <Tool
-        title={labels.alignCenter}
+        title={t('content.alignCenter')}
         icon={<AlignCenterOutlined />}
         active={state.center}
         disabled={disabled}
         onClick={() => chain().setTextAlign('center').run()}
       />
       <Tool
-        title={labels.alignRight}
+        title={t('content.alignRight')}
         icon={<AlignRightOutlined />}
         active={state.right}
         disabled={disabled}
@@ -250,60 +244,60 @@ function Toolbar({
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.link}
+        title={t('content.link')}
         icon={<LinkOutlined />}
         active={state.link}
         disabled={disabled}
         onClick={setLink}
       />
       <Tool
-        title={labels.image}
+        title={t('content.image')}
         icon={<PictureOutlined />}
         disabled={disabled}
         onClick={addImage}
       />
       <Tool
-        title={labels.table}
+        title={t('content.table')}
         icon={<TableOutlined />}
         disabled={disabled}
         onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.codeBlock}
+        title={t('content.codeBlock')}
         icon={<CodeOutlined />}
         active={state.codeBlock}
         disabled={disabled}
         onClick={() => chain().toggleCodeBlock().run()}
       />
       <Tool
-        title={labels.quote}
+        title={t('content.quote')}
         icon={<span className={styles.glyph}>&quot;</span>}
         active={state.blockquote}
         disabled={disabled}
         onClick={() => chain().toggleBlockquote().run()}
       />
       <Tool
-        title={labels.horizontalRule}
+        title={t('content.horizontalRule')}
         icon={<LineOutlined />}
         disabled={disabled}
         onClick={() => chain().setHorizontalRule().run()}
       />
       <Tool
-        title={labels.video}
+        title={t('content.video')}
         icon={<YoutubeOutlined />}
         disabled={disabled}
         onClick={addVideo}
       />
       <span className={styles.divider} />
       <Tool
-        title={labels.undo}
+        title={t('content.undo')}
         icon={<UndoOutlined />}
         disabled={disabled || !state.canUndo}
         onClick={() => chain().undo().run()}
       />
       <Tool
-        title={labels.redo}
+        title={t('content.redo')}
         icon={<RedoOutlined />}
         disabled={disabled || !state.canRedo}
         onClick={() => chain().redo().run()}
@@ -319,7 +313,6 @@ export default function RichTextEditor({
   placeholder,
   invalid = false,
   ariaLabel,
-  toolbarLabels = en.content.editor,
   maxLength,
 }: RichTextEditorProps) {
   const editor = useEditor({
@@ -358,7 +351,7 @@ export default function RichTextEditor({
 
   return (
     <div className={frameClass}>
-      {editor && <Toolbar editor={editor} disabled={disabled} labels={toolbarLabels} />}
+      {editor && <Toolbar editor={editor} disabled={disabled} />}
       <EditorContent editor={editor} className={styles.body} />
     </div>
   );

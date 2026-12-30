@@ -15,6 +15,8 @@ interface StatsFilterBarProps {
   appliedEndDate: string;
   /** Earliest date with data returned by backend (`period.dataStartDt`). */
   dataStartDate?: string | null;
+  /** Earliest end date accepted by backend (`period.minToDt`). */
+  minEndDate?: string | null;
   onDraftChange: (next: PeriodFilter) => void;
   onSearch: () => void;
   onDownloadExcel: () => void;
@@ -28,6 +30,7 @@ export default function StatsFilterBar({
   draft,
   appliedEndDate,
   dataStartDate,
+  minEndDate,
   onDraftChange,
   onSearch,
   onDownloadExcel,
@@ -38,7 +41,8 @@ export default function StatsFilterBar({
   const { toast } = useNotify();
 
   const handlePresetClick = (preset: QuickRangePreset) => {
-    onDraftChange(getPresetRange(preset, dataStartDate));
+    // Not clamped here: the period is shared and each screen has its own first day with data.
+    onDraftChange(getPresetRange(preset));
   };
 
   const handleManualRangeChange = (startDate: string, endDate: string) => {
@@ -66,6 +70,7 @@ export default function StatsFilterBar({
             startDate={draft.startDate}
             endDate={draft.endDate}
             dataStartDate={dataStartDate}
+            minEndDate={minEndDate}
             onChange={handleManualRangeChange}
           />
 

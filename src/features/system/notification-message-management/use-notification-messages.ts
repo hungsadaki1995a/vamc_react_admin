@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiDownload, useApiTask } from '@/hooks/use-api-action';
@@ -20,7 +21,7 @@ import type {
 import { getRoleGroups } from '@/api/system/role-group-api';
 import type { RoleGroup } from '@/api/system/role-group-api';
 import {
-  FALLBACK_TEMPLATE_VARIABLES,
+  getFallbackTemplateVariables,
   HIDDEN_ROLE_GROUP_IDS,
 } from './notification-message-constants';
 
@@ -78,6 +79,7 @@ export function useRecipientGroups() {
 
 /** Variables of the [Insert Variable] buttons (server list; the frame's three until it loads). */
 export function useTemplateVariables(): readonly NotificationVariable[] {
+  useTranslation();
   const { data } = useApiQuery<NotificationVariable[]>(
     NOTIFICATION_MESSAGE_KEYS.variables,
     getNotificationVariables,
@@ -85,7 +87,7 @@ export function useTemplateVariables(): readonly NotificationVariable[] {
       staleTime: 30 * 60 * 1000,
     },
   );
-  return data ?? FALLBACK_TEMPLATE_VARIABLES;
+  return data ?? getFallbackTemplateVariables();
 }
 
 /** [Excel Download] of the searched list. */

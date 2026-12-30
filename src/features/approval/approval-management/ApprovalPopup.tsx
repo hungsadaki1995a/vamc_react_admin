@@ -17,7 +17,6 @@ import type { ApprovalView } from './ApprovalTargetViewer';
 import InfoGrid from '../_shared/InfoGrid';
 import type { InfoCell } from '../_shared/InfoGrid';
 import type { ApprovalListItem } from './use-approval-list';
-import { useApprovalRound } from './use-approval-round';
 import styles from './approval-popup.module.scss';
 
 // Approver Approval popup (VPA020200P01) of the Approval Management list, and the view-only Approval Information
@@ -53,7 +52,8 @@ export default function ApprovalPopup({
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [view, setView] = useState<ApprovalView | null>(null);
-  const { round, previousReason } = useApprovalRound(row);
+  const round = session?.atrzRound;
+  const previousReason = session?.prevRjctRsnCn;
 
   const step = approverStepOf(item.atrzProcCd);
   const status = session?.atrzSttsCd ?? 'INPROGRESS';

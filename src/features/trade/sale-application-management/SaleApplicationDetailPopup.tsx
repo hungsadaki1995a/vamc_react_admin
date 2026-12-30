@@ -563,11 +563,7 @@ function Details({
               <div className={`${form.table} ${form.feeTable}`}>
                 <div className={form.row}>
                   <Field label={targetText('estimatedFee')}>
-                    <span>
-                      {d.feeEstimate
-                        ? feeAmountText(d.feeEstimate)
-                        : moneyText(sale.estimatedFee, d.crncCd)}
-                    </span>
+                    <span>{feeAmountText(d.feeEstimate)}</span>
                     <span className={form.feeNote}>ⓘ {targetText('feeNote')}</span>
                   </Field>
                 </div>

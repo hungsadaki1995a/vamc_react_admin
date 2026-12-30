@@ -5,7 +5,7 @@ import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import type { CodeGroupItem, YesNo } from '@/api/system/code-group-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -76,15 +76,15 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Common Code Group' : 'Edit Common Code Group'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerCommonCodeGroup') : t('system.editCommonCodeGroup')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createGroup.isPending || updateGroup.isPending}
       onCancel={onClose}
       width={480}
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Group Code" required error={errors.groupCd}>
+        <SysField label={t('system.groupCode')} required error={errors.groupCd}>
           <TextInput
             value={values.groupCd}
             disabled={!isCreate}
@@ -92,23 +92,23 @@ export function CodeGroupModal({ item, canWrite, onClose }: CodeGroupModalProps)
             onChange={(e) => change('groupCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Group Name" required error={errors.groupNm}>
+        <SysField label={t('system.groupName')} required error={errors.groupNm}>
           <TextInput
             value={values.groupNm}
             maxLength={100}
             onChange={(e) => change('groupNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Group Description" error={errors.groupExpln}>
+        <SysField label={t('system.groupDescription')} error={errors.groupExpln}>
           <TextInput
             value={values.groupExpln}
             maxLength={4000}
             onChange={(e) => change('groupExpln', e.target.value)}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             onChange={(e) => change('useYn', e.target.value as YesNo)}
           />

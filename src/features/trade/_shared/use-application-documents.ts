@@ -39,6 +39,11 @@ export function useApplicationDocuments(kind: TradeAppKind, detail?: TradeApplic
       return next;
     });
 
+  const clear = () => {
+    setReceived(new Set());
+    setNote('');
+  };
+
   /** Body of the document check for a stored checklist. */
   function prepare(checklist: Checklist) {
     const documents = checklist.map(({ docTypCd }) => ({
@@ -64,5 +69,5 @@ export function useApplicationDocuments(kind: TradeAppKind, detail?: TradeApplic
     rows.some((doc) => received.has(doc.docTypCd) !== (doc.rcvYn === 'Y')) ||
     (!request.complete && note.trim() !== (detail?.msngDcmntCn ?? '').trim());
 
-  return { types, received, toggle, note, setNote, changed, missing, request, prepare };
+  return { types, received, toggle, note, setNote, clear, changed, missing, request, prepare };
 }

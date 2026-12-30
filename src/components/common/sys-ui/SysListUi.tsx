@@ -212,19 +212,23 @@ export function SysExcelButton({
   loading?: boolean;
   disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <ActionButton action="excelDownload" loading={loading} disabled={disabled} onClick={onClick}>
-      Excel Download
+      {t('common.excelDownload')}
     </ActionButton>
   );
 }
 
 /** Active / Inactive use badge (`Y` / `N`). */
 export function UseBadge({ value }: { value?: string | boolean | null }) {
+  const { t } = useTranslation();
   const active = value === 'Y' || value === true;
   if (value === undefined || value === null) return <span>-</span>;
   return (
-    <StatusBadge tone={active ? 'blue' : 'gray'}>{active ? 'Active' : 'Inactive'}</StatusBadge>
+    <StatusBadge tone={active ? 'blue' : 'gray'}>
+      {active ? t('common.active') : t('common.inactive')}
+    </StatusBadge>
   );
 }
 
@@ -248,12 +252,14 @@ export function StatusBadge({
 
 /** Success / Failed (/ Running) badge of batch runs and send results; `-` when there is no record. */
 export function ResultBadge({ value }: { value?: string | boolean | null }) {
+  const { t } = useTranslation();
   if (value === undefined || value === null || value === '') return <span>-</span>;
   const v = typeof value === 'boolean' ? (value ? 'SUCCESS' : 'FAILED') : value.toUpperCase();
-  if (v === 'SUCCESS' || v === 'Y') return <StatusBadge tone="green">Success</StatusBadge>;
+  if (v === 'SUCCESS' || v === 'Y')
+    return <StatusBadge tone="green">{t('common.success')}</StatusBadge>;
   if (v === 'FAILED' || v === 'FAIL' || v === 'N')
-    return <StatusBadge tone="red">Failed</StatusBadge>;
-  if (v === 'RUNNING') return <StatusBadge tone="orange">Running</StatusBadge>;
+    return <StatusBadge tone="red">{t('common.failed')}</StatusBadge>;
+  if (v === 'RUNNING') return <StatusBadge tone="orange">{t('common.running')}</StatusBadge>;
   return <StatusBadge>{value}</StatusBadge>;
 }
 

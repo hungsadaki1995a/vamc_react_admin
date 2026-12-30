@@ -7,11 +7,11 @@ import { useNotify } from '@/hooks/use-notify';
 import type { YesNo } from '@/api/system/code-group-api';
 import type { ProgramItem, ProgramType } from '@/api/system/program-screen-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
-import { PROGRAM_TYPE_OPTIONS } from './program-constants';
+import { getProgramTypeOptions } from './program-constants';
 import { useCreateProgram, useUpdateProgram } from './use-programs';
 
 // VPA090401P01 Program Register / Edit.
@@ -83,15 +83,15 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Program Information' : 'Edit Program Information'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerProgramInformation') : t('system.editProgramInformation')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createProgram.isPending || updateProgram.isPending}
       onCancel={onClose}
       width={1200}
     >
       <SysFieldGrid columns={3} labelWidth={130}>
-        <SysField label="Program Code" required error={errors.prgrmCd}>
+        <SysField label={t('system.programCode')} required error={errors.prgrmCd}>
           <TextInput
             value={values.prgrmCd}
             disabled={!isCreate}
@@ -99,22 +99,22 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
             onChange={(e) => change('prgrmCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Menu Code" required error={errors.menuCd}>
+        <SysField label={t('system.menuCode')} required error={errors.menuCd}>
           <TextInput
             value={values.menuCd}
             maxLength={9}
-            placeholder="e.g. A04000000"
+            placeholder={t('common.exampleValue', { value: 'A04000000' })}
             onChange={(e) => change('menuCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Type" required error={errors.prgrmSeCd}>
+        <SysField label={t('system.type')} required error={errors.prgrmSeCd}>
           <AppRadio.Group
-            options={PROGRAM_TYPE_OPTIONS}
+            options={getProgramTypeOptions()}
             value={values.prgrmSeCd}
             onChange={(e) => change('prgrmSeCd', e.target.value as ProgramType)}
           />
         </SysField>
-        <SysField label="Order" required error={errors.prgrmSeq}>
+        <SysField label={t('common.order')} required error={errors.prgrmSeq}>
           <Spinbox
             value={values.prgrmSeq}
             min={1}
@@ -123,21 +123,21 @@ export function ProgramModal({ item, canWrite, onClose }: ProgramModalProps) {
             onChange={(v) => change('prgrmSeq', typeof v === 'number' ? v : null)}
           />
         </SysField>
-        <SysField label="Program Name" required error={errors.prgrmNm}>
+        <SysField label={t('system.programName')} required error={errors.prgrmNm}>
           <TextInput
             value={values.prgrmNm}
             maxLength={100}
             onChange={(e) => change('prgrmNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             onChange={(e) => change('useYn', e.target.value as YesNo)}
           />
         </SysField>
-        <SysField label="Program Description" span="full" error={errors.prgrmExpln}>
+        <SysField label={t('system.programDescription')} span="full" error={errors.prgrmExpln}>
           <TextInput
             value={values.prgrmExpln}
             maxLength={4000}

@@ -175,7 +175,7 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   const executed = finalState(d) === 'COMPLETED';
   const discontinued = d.progressLabelCd === 'DISCONTINUED';
   const terminationEditable =
-    can('SAVE_TERMINATION') &&
+    (can('SAVE_TERMINATION') || (canWrite && terminationForm.documentNoMissing)) &&
     !isTerminationApproved(d) &&
     d.termination?.docStatusCd !== 'IN_APPROVAL';
   const canUploadTermination = can('UPLOAD_TERMINATION_COPY') || can('REPLACE_TERMINATION_COPY');
@@ -264,7 +264,13 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
     if (!editable && terminationEditable) {
       if (!terminationForm.validate()) return;
       const done = await run(
-        () => saveEnd.mutateAsync({ kind: 'consulting', id, body: terminationForm.body() }),
+        () =>
+          saveEnd.mutateAsync({
+            kind: 'consulting',
+            id,
+            documentNo: terminationForm.documentNo(),
+            body: terminationForm.body(),
+          }),
         t('messages.trade.saleSaved'),
       );
       if (done) onClose();

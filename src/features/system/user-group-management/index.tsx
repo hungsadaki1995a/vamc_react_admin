@@ -118,7 +118,7 @@ export default function UserGroupManagement() {
 
   const groupColumns: TableColumnsType<RoleGroup> = [
     {
-      title: 'Group ID',
+      title: t('system.groupId'),
       dataIndex: 'roleGroupId',
       width: 110,
       sorter: byText('roleGroupId'),
@@ -130,13 +130,13 @@ export default function UserGroupManagement() {
         }),
     },
     {
-      title: 'Group Name',
+      title: t('system.groupName'),
       dataIndex: 'roleGroupNm',
       ellipsis: true,
       sorter: byText('roleGroupNm'),
     },
     {
-      title: 'Use',
+      title: t('system.use'),
       dataIndex: 'useYn',
       width: 90,
       align: 'center',
@@ -147,7 +147,7 @@ export default function UserGroupManagement() {
 
   const roleColumns: TableColumnsType<Role> = [
     {
-      title: 'Role ID',
+      title: t('system.roleId'),
       dataIndex: 'roleId',
       width: 110,
       sorter: byText('roleId'),
@@ -158,9 +158,9 @@ export default function UserGroupManagement() {
           setModal({ kind: 'role', roleGroupId: row.roleGroupId, record: row });
         }),
     },
-    { title: 'Role Name', dataIndex: 'roleNm', ellipsis: true, sorter: byText('roleNm') },
+    { title: t('system.roleName'), dataIndex: 'roleNm', ellipsis: true, sorter: byText('roleNm') },
     {
-      title: 'Use',
+      title: t('system.use'),
       dataIndex: 'useYn',
       width: 90,
       align: 'center',
@@ -171,30 +171,34 @@ export default function UserGroupManagement() {
 
   const staffColumns: TableColumnsType<RoleUser> = [
     {
-      title: 'Employee No.',
+      title: t('system.employeeNo'),
       dataIndex: 'userNo',
       width: 160,
       ellipsis: true,
       sorter: byText('userNo'),
     },
-    { title: 'Name', dataIndex: 'userNm', ellipsis: true, sorter: byText('userNm') },
+    { title: t('common.name'), dataIndex: 'userNm', ellipsis: true, sorter: byText('userNm') },
   ];
 
   return (
     <SysPage fill>
       <SysTitleBar
-        title="User Group Management"
-        breadcrumb={['System Operation Management', 'Admin Management', 'User Group Management']}
+        title={t('system.userGroupManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.adminManagement'),
+          t('system.userGroupManagement'),
+        ]}
       />
       <div className={styles.panels}>
         <section className={styles.panel}>
           <SysSectionHeader
-            title="User Group"
+            title={t('system.userGroup')}
             total={groups.data?.length ?? 0}
             primaryActions={
               canWrite && (
                 <SysButton look="navy" onClick={() => setModal({ kind: 'group' })}>
-                  New
+                  {t('common.new')}
                 </SysButton>
               )
             }
@@ -213,7 +217,11 @@ export default function UserGroupManagement() {
 
         <section className={styles.panel}>
           <SysSectionHeader
-            title={selectedGroup ? `[${selectedGroup.roleGroupNm}] Roles` : 'Roles'}
+            title={
+              selectedGroup
+                ? t('system.rolesOf', { name: selectedGroup.roleGroupNm })
+                : t('system.roles')
+            }
             total={groupId ? (roles.data?.length ?? 0) : undefined}
             primaryActions={
               canWrite && (
@@ -222,7 +230,7 @@ export default function UserGroupManagement() {
                   disabled={!groupId}
                   onClick={() => groupId && setModal({ kind: 'role', roleGroupId: groupId })}
                 >
-                  New
+                  {t('common.new')}
                 </SysButton>
               )
             }
@@ -242,19 +250,19 @@ export default function UserGroupManagement() {
 
         <section className={styles.panel}>
           <SysSectionHeader
-            title="Role Staff"
+            title={t('system.roleStaff')}
             total={roleId ? (staff.data?.length ?? 0) : undefined}
             actions={
               canWrite && (
                 <SysButton disabled={!roleId || staffKeys.length === 0} onClick={handleDeleteStaff}>
-                  Delete
+                  {t('common.delete')}
                 </SysButton>
               )
             }
             primaryActions={
               canWrite && (
                 <SysButton look="navy" disabled={!roleId} onClick={() => setStaffSearchOpen(true)}>
-                  Add Staff
+                  {t('system.addStaff')}
                 </SysButton>
               )
             }

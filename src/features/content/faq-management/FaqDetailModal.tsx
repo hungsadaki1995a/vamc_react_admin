@@ -226,11 +226,11 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register FAQ' : 'Edit FAQ'}
+      title={isCreate ? t('content.registerFaq') : t('content.editFaq')}
       width={1200}
       onCancel={onClose}
       onSubmit={handleSubmit}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       submitting={saveFaq.isPending}
       submitDisabled={busy || unchanged}
       leftActions={
@@ -241,23 +241,23 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
             loading={deleteFaqs.isPending}
             disabled={busy}
           >
-            Delete
+            {t('common.delete')}
           </SysButton>
         )
       }
     >
       <LoadingSpinner spinning={isLoading}>
         <SysFieldGrid columns={2}>
-          <SysField label="Publish Status" required>
+          <SysField label={t('content.publishStatus')} required>
             <AppRadio.Group value={published} onChange={(e) => setPublished(e.target.value)}>
-              <AppRadio value="Y">Published</AppRadio>
-              <AppRadio value="N">Unpublished</AppRadio>
+              <AppRadio value="Y">{t('content.published')}</AppRadio>
+              <AppRadio value="N">{t('content.unpublished')}</AppRadio>
             </AppRadio.Group>
           </SysField>
-          <SysField label="Display Order">
+          <SysField label={t('content.displayOrder')}>
             {/* Arrows only (design: read only input). Unpublished FAQs have no display order. */}
             <Spinbox
-              aria-label="Display Order"
+              aria-label={t('content.displayOrder')}
               value={orderValue}
               min={1}
               max={maxOrder}
@@ -270,9 +270,9 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               onChange={(value) => setDisplayOrder(Math.min(Math.max(value ?? 1, 1), maxOrder))}
             />
           </SysField>
-          <SysField label="Question" required span="full" error={errors.question}>
+          <SysField label={t('content.question')} required span="full" error={errors.question}>
             <TextInput
-              placeholder="Enter the question."
+              placeholder={t('content.enterTheQuestion')}
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
@@ -280,11 +280,11 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               }}
             />
           </SysField>
-          <SysField label="Answer" required span="full" error={errors.answer}>
+          <SysField label={t('content.answer')} required span="full" error={errors.answer}>
             <div className={styles.editor}>
               <RichTextEditor
-                ariaLabel="Answer"
-                placeholder="Enter the answer."
+                ariaLabel={t('content.answer')}
+                placeholder={t('content.enterTheAnswer')}
                 invalid={Boolean(errors.answer)}
                 value={answer}
                 onChange={(html) => {
@@ -294,7 +294,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               />
             </div>
           </SysField>
-          <SysField label="Provide English" span="full">
+          <SysField label={t('content.provideEnglish')} span="full">
             <AppCheckbox
               checked={provideEn}
               onChange={(e) => {
@@ -303,17 +303,17 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
                   setErrors((prev) => ({ ...prev, questionEn: undefined, answerEn: undefined }));
               }}
             >
-              Provide English
+              {t('content.provideEnglish')}
             </AppCheckbox>
           </SysField>
           <SysField
-            label="Question (EN)"
+            label={t('content.questionEn')}
             required={provideEn}
             span="full"
             error={errors.questionEn}
           >
             <TextInput
-              placeholder="Enter the question."
+              placeholder={t('content.enterTheQuestion')}
               disabled={!provideEn}
               value={questionEn}
               onChange={(e) => {
@@ -322,11 +322,16 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               }}
             />
           </SysField>
-          <SysField label="Answer (EN)" required={provideEn} span="full" error={errors.answerEn}>
+          <SysField
+            label={t('content.answerEn')}
+            required={provideEn}
+            span="full"
+            error={errors.answerEn}
+          >
             <div className={styles.editor}>
               <RichTextEditor
-                ariaLabel="Answer (EN)"
-                placeholder="Enter the answer."
+                ariaLabel={t('content.answerEn')}
+                placeholder={t('content.enterTheAnswer')}
                 disabled={!provideEn}
                 invalid={Boolean(errors.answerEn)}
                 value={answerEn}

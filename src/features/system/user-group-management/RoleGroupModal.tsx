@@ -6,7 +6,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { ROLE_DUPLICATED, ROLE_GROUP_DUPLICATED } from '@/api/system/role-group-api';
 import type { Role, RoleGroup, YesNo } from '@/api/system/role-group-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -38,7 +38,9 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
   const { t } = useTranslation();
   const isGroup = target.kind === 'group';
   const isEdit = target.record !== undefined;
-  const noun = isGroup ? 'User Group' : 'Role';
+  const title = isGroup
+    ? t(isEdit ? 'system.editUserGroup' : 'system.registerUserGroup')
+    : t(isEdit ? 'system.editRole' : 'system.registerRole');
   const { toast } = useNotify();
   const { errors, setError, clearError, checkRequired, applyApiError } = useFieldErrors<Field>();
   const saveGroup = useSaveRoleGroup();
@@ -106,14 +108,18 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
     <SysFormModal
       open
       width={500}
-      title={`${isEdit ? 'Edit' : 'Register'} ${noun}`}
-      submitText={isEdit ? 'Edit' : 'Register'}
+      title={title}
+      submitText={isEdit ? t('common.edit') : t('common.register')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={saveGroup.isPending || saveRole.isPending}
       onCancel={onClose}
     >
       <SysFieldGrid columns={1}>
-        <SysField label={isGroup ? 'Group ID' : 'Role ID'} required error={errors.id}>
+        <SysField
+          label={isGroup ? t('system.groupId') : t('system.roleId')}
+          required
+          error={errors.id}
+        >
           <TextInput
             value={form.id}
             maxLength={7}
@@ -124,7 +130,11 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
             }
           />
         </SysField>
-        <SysField label={isGroup ? 'Group Name' : 'Role Name'} required error={errors.name}>
+        <SysField
+          label={isGroup ? t('system.groupName') : t('system.roleName')}
+          required
+          error={errors.name}
+        >
           <TextInput
             value={form.name}
             maxLength={100}
@@ -132,9 +142,9 @@ export default function RoleGroupModal({ target, canWrite, onClose }: RoleGroupM
             onChange={(e) => change({ name: e.target.value })}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={form.useYn}
             disabled={!canWrite}
             onChange={(e) => change({ useYn: e.target.value as YesNo })}

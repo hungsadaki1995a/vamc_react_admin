@@ -7,7 +7,7 @@ import { useNotify } from '@/hooks/use-notify';
 import type { YesNo } from '@/api/system/code-group-api';
 import type { InstitutionItem } from '@/api/system/institution-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { errorMessage } from '@/utils/system-utils';
@@ -78,15 +78,15 @@ export function InstitutionModal({ item, canWrite, onClose }: InstitutionModalPr
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Institution Code' : 'Edit Institution Code'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerInstitutionCode') : t('system.editInstitutionCode')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createInstitution.isPending || updateInstitution.isPending}
       onCancel={onClose}
       width={480}
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Institution Code" required error={errors.fnstCd}>
+        <SysField label={t('system.institutionCode')} required error={errors.fnstCd}>
           <Spinbox
             value={values.fnstCd}
             disabled={!isCreate}
@@ -96,23 +96,23 @@ export function InstitutionModal({ item, canWrite, onClose }: InstitutionModalPr
             onChange={(v) => change('fnstCd', typeof v === 'number' ? v : null)}
           />
         </SysField>
-        <SysField label="Institution Name" required error={errors.fnstNm}>
+        <SysField label={t('system.institutionName')} required error={errors.fnstNm}>
           <TextInput
             value={values.fnstNm}
             maxLength={200}
             onChange={(e) => change('fnstNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Short Name" error={errors.fnstAbbrNm}>
+        <SysField label={t('system.shortName')} error={errors.fnstAbbrNm}>
           <TextInput
             value={values.fnstAbbrNm}
             maxLength={200}
             onChange={(e) => change('fnstAbbrNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Use" required error={errors.useYn}>
+        <SysField label={t('system.use')} required error={errors.useYn}>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             onChange={(e) => change('useYn', e.target.value as YesNo)}
           />

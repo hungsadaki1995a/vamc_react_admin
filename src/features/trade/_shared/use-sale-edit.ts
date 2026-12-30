@@ -111,8 +111,20 @@ interface SaleValues {
   buyer: string;
 }
 
+/** Final price and sale contract date of the purchase contract of the same NPL, '' without one. */
+function purchaseValues(d: BrokerageContract) {
+  const purchase = d.saleResult?.purchaseResult;
+  return {
+    price: purchase?.rltrPrc == null ? '' : String(purchase.rltrPrc),
+    date: isoDate(purchase?.trdCnclsDt),
+    /** A price in another currency is not proposed, and always differs. */
+    sameCurrency: purchase?.crncCd === d.crncCd,
+  };
+}
+
 export function useSaleResultForm(d: BrokerageContract, kind: BrokerageKind) {
   const result = d.saleResult;
+  const bought = purchaseValues(d);
   const stored: SaleValues = {
     price: result?.rltrPrc == null ? '' : String(result.rltrPrc),
     date: isoDate(result?.trdCnclsDt),
@@ -122,13 +134,27 @@ export function useSaleResultForm(d: BrokerageContract, kind: BrokerageKind) {
   const [typed, setTyped] = useState<SaleValues | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Partial<Record<'price' | 'date' | 'handover', string>>>({});
-  const values = typed ?? stored;
+  // A value not saved yet is proposed from the purchase contract; it is stored by [Save] or the registration.
+  const initial: SaleValues = result?.registered
+    ? stored
+    : {
+        ...stored,
+        price: stored.price || (bought.sameCurrency ? bought.price : ''),
+        date: stored.date || bought.date,
+      };
+  const values = typed ?? initial;
 
   return {
     values,
     file,
     errors,
-    dirty: !!file || (!!typed && !isSameQuery(typed, stored)),
+    /** Values that are not those of the purchase contract: the registration warns, it does not refuse. */
+    differs: {
+      price:
+        !!bought.price && (!bought.sameCurrency || Number(values.price) !== Number(bought.price)),
+      date: !!bought.date && values.date !== bought.date,
+    },
+    dirty: !!file || !isSameQuery(values, stored),
     change: (patch: Partial<SaleValues>) => {
       setTyped({ ...values, ...patch });
       setErrors({});
@@ -164,17 +190,30 @@ export type SaleResultFormState = ReturnType<typeof useSaleResultForm>;
 // ── Termination confirmation ─────────────────────────────────────────────────
 
 interface TerminationValues {
+  /** Contract Document No., asked for only while the contract has none. */
+  docNo: string;
   reason: string;
   /** yyyy-MM-dd */
   endDate: string;
   approver: { empNo: string; empNm: string } | null;
 }
 
+/**
+ * A contract discontinued before its first save has no document number, which the number of the termination record
+ * derives from: it is entered with the record.
+ */
+export const isDocumentNoMissing = (d: AnyContract) =>
+  !d.ctrDocNum &&
+  d.termination?.editable !== false &&
+  !!d.availableActions?.includes('UPDATE_DOC_NUMBER');
+
 export function useTerminationForm(d: AnyContract, kind: ContractKind) {
   const end = d.termination;
   /** A purchase contract takes no End Date: it ends on the approval date. */
   const dated = kind === 'sale';
+  const documentNoMissing = isDocumentNoMissing(d);
   const stored: TerminationValues = {
+    docNo: '',
     reason: terminationReasonCode(d),
     // The End Date is proposed as today.
     endDate: dated ? isoDate(end?.endDmy) || dayjs().format('YYYY-MM-DD') : '',
@@ -183,14 +222,15 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
       : null,
   };
   const [typed, setTyped] = useState<TerminationValues | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'reason' | 'endDate' | 'approver', string>>>(
-    {},
-  );
+  const [errors, setErrors] = useState<
+    Partial<Record<'docNo' | 'reason' | 'endDate' | 'approver', string>>
+  >({});
   const values = typed ?? stored;
 
   return {
     values,
     errors,
+    documentNoMissing,
     dirty: !!typed && !isSameQuery(typed, stored),
     change: (patch: Partial<TerminationValues>) => {
       setTyped({ ...values, ...patch });
@@ -198,6 +238,7 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
     },
     validate: () => {
       const next = {
+        docNo: !documentNoMissing || values.docNo.trim() ? undefined : required(bc('documentNo')),
         reason: values.reason ? undefined : required(bc('termination.reason')),
         endDate: !dated || values.endDate ? undefined : required(bc('termination.endDate')),
         approver: values.approver ? undefined : required(bc('approver')),
@@ -205,6 +246,7 @@ export function useTerminationForm(d: AnyContract, kind: ContractKind) {
       setErrors(next);
       return !isFilled(next);
     },
+    documentNo: () => (documentNoMissing ? values.docNo.trim() : undefined),
     body: (): TerminationRequest => ({
       endRsnCd: values.reason,
       atrzEmpNo: values.approver?.empNo,

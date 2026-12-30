@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
@@ -85,9 +86,9 @@ const CONTENT_MAX = 2000;
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
-const PUBLISH_OPTIONS = [
-  { value: 'Y', label: 'Published' },
-  { value: 'N', label: 'Unpublished' },
+const getPublishOptions = () => [
+  { value: 'Y', label: i18n.t('content.published') },
+  { value: 'N', label: i18n.t('content.unpublished') },
 ];
 const YES_NO = [
   { value: 'Y', label: 'Y' },
@@ -95,10 +96,10 @@ const YES_NO = [
 ];
 
 /** Content placeholders of the v0.8 popups that differ from "Enter the content.". */
-const CONTENT_PLACEHOLDER: Record<string, string> = {
-  notice: 'Enter the notice content.',
-  news: 'Enter the news content.',
-};
+const getContentPlaceholder = (): Record<string, string> => ({
+  notice: i18n.t('content.enterTheNoticeContent'),
+  news: i18n.t('content.enterTheNewsContent'),
+});
 
 function emptyForm(category: string): FormState {
   return {
@@ -340,7 +341,8 @@ export default function PostModal({
   const tagEditable = !!config.tag && (isCreate || !config.tag.createOnly);
   const showPin = !!config.pin && !config.hidePin;
   const showEnglish = !config.noEnglish;
-  const titleLabel = config.legal ? 'Document Name' : 'Title';
+  const tagLabel = config.tag ? t(config.tag.label) : '';
+  const titleLabel = config.legal ? t('content.documentName') : t('common.title');
 
   const required = (field: string) => t('messages.sys.fieldRequired', { label: field });
 
@@ -349,10 +351,10 @@ export default function PostModal({
     if (showCategorySelect && !form.category) found.category = required(categoryLabel);
     if (config.tag?.required && isCreate && config.tag.requestKey === 'sectionKey') {
       if (!/^[A-Z][A-Z0-9_]{1,49}$/.test(form.tag.trim())) {
-        found.tag = t('messages.content.post.tagFormat', { label: config.tag.label });
+        found.tag = t('messages.content.post.tagFormat', { label: t(config.tag.label) });
       }
     } else if (config.tag?.required && tagEditable && !form.tag.trim()) {
-      found.tag = required(config.tag.label);
+      found.tag = required(t(config.tag.label));
     }
     if (config.legal) {
       if (!form.lawGroup) found.lawGroup = required(t('messages.content.post.fields.group'));
@@ -501,12 +503,12 @@ export default function PostModal({
   const publishCell: Cell = {
     key: 'published',
     node: (span) => (
-      <SysField label="Publish Status" required span={span}>
+      <SysField label={t('content.publishStatus')} required span={span}>
         <AppRadio.Group
           value={form.published}
           disabled={statusDisabled}
           onChange={(e) => patch({ published: e.target.value as YesNo })}
-          options={PUBLISH_OPTIONS}
+          options={getPublishOptions()}
         />
       </SysField>
     ),
@@ -517,7 +519,7 @@ export default function PostModal({
       <SysField label={categoryLabel} required span={span} error={errors.category}>
         <AppSelect
           className={styles.fullWidth}
-          placeholder={`Select ${categoryLabel.toLowerCase()}`}
+          placeholder={t('content.selectItem', { name: categoryLabel.toLowerCase() })}
           value={form.category || undefined}
           disabled={categoryDisabled}
           onChange={(value) => patch({ category: String(value ?? '') })}
@@ -529,17 +531,12 @@ export default function PostModal({
   const tagCell: Cell = {
     key: 'tag',
     node: (span) => (
-      <SysField
-        label={config.tag?.label ?? ''}
-        required={config.tag?.required}
-        span={span}
-        error={errors.tag}
-      >
+      <SysField label={tagLabel} required={config.tag?.required} span={span} error={errors.tag}>
         <TextInput
           placeholder={
             config.tag?.requestKey === 'docNumber'
-              ? 'Enter the document number.'
-              : `Enter the ${config.tag?.label.toLowerCase() ?? ''}`
+              ? t('content.enterTheDocumentNumber')
+              : t('content.enterItem', { name: tagLabel.toLowerCase() })
           }
           value={form.tag}
           maxLength={
@@ -566,7 +563,7 @@ export default function PostModal({
     {
       key: 'pinned',
       node: (span) => (
-        <SysField label="Pin to Top" span={span}>
+        <SysField label={t('content.pinToTop')} span={span}>
           <AppSelect
             className={styles.fullWidth}
             value={form.pinned}
@@ -584,7 +581,7 @@ export default function PostModal({
     {
       key: 'pinOrder',
       node: (span) => (
-        <SysField label="Pin to Top Order" span={span} error={errors.pinOrder}>
+        <SysField label={t('content.pinToTopOrder')} span={span} error={errors.pinOrder}>
           <Spinbox
             className={styles.fullWidth}
             value={form.pinned === 'Y' ? form.pinOrder : 1}
@@ -602,7 +599,7 @@ export default function PostModal({
   const thumbnailCell: Cell = {
     key: 'thumbnail',
     node: (span) => (
-      <SysField label="Thumbnail" span={span}>
+      <SysField label={t('content.thumbnail')} span={span}>
         <ThumbnailField
           board={config.fileBoard}
           fileUnqId={form.thumbnailFileId}
@@ -617,22 +614,26 @@ export default function PostModal({
   const cells: Cell[] = [];
   if (config.legal) {
     cells.push(publishCell, categoryCell);
-    cells.push(legalSelect('Group', 'lawGroup', legalOptions?.groups, 'Select group'));
-    cells.push(legalSelect('Field', 'lawField', legalOptions?.fields, 'Select field'));
+    cells.push(
+      legalSelect(t('content.group'), 'lawGroup', legalOptions?.groups, t('common.selectGroup')),
+    );
+    cells.push(
+      legalSelect(t('content.field'), 'lawField', legalOptions?.fields, t('content.selectField')),
+    );
     cells.push(
       legalSelect(
-        'Issuing Agency',
+        t('content.issuingAgency'),
         'issuingAuthority',
         legalOptions?.issuingAuthorities,
-        'Select issuing agency',
+        t('content.selectIssuingAgency'),
       ),
     );
     cells.push({
       key: 'docNumber',
       node: (span) => (
-        <SysField label="Number/Symbol" required span={span} error={errors.docNumber}>
+        <SysField label={t('content.numberSymbol')} required span={span} error={errors.docNumber}>
           <TextInput
-            placeholder="Enter the number/symbol."
+            placeholder={t('content.enterTheNumberSymbol')}
             value={form.docNumber}
             maxLength={50}
             disabled={fieldsDisabled}
@@ -644,7 +645,7 @@ export default function PostModal({
     cells.push({
       key: 'issueDate',
       node: (span) => (
-        <SysField label="Issue Date" required span={span} error={errors.issueDate}>
+        <SysField label={t('content.issueDate')} required span={span} error={errors.issueDate}>
           <AppDatePicker
             className={styles.fullWidth}
             format={SYS_DATE_FORMAT}
@@ -659,9 +660,9 @@ export default function PostModal({
     cells.push({
       key: 'signer',
       node: (span) => (
-        <SysField label="Signer" span={span}>
+        <SysField label={t('content.signer')} span={span}>
           <TextInput
-            placeholder="Enter the signer."
+            placeholder={t('content.enterTheSigner')}
             value={form.name}
             maxLength={100}
             disabled={fieldsDisabled}
@@ -697,7 +698,13 @@ export default function PostModal({
           key,
           node: (span) => (
             <SysField
-              label={key === 'name' ? 'Name' : key === 'email' ? 'Email' : 'Phone'}
+              label={
+                key === 'name'
+                  ? t('common.name')
+                  : key === 'email'
+                    ? t('common.email')
+                    : t('content.phone')
+              }
               span={span}
             >
               <TextInput
@@ -716,7 +723,7 @@ export default function PostModal({
         key: 'image',
         full: true,
         node: (span) => (
-          <SysField label="Image" span={span}>
+          <SysField label={t('content.image')} span={span}>
             <ImageField
               fileUnqId={form.imageFileId}
               pending={form.pendingImage}
@@ -739,7 +746,9 @@ export default function PostModal({
     node: (span) => (
       <SysField label={titleLabel} required span={span} error={errors.title}>
         <TextInput
-          placeholder={config.legal ? 'Enter the document name.' : 'Enter the title.'}
+          placeholder={
+            config.legal ? t('content.enterTheDocumentName') : t('content.enterTheTitle')
+          }
           value={form.title}
           maxLength={TITLE_MAX}
           disabled={fieldsDisabled}
@@ -753,7 +762,7 @@ export default function PostModal({
       key: 'summary',
       full: true,
       node: (span) => (
-        <SysField label="Summary" span={span}>
+        <SysField label={t('content.summary')} span={span}>
           <TextArea
             rows={2}
             value={form.summary}
@@ -769,7 +778,7 @@ export default function PostModal({
     full: true,
     node: (span) => (
       <SysField
-        label="Content"
+        label={t('common.content')}
         required={config.contentRequired}
         span={span}
         error={errors.content}
@@ -777,10 +786,10 @@ export default function PostModal({
         {config.richText ? (
           <RichTextEditor
             value={form.content}
-            placeholder={CONTENT_PLACEHOLDER[config.id] ?? 'Enter the content.'}
+            placeholder={getContentPlaceholder()[config.id] ?? t('content.enterTheContent')}
             disabled={fieldsDisabled}
             invalid={!!errors.content}
-            ariaLabel="Content"
+            ariaLabel={t('common.content')}
             maxLength={CONTENT_MAX}
             onChange={(content) => patch({ content })}
           />
@@ -788,7 +797,7 @@ export default function PostModal({
           <TextArea
             className={styles.editor}
             rows={10}
-            placeholder="Enter the content."
+            placeholder={t('content.enterTheContent')}
             value={form.content}
             maxLength={CONTENT_MAX}
             disabled={fieldsDisabled}
@@ -805,7 +814,7 @@ export default function PostModal({
         key: 'english',
         full: true,
         node: (span) => (
-          <SysField label="Provide English" span={span}>
+          <SysField label={t('content.provideEnglish')} span={span}>
             <AppCheckbox
               checked={form.english}
               disabled={fieldsDisabled}
@@ -817,7 +826,7 @@ export default function PostModal({
                 })
               }
             >
-              Provide English
+              {t('content.provideEnglish')}
             </AppCheckbox>
           </SysField>
         ),
@@ -826,9 +835,14 @@ export default function PostModal({
         key: 'titleEn',
         full: true,
         node: (span) => (
-          <SysField label="Title (EN)" required={form.english} span={span} error={errors.titleEn}>
+          <SysField
+            label={t('content.titleEn')}
+            required={form.english}
+            span={span}
+            error={errors.titleEn}
+          >
             <TextInput
-              placeholder="Enter the title."
+              placeholder={t('content.enterTheTitle')}
               value={form.titleEn}
               maxLength={TITLE_MAX}
               disabled={englishDisabled}
@@ -842,7 +856,7 @@ export default function PostModal({
         full: true,
         node: (span) => (
           <SysField
-            label="Content (EN)"
+            label={t('common.contentEn')}
             required={form.english}
             span={span}
             error={errors.contentEn}
@@ -850,10 +864,10 @@ export default function PostModal({
             {config.richText ? (
               <RichTextEditor
                 value={form.contentEn}
-                placeholder="Enter the content."
+                placeholder={t('content.enterTheContent')}
                 disabled={englishDisabled}
                 invalid={!!errors.contentEn}
-                ariaLabel="Content (EN)"
+                ariaLabel={t('common.contentEn')}
                 maxLength={CONTENT_MAX}
                 onChange={(contentEn) => patch({ contentEn })}
               />
@@ -861,7 +875,7 @@ export default function PostModal({
               <TextArea
                 className={styles.editor}
                 rows={10}
-                placeholder="Enter the content."
+                placeholder={t('content.enterTheContent')}
                 value={form.contentEn}
                 maxLength={CONTENT_MAX}
                 disabled={englishDisabled}
@@ -874,7 +888,9 @@ export default function PostModal({
     );
   }
 
-  const title = `${isCreate ? 'Register' : 'Edit'} ${config.itemName}`;
+  const title = t(isCreate ? 'content.registerItem' : 'content.editItem', {
+    name: t(config.itemName),
+  });
 
   return (
     <SysFormModal
@@ -883,7 +899,7 @@ export default function PostModal({
       title={title}
       onCancel={onClose}
       onSubmit={canWrite ? handleSubmit : undefined}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       submitting={commitFiles.isPending || savePost.isPending}
       // One-call edit: nothing changed yet (also right after opening) → nothing to save.
       submitDisabled={isFetching || unchanged}
@@ -894,7 +910,7 @@ export default function PostModal({
             disabled={deletePosts.isPending || isFetching}
             onClick={handleDelete}
           >
-            Delete
+            {t('common.delete')}
           </SysButton>
         ) : undefined
       }

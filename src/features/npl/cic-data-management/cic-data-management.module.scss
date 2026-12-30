@@ -66,6 +66,16 @@ $group-row: 28px;
   white-space: nowrap;
 }
 
+/* ── Register/edit popup ───────────────────────────────────────────────── */
+
+.searchIcon {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 /* ── Bulk Registration list ────────────────────────────────────────────── */
 
 .zeroCount {
