@@ -146,6 +146,8 @@ export interface AuctionItem {
   documentFiles?: AuctionFile[];
   /** Detail only. */
   infoRlsCn?: string;
+  /** Auction Completed at; `auctnSttsCd` keeps the result (won, failed, suspended). */
+  cmptnDt?: string;
   /** Reason of the suspension. */
   itrpRsn?: string;
   /** Approval session of the notice; empty before the first request. */
@@ -528,6 +530,8 @@ export interface LiveAuctionSummary {
   auctnEndDt?: string;
   actlBgngDt?: string;
   actlEndDt?: string;
+  /** Auction Completed at; `auctnSttsCd` keeps the result. */
+  cmptnDt?: string;
   auctnPhsCd?: AuctionPhase;
   /** End of the phase, for the countdown. */
   phsEndDt?: string;
@@ -563,6 +567,55 @@ export interface AuctionResult {
   scsbdDt?: string;
   /** Record only, oldest first. */
   bids?: AuctionBid[];
+}
+
+/** RC received, RJ rejected. */
+export type SignedCopyStatus = 'RC' | 'RJ';
+/** SG signed, RJ rejected. */
+export type ContractSigning = 'SG' | 'RJ';
+
+/** Auction Follow-up: signed copy of the minutes, sale and purchase contract, completion. */
+export interface AuctionFollowUp {
+  auctnNo: string;
+  /** Awarded: the signed copy and the contract apply. */
+  won: boolean;
+  /** Ended and not completed. */
+  editable: boolean;
+  sgndCpySttsCd?: SignedCopyStatus;
+  sgndCpyDt?: string;
+  sgndCpyRjctRsn?: string;
+  ctrtSgnSttsCd?: ContractSigning;
+  ctrtSgnDt?: string;
+  ctrtSgnRjctRsn?: string;
+  refundPendingCount: number;
+  refundCompletedCount: number;
+  conversionCount: number;
+  forfeitedCount: number;
+  cmptnMemoCn?: string;
+  cmptnDt?: string;
+}
+
+export interface AuctionFollowUpRequest {
+  sgndCpySttsCd?: SignedCopyStatus;
+  /** Required with a rejection, ≤ 2,000 characters; also the contract's. */
+  sgndCpyRjctRsn?: string;
+  ctrtSgnSttsCd?: ContractSigning;
+  ctrtSgnRjctRsn?: string;
+  cmptnMemoCn?: string;
+}
+
+/** One row of [View History]. */
+export interface AuctionChange {
+  /** RMVL forced removal, REENT re-entry, EXTN extension. */
+  chgItemCd: string;
+  bdrNo?: string;
+  /** End time before / after an extension. */
+  bfrVal?: string;
+  aftVal?: string;
+  chgRsn?: string;
+  chgDt?: string;
+  /** Empty for a change of the system. */
+  chgByNm?: string;
 }
 
 const LIVE = '/api/v1/live-auctions';
@@ -615,6 +668,21 @@ export const extendAuction = (auctnNo: string, auctnEndDt: string) =>
 /** AN / IP / PS → CN: ends the auction and cancels its bids; it is held again through a re-notice. */
 export const suspendAuction = (auctnNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/suspend`, {});
+
+export const getAuctionFollowUp = (auctnNo: string) =>
+  apiGet<AuctionFollowUp>(`${live(auctnNo)}/follow-up`);
+
+/** Interim save. A rejection takes effect at once: deposit forfeited, NPLs released. */
+export const saveAuctionFollowUp = (auctnNo: string, request: AuctionFollowUpRequest) =>
+  apiPut<AuctionFollowUp>(`${live(auctnNo)}/follow-up`, request);
+
+/** Saves the input and closes the auction for good; with a signed contract its NPL becomes sold. */
+export const completeAuction = (auctnNo: string, request: AuctionFollowUpRequest) =>
+  apiPost<AuctionFollowUp>(`${live(auctnNo)}/follow-up/complete`, request);
+
+/** Forced removals, re-entries and extensions, newest first. */
+export const getAuctionHistory = (auctnNo: string) =>
+  apiGet<AuctionChange[]>(`${live(auctnNo)}/history`);
 
 /** Awarded auctions only. */
 export const getWinningBidCertificate = (auctnNo: string) =>

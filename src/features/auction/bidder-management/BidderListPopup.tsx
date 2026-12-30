@@ -172,7 +172,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
             <CodeBadge specs={NOTICE_STATUS} code={auction.noticeSttsCd} />
           </SysField>
           <SysField label="Auction Status">
-            <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(auction.auctnSttsCd)} />
+            <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(auction)} />
           </SysField>
           <SysField label="Auction No.">{auction.auctnNo}</SysField>
           <SysField label="Auction Name" span="full">

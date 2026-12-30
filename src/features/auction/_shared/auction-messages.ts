@@ -32,6 +32,21 @@ export const AUCTION_MESSAGES = {
   get suspended() {
     return i18n.t('messages.auction.suspended');
   },
+  get confirmComplete() {
+    return i18n.t('messages.auction.confirmComplete');
+  },
+  get completeBlocked() {
+    return i18n.t('messages.auction.completeBlocked');
+  },
+  get followUpAfterEnd() {
+    return i18n.t('messages.auction.followUpAfterEnd');
+  },
+  get followUpSaved() {
+    return i18n.t('messages.auction.followUpSaved');
+  },
+  get completed() {
+    return i18n.t('messages.auction.completed');
+  },
   maxLength: (max: number) => i18n.t('messages.auction.maxLength', { max }),
   get nplCodeInvalid() {
     return i18n.t('messages.auction.nplCodeInvalid');

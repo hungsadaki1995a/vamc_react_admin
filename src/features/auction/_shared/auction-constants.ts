@@ -38,6 +38,7 @@ const AUCTION_STATUS_CODES: Record<string, string[]> = {
   AWAITING: ['AN'],
   IN_PROGRESS: ['IP', 'PS'],
   ENDED: ['AW', 'WP', 'FL', 'DF', 'CN', 'CL'],
+  // The search finds the completed auctions as ST, whatever their result.
   COMPLETED: ['ST'],
 };
 
@@ -185,7 +186,15 @@ export function codeText(labels: Record<string, { label: string }>, code?: strin
 }
 
 /** Status key of `AUCTION_STATUS`, or undefined before the auction number is issued. */
-export function auctionStatusOf(auctnSttsCd?: string | null): string | undefined {
+export function auctionStatusOf({
+  auctnSttsCd,
+  cmptnDt,
+}: {
+  auctnSttsCd?: string | null;
+  cmptnDt?: string | null;
+}): string | undefined {
+  // A completed auction keeps the code of its result.
+  if (cmptnDt) return 'COMPLETED';
   return Object.keys(AUCTION_STATUS_CODES).find((key) =>
     AUCTION_STATUS_CODES[key].includes(auctnSttsCd ?? ''),
   );
@@ -247,7 +256,7 @@ export function auctionResultOf(auctnSttsCd?: string | null): string | undefined
 
 /** The session is over, with or without a winner. */
 export function isAuctionEnded(auctnSttsCd?: string | null): boolean {
-  const status = auctionStatusOf(auctnSttsCd);
+  const status = auctionStatusOf({ auctnSttsCd });
   return status === 'ENDED' || status === 'COMPLETED';
 }
 

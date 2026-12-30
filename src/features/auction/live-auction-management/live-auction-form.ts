@@ -1,4 +1,6 @@
+import dayjs from 'dayjs';
 import type { AuctionBid, BidderItem, LiveAuctionSummary } from '@/api/auction/auction-api';
+import { isAuctionEnded } from '../_shared/auction-constants';
 
 // Pure helpers of the live auction popups.
 
@@ -34,4 +36,22 @@ export function canReceiveRoomPassword(bidder: BidderItem): boolean {
 /** Highest `bidNo` of the log (0 when empty): the cursor of the next snapshot. */
 export function lastBidNoOf(bids: AuctionBid[]): number {
   return bids.reduce((max, bid) => Math.max(max, bid.bidNo), 0);
+}
+
+/** The Bidding Room opens 30 minutes before the start. */
+const ROOM_OPEN_MINUTES = 30;
+
+/** Current step of the detail popup, 0–3; it follows the time and the result, nobody moves it by hand. */
+export function currentStepOf({ auctnSttsCd, auctnPhsCd }: LiveAuctionSummary): number {
+  if (isAuctionEnded(auctnSttsCd)) return 3;
+  if (auctnSttsCd !== 'IP' && auctnSttsCd !== 'PS') return 0;
+  return auctnPhsCd === 'AR' ? 2 : 1;
+}
+
+/** Judged by the server clock; an auction suspended before its room opened never had one. */
+export function isRoomOpened(summary: LiveAuctionSummary): boolean {
+  if (summary.actlBgngDt) return true;
+  const until = isAuctionEnded(summary.auctnSttsCd) ? summary.actlEndDt : summary.serverTime;
+  if (!summary.auctnBgngDt || !until) return false;
+  return !dayjs(until).isBefore(dayjs(summary.auctnBgngDt).subtract(ROOM_OPEN_MINUTES, 'minute'));
 }

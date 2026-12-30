@@ -172,7 +172,7 @@ export default function LiveBidStatusPopup({
                 [{summary.auctnNo}] {summary.auctnNm}
               </span>
               {summary.ntcNo && <span className={styles.muted}>Notice No. {summary.ntcNo}</span>}
-              <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary.auctnSttsCd)} />
+              <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary)} />
               <span className={styles.monitorState}>
                 {live ? 'Updated automatically' : 'Automatic update stopped'}
                 {error ? ` · ${errorMessage(error)}` : ''}

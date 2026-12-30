@@ -4,7 +4,10 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import {
   closeLiveAuction,
+  completeAuction,
   extendAuction,
+  getAuctionFollowUp,
+  getAuctionHistory,
   getAuctionRecord,
   getBiddersByAuction,
   getLiveAuction,
@@ -16,12 +19,16 @@ import {
   reenterLiveBidder,
   removeLiveBidder,
   resendRoomPassword,
+  saveAuctionFollowUp,
   startLiveAuction,
   suspendAuction,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBid,
   AuctionBoardSearch,
+  AuctionChange,
+  AuctionFollowUp,
+  AuctionFollowUpRequest,
   AuctionItem,
   AuctionResult,
   BidderItem,
@@ -46,6 +53,8 @@ const LIVE_KEYS = {
   detail: (auctnNo: string) => ['auction', 'live-auctions', 'detail', auctnNo] as const,
   participants: (auctnNo: string, query: PageQuery) =>
     ['auction', 'live-auctions', 'participants', auctnNo, query] as const,
+  followUp: (auctnNo: string) => ['auction', 'live-auctions', 'follow-up', auctnNo] as const,
+  history: (auctnNo: string) => ['auction', 'live-auctions', 'history', auctnNo] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
   result: (kind: AuctionDocumentKind, auctnNo: string) =>
     ['auction', 'live-auctions', kind, auctnNo] as const,
@@ -179,6 +188,35 @@ export function useExtendAuction(auctnNo: string) {
 
 export function useSuspendAuction() {
   return useApiAction(suspendAuction, { invalidate: [LIVE_KEYS.domain] });
+}
+
+/** Step 4 of the detail popup; loaded once the auction has ended. */
+export function useAuctionFollowUp(auctnNo: string, ended: boolean) {
+  return useApiQuery<AuctionFollowUp>(
+    LIVE_KEYS.followUp(auctnNo),
+    () => getAuctionFollowUp(auctnNo),
+    { enabled: ended, gcTime: 0 },
+  );
+}
+
+export function useSaveFollowUp(auctnNo: string) {
+  return useApiAction((request: AuctionFollowUpRequest) => saveAuctionFollowUp(auctnNo, request), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useCompleteAuction(auctnNo: string) {
+  return useApiAction((request: AuctionFollowUpRequest) => completeAuction(auctnNo, request), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useAuctionHistory(auctnNo: string) {
+  return useApiQuery<AuctionChange[]>(
+    LIVE_KEYS.history(auctnNo),
+    () => getAuctionHistory(auctnNo),
+    { gcTime: 0 },
+  );
 }
 
 export type AuctionDocumentKind = 'record' | 'certificate';
