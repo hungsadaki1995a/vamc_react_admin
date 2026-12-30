@@ -456,7 +456,12 @@ function buildInitialFormState(
   };
 }
 
-export default function NewMemberModal({
+/** Mounted only while open, so that each opening loads the member again. */
+export default function NewMemberModal(props: MemberFormModalProps) {
+  return props.visible ? <OpenMemberModal {...props} /> : null;
+}
+
+function OpenMemberModal({
   visible,
   mode = 'register',
   member = null,
@@ -467,11 +472,9 @@ export default function NewMemberModal({
   // Edit loads the decrypted values: saving masked phone / ID numbers back would corrupt them
   const { data: apiDetail, isLoading: isLoadingDetail } = useMemberDetail(
     member?.memberCode,
-    visible && isEdit,
+    isEdit,
     true,
   );
-
-  if (!visible) return null;
 
   return (
     <MemberFormModalContent
