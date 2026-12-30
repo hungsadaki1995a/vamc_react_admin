@@ -36,6 +36,7 @@ import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { useOpenAuction } from '../_shared/use-open-auction';
 import { isLiveStatus } from '../_shared/auction-constants';
 import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auction-form';
+import { connectLiveAuction, createRefresher } from './live-auction-socket';
 
 // Data hooks of Live Auction Management — the screen never calls the API itself.
 
@@ -43,6 +44,10 @@ import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auc
 const LIVE_POLL_MS = 2000;
 /** Poll while waiting for the start, so the state follows the schedule. */
 const WAITING_POLL_MS = 5000;
+/** Poll while live events arrive: who is in the room is not an event, and an event may be lost. */
+const CONNECTED_POLL_MS = 10_000;
+/** Shortest time between two reads caused by events. */
+const EVENT_GAP_MS = 300;
 
 type ParticipantSearch = Pick<BidderSearch, 'searchType' | 'keyword'>;
 
@@ -112,13 +117,15 @@ export interface LiveMonitorState {
 
 /**
  * Monitor of the Live Bid Status popup. The first load reads the newest page of bids, then every poll asks the
- * snapshot only for the bids after the last one it has, so the log grows without reloading. Polling stops when
- * the session has ended and pauses while the browser tab is hidden.
+ * snapshot only for the bids after the last one it has, so the log grows without reloading. Every live event of
+ * the auction asks at once; the polling is then slow, and fast again while the live connection is down. Both stop
+ * when the session has ended and pause while the browser tab is hidden.
  */
 export function useLiveMonitor(auctnNo: string) {
   const queryClient = useQueryClient();
+  const [connected, setConnected] = useState(false);
   const key = LIVE_KEYS.monitor(auctnNo);
-  return useApiQuery<LiveMonitorState>(
+  const query = useApiQuery<LiveMonitorState>(
     key,
     async () => {
       const previous = queryClient.getQueryData<LiveMonitorState>(key);
@@ -142,9 +149,40 @@ export function useLiveMonitor(auctnNo: string) {
     },
     {
       gcTime: 0,
-      refetchInterval: (query) => pollInterval(query.state.data?.summary.auctnSttsCd),
+      refetchInterval: ({ state }) => {
+        const interval = pollInterval(state.data?.summary.auctnSttsCd);
+        return interval && connected ? CONNECTED_POLL_MS : interval;
+      },
     },
   );
+
+  const { refetch } = query;
+  const following = pollInterval(query.data?.summary.auctnSttsCd) !== false;
+  useEffect(() => {
+    if (!following) return;
+    // An answer already on its way may be older than the event: it is not reused
+    const refresher = createRefresher(() => refetch({ cancelRefetch: true }), EVENT_GAP_MS);
+    const refreshIfVisible = () => {
+      if (!document.hidden) refresher.refresh();
+    };
+    const disconnect = connectLiveAuction(auctnNo, {
+      onEvent: refreshIfVisible,
+      onConnected: (value) => {
+        setConnected(value);
+        // Events sent before the subscription are only in the snapshot
+        if (value) refreshIfVisible();
+      },
+    });
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      refresher.stop();
+      disconnect();
+      setConnected(false);
+    };
+  }, [auctnNo, following, refetch]);
+
+  return query;
 }
 
 export function useStartLiveAuction() {
