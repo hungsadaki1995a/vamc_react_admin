@@ -757,6 +757,41 @@
       }
     }
   },
+  "content": {
+    "overview": {
+      "title": "Quản lý tổng quan",
+      "contentManagement": "Quản lý nội dung",
+      "aboutVamc": "Quản lý giới thiệu VAMC",
+      "bodyVn": "Nội dung (VN)",
+      "bodyEn": "Nội dung (EN)"
+    },
+    "editor": {
+      "formatting": "Định dạng",
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "underline": "Gạch chân",
+      "strike": "Gạch ngang",
+      "heading": "Tiêu đề",
+      "bulletList": "Danh sách dấu đầu dòng",
+      "orderedList": "Danh sách đánh số",
+      "taskList": "Danh sách kiểm tra",
+      "alignLeft": "Căn trái",
+      "alignCenter": "Căn giữa",
+      "alignRight": "Căn phải",
+      "link": "Liên kết",
+      "image": "Hình ảnh",
+      "table": "Bảng",
+      "codeBlock": "Khối mã",
+      "quote": "Trích dẫn",
+      "horizontalRule": "Đường kẻ ngang",
+      "video": "Video",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại",
+      "linkUrl": "Địa chỉ liên kết",
+      "imageUrl": "Địa chỉ hình ảnh",
+      "youtubeUrl": "Địa chỉ video YouTube"
+    }
+  },
   "trade": {
     "common": {
       "all": "Tất cả",

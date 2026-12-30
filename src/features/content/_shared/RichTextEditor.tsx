@@ -31,6 +31,7 @@ import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import TextAlign from '@tiptap/extension-text-align';
 import Youtube from '@tiptap/extension-youtube';
+import en from '@/lib/i18n/locales/en.json';
 import styles from './rich-text-editor.module.scss';
 
 // Rich text editor of the content pages (About VAMC Overview / Organization Chart bodies).
@@ -46,6 +47,8 @@ interface RichTextEditorProps {
   invalid?: boolean;
   /** Accessible name of the editing area. */
   ariaLabel?: string;
+  /** Screens can supply localized tool names and URL prompts. */
+  toolbarLabels?: typeof en.content.editor;
   /** Max number of text characters (markup not counted); typing or pasting past it is refused. */
   maxLength?: number;
 }
@@ -116,7 +119,15 @@ function Tool({ title, icon, active, disabled, onClick }: ToolProps) {
   );
 }
 
-function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+function Toolbar({
+  editor,
+  disabled,
+  labels,
+}: {
+  editor: Editor;
+  disabled: boolean;
+  labels: typeof en.content.editor;
+}) {
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -141,45 +152,45 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   const chain = () => editor.chain().focus();
 
   const setLink = () => {
-    const url = askUrl('Link URL', editor.getAttributes('link').href as string | undefined);
+    const url = askUrl(labels.linkUrl, editor.getAttributes('link').href as string | undefined);
     if (url === null) return;
     if (url === '') chain().extendMarkRange('link').unsetLink().run();
     else chain().extendMarkRange('link').setLink({ href: url }).run();
   };
   const addImage = () => {
-    const url = askUrl('Image URL');
+    const url = askUrl(labels.imageUrl);
     if (url) chain().setImage({ src: url }).run();
   };
   const addVideo = () => {
-    const url = askUrl('YouTube URL');
+    const url = askUrl(labels.youtubeUrl);
     if (url) chain().setYoutubeVideo({ src: url }).run();
   };
 
   return (
-    <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
+    <div className={styles.toolbar} role="toolbar" aria-label={labels.formatting}>
       <Tool
-        title="Bold"
+        title={labels.bold}
         icon={<BoldOutlined />}
         active={state.bold}
         disabled={disabled}
         onClick={() => chain().toggleBold().run()}
       />
       <Tool
-        title="Italic"
+        title={labels.italic}
         icon={<ItalicOutlined />}
         active={state.italic}
         disabled={disabled}
         onClick={() => chain().toggleItalic().run()}
       />
       <Tool
-        title="Underline"
+        title={labels.underline}
         icon={<UnderlineOutlined />}
         active={state.underline}
         disabled={disabled}
         onClick={() => chain().toggleUnderline().run()}
       />
       <Tool
-        title="Strikethrough"
+        title={labels.strike}
         icon={<StrikethroughOutlined />}
         active={state.strike}
         disabled={disabled}
@@ -187,7 +198,7 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
       />
       <span className={styles.divider} />
       <Tool
-        title="Heading"
+        title={labels.heading}
         icon={<span className={styles.glyph}>H</span>}
         active={state.heading}
         disabled={disabled}
@@ -195,21 +206,21 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
       />
       <span className={styles.divider} />
       <Tool
-        title="Bullet list"
+        title={labels.bulletList}
         icon={<UnorderedListOutlined />}
         active={state.bulletList}
         disabled={disabled}
         onClick={() => chain().toggleBulletList().run()}
       />
       <Tool
-        title="Numbered list"
+        title={labels.orderedList}
         icon={<OrderedListOutlined />}
         active={state.orderedList}
         disabled={disabled}
         onClick={() => chain().toggleOrderedList().run()}
       />
       <Tool
-        title="Checklist"
+        title={labels.taskList}
         icon={<CheckSquareOutlined />}
         active={state.taskList}
         disabled={disabled}
@@ -217,21 +228,21 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
       />
       <span className={styles.divider} />
       <Tool
-        title="Align left"
+        title={labels.alignLeft}
         icon={<AlignLeftOutlined />}
         active={state.left}
         disabled={disabled}
         onClick={() => chain().setTextAlign('left').run()}
       />
       <Tool
-        title="Align center"
+        title={labels.alignCenter}
         icon={<AlignCenterOutlined />}
         active={state.center}
         disabled={disabled}
         onClick={() => chain().setTextAlign('center').run()}
       />
       <Tool
-        title="Align right"
+        title={labels.alignRight}
         icon={<AlignRightOutlined />}
         active={state.right}
         disabled={disabled}
@@ -239,50 +250,60 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
       />
       <span className={styles.divider} />
       <Tool
-        title="Link"
+        title={labels.link}
         icon={<LinkOutlined />}
         active={state.link}
         disabled={disabled}
         onClick={setLink}
       />
-      <Tool title="Image" icon={<PictureOutlined />} disabled={disabled} onClick={addImage} />
       <Tool
-        title="Table"
+        title={labels.image}
+        icon={<PictureOutlined />}
+        disabled={disabled}
+        onClick={addImage}
+      />
+      <Tool
+        title={labels.table}
         icon={<TableOutlined />}
         disabled={disabled}
         onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
       />
       <span className={styles.divider} />
       <Tool
-        title="Code block"
+        title={labels.codeBlock}
         icon={<CodeOutlined />}
         active={state.codeBlock}
         disabled={disabled}
         onClick={() => chain().toggleCodeBlock().run()}
       />
       <Tool
-        title="Quote"
+        title={labels.quote}
         icon={<span className={styles.glyph}>&quot;</span>}
         active={state.blockquote}
         disabled={disabled}
         onClick={() => chain().toggleBlockquote().run()}
       />
       <Tool
-        title="Horizontal rule"
+        title={labels.horizontalRule}
         icon={<LineOutlined />}
         disabled={disabled}
         onClick={() => chain().setHorizontalRule().run()}
       />
-      <Tool title="Video" icon={<YoutubeOutlined />} disabled={disabled} onClick={addVideo} />
+      <Tool
+        title={labels.video}
+        icon={<YoutubeOutlined />}
+        disabled={disabled}
+        onClick={addVideo}
+      />
       <span className={styles.divider} />
       <Tool
-        title="Undo"
+        title={labels.undo}
         icon={<UndoOutlined />}
         disabled={disabled || !state.canUndo}
         onClick={() => chain().undo().run()}
       />
       <Tool
-        title="Redo"
+        title={labels.redo}
         icon={<RedoOutlined />}
         disabled={disabled || !state.canRedo}
         onClick={() => chain().redo().run()}
@@ -298,6 +319,7 @@ export default function RichTextEditor({
   placeholder,
   invalid = false,
   ariaLabel,
+  toolbarLabels = en.content.editor,
   maxLength,
 }: RichTextEditorProps) {
   const editor = useEditor({
@@ -336,7 +358,7 @@ export default function RichTextEditor({
 
   return (
     <div className={frameClass}>
-      {editor && <Toolbar editor={editor} disabled={disabled} />}
+      {editor && <Toolbar editor={editor} disabled={disabled} labels={toolbarLabels} />}
       <EditorContent editor={editor} className={styles.body} />
     </div>
   );
