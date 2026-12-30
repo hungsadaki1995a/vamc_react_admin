@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
+import { APPROVAL_KEYS } from '@/features/approval/_shared/use-approval';
 import {
   createAuction,
   deleteAuctions,
@@ -149,7 +150,7 @@ export function useRequestAuctionApproval() {
   return useApiAction(
     ({ auctnNo, approverEmpNo }: { auctnNo: string; approverEmpNo: string }) =>
       requestAuctionApproval(auctnNo, approverEmpNo),
-    { invalidate: [AUCTION_DOMAIN_KEY] },
+    { invalidate: [AUCTION_DOMAIN_KEY, APPROVAL_KEYS.all] },
   );
 }
 

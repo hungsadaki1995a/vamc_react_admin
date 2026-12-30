@@ -17,7 +17,7 @@ export default function NoticeFilterItems({
 }) {
   return (
     <>
-      <SysFilterItem label="Notice Period" span={2}>
+      <SysFilterItem label="Notice Period">
         <AppRangePicker
           className={styles.rangePicker}
           format={SYS_DATE_FORMAT}

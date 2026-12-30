@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import Popup from '@/components/common/popup/Popup';
-import TextArea from '@/components/inputs/TextArea';
-import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BidderItem } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import AuctionPopup from '../_shared/AuctionPopup';
+import { CountedTextArea } from '../_shared/InfoTable';
 import { useRemoveBidder } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
@@ -40,40 +39,37 @@ export default function ForcedRemovalPopup({ auctnNo, bidder, onClose }: ForcedR
   };
 
   return (
-    <Popup
-      open
-      width={520}
+    <AuctionPopup
+      width={600}
       title="Forced Removal"
-      footerAlign="right"
+      heading="Remove this bidder?"
       onCancel={onClose}
-      cancelText={SYS_DIALOG_LABELS.cancel}
-      onConfirm={() => void handleSubmit()}
-      confirmText="Forced Removal"
-      confirmDanger
-      confirmLoading={removeBidder.isPending}
+      onSubmit={() => void handleSubmit()}
+      submitText="Forced Removal"
+      submitting={removeBidder.isPending}
     >
-      <div className={styles.field}>
-        <strong>Remove this bidder?</strong>
-        <div className={styles.muted}>
-          Target : {bidder.bdrNo} {bidder.aplcntNm}
-        </div>
+      <div className={`${styles.lead} ${styles.leadBelowTitle}`}>
+        Target : {bidder.bdrNo} {bidder.aplcntNm}
       </div>
-      <div className={styles.field}>
-        <label className={`${styles.fieldLabel} ${styles.required}`}>Removal Reason</label>
-        <TextArea
-          rows={4}
-          showCount
-          maxLength={REASON_MAX}
+      <div className={styles.reason}>
+        <div className={`${styles.reasonLabel} ${styles.required}`}>Removal Reason</div>
+        <CountedTextArea
+          label="Removal Reason"
+          max={REASON_MAX}
           placeholder="Enter removal reason"
           value={reason}
-          status={error ? 'error' : undefined}
-          onChange={(e) => {
-            setReason(e.target.value);
+          invalid={Boolean(error)}
+          onChange={(value) => {
+            setReason(value);
             setError('');
           }}
         />
-        {error && <div className={styles.fieldError}>{error}</div>}
+        {error && (
+          <div className={styles.fieldError} role="alert">
+            {error}
+          </div>
+        )}
       </div>
-    </Popup>
+    </AuctionPopup>
   );
 }

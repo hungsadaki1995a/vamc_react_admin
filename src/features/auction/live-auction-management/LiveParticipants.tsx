@@ -1,66 +1,77 @@
 import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
-import { SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import { SysButton, SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
+import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import type { BidderItem } from '@/api/auction/auction-api';
+import type { BidderItem, BidderSearchType, LiveAuctionSummary } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
-import { CodeBadge } from '../_shared/AuctionParts';
+import { PopupSearchField, StatusCounts } from '../_shared/AuctionParts';
 import {
-  BIDDER_DEPOSIT_STATUS,
   BIDDER_PARTICIPATION_RESULT,
-  DEPOSIT_PROCESSING,
+  BIDDER_SEARCH_TYPE_OPTIONS,
+  codeText,
   isLiveStatus,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import { InfoSection } from '../_shared/InfoTable';
 import ForcedRemovalPopup from './ForcedRemovalPopup';
-import ResendRoomPasswordPopup from './ResendRoomPasswordPopup';
 import { canReceiveRoomPassword } from './live-auction-form';
 import { useLiveParticipants, useReenterBidder, useResendRoomPassword } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
-// Participant list of Live Auction Management Detail (VPA060503P01) with [Forced Removal] / [Re-entry] and
-// [Resend Bidding Room Password]: a popup before the start, the bidders selected here while in progress. The
-// server decides which one a bidder allows; it does not tell who is in the room, so "Present" is not shown.
+// Bidder Attendance of Live Auction Management Detail (VPA060503P01, step 2) with [Forced Removal] / [Re-entry] and
+// [Resend Bidding Room Password] to the selected bidders. The server decides which one a bidder allows; it does not
+// tell who is in the room, so "Present" is not shown.
 
 const PAGE_SIZE = 10;
 
+interface ParticipantFilter {
+  searchType: BidderSearchType;
+  keyword: string;
+}
+
+const INITIAL_FILTER: ParticipantFilter = { searchType: 'APLCNT_NM', keyword: '' };
+
 export interface LiveParticipantsProps {
-  auctnNo: string;
-  auctnSttsCd?: string;
+  summary: LiveAuctionSummary;
   canWrite: boolean;
   /** The server offers RESEND_ROOM_PASSWORD (the room is open). */
   canResendPassword: boolean;
 }
 
 export default function LiveParticipants({
-  auctnNo,
-  auctnSttsCd,
+  summary,
   canWrite,
   canResendPassword,
 }: LiveParticipantsProps) {
+  const { auctnNo, auctnSttsCd } = summary;
   const { toast } = useNotify();
   const { confirm, alert } = useSysDialogs();
-  const [page, setPage] = useState(1);
+  const list = usePagedList<ParticipantFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
   const [removing, setRemoving] = useState<BidderItem | null>(null);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const [resending, setResending] = useState(false);
-  const { data, isLoading, error } = useLiveParticipants(auctnNo, auctnSttsCd, {
-    page,
-    size: PAGE_SIZE,
-  });
+  const { data, isLoading, error, refetch } = useLiveParticipants(
+    auctnNo,
+    auctnSttsCd,
+    {
+      searchType: list.applied.searchType,
+      keyword: list.applied.keyword.trim() || undefined,
+    },
+    list.pageQuery,
+  );
   const reenterBidder = useReenterBidder(auctnNo);
   const resendPassword = useResendRoomPassword(auctnNo);
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
-  const showResend = canWrite && canResendPassword;
-  const selectable = showResend && isLiveStatus(auctnSttsCd);
+  const selectable = canWrite && canResendPassword && isLiveStatus(auctnSttsCd);
   // A bidder removed meanwhile leaves the selection.
-  const selected = rows
-    .filter((row) => canReceiveRoomPassword(row) && selectedKeys.includes(row.bdrNo))
-    .map((row) => row.bdrNo);
+  const selected = selectable
+    ? rows
+        .filter((row) => canReceiveRoomPassword(row) && selectedKeys.includes(row.bdrNo))
+        .map((row) => row.bdrNo)
+    : [];
 
   const handleResend = () =>
     confirm({
@@ -94,44 +105,31 @@ export default function LiveParticipants({
     });
 
   const columns: TableColumnsType<BidderItem> = [
-    { title: 'Bidder No.', dataIndex: 'bdrNo', width: 170, align: 'center' },
+    { title: 'Bidder No.', dataIndex: 'bdrNo', width: 219, align: 'center', sorter: true },
+    { title: 'Login ID', dataIndex: 'lgnId', width: 219, render: (v?: string) => v || '-' },
     {
-      title: 'Member No.',
-      dataIndex: 'mbrNo',
-      width: 140,
+      title: 'Member Name',
+      dataIndex: 'aplcntNm',
+      width: 219,
       align: 'center',
       render: (v?: string) => v || '-',
     },
-    { title: 'Member Name', dataIndex: 'aplcntNm', render: (v?: string) => v || '-' },
-    { title: 'Bids', dataIndex: 'bidCount', width: 80, align: 'center', render: (v) => v ?? 0 },
     {
       title: 'Status',
       dataIndex: 'ptcpRsltCd',
-      width: 150,
+      width: 219,
       align: 'center',
-      render: (v?: string) => <CodeBadge specs={BIDDER_PARTICIPATION_RESULT} code={v} />,
-    },
-    {
-      title: 'Deposit',
-      dataIndex: 'gramtPrcsSeCd',
-      width: 120,
-      align: 'center',
-      render: (v: string | undefined, row) =>
-        row.dpstPrcsCd ? (
-          <CodeBadge specs={DEPOSIT_PROCESSING} code={row.dpstPrcsCd} />
-        ) : (
-          <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={v} />
-        ),
+      render: (v?: string) => codeText(BIDDER_PARTICIPATION_RESULT, v),
     },
     {
       title: 'Forced Removal',
       key: 'actions',
-      width: 160,
+      width: 219,
       align: 'center',
       render: (_, row) => {
         if (canWrite && row.availableActions?.includes('REMOVE')) {
           return (
-            <SysButton look="danger" size="small" onClick={() => setRemoving(row)}>
+            <SysButton size="small" onClick={() => setRemoving(row)}>
               Forced Removal
             </SysButton>
           );
@@ -143,65 +141,78 @@ export default function LiveParticipants({
             </SysButton>
           );
         }
-        return '-';
+        return null;
       },
     },
   ];
 
   return (
-    <SysFormSection
-      title="Participants"
-      actions={
-        showResend && (
-          <SysButton
-            disabled={selectable && !selected.length}
-            onClick={selectable ? handleResend : () => setResending(true)}
-          >
-            Resend Bidding Room Password
-          </SysButton>
-        )
-      }
-    >
+    <InfoSection number={2} title="Bidder Attendance">
+      <PopupSearchField
+        label="bidders"
+        options={BIDDER_SEARCH_TYPE_OPTIONS}
+        searchType={list.draft.searchType}
+        keyword={list.draft.keyword}
+        onChange={list.setDraft}
+        onSearch={() => {
+          setSelectedKeys([]);
+          if (!list.search()) void refetch();
+        }}
+      />
+      <StatusCounts
+        items={[
+          { label: 'Bidding', count: summary.participatingCount },
+          { label: 'Participation Confirmed', count: summary.registeredCount },
+        ]}
+        action={
+          canWrite && (
+            <SysButton disabled={!selected.length} onClick={handleResend}>
+              Resend Bidding Room Password
+            </SysButton>
+          )
+        }
+      />
       {error && !data ? (
         <div className={styles.notice}>{errorMessage(error)}</div>
       ) : (
         <>
-          <SysTable<BidderItem>
-            rowKey="bdrNo"
-            columns={columns}
-            dataSource={rows}
-            loading={isLoading}
-            rowSelection={
-              selectable
-                ? {
-                    selectedRowKeys: selected,
-                    onChange: (keys) => setSelectedKeys(keys.map(String)),
-                    getCheckboxProps: (row) => ({ disabled: !canReceiveRoomPassword(row) }),
-                  }
-                : undefined
-            }
-          />
-          <SysPager
-            page={page}
-            pageSize={PAGE_SIZE}
-            total={total}
-            onChange={(next) => {
-              setSelectedKeys([]);
-              setPage(next);
-            }}
-          />
+          <div className={styles.tableFrame}>
+            <SysTable<BidderItem>
+              fill
+              rowKey="bdrNo"
+              columns={columns}
+              dataSource={rows}
+              loading={isLoading}
+              sort={list.sort}
+              onSortChange={list.setSort}
+              rowSelection={
+                selectable
+                  ? {
+                      columnWidth: 38,
+                      selectedRowKeys: selected,
+                      onChange: (keys) => setSelectedKeys(keys.map(String)),
+                      getCheckboxProps: (row) => ({ disabled: !canReceiveRoomPassword(row) }),
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          {total > PAGE_SIZE && (
+            <SysPager
+              page={list.page}
+              pageSize={PAGE_SIZE}
+              total={total}
+              onChange={(next) => {
+                setSelectedKeys([]);
+                list.setPage(next);
+              }}
+            />
+          )}
         </>
       )}
       {removing && (
         <ForcedRemovalPopup auctnNo={auctnNo} bidder={removing} onClose={() => setRemoving(null)} />
       )}
-      {resending && (
-        <ResendRoomPasswordPopup
-          auctnNo={auctnNo}
-          auctnSttsCd={auctnSttsCd}
-          onClose={() => setResending(false)}
-        />
-      )}
-    </SysFormSection>
+    </InfoSection>
   );
 }

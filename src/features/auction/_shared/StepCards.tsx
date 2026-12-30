@@ -1,45 +1,56 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { StepCircle } from '@/features/trade/_shared/ApplicationFields';
+import type { Phase } from '@/features/trade/_shared/ApplicationFields';
+import form from '@/features/trade/_shared/application-form.module.scss';
+import parts from '@/features/trade/_shared/application-parts.module.scss';
 import styles from './auction.module.scss';
 
 export interface StepCard {
   title: string;
+  phase: Phase;
   /** Tasks of the step with their state. */
-  items: { label: string; value: ReactNode }[];
+  items: { label: string; value?: ReactNode }[];
+  /** The step has no block to show yet. */
+  disabled?: boolean;
 }
 
-/** "Step Cards" of the detail popups; with `onToggle` a click expands or collapses the block of that step. */
+/** "Step Cards" of the detail popups; with `onSelect` a click opens the block of that step. */
 export function StepCards({
   steps,
-  expanded,
-  onToggle,
+  onSelect,
 }: {
   steps: StepCard[];
-  /** Indexes of the expanded blocks. */
-  expanded?: number[];
-  onToggle?: (index: number) => void;
+  onSelect?: (index: number) => void;
 }) {
   return (
-    <div className={styles.steps}>
+    <ol
+      className={`${form.stepper} ${styles.steps}`}
+      style={{ '--step-count': steps.length } as CSSProperties}
+    >
       {steps.map((step, index) => (
-        <button
-          key={step.title}
-          type="button"
-          className={styles.step}
-          aria-expanded={onToggle ? expanded?.includes(index) : undefined}
-          disabled={!onToggle}
-          onClick={() => onToggle?.(index)}
-        >
-          <span className={styles.stepTitle}>
-            {index + 1}. {step.title}
-          </span>
-          {step.items.map((item) => (
-            <span key={item.label} className={styles.stepItem}>
-              <span>{item.label}</span>
-              {item.value}
+        <li key={step.title} data-phase={step.phase}>
+          <button
+            type="button"
+            className={parts.stepButton}
+            disabled={!onSelect || step.disabled}
+            aria-current={step.phase === 'current' ? 'step' : undefined}
+            onClick={() => onSelect?.(index)}
+          >
+            <span className={form.stepHead}>
+              <StepCircle phase={step.phase} number={index + 1} />
+              <strong>{step.title}</strong>
             </span>
-          ))}
-        </button>
+            <span className={styles.stepItems}>
+              {step.items.map((item) => (
+                <span key={item.label} className={styles.stepItem}>
+                  <span>{item.label}</span>
+                  {item.value}
+                </span>
+              ))}
+            </span>
+          </button>
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }

@@ -12,6 +12,8 @@ import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 // Form state of the Auction Register / Edit popup (VPA060501P01) and its validation, which mirrors the
 // constraints of the backend AuctionRequest so a save is not answered with a 400.
 
+export const AUCTION_STEP_TITLES = ['Auction Information', 'Notice Posting'];
+
 export const API_DATE = 'YYYY-MM-DD';
 export const API_DATE_TIME = 'YYYY-MM-DDTHH:mm:ss';
 
@@ -68,7 +70,7 @@ export const BID_INCREMENT_PRESETS = [1_000_000, 5_000_000, 10_000_000, 50_000_0
 
 /** Business days between the application deadline and the auction start date (E03). */
 const DEADLINE_BUSINESS_DAYS = 3;
-const DEADLINE_HOUR = 17;
+export const DEADLINE_HOUR = 17;
 /** Shortest auction (E04). */
 const MIN_AUCTION_MINUTES = 15;
 

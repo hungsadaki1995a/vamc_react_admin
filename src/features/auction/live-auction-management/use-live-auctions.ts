@@ -32,6 +32,7 @@ import type {
   AuctionItem,
   AuctionResult,
   BidderItem,
+  BidderSearch,
   LiveAuctionSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
@@ -46,13 +47,15 @@ const LIVE_POLL_MS = 2000;
 /** Poll while waiting for the start, so the state follows the schedule. */
 const WAITING_POLL_MS = 5000;
 
+type ParticipantSearch = Pick<BidderSearch, 'searchType' | 'keyword'>;
+
 const LIVE_KEYS = {
   domain: ['auction'] as const,
   list: (search: AuctionBoardSearch, query: PageQuery) =>
     ['auction', 'live-auctions', 'list', search, query] as const,
   detail: (auctnNo: string) => ['auction', 'live-auctions', 'detail', auctnNo] as const,
-  participants: (auctnNo: string, query: PageQuery) =>
-    ['auction', 'live-auctions', 'participants', auctnNo, query] as const,
+  participants: (auctnNo: string, search: ParticipantSearch, query: PageQuery) =>
+    ['auction', 'live-auctions', 'participants', auctnNo, search, query] as const,
   followUp: (auctnNo: string) => ['auction', 'live-auctions', 'follow-up', auctnNo] as const,
   history: (auctnNo: string) => ['auction', 'live-auctions', 'history', auctnNo] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
@@ -92,11 +95,12 @@ export function useLiveAuction(auctnNo: string) {
 export function useLiveParticipants(
   auctnNo: string,
   auctnSttsCd: string | undefined,
+  search: ParticipantSearch,
   query: PageQuery,
 ) {
   return useApiQuery<PageResponse<BidderItem>>(
-    LIVE_KEYS.participants(auctnNo, query),
-    () => getBiddersByAuction(auctnNo, { qlfcSttsCd: 'AV' }, query),
+    LIVE_KEYS.participants(auctnNo, search, query),
+    () => getBiddersByAuction(auctnNo, { ...search, qlfcSttsCd: 'AV' }, query),
     {
       gcTime: 0,
       placeholderData: keepPreviousData,

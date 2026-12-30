@@ -38,8 +38,14 @@ export const AUCTION_MESSAGES = {
   get completeBlocked() {
     return i18n.t('messages.auction.completeBlocked');
   },
-  get followUpAfterEnd() {
-    return i18n.t('messages.auction.followUpAfterEnd');
+  get monitorBefore() {
+    return i18n.t('messages.auction.monitorBefore');
+  },
+  get monitorLive() {
+    return i18n.t('messages.auction.monitorLive');
+  },
+  get monitorEnded() {
+    return i18n.t('messages.auction.monitorEnded');
   },
   get followUpSaved() {
     return i18n.t('messages.auction.followUpSaved');

@@ -1,8 +1,8 @@
 import type { TableColumnsType } from 'antd';
-import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { SysTable } from '@/components/common/sys-ui/SysListUi';
 import type { AuctionChange } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
+import AuctionPopup from '../_shared/AuctionPopup';
 import { useAuctionHistory } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
@@ -60,7 +60,7 @@ export default function AuctionHistoryPopup({
   // Rows have no key of their own and never change while the popup is open.
   const rows = (data ?? []).map((row, index) => ({ ...row, key: index }));
   return (
-    <SysFormModal open title="View History" width={820} onCancel={onClose}>
+    <AuctionPopup title="View History" width={820} onCancel={onClose}>
       {error && !data ? (
         <div className={styles.notice}>{errorMessage(error)}</div>
       ) : (
@@ -72,6 +72,6 @@ export default function AuctionHistoryPopup({
           scroll={{ y: 400 }}
         />
       )}
-    </SysFormModal>
+    </AuctionPopup>
   );
 }

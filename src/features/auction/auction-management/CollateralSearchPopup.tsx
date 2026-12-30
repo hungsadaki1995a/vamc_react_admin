@@ -1,18 +1,11 @@
 import { useState } from 'react';
 import type { TableColumnsType } from 'antd';
-import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import {
-  SysFilterItem,
-  SysFilterPanel,
-  SysPager,
-  SysSearchActions,
-  SysSectionHeader,
-  SysTable,
-} from '@/components/common/sys-ui/SysListUi';
+import { SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { CollateralSearchItem, CollateralSearchType } from '@/api/auction/auction-api';
-import { AuctionSearchField } from '../_shared/AuctionParts';
+import { PopupSearchField } from '../_shared/AuctionParts';
+import AuctionPopup from '../_shared/AuctionPopup';
 import { COLLATERAL_BLOCK_REASONS } from '../_shared/auction-constants';
 import { useCollateralSearch } from './use-auctions';
 
@@ -31,7 +24,7 @@ const SEARCH_TYPE_OPTIONS: { value: CollateralSearchType; label: string }[] = [
 ];
 
 const columns: TableColumnsType<CollateralSearchItem> = [
-  { title: 'Collateral Code', dataIndex: 'cltrAstCd', width: 160, align: 'center' },
+  { title: 'Collateral Code', dataIndex: 'cltrAstCd', width: 201, align: 'center' },
   { title: 'Collateral Name', dataIndex: 'cltrAstNm', render: (v?: string) => v || '-' },
 ];
 
@@ -56,34 +49,26 @@ export default function CollateralSearchPopup({ onSelect, onClose }: CollateralS
     setPicked(null);
     if (!list.search()) void refetch();
   };
-  const reset = () => {
-    setPicked(null);
-    if (!list.reset()) void refetch();
-  };
 
   return (
-    <SysFormModal
-      open
-      width={760}
+    <AuctionPopup
+      width={800}
       title="Collateral Search"
+      heading={null}
       submitText="Register"
       submitDisabled={!picked}
       onSubmit={() => picked && onSelect(picked)}
       onCancel={onClose}
     >
-      <SysFilterPanel columns={2}>
-        <SysFilterItem label="Search" span={2}>
-          <AuctionSearchField
-            options={SEARCH_TYPE_OPTIONS}
-            searchType={list.draft.searchType}
-            keyword={list.draft.keyword}
-            onChange={list.setDraft}
-            onSearch={search}
-          />
-        </SysFilterItem>
-      </SysFilterPanel>
-      <SysSearchActions onReset={reset} onSearch={search} loading={isFetching} />
-      <SysSectionHeader total={total} />
+      <PopupSearchField
+        withButton
+        label="collaterals"
+        options={SEARCH_TYPE_OPTIONS}
+        searchType={list.draft.searchType}
+        keyword={list.draft.keyword}
+        onChange={list.setDraft}
+        onSearch={search}
+      />
       <SysTable<CollateralSearchItem>
         rowKey="cltrAstCd"
         columns={columns}
@@ -91,8 +76,10 @@ export default function CollateralSearchPopup({ onSelect, onClose }: CollateralS
         loading={isFetching}
         scroll={{ y: 320 }}
         onRowClick={(row) => row.selectable && setPicked(row)}
+        selectedRowKey={picked?.cltrAstCd}
         rowSelection={{
           type: 'radio',
+          columnWidth: 38,
           selectedRowKeys: picked ? [picked.cltrAstCd] : [],
           onChange: (_k, rows) => setPicked(rows[0] ?? null),
           getCheckboxProps: (row) => ({
@@ -110,6 +97,6 @@ export default function CollateralSearchPopup({ onSelect, onClose }: CollateralS
           list.setPage(page);
         }}
       />
-    </SysFormModal>
+    </AuctionPopup>
   );
 }

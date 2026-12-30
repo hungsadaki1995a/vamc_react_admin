@@ -38,20 +38,45 @@ export function lastBidNoOf(bids: AuctionBid[]): number {
   return bids.reduce((max, bid) => Math.max(max, bid.bidNo), 0);
 }
 
-/** The Bidding Room opens 30 minutes before the start. */
 const ROOM_OPEN_MINUTES = 30;
 
-/** Current step of the detail popup, 0–3; it follows the time and the result, nobody moves it by hand. */
+/**
+ * Current step of the detail popup, 0–3; it follows the time and the result, nobody moves it by hand. The award
+ * response and the resumption after a decline both belong to Auction Result.
+ */
 export function currentStepOf({ auctnSttsCd, auctnPhsCd }: LiveAuctionSummary): number {
   if (isAuctionEnded(auctnSttsCd)) return 3;
   if (auctnSttsCd !== 'IP' && auctnSttsCd !== 'PS') return 0;
-  return auctnPhsCd === 'AR' ? 2 : 1;
+  return auctnPhsCd === 'AR' || auctnPhsCd === 'RB' ? 2 : 1;
+}
+
+/** Current time of the server: the local clock shifted by the offset seen when `summary` was received. */
+export function serverNowOf(summary: LiveAuctionSummary, receivedAt: number, now: number): number {
+  return summary.serverTime ? now + (dayjs(summary.serverTime).valueOf() - receivedAt) : now;
+}
+
+/** The Bidding Room opens 30 minutes before the start. */
+export function roomOpenAt(auctnBgngDt?: string): string | undefined {
+  if (!auctnBgngDt) return undefined;
+  return dayjs(auctnBgngDt).subtract(ROOM_OPEN_MINUTES, 'minute').format('YYYY-MM-DDTHH:mm:ss');
+}
+
+/** Bids of the same bidder up to each bid, by `bidNo`. */
+export function cumulativeBids(bids: AuctionBid[]): Map<number, number> {
+  const counts = new Map<string, number>();
+  const result = new Map<number, number>();
+  for (const { bidNo, bdrNo = '' } of [...bids].sort((a, b) => a.bidNo - b.bidNo)) {
+    const count = (counts.get(bdrNo) ?? 0) + 1;
+    counts.set(bdrNo, count);
+    result.set(bidNo, count);
+  }
+  return result;
 }
 
 /** Judged by the server clock; an auction suspended before its room opened never had one. */
 export function isRoomOpened(summary: LiveAuctionSummary): boolean {
   if (summary.actlBgngDt) return true;
   const until = isAuctionEnded(summary.auctnSttsCd) ? summary.actlEndDt : summary.serverTime;
-  if (!summary.auctnBgngDt || !until) return false;
-  return !dayjs(until).isBefore(dayjs(summary.auctnBgngDt).subtract(ROOM_OPEN_MINUTES, 'minute'));
+  const openAt = roomOpenAt(summary.auctnBgngDt);
+  return Boolean(openAt && until) && !dayjs(until).isBefore(dayjs(openAt));
 }

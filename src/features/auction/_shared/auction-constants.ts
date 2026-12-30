@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import type { StatusBadgeColor, StatusBadgeVariant } from '@/components/common/badge/StatusBadge';
 import type {
   AuctionItem,
@@ -10,6 +11,12 @@ import type {
 // Labels are the English texts of the screen design (v0.8) and of the code master (AUCTN_STTS_CD, …).
 
 export const AUCTION_BREADCRUMB = ['Auction Management', 'Online Auction Management'];
+
+/** Column of right-aligned figures under a centred heading. */
+export const FIGURE_COLUMN = {
+  align: 'right',
+  onHeaderCell: () => ({ style: { textAlign: 'center' as const } }),
+} as const;
 
 /** List size of the auction boards. */
 export const AUCTION_PAGE_SIZE = 20;
@@ -29,8 +36,8 @@ export interface CodeBadgeSpec {
 export const AUCTION_STATUS: Record<string, CodeBadgeSpec> = {
   AWAITING: { label: 'Awaiting Auction', color: 'gray', variant: 'filled' },
   IN_PROGRESS: { label: 'Auction in Progress', color: 'blue', variant: 'filled' },
-  ENDED: { label: 'Auction Ended', color: 'orange', variant: 'filled' },
-  COMPLETED: { label: 'Auction Completed', color: 'green', variant: 'filled' },
+  ENDED: { label: 'Auction End', color: 'orange', variant: 'filled' },
+  COMPLETED: { label: 'Auction Completed', color: 'navy', variant: 'filled' },
 };
 
 /** Not listed: RD and PR, which come before the auction number is issued. */
@@ -44,9 +51,9 @@ const AUCTION_STATUS_CODES: Record<string, string[]> = {
 
 /** Notice status (`noticeSttsCd`). */
 export const NOTICE_STATUS: Record<string, CodeBadgeSpec> = {
-  DRAFT: { label: 'Draft', color: 'gray' },
-  OPEN: { label: 'Open for Application', color: 'blue' },
-  CLOSED: { label: 'Notice Closed', color: 'navy' },
+  DRAFT: { label: 'Draft', color: 'gray', variant: 'filled' },
+  OPEN: { label: 'Open for Application', color: 'blue', variant: 'filled' },
+  CLOSED: { label: 'Notice Closed', color: 'navy', variant: 'filled' },
 };
 
 /** AUCTN_PBANC_STTS_CD — approval of the notice. Not requested shows "-" in lists (design). */
@@ -92,10 +99,10 @@ export const DEPOSIT_PROCESSING: Record<string, CodeBadgeSpec> = {
 
 /** QLFC_STTS_CD. */
 export const BIDDER_QUALIFICATION: Record<string, CodeBadgeSpec> = {
-  AP: { label: 'Pending Approval', color: 'gray' },
-  AV: { label: 'Participation Confirmed', color: 'green' },
-  DQ: { label: 'Not Approved', color: 'red' },
-  WD: { label: 'Participation Withdrawn', color: 'orange' },
+  AP: { label: 'Pending Approval', color: 'blue', variant: 'filled' },
+  AV: { label: 'Participation Confirmed', color: 'green', variant: 'filled' },
+  DQ: { label: 'Not Approved', color: 'red', variant: 'filled' },
+  WD: { label: 'Participation Withdrawn', color: 'orange', variant: 'filled' },
 };
 
 /** PTCP_RSLT_CD. */
@@ -117,6 +124,12 @@ export const BID_CANCEL_LABELS: Record<string, string> = {
 export const STEP_STATUS: Record<string, CodeBadgeSpec> = {
   Y: { label: 'Completed', color: 'green' },
   N: { label: 'Not completed', color: 'gray' },
+};
+
+/** Same mark in Bidder Detail and Live Auction Management Detail. */
+export const TASK_STATUS: Record<string, CodeBadgeSpec> = {
+  Y: { label: 'Completed', color: 'green' },
+  N: { label: 'Not Started', color: 'gray' },
 };
 
 /** Phases after the regular bidding (AUCTN_PHS_CD), shown under the auction status. */
@@ -158,7 +171,11 @@ function toOptions(specs: Record<string, { label: string } | string>) {
   }));
 }
 
-export const AUCTION_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(AUCTION_STATUS)];
+/** The search calls the ended status by its full name (design). */
+export const AUCTION_STATUS_OPTIONS = [
+  ALL_OPTION,
+  ...toOptions({ ...AUCTION_STATUS, ENDED: 'Auction Ended' }),
+];
 export const NOTICE_STATUS_OPTIONS = [ALL_OPTION, ...toOptions(NOTICE_STATUS)];
 /** Design: Not Requested is not a search condition. */
 export const AUCTION_APPROVAL_OPTIONS = [
@@ -293,10 +310,21 @@ export function nplText(auction: Pick<AuctionItem, 'bndCd' | 'bndNm'>): string {
   return [auction.bndCd, auction.bndNm].filter(Boolean).join(' · ') || '-';
 }
 
+/** Amount without its currency, `-` when empty. */
+export function amountText(value?: number | null): string {
+  if (value === undefined || value === null) return '-';
+  return Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
 /** Amount with its currency, `-` when empty. */
 export function moneyText(value?: number | null, crncCd = 'VND'): string {
   if (value === undefined || value === null) return '-';
-  return `${Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${crncCd}`;
+  return `${amountText(value)} ${crncCd}`;
+}
+
+/** `HH:mm`, `-` when empty. */
+export function timeText(value?: string | null): string {
+  return value ? dayjs(value).format('HH:mm') : '-';
 }
 
 /** Deposit = price × rate (%), rounded to the currency unit; undefined while either is missing. */
@@ -307,9 +335,16 @@ export function depositAmountOf(price?: number | null, ratePercent?: number | nu
   return Math.round((price * ratePercent) / 100);
 }
 
-/** Remaining time as `HH:mm:ss` (hours may exceed 24); `00:00:00` once it is over. */
+/** Remaining time as `mm:ss`, with the hours in front from one hour on; `00:00` once it is over. */
 export function countdownText(remainingMs: number): string {
   const total = Math.max(0, Math.floor(remainingMs / 1000));
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+  const hours = Math.floor(total / 3600);
+  const rest = `${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+  return hours ? `${pad(hours)}:${rest}` : rest;
+}
+
+/** Compare function of a text column sorted in the browser (every row is loaded). */
+export function byText<T>(textOf: (row: T) => string | undefined) {
+  return (a: T, b: T) => (textOf(a) ?? '').localeCompare(textOf(b) ?? '');
 }
