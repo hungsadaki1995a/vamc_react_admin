@@ -206,7 +206,7 @@ export default function LiveParticipants({
               rowSelection={
                 selectable
                   ? {
-                      columnWidth: 38,
+                      columnWidth: 39,
                       selectedRowKeys: selected,
                       onChange: (keys) => setSelectedKeys(keys.map(String)),
                       getCheckboxProps: (row) => ({ disabled: !canReceiveRoomPassword(row) }),

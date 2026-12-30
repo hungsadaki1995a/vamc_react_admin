@@ -14,6 +14,7 @@ $blue: var(--color-blue-600, #005be2);
 $blue-line: var(--color-blue-500, #1876ff);
 $danger: var(--color-red-600, #e62e44);
 $icon: var(--color-navy-500, #666699);
+$row-active: var(--color-gray-200, #dee2ea);
 
 /* The bundled font is named "Pretendard Variable"; the antd theme asks for "Pretendard" and falls back. */
 @mixin design-font {
@@ -773,9 +774,11 @@ $icon: var(--color-navy-500, #666699);
   height: var(--frame-height, 315px);
 
   /* 34px header and 38px rows, also with a small button in the row. */
-  :global(.ant-table-thead > tr > th) {
+  :global(.ant-table-thead > tr > th.ant-table-cell) {
     height: 33px;
-    padding-block: 6px !important;
+    /* Narrow sides: the Vietnamese titles stay on one line. */
+    padding: 6px 5px !important;
+    font-size: 13px;
   }
 
   :global(.ant-table-tbody > tr.ant-table-row > td) {
@@ -785,6 +788,28 @@ $icon: var(--color-navy-500, #666699);
   /* The rows end above the frame: the last one keeps its line. */
   :global(.ant-table-tbody > tr.ant-table-row:last-child > td) {
     border-bottom: 1px solid $border-subtle !important;
+  }
+
+  /* A checked row stays white, only its box is blue. */
+  :global(.ant-table-tbody > tr.ant-table-row.ant-table-row-selected > td) {
+    background: transparent !important;
+  }
+}
+
+/* An empty table keeps the height of the frame. */
+.tableFrame.tableFrame > div {
+  flex: 1 1 0 !important;
+}
+
+/* Row that opens a popup: grey under the mouse and while the popup is open, except its check box. */
+.tableFrame .openRow:global(.ant-table-row.ant-table-row) {
+  &:hover > td,
+  &.opened > td {
+    background: $row-active !important;
+  }
+
+  > td:global(.ant-table-selection-column.ant-table-selection-column) {
+    background: transparent !important;
   }
 }
 
@@ -797,9 +822,10 @@ $icon: var(--color-navy-500, #666699);
   font: inherit;
   letter-spacing: inherit;
   text-decoration: underline;
+  text-underline-offset: 2px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: $blue-line;
+  color: $blue;
   cursor: pointer;
 }
 
