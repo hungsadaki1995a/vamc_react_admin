@@ -1816,6 +1816,7 @@
         "deliveryDate": "Handover Date",
         "file": "Sale Contract",
         "feeCalculation": "Fee Calculation",
+        "differs": "The values differ from purchase brokerage contract {{no}}:",
         "registeredNote": "Sale result registered ({{date}}), NPL listing status Sold"
       },
       "listing": {

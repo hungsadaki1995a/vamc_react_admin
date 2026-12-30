@@ -12,7 +12,7 @@ import { TRADE_CONTRACT_KIND, tradeProcessCode } from '@/api/trade/trade-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import { errorMessage } from '@/utils/system-utils';
 import { CollapsibleBlock } from './ApplicationFields';
-import { common } from './application-display';
+import { common, moneyText } from './application-display';
 import { ContractStepper, ContractSummary, SubTitle } from './BrokerageContractParts';
 import BrokerageContractHistory from './BrokerageContractHistory';
 import BrokerageContractView from './BrokerageContractView';
@@ -64,6 +64,7 @@ import { useContractApprovalHistories } from './use-trade-contract-actions';
 import type { ContractFocus } from './BrokerageContractForm';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
+import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
 // termination confirmation and the extension annex of a sale contract. Purchase design 5029:170718, 5029:171008,
@@ -222,8 +223,25 @@ export default function ContractStepsEdit({
 
   const register = () => {
     if (!resultForm.validate()) return;
+    const purchase = d.saleResult?.purchaseResult;
+    const { differs } = resultForm;
     dialog.confirm({
-      content: bc(sale ? 'messages.confirmRegister' : 'purchase.confirmRegister'),
+      content: (
+        <>
+          {bc(sale ? 'messages.confirmRegister' : 'purchase.confirmRegister')}
+          {purchase && (differs.price || differs.date) && (
+            <div className={styles.warning} role="alert">
+              {bc('saleResult.differs', { no: purchase.srvcCtrtNo || purchase.srvcCtrtCd })}
+              {differs.price && (
+                <div>{`${bc('finalPrice')}: ${moneyText(purchase.rltrPrc, purchase.crncCd)}`}</div>
+              )}
+              {differs.date && (
+                <div>{`${bc('saleResult.contractDate')}: ${anyDate(purchase.trdCnclsDt)}`}</div>
+              )}
+            </div>
+          )}
+        </>
+      ),
       okText: bc('confirm.register'),
       onOk: async () => {
         const done = await run(

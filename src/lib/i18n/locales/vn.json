@@ -1816,6 +1816,7 @@
         "deliveryDate": "Ngày bàn giao",
         "file": "Hợp đồng mua bán",
         "feeCalculation": "Phí tính được",
+        "differs": "Giá trị đang nhập khác với hợp đồng môi giới mua {{no}}:",
         "registeredNote": "Đã đăng ký kết quả mua bán ({{date}}), trạng thái đăng tin NPL: Đã bán"
       },
       "listing": {

@@ -39,9 +39,16 @@ const isExtensionFeeOpen = (d: Contract) => isFeeSkipped(d) && d.feePayments?.al
 const isFeeDone = (d: Contract) =>
   (isFeeSkipped(d) && !isExtensionFeeOpen(d)) || !!d.feePayments?.allPaid;
 
-/** Past the end date with no annex being prepared: only the termination confirmation is left. */
+/** Its NPL was bought through a purchase contract: a sale contract is then only closed as Completed. */
+const isBought = (d: AnyContract) => !!d.saleResult?.purchaseResult;
+
+/**
+ * Past the end date with no annex being prepared: only the termination confirmation is left. Not once the NPL is
+ * bought, whose sale result is still to be registered, unless the confirmation is already approved.
+ */
 export const isExpired = (d: AnyContract) =>
   d.progressLabelCd === 'IN_PROGRESS' &&
+  (!isBought(d) || isTerminationApproved(d)) &&
   !isMasterAnnex(d.ctrtSeCd) &&
   d.documentCd !== 'EXTENSION_ANNEX' &&
   (d.extensionBlockedCd === 'EXPIRED' || (d.remainingDays != null && d.remainingDays < 0));
