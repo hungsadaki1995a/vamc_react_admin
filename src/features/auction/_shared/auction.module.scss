@@ -471,8 +471,88 @@ $danger: var(--color-red-600, #e62e44);
 }
 
 /* Height of the Details editor. */
-.details textarea {
-  min-height: 246px;
+.details {
+  --rte-min-height: 288px;
+
+  width: 100%;
+}
+
+/* Saved Details: the look of the editor. */
+.richContent {
+  overflow-x: auto;
+  white-space: normal;
+  word-break: break-word;
+
+  p {
+    min-height: 1em;
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 8px 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  ul[data-type='taskList'] {
+    padding-left: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: 6px;
+    }
+  }
+
+  blockquote {
+    margin: 4px 0;
+    padding-left: 12px;
+    border-left: 3px solid $border;
+  }
+
+  a {
+    text-decoration: underline;
+    color: $blue-line;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  table {
+    width: 100%;
+    margin: 4px 0;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 4px 8px;
+    border: 1px solid $border;
+    vertical-align: top;
+  }
+
+  th {
+    background: $surface;
+    font-weight: 600;
+  }
 }
 
 .multiline {

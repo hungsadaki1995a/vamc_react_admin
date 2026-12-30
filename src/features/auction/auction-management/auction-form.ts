@@ -8,6 +8,7 @@ import type {
   AuctionType,
 } from '@/api/auction/auction-api';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import { toEditorHtml } from '../_shared/rich-text';
 
 // Form state of the Auction Register / Edit popup (VPA060501P01) and its validation, which mirrors the
 // constraints of the backend AuctionRequest so a save is not answered with a 400.
@@ -44,6 +45,7 @@ export interface AuctionFormState {
   aplyEndDt: Dayjs | null;
   auctnBgngDt: Dayjs | null;
   auctnEndDt: Dayjs | null;
+  /** Editor HTML. */
   infoRlsCn: string;
   /** Notice Posting, editable once approved. */
   prtlPstgCnfmYn: 'Y' | 'N';
@@ -60,6 +62,7 @@ export type AuctionFormErrors = Partial<Record<AuctionFormField, string>>;
 export const AUCTION_FORM_LIMITS = {
   auctnNm: 500,
   picNm: 100,
+  /** Counted by the server with the markup. */
   infoRlsCn: 20000,
   /** 20 integer digits (DECIMAL(22,2)). */
   amountMax: 1e20,
@@ -135,7 +138,7 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
     aplyEndDt: toDayjs(auction.aplyEndDt),
     auctnBgngDt: toDayjs(auction.auctnBgngDt),
     auctnEndDt: toDayjs(auction.auctnEndDt),
-    infoRlsCn: auction.infoRlsCn ?? '',
+    infoRlsCn: toEditorHtml(auction.infoRlsCn),
     prtlPstgCnfmYn: auction.prtlPstgCnfmYn === 'Y' ? 'Y' : 'N',
     auctnDcmntCnfmYn: auction.auctnDcmntCnfmYn === 'Y' ? 'Y' : 'N',
     expsrYn: auction.expsrYn === 'Y' ? 'Y' : 'N',
