@@ -15,6 +15,7 @@ import {
   openAuctionMinutes,
   reenterLiveBidder,
   removeLiveBidder,
+  resendRoomPassword,
   startLiveAuction,
   suspendAuction,
 } from '@/api/auction/auction-api';
@@ -156,6 +157,12 @@ export function useRemoveBidder(auctnNo: string) {
 
 export function useReenterBidder(auctnNo: string) {
   return useApiAction((bdrNo: string) => reenterLiveBidder(auctnNo, bdrNo), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useResendRoomPassword(auctnNo: string) {
+  return useApiAction((bdrNos: string[]) => resendRoomPassword(auctnNo, bdrNos), {
     invalidate: [LIVE_KEYS.domain],
   });
 }

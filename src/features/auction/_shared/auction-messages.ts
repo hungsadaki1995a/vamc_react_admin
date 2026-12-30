@@ -55,6 +55,14 @@ export const AUCTION_MESSAGES = {
     return i18n.t('messages.auction.confirmWithdraw');
   },
   confirmReenter: (bdrNo: string) => i18n.t('messages.auction.confirmReenter', { bdrNo }),
+  confirmResendPassword: (count: number) =>
+    i18n.t('messages.auction.confirmResendPassword', { count }),
+  get selectResendTargets() {
+    return i18n.t('messages.auction.selectResendTargets');
+  },
+  get passwordSent() {
+    return i18n.t('messages.auction.passwordSent');
+  },
   get removalReasonRequired() {
     return i18n.t('messages.auction.removalReasonRequired');
   },

@@ -37,7 +37,7 @@ import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management Detail popup (VPA060503P01): schedule, live figures, result and the session controls
 // the server offers (`availableActions`: START, CLOSE, RECORD, CERTIFICATE). [Suspend Auction] is in Live Bid Status,
-// [Forced Removal] / [Re-entry] in the participant list.
+// [Forced Removal] / [Re-entry] / [Resend Bidding Room Password] in the participant list.
 
 type SubPopup = 'monitor' | AuctionDocumentKind | null;
 
@@ -204,6 +204,7 @@ export default function LiveAuctionDetailPopup({
               auctnNo={auctnNo}
               auctnSttsCd={summary.auctnSttsCd}
               canWrite={canWrite}
+              canResendPassword={can('RESEND_ROOM_PASSWORD')}
             />
 
             <SysFormSection
