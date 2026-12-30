@@ -244,7 +244,7 @@ export default function BrokerageContractBoard({
         '-'
       ),
     ),
-    column(bc('endDate'), 'ctrtEndDmy', 190, endDate),
+    column(bc('endDate'), 'ctrtEndDmy', 190, endDate, kind === 'sale' ? 'left' : 'center'),
     ...(kind === 'sale'
       ? [column(bc('contractType'), 'ctrtSeCd', 200, (row) => contractTypeText(row.ctrtSeCd))]
       : []),
@@ -260,7 +260,7 @@ export default function BrokerageContractBoard({
     column(t('trade.common.nplLotCode'), 'bndCd', 200, (row) => row.bndLotCd || row.bndCd || '-'),
     column(priceLabel(kind), 'prpPrc', 210, (row) => moneyText(row.prpPrc, row.crncCd), 'right'),
     column(bc('finalPrice'), 'rltrPrc', 180, (row) => moneyText(row.finalPrc, row.crncCd), 'right'),
-    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-'),
+    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-', 'left'),
   ];
 
   const progressOptions: { value: ProgressFilter; label: string }[] = [

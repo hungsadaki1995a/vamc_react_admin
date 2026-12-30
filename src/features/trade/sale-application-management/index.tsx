@@ -209,7 +209,6 @@ export default function SaleApplicationManagement() {
           title: t('trade.common.document'),
           key: 'document',
           width: 210,
-          align: 'center',
           sorter: true,
           render: (_v, row) => {
             const info = deriveDocumentInfo(row);
@@ -365,7 +364,7 @@ export default function SaleApplicationManagement() {
       dataIndex: 'prpDsplPrc',
       key: 'prpDsplPrc',
       width: 160,
-      align: 'center',
+      align: 'right',
       sorter: true,
       render: (v?: number, row?: TradeApplicationListItem) => formatAskingPrice(v, row?.crncCd),
     },

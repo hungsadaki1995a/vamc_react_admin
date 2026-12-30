@@ -246,8 +246,8 @@ export default function ConsultingContractManagement() {
       (row) => moneyText(row.feeAmt, row.crncCd),
       'right',
     ),
-    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-'),
-    column(cc('reportDeadline'), 'reportDeadlineDmy', 200, deadline),
+    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-', 'left'),
+    column(cc('reportDeadline'), 'reportDeadlineDmy', 200, deadline, 'left'),
   ];
 
   const progressOptions: { value: ProgressFilter; label: string }[] = [
