@@ -10,6 +10,8 @@ export interface AuctionPopupProps {
   title: string;
   /** H1 when it differs from the bar title; null = none. */
   heading?: ReactNode;
+  /** `center` = the title of a form document. */
+  headingAlign?: 'center';
   /** Buttons on the right of the H1, e.g. [View History]. */
   headingActions?: ReactNode;
   width?: number;
@@ -32,6 +34,7 @@ export interface AuctionPopupProps {
 export default function AuctionPopup({
   title,
   heading = title,
+  headingAlign,
   headingActions,
   width = 1200,
   onCancel,
@@ -75,7 +78,7 @@ export default function AuctionPopup({
     >
       <div className={form.content}>
         {heading && (
-          <div className={form.titleRow}>
+          <div className={form.titleRow} data-align={headingAlign}>
             <h2>{heading}</h2>
             {headingActions}
           </div>

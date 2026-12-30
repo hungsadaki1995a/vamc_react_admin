@@ -43,12 +43,19 @@ const INITIAL_FILTER: BidderFilter = { searchType: 'APLCNT_NM', keyword: '' };
 
 const columns: TableColumnsType<BidderItem> = [
   { title: 'Bidder No.', dataIndex: 'bdrNo', width: 150, align: 'center', sorter: true },
-  { title: 'Login ID', dataIndex: 'lgnId', width: 200, render: (v?: string) => v || '-' },
+  {
+    title: 'Login ID',
+    dataIndex: 'lgnId',
+    width: 200,
+    sorter: true,
+    render: (v?: string) => v || '-',
+  },
   {
     title: 'Member Name',
     dataIndex: 'aplcntNm',
     width: 150,
     align: 'center',
+    sorter: true,
     // The click reaches the row, which opens the bidder.
     render: (v?: string) => (
       <button type="button" className={styles.link}>
@@ -61,6 +68,7 @@ const columns: TableColumnsType<BidderItem> = [
     dataIndex: 'dcmntAplyDt',
     width: 150,
     align: 'center',
+    sorter: true,
     render: (v?: string) => formatSysDateTime(v),
   },
   {
@@ -68,6 +76,7 @@ const columns: TableColumnsType<BidderItem> = [
     dataIndex: 'idntyCnfmDt',
     width: 130,
     align: 'center',
+    sorter: true,
     render: (v?: string) => (v ? 'Completed' : '-'),
   },
   {
@@ -91,6 +100,7 @@ const columns: TableColumnsType<BidderItem> = [
     dataIndex: 'ptcpFeePayDt',
     width: 130,
     align: 'center',
+    sorter: true,
     render: (v: string | undefined, row) =>
       row.ptcpFeeAmt ? codeText(BIDDER_DEPOSIT_STATUS, v ? 'PA' : 'UN') : '-',
   },
@@ -107,6 +117,7 @@ const columns: TableColumnsType<BidderItem> = [
     dataIndex: 'dpstPrcsCd',
     width: 200,
     align: 'center',
+    sorter: true,
     render: (v?: string) => codeText(DEPOSIT_PROCESSING, v),
   },
 ];

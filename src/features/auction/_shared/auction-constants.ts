@@ -97,6 +97,30 @@ export const DEPOSIT_PROCESSING: Record<string, CodeBadgeSpec> = {
   CV: { label: 'Contract Deposit Conversion', color: 'green' },
 };
 
+/** MBR_TYPE_CD. */
+export const MEMBER_TYPE_LABELS: Record<string, string> = {
+  P: 'Individual',
+  O: 'Institution',
+  F: 'Foreigner',
+};
+
+/** MBR_GRD_CD. */
+const MEMBER_GRADE_LABELS: Record<string, string> = {
+  T: 'Temporary Member',
+  G: 'General Member',
+  F: 'Full Member',
+};
+
+/** "Individual Full Member"; empty when neither is known. */
+export function memberTypeText({
+  mbrTypeCd,
+  mbrGrdCd,
+}: Pick<BidderItem, 'mbrTypeCd' | 'mbrGrdCd'>): string {
+  return [MEMBER_TYPE_LABELS[mbrTypeCd ?? ''], MEMBER_GRADE_LABELS[mbrGrdCd ?? '']]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /** QLFC_STTS_CD. */
 export const BIDDER_QUALIFICATION: Record<string, CodeBadgeSpec> = {
   AP: { label: 'Pending Approval', color: 'blue', variant: 'filled' },

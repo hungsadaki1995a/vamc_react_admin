@@ -126,6 +126,9 @@ export const AUCTION_MESSAGES = {
   get confirmChangeProcessing() {
     return i18n.t('messages.auction.confirmChangeProcessing');
   },
+  get applicationFromProfile() {
+    return i18n.t('messages.auction.applicationFromProfile');
+  },
   get thumbnailHint() {
     return i18n.t('messages.auction.thumbnailHint');
   },

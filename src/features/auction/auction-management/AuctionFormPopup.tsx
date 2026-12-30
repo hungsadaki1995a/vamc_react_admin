@@ -10,6 +10,7 @@ import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
+import RichTextEditor from '@/features/content/_shared/RichTextEditor';
 import { CollapsibleBlock } from '@/features/trade/_shared/ApplicationFields';
 import { useStepBlocks } from '@/features/trade/_shared/use-step-blocks';
 import { useCommonCodes } from '@/hooks/use-common-codes';
@@ -31,7 +32,6 @@ import AuctionPopup from '../_shared/AuctionPopup';
 import DateTimeField from '../_shared/DateTimeField';
 import { EMPTY_FILE_DRAFT, fileCount } from '../_shared/file-draft';
 import {
-  CountedTextArea,
   InfoField,
   InfoRow,
   InfoSection,
@@ -555,9 +555,9 @@ function AuctionForm({
             <InfoRow>
               <InfoField label="Details" look="control" error={errors.infoRlsCn}>
                 <div className={styles.details}>
-                  <CountedTextArea
-                    label="Details"
-                    max={AUCTION_FORM_LIMITS.infoRlsCn}
+                  <RichTextEditor
+                    ariaLabel="Details"
+                    maxLength={AUCTION_FORM_LIMITS.infoRlsCn}
                     value={values.infoRlsCn}
                     invalid={Boolean(errors.infoRlsCn)}
                     onChange={(infoRlsCn) => patch('infoRlsCn', { infoRlsCn })}

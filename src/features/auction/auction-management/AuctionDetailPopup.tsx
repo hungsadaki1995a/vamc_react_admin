@@ -29,6 +29,7 @@ import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { AuctionFileList } from '../_shared/AuctionFiles';
 import AuctionPopup from '../_shared/AuctionPopup';
 import { InfoField, InfoRow, InfoSection, InfoTable } from '../_shared/InfoTable';
+import RichContent from '../_shared/RichContent';
 import { AUCTION_STEP_TITLES } from './auction-form';
 import AuctionApprovalRequestPopup from './AuctionApprovalRequestPopup';
 import AuctionStepCards from './AuctionStepCards';
@@ -322,7 +323,9 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
             </InfoField>
           </InfoRow>
           <InfoRow>
-            <InfoField label="Details">{auction.infoRlsCn || '-'}</InfoField>
+            <InfoField label="Details">
+              <RichContent content={auction.infoRlsCn} />
+            </InfoField>
           </InfoRow>
         </InfoTable>
       </InfoSection>

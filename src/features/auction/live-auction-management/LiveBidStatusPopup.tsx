@@ -80,6 +80,7 @@ function bidColumns(cumulative: Map<number, number> | null): TableColumnsType<Au
       key: 'cumulative',
       width: 211,
       ...FIGURE_COLUMN,
+      sorter: (a, b) => (cumulative?.get(a.bidNo) ?? 0) - (cumulative?.get(b.bidNo) ?? 0),
       render: (_v, bid) => cumulative?.get(bid.bidNo) ?? '-',
     },
   ];
@@ -197,7 +198,7 @@ export default function LiveBidStatusPopup({
                 </Figure>
                 <Figure label="Bids">{totalBids.toLocaleString('en-US')}</Figure>
                 <Figure label="Participants">
-                  Bidding {summary.participatingCount ?? 0} / Participation Confirmed{' '}
+                  Present {summary.presentCount ?? 0} / Participation Confirmed{' '}
                   {summary.registeredCount ?? 0}
                 </Figure>
                 <Figure
