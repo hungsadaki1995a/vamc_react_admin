@@ -46,6 +46,7 @@ import {
   dateText,
   dmyText,
   editRights,
+  isReceiver,
   feeAmountText,
   memberTypeText,
   moneyText,
@@ -101,6 +102,7 @@ export default function PurchaseFormPopup({
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const me = useAuthStore((s) => s.user);
+  const receiver = useAuthStore((s) => isReceiver(s.roles));
   const isEdit = d !== null;
   const offline = d?.aplyPathCd !== 'WEB';
   const { saving, register, write, discontinue } = useApplicationSave('purchase', onClose);
@@ -126,7 +128,7 @@ export default function PurchaseFormPopup({
   const storedNationality = useApplicationNationality('purchase', d?.srvcAplyId ?? null);
 
   // ── What the signed-in employee may change ──────────────────────────────────
-  const rights = editRights(d);
+  const rights = editRights(d, receiver);
   const { status, closed, pendingApproval } = rights;
   const canUpdate = rights.update;
   const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
