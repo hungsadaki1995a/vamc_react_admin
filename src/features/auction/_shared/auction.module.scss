@@ -149,6 +149,35 @@ $danger: var(--color-red-600, #e62e44);
   font-size: 13px;
 }
 
+/* Title of a form document. */
+.popup [data-align='center'] {
+  justify-content: center;
+
+  small {
+    margin-left: 4px;
+    font-size: inherit;
+    font-weight: 500;
+  }
+}
+
+/* Auction Participation Application (08-BĐG): compact rows. */
+.applicationForm {
+  gap: 16px;
+
+  .infoLabel {
+    width: 150px;
+  }
+
+  .infoValue {
+    min-height: 33px;
+    padding-right: 4px;
+  }
+
+  .infoText {
+    padding: 0;
+  }
+}
+
 /* ── Step cards ────────────────────────────────────────────────────────── */
 .steps.steps {
   grid-template-columns: repeat(var(--step-count, 4), minmax(0, 1fr));

@@ -3,7 +3,9 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
 import {
   getBidder,
+  getBidderApplication,
   getBidderAuctions,
+  getBidderHistory,
   getBidderSummary,
   getBiddersByAuction,
   refundBidderDeposit,
@@ -12,7 +14,9 @@ import {
 } from '@/api/auction/auction-api';
 import type {
   AuctionBoardSearch,
+  AuctionChange,
   AuctionItem,
+  BidderApplication,
   BidderItem,
   BidderSaveRequest,
   BidderSearch,
@@ -34,6 +38,8 @@ const BIDDER_KEYS = {
     ['auction', 'bidders', 'list', auctnNo, search, query] as const,
   summary: (auctnNo: string) => ['auction', 'bidders', 'summary', auctnNo] as const,
   detail: (bdrNo: string | null) => ['auction', 'bidders', 'detail', bdrNo] as const,
+  history: (bdrNo: string) => ['auction', 'bidders', 'history', bdrNo] as const,
+  application: (bdrNo: string) => ['auction', 'bidders', 'application', bdrNo] as const,
 };
 
 /** Paged auctions whose notice was posted. */
@@ -72,6 +78,22 @@ export function useBidder(bdrNo: string | null) {
     enabled: bdrNo !== null,
     gcTime: 0,
   });
+}
+
+/** Recorded changes of one bidder, newest first. */
+export function useBidderHistory(bdrNo: string) {
+  return useApiQuery<AuctionChange[]>(BIDDER_KEYS.history(bdrNo), () => getBidderHistory(bdrNo), {
+    gcTime: 0,
+  });
+}
+
+/** Application form of one bidder; personal data, so it is not kept after the popup closes. */
+export function useBidderApplication(bdrNo: string) {
+  return useApiQuery<BidderApplication>(
+    BIDDER_KEYS.application(bdrNo),
+    () => getBidderApplication(bdrNo),
+    { gcTime: 0 },
+  );
 }
 
 export interface SaveBidderVariables {

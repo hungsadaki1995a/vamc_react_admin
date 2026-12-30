@@ -34,6 +34,7 @@ import {
   depositPaymentOf,
   depositReasonText,
   isAuctionEnded,
+  memberTypeText,
   moneyText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
@@ -55,6 +56,8 @@ import {
   validateBidderForm,
 } from './bidder-form';
 import type { BidderForm, BidderFormErrors } from './bidder-form';
+import BidderApplicationPopup from './BidderApplicationPopup';
+import BidderHistoryPopup from './BidderHistoryPopup';
 import { useBidder, useRefundDeposit, useSaveBidder } from './use-bidders';
 import styles from '../_shared/auction.module.scss';
 
@@ -106,6 +109,7 @@ function BidderDetail({
   /** null = view mode. */
   const [form, setForm] = useState<BidderForm | null>(null);
   const [errors, setErrors] = useState<BidderFormErrors>({});
+  const [subPopup, setSubPopup] = useState<'history' | 'application' | null>(null);
 
   const can = (action: BidderAction) =>
     canWrite && Boolean(bidder.availableActions?.includes(action));
@@ -239,6 +243,7 @@ function BidderDetail({
   return (
     <AuctionPopup
       title="Bidder Detail"
+      headingActions={<SysButton onClick={() => setSubPopup('history')}>View History</SysButton>}
       onCancel={form ? () => setForm(null) : onClose}
       cancelText={form ? SYS_DIALOG_LABELS.cancel : SYS_DIALOG_LABELS.close}
       onSubmit={form ? handleSave : canEdit ? startEdit : undefined}
@@ -253,7 +258,11 @@ function BidderDetail({
             badge: <CodeBadge specs={BIDDER_QUALIFICATION} code={bidder.qlfcSttsCd} />,
             sub: bidder.auctnNo,
           },
-          { label: 'Member Name', value: bidder.aplcntNm || '-' },
+          {
+            label: 'Member Name',
+            value: bidder.aplcntNm || '-',
+            sub: memberTypeText(bidder),
+          },
           {
             label: 'Login ID',
             value: bidder.lgnId || '-',
@@ -307,7 +316,13 @@ function BidderDetail({
       />
 
       <CollapsibleBlock {...block(0)}>
-        <InfoSection number={1} title="Application Information">
+        <InfoSection
+          number={1}
+          title="Application Information"
+          actions={
+            <SysButton onClick={() => setSubPopup('application')}>View Application</SysButton>
+          }
+        >
           <InfoTable>
             <InfoRow>
               <InfoField label="Identity Check" required={Boolean(approval)}>
@@ -319,10 +334,6 @@ function BidderDetail({
                   Identity Checked
                 </AppCheckbox>
               </InfoField>
-            </InfoRow>
-            <InfoRow>
-              <InfoField label="Phone">{bidder.aplcntTelno || '-'}</InfoField>
-              <InfoField label="E-mail">{bidder.aplcntEmlAddr || '-'}</InfoField>
             </InfoRow>
           </InfoTable>
         </InfoSection>
@@ -590,6 +601,13 @@ function BidderDetail({
           </InfoTable>
         </InfoSection>
       </CollapsibleBlock>
+
+      {subPopup === 'history' && (
+        <BidderHistoryPopup bdrNo={bidder.bdrNo} onClose={() => setSubPopup(null)} />
+      )}
+      {subPopup === 'application' && (
+        <BidderApplicationPopup bdrNo={bidder.bdrNo} onClose={() => setSubPopup(null)} />
+      )}
     </AuctionPopup>
   );
 }

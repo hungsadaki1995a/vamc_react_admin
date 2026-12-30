@@ -635,6 +635,7 @@
       "documentsMissing": "Attach the Auction Rules and Notice files first.",
       "bidderDocumentsMissing": "Attach one or more submitted documents before selecting Submitted.",
       "confirmChangeProcessing": "Change the deposit processing?",
+      "applicationFromProfile": "This application was made before the form was stored: only the name, phone and e-mail are as submitted, the rest is the current member profile.",
       "thumbnailHint": "PNG or JPG, up to 10MB. The default image is shown when empty.",
       "invalidFiles": "Only {{extensions}} files of 10MB or less can be uploaded.",
       "maxFiles": "You can upload up to {{max}} files."
