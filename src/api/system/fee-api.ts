@@ -125,6 +125,8 @@ export interface FeeSchedule {
   effectiveDate?: string;
   /** ≤ 500 */
   basis?: string;
+  /** ≤ 500, shown to English readers; the Vietnamese basis is shown when empty. */
+  basisEn?: string;
   /** ≤ 1000, shown line by line on the user Fee Guide. */
   notes?: string;
   /** Fee schedule PDF file group (not edited by the popup). */
@@ -136,6 +138,8 @@ export interface FeeScheduleRequest {
   /** dd/MM/yyyy */
   effectiveDate: string;
   basis?: string;
+  /** Empty removes it. */
+  basisEn?: string;
   notes?: string;
   /** Fee schedule PDF group: empty removes the PDF. Not sent by the popup for now. */
   fileId?: string;
