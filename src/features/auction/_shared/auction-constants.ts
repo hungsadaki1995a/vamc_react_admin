@@ -332,26 +332,24 @@ export function nplText(auction: Pick<AuctionItem, 'bndCd' | 'bndNm'>): string {
   return [auction.bndCd, auction.bndNm].filter(Boolean).join(' · ') || '-';
 }
 
-const isVietnamese = () => i18n.language === 'vn';
-
-/** Number with the separators of the active language: 1,000.5 in English, 1.000,5 in Vietnamese. */
+/** Count with the separator of the active language: 1,000 in English, 1.000 in Vietnamese. */
 export function numberText(value: number): string {
-  return value.toLocaleString(isVietnamese() ? 'vi-VN' : 'en-US', { maximumFractionDigits: 2 });
+  return value.toLocaleString(i18n.language === 'vn' ? 'vi-VN' : 'en-US');
 }
 
-/** Decimal separator of the active language, for the number inputs. */
-export const decimalSeparator = () => (isVietnamese() ? ',' : '.');
+/** Decimal separator of the amounts, for the number inputs. */
+export const DECIMAL_SEPARATOR = ',';
 
-/** Number typed with the separators of the active language. */
+/** Amount typed as 1.000,5. */
 export function parseNumber(text = ''): number {
-  return Number(
-    isVietnamese() ? text.replaceAll('.', '').replace(',', '.') : text.replaceAll(',', ''),
-  );
+  return Number(text.replaceAll('.', '').replace(DECIMAL_SEPARATOR, '.'));
 }
 
-/** Amount without its currency, `-` when empty. */
+/** Amount without its currency, 1.000,5 in both languages as in the design; `-` when empty. */
 export function amountText(value?: number | null): string {
-  return value === undefined || value === null ? '-' : numberText(Number(value));
+  return value === undefined || value === null
+    ? '-'
+    : Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 }
 
 /** Amount with its currency, `-` when empty. */
