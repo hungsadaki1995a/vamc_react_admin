@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
-import ApprovalDecisionPopup from '@/features/approval/_shared/ApprovalDecisionPopup';
-import type { ApprovalDecision } from '@/features/approval/_shared/ApprovalDecisionPopup';
-import ApprovalInfoPopup from '@/features/approval/_shared/ApprovalInfoPopup';
 import { requestOf } from '@/features/approval/_shared/approval-target';
 import { useApprovalDetail } from '@/features/approval/_shared/use-approval';
 import { CollapsibleBlock } from '@/features/trade/_shared/ApplicationFields';
@@ -19,7 +15,6 @@ import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import {
   AUCTION_APPROVAL_STATUS,
   STEP_STATUS,
-  auctionNoText,
   codeText,
   depositAmountOf,
   moneyText,
@@ -34,18 +29,12 @@ import { AUCTION_STEP_TITLES } from './auction-form';
 import AuctionApprovalRequestPopup from './AuctionApprovalRequestPopup';
 import AuctionStepCards from './AuctionStepCards';
 import AuctionSummaryCard from './AuctionSummaryCard';
-import {
-  useAuction,
-  useAuctionCollaterals,
-  useDeleteAuctions,
-  useRefreshAuctions,
-} from './use-auctions';
+import { useAuction, useAuctionCollaterals, useDeleteAuctions } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Registration Detail popup (VPA060501P02): read-only auction, the notice approval block and the
 // [Edit] / [Delete] / [Request Approval] actions the server allows (`editable`, `deletable`, `approvalActions`).
-
-type SubPopup = 'request' | 'info' | ApprovalDecision | null;
+// The approver decides in Approval Management.
 
 export interface AuctionDetailPopupProps {
   auctnNo: string;
@@ -64,8 +53,7 @@ export default function AuctionDetailPopup({
   const { confirm } = useSysDialogs();
   const { data: auction, isFetching, isError } = useAuction(auctnNo);
   const deleteAuctions = useDeleteAuctions();
-  const refreshAuctions = useRefreshAuctions();
-  const [subPopup, setSubPopup] = useState<SubPopup>(null);
+  const [requesting, setRequesting] = useState(false);
   const approved = auction?.pbancSttsCd === 'AP';
   const blocks = useStepBlocks(approved ? 1 : 0);
 
@@ -84,16 +72,6 @@ export default function AuctionDetailPopup({
         }
       },
     });
-
-  const actions = auction?.approvalActions ?? [];
-  const approvalDetails = auction
-    ? [
-        { label: 'Notice No.', value: auction.ntcNo || '-' },
-        { label: 'Auction No.', value: auctionNoText(auction) },
-        { label: 'Auction Name', value: auction.auctnNm },
-        { label: 'Starting Price', value: moneyText(auction.lowstBidPrc, auction.crncCd) },
-      ]
-    : [];
 
   return (
     <AuctionPopup
@@ -135,8 +113,8 @@ export default function AuctionDetailPopup({
                   <ActionButton
                     intent="quaternary"
                     appearance="filled"
-                    disabled={!actions.includes('REQUEST')}
-                    onClick={() => setSubPopup('request')}
+                    disabled={!auction.approvalActions?.includes('REQUEST')}
+                    onClick={() => setRequesting(true)}
                   >
                     Request Approval
                   </ActionButton>
@@ -145,27 +123,7 @@ export default function AuctionDetailPopup({
             >
               <AuctionDetailBody auction={auction} />
               {auction.atrzHstryId && (
-                <ApprovalSection
-                  auction={auction}
-                  atrzHstryId={auction.atrzHstryId}
-                  actions={
-                    <>
-                      <SysButton onClick={() => setSubPopup('info')}>
-                        Approval Information
-                      </SysButton>
-                      {actions.includes('REJECT') && (
-                        <SysButton look="danger" onClick={() => setSubPopup('reject')}>
-                          Reject
-                        </SysButton>
-                      )}
-                      {actions.includes('APPROVE') && (
-                        <SysButton look="primary" onClick={() => setSubPopup('approve')}>
-                          Approve
-                        </SysButton>
-                      )}
-                    </>
-                  }
-                />
+                <ApprovalSection auction={auction} atrzHstryId={auction.atrzHstryId} />
               )}
             </CollapsibleBlock>
             <CollapsibleBlock
@@ -203,26 +161,8 @@ export default function AuctionDetailPopup({
         )}
       </LoadingSpinner>
 
-      {auction && subPopup === 'request' && (
-        <AuctionApprovalRequestPopup auction={auction} onClose={() => setSubPopup(null)} />
-      )}
-      {auction?.atrzHstryId && subPopup === 'info' && (
-        <ApprovalInfoPopup
-          atrzHstryId={auction.atrzHstryId}
-          target={auction.ntcNo ?? auction.auctnNo}
-          details={approvalDetails}
-          onClose={() => setSubPopup(null)}
-        />
-      )}
-      {auction?.atrzHstryId && (subPopup === 'approve' || subPopup === 'reject') && (
-        <ApprovalDecisionPopup
-          atrzHstryId={auction.atrzHstryId}
-          mode={subPopup}
-          target={auction.ntcNo ?? auction.auctnNo}
-          details={approvalDetails}
-          onClose={() => setSubPopup(null)}
-          onDone={refreshAuctions}
-        />
+      {auction && requesting && (
+        <AuctionApprovalRequestPopup auction={auction} onClose={() => setRequesting(false)} />
       )}
     </AuctionPopup>
   );
@@ -333,16 +273,8 @@ function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
   );
 }
 
-/** Section 6: the last approval session of the notice. */
-function ApprovalSection({
-  auction,
-  atrzHstryId,
-  actions,
-}: {
-  auction: AuctionItem;
-  atrzHstryId: string;
-  actions: ReactNode;
-}) {
+/** Section 6: the last approval session of the notice, read only. */
+function ApprovalSection({ auction, atrzHstryId }: { auction: AuctionItem; atrzHstryId: string }) {
   const { data: session } = useApprovalDetail(atrzHstryId);
   const steps = session?.steps ?? [];
   const approver = session && steps.find((s) => s.stpNo === approverStepOf(session.atrzProcCd));
@@ -359,7 +291,7 @@ function ApprovalSection({
     ...(rejected ? [['Rejection Reason', rejected.comment]] : []),
   ];
   return (
-    <InfoSection number={6} title="Approval" actions={actions}>
+    <InfoSection number={6} title="Approval">
       <InfoTable>
         {rows.map(([label, value]) => (
           <InfoRow key={label}>

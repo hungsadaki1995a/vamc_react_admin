@@ -29,8 +29,8 @@ export const APPROVAL_KEYS = {
 };
 
 /**
- * A decision changes the session and its target (application, contract, member), so every screen that may show
- * it is refetched: trade boards (`['trade', …]`) and the member list hooks.
+ * A decision changes the session and its target (application, contract, member, auction), so every screen that may
+ * show it is refetched: trade boards (`['trade', …]`), the member list hooks and the auction screens.
  */
 export const AFTER_DECISION = [
   APPROVAL_KEYS.all,
@@ -38,6 +38,7 @@ export const AFTER_DECISION = [
   ['member'],
   ['members'],
   ['memberDetail'],
+  ['auction'],
 ];
 
 /** Session state and steps timeline; skipped while `atrzHstryId` is null. */
