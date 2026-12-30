@@ -2317,9 +2317,7 @@
       "auctionSearch": "Auction Search",
       "staffSearch": "Staff in Charge Search",
       "application": "Application",
-      "participationApplication": "Auction Participation Application",
-      "auctionRecord": "Auction Record",
-      "winningCertificate": "Winning Bid Certificate"
+      "participationApplication": "Auction Participation Application"
     },
     "status": {
       "AWAITING": "Awaiting Auction",
@@ -2548,12 +2546,7 @@
       "changedAt": "Date",
       "changeItem": "Change",
       "changeDetails": "Details",
-      "changedBy": "Changed By",
-      "venue": "Auction Venue",
-      "totalBids": "Total Bids",
-      "balance": "Balance to Pay",
-      "lastBidTime": "Last Bid Time",
-      "awardTime": "Award Time"
+      "changedBy": "Changed By"
     },
     "sections": {
       "auctionInformation": "Auction Information",
@@ -2579,8 +2572,7 @@
       "bidLog": "Bid Log",
       "minutesSignature": "Auction Minutes Signature",
       "saleContract": "Sale and Purchase Contract",
-      "completion": "Auction Completed",
-      "bidRecords": "Bid Records"
+      "completion": "Auction Completed"
     },
     "actions": {
       "requestApproval": "Request Approval",
@@ -2606,9 +2598,7 @@
       "send": "Send",
       "reenter": "Re-entry",
       "forcedRemoval": "Forced Removal",
-      "viewRecord": "View Auction Record",
-      "viewMinutes": "View Auction Minutes",
-      "print": "Print"
+      "viewMinutes": "View Auction Minutes"
     },
     "search": {
       "placeholder": "Enter search term",
@@ -2680,13 +2670,6 @@
       "removeQuestion": "Remove this bidder?",
       "target": "Target : {{bdrNo}} {{name}}",
       "removalPlaceholder": "Enter removal reason"
-    },
-    "document": {
-      "round": "Round {{round}}",
-      "system": "VAMC Online Auction System",
-      "bidderNo": "(Bidder No. {{no}})",
-      "memberNo": "Member No. {{no}}",
-      "noBids": "No bids."
     }
   },
   "zalo": {

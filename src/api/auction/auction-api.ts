@@ -603,27 +603,6 @@ export interface LiveAuctionSummary {
   newBids?: AuctionBid[];
 }
 
-/** Data of the auction record and the winning bid certificate. */
-export interface AuctionResult {
-  auction?: AuctionItem;
-  /** AW awarded, FL failed. */
-  auctnSttsCd?: string;
-  participantCount?: number;
-  totalBidCount?: number;
-  winnerBdrNo?: string;
-  winnerMbrNo?: string;
-  /** Full name on the certificate. */
-  winnerNm?: string;
-  scsbdAmt?: number;
-  grnteAmt?: number;
-  /** Balance to pay = winning price − deposit. */
-  balPayAmt?: number;
-  lastBidDt?: string;
-  scsbdDt?: string;
-  /** Record only, oldest first. */
-  bids?: AuctionBid[];
-}
-
 /** RC received, RJ rejected. */
 export type SignedCopyStatus = 'RC' | 'RJ';
 /** SG signed, RJ rejected. */
@@ -741,10 +720,3 @@ export const completeAuction = (auctnNo: string, request: AuctionFollowUpRequest
 /** Forced removals, re-entries and extensions, newest first. */
 export const getAuctionHistory = (auctnNo: string) =>
   apiGet<AuctionChange[]>(`${live(auctnNo)}/history`);
-
-/** Awarded auctions only. */
-export const getWinningBidCertificate = (auctnNo: string) =>
-  apiGet<AuctionResult>(`${live(auctnNo)}/winning-bid-certificate`);
-
-export const getAuctionRecord = (auctnNo: string) =>
-  apiGet<AuctionResult>(`${live(auctnNo)}/auction-record`);
