@@ -40,7 +40,7 @@ import LiveBidStatusPopup from './LiveBidStatusPopup';
 import LiveParticipants from './LiveParticipants';
 import { toFollowUpForm, toFollowUpRequest, validateFollowUp } from './follow-up-form';
 import type { FollowUpErrors, FollowUpForm } from './follow-up-form';
-import { currentStepOf, isRoomOpened, roomOpenAt, serverNowOf } from './live-auction-form';
+import { currentStepOf, roomOpenAt, serverNowOf } from './live-auction-form';
 import ResendRoomPasswordPopup from './ResendRoomPasswordPopup';
 import {
   useAuctionFollowUp,
@@ -294,7 +294,14 @@ export default function LiveAuctionDetailPopup({
             <StepCards
               onSelect={blocks.goTo}
               steps={[
-                [{ label: t('auction.fields.roomOpen'), value: done(isRoomOpened(summary)) }],
+                [
+                  { label: t('auction.fields.roomOpen'), value: null },
+                  {
+                    label: t('auction.fields.present'),
+                    // `presentCount` counts everyone who entered the room, also after they left.
+                    value: done(current > 0 && (summary.presentCount ?? 0) > 0),
+                  },
+                ],
                 [
                   {
                     label: t('auction.fields.bid'),
