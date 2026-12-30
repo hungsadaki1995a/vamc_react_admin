@@ -362,13 +362,13 @@ export default function LiveAuctionDetailPopup({
               >
                 <InfoTable>
                   <InfoRow>
-                    <InfoField label={t('auction.fields.present')}>
-                      {summary.presentCount ?? 0}
+                    <InfoField label={t('auction.fields.confirmedBidders')}>
+                      {summary.registeredCount ?? 0}
                     </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label={t('auction.fields.confirmedBidders')}>
-                      {summary.registeredCount ?? 0}
+                    <InfoField label={t('auction.fields.present')}>
+                      {summary.presentCount ?? 0}
                     </InfoField>
                   </InfoRow>
                 </InfoTable>
