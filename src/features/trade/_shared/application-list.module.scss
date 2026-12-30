@@ -39,6 +39,7 @@
 
 .iconButton {
   display: inline-flex;
+  vertical-align: middle;
   padding: 2px;
   border: none;
   border-radius: 4px;
@@ -48,4 +49,9 @@
   &:hover {
     background: var(--color-navy-50, #f6f6f9);
   }
+}
+
+/* The 24px button overflows its 8px cell padding, so its row keeps the 38px of the other rows (Figma). */
+.rowAction.rowAction {
+  margin-block: -3px;
 }

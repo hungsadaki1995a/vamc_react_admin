@@ -42,6 +42,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  vertical-align: middle;
   padding: 2px;
   border: none;
   border-radius: 4px;
@@ -55,6 +56,11 @@
   img {
     display: block;
   }
+}
+
+/* The 24px button overflows its 8px cell padding, so its row keeps the 38px of the other rows (Figma). */
+.rowAction.rowAction {
+  margin-block: -3px;
 }
 
 /* Placeholder while a popup of the list loads its record. */

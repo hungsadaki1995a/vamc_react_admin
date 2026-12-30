@@ -103,15 +103,17 @@ function BlockTitle({
   title,
   subtitle,
   action,
+  blockRef,
 }: {
   phase: Phase;
   number?: number;
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  blockRef?: (el: HTMLDivElement | null) => void;
 }) {
   return (
-    <div className={styles.blockTitle} data-phase={phase}>
+    <div ref={blockRef} className={styles.blockTitle} data-phase={phase}>
       {number !== undefined && <StepCircle phase={phase} number={number} />}
       <h3>{title}</h3>
       {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
@@ -333,12 +335,15 @@ interface SaleRow {
 export interface SaleApplicationFormPopupProps {
   /** null = Register. */
   detail: TradeApplicationDetail | null;
+  /** [Assign Staff] of the list: show the Staff in Charge and the approver first. */
+  focusStaff?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
 
 export default function SaleApplicationFormPopup({
   detail: initialDetail,
+  focusStaff,
   onClose,
   onSaved,
 }: SaleApplicationFormPopupProps) {
@@ -657,6 +662,15 @@ export default function SaleApplicationFormPopup({
       title={t(`trade.saleApplication.detail.steps.${STEPS[index]}`)}
       subtitle={t(`trade.saleApplication.detail.blockSubtitles.${STEPS[index]}`)}
       action={action}
+      blockRef={
+        index === 2 && focusStaff
+          ? (el) => {
+              if (!el || el.dataset.focused) return;
+              el.dataset.focused = 'true';
+              window.setTimeout(() => el.scrollIntoView({ block: 'start' }), 300);
+            }
+          : undefined
+      }
     />
   );
 

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
@@ -27,16 +26,12 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useAuthStore } from '@/stores/auth-store';
-import { RECEIPT_OFFICER_STEP } from '@/api/common/approval-api';
-import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
-import type { TradeApplicationDetail, TradeApplicationListItem } from '@/api/trade/trade-api';
-import type { ApprovalDetailRow } from '@/features/approval/_shared/ApprovalParts';
-import AssignOfficerPopup from '@/features/approval/_shared/AssignOfficerPopup';
+import { applicationNo } from '@/api/trade/trade-api';
+import type { TradeApplicationListItem } from '@/api/trade/trade-api';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
-import { errorMessage, formatAmount } from '@/utils/system-utils';
+import ApplicationEditLoader from '../_shared/ApplicationEditLoader';
 import {
   useDownloadTradeApplicationsExcel,
-  useReceiptTradeApplication,
   useTradeApplication,
   useTradeApplications,
 } from '../_shared/use-trade-applications';
@@ -65,24 +60,8 @@ import styles from './sale-application-management.module.scss';
 // Debt Sale Brokerage Application Management — VPA05010201 (menu A05010200).
 // Route: /transaction/sale-brokerage-application.
 
-type FormState = null | 'new' | TradeApplicationDetail;
-
-const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
-
-function rowSummaryDetails(t: TFunction, row: TradeApplicationListItem): ApprovalDetailRow[] {
-  return [
-    { label: t('trade.common.applicationNo'), value: applicationNo(row) },
-    { label: t('trade.common.kind'), value: t('trade.kinds.sale') },
-    {
-      label: t('trade.common.member'),
-      value: row.mbrNm ? `${maskPersonName(row.mbrNm)} (${row.mbrNo ?? '-'})` : (row.mbrNo ?? '-'),
-    },
-    { label: t('trade.common.nplLot'), value: formatNplOrLotCode(row) },
-    ...(row.totEvlAmt && row.totEvlAmt > 0
-      ? [{ label: t('trade.common.appraisedValue'), value: formatAmount(row.totEvlAmt) }]
-      : []),
-  ];
-}
+/** null closed, `new` Register, else Edit of that application (`focusStaff`: from [Assign Staff]). */
+type FormState = null | 'new' | { id: string; focusStaff?: boolean };
 
 /** [Request Approval] of a list row: the application is read first. */
 function SaleApprovalRequestModal({
@@ -152,12 +131,10 @@ export default function SaleApplicationManagement() {
     list.sort,
   );
   const downloadExcel = useDownloadTradeApplicationsExcel();
-  const receipt = useReceiptTradeApplication();
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(null);
   const [formViewId, setFormViewId] = useState<string | null>(null);
-  const [assignRow, setAssignRow] = useState<TradeApplicationListItem | null>(null);
   const [requestRow, setRequestRow] = useState<TradeApplicationListItem | null>(null);
 
   // Opened from Approval Management: open the detail popup for the handed-off application.
@@ -170,21 +147,6 @@ export default function SaleApplicationManagement() {
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
-
-  const handleAssignStaff = async (empNo: string) => {
-    if (!assignRow) return;
-    try {
-      await receipt.mutateAsync({
-        kind: 'sale',
-        id: assignRow.srvcAplyId,
-        tkcgEmpNo: empNo,
-      });
-      toast.success(t('messages.trade.received'));
-      setAssignRow(null);
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
 
   const handleSearch = () => {
     if (isInvalidPeriod(list.draft.period)) {
@@ -247,7 +209,6 @@ export default function SaleApplicationManagement() {
           title: t('trade.common.document'),
           key: 'document',
           width: 210,
-          align: 'center',
           sorter: true,
           render: (_v, row) => {
             const info = deriveDocumentInfo(row);
@@ -281,12 +242,13 @@ export default function SaleApplicationManagement() {
             if (action === 'ASSIGN_STAFF') {
               return (
                 <ActionButton
+                  className={styles.rowAction}
                   size="small"
                   intent="quaternary"
                   appearance="outlined"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setAssignRow(row);
+                    setForm({ id: row.srvcAplyId, focusStaff: true });
                   }}
                 >
                   {t('trade.common.assignStaff')}
@@ -296,6 +258,7 @@ export default function SaleApplicationManagement() {
             if (action === 'REQUEST_APPROVAL') {
               return (
                 <ActionButton
+                  className={styles.rowAction}
                   size="small"
                   intent="quaternary"
                   appearance="outlined"
@@ -403,7 +366,7 @@ export default function SaleApplicationManagement() {
       dataIndex: 'prpDsplPrc',
       key: 'prpDsplPrc',
       width: 160,
-      align: 'center',
+      align: 'right',
       sorter: true,
       render: (v?: number, row?: TradeApplicationListItem) => formatAskingPrice(v, row?.crncCd),
     },
@@ -535,34 +498,39 @@ export default function SaleApplicationManagement() {
           srvcAplyId={detailId}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
-          onEdit={(detail) => setForm(detail)}
+          onEdit={() => setForm({ id: detailId })}
         />
       )}
 
-      {form && (
+      {form === 'new' && (
         <SaleApplicationFormPopup
-          detail={form === 'new' ? null : form}
-          // [Cancel] and a saved edit go back to the details, a registration to the list.
+          detail={null}
           onClose={() => setForm(null)}
           onSaved={() => setForm(null)}
         />
       )}
+      {/* Closing Edit goes back to what was behind it: the details, or the list. */}
+      {form && form !== 'new' && (
+        <ApplicationEditLoader
+          key={form.id}
+          kind="sale"
+          id={form.id}
+          title={t('trade.saleApplication.form.editTitle')}
+          onClose={() => setForm(null)}
+        >
+          {(detail) => (
+            <SaleApplicationFormPopup
+              detail={detail}
+              focusStaff={form.focusStaff}
+              onClose={() => setForm(null)}
+              onSaved={() => setForm(null)}
+            />
+          )}
+        </ApplicationEditLoader>
+      )}
 
       {formViewId && (
         <ApplicationFormPopup srvcAplyId={formViewId} onClose={() => setFormViewId(null)} />
-      )}
-
-      {assignRow && (
-        <AssignOfficerPopup
-          atrzProcCd={RECEIPT_PROCESS}
-          stpNo={RECEIPT_OFFICER_STEP}
-          title={t('trade.saleApplication.assignStaffTitle')}
-          confirmText={t('trade.saleApplication.assignStaffConfirm')}
-          details={rowSummaryDetails(t, assignRow)}
-          submitting={receipt.isPending}
-          onSubmit={(empNo) => void handleAssignStaff(empNo)}
-          onClose={() => setAssignRow(null)}
-        />
       )}
 
       {requestRow && (

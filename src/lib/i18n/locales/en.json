@@ -1053,8 +1053,6 @@
         "WEB": "Online",
         "MANL": "Offline"
       },
-      "assignStaffTitle": "Assign Staff",
-      "assignStaffConfirm": "Save",
       "form": {
         "registerTitle": "Register Debt Sale Brokerage Application",
         "editTitle": "Edit Debt Sale Brokerage Application",
