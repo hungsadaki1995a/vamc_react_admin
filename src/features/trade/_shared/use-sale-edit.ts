@@ -111,8 +111,20 @@ interface SaleValues {
   buyer: string;
 }
 
+/** Final price and sale contract date of the purchase contract of the same NPL, '' without one. */
+function purchaseValues(d: BrokerageContract) {
+  const purchase = d.saleResult?.purchaseResult;
+  return {
+    price: purchase?.rltrPrc == null ? '' : String(purchase.rltrPrc),
+    date: isoDate(purchase?.trdCnclsDt),
+    /** A price in another currency is not proposed, and always differs. */
+    sameCurrency: purchase?.crncCd === d.crncCd,
+  };
+}
+
 export function useSaleResultForm(d: BrokerageContract, kind: BrokerageKind) {
   const result = d.saleResult;
+  const bought = purchaseValues(d);
   const stored: SaleValues = {
     price: result?.rltrPrc == null ? '' : String(result.rltrPrc),
     date: isoDate(result?.trdCnclsDt),
@@ -122,13 +134,27 @@ export function useSaleResultForm(d: BrokerageContract, kind: BrokerageKind) {
   const [typed, setTyped] = useState<SaleValues | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Partial<Record<'price' | 'date' | 'handover', string>>>({});
-  const values = typed ?? stored;
+  // A value not saved yet is proposed from the purchase contract; it is stored by [Save] or the registration.
+  const initial: SaleValues = result?.registered
+    ? stored
+    : {
+        ...stored,
+        price: stored.price || (bought.sameCurrency ? bought.price : ''),
+        date: stored.date || bought.date,
+      };
+  const values = typed ?? initial;
 
   return {
     values,
     file,
     errors,
-    dirty: !!file || (!!typed && !isSameQuery(typed, stored)),
+    /** Values that are not those of the purchase contract: the registration warns, it does not refuse. */
+    differs: {
+      price:
+        !!bought.price && (!bought.sameCurrency || Number(values.price) !== Number(bought.price)),
+      date: !!bought.date && values.date !== bought.date,
+    },
+    dirty: !!file || !isSameQuery(values, stored),
     change: (patch: Partial<SaleValues>) => {
       setTyped({ ...values, ...patch });
       setErrors({});
