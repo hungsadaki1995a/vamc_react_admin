@@ -94,7 +94,7 @@ const columns: TableColumnsType<AuctionItem> = [
     width: 150,
     align: 'center',
     sorter: true,
-    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
+    render: (_v, row) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(row)} />,
   },
   {
     title: 'Auction Result',
