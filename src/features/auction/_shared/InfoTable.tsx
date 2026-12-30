@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { search as searchIcon } from '@/assets/images';
 import TextArea from '@/components/inputs/TextArea';
+import { numberText } from './auction-constants';
 import styles from './auction.module.scss';
 
 // Numbered sections and label / value tables of the auction popups. A row holds one to three fields.
@@ -108,11 +110,12 @@ export function SearchBox({
   invalid?: boolean;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       className={`${styles.box} ${styles.searchBox}`}
-      aria-label={value ? `${label}: ${value}` : `Search ${label}`}
+      aria-label={value ? `${label}: ${value}` : t('auction.search.target', { target: label })}
       data-invalid={invalid || undefined}
       disabled={disabled}
       onClick={onOpen}
@@ -151,7 +154,7 @@ export function CountedTextArea({
         onChange={(e) => onChange(e.target.value)}
       />
       <div className={styles.counter}>
-        <em>{value.length.toLocaleString('en-US')}</em> / {max.toLocaleString('en-US')}
+        <em>{numberText(value.length)}</em> / {numberText(max)}
       </div>
     </div>
   );

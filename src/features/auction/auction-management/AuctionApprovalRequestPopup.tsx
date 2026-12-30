@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Popup from '@/components/common/popup/Popup';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { ApprovalSummary, EmployeePickField } from '@/features/approval/_shared/ApprovalParts';
@@ -24,6 +25,7 @@ export default function AuctionApprovalRequestPopup({
   auction,
   onClose,
 }: AuctionApprovalRequestPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const requestApproval = useRequestAuctionApproval();
   const [approverEmpNo, setApproverEmpNo] = useState(auction.approverEmpNo ?? '');
@@ -48,30 +50,39 @@ export default function AuctionApprovalRequestPopup({
     <Popup
       open
       width={640}
-      title="Request Approval"
+      title={t('auction.actions.requestApproval')}
       footerAlign="right"
       onCancel={onClose}
       onConfirm={() => void handleSubmit()}
-      confirmText="Request Approval"
+      cancelText={t('common.cancel')}
+      confirmText={t('auction.actions.requestApproval')}
       confirmLoading={requestApproval.isPending}
       confirmDisabled={!confirmed || !approverEmpNo}
     >
       <ApprovalSummary
         rows={[
-          { label: 'Approval Stage', value: 'Auction Notice Posting' },
-          { label: 'Notice No.', value: auction.ntcNo ?? auction.auctnNo },
-          { label: 'Auction Name', value: auction.auctnNm },
-          { label: 'NPL', value: nplText(auction) },
-          { label: 'Collateral', value: auctionTargetText(auction) },
-          { label: 'Starting Price', value: moneyText(auction.lowstBidPrc, auction.crncCd) },
           {
-            label: 'Auction Date',
+            label: t('auction.fields.approvalStage'),
+            value: t('auction.form.noticePostingApproval'),
+          },
+          { label: t('auction.fields.noticeNo'), value: auction.ntcNo ?? auction.auctnNo },
+          { label: t('auction.fields.auctionName'), value: auction.auctnNm },
+          { label: t('auction.fields.npl'), value: nplText(auction) },
+          { label: t('auction.fields.collateral'), value: auctionTargetText(auction) },
+          {
+            label: t('auction.fields.startingPrice'),
+            value: moneyText(auction.lowstBidPrc, auction.crncCd),
+          },
+          {
+            label: t('auction.fields.auctionDate'),
             value: `${formatSysDateTime(auction.auctnBgngDt)} ~ ${formatSysDateTime(auction.auctnEndDt)}`,
           },
         ]}
       />
       <div className={styles.field}>
-        <label className={`${styles.fieldLabel} ${styles.required}`}>Approver</label>
+        <label className={`${styles.fieldLabel} ${styles.required}`}>
+          {t('auction.fields.approver')}
+        </label>
         <EmployeePickField
           value={approverEmpNo}
           onChange={(empNo) => {
@@ -87,7 +98,7 @@ export default function AuctionApprovalRequestPopup({
         {error && <div className={styles.fieldError}>{error}</div>}
       </div>
       <AppCheckbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)}>
-        I have checked the auction information and request approval to post the notice.
+        {t('auction.form.requestConfirmation')}
       </AppCheckbox>
     </Popup>
   );

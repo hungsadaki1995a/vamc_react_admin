@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BidderItem } from '@/api/auction/auction-api';
 import { errorMessage } from '@/utils/system-utils';
@@ -19,6 +20,7 @@ export interface ForcedRemovalPopupProps {
 }
 
 export default function ForcedRemovalPopup({ auctnNo, bidder, onClose }: ForcedRemovalPopupProps) {
+  const { t } = useTranslation();
   const { alert } = useSysDialogs();
   const removeBidder = useRemoveBidder(auctnNo);
   const [reason, setReason] = useState('');
@@ -41,22 +43,24 @@ export default function ForcedRemovalPopup({ auctnNo, bidder, onClose }: ForcedR
   return (
     <AuctionPopup
       width={600}
-      title="Forced Removal"
-      heading="Remove this bidder?"
+      title={t('auction.actions.forcedRemoval')}
+      heading={t('auction.live.removeQuestion')}
       onCancel={onClose}
       onSubmit={() => void handleSubmit()}
-      submitText="Forced Removal"
+      submitText={t('auction.actions.forcedRemoval')}
       submitting={removeBidder.isPending}
     >
       <div className={`${styles.lead} ${styles.leadBelowTitle}`}>
-        Target : {bidder.bdrNo} {bidder.aplcntNm}
+        {t('auction.live.target', { bdrNo: bidder.bdrNo, name: bidder.aplcntNm ?? '' })}
       </div>
       <div className={styles.reason}>
-        <div className={`${styles.reasonLabel} ${styles.required}`}>Removal Reason</div>
+        <div className={`${styles.reasonLabel} ${styles.required}`}>
+          {t('auction.fields.removalReason')}
+        </div>
         <CountedTextArea
-          label="Removal Reason"
+          label={t('auction.fields.removalReason')}
           max={REASON_MAX}
-          placeholder="Enter removal reason"
+          placeholder={t('auction.live.removalPlaceholder')}
           value={reason}
           invalid={Boolean(error)}
           onChange={(value) => {

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import dayjs from 'dayjs';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
@@ -11,7 +13,6 @@ import type { AuctionItem, LiveAuctionAction, LiveAuctionSummary } from '@/api/a
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
 import {
-  AUCTION_PHASE_LABELS,
   AUCTION_RESULT,
   AUCTION_STATUS,
   TASK_STATUS,
@@ -23,6 +24,8 @@ import {
   isAuctionEnded,
   isLiveStatus,
   moneyText,
+  numberText,
+  phaseText,
   timeText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
@@ -59,11 +62,11 @@ import styles from '../_shared/auction.module.scss';
 
 type SubPopup = 'monitor' | 'history' | 'resend' | AuctionDocumentKind | null;
 
-const STEP_TITLES = [
-  'Awaiting Auction',
-  'Auction in Progress',
-  'Auction Result',
-  'Auction Follow-up',
+const stepTitlesOf = (t: TFunction) => [
+  codeText(AUCTION_STATUS, 'AWAITING'),
+  codeText(AUCTION_STATUS, 'IN_PROGRESS'),
+  t('auction.fields.auctionResult'),
+  t('auction.sections.followUp'),
 ];
 
 export interface LiveAuctionDetailPopupProps {
@@ -78,6 +81,7 @@ export default function LiveAuctionDetailPopup({
   canWrite,
   onClose,
 }: LiveAuctionDetailPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { alert, confirm } = useSysDialogs();
   const { auctnNo } = auction;
@@ -108,7 +112,8 @@ export default function LiveAuctionDetailPopup({
         action === 'start'
           ? AUCTION_MESSAGES.confirmStartLive(auctnNo)
           : AUCTION_MESSAGES.confirmCloseLive(auctnNo),
-      okText: action === 'start' ? 'Start Auction' : 'Close Auction',
+      okText:
+        action === 'start' ? t('auction.actions.startAuction') : t('auction.actions.closeAuction'),
       danger: action === 'close',
       onOk: async () => {
         try {
@@ -171,7 +176,7 @@ export default function LiveAuctionDetailPopup({
     if (!request) return;
     confirm({
       content: AUCTION_MESSAGES.confirmComplete,
-      okText: 'Auction Completed',
+      okText: t('auction.actions.completeAuction'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -190,10 +195,11 @@ export default function LiveAuctionDetailPopup({
     completed ? <CodeBadge specs={TASK_STATUS} code="Y" /> : null;
   const phase = (index: number) =>
     index === 3 && summary?.cmptnDt ? 'completed' : phaseOf(index, current);
+  const stepTitles = stepTitlesOf(t);
   /** Props shared by the four step blocks. */
   const block = (index: number) => ({
     number: index + 1,
-    title: STEP_TITLES[index],
+    title: stepTitles[index],
     phase: phase(index),
     open: blocks.isOpen(index),
     disabled: index > current,
@@ -204,17 +210,21 @@ export default function LiveAuctionDetailPopup({
   const won = auctionResultOf(summary?.auctnSttsCd) === 'WON';
   const drawn = summary?.awrdMthCd === 'DR';
   const phaseLabel = isLiveStatus(summary?.auctnSttsCd)
-    ? AUCTION_PHASE_LABELS[summary?.auctnPhsCd ?? '']
+    ? phaseText(summary?.auctnPhsCd)
     : undefined;
 
   return (
     <AuctionPopup
-      title="Live Auction Management Detail"
-      headingActions={<SysButton onClick={() => setSubPopup('history')}>View History</SysButton>}
+      title={t('auction.titles.liveDetail')}
+      headingActions={
+        <SysButton onClick={() => setSubPopup('history')}>
+          {t('auction.actions.viewHistory')}
+        </SysButton>
+      }
       onCancel={form ? closeForm : onClose}
-      cancelText={form ? 'Cancel' : 'Close'}
+      cancelText={form ? t('common.cancel') : t('common.close')}
       onSubmit={form ? () => void handleSave() : canEdit ? startEdit : undefined}
-      submitText={form ? 'Save' : 'Edit'}
+      submitText={form ? t('common.save') : t('common.edit')}
       submitting={saveFollowUp.isPending}
       extraActions={
         canWrite &&
@@ -226,7 +236,7 @@ export default function LiveAuctionDetailPopup({
                 loading={startLiveAuction.isPending}
                 onClick={() => handleControl('start')}
               >
-                Start Auction
+                {t('auction.actions.startAuction')}
               </SysButton>
             )}
             {can('CLOSE') && (
@@ -235,7 +245,7 @@ export default function LiveAuctionDetailPopup({
                 loading={closeLiveAuction.isPending}
                 onClick={() => handleControl('close')}
               >
-                Close Auction
+                {t('auction.actions.closeAuction')}
               </SysButton>
             )}
           </>
@@ -250,7 +260,7 @@ export default function LiveAuctionDetailPopup({
             <AuctionSummary
               items={[
                 {
-                  label: 'Auction No.',
+                  label: t('auction.fields.auctionNo'),
                   value: summary.auctnNo,
                   badge: <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(summary)} />,
                   sub: phaseLabel ? (
@@ -260,40 +270,52 @@ export default function LiveAuctionDetailPopup({
                       <PhaseTimeLeft summary={summary} receivedAt={dataUpdatedAt} />
                     </>
                   ) : (
-                    <>Ends {timeText(summary.auctnEndDt)}</>
+                    t('auction.live.ends', { time: timeText(summary.auctnEndDt) })
                   ),
                 },
-                { label: 'Auction Name', value: summary.auctnNm ?? auction.auctnNm },
                 {
-                  label: 'Winning Price',
-                  value: moneyText(summary.scsbdAmt, currency),
-                  sub: summary.winnerNm && `Winning Bidder ${summary.winnerNm}`,
+                  label: t('auction.fields.auctionName'),
+                  value: summary.auctnNm ?? auction.auctnNm,
                 },
-                { label: 'Auction Date', value: formatSysDateTime(summary.auctnBgngDt) },
-                { label: 'Staff in Charge', value: auction.picNm || '-' },
+                {
+                  label: t('auction.fields.winningPrice'),
+                  value: moneyText(summary.scsbdAmt, currency),
+                  sub:
+                    summary.winnerNm && t('auction.live.winningBidder', { name: summary.winnerNm }),
+                },
+                {
+                  label: t('auction.fields.auctionDate'),
+                  value: formatSysDateTime(summary.auctnBgngDt),
+                },
+                { label: t('auction.fields.staffInCharge'), value: auction.picNm || '-' },
               ]}
             />
 
             <StepCards
               onSelect={blocks.goTo}
               steps={[
-                [{ label: 'Bidding Room Open', value: done(isRoomOpened(summary)) }],
-                [{ label: 'Bid', value: done(current > 1 && Boolean(summary.actlBgngDt)) }],
+                [{ label: t('auction.fields.roomOpen'), value: done(isRoomOpened(summary)) }],
+                [
+                  {
+                    label: t('auction.fields.bid'),
+                    value: done(current > 1 && Boolean(summary.actlBgngDt)),
+                  },
+                ],
                 // Only the highest bidder of a regular auction answers.
                 [
                   {
-                    label: 'Award Response',
+                    label: t('auction.fields.awardResponse'),
                     value: ended && (!won || drawn) ? '-' : done(won),
                   },
                 ],
                 [
                   {
-                    label: 'Minutes Signature',
+                    label: t('auction.fields.minutesSignature'),
                     value: ended && !won ? '-' : done(Boolean(followUp?.sgndCpySttsCd)),
                   },
                 ],
               ].map((items, index) => ({
-                title: STEP_TITLES[index],
+                title: stepTitles[index],
                 phase: phase(index),
                 disabled: index > current,
                 items,
@@ -301,24 +323,24 @@ export default function LiveAuctionDetailPopup({
             />
 
             <CollapsibleBlock {...block(0)}>
-              <InfoSection number={1} title="Bidding Room">
+              <InfoSection number={1} title={t('auction.sections.biddingRoom')}>
                 <InfoTable>
                   <InfoRow>
-                    <InfoField label="Notice Start" look="box">
+                    <InfoField label={t('auction.fields.noticeStart')} look="box">
                       {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
                     </InfoField>
-                    <InfoField label="Application Deadline" look="box">
+                    <InfoField label={t('auction.fields.applicationDeadline')} look="box">
                       {formatSysDateTime(auction.aplyEndDt)}
                     </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label="Bidding Room Open" look="box">
+                    <InfoField label={t('auction.fields.roomOpen')} look="box">
                       {formatSysDateTime(roomOpenAt(summary.auctnBgngDt))}
                     </InfoField>
-                    <InfoField label="Auction Start" look="box">
+                    <InfoField label={t('auction.fields.auctionStart')} look="box">
                       {formatSysDateTime(summary.auctnBgngDt)}
                     </InfoField>
-                    <InfoField label="Auction End" look="box">
+                    <InfoField label={t('auction.fields.auctionEnd')} look="box">
                       {formatSysDateTime(summary.auctnEndDt)}
                     </InfoField>
                   </InfoRow>
@@ -326,24 +348,26 @@ export default function LiveAuctionDetailPopup({
               </InfoSection>
               <InfoSection
                 number={2}
-                title="Present"
+                title={t('auction.fields.present')}
                 actions={
                   canWrite && (
                     <SysButton
                       disabled={current !== 0 || !can('RESEND_ROOM_PASSWORD')}
                       onClick={() => setSubPopup('resend')}
                     >
-                      Resend Bidding Room Password
+                      {t('auction.actions.resendPassword')}
                     </SysButton>
                   )
                 }
               >
                 <InfoTable>
                   <InfoRow>
-                    <InfoField label="Present">{summary.presentCount ?? 0}</InfoField>
+                    <InfoField label={t('auction.fields.present')}>
+                      {summary.presentCount ?? 0}
+                    </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label="Participation Confirmed">
+                    <InfoField label={t('auction.fields.confirmedBidders')}>
                       {summary.registeredCount ?? 0}
                     </InfoField>
                   </InfoRow>
@@ -353,28 +377,36 @@ export default function LiveAuctionDetailPopup({
 
             <CollapsibleBlock
               {...block(1)}
-              action={<SysButton onClick={() => setSubPopup('monitor')}>Live Bid Status</SysButton>}
+              action={
+                <SysButton onClick={() => setSubPopup('monitor')}>
+                  {t('auction.titles.liveBidStatus')}
+                </SysButton>
+              }
             >
-              <InfoSection number={1} title="Live Status">
+              <InfoSection number={1} title={t('auction.sections.liveStatus')}>
                 <InfoTable>
                   <InfoRow>
-                    <InfoField label="Current Highest Bid">
+                    <InfoField label={t('auction.fields.currentHighestBid')}>
                       {moneyText(summary.currentHighestBid, currency)}
                     </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label="Bid">
-                      {(summary.totalBids ?? 0).toLocaleString('en-US')}
+                    <InfoField label={t('auction.fields.bidCount')}>
+                      {numberText(summary.totalBids ?? 0)}
                     </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label="Participants">
-                      Present {summary.presentCount ?? 0} / Participation Confirmed{' '}
-                      {summary.registeredCount ?? 0}
+                    <InfoField label={t('auction.fields.participants')}>
+                      {t('auction.live.participants', {
+                        present: numberText(summary.presentCount ?? 0),
+                        confirmed: numberText(summary.registeredCount ?? 0),
+                      })}
                     </InfoField>
                   </InfoRow>
                   <InfoRow>
-                    <InfoField label="Auction End">{timeText(summary.auctnEndDt)}</InfoField>
+                    <InfoField label={t('auction.fields.auctionEnd')}>
+                      {timeText(summary.auctnEndDt)}
+                    </InfoField>
                   </InfoRow>
                 </InfoTable>
               </InfoSection>
@@ -388,24 +420,24 @@ export default function LiveAuctionDetailPopup({
             <CollapsibleBlock {...block(2)}>
               <InfoSection
                 number={1}
-                title="Auction Result"
+                title={t('auction.fields.auctionResult')}
                 actions={
                   <>
                     {can('RECORD') && (
                       <SysButton onClick={() => setSubPopup('record')}>
-                        View Auction Record
+                        {t('auction.actions.viewRecord')}
                       </SysButton>
                     )}
                     {can('CERTIFICATE') && (
                       <>
                         <SysButton onClick={() => setSubPopup('certificate')}>
-                          Winning Bid Certificate
+                          {t('auction.titles.winningCertificate')}
                         </SysButton>
                         <SysButton
                           loading={openMinutes.isPending}
                           onClick={() => openMinutes.mutate(auctnNo)}
                         >
-                          View Auction Minutes
+                          {t('auction.actions.viewMinutes')}
                         </SysButton>
                       </>
                     )}
@@ -414,31 +446,33 @@ export default function LiveAuctionDetailPopup({
               >
                 <InfoTable>
                   <InfoRow>
-                    <InfoField label="Auction Result" look="control">
+                    <InfoField label={t('auction.fields.auctionResult')} look="control">
                       <div className={styles.inline}>
                         <ReadonlyBox width={102}>
                           {codeText(AUCTION_RESULT, auctionResultOf(summary.auctnSttsCd))}
                         </ReadonlyBox>
                         <ReadonlyBox>
                           {ended ? formatSysDateTime(summary.actlEndDt) : '-'}
-                          {ended && drawn && ' Draw'}
+                          {ended && drawn && ` ${t('auction.live.draw')}`}
                         </ReadonlyBox>
                       </div>
                     </InfoField>
                   </InfoRow>
                   {won && (
                     <InfoRow>
-                      <InfoField label="Winning Bidder" look="box">
+                      <InfoField label={t('auction.fields.winningBidder')} look="box">
                         {summary.winnerNm || '-'}
                       </InfoField>
-                      <InfoField label="Winning Price" look="box">
+                      <InfoField label={t('auction.fields.winningPrice')} look="box">
                         {amountText(summary.scsbdAmt)}
                       </InfoField>
                     </InfoRow>
                   )}
                   {auction.itrpRsn && (
                     <InfoRow>
-                      <InfoField label="Suspension Reason">{auction.itrpRsn}</InfoField>
+                      <InfoField label={t('auction.fields.suspensionReason')}>
+                        {auction.itrpRsn}
+                      </InfoField>
                     </InfoRow>
                   )}
                 </InfoTable>
@@ -505,10 +539,11 @@ function PhaseTimeLeft({
   summary: LiveAuctionSummary;
   receivedAt: number;
 }) {
+  const { t } = useTranslation();
   const now = useNow();
-  if (!summary.phsEndDt) return <>Time Left -</>;
+  if (!summary.phsEndDt) return <>{t('auction.live.timeLeft', { time: '-' })}</>;
   const remaining = dayjs(summary.phsEndDt).valueOf() - serverNowOf(summary, receivedAt, now);
-  return <>Time Left {countdownText(remaining)}</>;
+  return <>{t('auction.live.timeLeft', { time: countdownText(remaining) })}</>;
 }
 
 /** Answer of the highest bidder; no answer in time counts as a confirmation. */
@@ -521,29 +556,33 @@ function AwardResponse({
   receivedAt: number;
   currency: string;
 }) {
+  const { t } = useTranslation();
   const resumed = summary.auctnPhsCd === 'RB' && isLiveStatus(summary.auctnSttsCd);
   const answeredAt = summary.awrdRspnDt ? ` (${formatSysDateTime(summary.awrdRspnDt)})` : '';
   return (
-    <InfoSection number={2} title="Award Response">
+    <InfoSection number={2} title={t('auction.fields.awardResponse')}>
       <InfoTable>
         <InfoRow>
-          <InfoField label="Award Response">
+          <InfoField label={t('auction.fields.awardResponse')}>
             {isAuctionEnded(summary.auctnSttsCd) ? (
-              `${summary.awrdRspnCd === 'NR' ? 'Confirmed automatically, no response' : 'Confirmed'}${answeredAt}`
+              `${t(summary.awrdRspnCd === 'NR' ? 'auction.live.confirmedAutomatically' : 'auction.live.confirmed')}${answeredAt}`
             ) : resumed ? (
-              `Declined${answeredAt}`
+              `${t('auction.live.declined')}${answeredAt}`
             ) : (
               <>
-                Awaiting Response (<PhaseTimeLeft summary={summary} receivedAt={receivedAt} />)
+                {t('auction.live.awaitingResponse')} (
+                <PhaseTimeLeft summary={summary} receivedAt={receivedAt} />)
               </>
             )}
           </InfoField>
         </InfoRow>
         {resumed && (
           <InfoRow>
-            <InfoField label="Resumed">
-              Next highest price {moneyText(summary.nextHighestPrice, currency)}, 3-minute
-              resumption (ends {timeText(summary.phsEndDt)})
+            <InfoField label={t('auction.fields.resumed')}>
+              {t('auction.live.resumption', {
+                price: moneyText(summary.nextHighestPrice, currency),
+                time: timeText(summary.phsEndDt),
+              })}
             </InfoField>
           </InfoRow>
         )}

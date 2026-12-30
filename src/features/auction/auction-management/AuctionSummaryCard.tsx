@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import type { AuctionItem } from '@/api/auction/auction-api';
 import { formatSysDateTime } from '@/utils/system-utils';
@@ -6,6 +7,7 @@ import {
   AUCTION_RESULT,
   NOTICE_STATUS,
   auctionResultOf,
+  badgeSpecs,
   depositAmountOf,
   moneyText,
   hasNoAuctionNo,
@@ -20,7 +22,7 @@ import type { CodeBadgeSpec } from '../_shared/auction-constants';
 /** The draft is blue here and grey in the lists (design). */
 const SUMMARY_NOTICE_STATUS: Record<string, CodeBadgeSpec> = {
   ...NOTICE_STATUS,
-  DRAFT: { ...NOTICE_STATUS.DRAFT, color: 'blue' },
+  ...badgeSpecs('noticeStatus', { DRAFT: { color: 'blue', variant: 'filled' } }),
 };
 
 /** "24-11-2026 10:00 ~ 10:30"; the end keeps its date when it is another day. */
@@ -41,17 +43,18 @@ export default function AuctionSummaryCard({
   /** Staff in Charge of a new auction. */
   picNm?: string;
 }) {
+  const { t } = useTranslation();
   const currency = auction?.crncCd ?? 'VND';
   const deposit = depositAmountOf(auction?.lowstBidPrc, auction?.granteAmtRt);
   const result = auctionResultOf(auction?.auctnSttsCd);
   const numbered = auction && !hasNoAuctionNo(auction);
-  const noticeType = auction ? noticeTypeText(auction) : 'New Notice';
+  const noticeType = noticeTypeText(auction ?? {});
   return (
     <AuctionSummary
       items={[
         {
-          label: 'Auction No.',
-          value: numbered ? auction.auctnNo : 'Created after approval',
+          label: t('auction.fields.auctionNo'),
+          value: numbered ? auction.auctnNo : t('auction.form.createdAfterApproval'),
           badge: (
             <>
               <CodeBadge specs={SUMMARY_NOTICE_STATUS} code={auction?.noticeSttsCd ?? 'DRAFT'} />
@@ -61,17 +64,20 @@ export default function AuctionSummaryCard({
           sub: auction && !numbered ? `${noticeType} (${auction.ntcNo})` : noticeType,
         },
         {
-          label: 'Auction Name',
+          label: t('auction.fields.auctionName'),
           value: auction?.auctnNm || '-',
-          sub: auction?.cltrAstCd && `Collateral ${auction.cltrAstCd}`,
+          sub: auction?.cltrAstCd && `${t('auction.fields.collateral')} ${auction.cltrAstCd}`,
         },
         {
-          label: 'Starting Price',
+          label: t('auction.fields.startingPrice'),
           value: moneyText(auction?.lowstBidPrc, currency),
-          sub: deposit === undefined ? undefined : `Deposit ${moneyText(deposit, currency)}`,
+          sub:
+            deposit === undefined
+              ? undefined
+              : `${t('auction.fields.deposit')} ${moneyText(deposit, currency)}`,
         },
-        { label: 'Auction Date', value: auctionDateText(auction) },
-        { label: 'Staff in Charge', value: (auction?.picNm ?? picNm) || '-' },
+        { label: t('auction.fields.auctionDate'), value: auctionDateText(auction) },
+        { label: t('auction.fields.staffInCharge'), value: (auction?.picNm ?? picNm) || '-' },
       ]}
     />
   );

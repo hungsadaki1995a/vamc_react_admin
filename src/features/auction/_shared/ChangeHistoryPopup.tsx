@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
+import i18n from '@/lib/i18n';
 import { SysTable } from '@/components/common/sys-ui/SysListUi';
 import type { AuctionChange } from '@/api/auction/auction-api';
+import { codeLabel } from '@/lib/i18n/code-label';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import {
   BIDDER_DEPOSIT_STATUS,
@@ -16,17 +19,14 @@ import styles from './auction.module.scss';
 
 const DEPOSIT = { ...BIDDER_DEPOSIT_STATUS, ...DEPOSIT_PROCESSING };
 
-/** AUCTN_CHG_ITEM_CD → label, and the labels of its before / after codes. */
-const CHANGES: Record<string, { label: string; values?: Record<string, { label: string }> }> = {
-  RMVL: { label: 'Forced Removal' },
-  REENT: { label: 'Re-entry' },
-  EXTN: { label: 'Extension' },
-  IDNTY: { label: 'Identity Check', values: TASK_STATUS },
-  DCMNT: { label: 'Document Submission', values: BIDDER_DOCUMENT_STATUS },
-  DPST: { label: 'Deposit Payment', values: DEPOSIT },
-  FEE: { label: 'Participation Fee Payment', values: BIDDER_DEPOSIT_STATUS },
-  WTHDR: { label: 'Participation Withdrawal', values: BIDDER_QUALIFICATION },
-  DPRCS: { label: 'Deposit Processing', values: DEPOSIT },
+/** AUCTN_CHG_ITEM_CD (`auction.changeItems`) → labels of its before / after codes. */
+const CHANGE_VALUES: Record<string, Record<string, { label: string }>> = {
+  IDNTY: TASK_STATUS,
+  DCMNT: BIDDER_DOCUMENT_STATUS,
+  DPST: DEPOSIT,
+  FEE: BIDDER_DEPOSIT_STATUS,
+  WTHDR: BIDDER_QUALIFICATION,
+  DPRCS: DEPOSIT,
 };
 
 function changeText(
@@ -34,9 +34,12 @@ function changeText(
   withBidder: boolean,
 ) {
   if (chgItemCd === 'EXTN') {
-    return `End Time : ${formatSysDateTime(bfrVal)} → ${formatSysDateTime(aftVal)}`;
+    return i18n.t('auction.history.endTime', {
+      before: formatSysDateTime(bfrVal),
+      after: formatSysDateTime(aftVal),
+    });
   }
-  const values = CHANGES[chgItemCd]?.values;
+  const values = CHANGE_VALUES[chgItemCd];
   const nameOf = (code?: string) => (code ? (values?.[code]?.label ?? code) : '-');
   const lines = [
     withBidder && bdrNo,
@@ -62,38 +65,39 @@ export default function ChangeHistoryPopup({
   withBidder = false,
   onClose,
 }: ChangeHistoryPopupProps) {
+  const { t } = useTranslation();
   const columns: TableColumnsType<AuctionChange> = [
     {
-      title: 'Date',
+      title: t('auction.fields.changedAt'),
       dataIndex: 'chgDt',
       width: 170,
       align: 'center',
       render: (v?: string) => formatSysDateTime(v, { withSeconds: true }),
     },
     {
-      title: 'Change',
+      title: t('auction.fields.changeItem'),
       dataIndex: 'chgItemCd',
       width: 180,
       align: 'center',
-      render: (v: string) => CHANGES[v]?.label ?? v,
+      render: (v: string) => codeLabel('auction.changeItems', v),
     },
     {
-      title: 'Details',
+      title: t('auction.fields.changeDetails'),
       key: 'details',
       render: (_v, row) => <span className={styles.multiline}>{changeText(row, withBidder)}</span>,
     },
     {
-      title: 'Changed By',
+      title: t('auction.fields.changedBy'),
       dataIndex: 'chgByNm',
       width: 160,
       align: 'center',
-      render: (v?: string) => v || 'System',
+      render: (v?: string) => v || t('auction.history.system'),
     },
   ];
   // Rows have no key of their own and never change while the popup is open.
   const rows = (changes ?? []).map((row, index) => ({ ...row, key: index }));
   return (
-    <AuctionPopup title="View History" width={820} onCancel={onClose}>
+    <AuctionPopup title={t('auction.actions.viewHistory')} width={820} onCancel={onClose}>
       {error && !changes ? (
         <div className={styles.notice}>{errorMessage(error)}</div>
       ) : (
