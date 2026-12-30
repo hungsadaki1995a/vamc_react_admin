@@ -3322,6 +3322,8 @@
     "effectiveDate": "Effective Date",
     "basis": "Basis",
     "eGDecisionNumberAndDate": "e.g. decision number and date",
+    "basisEnglish": "Basis (English)",
+    "basisEnglishPlaceholder": "Shown to English readers; leave empty to show the basis above",
     "notes": "Notes",
     "feeItemContent": "Fee Item Content",
     "fee": "Fee",

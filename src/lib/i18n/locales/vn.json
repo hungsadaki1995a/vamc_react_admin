@@ -3322,6 +3322,8 @@
     "effectiveDate": "Ngày hiệu lực",
     "basis": "Căn cứ",
     "eGDecisionNumberAndDate": "Ví dụ: số và ngày quyết định",
+    "basisEnglish": "Căn cứ (tiếng Anh)",
+    "basisEnglishPlaceholder": "Hiển thị cho người đọc tiếng Anh; để trống sẽ hiển thị căn cứ ở trên",
     "notes": "Ghi chú",
     "feeItemContent": "Nội dung mục phí",
     "fee": "Phí",

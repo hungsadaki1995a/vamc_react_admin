@@ -18,7 +18,8 @@ import { useFeeSchedule, useSaveFeeSchedule } from './use-fees';
 import styles from './fee-management.module.scss';
 
 // Fee Management - Fee Schedule popup (VPA090103P02): one shared record shown at the bottom of the
-// user Fee Guide (VPW03020601). Loads GET /platform/fees/schedule, then shows Effective Date / Basis / Notes.
+// user Fee Guide (VPW03020601). Loads GET /platform/fees/schedule, then shows Effective Date / Basis /
+// Basis (English) / Notes.
 // [Edit] is always enabled: E01 when Effective Date is empty, otherwise PUT /platform/fees/schedule and close.
 
 dayjs.extend(customParseFormat);
@@ -26,6 +27,7 @@ dayjs.extend(customParseFormat);
 interface FeeScheduleState {
   effectiveDate: Dayjs | null;
   basis: string;
+  basisEn: string;
   notes: string;
 }
 
@@ -40,6 +42,7 @@ function toFormValues(schedule: FeeSchedule): FeeScheduleState {
   return {
     effectiveDate: date?.isValid() ? date : null,
     basis: schedule.basis ?? '',
+    basisEn: schedule.basisEn ?? '',
     notes: schedule.notes ?? '',
   };
 }
@@ -87,6 +90,7 @@ function FeeScheduleForm({
       await saveSchedule.mutateAsync({
         effectiveDate: values.effectiveDate.format(API_DATE_DMY),
         basis: values.basis.trim(),
+        basisEn: values.basisEn.trim(),
         notes: values.notes,
       });
       toast.success(SYS_MESSAGES.updated);
@@ -123,6 +127,14 @@ function FeeScheduleForm({
             maxLength={500}
             placeholder={t('system.eGDecisionNumberAndDate')}
             onChange={(e) => patch({ basis: e.target.value })}
+          />
+        </SysField>
+        <SysField label={t('system.basisEnglish')}>
+          <TextInput
+            value={values.basisEn}
+            maxLength={500}
+            placeholder={t('system.basisEnglishPlaceholder')}
+            onChange={(e) => patch({ basisEn: e.target.value })}
           />
         </SysField>
         <SysField label={t('system.notes')}>
