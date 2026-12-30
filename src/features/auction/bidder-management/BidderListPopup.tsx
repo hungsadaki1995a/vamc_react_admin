@@ -190,7 +190,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
       <InfoSection number={1} title={t('auction.sections.basicInformation')}>
         <InfoTable>
           <InfoRow>
-            <InfoField label={t('auction.fields.auctionStaff')} look="box" width={409}>
+            <InfoField label={t('auction.fields.auctionStaff')} look="box" width={408}>
               {auction.picNm || '-'}
             </InfoField>
             <InfoField label={t('auction.fields.noticeStatus')} look="box" width={409}>
@@ -201,7 +201,7 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
             </InfoField>
           </InfoRow>
           <InfoRow>
-            <InfoField label={t('auction.fields.auctionNo')} look="box" width={409}>
+            <InfoField label={t('auction.fields.auctionNo')} look="box" width={408}>
               {auction.auctnNo}
             </InfoField>
             <InfoField label={t('auction.fields.auctionName')} look="box">
@@ -270,15 +270,17 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
             columns={columnsOf(t)}
             dataSource={rows}
             loading={isFetching}
-            scroll={{ x: 1598 }}
+            scroll={{ x: 1599 }}
             sort={list.sort}
             onSortChange={list.setSort}
-            selectedRowKey={bdrNo}
+            rowClassName={(row) =>
+              row.bdrNo === bdrNo ? `${styles.openRow} ${styles.opened}` : styles.openRow
+            }
             onRowClick={(row) => setBdrNo(row.bdrNo)}
             rowSelection={
               canWrite
                 ? {
-                    columnWidth: 38,
+                    columnWidth: 39,
                     selectedRowKeys: selected,
                     onChange: (keys) => setSelectedKeys(keys.map(String)),
                     getCheckboxProps: (row) => ({ disabled: !row.refundPending }),
