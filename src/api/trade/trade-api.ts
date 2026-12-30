@@ -810,18 +810,14 @@ export const cancelTradeApplication = (kind: TradeAppKind, id: string, reason: s
   apiPost<unknown>(`${application(kind, id)}/cancel`, { reason });
 
 /**
- * I11-3: the officer asks for the receipt approval (DCOK). Purchase and consulting use the approver stored on the
- * application, so their body holds the comment only.
+ * I11-3: the officer asks for the receipt approval (DCOK). It goes to the approver stored on the application, so the
+ * body holds the comment only.
  */
 export const requestTradeApplicationApproval = (
   kind: TradeAppKind,
   id: string,
   body: ApprovalRequestBody,
-) =>
-  apiPost<unknown>(
-    `${application(kind, id)}/approval`,
-    kind === 'sale' ? body : { comment: body.comment },
-  );
+) => apiPost<unknown>(`${application(kind, id)}/approval`, { comment: body.comment });
 
 /** Employees selectable as officer in charge (`PROC_<prefix>_RCPT` step 2). */
 export const getTradeOfficerCandidates = (kind: TradeAppKind) =>
