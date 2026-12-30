@@ -149,13 +149,12 @@ export default function ConsultingContractManagement() {
     width: number,
     render: (row: Row) => React.ReactNode,
     align: 'left' | 'center' | 'right' = 'center',
-    sorter = true,
   ) => ({
     title: columnTitle,
     key,
     width,
     align,
-    sorter,
+    sorter: true,
     render: (_: unknown, row: Row) => render(row),
   });
 
@@ -212,32 +211,26 @@ export default function ConsultingContractManagement() {
       ],
     },
     column(bc('contractNo'), 'srvcCtrtNo', 150, (row) => row.srvcCtrtNo || '-'),
-    column(
-      bc('contract'),
-      'contract',
-      100,
-      (row) =>
-        row.executedCopyYn === 'Y' ? (
-          <button
-            type="button"
-            className={listStyles.iconButton}
-            aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setViewId(row.srvcCtrtCd);
-            }}
-          >
-            <img src={reportIcon} alt="" width={16} height={16} />
-          </button>
-        ) : (
-          '-'
-        ),
-      'center',
-      false,
+    column(bc('contract'), 'executedCopyYn', 100, (row) =>
+      row.executedCopyYn === 'Y' ? (
+        <button
+          type="button"
+          className={listStyles.iconButton}
+          aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setViewId(row.srvcCtrtCd);
+          }}
+        >
+          <img src={reportIcon} alt="" width={16} height={16} />
+        </button>
+      ) : (
+        '-'
+      ),
     ),
-    column(cc('consultingType'), 'cnsltTyCd', 160, typeText, 'center', false),
+    column(cc('consultingType'), 'cnsltTyCd', 160, typeText),
     column(bc('counterparty'), 'mbrNm', 180, (row) => row.mbrNm || '-', 'left'),
-    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-', 'center', false),
+    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-'),
     column(
       t('trade.common.companyAffiliation'),
       'companyNm',
@@ -252,7 +245,6 @@ export default function ConsultingContractManagement() {
       190,
       (row) => moneyText(row.feeAmt, row.crncCd),
       'right',
-      false,
     ),
     column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-'),
     column(cc('reportDeadline'), 'reportDeadlineDmy', 200, deadline),

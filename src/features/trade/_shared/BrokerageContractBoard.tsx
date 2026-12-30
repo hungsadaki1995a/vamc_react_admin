@@ -163,13 +163,12 @@ export default function BrokerageContractBoard({
     width: number,
     render: (row: Row) => React.ReactNode,
     align: 'left' | 'center' | 'right' = 'center',
-    sorter = true,
   ) => ({
     title: columnTitle,
     key,
     width,
     align,
-    sorter,
+    sorter: true,
     render: (_: unknown, row: Row) => render(row),
   });
 
@@ -228,44 +227,29 @@ export default function BrokerageContractBoard({
       ],
     },
     column(bc('contractNo'), 'srvcCtrtNo', 150, (row) => row.srvcCtrtNo || '-'),
-    column(
-      bc('contract'),
-      'contract',
-      100,
-      (row) =>
-        row.executedCopyYn === 'Y' ? (
-          <button
-            type="button"
-            className={listStyles.iconButton}
-            aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setViewId(row.srvcCtrtCd);
-            }}
-          >
-            <img src={reportIcon} alt="" width={16} height={16} />
-          </button>
-        ) : (
-          '-'
-        ),
-      'center',
-      false,
+    column(bc('contract'), 'executedCopyYn', 100, (row) =>
+      row.executedCopyYn === 'Y' ? (
+        <button
+          type="button"
+          className={listStyles.iconButton}
+          aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setViewId(row.srvcCtrtCd);
+          }}
+        >
+          <img src={reportIcon} alt="" width={16} height={16} />
+        </button>
+      ) : (
+        '-'
+      ),
     ),
     column(bc('endDate'), 'ctrtEndDmy', 190, endDate),
     ...(kind === 'sale'
-      ? [
-          column(
-            bc('contractType'),
-            'ctrtSeCd',
-            200,
-            (row) => contractTypeText(row.ctrtSeCd),
-            'center',
-            false,
-          ),
-        ]
+      ? [column(bc('contractType'), 'ctrtSeCd', 200, (row) => contractTypeText(row.ctrtSeCd))]
       : []),
     column(bc('counterparty'), 'mbrNm', 180, (row) => row.mbrNm || '-', 'left'),
-    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-', 'center', false),
+    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-'),
     column(
       t('trade.common.companyAffiliation'),
       'companyNm',
