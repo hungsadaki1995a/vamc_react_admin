@@ -38,6 +38,7 @@ import {
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
   DEFAULT_CURRENCY,
+  hasLoanPeriod,
   toFieldErrors,
   toFormFiles,
   toFormValues,
@@ -60,13 +61,13 @@ import styles from './npl-management.module.scss';
 
 dayjs.extend(customParseFormat);
 
-// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No., Credit
-// Term and the creditor; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
+// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No. and the
+// creditor; Credit Term only when the loan dates do not tell it; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
 // Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values;
 // the server links the debtor by FI Customer No., then by CIC Customer No.
 // TODO(schema): no OCR service yet: an attached document is only added to Related Files.
 
-const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo', 'creditTerm'];
+const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
 const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(
@@ -163,13 +164,20 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     isRequired(key) && !values[key]?.trim()
       ? t('messages.npl.cicRequired', { item: NPL_FIELDS[key].label })
       : undefined;
+  const creditTermError =
+    values.creditTerm?.trim() || hasLoanPeriod(values)
+      ? undefined
+      : t('messages.npl.nplTermRequired');
   const creditorError = creditor ? undefined : t('messages.npl.cicRequired', { item: 'Creditor' });
   const salePairError =
     Boolean(values.saleDt) !== Boolean(values.finalPrice)
       ? t('messages.npl.nplSalePair')
       : undefined;
-  const shownError = (key: NplFieldKey) =>
-    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
+  const shownError = (key: NplFieldKey) => {
+    if (!checked) return undefined;
+    const error = key === 'creditTerm' ? creditTermError : fieldError(key);
+    return error ?? serverErrors[key];
+  };
 
   const submit = async () => {
     if (!creditor) return;
@@ -199,7 +207,8 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
 
   const handleSubmit = () => {
     setChecked(true);
-    if (REQUIRED_FIELDS.some(fieldError) || creditorError || salePairError) return;
+    if (REQUIRED_FIELDS.some(fieldError) || creditTermError || creditorError || salePairError)
+      return;
     // C02: the sale result turns the NPL into Sale Completed.
     if (values.saleDt && values.finalPrice && npl?.bndSttsCd !== SOLD) {
       dialog.confirm({

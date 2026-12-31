@@ -671,6 +671,7 @@
       "cicOverwrite": "This data is already registered. Overwrite it with the entered values?",
       "cicOverwriteOk": "Overwrite",
       "nplSalePair": "Please enter the Sale Completion Date and Final Sale Price together.",
+      "nplTermRequired": "Please select the Credit Term, or enter both the Loan Disbursement Date and the Debt Assumption Agreement End Date (not earlier).",
       "nplDebtorNotFound": "No debtor was linked: no single debtor matches the FI Customer No. or CIC Customer No.",
       "nplOcrInvalidFile": "Only JPG, PNG, PDF files of 10MB or less can be uploaded.",
       "nplOcrUnavailable": "Automatic recognition is not available yet. The document was added to Related Files. Please enter the values manually.",

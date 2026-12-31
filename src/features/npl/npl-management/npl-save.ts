@@ -89,11 +89,22 @@ const toIsoDate = (value: string) => {
 /** Platform term of the CIC codes with a fixed term; 04 is decided by the server from the loan dates. */
 const PLATFORM_TERMS: Record<string, string> = { '01': 'SHTM', '02': 'LTRM', '03': 'LTRM' };
 
-/** A CIC code goes with its platform term; an untouched platform term is sent back alone. */
+/** Both loan dates are given, in order: the server can tell the platform term without a Credit Term. */
+export function hasLoanPeriod(values: NplValues): boolean {
+  const from = dayjs(values.loanDisbDt ?? '', SYS_DATE_FORMAT, true);
+  const to = dayjs(values.assumEndDt ?? '', SYS_DATE_FORMAT, true);
+  return from.isValid() && to.isValid() && !to.isBefore(from);
+}
+
+/**
+ * A CIC code goes with its platform term; an untouched platform term is sent back alone; an empty Credit Term clears
+ * the code and the server takes the platform term from the loan dates.
+ */
 function toTermFields(
   term: string,
   npl?: NplDetail,
 ): Pick<SaveNplRequest, 'crdTrmCd' | 'bndMtrySeCd'> {
+  if (!term) return { crdTrmCd: '', bndMtrySeCd: undefined };
   if (!npl?.crdTrmCd && term === npl?.bndMtrySeCd) {
     return { crdTrmCd: undefined, bndMtrySeCd: term };
   }
