@@ -22,6 +22,7 @@ import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { NPL_DELETION_PROCESS } from '@/api/npl/npl-api';
 import type { NplCollateral, NplDetail } from '@/api/npl/npl-api';
+import ApprovalInformation from '../_shared/ApprovalInformation';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
@@ -308,6 +309,7 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
         {relatedFiles.length > 0 && (
           <NplFileSection title="Related Files" files={relatedFiles.map(toSavedFile)} />
         )}
+        <ApprovalInformation approval={detail.deletionApproval} />
         <div className={styles.audit}>
           <span>
             Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}

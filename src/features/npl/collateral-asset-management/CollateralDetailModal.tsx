@@ -13,6 +13,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { COLLATERAL_DELETION_PROCESS } from '@/api/npl/npl-api';
 import type { CollateralAssetDetail } from '@/api/npl/npl-api';
+import ApprovalInformation from '../_shared/ApprovalInformation';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
@@ -287,6 +288,7 @@ export default function CollateralDetailModal({
         {files.media.length > 0 && <MediaSection files={files.media} />}
         {files.legal.length > 0 && <NplFileSection title="Legal Documents" files={files.legal} />}
 
+        <ApprovalInformation approval={detail.deletionApproval} />
         <div className={shared.audit}>
           <span>
             Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}

@@ -60,6 +60,20 @@ export interface NplItem {
   delByNm?: string;
 }
 
+/** Latest deletion approval of an NPL or a collateral asset. */
+export interface DeletionApproval {
+  atrzHstryId?: string;
+  atrzTrgtSeCd?: 'NPL_DEL' | 'CLTR_DEL';
+  atrzNo?: string;
+  atrzSttsCd?: 'INPROGRESS' | 'COMPLETED' | 'REJECTED';
+  /** Masked by the server. */
+  approverNm?: string;
+  requestedAt?: string;
+  /** Approval or rejection time; null while in approval. */
+  decidedAt?: string | null;
+  rejectReason?: string | null;
+}
+
 export interface NplCreditor {
   crdtrCd?: string;
   fnstNm?: string;
@@ -132,6 +146,8 @@ export interface NplDetail extends NplItem {
     approverNm?: string;
     reason?: string;
   } | null;
+  /** Null when the deletion was never requested. */
+  deletionApproval?: DeletionApproval | null;
   /** Y while an auction locks the NPL: an edit answers 409 NPL014. */
   inAuctnYn?: 'Y' | 'N';
   /** Y once that auction is awarded: only a save with the Sale Information passes. */
@@ -460,6 +476,8 @@ export interface CollateralAssetDetail {
     requestedAt?: string;
     reason?: string;
   } | null;
+  /** Null when the deletion was never requested. */
+  deletionApproval?: DeletionApproval | null;
   crtDt?: string;
   crtByNm?: string;
   crtSrcCd?: string;
