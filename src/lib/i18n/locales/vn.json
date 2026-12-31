@@ -654,7 +654,7 @@
       "maxFiles": "Chỉ được tải lên tối đa {{max}} tệp."
     },
     "npl": {
-      "lotLocked": "Không thể thay đổi thành phần của lô đang giao dịch hoặc có khoản nợ đã bán.",
+      "lotLocked": "Không thể thay đổi thành phần của lô đang giao dịch hoặc có khoản nợ hoàn tất bán.",
       "lotTemplateError": "Vui lòng tải lên tệp mẫu lô.",
       "lotSelect": "Vui lòng chọn một lô ở bên trái.",
       "lotNplLimit": "Mỗi lô có tối đa {{max}} khoản nợ.",
@@ -677,7 +677,7 @@
       "nplOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu đã được thêm vào Tệp liên quan. Vui lòng nhập thủ công.",
       "nplOcrReplace": "Đính kèm thêm tài liệu sẽ thay các giá trị đã nhập bằng giá trị nhận dạng được. Bạn có muốn đính kèm?",
       "nplSuspendConfirm": "Tạm dừng công bố? Mục này sẽ không còn hiển thị trên nền tảng.",
-      "nplSoldConfirm": "Chuyển sang Đã bán? Nếu đang công bố, mục này sẽ bị gỡ khỏi nền tảng.",
+      "nplSoldConfirm": "Chuyển sang Hoàn tất bán? Nếu đang công bố, mục này sẽ bị gỡ khỏi nền tảng.",
       "nplDeleteConfirm": "Yêu cầu xóa? Nếu được phê duyệt, NPL sẽ bị xóa; khách hàng nợ và tài sản bảo đảm liên quan chỉ bị hủy liên kết.",
       "nplDeleteInLot": "Không thể xóa NPL thuộc lô. Vui lòng gỡ khỏi lô rồi xóa.",
       "nplDeleteInBrokerage": "Không thể xóa NPL đang trong quá trình môi giới hoặc đấu giá trực tuyến.",
