@@ -112,14 +112,7 @@ function MemberDetails({ row, session, onView, showNotice }: DetailProps) {
   const mbrNo = row.item.mbrNo ?? session?.target?.mbrNo ?? row.item.atrzTrgtId;
   const { data: member } = useMemberDetail(mbrNo);
 
-  const restoration = row.document === 'memberRestoration';
-  const approved = session?.atrzSttsCd === 'COMPLETED';
-  const status = member?.basic?.mbrSttsNm ?? member?.mbrSttsNm ?? '-';
-  const deleted = t('approval.management.deleted');
-  // TODO(schema): the status before deletion is not sent, so it is known only while the member still has it.
-  const change = restoration
-    ? `${deleted} → ${approved ? status : '-'}`
-    : `${approved ? '-' : status} → ${deleted}`;
+  const change = `${session?.target?.bfrMbrSttsNm ?? '-'} → ${session?.target?.aftrMbrSttsNm ?? '-'}`;
 
   return (
     <Section

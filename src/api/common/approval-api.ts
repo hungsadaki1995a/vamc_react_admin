@@ -46,6 +46,9 @@ export interface ApprovalTargetSummary {
   mstCtrtNo?: string;
   mbrNo?: string;
   mbrNm?: string;
+  /** Member status before and after a deletion / restoration; omitted when it can no longer be told. */
+  bfrMbrSttsNm?: string;
+  aftrMbrSttsNm?: string;
   bndLotYn?: 'Y' | 'N';
   bndCd?: string;
   bndLotId?: string;

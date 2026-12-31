@@ -363,12 +363,12 @@ export function timeText(value?: string | null): string {
   return value ? dayjs(value).format('HH:mm') : '-';
 }
 
-/** Deposit = price × rate (%), rounded to the currency unit; undefined while either is missing. */
+/** Deposit = price × rate (%), to 2 decimals as on the server; undefined while either is missing. */
 export function depositAmountOf(price?: number | null, ratePercent?: number | null) {
   if (price === undefined || price === null || ratePercent === undefined || ratePercent === null) {
     return undefined;
   }
-  return Math.round((price * ratePercent) / 100);
+  return Math.round(Number((price * ratePercent).toFixed(4))) / 100;
 }
 
 /** Remaining time as `mm:ss`, with the hours in front from one hour on; `00:00` once it is over. */

@@ -2161,7 +2161,6 @@
       "title": "Approval Management",
       "results": "Results",
       "noResults": "No results found.",
-      "deleted": "Deleted",
       "filter": {
         "all": "All",
         "mineOnly": "My approvals only",
