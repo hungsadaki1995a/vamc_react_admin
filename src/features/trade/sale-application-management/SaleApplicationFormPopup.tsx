@@ -35,7 +35,7 @@ import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import ApplicationHistory from '../_shared/ApplicationHistory';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
-import { feeAmountText } from '../_shared/application-display';
+import { feeAmountText, isReceiver } from '../_shared/application-display';
 import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
 import ApplicationFormPopup from './ApplicationFormPopup';
@@ -350,6 +350,7 @@ export default function SaleApplicationFormPopup({
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const me = useAuthStore((s) => s.user);
+  const receiver = useAuthStore((s) => isReceiver(s.roles));
   const priceId = useId();
 
   // Stored application the form is compared with; read again when only a part of a save went through.
@@ -397,9 +398,12 @@ export default function SaleApplicationFormPopup({
     !detail?.availableActions || detail.availableActions.includes(action);
   const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
   const canUpdate = !isEdit || can('UPDATE');
-  const canStaff = !isEdit || can('RECEIVE') || can('CHANGE_OFFICER');
+  // Registering with a staff in charge is a receipt: Receiver role or administrator.
+  const canStaff = isEdit ? can('RECEIVE') || can('CHANGE_OFFICER') : receiver;
   // Registering for another staff in charge: only that person may save the document check afterwards.
-  const canDocuments = isEdit ? can('CHECK_DOCUMENTS') || isMe(staff) : !staff || isMe(staff);
+  const canDocuments = isEdit
+    ? can('CHECK_DOCUMENTS') || isMe(staff)
+    : receiver && (!staff || isMe(staff));
 
   // ── Derived values ──────────────────────────────────────────────────────────
   const linked: LinkedTarget | null = isEdit
