@@ -878,6 +878,7 @@ function MemberFormModalContent({
                       expiryDate: values.agentExpiryDate?.format('YYYY-MM-DD'),
                       attachments: toDocumentAttachments(agentFiles),
                     },
+                    permanentAddress: toAddressRequest(values.agentAddr),
                   },
                 },
               }
@@ -930,13 +931,13 @@ function MemberFormModalContent({
           await saveOfficer(created.mbrNo, values.staffInCharge);
       } else if (member) {
         // Files uploaded in this popup replace the stored document; they are sent with the session.
-        // `regSessionId` is not in the generated types yet (regenerate with `pnpm api:generate`).
+        // `regSessionId` and `dlgtUiiExprDmy` are not in the generated types yet (regenerate with `pnpm api:generate`).
         const hasNewFiles = [idFiles, corpFiles, agentFiles, poaFiles].some((list) =>
           list.some((f) => f.slot),
         );
         const storedId = (list: UploadedFileItem[], idx = 0) =>
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
-        const payload: UpdateMemberRequest & { regSessionId?: string } = {
+        const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
@@ -974,6 +975,7 @@ function MemberFormModalContent({
                 dlgtUiiNo: values.agentIdNumber,
                 dlgtUiiIssuInstNm: values.agentIssuingAuthority,
                 dlgtUiiIssuDmy: values.agentIssueDate?.format('DDMMYYYY'),
+                dlgtUiiExprDmy: values.agentExpiryDate?.format('DDMMYYYY'),
                 dlgtMctpvCd: values.agentAddr?.mctpvCd,
                 dlgtDistCd: values.agentAddr?.distCd,
                 dlgtDaddr: values.agentAddr?.daddr,

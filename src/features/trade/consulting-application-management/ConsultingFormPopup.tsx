@@ -44,6 +44,7 @@ import {
   dateText,
   dmyText,
   editRights,
+  isReceiver,
   memberTypeText,
   saveQuestions,
   statusText,
@@ -90,6 +91,7 @@ export default function ConsultingFormPopup({
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const me = useAuthStore((s) => s.user);
+  const receiver = useAuthStore((s) => isReceiver(s.roles));
   const isEdit = d !== null;
   const offline = d?.aplyPathCd !== 'WEB';
 
@@ -118,7 +120,7 @@ export default function ConsultingFormPopup({
   const estimate = useConsultingFeeEstimate(fee, crncCd);
 
   // ── What the signed-in employee may change ──────────────────────────────────
-  const rights = editRights(d);
+  const rights = editRights(d, receiver);
   const { status, closed, pendingApproval } = rights;
   const canUpdate = rights.update;
   const canStaff = rights.staff;

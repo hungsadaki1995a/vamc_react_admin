@@ -150,8 +150,15 @@ export function approvalOf(detail: TradeApplicationDetail) {
   };
 }
 
-/** What the signed-in employee may change in Register / Edit (older servers send no list of actions). */
-export function editRights(detail: TradeApplicationDetail | null) {
+/** Roles that assign the staff in charge of a new application (403 TRD119 for anyone else). */
+export const isReceiver = (roles: string[]) =>
+  roles.some((role) => /^(ROLE_)?(RCPT|ADMIN)$/i.test(role));
+
+/**
+ * What the signed-in employee may change in Register / Edit (older servers send no list of actions). Registering
+ * with a staff in charge is a receipt, and the document check belongs to that staff: both need the Receiver role.
+ */
+export function editRights(detail: TradeApplicationDetail | null, receiver: boolean) {
   const can = (action: string) =>
     !detail?.availableActions || detail.availableActions.includes(action);
   const status = detail ? displayStatusOf(detail) : undefined;
@@ -162,9 +169,10 @@ export function editRights(detail: TradeApplicationDetail | null) {
     closed,
     pendingApproval,
     update: !detail || (!closed && !pendingApproval && can('UPDATE')),
-    staff: !detail || (!closed && (can('RECEIVE') || can('CHANGE_OFFICER'))),
-    documents:
-      !detail || (!closed && !pendingApproval && (can('CHECK_DOCUMENTS') || can('RECEIVE'))),
+    staff: detail ? !closed && (can('RECEIVE') || can('CHANGE_OFFICER')) : receiver,
+    documents: detail
+      ? !closed && !pendingApproval && (can('CHECK_DOCUMENTS') || can('RECEIVE'))
+      : receiver,
     discontinue: !!detail && !closed && !pendingApproval && can('CANCEL'),
     requestApproval: can('REQUEST_APPROVAL'),
   };
