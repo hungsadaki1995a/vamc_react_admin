@@ -12,6 +12,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-utils';
 import type { CicRow } from '@/api/npl/cic-api';
 import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
+import { useDateValidation } from '../_shared/use-date-validation';
 import { useCodeGroups } from '../_shared/use-code-groups';
 import { useDistricts, useProvinces } from '../collateral-asset-management/use-collateral-assets';
 import CicFieldInput from './CicFieldInput';
@@ -20,6 +21,9 @@ import {
   CIC_CODE_GROUPS,
   CIC_LABEL_WIDTH,
   CIC_POPUP_WIDTH,
+  cicFieldLabel,
+  cicGroupTitle,
+  cicNumberError,
   fieldOptions,
   storedLabel,
   toCicRequest,
@@ -55,6 +59,7 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   const wards = useDistricts(values.mctpvCd);
   const save = useSaveCicRow(config.sheet);
 
+  const dates = useDateValidation();
   const sections = visibleSections(config, values);
   const isKey = (key: string) => config.keyFields.includes(key);
   const isRequired = (key: string) => Boolean(config.fields[key].required);
@@ -72,16 +77,18 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
     else change({ [key]: value });
   };
 
+  const inputError = (key: string) =>
+    dates.error(key) ?? cicNumberError(config.fields[key], values[key], key);
   /** E01 for every empty required (*) item of the shown areas; the key of an edited row cannot change. */
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    for (const key of sections.flatMap((section) => section.fields)) {
+    const visible = sections.flatMap((section) => section.fields);
+    for (const key of visible) {
       if (!isRequired(key) || (row && isKey(key)) || (values[key] ?? '').trim()) continue;
-      const { formLabel, label } = config.fields[key];
-      next[key] = t('messages.npl.cicRequired', { item: formLabel ?? label });
+      next[key] = t('messages.npl.cicRequired', { item: cicFieldLabel(key, config.fields[key]) });
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return Object.keys(next).length === 0 && !visible.some(inputError);
   };
 
   const submit = async (overwrite: boolean) => {
@@ -133,9 +140,9 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   return (
     <SysFormModal
       open
-      title={row ? 'CIC Data Edit' : 'CIC Data Register'}
+      title={row ? t('npl.cic.editTitle') : t('npl.cic.registerTitle')}
       width={CIC_POPUP_WIDTH}
-      submitText={row ? 'Edit' : 'Register'}
+      submitText={row ? t('npl.common.edit') : t('npl.common.register')}
       submitting={save.isPending}
       onSubmit={() => {
         if (validate()) void submit(false);
@@ -143,21 +150,28 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
       onCancel={onClose}
     >
       {sections.map((section) => (
-        <SysFormSection key={section.title} title={section.formTitle ?? section.title}>
+        <SysFormSection
+          key={section.title}
+          title={cicGroupTitle(section.formTitle ?? section.title)}
+        >
           <SysFieldGrid labelWidth={CIC_LABEL_WIDTH}>
             {section.fields.map((key) => {
               const field = config.fields[key];
+              const err = inputError(key) ?? errors[key];
               return (
                 <SysField
                   key={key}
-                  label={field.formLabel ?? field.label}
+                  label={cicFieldLabel(key, field)}
                   required={isRequired(key)}
-                  error={errors[key]}
+                  error={err}
                 >
                   <CicFieldInput
+                    fieldKey={key}
                     field={field}
-                    value={values[key] ?? (key === 'rowNo' ? 'Auto-numbered' : '')}
+                    dateProps={field.type === 'date' ? dates.inputProps(key) : undefined}
+                    value={values[key] ?? (key === 'rowNo' ? t('npl.common.autoNumbered') : '')}
                     disabled={Boolean(row) && isKey(key)}
+                    invalid={Boolean(err)}
                     options={selectOptions(key)}
                     onChange={(value) => changeField(key, value)}
                     onPickBranch={() => setPicking(true)}

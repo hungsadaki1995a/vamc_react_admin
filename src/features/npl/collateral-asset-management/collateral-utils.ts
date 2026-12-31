@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ALL, SYS_DATE_FORMAT } from '@/config/sys-constants';
+import i18n from '@/lib/i18n';
 import type {
   CollateralAssetDetail,
   CollateralAssetItem,
@@ -26,21 +27,21 @@ export const MACHINERY = 'MMTB';
 /** CLTR_AST_LGL_STTS_CD "etc.". */
 export const LEGAL_ETC = 'E';
 
-export const YES_NO: CodeSelectOption[] = [
-  { value: 'Y', label: 'Yes' },
-  { value: 'N', label: 'No' },
+export const yesNoOptions = (): CodeSelectOption[] => [
+  { value: 'Y', label: i18n.t('npl.common.yes') },
+  { value: 'N', label: i18n.t('npl.common.no') },
 ];
-export const OWNED_BY: CodeSelectOption[] = [
-  { value: 'B', label: 'Owned by Borrower' },
-  { value: 'T', label: 'Owned by Third Party' },
+export const ownedByOptions = (): CodeSelectOption[] => [
+  { value: 'B', label: i18n.t('npl.collateral.options.ownedByBorrower') },
+  { value: 'T', label: i18n.t('npl.collateral.options.ownedByThirdParty') },
 ];
-export const NOTARIZED: CodeSelectOption[] = [
-  { value: 'N', label: 'Not Notarized' },
-  { value: 'Y', label: 'Notarized' },
+export const notarizedOptions = (): CodeSelectOption[] => [
+  { value: 'N', label: i18n.t('npl.collateral.options.notNotarized') },
+  { value: 'Y', label: i18n.t('npl.collateral.options.notarized') },
 ];
-export const REGISTERED: CodeSelectOption[] = [
-  { value: 'N', label: 'Not Registered' },
-  { value: 'Y', label: 'Registered' },
+export const registeredOptions = (): CodeSelectOption[] => [
+  { value: 'N', label: i18n.t('npl.collateral.options.notRegistered') },
+  { value: 'Y', label: i18n.t('npl.collateral.options.registered') },
 ];
 
 /** Label of a code; the code itself when the list does not have it. */
@@ -97,20 +98,24 @@ export function toCollateralSearch(filter: CollateralFilter): CollateralSearch {
 
 // ── Display ──────────────────────────────────────────────────────────────────
 
-/** List amounts are in VND mil. (37.350.000 VND → 37,35); another currency is shown in full with its code. */
+/** List amounts are in VND mil. (37.350.000 VND → 37,35); preserve precision for small non-zero values. */
 export function formatListAmount(value?: number | null, currency = 'VND'): string {
   if (value == null) return '-';
   if (currency !== 'VND') return `${formatMoney(value, currency)} ${currency}`;
-  return (value / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const inMillions = value / 1_000_000;
+  const maxDigits = Math.abs(value) > 0 && Math.abs(value) < 10_000 ? 6 : 2;
+  return inMillions.toLocaleString('vi-VN', { maximumFractionDigits: maxDigits });
 }
 
 /** `KN26083844 and 1 more`. */
 export const linkedNplText = ({ rprsBndCd, bndCnt = 0 }: CollateralAssetItem) =>
-  bndCnt > 1 ? `${rprsBndCd} and ${bndCnt - 1} more` : rprsBndCd;
+  bndCnt > 1 && rprsBndCd
+    ? i18n.t('npl.collateral.andMore', { code: rprsBndCd, count: bndCnt - 1 })
+    : rprsBndCd;
 
 /** Employee (masked by the server) or the user application. */
 export const changedBy = (name?: string | null, source?: string | null) =>
-  source === 'APLY' ? 'User Application' : name || '-';
+  source === 'APLY' ? i18n.t('npl.collateral.userApplication') : name || '-';
 
 /** 260 → 260,00; text that is not a plain number is shown as stored. */
 export function formatArea(value?: string | null): string | undefined {
@@ -141,7 +146,7 @@ export interface JointCustomer {
 const text = (value?: number | null) => (value == null ? undefined : String(value));
 
 export function toValues(asset?: CollateralAssetDetail): CollateralValues {
-  if (!asset) return {};
+  if (!asset) return { crncCd: 'VND' };
   const place = asset.characteristics?.[0] ?? {};
   return {
     cltrAstCd: asset.cltrAstCd,
@@ -156,6 +161,7 @@ export function toValues(asset?: CollateralAssetDetail): CollateralValues {
     cltrAstDtlClsfCd: asset.cltrAstDtlClsfCd,
     usePrpDsc: asset.usePrpDsc,
     curStsDsc: asset.curStsDsc,
+    crncCd: asset.crncCd ?? 'VND',
     totCltAmt: text(asset.totCltAmt),
     cltrScpAmt: text(asset.cltrScpAmt),
     rcntCltrWrthAmt: text(asset.rcntCltrWrthAmt),
@@ -237,7 +243,7 @@ export function toSaveRequest({
     cltrAstDtlClsfCd: values.cltrAstDtlClsfCd,
     usePrpDsc: str('usePrpDsc'),
     curStsDsc: str('curStsDsc'),
-    crncCd: asset?.crncCd ?? 'VND',
+    crncCd: values.crncCd || asset?.crncCd || 'VND',
     totCltAmt: amount('totCltAmt'),
     cltrScpAmt: amount('cltrScpAmt'),
     rcntCltrWrthAmt: amount('rcntCltrWrthAmt'),

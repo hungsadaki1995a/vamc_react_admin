@@ -26,6 +26,14 @@ import OcrAutoFill from '../_shared/OcrAutoFill';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
+import { decimalText, moneyError, numericError } from '../_shared/numeric-validation';
+import { safeTextError } from '../_shared/text-validation';
+import {
+  MAX_VALID_YEAR,
+  MIN_VALID_YEAR,
+  dateYearError,
+  useDateValidation,
+} from '../_shared/use-date-validation';
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -141,6 +149,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     setValues((current) => {
       const next = { ...current, [key]: value };
       for (const lower of LOWER_LEVELS[key] ?? []) next[lower] = undefined;
+      if (key === 'acinspYn' && value !== 'Y') next.acinspDt = undefined;
       return next;
     });
   };
@@ -158,34 +167,52 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   };
 
   // ── Validation (shown after the first [Register]) ──────────────────────────
+  const fieldLabel = (key: CollateralFieldKey) =>
+    t(`npl.collateral.fields.${key}`, { defaultValue: COLLATERAL_FIELDS[key].label });
   const isRequired = (key: CollateralFieldKey) => {
     if (key === 'crdCltCd' || key === 'cltrAstLclsfCd') return true;
     if (key === 'cltrAstTypeCd') return category !== OTHER_CATEGORY;
     return key === 'cltrAstLglSttsEtcCn' && values.cltrAstLglSttsCd === LEGAL_ETC;
   };
   const requiredMessage = (key: CollateralFieldKey) =>
-    t('messages.npl.cicRequired', { item: COLLATERAL_FIELDS[key].label });
+    t('messages.npl.cicRequired', { item: fieldLabel(key) });
+  const dates = useDateValidation();
+  const currency = values.crncCd || asset?.crncCd || 'VND';
+  const currencyOf = (field: CollateralField) => (field.vnd ? 'VND' : currency);
+  const inputError = (key: CollateralFieldKey) => {
+    const field: CollateralField = COLLATERAL_FIELDS[key];
+    const value = values[key];
+    if (field.type === 'amount') return moneyError(value, currencyOf(field));
+    if (key === 'ladr') return numericError(value, 'decimal', field.max ?? 20);
+    if (field.type === 'date') return dates.error(key) ?? dateYearError(value);
+    if (!field.type || field.type === 'text') return safeTextError(value);
+    return dates.error(key);
+  };
+  const jointCustomerError =
+    safeTextError(jointCustomer.number) ?? safeTextError(jointCustomer.name);
   const fieldError = (key: CollateralFieldKey): string | undefined => {
     if (isRequired(key) && !values[key]?.trim()) return requiredMessage(key);
-    if (
-      key === 'mnftrYr' &&
-      (isVehicle || isMachinery) &&
-      values.mnftrYr &&
-      !/^\d{4}$/.test(values.mnftrYr)
-    ) {
-      return t('messages.npl.cltrYear');
+    if (key === 'mnftrYr' && (isVehicle || isMachinery) && values.mnftrYr) {
+      if (!/^\d{4}$/.test(values.mnftrYr)) return t('messages.npl.cltrYear');
+      const year = Number(values.mnftrYr);
+      if (year < MIN_VALID_YEAR || year > MAX_VALID_YEAR) {
+        return t('messages.npl.validation.yearRange', {
+          min: MIN_VALID_YEAR,
+          max: MAX_VALID_YEAR,
+        });
+      }
     }
     return undefined;
   };
   const shownError = (key: CollateralFieldKey) =>
-    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
+    inputError(key) ?? (checked ? (fieldError(key) ?? serverErrors[key]) : undefined);
 
   const handleSubmit = async () => {
     setChecked(true);
-    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some((key) =>
-      fieldError(key),
+    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some(
+      (key) => inputError(key) ?? fieldError(key),
     );
-    if (invalid || !branch || branch.fnstCd == null) return;
+    if (invalid || jointCustomerError || !branch || branch.fnstCd == null) return;
     stored.current ??= toStoredFiles(asset);
     try {
       const result = await save.mutateAsync({
@@ -228,6 +255,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         return toOptions(childrenOf(tree, category, type));
       case 'cltrAstDtlClsfCd':
         return toOptions(childrenOf(tree, category, type, subType));
+      case 'crncCd':
       case 'cltTypCd':
       case 'acinspYn':
       case 'ownTypCd':
@@ -251,14 +279,12 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     const field: CollateralField = COLLATERAL_FIELDS[key];
     const value = values[key] ?? '';
 
-    if (key === 'cltrAstCd') return <TextInput value={value || 'Auto-numbered'} disabled />;
+    if (key === 'cltrAstCd') {
+      return <TextInput value={value || t('npl.common.autoNumbered')} disabled />;
+    }
     if (key === 'lat' || key === 'lng') {
       return (
-        <TextInput
-          value={value}
-          placeholder="Auto-filled when address location is checked"
-          disabled
-        />
+        <TextInput value={value} placeholder={t('npl.collateral.autoFilledAddress')} disabled />
       );
     }
     if (field.type === 'select') {
@@ -266,8 +292,8 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       return (
         <AppSelect<string>
           value={value || undefined}
-          placeholder="Select"
-          allowClear
+          placeholder={t('npl.common.select')}
+          allowClear={key !== 'crncCd'}
           showSearch={SEARCHABLE.has(key) ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
           options={options}
@@ -277,9 +303,12 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     }
     if (field.type === 'date') {
       const date = dayjs(value, SYS_DATE_FORMAT, true);
+      const dateDisabled = key === 'acinspDt' && values.acinspYn !== 'Y';
       return (
         <AppDatePicker
-          value={date.isValid() ? date : null}
+          {...dates.inputProps(key)}
+          value={dateDisabled ? null : date.isValid() ? date : null}
+          disabled={dateDisabled}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
           onChange={(next) => change(key, next ? next.format(SYS_DATE_FORMAT) : undefined)}
@@ -292,12 +321,34 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <>
           <AmountInput
             value={value}
-            currency={field.vnd ? 'VND' : (asset?.crncCd ?? 'VND')}
+            currency={currencyOf(field)}
+            invalid={Boolean(inputError(key))}
             alignRight={withUnit}
             onChange={(next) => change(key, next)}
           />
           {withUnit && <span className={shared.amountUnit}>VND</span>}
         </>
+      );
+    }
+    if (key === 'curStsDsc') {
+      const max = field.max ?? 2000;
+      return (
+        <div className={styles.textArea}>
+          <TextArea
+            value={value}
+            placeholder={t('npl.common.enter')}
+            maxLength={max}
+            status={shownError(key) ? 'error' : undefined}
+            style={TEXT_AREA_STYLE}
+            onChange={(event) => change(key, event.target.value)}
+          />
+          <div className={styles.count}>
+            <strong>
+              {value.length.toLocaleString('en-US')} / {max.toLocaleString('en-US')}
+            </strong>{' '}
+            {t('npl.collateral.characters')}
+          </div>
+        </div>
       );
     }
     if (key === 'cltrAstLglSttsEtcCn') {
@@ -306,31 +357,33 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <TextInput
           value={enabled ? value : ''}
           disabled={!enabled}
-          placeholder={enabled ? 'Enter' : 'Enter when Legal Status etc. is selected'}
+          placeholder={enabled ? t('npl.common.enter') : t('npl.collateral.legalEtcPlaceholder')}
           maxLength={field.max}
+          status={shownError(key) ? 'error' : undefined}
           onChange={(event) => change(key, event.target.value)}
         />
       );
     }
-    const normalize = (entered: string) => {
-      if (key === 'mnftrYr') return entered.replace(/\D/g, '');
-      return key === 'ladr' ? entered.replace(',', '.').replace(/[^\d.]/g, '') : entered;
-    };
+
     return (
       <>
         <TextInput
           value={value}
           disabled={key === 'crdCltCd' && codeLocked}
-          placeholder="Enter"
-          maxLength={field.max}
-          onChange={(event) => change(key, normalize(event.target.value))}
+          placeholder={t('npl.common.enter')}
+          status={shownError(key) ? 'error' : undefined}
+          inputMode={key === 'ladr' ? 'decimal' : key === 'mnftrYr' ? 'numeric' : undefined}
+          maxLength={key === 'ladr' || key === 'mnftrYr' ? undefined : field.max}
+          onChange={(event) =>
+            change(key, key === 'ladr' ? decimalText(event.target.value) : event.target.value)
+          }
         />
         {key === 'daddr' && (
           <SysButton
             className={styles.addressButton}
             onClick={() => dialog.info({ content: t('messages.npl.cltrAddressUnavailable') })}
           >
-            Check Address Location
+            {t('npl.collateral.checkAddressLocation')}
           </SysButton>
         )}
       </>
@@ -369,7 +422,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       <TextInput
         readOnly={!onClear}
         value={value}
-        placeholder="Select"
+        placeholder={t('npl.common.select')}
         allowClear={Boolean(onClear)}
         // Not typed: only the clear icon changes it.
         onChange={(event) => !event.target.value && onClear?.()}
@@ -381,9 +434,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   return (
     <SysFormModal
       open
-      title={editing ? 'Collateral Asset Edit' : 'Collateral Asset Register'}
+      title={editing ? t('npl.collateral.editTitle') : t('npl.collateral.registerTitle')}
       width={NPL_POPUP_WIDTH}
-      submitText={editing ? 'Edit' : 'Register'}
+      submitText={editing ? t('npl.common.edit') : t('npl.common.register')}
       submitting={save.isPending}
       onSubmit={() => void handleSubmit()}
       onCancel={onClose}
@@ -397,11 +450,11 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           }
         />
 
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.collateral.sections.basicInfo')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(['cltrAstCd', 'crdCltCd', 'lonCtrNum'])}
             <SysField
-              label={COLLATERAL_FIELDS.branchCd.label}
+              label={fieldLabel('branchCd')}
               required
               error={checked && branch?.fnstCd == null ? requiredMessage('branchCd') : undefined}
             >
@@ -411,7 +464,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 branchLocked,
               )}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.branchNm.label}>
+            <SysField label={fieldLabel('branchNm')}>
               {renderBranchInput(
                 [branch?.fnstNm, branch?.fnstBrnchNm].filter(Boolean).join(' - '),
                 'creditor',
@@ -422,13 +475,15 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Classification">{renderGrid(CLASSIFICATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.classification')}>
+          {renderGrid(CLASSIFICATION_FIELDS)}
+        </SysFormSection>
 
-        <SysFormSection title="Value Information">
+        <SysFormSection title={t('npl.collateral.sections.valueInfo')}>
           <div className={shared.stack}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
               {renderFields(VALUE_FIELDS)}
-              <SysField label="AI Estimated Price" span="full">
+              <SysField label={t('npl.collateral.aiEstimatedPrice')} span="full">
                 <div className={styles.aiPrice}>
                   <span>-</span>
                   <SysButton
@@ -436,20 +491,20 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                       dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })
                     }
                   >
-                    Calculate AI Estimated Price
+                    {t('npl.collateral.calculateAiPrice')}
                   </SysButton>
                 </div>
               </SysField>
             </SysFieldGrid>
             <NplFileSection
-              title="Evaluation Files"
+              title={t('npl.collateral.sections.evaluationFiles')}
               files={files.evaluation}
               onChange={handleDocuments('evaluation')}
             />
           </div>
         </SysFormSection>
 
-        <SysFormSection title="Rights Information">
+        <SysFormSection title={t('npl.collateral.sections.rightsInfo')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(
               [
@@ -462,7 +517,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               ],
               ['cltrAstLglSttsCd'],
             )}
-            <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
+            <SysField label={fieldLabel('jointBranch')}>
               {renderBranchInput(
                 [jointBranch?.fnstBrnchCd, jointBranch?.fnstBrnchNm].filter(Boolean).join(' '),
                 'joint',
@@ -470,19 +525,21 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 () => setJointBranch(null),
               )}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.jointCustomer.label}>
+            <SysField label={fieldLabel('jointCustomer')} error={jointCustomerError}>
               <TextInput
                 value={jointCustomer.number}
-                placeholder="Customer No."
+                placeholder={t('npl.collateral.customerNoPlaceholder')}
                 maxLength={100}
+                status={safeTextError(jointCustomer.number) ? 'error' : undefined}
                 onChange={(event) =>
                   setJointCustomer((current) => ({ ...current, number: event.target.value }))
                 }
               />
               <TextInput
                 value={jointCustomer.name}
-                placeholder="Customer Name"
+                placeholder={t('npl.collateral.customerNamePlaceholder')}
                 maxLength={200}
+                status={safeTextError(jointCustomer.name) ? 'error' : undefined}
                 onChange={(event) =>
                   setJointCustomer((current) => ({ ...current, name: event.target.value }))
                 }
@@ -491,28 +548,33 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Location">{renderGrid(LOCATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.location')}>
+          {renderGrid(LOCATION_FIELDS)}
+        </SysFormSection>
         {isVehicle && (
-          <SysFormSection title="Vehicle Information">{renderGrid(VEHICLE_FIELDS)}</SysFormSection>
+          <SysFormSection title={t('npl.collateral.sections.vehicleInfo')}>
+            {renderGrid(VEHICLE_FIELDS)}
+          </SysFormSection>
         )}
         {isMachinery && (
-          <SysFormSection title="Machinery/Equipment Information">
+          <SysFormSection title={t('npl.collateral.sections.machineryInfo')}>
             {renderGrid(MACHINERY_FIELDS, ['mnftrNtnNm'])}
           </SysFormSection>
         )}
 
-        <SysFormSection title="Description">
+        <SysFormSection title={t('npl.collateral.sections.description')}>
           <SysFieldGrid columns={1} labelWidth={DESCRIPTION_LABEL_WIDTH}>
             {DESCRIPTION_FIELDS.map((key) => {
-              const { label, max = 0 }: CollateralField = COLLATERAL_FIELDS[key];
+              const { max = 0 }: CollateralField = COLLATERAL_FIELDS[key];
               const value = values[key] ?? '';
               return (
-                <SysField key={key} label={label} error={shownError(key)}>
+                <SysField key={key} label={fieldLabel(key)} error={shownError(key)}>
                   <div className={styles.textArea}>
                     <TextArea
                       value={value}
-                      placeholder="Enter"
+                      placeholder={t('npl.common.enter')}
                       maxLength={max}
+                      status={shownError(key) ? 'error' : undefined}
                       style={TEXT_AREA_STYLE}
                       onChange={(event) => change(key, event.target.value)}
                     />
@@ -520,7 +582,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                       <strong>
                         {value.length.toLocaleString('en-US')} / {max.toLocaleString('en-US')}
                       </strong>{' '}
-                      characters
+                      {t('npl.collateral.characters')}
                     </div>
                   </div>
                 </SysField>
@@ -529,7 +591,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.collateral.sections.linkInfo')}>
           <LinkedNplTable npls={asset?.linkedNpls} />
           <div className={styles.guide}>{t('messages.npl.cltrLinkGuide')}</div>
         </SysFormSection>
@@ -539,7 +601,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           onChange={(media) => setFiles((current) => ({ ...current, media }))}
         />
         <NplFileSection
-          title="Legal Documents"
+          title={t('npl.collateral.sections.legalDocuments')}
           hint={t('messages.npl.cltrLegalGuide')}
           files={files.legal}
           onChange={handleDocuments('legal')}

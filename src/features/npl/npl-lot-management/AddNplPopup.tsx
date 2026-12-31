@@ -11,7 +11,11 @@ import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { errorMessage } from '@/utils/system-utils';
 import type { NplLotNpl } from '@/api/npl/npl-api';
-import { DISCLOSURE_BY_CODE, DISCLOSURE_STATUS, formatMoney } from '../npl-management/npl-utils';
+import {
+  DISCLOSURE_BY_CODE,
+  disclosureStatusLabel,
+  formatMoney,
+} from '../npl-management/npl-utils';
 import { LOT_NPL_MAX, lotCurrency } from './lot-utils';
 import { useNplLotCandidates } from './use-npl-lots';
 import styles from './npl-lot-management.module.scss';
@@ -24,56 +28,13 @@ interface Filter {
 }
 
 const INITIAL: Filter = { searchBy: 'bndCd', keyword: '' };
-const SEARCH_BY_LABELS: Record<Filter['searchBy'], string> = {
-  bndCd: 'NPL Code',
-  bndNm: 'NPL Name',
-};
-const SEARCH_BY_OPTIONS = Object.entries(SEARCH_BY_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
 /** Longest keyword the server takes. */
 const KEYWORD_MAX: Record<Filter['searchBy'], number> = { bndCd: 10, bndNm: 200 };
 
 const disclosureText = (code?: string) => {
   const status = code ? DISCLOSURE_BY_CODE[code] : undefined;
-  return status ? DISCLOSURE_STATUS[status].label : code || '-';
+  return status ? disclosureStatusLabel(status) : code || '-';
 };
-
-const COLUMNS: TableColumnsType<NplLotNpl> = [
-  { title: 'NPL Code', dataIndex: 'bndCd', sorter: true, width: 140, align: 'center' },
-  {
-    title: 'NPL Name',
-    dataIndex: 'bndNm',
-    sorter: true,
-    ellipsis: true,
-    render: (v?: string) => v || '-',
-  },
-  {
-    title: 'Debtor',
-    dataIndex: 'rprsDbtrCd',
-    sorter: true,
-    width: 130,
-    align: 'center',
-    render: (v?: string) => v || '-',
-  },
-  {
-    title: 'Proposed Sale Price',
-    dataIndex: 'prpDspslPrc',
-    sorter: true,
-    width: 153,
-    align: 'right',
-    render: (v: number | undefined, row) => formatMoney(v, row.crncCd || undefined),
-  },
-  {
-    title: 'Disclosure Status',
-    dataIndex: 'expsrSttsCd',
-    sorter: true,
-    width: 144,
-    align: 'center',
-    render: disclosureText,
-  },
-];
 
 const sameCurrency = (npl: NplLotNpl, currency?: string) =>
   !currency || !npl.crncCd || npl.crncCd === currency;
@@ -143,13 +104,62 @@ export default function AddNplPopup({
     onAdd(picked);
   };
 
+  const searchByLabels: Record<Filter['searchBy'], string> = {
+    bndCd: t('npl.management.columns.nplCode'),
+    bndNm: t('npl.management.columns.nplName'),
+  };
+  const searchByOptions = Object.entries(searchByLabels).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  const columns: TableColumnsType<NplLotNpl> = [
+    {
+      title: t('npl.management.columns.nplCode'),
+      dataIndex: 'bndCd',
+      sorter: true,
+      width: 140,
+      align: 'center',
+    },
+    {
+      title: t('npl.management.columns.nplName'),
+      dataIndex: 'bndNm',
+      sorter: true,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('npl.management.columns.debtor'),
+      dataIndex: 'rprsDbtrCd',
+      sorter: true,
+      width: 130,
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('npl.lot.columns.proposedSalePrice'),
+      dataIndex: 'prpDspslPrc',
+      sorter: true,
+      width: 153,
+      align: 'right',
+      render: (v: number | undefined, row) => formatMoney(v, row.crncCd || undefined),
+    },
+    {
+      title: t('npl.management.columns.disclosureStatus'),
+      dataIndex: 'expsrSttsCd',
+      sorter: true,
+      width: 144,
+      align: 'center',
+      render: disclosureText,
+    },
+  ];
+
   return (
     <SysFormModal
       open
       width={800}
-      title="Add NPL"
+      title={t('npl.lot.addNplTitle')}
       heading={false}
-      submitText="Add"
+      submitText={t('npl.lot.add')}
       submitDisabled={picked.length === 0}
       onSubmit={handleAdd}
       onCancel={onClose}
@@ -158,7 +168,7 @@ export default function AddNplPopup({
         <AppSelect<string>
           className={styles.addSearchBy}
           value={list.draft.searchBy}
-          options={SEARCH_BY_OPTIONS}
+          options={searchByOptions}
           onChange={(value) => {
             const searchBy = value as Filter['searchBy'];
             list.setDraft({
@@ -170,19 +180,19 @@ export default function AddNplPopup({
         <TextInput
           className={styles.addSearchInput}
           prefix={<img src={searchIcon} alt="" width={16} height={16} />}
-          placeholder={SEARCH_BY_LABELS[list.draft.searchBy]}
+          placeholder={searchByLabels[list.draft.searchBy]}
           value={list.draft.keyword}
           maxLength={KEYWORD_MAX[list.draft.searchBy]}
           onChange={(e) => list.setDraft({ keyword: e.target.value })}
           onPressEnter={search}
         />
-        <SysButton onClick={search}>Search</SysButton>
+        <SysButton onClick={search}>{t('npl.lot.search')}</SysButton>
       </div>
       {error && <p className={styles.addError}>{errorMessage(error)}</p>}
       <SysTable<NplLotNpl>
         rowKey="bndCd"
         tableLayout="fixed"
-        columns={COLUMNS}
+        columns={columns}
         dataSource={rows}
         loading={isFetching}
         scroll={{ y: 380 }}

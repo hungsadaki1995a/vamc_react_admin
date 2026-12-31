@@ -26,6 +26,13 @@ import { toLocalFile, toSavedFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError, storedFileMap } from '../_shared/stored-files';
 import { useDistricts, useProvinces } from '../collateral-asset-management/use-collateral-assets';
+import { moneyError, numericError } from '../_shared/numeric-validation';
+import { personalIdError, phoneError, safeTextError } from '../_shared/text-validation';
+import {
+  dateYearError,
+  notFutureDateError,
+  useDateValidation,
+} from '../_shared/use-date-validation';
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -101,18 +108,53 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     return undefined;
   };
 
+  const BASIC_FIELDS: DebtorFieldKey[] = [
+    'dbtrCd',
+    'dbtrTypeCd',
+    'crdtrDbtrCd',
+    'dbtrNm',
+    'dbtrEngNm',
+    'cicCd',
+  ];
   const isRequired = (key: DebtorFieldKey) => REQUIRED.includes(key);
   const missing = (key: DebtorFieldKey) => isRequired(key) && !values[key]?.trim();
+  const fieldLabel = (key: DebtorFieldKey) =>
+    t(`npl.debtor.fields.${key}`, { defaultValue: DEBTOR_FIELDS[key].label });
+  const dates = useDateValidation();
+  const inputError = (key: DebtorFieldKey) => {
+    const value = values[key];
+    const field: DebtorField = DEBTOR_FIELDS[key];
+    if (key === 'cptl') return moneyError(value, debtor?.crncCd ?? 'VND');
+    if (key === 'empCnt') return numericError(value, 'integer', 9);
+    if (key === 'telNum') return phoneError(value);
+    if (key === 'uiiNo') {
+      return values.uiiSeCd === 'PSPT' ? safeTextError(value) : personalIdError(value);
+    }
+    if (key === 'rprIdn') return personalIdError(value);
+    if (field.type === 'date') {
+      return dates.error(key) ?? dateYearError(value) ?? notFutureDateError(value);
+    }
+    if (!field.type || field.type === 'text') return safeTextError(value);
+    return dates.error(key);
+  };
   const shownError = (key: DebtorFieldKey) => {
+    const problem = inputError(key);
+    if (problem) return problem;
     if (!checked) return undefined;
     return missing(key)
-      ? t('messages.npl.cicRequired', { item: DEBTOR_FIELDS[key].label })
+      ? t('messages.npl.cicRequired', { item: fieldLabel(key) })
       : serverErrors[key];
   };
 
   const handleSubmit = async () => {
     setChecked(true);
-    if (REQUIRED.some(missing)) return;
+    if (
+      REQUIRED.some(missing) ||
+      BASIC_FIELDS.some(inputError) ||
+      identityFields(corporate).some(inputError) ||
+      (corporate && CORPORATE_FIELDS.some(inputError))
+    )
+      return;
     stored.current ??= {
       groups: { atchFile: debtor?.atchFileUnqId || undefined },
       files: storedFileMap(savedFiles(debtor)),
@@ -142,6 +184,8 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     switch (key) {
       case 'dbtrTypeCd':
         return codes.types;
+      case 'uiiSeCd':
+        return codes.idTypes;
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
@@ -165,13 +209,15 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     const field: DebtorField = DEBTOR_FIELDS[key];
     const value = values[key] ?? '';
 
-    if (key === 'dbtrCd') return <TextInput value={value || 'Auto-numbered'} disabled />;
+    if (key === 'dbtrCd') {
+      return <TextInput value={value || t('npl.common.autoNumbered')} disabled />;
+    }
     if (field.type === 'select') {
       const options = selectOptions(key);
       return (
         <AppSelect<string>
           value={value || undefined}
-          placeholder="Select"
+          placeholder={t('npl.common.select')}
           allowClear={!isRequired(key)}
           showSearch={key === 'mctpvCd' || key === 'distCd' ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
@@ -184,6 +230,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
       const date = dayjs(value, SYS_DATE_FORMAT, true);
       return (
         <AppDatePicker
+          {...dates.inputProps(key)}
           value={date.isValid() ? date : null}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
@@ -196,16 +243,16 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         <TextInput
           inputMode="numeric"
           value={value}
-          placeholder="Enter"
-          // int32 on the server.
-          maxLength={9}
-          onChange={(event) => change(key, event.target.value.replace(/\D/g, ''))}
+          placeholder={t('npl.common.enter')}
+          status={shownError(key) ? 'error' : undefined}
+          onChange={(event) => change(key, event.target.value)}
         />
       );
     }
     if (field.type === 'amount') {
       return (
         <AmountInput
+          invalid={Boolean(inputError(key))}
           value={value}
           currency={debtor?.crncCd ?? 'VND'}
           onChange={(next) => change(key, next)}
@@ -215,8 +262,16 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     return (
       <TextInput
         value={value}
-        placeholder="Enter"
+        placeholder={t('npl.common.enter')}
         maxLength={field.max}
+        inputMode={
+          key === 'telNum'
+            ? 'tel'
+            : (key === 'uiiNo' && values.uiiSeCd !== 'PSPT') || key === 'rprIdn'
+              ? 'numeric'
+              : undefined
+        }
+        status={shownError(key) ? 'error' : undefined}
         onChange={(event) => change(key, event.target.value)}
       />
     );
@@ -241,9 +296,9 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
   return (
     <SysFormModal
       open
-      title={editing ? 'Debtor Edit' : 'Debtor Register'}
+      title={editing ? t('npl.debtor.editTitle') : t('npl.debtor.registerTitle')}
       width={NPL_POPUP_WIDTH}
-      submitText={editing ? 'Edit' : 'Register'}
+      submitText={editing ? t('npl.common.edit') : t('npl.common.register')}
       submitting={save.isPending}
       onSubmit={() => void handleSubmit()}
       onCancel={onClose}
@@ -255,22 +310,22 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
           onAttach={(added) => changeFiles([...files, ...added.map(toLocalFile)])}
         />
 
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.debtor.sections.basicInfo')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            {renderFields(['dbtrCd', 'dbtrTypeCd', 'crdtrDbtrCd', 'dbtrNm', 'dbtrEngNm', 'cicCd'])}
-            <SysField label="Financial Institution Code" error={serverErrors.fnstCd}>
+            {renderFields(BASIC_FIELDS)}
+            <SysField label={t('npl.common.creditor.fiCode')} error={serverErrors.fnstCd}>
               {/* Not typed: set only from Creditor Search, opened by the magnifier. */}
               <TextInput
                 readOnly
                 value={codeWithName(branch?.fnstCd, branch?.fnstNm)}
-                placeholder="Search Financial Institution"
+                placeholder={t('npl.debtor.searchFiPlaceholder')}
                 suffix={
                   <span className={styles.pickerIcons}>
                     {branch && (
                       <button
                         type="button"
                         className={styles.clearIcon}
-                        aria-label="Clear Financial Institution"
+                        aria-label={t('npl.debtor.clearFiAria')}
                         onClick={() => changeBranch(null)}
                       >
                         <CloseCircleFilled />
@@ -279,7 +334,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
                     <button
                       type="button"
                       className={styles.searchIcon}
-                      aria-label="Search Financial Institution"
+                      aria-label={t('npl.debtor.searchFiPlaceholder')}
                       onClick={() => setPicking(true)}
                     >
                       <img src={searchIcon} alt="" width={16} height={16} />
@@ -288,24 +343,24 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
                 }
               />
             </SysField>
-            <SysField label="Branch Code" error={serverErrors.fnstBrnchCd}>
+            <SysField label={t('npl.common.creditor.branchCode')} error={serverErrors.fnstBrnchCd}>
               <TextInput
                 value={codeWithName(branch?.fnstBrnchCd, branch?.fnstBrnchNm)}
-                placeholder="Auto-filled when a financial institution is selected"
+                placeholder={t('npl.debtor.autoFilledBranch')}
                 disabled
               />
             </SysField>
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Identity, Contact">
+        <SysFormSection title={t('npl.debtor.sections.identityContact')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(identityFields(corporate), corporate ? ['telNum'] : [])}
           </SysFieldGrid>
         </SysFormSection>
 
         {corporate && (
-          <SysFormSection title="Corporate Information">
+          <SysFormSection title={t('npl.debtor.sections.corporateInfo')}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
               {renderFields(CORPORATE_FIELDS)}
             </SysFieldGrid>
@@ -313,7 +368,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         )}
 
         <NplFileSection
-          title="Related Files"
+          title={t('npl.debtor.sections.relatedFiles')}
           files={files}
           onChange={(next) => {
             const problem = changeFiles(next);

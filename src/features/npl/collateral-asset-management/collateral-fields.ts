@@ -31,8 +31,9 @@ export const COLLATERAL_FIELDS = {
   cltrAstClsfCd: { label: 'Collateral Sub-type', type: 'select' },
   cltrAstDtlClsfCd: { label: 'Collateral Detail Type', type: 'select' },
   usePrpDsc: { label: 'Purpose of Use', max: 500 },
-  curStsDsc: { label: 'Current Status', max: 500, full: true },
+  curStsDsc: { label: 'Current Status', max: 2000, full: true },
 
+  crncCd: { label: 'Currency', type: 'select', full: true },
   totCltAmt: { label: 'Total Collateral Value', type: 'amount', vnd: true },
   cltrScpAmt: { label: 'Collateral Value for Customer Loan', type: 'amount' },
   rcntCltrWrthAmt: { label: 'Latest Appraised Value', type: 'amount' },
@@ -86,6 +87,7 @@ export const CLASSIFICATION_FIELDS: CollateralFieldKey[] = [
 ];
 
 export const VALUE_FIELDS: CollateralFieldKey[] = [
+  'crncCd',
   'totCltAmt',
   'cltrScpAmt',
   'rcntCltrWrthAmt',

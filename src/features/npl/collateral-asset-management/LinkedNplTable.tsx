@@ -8,6 +8,7 @@ import {
   DISCLOSURE_BY_CODE,
   DISCLOSURE_STATUS,
   NPL_MENU,
+  disclosureStatusLabel,
   formatMoney,
 } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -47,7 +48,7 @@ export default function LinkedNplTable({ npls = NO_NPLS, onLeave }: LinkedNplTab
 
   const columns: TableColumnsType<CollateralLinkedNpl> = [
     {
-      title: 'NPL Code',
+      title: t('npl.management.columns.nplCode'),
       dataIndex: 'bndCd',
       width: 119,
       align: 'center',
@@ -55,15 +56,19 @@ export default function LinkedNplTable({ npls = NO_NPLS, onLeave }: LinkedNplTab
     },
     // TODO(schema): the collateral detail does not return the loan contract number of the linked NPL.
     {
-      title: 'Loan Contract No.',
+      title: t('npl.management.fields.loanCtrtNo'),
       key: 'loanCtrtNo',
       width: 140,
       align: 'center',
       render: () => '-',
     },
-    { title: 'Debtor', key: 'debtor', render: (_, npl) => link(debtors[npl.bndCd], openDebtor) },
     {
-      title: 'Total Outstanding Principal',
+      title: t('npl.management.columns.debtor'),
+      key: 'debtor',
+      render: (_, npl) => link(debtors[npl.bndCd], openDebtor),
+    },
+    {
+      title: t('npl.management.columns.totalPrincipal'),
       dataIndex: 'prnBlnc',
       width: 200,
       align: 'right',
@@ -71,20 +76,24 @@ export default function LinkedNplTable({ npls = NO_NPLS, onLeave }: LinkedNplTab
         v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`,
     },
     {
-      title: 'Disclosure Status',
+      title: t('npl.management.columns.disclosureStatus'),
       dataIndex: 'expsrSttsCd',
       width: 140,
       align: 'center',
       render: (v?: string) => {
-        const status = v ? DISCLOSURE_STATUS[DISCLOSURE_BY_CODE[v]] : undefined;
-        return status ? <StatusBadge tone={status.tone}>{status.label}</StatusBadge> : (v ?? '-');
+        const key = v ? DISCLOSURE_BY_CODE[v] : undefined;
+        return key ? (
+          <StatusBadge tone={DISCLOSURE_STATUS[key].tone}>{disclosureStatusLabel(key)}</StatusBadge>
+        ) : (
+          (v ?? '-')
+        );
       },
     },
   ];
 
   return (
     <div className={shared.subSection}>
-      <SysSectionHeader title="Linked NPLs" total={npls.length} />
+      <SysSectionHeader title={t('npl.collateral.sections.linkedNpls')} total={npls.length} />
       <SysTable<CollateralLinkedNpl>
         rowKey="bndCd"
         tableLayout="fixed"

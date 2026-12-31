@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -20,85 +21,95 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { LinkChange, NplMappingItem } from '@/api/npl/npl-api';
 import shared from '../npl-management/npl-management.module.scss';
 import LinkedCollateralPanel from './LinkedCollateralPanel';
-import {
-  INITIAL_FILTER,
-  KEYWORD_MAX,
-  LINK_CHANGE,
-  MAPPING_TITLE,
-  toMappingSearch,
-} from './mapping-utils';
+import { INITIAL_FILTER, KEYWORD_MAX, LINK_CHANGE, toMappingSearch } from './mapping-utils';
 import type { MappingFilter } from './mapping-utils';
 import { useNplMappings } from './use-npl-mappings';
 import styles from './npl-collateral-mapping.module.scss';
 
 // NPL-Collateral Mapping (VPA04060001, menu A04060000): NPLs (left) + linked collateral assets of the selected one (right).
 
-const BREADCRUMB = ['NPL Information Management', MAPPING_TITLE];
-
-const SEARCH_BY_OPTIONS = [
-  { value: 'LOAN_CTRT_NO', label: 'Loan Contract No.' },
-  { value: 'BND_CD', label: 'NPL Code' },
-  { value: 'DBTR_NM', label: 'Customer Name' },
-  { value: 'CUS_NUM', label: 'Customer No.' },
-];
-const LINKED_OPTIONS = [
-  { value: ALL, label: 'All' },
-  { value: 'Y', label: 'Linked' },
-  { value: 'N', label: 'Not Linked' },
-];
-
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
 const text = (value?: string) => value || '-';
 
-const COLUMNS: TableColumnsType<NplMappingItem> = [
-  {
-    title: 'NPL Code',
-    dataIndex: 'bndCd',
-    sorter: true,
-    width: 108,
-    align: 'center',
-    // The whole row selects the NPL; the button makes it reachable by keyboard.
-    render: (v: string) => (
-      <button type="button" className={shared.link}>
-        {v}
-      </button>
-    ),
-  },
-  {
-    title: 'Loan Contract No.',
-    dataIndex: 'loanCtrtNo',
-    sorter: true,
-    width: 146,
-    ellipsis: true,
-    render: text,
-  },
-  { title: 'Debtor', dataIndex: 'dbtrCd', sorter: true, width: 106, ellipsis: true, render: text },
-  { title: 'LOT Code', dataIndex: 'bndLotNo', sorter: true, ellipsis: true, render: text },
-  {
-    title: 'Linked Collaterals',
-    dataIndex: 'cltrAstCnt',
-    sorter: true,
-    width: 142,
-    align: 'center',
-    render: (v?: number) => v ?? 0,
-  },
-  {
-    title: 'Link Change',
-    dataIndex: 'chgPsblCd',
-    sorter: true,
-    width: 148,
-    align: 'center',
-    render: (v?: LinkChange) => {
-      const change = v && LINK_CHANGE[v];
-      return change ? <StatusBadge tone={change.tone}>{change.label}</StatusBadge> : text(v);
-    },
-  },
-];
-
 export default function NplCollateralMapping() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
+  const title = t('npl.mapping.title');
+  const breadcrumb = [t('npl.common.breadcrumbRoot'), title];
+  const searchByOptions = [
+    { value: 'LOAN_CTRT_NO', label: t('npl.mapping.searchBy.LOAN_CTRT_NO') },
+    { value: 'BND_CD', label: t('npl.mapping.searchBy.BND_CD') },
+    { value: 'DBTR_NM', label: t('npl.mapping.searchBy.DBTR_NM') },
+    { value: 'CUS_NUM', label: t('npl.mapping.searchBy.CUS_NUM') },
+  ];
+  const linkedOptions = [
+    { value: ALL, label: t('npl.common.all') },
+    { value: 'Y', label: t('npl.common.linked') },
+    { value: 'N', label: t('npl.collateral.notLinked') },
+  ];
+  const columns: TableColumnsType<NplMappingItem> = [
+    {
+      title: t('npl.mapping.columns.nplCode'),
+      dataIndex: 'bndCd',
+      sorter: true,
+      width: 108,
+      align: 'center',
+      // The whole row selects the NPL; the button makes it reachable by keyboard.
+      render: (v: string) => (
+        <button type="button" className={shared.link}>
+          {v}
+        </button>
+      ),
+    },
+    {
+      title: t('npl.mapping.columns.loanContractNo'),
+      dataIndex: 'loanCtrtNo',
+      sorter: true,
+      width: 146,
+      ellipsis: true,
+      render: text,
+    },
+    {
+      title: t('npl.mapping.columns.debtor'),
+      dataIndex: 'dbtrCd',
+      sorter: true,
+      width: 106,
+      ellipsis: true,
+      render: text,
+    },
+    {
+      title: t('npl.mapping.columns.lotCode'),
+      dataIndex: 'bndLotNo',
+      sorter: true,
+      ellipsis: true,
+      render: text,
+    },
+    {
+      title: t('npl.mapping.columns.linkedCollaterals'),
+      dataIndex: 'cltrAstCnt',
+      sorter: true,
+      width: 142,
+      align: 'center',
+      render: (v?: number) => v ?? 0,
+    },
+    {
+      title: t('npl.mapping.columns.linkChange'),
+      dataIndex: 'chgPsblCd',
+      sorter: true,
+      width: 148,
+      align: 'center',
+      render: (v?: LinkChange) => {
+        const change = v && LINK_CHANGE[v];
+        return change ? (
+          <StatusBadge tone={change.tone}>{t(`npl.mapping.linkChange.${v}`)}</StatusBadge>
+        ) : (
+          text(v)
+        );
+      },
+    },
+  ];
   const list = usePagedList<MappingFilter>(INITIAL_FILTER, {
     pageSize: SYS_CODE_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
@@ -120,14 +131,14 @@ export default function NplCollateralMapping() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={MAPPING_TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={title} breadcrumb={breadcrumb} />
       <SysFilterPanel>
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('npl.common.search')}>
           <div className={shared.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}
               value={list.draft.searchType}
-              options={SEARCH_BY_OPTIONS}
+              options={searchByOptions}
               onChange={(searchType) =>
                 list.setDraft({ searchType: searchType as MappingFilter['searchType'] })
               }
@@ -141,11 +152,11 @@ export default function NplCollateralMapping() {
             />
           </div>
         </SysFilterItem>
-        <SysFilterItem label="Linked">
+        <SysFilterItem label={t('npl.common.linked')}>
           <AppSelect<string>
             className={styles.linkedSelect}
             value={list.draft.linkedYn}
-            options={LINKED_OPTIONS}
+            options={linkedOptions}
             onChange={(linkedYn) => list.setDraft({ linkedYn })}
           />
         </SysFilterItem>
@@ -154,14 +165,14 @@ export default function NplCollateralMapping() {
       <SysSplit
         left={
           <>
-            <SysSectionHeader title="NPL" total={total} />
+            <SysSectionHeader title={t('npl.mapping.nplSection')} total={total} />
             <div className={shared.listBody}>
               <SysTable<NplMappingItem>
                 fill
                 tableLayout="fixed"
                 scroll={{ x: 740 }}
                 rowKey="bndCd"
-                columns={COLUMNS}
+                columns={columns}
                 dataSource={data?.content ?? []}
                 loading={isFetching}
                 sort={list.sort}

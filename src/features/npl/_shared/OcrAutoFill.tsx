@@ -39,7 +39,7 @@ export default function OcrAutoFill({
     }
     dialog.confirm({
       content: t('messages.npl.nplOcrReplace'),
-      okText: 'Attach',
+      okText: t('npl.common.attach'),
       cancelText: t('common.cancel'),
       onOk: () => input.current?.click(),
     });
@@ -65,8 +65,8 @@ export default function OcrAutoFill({
           <img src={aiEditSpark} alt="" width={16} height={16} />
         </span>
         <div className={styles.ocrText}>
-          <strong>AI OCR Auto-fill</strong>
-          <span>Attach a document to review the recognized values and apply them to the form.</span>
+          <strong>{t('npl.common.ocr.title')}</strong>
+          <span>{t('npl.common.ocr.description')}</span>
         </div>
         <input
           ref={input}
@@ -79,7 +79,7 @@ export default function OcrAutoFill({
             event.target.value = '';
           }}
         />
-        <SysButton onClick={handleClick}>Attach Document</SysButton>
+        <SysButton onClick={handleClick}>{t('npl.common.ocr.attachDocument')}</SysButton>
       </div>
       {message && (
         <div className={message.error ? styles.ocrError : styles.ocrInfo}>{message.text}</div>

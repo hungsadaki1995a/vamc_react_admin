@@ -15,8 +15,14 @@ type SharedPickerProps = Pick<
   'allowClear' | 'inputReadOnly' | 'size' | 'status' | 'variant' | 'getPopupContainer' | 'picker'
 >;
 
+type RangeInputProps = Pick<
+  AppDatePickerProps,
+  'preserveInvalidOnBlur' | 'onBlur' | 'onCalendarChange' | 'status'
+>;
+
 export type AppRangePickerProps = SharedPickerProps & {
   value?: AppRangeValue;
+  inputProps?: [RangeInputProps, RangeInputProps];
   defaultValue?: AppRangeValue;
   onChange?: (dates: AppRangeValue, dateStrings: [string, string]) => void;
   /** Display format of both inputs (a single string). */
@@ -52,6 +58,7 @@ function AppDatePicker({ className, onChange, ...props }: AppDatePickerProps) {
 export function AppRangePicker({
   value,
   defaultValue = null,
+  inputProps,
   onChange,
   format = DEFAULT_FORMAT,
   placeholder,
@@ -80,6 +87,7 @@ export function AppRangePicker({
       <AppDatePicker
         {...shared}
         className={styles.rangeInput}
+        {...inputProps?.[0]}
         format={format}
         placeholder={placeholder?.[0]}
         disabled={startDisabled}
@@ -91,6 +99,7 @@ export function AppRangePicker({
       <AppDatePicker
         {...shared}
         className={styles.rangeInput}
+        {...inputProps?.[1]}
         format={format}
         placeholder={placeholder?.[1]}
         disabled={endDisabled}

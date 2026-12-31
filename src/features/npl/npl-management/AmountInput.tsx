@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import TextInput from '@/components/inputs/TextInput';
-import { formatMoney, parseMoney } from './npl-utils';
+import { decimalText } from '../_shared/numeric-validation';
+import { formatMoney } from './npl-utils';
 
 interface AmountInputProps {
   /** Plain number, e.g. "1234.5". */
@@ -11,6 +13,7 @@ interface AmountInputProps {
   /** Right-aligned (Proposed Sale Price). */
   alignRight?: boolean;
   placeholder?: string;
+  invalid: boolean;
 }
 
 /** Amount shown in the currency's format, plain digits while it is being typed (so the caret does not jump). */
@@ -19,16 +22,18 @@ export default function AmountInput({
   currency,
   onChange,
   alignRight = false,
-  placeholder = 'Enter',
+  placeholder,
+  invalid,
 }: AmountInputProps) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   return (
     <TextInput
       variant={alignRight ? 'sum' : 'default'}
       inputMode="decimal"
-      placeholder={placeholder}
-      maxLength={24}
-      value={editing || !value ? value : formatMoney(value, currency)}
+      placeholder={placeholder ?? t('npl.common.enter')}
+      status={invalid ? 'error' : undefined}
+      value={editing || invalid || !value ? value : formatMoney(value, currency)}
       onFocus={(event) => {
         const input = event.target;
         const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length;
@@ -37,7 +42,17 @@ export default function AmountInput({
         if (allSelected) input.select();
       }}
       onBlur={() => setEditing(false)}
-      onChange={(event) => onChange(parseMoney(event.target.value, currency))}
+      onChange={(event) => {
+        const raw = event.target.value;
+        // Only a paste can carry display grouping. Never reinterpret a typed decimal as thousands.
+        if ((event.nativeEvent as InputEvent).inputType === 'insertFromPaste') {
+          if (currency === 'VND' && /^\d{1,3}(?:\.\d{3})+$/.test(raw))
+            return onChange(raw.replaceAll('.', ''));
+          if (currency !== 'VND' && /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(raw))
+            return onChange(raw.replaceAll(',', ''));
+        }
+        onChange(currency === 'VND' ? raw : decimalText(raw));
+      }}
     />
   );
 }

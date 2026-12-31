@@ -5,6 +5,10 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import type { CicRow } from '@/api/npl/cic-api';
 import type { CodeLookup } from '@/api/common/common-code-api';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
+import i18n from '@/lib/i18n';
+import { decimalText, interestRateError, numericError } from '../_shared/numeric-validation';
+import { personalIdError, phoneError, safeTextError } from '../_shared/text-validation';
+import { MAX_VALID_YEAR, MIN_VALID_YEAR, isOutOfYearRange } from '../_shared/use-date-validation';
 import { DEBT_SHEET, COLLATERAL_SHEET } from './cic-fields';
 import type { CicColumnNode, CicField, CicSection, CicSheetConfig, CicValues } from './cic-fields';
 import styles from './cic-data-management.module.scss';
@@ -62,19 +66,61 @@ export function formatAmount(value: string): string {
     : number.toLocaleString('vi-VN', { maximumFractionDigits: 6 });
 }
 
-/** Digits with one decimal point; a leading minus is kept for coordinates. */
-function toPlainNumber(text: string, negative = false): string {
-  const sign = negative && text.trim().startsWith('-') ? '-' : '';
-  const [whole, ...decimals] = text.replace(/[^\d.]/g, '').split('.');
-  return sign + (decimals.length ? `${whole}.${decimals.join('')}` : whole);
+/** Recognize a complete pasted Vietnamese amount. Keep malformed input for the inline error. */
+export function parseAmount(text: string, pasted: boolean): string {
+  if (pasted && /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(text)) {
+    return text.replaceAll('.', '').replace(',', '.');
+  }
+  return decimalText(text);
 }
 
-/** Typed amount (dot = thousands, comma = decimals, as displayed) as a plain number. */
-export const parseAmount = (text: string): string =>
-  toPlainNumber(text.replace(/\./g, '').replace(/,/g, '.'));
-
-/** Typed rate or coordinate: the dot and the comma are both the decimal separator. */
-export const parseDecimal = (text: string): string => toPlainNumber(text.replace(/,/g, '.'), true);
+export function cicNumberError(field: CicField, value?: string, key?: string) {
+  if (key === 'telNo') return phoneError(value);
+  if (key === 'cccdNo' || key === 'rprIdNo') return personalIdError(value);
+  if (key === 'lonInrRat') return interestRateError(value);
+  if (key === 'vhclMfgYr' || key === 'mchnMfgYr') {
+    if (!value) return undefined;
+    const base = numericError(value, 'digits', 4);
+    if (base) return base;
+    if (!/^\d{4}$/.test(value)) return i18n.t('messages.npl.cltrYear');
+    const year = Number(value);
+    if (year < MIN_VALID_YEAR || year > MAX_VALID_YEAR) {
+      return i18n.t('messages.npl.validation.yearRange', {
+        min: MIN_VALID_YEAR,
+        max: MAX_VALID_YEAR,
+      });
+    }
+    return undefined;
+  }
+  switch (field.type) {
+    case 'amount':
+      return numericError(value, 'decimal', 24);
+    case 'decimal':
+      // Coordinates accept signed decimals.
+      return numericError(value, 'signed', field.max ?? 24);
+    case 'count':
+      return numericError(value, 'integer', 9);
+    case 'digits':
+      return numericError(value, 'digits', field.max ?? 24);
+    case 'date': {
+      if (!value) return undefined;
+      const parsed = parseCicDate(value);
+      if (!parsed) return i18n.t('messages.npl.validation.date');
+      if (isOutOfYearRange(parsed)) {
+        return i18n.t('messages.npl.validation.yearRange', {
+          min: MIN_VALID_YEAR,
+          max: MAX_VALID_YEAR,
+        });
+      }
+      return undefined;
+    }
+    case 'text':
+    case undefined:
+      return safeTextError(value);
+    default:
+      return undefined;
+  }
+}
 
 // ── Values ───────────────────────────────────────────────────────────────────
 
@@ -116,8 +162,37 @@ export function visibleSections(config: CicSheetConfig, values: CicValues): CicS
 /** `entShpCd` → `entShpNm`: the server's label of a coded field. */
 const labelKey = (key: string) => key.replace(/(Cd|No)$/, 'Nm');
 
+/** Localized label of a CIC field key. */
+export function cicFieldLabel(key: string, field: CicField): string {
+  const fallback = field.formLabel ?? field.label;
+  const translated = i18n.t(`npl.cic.fields.${key}` as never, { defaultValue: fallback });
+  return typeof translated === 'string' ? translated : fallback;
+}
+
+/** Localized title of a CIC section or header group. */
+export function cicGroupTitle(title: string): string {
+  const translated = i18n.t(`npl.cic.groups.${title}` as never, { defaultValue: title });
+  return typeof translated === 'string' ? translated : title;
+}
+
+const STATIC_OPTION_LABELS: Record<string, string> = {
+  Individual: 'npl.common.debtorTypes.individual',
+  Corporate: 'npl.common.debtorTypes.corporate',
+  Secured: 'npl.cic.options.secured',
+  Unsecured: 'npl.cic.options.unsecured',
+  Notarized: 'npl.collateral.options.notarized',
+  'Not Notarized': 'npl.collateral.options.notNotarized',
+  Registered: 'npl.collateral.options.registered',
+  'Not Registered': 'npl.collateral.options.notRegistered',
+};
+
 export function fieldOptions(field: CicField, codes: CicCodes): CodeSelectOption[] {
-  if (field.options) return field.options;
+  if (field.options) {
+    return field.options.map((opt) => {
+      const key = STATIC_OPTION_LABELS[opt.label];
+      return { value: opt.value, label: key ? String(i18n.t(key as never)) : opt.label };
+    });
+  }
   return (codes[field.group ?? ''] ?? []).map(({ cd, cdNm, cdNmLocalized }) => ({
     value: cd,
     // Currencies are shown by code.
@@ -168,7 +243,7 @@ export function buildColumns(
   return nodes.map((node) => {
     if (typeof node !== 'string') {
       return {
-        title: node.title,
+        title: cicGroupTitle(node.title),
         key: `group:${node.title}:${firstLeaf(node)}`,
         onHeaderCell: () => ({ className: styles.groupHeader }),
         children: buildColumns(config, codes, node.children),
@@ -176,7 +251,7 @@ export function buildColumns(
     }
     const field = config.fields[node];
     return {
-      title: field.label,
+      title: cicFieldLabel(node, field),
       key: node,
       width: field.width,
       align: 'center' as const,

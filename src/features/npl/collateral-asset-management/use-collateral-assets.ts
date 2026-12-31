@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload, useApiTask } from '@/hooks/use-api-action';
@@ -68,8 +69,9 @@ export function useCollateralAsset(cltrAstCd: string | null) {
 
 /** Category > Type > Sub-type > Detail Type. */
 export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
+  const { i18n } = useTranslation();
   const { data } = useApiQuery<CollateralTypeNode[]>(
-    ['npl', 'collateral-type-tree'],
+    ['npl', 'collateral-type-tree', i18n.language],
     getCollateralTypeTree,
     {
       enabled,
@@ -80,6 +82,7 @@ export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
 
 /** Code groups of the Register/Edit popup's select boxes, loaded in one `/api/v1/codes` call. */
 const FORM_GROUPS = [
+  'CRNC_CD',
   'CIC_CLTR_TYPE_CD',
   'ACINSP_YN',
   'OWN_TYP_CD',
@@ -90,6 +93,8 @@ const FORM_GROUPS = [
 ] as const;
 
 export interface CollateralFormCodes {
+  /** Currency (CRNC_CD), shown by code. */
+  crncCd: CodeSelectOption[];
   /** Collateral Type Code (CIC code table 12), shown as "code - name". */
   cltTypCd: CodeSelectOption[];
   /** Due Diligence. */
@@ -110,6 +115,7 @@ export function useCollateralFormCodes(): CollateralFormCodes {
   const codes = useCodeGroups(FORM_GROUPS);
   return useMemo(
     () => ({
+      crncCd: (codes.CRNC_CD ?? []).map(({ cd }) => ({ value: cd, label: cd })),
       cltTypCd: (codes.CIC_CLTR_TYPE_CD ?? []).map(({ cd, cdNm }) => ({
         value: cd,
         label: `${cd} - ${cdNm}`,
@@ -127,8 +133,10 @@ export function useCollateralFormCodes(): CollateralFormCodes {
 
 /** Legal Status codes of the list filter, the list and the detail popup. */
 export function useLegalStatuses(): CommonCode[] {
-  const { data } = useApiQuery<CommonCode[]>(['common-codes', 'CLTR_AST_LGL_STTS_CD'], () =>
-    getCommonCodes('CLTR_AST_LGL_STTS_CD'),
+  const { i18n } = useTranslation();
+  const { data } = useApiQuery<CommonCode[]>(
+    ['common-codes', 'CLTR_AST_LGL_STTS_CD', i18n.language],
+    () => getCommonCodes('CLTR_AST_LGL_STTS_CD'),
   );
   return data ?? NO_CODES;
 }

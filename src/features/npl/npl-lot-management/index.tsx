@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { arrowUp, clipboardText } from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
@@ -28,7 +29,7 @@ import shared from '../npl-management/npl-management.module.scss';
 import ComponentNplPanel from './ComponentNplPanel';
 import LotFormModal from './LotFormModal';
 import LotUploadModal from './LotUploadModal';
-import { INITIAL_FILTER, LOT_KEYWORD_MAX, LOT_TITLE, toLotSearch } from './lot-utils';
+import { INITIAL_FILTER, LOT_KEYWORD_MAX, toLotSearch } from './lot-utils';
 import type { LotFilter } from './lot-utils';
 import {
   useDownloadNplLotTemplate,
@@ -40,69 +41,68 @@ import styles from './npl-lot-management.module.scss';
 
 // NPL LOT Change Management (VPA04050001, menu A04050000): LOTs (left) + NPLs of the selected LOT (right).
 
-const BREADCRUMB = ['NPL Information Management', LOT_TITLE];
-
-const SEARCH_BY_OPTIONS = [
-  { value: 'bndLotNo', label: 'LOT Code' },
-  { value: 'bndLotNm', label: 'LOT Name' },
-];
-
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
 /** Register/edit popup target: `null` = closed, `'new'` = register mode, a LOT = edit mode. */
 type FormTarget = NplLotDetail | 'new' | null;
 
-const COLUMNS: TableColumnsType<NplLotItem> = [
-  {
-    title: 'LOT Code',
-    dataIndex: 'bndLotNo',
-    sorter: true,
-    width: 174,
-    align: 'center',
-    // The whole row selects the LOT; the button makes it reachable by keyboard.
-    render: (v?: string) => (
-      <button type="button" className={styles.lotCode}>
-        {v || '-'}
-      </button>
-    ),
-  },
-  {
-    title: 'LOT Name',
-    dataIndex: 'bndLotNm',
-    sorter: true,
-    ellipsis: true,
-    render: (v?: string) => v || '-',
-  },
-  {
-    title: 'NPLs',
-    dataIndex: 'nplCnt',
-    sorter: true,
-    width: 74,
-    align: 'right',
-    render: (v?: number) => v ?? 0,
-  },
-  {
-    title: 'Total Outstanding Principal Sum',
-    dataIndex: 'prnBlncSum',
-    sorter: true,
-    width: 226,
-    align: 'right',
-    render: (v: number | undefined, row) => formatMoney(v, row.crncCd || undefined),
-  },
-  {
-    title: 'Modified Date',
-    dataIndex: 'mdfcnDt',
-    sorter: true,
-    width: 122,
-    align: 'center',
-    render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
-  },
-];
-
 export default function NplLotManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const { guardDiscard } = useSysDialogs();
+  const title = t('npl.lot.title');
+  const breadcrumb = [t('npl.common.breadcrumbRoot'), title];
+  const searchByOptions = [
+    { value: 'bndLotNo', label: t('npl.lot.searchBy.bndLotNo') },
+    { value: 'bndLotNm', label: t('npl.lot.searchBy.bndLotNm') },
+  ];
+  const columns: TableColumnsType<NplLotItem> = [
+    {
+      title: t('npl.lot.columns.lotCode'),
+      dataIndex: 'bndLotNo',
+      sorter: true,
+      width: 174,
+      align: 'center',
+      // The whole row selects the LOT; the button makes it reachable by keyboard.
+      render: (v?: string) => (
+        <button type="button" className={styles.lotCode}>
+          {v || '-'}
+        </button>
+      ),
+    },
+    {
+      title: t('npl.lot.columns.lotName'),
+      dataIndex: 'bndLotNm',
+      sorter: true,
+      ellipsis: true,
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('npl.lot.columns.npls'),
+      dataIndex: 'nplCnt',
+      sorter: true,
+      width: 74,
+      align: 'right',
+      render: (v?: number) => v ?? 0,
+    },
+    {
+      title: t('npl.lot.columns.totalPrincipalSum'),
+      dataIndex: 'prnBlncSum',
+      sorter: true,
+      width: 226,
+      align: 'right',
+      render: (v: number | undefined, row) => formatMoney(v, row.crncCd || undefined),
+    },
+    {
+      title: t('npl.common.modifiedDate'),
+      dataIndex: 'mdfcnDt',
+      sorter: true,
+      width: 122,
+      align: 'center',
+      render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
+    },
+  ];
   const list = usePagedList<LotFilter>(INITIAL_FILTER, {
     pageSize: SYS_CODE_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
@@ -147,14 +147,14 @@ export default function NplLotManagement() {
             loading={downloadTemplate.isPending}
             onClick={() => downloadTemplate.mutate()}
           >
-            Template Download
+            {t('npl.lot.templateDownload')}
           </SysButton>
           <ActionButton
             action="excelUpload"
             icon={<img src={arrowUp} alt="" width={16} height={16} />}
             onClick={() => setUploading(true)}
           >
-            Excel Upload
+            {t('npl.lot.excelUpload')}
           </ActionButton>
         </>
       )}
@@ -168,14 +168,14 @@ export default function NplLotManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={LOT_TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={title} breadcrumb={breadcrumb} />
       <SysFilterPanel>
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('npl.lot.search')}>
           <div className={shared.searchBy}>
             <AppSelect<string>
               className={shared.searchBySelect}
               value={list.draft.searchBy}
-              options={SEARCH_BY_OPTIONS}
+              options={searchByOptions}
               onChange={handleSearchBy}
             />
             <TextInput
@@ -203,10 +203,10 @@ export default function NplLotManagement() {
                         disabled={!lot.data}
                         onClick={() => lot.data && setFormTarget(lot.data)}
                       >
-                        Edit
+                        {t('npl.common.edit')}
                       </SysButton>
                       <SysButton look="navy" onClick={() => setFormTarget('new')}>
-                        New
+                        {t('npl.common.new')}
                       </SysButton>
                     </>
                   )
@@ -219,7 +219,7 @@ export default function NplLotManagement() {
                 tableLayout="fixed"
                 scroll={{ x: 740 }}
                 rowKey="bndLotId"
-                columns={COLUMNS}
+                columns={columns}
                 dataSource={data?.content ?? []}
                 loading={isFetching}
                 sort={list.sort}

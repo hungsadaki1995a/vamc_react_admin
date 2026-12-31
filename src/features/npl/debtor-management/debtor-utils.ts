@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ALL, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
+import i18n from '@/lib/i18n';
 import type {
   CurrencyAmount,
   DebtorDetail,
@@ -21,18 +22,19 @@ export const DEBTOR_TITLE = 'Debtor Management';
 export const INDIVIDUAL = 'P';
 export const CORPORATE = 'O';
 
-export const CUSTOMER_TYPES: CodeSelectOption[] = [
-  { value: INDIVIDUAL, label: 'Individual' },
-  { value: CORPORATE, label: 'Corporate' },
-];
-export const BUSINESS_STATUSES: CodeSelectOption[] = [
-  { value: 'Y', label: 'Operating' },
-  { value: 'N', label: 'Not Operating' },
-];
 export const DELETED = 'D';
-export const DEBTOR_STATUSES: CodeSelectOption[] = [
-  { value: 'S', label: 'Active' },
-  { value: DELETED, label: 'Deleted' },
+
+export const customerTypeOptions = (): CodeSelectOption[] => [
+  { value: INDIVIDUAL, label: i18n.t('npl.common.debtorTypes.individual') },
+  { value: CORPORATE, label: i18n.t('npl.common.debtorTypes.corporate') },
+];
+export const businessStatusOptions = (): CodeSelectOption[] => [
+  { value: 'Y', label: i18n.t('npl.debtor.businessStatus.operating') },
+  { value: 'N', label: i18n.t('npl.debtor.businessStatus.notOperating') },
+];
+export const debtorStatusOptions = (): CodeSelectOption[] => [
+  { value: 'S', label: i18n.t('npl.debtor.statuses.active') },
+  { value: DELETED, label: i18n.t('npl.debtor.statuses.deleted') },
 ];
 
 // ── Search ───────────────────────────────────────────────────────────────────
@@ -137,6 +139,7 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
     dbtrEngNm: debtor.dbtrEngNm,
     crdtrDbtrCd: debtor.crdtrDbtrCd,
     cicCd: debtor.cicCd,
+    uiiSeCd: debtor.uiiSeCd,
     uiiNo: debtor.uiiNo,
     uiiIssuDt: formatStoredDate(debtor.uiiIssuDmy),
     uiiIssuInstNm: debtor.uiiIssuInstNm,
@@ -163,7 +166,13 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
 export function toDebtorFormValues(debtor?: DebtorDetail): DebtorValues {
   const values = toDebtorValues(debtor);
   return values.dbtrTypeCd === CORPORATE
-    ? { ...values, uiiNo: undefined, uiiIssuDt: undefined, uiiIssuInstNm: undefined }
+    ? {
+        ...values,
+        uiiSeCd: undefined,
+        uiiNo: undefined,
+        uiiIssuDt: undefined,
+        uiiIssuInstNm: undefined,
+      }
     : values;
 }
 
@@ -195,8 +204,7 @@ export function toSaveDebtorRequest(
     fnstBrnchCd: branch?.fnstBrnchCd,
     crdtrDbtrCd: str('crdtrDbtrCd'),
     cicCd: str('cicCd'),
-    // Not on the screen: a stored passport / old ID stays what it is. The server has a default for a new one.
-    uiiSeCd: typeKept ? debtor?.uiiSeCd : undefined,
+    uiiSeCd: trimmed(identity.uiiSeCd) ?? (typeKept ? debtor?.uiiSeCd : undefined),
     uiiNo: trimmed(identity.uiiNo),
     uiiIssuDt: toIsoDate(identity.uiiIssuDt),
     uiiIssuInstNm: trimmed(identity.uiiIssuInstNm),

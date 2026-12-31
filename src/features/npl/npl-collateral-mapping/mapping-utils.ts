@@ -35,16 +35,17 @@ export const toMappingSearch = ({
 export const LINK_CHANGE: Record<LinkChange, { label: string; tone: BadgeTone }> = {
   ALLOWED: { label: 'Allowed', tone: 'gray' },
   LOT: { label: 'Not Allowed (LOT)', tone: 'red' },
-  BROKERAGE: { label: 'Not Allowed (Brokerage)', tone: 'red' },
+  BROKERAGE: { label: 'Not Allowed (In Transaction)', tone: 'red' },
 };
 
 const MILLION = 1_000_000;
 
-/** The column is in VND million; a value in another currency is shown in full with its currency. */
+/** The column is in VND million; preserve precision for small non-zero VND amounts. */
 export function appraisedValue({ rcntCltrWrthAmt: value, crncCd }: NplMappingCollateral): string {
   if (value == null) return '-';
   if (crncCd && crncCd !== 'VND') return `${formatMoney(value, crncCd)} ${crncCd}`;
-  return (value / MILLION).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const maxDigits = Math.abs(value) > 0 && Math.abs(value) < 10_000 ? 6 : 2;
+  return (value / MILLION).toLocaleString('vi-VN', { maximumFractionDigits: maxDigits });
 }
 
 /** Older collateral assets have no Credit Collateral Code: their asset code identifies them. */

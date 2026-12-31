@@ -1,6 +1,7 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
 import type { NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
 import { ALL } from '@/config/sys-constants';
+import i18n from '@/lib/i18n';
 import { NPL_FIELDS } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 
@@ -120,8 +121,20 @@ export function parseMoney(text: string, currency: string): string {
   return decimals.length ? `${whole}.${decimals.join('').slice(0, 2)}` : whole;
 }
 
-/** On- + off-balance principal; undefined when the server has neither. */
+export const disclosureStatusLabel = (status: DisclosureStatus) =>
+  i18n.t(`npl.common.disclosureStatus.${status}`);
+
+export const saleStatusLabel = (code?: string): string | undefined => {
+  if (!code) return undefined;
+  if (code === 'SA' || code === 'UC' || code === 'SD') {
+    return i18n.t(`npl.common.saleStatus.${code}`);
+  }
+  return code;
+};
+
+/** On- + off-balance principal; prefers prnBlnc when returned directly by the server. */
 export function totalPrincipal(npl: NplItem): number | undefined {
+  if (npl.prnBlnc != null) return npl.prnBlnc;
   if (npl.prnBlncOn == null && npl.prnBlncOff == null) return undefined;
   return (npl.prnBlncOn ?? 0) + (npl.prnBlncOff ?? 0);
 }
@@ -163,12 +176,18 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     return codes[group ?? '']?.find((option) => option.value === code)?.label ?? code;
   };
   const contracts = (npl.relatedContracts ?? []).flatMap(({ srvcCtrtNo }) => srvcCtrtNo || []);
+  const disclosure = disclosureStatus(npl);
+  // Avoid showing contradictory "On Sale" when the NPL is still Before Disclosure.
+  const nplStatus =
+    disclosure === 'before' && npl.bndSttsCd === 'SA'
+      ? disclosureStatusLabel('before')
+      : saleStatusLabel(npl.bndSttsCd);
   return {
     nplCd: npl.bndCd,
     category: label('category', npl.nplAstSeCd),
     nplNm: npl.bndNm,
     nplEngNm: npl.bndEngNm,
-    nplStatus: npl.bndSttsCd ? (NPL_STATUS[npl.bndSttsCd] ?? npl.bndSttsCd) : undefined,
+    nplStatus,
     loanCtrtNo: npl.loanCtrtNo,
     assumAgrNo: npl.daaNum,
     creditExtTp: label('creditExtTp', npl.loanCtrtTypeCd),
@@ -196,7 +215,7 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     cicClass: label('cicClass', npl.cicClsCd),
     resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),
     resolutionDesc: npl.bndPrcsMsrsCn,
-    disclosureStatus: DISCLOSURE_STATUS[disclosureStatus(npl)].label,
+    disclosureStatus: disclosureStatusLabel(disclosure),
     disclosureStartDt: formatDmyDash(npl.expsrBgngDmy),
     disclosureEndDt: formatDmyDash(npl.pblntEndDmy),
     contractNo: contracts.join(', ') || undefined,
@@ -233,7 +252,11 @@ export function toCreditor(npl: NplDetail): CreditorValue | null {
 }
 
 export const debtorType = (code?: string) =>
-  code ? (code === 'P' ? 'Individual' : 'Corporate') : '-';
+  code
+    ? code === 'P'
+      ? i18n.t('npl.common.debtorTypes.individual')
+      : i18n.t('npl.common.debtorTypes.corporate')
+    : '-';
 
 /** Order of rows sorted on the screen; empty values come first. */
 export const compareText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');

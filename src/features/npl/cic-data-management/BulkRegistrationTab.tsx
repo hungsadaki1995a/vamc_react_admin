@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
 import ActionButton from '@/components/common/actions/ActionButton';
@@ -18,6 +19,7 @@ import {
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_CODE_PAGE_SIZE, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { useDateValidation } from '../_shared/use-date-validation';
 import { lastDaysRange } from '@/utils/system-utils';
 import type { CicBatchResult, CicUpload, CicUploadSearch } from '@/api/npl/cic-api';
 import CicFailureModal from './CicFailureModal';
@@ -36,20 +38,13 @@ interface BulkFilter {
   fileName: string;
 }
 
-const RESULTS: Record<CicBatchResult, { label: string; tone: BadgeTone }> = {
-  NR: { label: 'Not Run', tone: 'blue' },
-  SC: { label: 'Success', tone: 'green' },
-  PF: { label: 'Partial Failure', tone: 'red' },
-  FL: { label: 'Failure', tone: 'red' },
+const RESULT_TONES: Record<CicBatchResult, BadgeTone> = {
+  NR: 'blue',
+  SC: 'green',
+  PF: 'red',
+  FL: 'red',
 };
-
-const RESULT_OPTIONS: { value: ResultFilter; label: string }[] = [
-  { value: ALL, label: 'All' },
-  ...(Object.keys(RESULTS) as CicBatchResult[]).map((value) => ({
-    value,
-    label: RESULTS[value].label,
-  })),
-];
+const RESULT_CODES: CicBatchResult[] = ['NR', 'SC', 'PF', 'FL'];
 
 /** Latest Upload Time first. */
 const DEFAULT_SORT = { sortBy: 'uploadDt', sortDirection: 'DESC' } as const;
@@ -66,10 +61,18 @@ const toSearch = ({ period, result, fileName }: BulkFilter): CicUploadSearch => 
 });
 
 export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean }) {
+  const { t } = useTranslation();
   const list = usePagedList<BulkFilter>(initialFilter, {
     pageSize: SYS_CODE_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
   });
+  const resultOptions: { value: ResultFilter; label: string }[] = [
+    { value: ALL, label: t('npl.common.all') },
+    ...RESULT_CODES.map((value) => ({
+      value,
+      label: t(`npl.cic.batchResults.${value}`),
+    })),
+  ];
   const search = toSearch(list.applied);
   const { data, isFetching, refetch } = useCicUploads(search, list.pageQuery);
   const downloadExcel = useDownloadCicUploads();
@@ -78,35 +81,48 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
 
   const total = data?.totalElements ?? 0;
 
+  const dates = useDateValidation();
+  const [resetKey, setResetKey] = useState(0);
+  const [start, end] = list.draft.period ?? [];
+  const dateError = dates.error('start') ?? dates.error('end');
   const handleSearch = () => {
+    if (dateError) return;
     if (!list.search()) void refetch();
   };
   const handleReset = () => {
+    dates.reset();
+    setResetKey((key) => key + 1);
     if (!list.reset()) void refetch();
   };
 
   const columns: TableColumnsType<CicUpload> = [
     {
-      title: 'Upload Time',
+      title: t('npl.cic.bulk.uploadTime'),
       dataIndex: 'uploadDt',
       width: 150,
       align: 'center',
       sorter: true,
       render: orDash,
     },
-    { title: 'File Name', dataIndex: 'orgnlFileNm', ellipsis: true, sorter: true, render: orDash },
     {
-      title: 'Batch Result',
+      title: t('npl.cic.bulk.fileName'),
+      dataIndex: 'orgnlFileNm',
+      ellipsis: true,
+      sorter: true,
+      render: orDash,
+    },
+    {
+      title: t('npl.cic.bulk.batchResult'),
       dataIndex: 'cicBtchRsltCd',
       width: 110,
       align: 'center',
       sorter: true,
       render: (value: CicBatchResult) => (
-        <StatusBadge tone={RESULTS[value].tone}>{RESULTS[value].label}</StatusBadge>
+        <StatusBadge tone={RESULT_TONES[value]}>{t(`npl.cic.batchResults.${value}`)}</StatusBadge>
       ),
     },
     {
-      title: 'Total Count',
+      title: t('npl.cic.bulk.totalCount'),
       dataIndex: 'totNocs',
       width: 106,
       align: 'right',
@@ -114,7 +130,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
       render: formatCount,
     },
     {
-      title: 'Success',
+      title: t('npl.cic.bulk.success'),
       dataIndex: 'scsNocs',
       width: 100,
       align: 'right',
@@ -122,7 +138,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
       render: formatCount,
     },
     {
-      title: 'Failure',
+      title: t('npl.cic.bulk.failure'),
       dataIndex: 'failNocs',
       width: 100,
       align: 'right',
@@ -146,7 +162,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
       },
     },
     {
-      title: 'Applied Time',
+      title: t('npl.cic.bulk.appliedTime'),
       dataIndex: 'aplyDt',
       width: 150,
       align: 'center',
@@ -154,7 +170,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
       render: orDash,
     },
     {
-      title: 'Uploaded By',
+      title: t('npl.cic.bulk.uploadedBy'),
       dataIndex: 'crtBy',
       width: 120,
       align: 'center',
@@ -166,23 +182,35 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
   return (
     <>
       <SysFilterPanel>
-        <SysFilterItem label="Upload Time" span={2}>
-          <AppRangePicker
-            className={styles.rangePicker}
-            value={list.draft.period}
-            format={SYS_DATE_FORMAT}
-            placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
-            onChange={(period) => list.setDraft({ period })}
-          />
+        <SysFilterItem label={t('npl.cic.bulk.uploadTime')} span={2}>
+          <div className={styles.rangePicker}>
+            <AppRangePicker
+              key={resetKey}
+              inputProps={[
+                dates.inputProps('start', (d) => !!end && d.isAfter(end, 'day')),
+                dates.inputProps('end', (d) => !!start && d.isBefore(start, 'day')),
+              ]}
+              className={styles.rangePicker}
+              value={list.draft.period}
+              format={SYS_DATE_FORMAT}
+              placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
+              onChange={(period) => list.setDraft({ period })}
+            />
+            {dateError && (
+              <div role="alert" className={styles.dateError}>
+                {dateError}
+              </div>
+            )}
+          </div>
         </SysFilterItem>
-        <SysFilterItem label="Batch Result">
+        <SysFilterItem label={t('npl.cic.bulk.batchResult')}>
           <AppSelect<ResultFilter>
             value={list.draft.result}
-            options={RESULT_OPTIONS}
+            options={resultOptions}
             onChange={(result) => list.setDraft({ result })}
           />
         </SysFilterItem>
-        <SysFilterItem label="File Name">
+        <SysFilterItem label={t('npl.cic.bulk.fileName')}>
           <TextInput
             value={list.draft.fileName}
             allowClear
@@ -199,7 +227,7 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
           <>
             {canWrite && (
               <ActionButton action="excelUpload" onClick={() => setUploadOpen(true)}>
-                Excel Upload
+                {t('npl.cic.bulk.excelUpload')}
               </ActionButton>
             )}
             <SysExcelButton

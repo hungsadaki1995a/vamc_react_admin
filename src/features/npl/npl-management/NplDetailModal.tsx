@@ -136,7 +136,7 @@ export default function NplDetailModal({
     if (!npl) return;
     dialog.confirm({
       content: t('messages.npl.nplSuspendConfirm'),
-      okText: 'Suspend Disclosure',
+      okText: t('npl.management.suspendDisclosure'),
       cancelText: t('common.cancel'),
       onOk: async () => {
         try {
@@ -183,7 +183,7 @@ export default function NplDetailModal({
 
   const collateralColumns: TableColumnsType<NplCollateral> = [
     {
-      title: 'Collateral Asset Code',
+      title: t('npl.management.columns.collateralCode'),
       dataIndex: 'cltrAstCd',
       width: '23%',
       align: 'center',
@@ -201,14 +201,14 @@ export default function NplDetailModal({
         ),
     },
     {
-      title: 'Collateral Category / Type',
+      title: t('npl.management.columns.collateralType'),
       dataIndex: 'cltrAstTypeCd',
       width: '29%',
       align: 'center',
       render: (v?: string) => collateralTypes.find((type) => type.value === v)?.label ?? v ?? '-',
     },
     {
-      title: 'Total Collateral Value',
+      title: t('npl.management.columns.totalCollateralValue'),
       dataIndex: 'rcntCltrWrthAmt',
       width: '18%',
       align: 'right',
@@ -216,7 +216,12 @@ export default function NplDetailModal({
         v == null ? '-' : `${formatMoney(v, row.crncCd)} ${row.crncCd ?? ''}`,
     },
     // TODO(schema): the detail API does not return the number of linked NPLs.
-    { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
+    {
+      title: t('npl.management.columns.linkedNpls'),
+      key: 'linked',
+      align: 'right',
+      render: () => '-',
+    },
   ];
 
   const renderBody = (detail: NplDetail) => {
@@ -231,54 +236,65 @@ export default function NplDetailModal({
 
     return (
       <>
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.management.sections.basicInfo')}>
           <NplGrid
             fields={['nplCd', 'category', 'nplNm', 'nplEngNm', 'nplStatus']}
             values={values}
           />
         </SysFormSection>
-        <SysFormSection title="Creditor Information">
+        <SysFormSection title={t('npl.management.sections.creditorInfo')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            <SysField label="Credit Institution Branch Name">{creditor?.branchNm ?? '-'}</SysField>
-            <SysField label="Credit Institution Branch Code">{creditor?.branchCd ?? '-'}</SysField>
-            <SysField label="Member Name">{creditor?.memberNm ?? '-'}</SysField>
-            <SysField label="Member Code">{creditor?.memberCd ?? '-'}</SysField>
+            <SysField label={t('npl.common.creditor.creditBranchName')}>
+              {creditor?.branchNm ?? '-'}
+            </SysField>
+            <SysField label={t('npl.common.creditor.creditBranchCode')}>
+              {creditor?.branchCd ?? '-'}
+            </SysField>
+            <SysField label={t('npl.common.creditor.memberName')}>
+              {creditor?.memberNm ?? '-'}
+            </SysField>
+            <SysField label={t('npl.common.creditor.memberCode')}>
+              {creditor?.memberCd ?? '-'}
+            </SysField>
           </SysFieldGrid>
         </SysFormSection>
-        <SysFormSection title="Loan Information">
+        <SysFormSection title={t('npl.management.sections.loanInfo')}>
           <NplGrid fields={LOAN_FIELDS} values={values} />
         </SysFormSection>
-        <SysFormSection title="NPL Amount">
+        <SysFormSection title={t('npl.management.sections.nplAmount')}>
           <NplGrid fields={AMOUNT_FIELDS} values={values} />
         </SysFormSection>
-        <SysFormSection title="Evaluation Information">
+        <SysFormSection title={t('npl.management.sections.evaluationInfo')}>
           <div className={styles.stack}>
             <NplGrid fields={EVALUATION_FIELDS} values={values} />
             {evaluationFiles.length > 0 && (
-              <NplFileSection title="Evaluation Files" files={evaluationFiles.map(toSavedFile)} />
+              <NplFileSection
+                title={t('npl.management.sections.evaluationFiles')}
+                files={evaluationFiles.map(toSavedFile)}
+              />
             )}
           </div>
         </SysFormSection>
         <SysFormSection
-          title="Disclosure, Sale Information"
+          title={t('npl.management.sections.disclosureSaleInfo')}
           actions={
             canWrite &&
             disclosureStatus(detail) === 'open' && (
               <SysButton loading={suspend.isPending} onClick={handleSuspend}>
-                Suspend Disclosure
+                {t('npl.management.suspendDisclosure')}
               </SysButton>
             )
           }
         >
           <NplGrid fields={DISCLOSURE_FIELDS} values={values} />
         </SysFormSection>
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.management.sections.linkInfo')}>
           <div className={styles.stack}>
             <div className={styles.subSection}>
-              <SysSectionHeader title="Debtor" />
+              <SysSectionHeader title={t('npl.management.sections.debtor')} />
               <NplGrid fields={DEBTOR_LINK_FIELDS} values={values} />
               <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-                <SysField label="Debtor Code">
+                <SysField label={t('npl.management.columns.debtorCode')}>
                   {debtorCd && openDebtor ? (
                     <button
                       type="button"
@@ -291,15 +307,20 @@ export default function NplDetailModal({
                     debtorCd || '-'
                   )}
                 </SysField>
-                <SysField label="Type">{debtorType(debtor?.dbtrTypeCd)}</SysField>
+                <SysField label={t('npl.management.columns.type')}>
+                  {debtorType(debtor?.dbtrTypeCd)}
+                </SysField>
                 {/* TODO(schema): the detail API does not return the number of linked NPLs. */}
-                <SysField label="Linked NPLs" span="full">
+                <SysField label={t('npl.management.columns.linkedNpls')} span="full">
                   -
                 </SysField>
               </SysFieldGrid>
             </div>
             <div className={styles.subSection}>
-              <SysSectionHeader title="Linked Collateral Assets" total={collaterals.length} />
+              <SysSectionHeader
+                title={t('npl.management.sections.linkedCollaterals')}
+                total={collaterals.length}
+              />
               {/* Unsecured NPL: one "-" row. */}
               <SysTable<NplCollateral>
                 rowKey={(collateral) => collateral.cltrAstCd ?? 'none'}
@@ -311,14 +332,18 @@ export default function NplDetailModal({
           </div>
         </SysFormSection>
         {relatedFiles.length > 0 && (
-          <NplFileSection title="Related Files" files={relatedFiles.map(toSavedFile)} />
+          <NplFileSection
+            title={t('npl.management.sections.relatedFiles')}
+            files={relatedFiles.map(toSavedFile)}
+          />
         )}
         <div className={styles.audit}>
           <span>
-            Registered : {row?.crtByNm ?? '-'}, {formatSysDateTime(detail.crtDt)}
+            {t('npl.common.registered')} : {row?.crtByNm ?? '-'}, {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {row?.mdfcnByNm ?? '-'}, {formatSysDateTime(detail.mdfcnDt)}
+            {t('npl.common.modified')} : {row?.mdfcnByNm ?? '-'},{' '}
+            {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
       </>
@@ -329,10 +354,10 @@ export default function NplDetailModal({
     <>
       <SysFormModal
         open
-        title="NPL Details"
+        title={t('npl.management.detailTitle')}
         width={NPL_POPUP_WIDTH}
-        submitText="Edit"
-        cancelText="Close"
+        submitText={t('npl.common.edit')}
+        cancelText={t('npl.common.close')}
         submitDisabled={locked || inAuction}
         onSubmit={canWrite ? () => npl && onEdit(npl) : undefined}
         onCancel={onClose}
@@ -344,7 +369,7 @@ export default function NplDetailModal({
               loading={checkDeletion.isPending}
               onClick={() => void handleRequestDeletion()}
             >
-              Request Deletion
+              {t('npl.common.deletePopup.requestDeletion')}
             </SysButton>
           )
         }
@@ -353,15 +378,15 @@ export default function NplDetailModal({
           {lot && activeCd && (
             <div className={styles.lot}>
               <div className={styles.lotTitle}>
-                <StatusBadge tone="blue">LOT</StatusBadge>
+                <StatusBadge tone="blue">{t('npl.management.columns.lot')}</StatusBadge>
                 <strong>{lot.bndLotNo ?? lot.bndLotId}</strong>
-                <span>NPL {lotCodes.length}</span>
+                <span>{t('npl.management.lotNplCount', { count: lotCodes.length })}</span>
               </div>
               <ContentTabs
                 items={lotCodes.map((code) => ({ key: code, label: code }))}
                 activeKey={activeCd}
                 onChange={setTab}
-                ariaLabel="NPLs of the LOT"
+                ariaLabel={t('npl.management.lotTabsAria')}
               />
             </div>
           )}
@@ -376,7 +401,7 @@ export default function NplDetailModal({
       {/* Beside the detail popup, not inside: a nested popup is stacked above the confirm dialogs. */}
       {deleting && npl && (
         <DeleteRequestPopup
-          title="Request NPL Deletion"
+          title={t('npl.management.requestDeletionTitle')}
           confirmMessage={t('messages.npl.nplDeleteConfirm')}
           approvalProcess={NPL_DELETION_PROCESS}
           onSubmit={handleDelete}
