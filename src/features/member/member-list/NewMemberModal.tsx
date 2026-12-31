@@ -758,7 +758,22 @@ function MemberFormModalContent({
         agentExpiryDate: form.getFieldValue('legalRepExpiryDate'),
         agentAddr: { ...(form.getFieldValue('legalRepAddr') || {}) },
       });
+    } else {
+      // Back to the stored contact person; the copied legal representative is not one
+      const stored = initial.initialValues;
+      const keep = stored.selfApplyYn === 'N';
+      form.setFieldsValue({
+        agentName: keep ? stored.agentName : undefined,
+        agentIdType: (keep && stored.agentIdType) || 'CCCD',
+        agentIdNumber: keep ? stored.agentIdNumber : undefined,
+        agentIssuingAuthority: keep ? stored.agentIssuingAuthority : undefined,
+        agentIssueDate: keep ? stored.agentIssueDate : null,
+        agentExpiryDate: keep ? stored.agentExpiryDate : null,
+        agentAddr: (keep && stored.agentAddr) || {},
+      });
     }
+    // The stored ID belongs to the stored applicant: a new one uploads their own
+    if (isEdit) setAgentFiles(val === initial.initialValues.selfApplyYn ? initial.agentFiles : []);
   };
 
   const handleRegisterPayment = async () => {
@@ -812,6 +827,14 @@ function MemberFormModalContent({
       const values = await form.validateFields();
       if (isOrganization && isPoaRequired && poaFiles.length === 0) {
         toast.error(t('messages.member.form.poaRequired'));
+        return;
+      }
+      const applicantChanged =
+        isEdit && isOrganization && selfApplyYn !== initial.initialValues.selfApplyYn;
+      const hasStoredId =
+        selfApplyYn === 'Y' && Boolean(apiDetail?.legalRepresentative?.files?.length);
+      if (applicantChanged && !hasStoredId && !agentFiles.some((f) => f.slot)) {
+        toast.error(t('messages.member.form.applicantIdRequired'));
         return;
       }
 
@@ -970,24 +993,29 @@ function MemberFormModalContent({
                 rprsvMctpvCd: values.legalRepAddr?.mctpvCd,
                 rprsvDistCd: values.legalRepAddr?.distCd,
                 rprsvDaddr: values.legalRepAddr?.daddr,
-                mndtrNm: values.agentName,
-                dlgtUiiSeCd: values.agentIdType,
-                dlgtUiiNo: values.agentIdNumber,
-                dlgtUiiIssuInstNm: values.agentIssuingAuthority,
-                dlgtUiiIssuDmy: values.agentIssueDate?.format('DDMMYYYY'),
-                dlgtUiiExprDmy: values.agentExpiryDate?.format('DDMMYYYY'),
-                dlgtMctpvCd: values.agentAddr?.mctpvCd,
-                dlgtDistCd: values.agentAddr?.distCd,
-                dlgtDaddr: values.agentAddr?.daddr,
+                // Applied by the legal representative: the fields only show a copy, there is no contact person
+                ...(selfApplyYn === 'Y'
+                  ? {}
+                  : {
+                      mndtrNm: values.agentName,
+                      dlgtUiiSeCd: values.agentIdType,
+                      dlgtUiiNo: values.agentIdNumber,
+                      dlgtUiiIssuInstNm: values.agentIssuingAuthority,
+                      dlgtUiiIssuDmy: values.agentIssueDate?.format('DDMMYYYY'),
+                      dlgtUiiExprDmy: values.agentExpiryDate?.format('DDMMYYYY'),
+                      dlgtMctpvCd: values.agentAddr?.mctpvCd,
+                      dlgtDistCd: values.agentAddr?.distCd,
+                      dlgtDaddr: values.agentAddr?.daddr,
+                    }),
                 evdncAtchFile: storedId(corpFiles),
                 dlgtEvdncAtchFile: storedId(agentFiles),
                 dlgtAtchFileId: storedId(poaFiles),
-                ...(hasNewFiles
-                  ? {
-                      organization: {
+                organization: {
+                  representativeMode: selfApplyYn === 'Y' ? 'LEGAL_REP' : 'AUTHORIZED',
+                  ...(hasNewFiles
+                    ? {
                         registrationDocument: { attachments: toDocumentAttachments(corpFiles) },
                         authorizationDocument: { attachments: toDocumentAttachments(poaFiles) },
-                        representativeMode: values.selfApplyYn === 'Y' ? 'LEGAL_REP' : 'AUTHORIZED',
                         authorizedRepresentative: {
                           fullName: values.agentName,
                           identityDocument: {
@@ -995,9 +1023,9 @@ function MemberFormModalContent({
                             attachments: toDocumentAttachments(agentFiles),
                           },
                         },
-                      },
-                    }
-                  : {}),
+                      }
+                    : {}),
+                },
               }
             : {
                 brdt: values.dateOfBirth?.format('DDMMYYYY'),
