@@ -47,7 +47,7 @@ const FORM_GROUPS = [
   'DBTR_CRDNT_ATT_GRD_NO',
   'ENT_SALS_STTS_YN',
   'CIC_NPL_PRCS_CD',
-  'ENT_SHP_CD',
+  'CIC_ENT_SHP_CD',
 ] as const;
 
 export interface DebtorFormCodes {
@@ -72,7 +72,7 @@ export function useDebtorFormCodes(): DebtorFormCodes {
       attitudes: toCodeOptions(codes.DBTR_CRDNT_ATT_GRD_NO),
       businessStatuses: toCodeOptions(codes.ENT_SALS_STTS_YN),
       actions: toCodeOptions(codes.CIC_NPL_PRCS_CD),
-      enterpriseTypes: toCodeOptions(codes.ENT_SHP_CD),
+      enterpriseTypes: toCodeOptions(codes.CIC_ENT_SHP_CD),
     }),
     [codes],
   );
