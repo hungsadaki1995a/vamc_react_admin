@@ -23,7 +23,6 @@ export function useFaqDetail(pstNo?: string, options?: UseFaqDetailOptions) {
       return res.data?.data ?? null;
     },
     enabled: Boolean(pstNo) && (options?.enabled ?? true),
-    staleTime: 30000,
   });
 }
 

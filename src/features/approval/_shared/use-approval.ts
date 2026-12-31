@@ -59,7 +59,7 @@ export function useApprovalCandidates(search: ApprovalCandidateSearch | null) {
   return useApiQuery<ApprovalCandidate[]>(
     APPROVAL_KEYS.candidates(search),
     () => getApprovalCandidates(search as ApprovalCandidateSearch),
-    { enabled: search !== null, staleTime: 60 * 1000 },
+    { enabled: search !== null },
   );
 }
 

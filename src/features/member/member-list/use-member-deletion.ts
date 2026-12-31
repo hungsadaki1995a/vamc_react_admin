@@ -51,7 +51,6 @@ export function useDeletionApprovers(enabled: boolean) {
     getDeletionApprovers,
     {
       enabled,
-      staleTime: 60 * 1000,
     },
   );
 }
@@ -63,7 +62,6 @@ export function useRestorationApprovers(enabled: boolean) {
     getRestorationApprovers,
     {
       enabled,
-      staleTime: 60 * 1000,
     },
   );
 }

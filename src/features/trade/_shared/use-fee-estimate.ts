@@ -23,5 +23,5 @@ export const useFeeEstimate = (
   useApiQuery(
     ['trade', 'form', 'fee', kind, price, crncCd],
     () => brokerageFeeEstimate(kind, price as number, crncCd),
-    { enabled: price !== undefined && price > 0, staleTime: 60_000 },
+    { enabled: price !== undefined && price > 0 },
   );

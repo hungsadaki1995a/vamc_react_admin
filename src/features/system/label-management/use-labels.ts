@@ -37,21 +37,17 @@ const LABEL_KEYS = {
 
 /** Active languages, Tiếng Việt (default) first, then the server order. */
 export function useLabelLanguages() {
-  return useApiQuery<LabelLanguage[]>(
-    LABEL_KEYS.languages,
-    async () => {
-      const response = await getLabelLanguages();
-      const active = (response.data ?? [])
-        .filter((lang) => lang.useYn === 'Y')
-        .sort((a, b) => {
-          if (a.langCd === DEFAULT_LANG_CD) return -1;
-          if (b.langCd === DEFAULT_LANG_CD) return 1;
-          return (a.sortSeq ?? 0) - (b.sortSeq ?? 0);
-        });
-      return { ...response, data: active };
-    },
-    { staleTime: 5 * 60 * 1000 },
-  );
+  return useApiQuery<LabelLanguage[]>(LABEL_KEYS.languages, async () => {
+    const response = await getLabelLanguages();
+    const active = (response.data ?? [])
+      .filter((lang) => lang.useYn === 'Y')
+      .sort((a, b) => {
+        if (a.langCd === DEFAULT_LANG_CD) return -1;
+        if (b.langCd === DEFAULT_LANG_CD) return 1;
+        return (a.sortSeq ?? 0) - (b.sortSeq ?? 0);
+      });
+    return { ...response, data: active };
+  });
 }
 
 export function useLabels(search: LabelSearch, page: PageQuery) {

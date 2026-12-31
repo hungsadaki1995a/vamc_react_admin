@@ -47,7 +47,6 @@ export function useTermsCodes() {
   const { data = NO_CODES } = useApiQuery<Record<string, CodeLookup[]>>(
     ['common-codes', ...TERMS_CODE_GROUPS],
     () => getCodeGroups(TERMS_CODE_GROUPS),
-    { staleTime: 5 * 60 * 1000 },
   );
   return useMemo(
     () => ({

@@ -599,7 +599,6 @@ export function useActiveProvinces(enabled = true) {
       return res.data?.data ?? [];
     },
     enabled,
-    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -615,7 +614,6 @@ export function useActiveDistricts(mctpvCd?: string) {
       return res.data?.data ?? [];
     },
     enabled: Boolean(mctpvCd),
-    staleTime: 5 * 60 * 1000,
   });
 }
 

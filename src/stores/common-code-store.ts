@@ -1,11 +1,5 @@
 import { create } from 'zustand';
 import { getAllCodeList, type CodeDetail } from '@/api/common/code-domain-api';
-import { idbGet, idbSet } from '@/lib/cache/idb-cache';
-import { useProjectStore } from '@/stores/project-store';
-import { useLocaleStore } from '@/stores/locale-store';
-
-/** Cache TTL: 5 minutes. Within TTL, skip background revalidation to avoid extra XHR. */
-const CACHE_TTL_MS = 5 * 60 * 1000;
 
 interface SelectOption {
   label: string;
@@ -15,12 +9,7 @@ interface SelectOption {
 interface ComcdStore {
   codes: Record<string, CodeDetail[]>;
   loading: boolean;
-  /**
-   * Load all codes with TTL-based IndexedDB cache.
-   * - Cache hit (fresh < 5min): serve immediately, no network request.
-   * - Cache hit (stale ≥ 5min): serve immediately + background revalidation.
-   * - Cache miss: fetch from server, group by cdDmnId, persist to IDB.
-   */
+  /** Load all codes from the server, grouped by cdDmnId. Keeps the current codes on failure. */
   loadCodes: () => Promise<void>;
   getOptions: (cdDmnId: string) => SelectOption[];
   getCodeName: (cdDmnId: string, cd: string) => string;
@@ -40,33 +29,10 @@ export const useComcdStore = create<ComcdStore>()((set, get) => ({
   loading: false,
 
   loadCodes: async () => {
-    const projectId = useProjectStore.getState().activeProject?.id ?? '_';
-    const locale = useLocaleStore.getState().locale;
-    const cacheKey = `codes:${projectId}:${locale}`;
-
-    const cached = await idbGet<Record<string, CodeDetail[]>>(cacheKey);
-    if (cached) {
-      set({ codes: cached.data, loading: false });
-      const isFresh = Date.now() - cached.ts < CACHE_TTL_MS;
-      if (isFresh) return;
-      getAllCodeList()
-        .then((list) => {
-          const fresh = groupByMain(list);
-          set({ codes: fresh });
-          idbSet(cacheKey, fresh);
-        })
-        .catch(() => {
-          /* keep stale data on error */
-        });
-      return;
-    }
-
     set({ loading: true });
     try {
       const list = await getAllCodeList();
-      const grouped = groupByMain(list);
-      set({ codes: grouped, loading: false });
-      idbSet(cacheKey, grouped);
+      set({ codes: groupByMain(list), loading: false });
     } catch {
       set({ loading: false });
     }

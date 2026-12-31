@@ -101,7 +101,7 @@ export function useZaloUserMessages(zaloUserId: string | null) {
 
 /** Demo flag and phone index readiness; decides whether [Simulate] is shown. */
 export function useZaloStatus() {
-  return useApiQuery<ZaloStatus>(ZALO_USER_KEYS.status, getZaloStatus, { staleTime: 60 * 1000 });
+  return useApiQuery<ZaloStatus>(ZALO_USER_KEYS.status, getZaloStatus);
 }
 
 /** Templates in use for [Send Test Message] (needs read access to Zalo Templates). */

@@ -57,12 +57,8 @@ export function useNotificationMessage(id: string | null) {
 
 /** Active staff groups (Recipient select) and an id → name lookup for the list. */
 export function useRecipientGroups() {
-  const query = useApiQuery<RoleGroup[]>(
-    NOTIFICATION_MESSAGE_KEYS.roleGroups,
-    () => getRoleGroups({ useYn: 'Y' }),
-    {
-      staleTime: 5 * 60 * 1000,
-    },
+  const query = useApiQuery<RoleGroup[]>(NOTIFICATION_MESSAGE_KEYS.roleGroups, () =>
+    getRoleGroups({ useYn: 'Y' }),
   );
   const groups = query.data;
   return useMemo(() => {
@@ -83,9 +79,6 @@ export function useTemplateVariables(): readonly NotificationVariable[] {
   const { data } = useApiQuery<NotificationVariable[]>(
     NOTIFICATION_MESSAGE_KEYS.variables,
     getNotificationVariables,
-    {
-      staleTime: 30 * 60 * 1000,
-    },
   );
   return data ?? getFallbackTemplateVariables();
 }

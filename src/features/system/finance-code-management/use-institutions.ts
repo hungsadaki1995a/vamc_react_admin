@@ -56,9 +56,7 @@ export function useBranches(fnstCd: number | null) {
 
 /** Administrative unit options (active provinces, value = GSO code). */
 export function useAdminUnitOptions() {
-  const { data = [] } = useApiQuery<ProvinceItem[]>(FINANCE_KEYS.provinces, getActiveProvinces, {
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data = [] } = useApiQuery<ProvinceItem[]>(FINANCE_KEYS.provinces, getActiveProvinces);
   return useMemo(
     () =>
       [...data]

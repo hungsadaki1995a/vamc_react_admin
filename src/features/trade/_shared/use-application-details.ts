@@ -44,7 +44,7 @@ export const useApplicationNationality = (kind: TradeAppKind, id: string | null)
       const response = await getApplicationMember(kind, id as string);
       return { ...response, data: response.data?.identity?.ntnCd ?? '' };
     },
-    { enabled: !!id, staleTime: 5 * 60_000 },
+    { enabled: !!id },
   );
 
 export const useApplicationTargetSearch = (

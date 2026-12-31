@@ -18,7 +18,7 @@ export function useCommonCodes(groupCd: string | null): CodeSelectOption[] {
   const { data: codes = NO_CODES } = useApiQuery<CommonCode[]>(
     ['common-codes', locale, groupCd],
     () => getCommonCodes(groupCd as string),
-    { enabled: groupCd !== null, staleTime: 5 * 60 * 1000 },
+    { enabled: groupCd !== null },
   );
   return useMemo(() => codes.map((code) => ({ label: code.cdNm, value: code.cd })), [codes]);
 }

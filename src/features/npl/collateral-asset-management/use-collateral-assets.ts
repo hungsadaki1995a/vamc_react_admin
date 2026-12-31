@@ -45,7 +45,6 @@ const COLLATERAL_ASSET_KEYS = {
 /** NPL Management: shows the linked collateral assets. */
 const NPL_KEY = ['npl', 'npls'] as const;
 
-const CODE_STALE_MS = 5 * 60 * 1000;
 const NO_NODES: CollateralTypeNode[] = [];
 const NO_CODES: CommonCode[] = [];
 
@@ -73,7 +72,6 @@ export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
     ['npl', 'collateral-type-tree'],
     getCollateralTypeTree,
     {
-      staleTime: CODE_STALE_MS,
       enabled,
     },
   );
@@ -129,25 +127,21 @@ export function useCollateralFormCodes(): CollateralFormCodes {
 
 /** Legal Status codes of the list filter, the list and the detail popup. */
 export function useLegalStatuses(): CommonCode[] {
-  const { data } = useApiQuery<CommonCode[]>(
-    ['common-codes', 'CLTR_AST_LGL_STTS_CD'],
-    () => getCommonCodes('CLTR_AST_LGL_STTS_CD'),
-    { staleTime: CODE_STALE_MS },
+  const { data } = useApiQuery<CommonCode[]>(['common-codes', 'CLTR_AST_LGL_STTS_CD'], () =>
+    getCommonCodes('CLTR_AST_LGL_STTS_CD'),
   );
   return data ?? NO_CODES;
 }
 
 export function useProvinces() {
-  return useApiQuery<ProvinceItem[]>(['npl', 'provinces'], getActiveProvinceList, {
-    staleTime: CODE_STALE_MS,
-  });
+  return useApiQuery<ProvinceItem[]>(['npl', 'provinces'], getActiveProvinceList);
 }
 
 export function useDistricts(mctpvCd?: string) {
   return useApiQuery<DistrictItem[]>(
     ['npl', 'districts', mctpvCd],
     () => getActiveDistrictList(mctpvCd as string),
-    { enabled: !!mctpvCd, staleTime: CODE_STALE_MS },
+    { enabled: !!mctpvCd },
   );
 }
 
@@ -179,7 +173,7 @@ export function useMediaBlob(url?: string) {
   return useApiQuery<Blob>(
     ['npl', 'media', url],
     async () => ({ success: true, message: '', data: await getNplFileBlob(url as string) }),
-    { enabled: !!url, staleTime: Infinity, gcTime: 60_000, retry: false },
+    { enabled: !!url, staleTime: Infinity, retry: false },
   );
 }
 

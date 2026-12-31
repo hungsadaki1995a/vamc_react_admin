@@ -302,7 +302,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
       await saveMatrix.mutateAsync(buildRequest());
       toast.success(SYS_MESSAGES.updated);
       setEdits(new Map());
-      void useMenuStore.getState().invalidateMenuCache();
+      void useMenuStore.getState().reloadMenus();
     } catch (e) {
       toast.error(errorMessage(e));
     }

@@ -14,7 +14,6 @@ export function useCodeGroups(groups: readonly string[]): Record<string, CodeLoo
   const { data = NO_CODES } = useApiQuery<Record<string, CodeLookup[]>>(
     ['codes', locale, ...groups],
     () => getCodeGroups([...groups]),
-    { staleTime: 5 * 60 * 1000 },
   );
   return data;
 }

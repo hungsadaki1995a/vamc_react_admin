@@ -72,7 +72,6 @@ export function useContractFeeItems(kind: TradeContractKind, enabled: boolean) {
     () => getContractFeeItems(kind),
     {
       enabled,
-      staleTime: 5 * 60 * 1000,
     },
   );
 }

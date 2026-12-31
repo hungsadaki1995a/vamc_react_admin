@@ -45,7 +45,7 @@ export function useMemberApprovalCandidates(
   return useApiQuery<ApprovalCandidate[]>(
     MEMBER_APPROVAL_KEYS.candidates(stpNo, atrzHstryId),
     () => getMemberApprovalCandidates(stpNo as number, atrzHstryId),
-    { enabled: stpNo !== null, staleTime: 60 * 1000 },
+    { enabled: stpNo !== null },
   );
 }
 

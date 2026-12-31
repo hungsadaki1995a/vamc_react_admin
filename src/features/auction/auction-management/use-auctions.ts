@@ -68,7 +68,7 @@ export function useAuctionCollaterals(bndCd: string | null) {
   return useApiQuery<AuctionCollateral[]>(
     AUCTION_KEYS.collaterals(bndCd),
     () => getAuctionCollaterals(bndCd as string),
-    { enabled: bndCd !== null, staleTime: 60 * 1000 },
+    { enabled: bndCd !== null },
   );
 }
 

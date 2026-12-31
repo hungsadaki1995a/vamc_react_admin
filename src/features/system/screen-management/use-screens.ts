@@ -37,10 +37,8 @@ export function useScreens(search: ScreenSearch, page: PageQuery) {
 
 /** Business select: 1Depth menus of Web (W) or Admin (A); '' = both (web first). */
 export function useBusinessOptions(menuSeCd: ScreenType | '') {
-  const { data = [] } = useApiQuery<MenuOption[]>(
-    SCREEN_KEYS.business(menuSeCd),
-    () => getMenuOptions({ menuSeCd: menuSeCd || undefined }),
-    { staleTime: 5 * 60 * 1000 },
+  const { data = [] } = useApiQuery<MenuOption[]>(SCREEN_KEYS.business(menuSeCd), () =>
+    getMenuOptions({ menuSeCd: menuSeCd || undefined }),
   );
   // Not memoized: the labels follow the page language.
   return data.map((m) => ({ value: m.menuCd, label: menuName(m) }));

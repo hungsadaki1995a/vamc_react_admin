@@ -60,9 +60,7 @@ export function useApprovalProcess(atrzProcId: string | null) {
 
 /** Active role groups for the step role pickers. */
 export function useActiveRoleGroups() {
-  return useApiQuery<RoleGroup[]>(PROCESS_KEYS.roleGroups, () => getRoleGroups({ useYn: 'Y' }), {
-    staleTime: 5 * 60 * 1000,
-  });
+  return useApiQuery<RoleGroup[]>(PROCESS_KEYS.roleGroups, () => getRoleGroups({ useYn: 'Y' }));
 }
 
 /** Active roles of one group (the server refuses an inactive role, PRC005); skipped without a group. */
@@ -72,7 +70,6 @@ export function useActiveRoles(roleGroupId: string | null) {
     () => getRoles(roleGroupId as string),
     {
       enabled: !!roleGroupId,
-      staleTime: 5 * 60 * 1000,
       select: (roles) => roles.filter((role) => role.useYn === 'Y'),
     },
   );

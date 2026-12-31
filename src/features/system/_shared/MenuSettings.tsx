@@ -140,7 +140,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
     try {
       await moveMenu.mutateAsync({ menuCd, request: move });
       toast.success(SYS_MESSAGES.updated);
-      void useMenuStore.getState().invalidateMenuCache();
+      void useMenuStore.getState().reloadMenus();
     } catch (e) {
       if (apiErrorCode(e) === 'MNU006')
         toast.error(t('messages.system.menu.cannotPlaceBelow', { maxDepth }));
@@ -182,7 +182,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
       await saveMenu.mutateAsync({ isEdit: !isNew, request });
       toast.success(isNew ? SYS_MESSAGES.registered : SYS_MESSAGES.updated);
       load({ menuCd: form.menuCd, upMenuCd: request.upMenuCd }, form);
-      void useMenuStore.getState().invalidateMenuCache();
+      void useMenuStore.getState().reloadMenus();
     } catch (e) {
       const handled = applyApiError(e, {
         MNU002: ['menuCd', SYS_MESSAGES.duplicate(t('messages.sys.items.menuCode'))],

@@ -1,35 +1,12 @@
 import { create } from 'zustand';
 import { fetchBulkLabels } from '@/api/common/label-bulk-api';
-import { idbGet, idbSet } from '@/lib/cache/idb-cache';
 import { useLocaleStore } from '@/stores/locale-store';
-
-/**
- * Label cache TTL: 5 minutes. Same policy as `comcdStore`.
- * Within TTL, use cache directly without network calls; once expired, serve cached labels first
- * and refresh in the background (stale-while-revalidate).
- */
-const CACHE_TTL_MS = 5 * 60 * 1000;
-
-function cacheKey(locale: string) {
-  return `labels:${locale}`;
-}
 
 interface LabelStore {
   labels: Record<string, string>;
   labelsVersion: number;
-  /**
-   * GET /api/lbl/bulk — load all labels for current locale (X-Lang). Preserves existing labels on failure.
-   * @param force If true, bypass cache and re-fetch from server (right after saving in label management screen).
-   */
-  loadLabels: (force?: boolean) => Promise<void>;
-  /**
-   * Invalidate label cache — re-fetch the app-wide label map right after editing labels.
-   *
-   * Same behavior as `loadLabels(true)`, named to match `menuStore.invalidateMenuCache()`.
-   * Screen code should treat both global caches with the same vocabulary so the intent is clear —
-   * `loadLabels(true)` requires inspecting the argument to tell.
-   */
-  invalidateLabelCache: () => Promise<void>;
+  /** GET /api/lbl/bulk — load all labels for current locale (X-Lang). Preserves existing labels on failure. */
+  loadLabels: () => Promise<void>;
   /** Translate a label key. Falls back to defaultText, then the key itself. */
   t: (key: string, defaultText?: string) => string;
   /** Global confirm message: MESSAGE.CONFIRM.TEXT_{code} */
@@ -40,48 +17,33 @@ interface LabelStore {
   tme: (code: string) => string;
 }
 
+// Startup asks from two places at once; they share the request that is still running.
+let running: { locale: string; request: Promise<void> } | null = null;
+
 export const useLabelStore = create<LabelStore>()((set, get) => ({
   labels: {},
   labelsVersion: 0,
 
-  loadLabels: async (force = false) => {
+  loadLabels: () => {
     const locale = useLocaleStore.getState().locale;
-    const key = cacheKey(locale);
+    if (running?.locale === locale) return running.request;
 
-    const apply = (labels: Record<string, string>) => {
-      if (Object.keys(labels).length === 0) return;
-      set((s) => ({ labels, labelsVersion: s.labelsVersion + 1 }));
-    };
-
-    const fetchAndStore = async () => {
-      const labels = await fetchBulkLabels();
-      if (Object.keys(labels).length > 0) {
-        apply(labels);
-        idbSet(key, labels);
-      }
-    };
-
-    // Cache hit — apply immediately, and skip request if fresh.
-    // Labels are fetched in bulk (thousands of rows once screen labels are added), so re-fetching on every refresh is costly.
-    const cached = force ? undefined : await idbGet<Record<string, string>>(key);
-    if (cached) {
-      apply(cached.data);
-      if (Date.now() - cached.ts < CACHE_TTL_MS) return;
-      // Stale cache — keep UI as-is and refresh in background
-      fetchAndStore().catch(() => {
-        /* Keep existing labels if background refresh fails */
+    const request = fetchBulkLabels()
+      .then((labels) => {
+        // Ignore an answer for a language that is no longer selected.
+        if (useLocaleStore.getState().locale !== locale) return;
+        if (Object.keys(labels).length === 0) return;
+        set((s) => ({ labels, labelsVersion: s.labelsVersion + 1 }));
+      })
+      .catch(() => {
+        // Keep existing labels / key fallbacks on load failure (non-fatal)
+      })
+      .finally(() => {
+        if (running?.request === request) running = null;
       });
-      return;
-    }
-
-    try {
-      await fetchAndStore();
-    } catch {
-      // Keep existing labels / key fallbacks on load failure (non-fatal)
-    }
+    running = { locale, request };
+    return request;
   },
-
-  invalidateLabelCache: () => get().loadLabels(true),
 
   t: (key, defaultText) => get().labels[key] ?? defaultText ?? key,
   tmc: (code) => get().labels[`MESSAGE.CONFIRM.TEXT_${code}`] ?? `MESSAGE.CONFIRM.TEXT_${code}`,

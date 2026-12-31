@@ -35,7 +35,6 @@ const POST_KEYS = {
 export function useLegalOptions(enabled: boolean) {
   return useApiQuery<LegalOptions>(POST_KEYS.legalOptions, getLegalOptions, {
     enabled,
-    staleTime: 5 * 60 * 1000,
   });
 }
 

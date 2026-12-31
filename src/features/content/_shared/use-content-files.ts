@@ -85,7 +85,7 @@ export function useContentFileGroup(board: FileBoard, fileUnqId: string | undefi
   return useApiQuery<ContentFileGroup>(
     ['contents', 'files', board, fileUnqId ?? ''],
     () => getContentFiles(board, fileUnqId as string),
-    { enabled: !!fileUnqId, staleTime: 60 * 1000 },
+    { enabled: !!fileUnqId },
   );
 }
 

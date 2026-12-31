@@ -34,7 +34,6 @@ export function useInquiryDetail(pstNo?: string, options?: UseInquiryDetailOptio
     retry: false,
     // A failed load is not kept: opening the inquiry again calls the API once more.
     gcTime: 0,
-    staleTime: 30000,
   });
 }
 
