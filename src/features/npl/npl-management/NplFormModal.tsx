@@ -404,6 +404,8 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
               branchNm: [branch.fnstNm, branch.fnstBrnchNm].filter(Boolean).join(' - '),
               branchCd: String(branch.fnstBrnchCd),
               crdtrCd: String(branch.fnstCd),
+              memberNm: branch.fnstNm,
+              memberCd: String(branch.fnstCd),
             });
             setServerErrors((current) => ({ ...current, creditor: undefined }));
             setSelectingCreditor(false);
