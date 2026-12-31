@@ -26,6 +26,8 @@ import OcrAutoFill from '../_shared/OcrAutoFill';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
+import { decimalText, moneyError, numericError } from '../_shared/numeric-validation';
+import { useDateValidation } from '../_shared/use-date-validation';
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -165,6 +167,14 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   };
   const requiredMessage = (key: CollateralFieldKey) =>
     t('messages.npl.cicRequired', { item: COLLATERAL_FIELDS[key].label });
+  const dates = useDateValidation();
+  const currencyOf = (field: CollateralField) => (field.vnd ? 'VND' : (asset?.crncCd ?? 'VND'));
+  const inputError = (key: CollateralFieldKey) => {
+    const field: CollateralField = COLLATERAL_FIELDS[key];
+    if (field.type === 'amount') return moneyError(values[key], currencyOf(field));
+    if (key === 'ladr') return numericError(values[key], 'decimal', field.max ?? 20);
+    return dates.error(key);
+  };
   const fieldError = (key: CollateralFieldKey): string | undefined => {
     if (isRequired(key) && !values[key]?.trim()) return requiredMessage(key);
     if (
@@ -178,12 +188,12 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     return undefined;
   };
   const shownError = (key: CollateralFieldKey) =>
-    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
+    inputError(key) ?? (checked ? (fieldError(key) ?? serverErrors[key]) : undefined);
 
   const handleSubmit = async () => {
     setChecked(true);
-    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some((key) =>
-      fieldError(key),
+    const invalid = (Object.keys(COLLATERAL_FIELDS) as CollateralFieldKey[]).some(
+      (key) => inputError(key) ?? fieldError(key),
     );
     if (invalid || !branch || branch.fnstCd == null) return;
     stored.current ??= toStoredFiles(asset);
@@ -279,6 +289,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       const date = dayjs(value, SYS_DATE_FORMAT, true);
       return (
         <AppDatePicker
+          {...dates.inputProps(key)}
           value={date.isValid() ? date : null}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
@@ -292,7 +303,8 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <>
           <AmountInput
             value={value}
-            currency={field.vnd ? 'VND' : (asset?.crncCd ?? 'VND')}
+            currency={currencyOf(field)}
+            invalid={Boolean(inputError(key))}
             alignRight={withUnit}
             onChange={(next) => change(key, next)}
           />
@@ -312,18 +324,18 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         />
       );
     }
-    const normalize = (entered: string) => {
-      if (key === 'mnftrYr') return entered.replace(/\D/g, '');
-      return key === 'ladr' ? entered.replace(',', '.').replace(/[^\d.]/g, '') : entered;
-    };
+
     return (
       <>
         <TextInput
           value={value}
           disabled={key === 'crdCltCd' && codeLocked}
           placeholder="Enter"
-          maxLength={field.max}
-          onChange={(event) => change(key, normalize(event.target.value))}
+          inputMode={key === 'ladr' ? 'decimal' : key === 'mnftrYr' ? 'numeric' : undefined}
+          maxLength={key === 'ladr' || key === 'mnftrYr' ? undefined : field.max}
+          onChange={(event) =>
+            change(key, key === 'ladr' ? decimalText(event.target.value) : event.target.value)
+          }
         />
         {key === 'daddr' && (
           <SysButton
