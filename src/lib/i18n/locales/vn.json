@@ -38,7 +38,22 @@
     "contentEn": "Nội dung (EN)",
     "order": "Thứ tự",
     "contentVn": "Nội dung (VN)",
-    "no": "STT"
+    "no": "STT",
+    "controls": {
+      "pagination": "Phân trang",
+      "firstPage": "Trang đầu",
+      "previousPage": "Trang trước",
+      "nextPage": "Trang sau",
+      "lastPage": "Trang cuối",
+      "increaseValue": "Tăng giá trị",
+      "decreaseValue": "Giảm giá trị",
+      "closeTooltip": "Đóng chú thích",
+      "closeTab": "Đóng {{name}}",
+      "closeAllTabs": "Đóng tất cả tab",
+      "tabList": "Danh sách tab",
+      "scrollTabsLeft": "Cuộn tab sang trái",
+      "scrollTabsRight": "Cuộn tab sang phải"
+    }
   },
   "auth": {
     "login": {
