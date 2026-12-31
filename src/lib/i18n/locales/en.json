@@ -454,6 +454,8 @@
         "memberUpdated": "Member information updated.",
         "saveFailed": "Failed to save member information.",
         "officerChanged": "The Staff in Charge was changed.",
+        "applicationRejected": "The application was rejected and the applicant was notified.",
+        "rejectFailed": "The member was saved, but the application could not be rejected: {{error}}",
         "officerChangeFailed": "The Staff in Charge could not be changed: {{error}}",
         "memberTypeRequired": "E01: Member Type is required",
         "memberGradeRequired": "E01: Member Grade is required",

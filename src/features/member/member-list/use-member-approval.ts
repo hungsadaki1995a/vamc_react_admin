@@ -8,6 +8,7 @@ import {
   getMemberApprovalCandidates,
   getMemberApprovalContext,
   receiveMemberApplication,
+  rejectMemberApplication,
   requestMemberSupplement,
 } from '@/api/member/member-approval-api';
 import type {
@@ -60,6 +61,15 @@ export function useCheckMemberDocuments() {
   return useApiAction(
     ({ mbrNo, complete, note }: { mbrNo: string; complete: boolean; note?: string }) =>
       complete ? completeMemberDocuments(mbrNo) : requestMemberSupplement(mbrNo, note ?? ''),
+    { invalidate: AFTER_WRITE },
+  );
+}
+
+/** Status Rejected of the Edit Member popup. */
+export function useRejectMemberApplication() {
+  return useApiAction(
+    ({ mbrNo, reason }: { mbrNo: string; reason: string }) =>
+      rejectMemberApplication(mbrNo, reason),
     { invalidate: AFTER_WRITE },
   );
 }

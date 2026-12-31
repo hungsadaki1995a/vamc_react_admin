@@ -20,7 +20,11 @@ import { buildFeeHistoryRows, nextPeriodStart } from './member-fee-history';
 import { useMemberFeePayments, useRegisterMembershipPayment } from './use-member-fee';
 import { useNotify } from '@/hooks/use-notify';
 import { MEMBER_JOIN_OFFICER_STEP } from '@/api/member/member-approval-api';
-import { useAssignMemberOfficer, useMemberApprovalCandidates } from './use-member-approval';
+import {
+  useAssignMemberOfficer,
+  useMemberApprovalCandidates,
+  useRejectMemberApplication,
+} from './use-member-approval';
 import type {
   CreateMemberRequest,
   UpdateMemberRequest,
@@ -574,6 +578,7 @@ function MemberFormModalContent({
     });
   }
   const assignOfficer = useAssignMemberOfficer();
+  const rejectApplication = useRejectMemberApplication();
 
   // Membership fee: history from the server (one derived row while it keeps none); Register Payment saves at once
   const feeMbrNo = isEdit && member ? member.memberCode : null;
@@ -589,6 +594,9 @@ function MemberFormModalContent({
   // Register Payment: active members, and Temporary members in Pending Approval / Supplement Requested (2026-11-23)
   const serverGrdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
   const serverSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
+  // The other statuses follow from the approval steps, a payment or a termination: only a rejection is set here
+  const initialStatus = initial.initialValues.status;
+  const canReject = isEdit && serverSttsCd === 'P' && initialStatus === 'Pending Approval';
   const isTemporaryApplicant =
     serverGrdCd === 'T' && (serverSttsCd === 'P' || serverSttsCd === 'U');
   const canRegisterPayment =
@@ -1076,6 +1084,9 @@ function MemberFormModalContent({
         await updateMemberMutate({ mbrNo: member.memberCode, body: payload });
         documentSession.current = null;
         toast.success(t('messages.member.form.memberUpdated'));
+        // Before the officer change: only the employee holding the current step may reject
+        if (canReject && values.status === 'Rejected')
+          await saveRejection(member.memberCode, values.rejectionReason);
         // Changed only after the member update succeeded; the new officer gets an e-mail
         if (values.staffInCharge && values.staffInCharge !== currentOfficerEmpNo) {
           await saveOfficer(member.memberCode, values.staffInCharge);
@@ -1101,6 +1112,16 @@ function MemberFormModalContent({
       toast.success(t('messages.member.form.officerChanged'));
     } catch (err) {
       toast.error(t('messages.member.form.officerChangeFailed', { error: errorMessage(err) }));
+    }
+  };
+
+  /** Reported like the officer change: the other values of the member are saved already. */
+  const saveRejection = async (mbrNo: string, reason: string) => {
+    try {
+      await rejectApplication.mutateAsync({ mbrNo, reason: reason.trim() });
+      toast.success(t('messages.member.form.applicationRejected'));
+    } catch (err) {
+      toast.error(t('messages.member.form.rejectFailed', { error: errorMessage(err) }));
     }
   };
 
@@ -1266,9 +1287,10 @@ function MemberFormModalContent({
                                       form.setFieldValue('rejectionReason', '');
                                   }}
                                   options={[
-                                    { label: 'Pending Approval', value: 'Pending Approval' },
-                                    { label: 'Rejected', value: 'Rejected' },
-                                    { label: 'Active', value: 'Active' },
+                                    { label: initialStatus, value: initialStatus },
+                                    ...(canReject
+                                      ? [{ label: 'Rejected', value: 'Rejected' }]
+                                      : []),
                                   ]}
                                 />
                               </Form.Item>
@@ -1347,6 +1369,7 @@ function MemberFormModalContent({
                                 rules={[
                                   {
                                     required: true,
+                                    whitespace: true,
                                     message: t('messages.member.form.rejectionReasonRequired'),
                                   },
                                 ]}
@@ -2490,7 +2513,12 @@ function MemberFormModalContent({
                 <ActionButton
                   intent="primary"
                   appearance="filled"
-                  disabled={isCreating || isUpdating || assignOfficer.isPending}
+                  disabled={
+                    isCreating ||
+                    isUpdating ||
+                    rejectApplication.isPending ||
+                    assignOfficer.isPending
+                  }
                   onClick={handleSubmit}
                 >
                   {isEdit ? 'Save' : 'Register'}

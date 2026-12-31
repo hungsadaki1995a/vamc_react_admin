@@ -454,6 +454,8 @@
         "memberUpdated": "Đã cập nhật thông tin thành viên.",
         "saveFailed": "Lưu thông tin thành viên thất bại.",
         "officerChanged": "Đã thay đổi nhân viên phụ trách.",
+        "applicationRejected": "Đã từ chối hồ sơ và thông báo cho người đăng ký.",
+        "rejectFailed": "Đã lưu thông tin thành viên nhưng không thể từ chối hồ sơ: {{error}}",
         "officerChangeFailed": "Không thể thay đổi nhân viên phụ trách: {{error}}",
         "memberTypeRequired": "E01: Loại thành viên là bắt buộc",
         "memberGradeRequired": "E01: Hạng thành viên là bắt buộc",
