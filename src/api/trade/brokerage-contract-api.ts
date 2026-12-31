@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { TradeFile, TradeNpl, YesNo } from '@/api/trade/trade-api';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
@@ -313,7 +313,14 @@ export const getBrokerageContracts = (
 export const downloadBrokerageContractsExcel = (
   kind: BrokerageKind,
   params: BrokerageContractSearch & Partial<PageQuery>,
-) => apiDownload(`${base(kind)}/excel`, `${kind}-brokerage-contracts.xlsx`, params);
+) =>
+  downloadListExcel(
+    `${base(kind)}/excel`,
+    kind === 'purchase'
+      ? 'Purchase Brokerage Contract Management'
+      : 'Sale Brokerage Contract Management',
+    params,
+  );
 
 export const getBrokerageContract = (kind: BrokerageKind, id: string) =>
   apiGet<BrokerageContract>(contract(kind, id));

@@ -1,4 +1,11 @@
-import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { YesNo } from '@/config/sys-constants';
 
@@ -262,7 +269,7 @@ export const getZaloTemplateHistory = (tplCd: string) =>
   apiGet<ZaloChangeHistory[]>(`${TEMPLATES}/${encodeURIComponent(tplCd)}/history`);
 
 export const downloadZaloTemplatesExcel = (search: ZaloTemplateSearch) =>
-  apiDownload(`${TEMPLATES}/excel`, 'zalo-templates.xlsx', search);
+  downloadListExcel(`${TEMPLATES}/excel`, 'Zalo Templates', search);
 
 export const changeZaloTemplateUse = (tplCd: string, useYn: YesNo) =>
   apiPatch<ZaloTemplate>(`${TEMPLATES}/${encodeURIComponent(tplCd)}/use`, { useYn });
@@ -285,7 +292,7 @@ export const getZaloUserSummary = () => apiGet<ZaloUserSummary>(`${USERS}/summar
 
 /** Masked like the list. */
 export const downloadZaloUsersExcel = (search: ZaloUserSearch) =>
-  apiDownload(`${USERS}/excel`, 'zalo-users.xlsx', search);
+  downloadListExcel(`${USERS}/excel`, 'Zalo Users', search);
 
 export const getZaloUser = (zaloUserId: string) =>
   apiGet<ZaloUser>(`${USERS}/${encodeURIComponent(zaloUserId)}`);

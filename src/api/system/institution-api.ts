@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { YesNo } from './code-group-api';
 
@@ -82,7 +82,7 @@ const INST_BASE = '/api/v1/institutions';
 export const getInstitutions = (search: InstitutionSearch, page: PageQuery) =>
   apiGet<PageResponse<InstitutionItem>>(INST_BASE, { ...search, ...page });
 export const downloadInstitutionsExcel = (search: InstitutionSearch) =>
-  apiDownload(`${INST_BASE}/excel`, 'institutions.xlsx', search);
+  downloadListExcel(`${INST_BASE}/excel`, 'Finance Code Management', search);
 /** Errors: 409 (no code) duplicate institution code. */
 export const createInstitution = (req: CreateInstitutionRequest) =>
   apiPost<InstitutionItem>(INST_BASE, req);

@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // ── Batch Management (A09040400) — base path has no /v1 ──────────────────────
@@ -68,7 +68,7 @@ export const getBatchJobs = (search: BatchJobSearch, page: PageQuery) =>
   apiGet<PageResponse<BatchJobItem>>(`${BATCH_BASE}/jobs`, { ...search, ...page });
 
 export const downloadBatchJobsExcel = (search: BatchJobSearch) =>
-  apiDownload(`${BATCH_BASE}/jobs/excel`, 'batch-jobs.xlsx', search);
+  downloadListExcel(`${BATCH_BASE}/jobs/excel`, 'Batch Management', search);
 
 export const getBatchJob = (jobName: string) => apiGet<BatchJobItem>(jobPath(jobName));
 

@@ -1,4 +1,4 @@
-import { apiDelete, apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiDelete, apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // User (employee) Management API — EmployeeController (`/api/v1/employees`).
@@ -102,7 +102,7 @@ export const getEmployees = (search: EmployeeSearch, query: PageQuery) =>
   apiGet<PageResponse<Employee>>(BASE, { ...search, ...query });
 
 export const downloadEmployeesExcel = (search: EmployeeSearch) =>
-  apiDownload(`${BASE}/excel`, 'employees.xlsx', search);
+  downloadListExcel(`${BASE}/excel`, 'User Management', search);
 
 export const getEmployee = (empNo: string) => apiGet<EmployeeDetail>(`${BASE}/${empNo}`);
 

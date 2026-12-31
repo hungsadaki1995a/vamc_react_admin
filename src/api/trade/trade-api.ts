@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { RECEIPT_OFFICER_STEP, getApprovalCandidates } from '@/api/common/approval-api';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
@@ -828,10 +828,22 @@ export const getTradeOfficerCandidates = (kind: TradeAppKind) =>
     stpNo: RECEIPT_OFFICER_STEP,
   });
 
+/** English menu names, used in the Excel file names. */
+const APPLICATION_MENU: Record<TradeAppKind, string> = {
+  purchase: 'Purchase Brokerage Application',
+  sale: 'Sale Brokerage Application',
+  consulting: 'Consulting Application',
+};
+const CONTRACT_MENU: Record<TradeContractKind, string> = {
+  'purchase-brokerage-contracts': 'Purchase Brokerage Contract Management',
+  'sale-brokerage-contracts': 'Sale Brokerage Contract Management',
+  'consulting-contracts': 'Consulting Contract Management',
+};
+
 export const downloadTradeApplicationsExcel = (
   kind: TradeAppKind,
   search: Record<string, unknown>,
-) => apiDownload(`${applications(kind)}/excel`, `${kind}-applications.xlsx`, search);
+) => downloadListExcel(`${applications(kind)}/excel`, APPLICATION_MENU[kind], search);
 
 export const getTradeContracts = (
   kind: TradeContractKind,
@@ -846,4 +858,4 @@ export const getTradeContract = (kind: TradeContractKind, id: string) =>
 export const downloadTradeContractsExcel = (
   kind: TradeContractKind,
   search: Record<string, unknown>,
-) => apiDownload(`/api/v1/${kind}/excel`, `${kind}.xlsx`, search);
+) => downloadListExcel(`/api/v1/${kind}/excel`, CONTRACT_MENU[kind], search);

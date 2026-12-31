@@ -1,6 +1,6 @@
 // Statistics API — StatisticsController (/api/v1/statistics/*), screens VPA08010001–VPA08050001.
 
-import { apiDownload, apiGet, cleanParams } from '@/api/common/api-utils';
+import { apiGet, cleanParams, downloadListExcel } from '@/api/common/api-utils';
 
 const BASE = '/api/v1/statistics';
 
@@ -149,28 +149,28 @@ export const getSystemStatistics = (query: StatisticsPeriodQuery) =>
   apiGet<SystemStatisticsResponse>(`${BASE}/system`, cleanParams(query));
 
 export const downloadSystemStatisticsExcel = (query: StatisticsPeriodQuery) =>
-  apiDownload(`${BASE}/system/excel`, 'system-statistics.xlsx', query);
+  downloadListExcel(`${BASE}/system/excel`, 'System Statistics', query);
 
 export const getNplStatistics = (query: StatisticsPeriodQuery) =>
   apiGet<NplStatisticsResponse>(`${BASE}/npl`, cleanParams(query));
 
 export const downloadNplStatisticsExcel = (query: StatisticsPeriodQuery) =>
-  apiDownload(`${BASE}/npl/excel`, 'npl-info-statistics.xlsx', query);
+  downloadListExcel(`${BASE}/npl/excel`, 'NPL Info Statistics', query);
 
 export const getCollateralStatistics = (query: StatisticsPeriodQuery) =>
   apiGet<CollateralStatisticsResponse>(`${BASE}/collateral`, cleanParams(query));
 
 export const downloadCollateralStatisticsExcel = (query: StatisticsPeriodQuery) =>
-  apiDownload(`${BASE}/collateral/excel`, 'collateral-statistics.xlsx', query);
+  downloadListExcel(`${BASE}/collateral/excel`, 'Collateral Statistics', query);
 
 export const getValueStatistics = (query: StatisticsPeriodQuery) =>
   apiGet<ValueStatisticsResponse>(`${BASE}/value`, cleanParams(query));
 
 export const downloadValueStatisticsExcel = (query: StatisticsPeriodQuery) =>
-  apiDownload(`${BASE}/value/excel`, 'value-statistics.xlsx', query);
+  downloadListExcel(`${BASE}/value/excel`, 'Value Statistics', query);
 
 export const getPlatformUsageStatistics = (query: PlatformUsageQuery) =>
   apiGet<PlatformUsageResponse>(`${BASE}/platform-usage`, cleanParams(query));
 
 export const downloadPlatformUsageExcel = (query: PlatformUsageQuery) =>
-  apiDownload(`${BASE}/platform-usage/excel`, 'platform-usage-status.xlsx', query);
+  downloadListExcel(`${BASE}/platform-usage/excel`, 'Platform Usage Status', query);

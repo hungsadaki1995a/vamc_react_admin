@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // ── Common Code (A09030100) ──────────────────────────────────────────────────
@@ -69,7 +69,7 @@ const CODE_BASE = '/api/v1/common-codes';
 export const getCodeGroups = (search: CodeGroupSearch, page: PageQuery) =>
   apiGet<PageResponse<CodeGroupItem>>(`${CODE_BASE}/groups`, { ...search, ...page });
 export const downloadCodeGroupsExcel = (search: CodeGroupSearch) =>
-  apiDownload(`${CODE_BASE}/groups/excel`, 'code-groups.xlsx', search);
+  downloadListExcel(`${CODE_BASE}/groups/excel`, 'Common Code Management', search);
 /** Errors: 409 CODE_GROUP_DUPLICATED duplicate group code. */
 export const createCodeGroup = (req: CreateCodeGroupRequest) =>
   apiPost<CodeGroupItem>(`${CODE_BASE}/groups`, req);

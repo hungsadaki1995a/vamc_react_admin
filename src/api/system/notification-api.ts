@@ -1,5 +1,12 @@
 import i18n from '@/lib/i18n';
-import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // Notification Message (A09050100) and Notification Send History (A09050200) APIs, v0.8 model.
@@ -122,7 +129,7 @@ export const downloadNotificationMessagesExcel = (
   search: NotificationMessageSearch,
   query: PageQuery,
 ) =>
-  apiDownload(`${NOTI_MSG_BASE}/excel`, 'notification-messages.xlsx', {
+  downloadListExcel(`${NOTI_MSG_BASE}/excel`, 'Notification Message Management', {
     ...search,
     sortBy: query.sortBy,
     sortDirection: query.sortDirection,
@@ -190,4 +197,4 @@ export const getNotificationHistory = (logId: string) =>
   apiGet<NotificationHistoryItem>(`${NOTI_HIST_BASE}/${encodeURIComponent(logId)}`);
 
 export const downloadNotificationHistoriesExcel = (search: NotificationHistorySearch) =>
-  apiDownload(`${NOTI_HIST_BASE}/excel`, 'notification-history.xlsx', search);
+  downloadListExcel(`${NOTI_HIST_BASE}/excel`, 'Notification Send History', search);

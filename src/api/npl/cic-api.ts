@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // ── CIC Data Management (A04010000) ──────────────────────────────────────────
@@ -82,7 +82,7 @@ export const searchCicUploads = (search: CicUploadSearch, query: PageQuery) =>
   apiGet<PageResponse<CicUpload>>(`${BASE}/uploads`, { ...search, ...query });
 
 export const downloadCicUploadsExcel = (search: CicUploadSearch & SortQuery) =>
-  apiDownload(`${BASE}/uploads/excel`, 'cic_bulk_registration.xlsx', search);
+  downloadListExcel(`${BASE}/uploads/excel`, 'CIC Data Management', search);
 
 /** Stores the file as Not Run; the batch checks and applies its rows later. */
 export const uploadCicFile = (file: File) => {
@@ -98,11 +98,7 @@ export const searchCicRows = (sheet: CicSheet, search: CicRowSearch, query: Page
   apiGet<CicRowList>(SHEET_PATH[sheet], { ...search, ...query });
 
 export const downloadCicRowsExcel = (sheet: CicSheet, search: CicRowSearch & SortQuery) =>
-  apiDownload(
-    `${SHEET_PATH[sheet]}/excel`,
-    sheet === 'debt' ? 'cic_debt.xlsx' : 'cic_collateral_asset.xlsx',
-    search,
-  );
+  downloadListExcel(`${SHEET_PATH[sheet]}/excel`, 'CIC Data Management', search);
 
 export const getCicRow = (sheet: CicSheet, id: number) =>
   apiGet<CicRow>(`${SHEET_PATH[sheet]}/${id}`);

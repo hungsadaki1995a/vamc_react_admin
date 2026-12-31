@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { YesNo } from './code-group-api';
 
@@ -79,7 +79,7 @@ export const getActiveDistrictList = (mctpvCd: string) =>
 export const getProvinces = (search: ProvinceSearch, page: PageQuery) =>
   apiGet<PageResponse<ProvinceItem>>(`${LOC_BASE}/provinces`, { ...search, ...page });
 export const downloadProvincesExcel = (search: ProvinceSearch) =>
-  apiDownload(`${LOC_BASE}/provinces/excel`, 'provinces.xlsx', search);
+  downloadListExcel(`${LOC_BASE}/provinces/excel`, 'Region Code Management', search);
 /** Errors: 409 (no code) duplicate province code. */
 export const createProvince = (req: CreateProvinceRequest) =>
   apiPost<ProvinceItem>(`${LOC_BASE}/provinces`, req);

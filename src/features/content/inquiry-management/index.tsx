@@ -3,7 +3,7 @@ import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import type { Dayjs } from 'dayjs';
-import { apiDownload } from '@/api/common/api-utils';
+import { downloadListExcel } from '@/api/common/api-utils';
 import type { InquirySearchRequest } from '@/api/contents/inquiry-api';
 import { AppRangePicker } from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -190,7 +190,7 @@ export default function InquiryManagement() {
     ...params,
   });
   const excel = useApiDownload((cond: InquirySearchRequest) =>
-    apiDownload('/api/v1/contents/inquiries/excel', 'inquiries.xlsx', {
+    downloadListExcel('/api/v1/contents/inquiries/excel', 'Direct Inquiry Management', {
       ...cond,
       sortBy: list.sort?.sortBy,
       sortDirection: list.sort?.sortDirection,

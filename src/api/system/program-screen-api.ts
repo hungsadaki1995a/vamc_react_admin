@@ -1,4 +1,4 @@
-import { apiDelete, apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiDelete, apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { YesNo } from './code-group-api';
 
@@ -103,7 +103,7 @@ export const createProgram = (req: ProgramRequest) => apiPost<ProgramItem>(PRGRM
 export const updateProgram = (prgrmCd: string, req: ProgramRequest) =>
   apiPut<ProgramItem>(`${PRGRM_BASE}/${encodeURIComponent(prgrmCd)}`, req);
 export const downloadProgramsExcel = (search: ProgramSearch) =>
-  apiDownload(`${PRGRM_BASE}/excel`, 'programs.xlsx', search);
+  downloadListExcel(`${PRGRM_BASE}/excel`, 'Program Management', search);
 
 export const getScreens = (search: ScreenSearch, page: PageQuery) =>
   apiGet<PageResponse<ScreenItem>>(SCRN_BASE, { ...search, ...page });
@@ -117,4 +117,4 @@ export const deleteScreens = (scrnIds: string[]) => apiDelete<number>(SCRN_BASE,
 export const downloadScreensExcel = (
   search: ScreenSearch,
   sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>,
-) => apiDownload(`${SCRN_BASE}/excel`, 'screens.xlsx', { ...search, ...sort });
+) => downloadListExcel(`${SCRN_BASE}/excel`, 'Screen Management', { ...search, ...sort });

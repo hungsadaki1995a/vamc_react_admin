@@ -1,4 +1,11 @@
-import { apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDownload,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type { TradeFile } from '@/api/trade/trade-api';
 
@@ -167,7 +174,7 @@ export const searchNpls = (search: NplSearch, query: PageQuery) =>
 export const getNpl = (bndCd: string) =>
   apiGet<NplDetail>(`/api/v1/npls/${encodeURIComponent(bndCd)}`);
 export const downloadNplsExcel = (search: NplSearch) =>
-  apiDownload('/api/v1/npls/excel', 'npls.xlsx', search);
+  downloadListExcel('/api/v1/npls/excel', 'NPL Management', search);
 /**
  * Register / edit body; dates are yyyy-MM-dd. Edit overwrites the NPL, except the creditor, branch, Loan Contract No.
  * and Debt Assumption Agreement No. (kept as registered) and the Sale Information (kept when left empty).
@@ -529,7 +536,7 @@ export const requestCollateralDeletion = (
     req,
   );
 export const downloadCollateralAssetsExcel = (search: CollateralSearch) =>
-  apiDownload('/api/v1/collateral-assets/excel', 'collateral-assets.xlsx', search);
+  downloadListExcel('/api/v1/collateral-assets/excel', 'Collateral Asset Management', search);
 
 // ── Debtor Management (A04040000) ────────────────────────────────────────────
 export interface CurrencyAmount {
@@ -662,7 +669,7 @@ export const updateDebtor = (dbtrCd: string, req: SaveDebtorRequest) =>
   apiPut<DebtorSaveResult>(`/api/v1/debtors/${encodeURIComponent(dbtrCd)}`, req);
 export const downloadDebtorsExcel = (
   search: DebtorSearch & Pick<PageQuery, 'sortBy' | 'sortDirection'>,
-) => apiDownload('/api/v1/debtors/excel', 'debtors.xlsx', search);
+) => downloadListExcel('/api/v1/debtors/excel', 'Debtor Management', search);
 
 // ── NPL LOT Change Management (A04050000) ────────────────────────────────────
 export interface NplLotItem {
@@ -769,7 +776,7 @@ export const uploadNplLots = (file: File) =>
   apiPost<NplLotUploadResult>(`${LOTS}/upload`, lotFile(file));
 export const downloadNplLotTemplate = () => apiDownload(`${LOTS}/template`, 'LOT_Template.xlsx');
 export const downloadNplLotsExcel = (search: NplLotSearch & SortQuery) =>
-  apiDownload(`${LOTS}/excel`, 'npl-lots.xlsx', search);
+  downloadListExcel(`${LOTS}/excel`, 'NPL LOT Change Management', search);
 
 // ── NPL-Collateral Mapping (A04060000) ───────────────────────────────────────
 /** Link Change: ALLOWED, LOT = in a LOT (E02), BROKERAGE = brokerage started (E03). */
