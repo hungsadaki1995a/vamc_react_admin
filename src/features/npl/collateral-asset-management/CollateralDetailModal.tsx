@@ -68,11 +68,11 @@ import styles from './collateral-asset.module.scss';
 /** Label cells of the Description block (design). */
 const DESCRIPTION_LABEL_WIDTH = 180;
 
-/** Server codes blocking a deletion request; E04 / E05 share the text of the NPL. */
+/** Server codes blocking a deletion request (E04, E05). */
 const BLOCKING_MESSAGES = {
   CLT009: 'messages.npl.cltrDeleteWaiting',
-  NPL002: 'messages.npl.nplDeleteInLot',
-  NPL003: 'messages.npl.nplDeleteInBrokerage',
+  NPL002: 'messages.npl.cltrDeleteInLot',
+  NPL003: 'messages.npl.cltrDeleteInBrokerage',
 } as const;
 const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES =>
   !!code && code in BLOCKING_MESSAGES;
