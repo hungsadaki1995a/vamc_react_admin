@@ -639,6 +639,7 @@
       "deadlineBeforeNotice": "Hạn đăng ký phải sau thời điểm bắt đầu thông báo.",
       "deadlineTooLate": "Hạn đăng ký phải trước ngày bắt đầu đấu giá ít nhất 3 ngày làm việc.",
       "auctionTooShort": "Thời lượng phiên đấu giá phải từ 15 phút trở lên.",
+      "timeStep": "Thời gian phải theo bước 15 phút (phút 00, 15, 30 hoặc 45).",
       "confirmRefund": "Xác nhận đã hoàn trả tiền đặt trước?",
       "confirmRefundSelected": "Xác nhận đã hoàn trả tiền đặt trước của {{count}} người tham gia đã chọn?",
       "displayAfterDeadline": "Đã quá hạn nộp đơn nên không thể hiển thị. Hãy tạm dừng phiên trong Quản lý đấu giá trực tiếp và thông báo lại.",

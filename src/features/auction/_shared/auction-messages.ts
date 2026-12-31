@@ -100,6 +100,9 @@ export const AUCTION_MESSAGES = {
   get auctionTooShort() {
     return i18n.t('messages.auction.auctionTooShort');
   },
+  get timeStep() {
+    return i18n.t('messages.auction.timeStep');
+  },
   get confirmRefund() {
     return i18n.t('messages.auction.confirmRefund');
   },

@@ -90,6 +90,29 @@ const DIALOG_ERROR_CODES: string[] = [
 /** Fields of the Notice Posting block; the others are in Auction Information. */
 const POSTING_FIELDS: AuctionFormField[] = ['prtlPstgCnfmYn', 'auctnDcmntCnfmYn', 'expsrYn'];
 
+/** Request fields with an input that shows its error. */
+const FORM_FIELD_MAP = Object.fromEntries(
+  (
+    [
+      'prntAuctnNo',
+      'auctnNm',
+      'picNm',
+      'cltrAstCd',
+      'bndCd',
+      'lowstBidPrc',
+      'lowstBidUntprc',
+      'granteAmtRt',
+      'ptcpFeeAmt',
+      'pbancBgngDt',
+      'aplyEndDt',
+      'auctnBgngDt',
+      'auctnEndDt',
+      'infoRlsCn',
+      'auctnDcmntCnfmYn',
+    ] satisfies AuctionFormField[]
+  ).map((field) => [field, field]),
+) as Partial<Record<string, AuctionFormField>>;
+
 const amountFormatter = (v?: number | string) =>
   v === undefined || v === null || v === '' ? '' : amountText(Number(v));
 
@@ -239,14 +262,15 @@ function AuctionForm({
         alert(message);
         return;
       }
-      const handled = applyApiError(error, {
+      const codes = {
         [AUCTION_ERRORS.unknownNpl]: ['cltrAstCd', message],
         [AUCTION_ERRORS.nplHasOpenAuction]: ['cltrAstCd', message],
         [AUCTION_ERRORS.renoticeNotAllowed]: ['prntAuctnNo', message],
         [AUCTION_ERRORS.collateralNotLinked]: ['cltrAstCd', message],
         [AUCTION_ERRORS.collateralLocked]: ['cltrAstCd', message],
-      });
-      if (handled) blocks.goTo(0);
+      } satisfies Record<string, [AuctionFormField, string]>;
+      // A message about no single input (e.g. the whole schedule) has no place in the form: it is toasted.
+      if (applyApiError(error, codes, FORM_FIELD_MAP)) blocks.goTo(0);
       else toast.error(message);
     }
   };

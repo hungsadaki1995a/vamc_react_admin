@@ -639,6 +639,7 @@
       "deadlineBeforeNotice": "Set the Application Deadline later than the Notice Start.",
       "deadlineTooLate": "Set the Application Deadline to 3 business days before the auction start date or earlier.",
       "auctionTooShort": "Set the auction duration to 15 minutes or more.",
+      "timeStep": "Set the times in 15-minute steps (minute 00, 15, 30 or 45).",
       "confirmRefund": "Mark the deposit as refunded?",
       "confirmRefundSelected": "Mark the deposits of the {{count}} selected bidders as refunded?",
       "displayAfterDeadline": "The Application Deadline has passed and this cannot be displayed. Suspend the auction in Live Auction Management and re-notice it.",
