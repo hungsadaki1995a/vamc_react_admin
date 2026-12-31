@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import TextInput from '@/components/inputs/TextInput';
 import { decimalText } from '../_shared/numeric-validation';
-import { formatMoney, parseMoney } from './npl-utils';
+import { formatMoney } from './npl-utils';
 
 interface AmountInputProps {
   /** Plain number, e.g. "1234.5". */
@@ -12,7 +12,7 @@ interface AmountInputProps {
   /** Right-aligned (Proposed Sale Price). */
   alignRight?: boolean;
   placeholder?: string;
-  invalid?: boolean;
+  invalid: boolean;
 }
 
 /** Amount shown in the currency's format, plain digits while it is being typed (so the caret does not jump). */
@@ -30,7 +30,6 @@ export default function AmountInput({
       variant={alignRight ? 'sum' : 'default'}
       inputMode="decimal"
       placeholder={placeholder}
-      maxLength={invalid === undefined ? 24 : undefined}
       status={invalid ? 'error' : undefined}
       value={editing || invalid || !value ? value : formatMoney(value, currency)}
       onFocus={(event) => {
@@ -43,7 +42,6 @@ export default function AmountInput({
       onBlur={() => setEditing(false)}
       onChange={(event) => {
         const raw = event.target.value;
-        if (invalid === undefined) return onChange(parseMoney(raw, currency));
         // Only a paste can carry display grouping. Never reinterpret a typed decimal as thousands.
         if ((event.nativeEvent as InputEvent).inputType === 'insertFromPaste') {
           if (currency === 'VND' && /^\d{1,3}(?:\.\d{3})+$/.test(raw))

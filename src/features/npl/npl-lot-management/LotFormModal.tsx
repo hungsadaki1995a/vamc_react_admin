@@ -7,6 +7,7 @@ import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-utils';
 import type { NplLotDetail } from '@/api/npl/npl-api';
+import { moneyError } from '../_shared/numeric-validation';
 import AmountInput from '../npl-management/AmountInput';
 import { useSaveNplLot } from './use-npl-lots';
 import styles from './npl-lot-management.module.scss';
@@ -30,6 +31,8 @@ export default function LotFormModal({ lot, onClose }: LotFormModalProps) {
   const [description, setDescription] = useState(lot?.bndLotExpln ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const currency = lot?.crncCd || 'VND';
+  const priceError = moneyError(price, currency);
   const clearError = (key: string) => setErrors((current) => ({ ...current, [key]: '' }));
 
   const handleSubmit = async () => {
@@ -38,6 +41,7 @@ export default function LotFormModal({ lot, onClose }: LotFormModalProps) {
       setErrors({ bndLotNm: t('messages.npl.cicRequired', { item: 'LOT Name' }) });
       return;
     }
+    if (priceError) return;
     try {
       await save.mutateAsync({
         bndLotId: lot?.bndLotId,
@@ -83,10 +87,11 @@ export default function LotFormModal({ lot, onClose }: LotFormModalProps) {
             }}
           />
         </SysField>
-        <SysField label="Proposed Sale Price (LOT)" error={errors.prpDspslPrc}>
+        <SysField label="Proposed Sale Price (LOT)" error={priceError ?? errors.prpDspslPrc}>
           <AmountInput
             value={price}
-            currency={lot?.crncCd || 'VND'}
+            currency={currency}
+            invalid={Boolean(priceError)}
             placeholder=""
             onChange={(value) => {
               setPrice(value);
