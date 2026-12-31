@@ -22,6 +22,7 @@ import { DELETION_BLOCK_REASONS } from '@/api/member/member-deletion-api';
 
 import type { MemberItem, MemberStatus } from './member.types';
 import {
+  memberDetailStatus,
   useMemberDetail,
   useMemberSuspension,
   useUnlockMember,
@@ -131,7 +132,8 @@ function PendingRequestPanel({
   );
 }
 
-function getStatusClass(status: MemberStatus): string {
+function getStatusClass(status?: MemberStatus): string {
+  if (!status) return '';
   if (status === 'Active') return styles.statusActive;
   if (status === 'Pending Approval' || status === 'Supplement Requested')
     return styles.statusPending;
@@ -295,12 +297,9 @@ export default function MemberDetailModal({
         : 'Temporary Member';
   const isTemporary = memberGradeLabel === 'Temporary Member';
 
-  const statusValue: MemberStatus =
-    apiDetail?.deletion || member.memberGrade === 'Deleted' || member.status === 'Deleted'
-      ? 'Deleted'
-      : apiDetail?.basic?.acntSttsCd === 'LOCKED' || apiDetail?.acntSttsCd === 'LOCKED'
-        ? 'Locked'
-        : member.status || 'Active';
+  // The detail decides; the opening screen may not know the status (approval and trade popups)
+  const statusValue: MemberStatus | undefined =
+    member.memberGrade === 'Deleted' ? 'Deleted' : (memberDetailStatus(apiDetail) ?? member.status);
   const isDeleted = statusValue === 'Deleted';
   // Restore: until the retention end (deleted + 1 year), unless a request already waits for approval
   const retentionEnd = apiDetail?.deletion?.rtnEndDt || member.retentionEndDate;
@@ -607,7 +606,7 @@ export default function MemberDetailModal({
                             <span
                               className={`${styles.statusLabel} ${getStatusClass(statusValue)}`}
                             >
-                              {statusValue}
+                              {statusValue ?? '-'}
                             </span>
                             {!readOnly && isLocked && (
                               <button
