@@ -30,6 +30,8 @@ interface MenuSettingsDetailProps {
   form: MenuForm;
   errors: FieldErrors<MenuFormKey>;
   canWrite: boolean;
+  /** True for fixed menus (Web Home) whose Use status must stay Active. */
+  useLocked?: boolean;
   saving: boolean;
   onChange: (patch: Partial<MenuForm>) => void;
   onCancel: () => void;
@@ -45,6 +47,7 @@ export default function MenuSettingsDetail({
   form,
   errors,
   canWrite,
+  useLocked = false,
   saving,
   onChange,
   onCancel,
@@ -78,7 +81,7 @@ export default function MenuSettingsDetail({
       <AppRadio.Group
         options={getUseYnRadioOptions()}
         value={form.useYn}
-        disabled={readOnly}
+        disabled={readOnly || useLocked}
         onChange={(e) => onChange({ useYn: e.target.value as YesNo })}
       />
     </SysField>

@@ -102,16 +102,22 @@ export function hasLoanPeriod(values: NplValues): boolean {
 }
 
 /**
- * A CIC code goes with its platform term; an untouched platform term is sent back alone; an empty Credit Term clears
- * the code and the server takes the platform term from the loan dates.
+ * A CIC code goes with its platform term; an untouched platform term is sent back alone while the loan dates stay;
+ * an empty Credit Term, or new loan dates under an untouched platform term, let the server take the term from the dates.
  */
 function toTermFields(
-  term: string,
+  values: NplValues,
   npl?: NplDetail,
 ): Pick<SaveNplRequest, 'crdTrmCd' | 'bndMtrySeCd'> {
+  const term = values.creditTerm?.trim() ?? '';
   if (!term) return { crdTrmCd: '', bndMtrySeCd: undefined };
-  if (!npl?.crdTrmCd && term === npl?.bndMtrySeCd) {
-    return { crdTrmCd: undefined, bndMtrySeCd: term };
+  if (npl && !npl.crdTrmCd && term === npl.bndMtrySeCd) {
+    const stored = toFormValues(npl);
+    const datesChanged =
+      values.loanDisbDt !== stored.loanDisbDt || values.assumEndDt !== stored.assumEndDt;
+    return datesChanged && hasLoanPeriod(values)
+      ? { crdTrmCd: '', bndMtrySeCd: undefined }
+      : { crdTrmCd: undefined, bndMtrySeCd: term };
   }
   return { crdTrmCd: term, bndMtrySeCd: PLATFORM_TERMS[term] ?? npl?.bndMtrySeCd };
 }
@@ -169,7 +175,7 @@ export function toSaveNplRequest(
     otspyIntAmt: amount(values.unpaidInt) ?? null,
     nplAstSeCd: values.category?.trim() || VAMC_ASSET,
     loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
-    ...toTermFields(values.creditTerm?.trim() ?? '', npl),
+    ...toTermFields(values, npl),
     crdtrCd: creditor.crdtrCd ?? '',
     crdtrBrnchCd: Number(creditor.branchCd),
     mbrNo: npl?.mbrNo,

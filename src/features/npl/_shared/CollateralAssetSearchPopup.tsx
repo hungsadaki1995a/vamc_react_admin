@@ -16,6 +16,7 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { CollateralAssetItem } from '@/api/npl/npl-api';
 import { toOptions } from '../collateral-asset-management/collateral-utils';
 import { useCollateralTypeTree } from '../collateral-asset-management/use-collateral-assets';
+import { collateralTypeText } from './collateral-type';
 import { useCollateralAssetSearch } from './use-npl-popups';
 import styles from './npl-popups.module.scss';
 
@@ -95,7 +96,7 @@ export default function CollateralAssetSearchPopup({
       align: 'center',
       ellipsis: true,
       render: (v: string | undefined, row) =>
-        [row.cltrAstLclsfNm, v || row.cltrAstTypeCd].filter(Boolean).join(' > ') || '-',
+        collateralTypeText(row.cltrAstLclsfNm, v || row.cltrAstTypeCd) || '-',
     },
     {
       title: 'Linked NPLs',

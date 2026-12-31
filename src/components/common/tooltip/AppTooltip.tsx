@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tooltip, type TooltipProps } from 'antd';
 import { popupClose } from '@/assets/images';
 import styles from './app-tooltip.module.scss';
@@ -24,6 +25,7 @@ export default function AppTooltip({
   children,
   ...props
 }: AppTooltipProps) {
+  const { t } = useTranslation();
   const hasContent = Boolean(title) || Boolean(description);
 
   const renderedTitle = !hasContent ? undefined : variant === 'information' ? (
@@ -36,7 +38,7 @@ export default function AppTooltip({
         <button
           type="button"
           className={styles.closeBtn}
-          aria-label="Close tooltip"
+          aria-label={t('common.controls.closeTooltip')}
           onClick={onClose}
         >
           <img src={popupClose} alt="" width={16} height={16} />

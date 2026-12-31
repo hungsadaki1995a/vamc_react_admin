@@ -110,6 +110,13 @@ export const requestMemberSupplement = (mbrNo: string, supplementNote: string) =
   apiPost<unknown>(`${member(mbrNo)}/documents`, { documentsComplete: 'N', supplementNote });
 
 /**
+ * Reject a pending sign-up with a reason: the applicant is mailed and re-applies. Unlike the document check it also
+ * works before the application is received; 403 when the caller does not hold the current step.
+ */
+export const rejectMemberApplication = (mbrNo: string, supplementNote: string) =>
+  apiPost<unknown>(`${member(mbrNo)}/supplement-request`, { supplementNote });
+
+/**
  * Set the Staff in Charge (officer of step 2). Works in every state except deleted (2026-11-23): not received
  * (receives and hands over at once; needs the receipt role), step 1, step 2 (reassign), and after completion or
  * rejection (changes the officer). The new officer gets an e-mail.

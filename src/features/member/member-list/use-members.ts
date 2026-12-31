@@ -127,8 +127,33 @@ function formatDate(val?: string): string {
 }
 
 /**
+ * Status of the member detail, in the order of the list (server fragment memberStatusLabel); undefined while the
+ * detail is not loaded.
+ */
+export function memberDetailStatus(detail?: MemberDetailResponse | null): MemberStatus | undefined {
+  if (!detail) return undefined;
+  if (detail.deletion) return 'Deleted';
+  const code = (detail.basic?.mbrSttsCd || detail.mbrSttsCd || '').toUpperCase();
+  const status = STATUS_BY_CODE[code];
+  if (status) return status;
+  const account = (detail.basic?.acntSttsCd || detail.acntSttsCd || '').toUpperCase();
+  return account === 'LOCKED' ? 'Locked' : 'Active';
+}
+
+/** MBR_STTS_CD; S (approved) is Active unless the account is locked. */
+const STATUS_BY_CODE: Record<string, MemberStatus | undefined> = {
+  D: 'Deleted',
+  P: 'Pending Approval',
+  U: 'Supplement Requested',
+  R: 'Rejected',
+  C: 'Cancelled',
+  B: 'Suspended',
+  L: 'Locked',
+};
+
+/**
  * Minimal MemberItem for opening MemberDetailModal from another screen (trade popups): the modal loads the member
- * detail itself (GET /api/v1/members/{mbrNo}) and only falls back to these fields.
+ * detail itself (GET /api/v1/members/{mbrNo}) and only falls back to these fields. No status: it is not known here.
  */
 export function memberItemFor(mbrNo: string, memberName?: string): MemberItem {
   return {

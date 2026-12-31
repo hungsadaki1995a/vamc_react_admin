@@ -61,7 +61,7 @@ export const toApplicationSearch = (filter: ApplicationFilter): TradeApplication
 });
 
 /** Columns the server cannot sort by: their value follows from the application status. */
-const SORTED_BY_STATUS = new Set(['document', 'documentStatus', 'action']);
+const SORTED_BY_STATUS = new Set(['document', 'action']);
 
 export const toServerSort = (sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
   sort?.sortBy && SORTED_BY_STATUS.has(sort.sortBy) ? { ...sort, sortBy: 'displayStatus' } : sort;

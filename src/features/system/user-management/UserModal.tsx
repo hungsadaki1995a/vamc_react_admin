@@ -120,7 +120,7 @@ export default function UserModal({ detail, canWrite, onClose }: UserModalProps)
       onClose();
     } catch (e) {
       const handled = applyApiError(e, {
-        EMP_DUPLICATED: ['empNo', SYS_MESSAGES.duplicate(t('messages.sys.items.employeeNo'))],
+        EMP012: ['empNo', SYS_MESSAGES.duplicate(t('messages.sys.items.employeeNo'))],
         EMP001: ['empEmlAddr', SYS_MESSAGES.duplicate(t('messages.sys.items.email'))],
         EMP002: ['empMoblTelno', SYS_MESSAGES.duplicate(t('messages.sys.items.mobileNumber'))],
       });

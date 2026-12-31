@@ -1,6 +1,7 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
 import type { LinkChange, NplMappingCollateral, NplMappingSearch } from '@/api/npl/npl-api';
 import { ALL } from '@/config/sys-constants';
+import { collateralTypeText } from '../_shared/collateral-type';
 import { formatMoney } from '../npl-management/npl-utils';
 
 export const MAPPING_TITLE = 'NPL-Collateral Mapping';
@@ -51,4 +52,4 @@ export function appraisedValue({ rcntCltrWrthAmt: value, crncCd }: NplMappingCol
 export const collateralCode = (row: NplMappingCollateral) => row.crdCltCd || row.cltrAstCd;
 /** Category > Type. */
 export const collateralType = (row: NplMappingCollateral) =>
-  [row.cltrAstLclsfNm, row.cltrAstTypeNm || row.cltrAstTypeCd].filter(Boolean).join(' > ');
+  collateralTypeText(row.cltrAstLclsfNm, row.cltrAstTypeNm || row.cltrAstTypeCd);

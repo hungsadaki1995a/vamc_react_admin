@@ -153,7 +153,7 @@ export default function ApplicationFormPopup({ srvcAplyId, onClose }: Applicatio
       <LoadingSpinner spinning={isFetching && !detail}>
         <div ref={sheet}>
           <h2 className={styles.heading}>
-            {form('heading')} <span>(Mẫu 4)</span>
+            {form('heading')} <span>{form('formNo')}</span>
           </h2>
           {Object.entries(SECTIONS).map(([section, rows]) => (
             <section key={section} className={styles.section}>

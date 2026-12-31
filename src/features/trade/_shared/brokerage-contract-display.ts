@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import type { PageQuery } from '@/api/common/api-utils';
 import type {
   BrokerageContract,
   BrokerageContractRow,
@@ -143,12 +142,6 @@ export function toContractSearch(filter: ContractFilter): BrokerageContractSearc
     ctrtToDt: filter.period?.[1]?.format('YYYY-MM-DD'),
   };
 }
-
-/** The state and the action of a row follow from its current document: the server sorts by that. */
-export const toContractSort = (sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
-  sort?.sortBy === 'documentStatusCd' || sort?.sortBy === 'actionCd'
-    ? { ...sort, sortBy: 'documentCd' }
-    : sort;
 
 // ── Dates and amounts ────────────────────────────────────────────────────────
 

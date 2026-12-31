@@ -22,7 +22,7 @@ import { SysButton, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysL
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { errorMessage } from '@/utils/system-utils';
-import { buildMenuTree, descendants, menuName } from './menu-tree';
+import { buildMenuTree, descendants, isFixedWebMenu, menuName } from './menu-tree';
 import type { MenuNode } from './menu-tree';
 import styles from './menu-permission-matrix.module.scss';
 import { useMenuPermissionMatrix, useSaveMenuPermissionMatrix } from './use-menu-permissions';
@@ -66,6 +66,7 @@ const getScreen = () =>
   }) as const;
 
 const NO_FLAG: Flag = { read: false, write: false };
+const FIXED_FLAG: Flag = { read: true, write: true };
 
 /** Role names are stored as "English / Vietnamese"; the system screens show the English part. */
 const roleLabel = (column: MatrixColumn) =>
@@ -204,7 +205,9 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   };
 
   const leafFlag = (row: MatrixRow, colIndex: number): Flag =>
-    edits.get(cellKey(columns[colIndex], row.menuCd)) ?? storedFlag(row, colIndex);
+    isFixedWebMenu(menuSeCd, row)
+      ? FIXED_FLAG
+      : (edits.get(cellKey(columns[colIndex], row.menuCd)) ?? storedFlag(row, colIndex));
 
   /** Checked when every (leaf, role) pair of the group is set, indeterminate when only some are. */
   const derive = (node: Node, cols: number[], kind: FlagKind): Derived => {
@@ -223,6 +226,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
     setEdits((prev) => {
       const next = new Map(prev);
       leaves.forEach(({ menu }) => {
+        if (isFixedWebMenu(menuSeCd, menu)) return;
         const key = cellKey(column, menu.menuCd);
         const value = change(next.get(key) ?? storedFlag(menu, colIndex));
         const stored = storedFlag(menu, colIndex);
@@ -311,13 +315,18 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
   const renderCell = (node: Node, group: Group, kind: FlagKind) => {
     const key = `${group.key}-${kind}`;
     const kindLabel = kind === 'read' ? t('system.read') : t('system.write');
-    if (group.superAdmin) {
+    const fixedRow = !node.children.length && isFixedWebMenu(menuSeCd, node.menu);
+    if (group.superAdmin || fixedRow) {
       return (
         <td key={key} className={styles.checkCell} data-fixed>
           <AppCheckbox
             checked
             disabled
-            aria-label={t('system.fixedForSuperAdmin', { kind: kindLabel })}
+            aria-label={
+              group.superAdmin
+                ? t('system.fixedForSuperAdmin', { kind: kindLabel })
+                : `${menuName(node.menu)} ${group.label} ${kindLabel}`
+            }
           />
         </td>
       );
@@ -412,6 +421,7 @@ export default function MenuPermissionMatrix({ menuSeCd }: Props) {
         {canWrite && (
           <SysButton
             look="primary"
+            disabled={!dirty}
             loading={saveMatrix.isPending}
             onClick={() => void handleSave()}
           >

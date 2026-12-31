@@ -21,7 +21,7 @@ $edited-bg: var(--color-yellow-50, #fff9cc);
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .dirtyNote {
@@ -106,7 +106,7 @@ $edited-bg: var(--color-yellow-50, #fff9cc);
 }
 
 .codeHead {
-  width: 120px;
+  width: 140px;
 }
 
 .nameHead {
@@ -163,13 +163,13 @@ $edited-bg: var(--color-yellow-50, #fff9cc);
   text-align: center;
 }
 
-/* Super Admin: fixed Read / Write, shown checked in light blue (design) though not editable */
-.checkCell[data-fixed] :global(.ant-checkbox-disabled .ant-checkbox-inner) {
+/* Fixed Read / Write cells (Super Admin and Web Home menu): shown checked in light blue (design) though not editable */
+.checkCell[data-fixed] :global(.ant-checkbox.ant-checkbox-checked.ant-checkbox-disabled) {
   border-color: var(--color-blue-300, #8bbdff);
   background: var(--color-blue-300, #8bbdff);
 }
 
-.checkCell[data-fixed] :global(.ant-checkbox-disabled .ant-checkbox-inner::after) {
+.checkCell[data-fixed] :global(.ant-checkbox.ant-checkbox-checked.ant-checkbox-disabled::after) {
   border-color: var(--color-white, #ffffff);
 }
 
