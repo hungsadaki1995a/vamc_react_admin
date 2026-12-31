@@ -24,6 +24,8 @@ import OcrAutoFill from '../_shared/OcrAutoFill';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
+import { decimalText, moneyError, numericError } from '../_shared/numeric-validation';
+import { useDateValidation } from '../_shared/use-date-validation';
 import AmountInput from './AmountInput';
 import NplFieldLabel from './NplFieldLabel';
 import {
@@ -50,7 +52,6 @@ import {
   NPL_POPUP_WIDTH,
   SOLD,
   debtorType,
-  parseMoney,
   toCreditor,
 } from './npl-utils';
 import type { CreditorValue } from './npl-utils';
@@ -68,17 +69,8 @@ dayjs.extend(customParseFormat);
 const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo', 'creditTerm'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
-const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(
-  (key) => NPL_FIELDS[key].type === 'amount',
-);
+const FIELD_KEYS = Object.keys(NPL_FIELDS) as NplFieldKey[];
 const TEXT_MAX = 200;
-
-/** Restructuring Count: digits; Interest Rate: digits with one decimal point. */
-function numberText(key: NplFieldKey, text: string): string {
-  if (key === 'restructCnt') return text.replace(/\D/g, '');
-  const [whole, ...decimals] = text.replace(/[^\d.]/g, '').split('.');
-  return decimals.length ? `${whole}.${decimals.join('')}` : whole;
-}
 
 const creditorColumns: TableColumnsType<CreditorValue> = [
   { title: 'Credit Institution Branch Name', dataIndex: 'branchNm', width: '36%' },
@@ -129,21 +121,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   const [checked, setChecked] = useState(false);
   const [serverErrors, setServerErrors] = useState<NplFieldErrors>({});
 
+  const dates = useDateValidation();
   const currency = values.currency ?? DEFAULT_CURRENCY;
   const debtor = npl?.debtors?.[0];
 
   const change = (key: NplFieldKey, value?: string) => {
     setServerErrors((current) => (current[key] ? { ...current, [key]: undefined } : current));
-    setValues((current) => {
-      const next = { ...current, [key]: value };
-      if (key !== 'currency' || !value) return next;
-      // VND has no decimals: drop them when the currency changes.
-      for (const amount of AMOUNT_KEYS) {
-        const entered = next[amount];
-        if (entered && value === 'VND') next[amount] = parseMoney(entered.split('.')[0], value);
-      }
-      return next;
-    });
+    setValues((current) => ({ ...current, [key]: value }));
   };
 
   /** Nothing is attached over the server limits (10 files of 50MB per group). */
@@ -158,6 +142,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
 
   // ── Validation (shown after the first [Register]) ──────────────────────────
   const isRequired = (key: NplFieldKey) => REQUIRED_FIELDS.includes(key);
+  const inputError = (key: NplFieldKey) => {
+    const value = values[key];
+    if (NPL_FIELDS[key].type === 'amount') return moneyError(value, currency);
+    if (key === 'interestRate') return numericError(value, 'decimal', 10);
+    if (key === 'restructCnt') return numericError(value, 'integer', 10);
+    return dates.error(key);
+  };
   const fieldError = (key: NplFieldKey) =>
     isRequired(key) && !values[key]?.trim()
       ? t('messages.npl.cicRequired', { item: NPL_FIELDS[key].label })
@@ -168,7 +159,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       ? t('messages.npl.nplSalePair')
       : undefined;
   const shownError = (key: NplFieldKey) =>
-    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
+    inputError(key) ?? (checked ? (fieldError(key) ?? serverErrors[key]) : undefined);
 
   const submit = async () => {
     if (!creditor) return;
@@ -198,7 +189,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
 
   const handleSubmit = () => {
     setChecked(true);
-    if (REQUIRED_FIELDS.some(fieldError) || creditorError || salePairError) return;
+    if (
+      FIELD_KEYS.some(inputError) ||
+      REQUIRED_FIELDS.some(fieldError) ||
+      creditorError ||
+      salePairError
+    )
+      return;
     // C02: the sale result turns the NPL into Sale Completed.
     if (values.saleDt && values.finalPrice && npl?.bndSttsCd !== SOLD) {
       dialog.confirm({
@@ -250,6 +247,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       const date = dayjs(value, SYS_DATE_FORMAT, true);
       return (
         <AppDatePicker
+          {...dates.inputProps(key)}
           value={date.isValid() ? date : null}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
@@ -262,6 +260,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       return (
         <>
           <AmountInput
+            invalid={Boolean(inputError(key))}
             value={value}
             currency={currency}
             alignRight={withUnit}
@@ -275,12 +274,12 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       <TextInput
         value={value}
         placeholder="Enter"
-        maxLength={field.type === 'number' ? 10 : (field.max ?? TEXT_MAX)}
+        maxLength={field.type === 'number' ? undefined : (field.max ?? TEXT_MAX)}
+        inputMode={
+          key === 'interestRate' ? 'decimal' : key === 'restructCnt' ? 'numeric' : undefined
+        }
         onChange={(event) =>
-          change(
-            key,
-            field.type === 'number' ? numberText(key, event.target.value) : event.target.value,
-          )
+          change(key, key === 'interestRate' ? decimalText(event.target.value) : event.target.value)
         }
       />
     );

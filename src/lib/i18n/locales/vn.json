@@ -654,6 +654,17 @@
       "maxFiles": "Chỉ được tải lên tối đa {{max}} tệp."
     },
     "npl": {
+      "validation": {
+        "integer": "Nhập số nguyên không âm.",
+        "decimal": "Nhập số không âm, chỉ dùng một dấu thập phân.",
+        "signed": "Nhập số hợp lệ, chỉ dùng một dấu thập phân.",
+        "money": "Nhập số tiền không âm với tối đa 2 chữ số thập phân.",
+        "digits": "Chỉ nhập chữ số.",
+        "length": "Nhập tối đa {{max}} ký tự.",
+        "precision": "Không thể gửi chính xác số này do làm tròn. Vui lòng kiểm tra lại.",
+        "date": "Nhập ngày hợp lệ theo định dạng DD-MM-YYYY.",
+        "range": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc."
+      },
       "lotLocked": "Không thể thay đổi thành phần của lô có khoản nợ đang công bố hoặc đã bán xong.",
       "lotTemplateError": "Vui lòng tải lên tệp mẫu lô.",
       "lotSelect": "Vui lòng chọn một lô ở bên trái.",

@@ -654,6 +654,17 @@
       "maxFiles": "You can upload up to {{max}} files."
     },
     "npl": {
+      "validation": {
+        "integer": "Enter a non-negative whole number.",
+        "decimal": "Enter a non-negative number with one decimal separator at most.",
+        "signed": "Enter a valid number with one decimal separator at most.",
+        "money": "Enter a non-negative amount with up to two decimal places.",
+        "digits": "Use digits only.",
+        "length": "Enter at most {{max}} characters.",
+        "precision": "This number cannot be sent without rounding. Check the value.",
+        "date": "Enter a valid date in DD-MM-YYYY format.",
+        "range": "The start date must be on or before the end date."
+      },
       "lotLocked": "The composition of a LOT with NPLs in disclosure or sale completed cannot be changed.",
       "lotTemplateError": "Please upload the LOT template file.",
       "lotSelect": "Please select a LOT on the left.",
