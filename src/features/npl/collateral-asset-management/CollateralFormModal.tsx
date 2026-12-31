@@ -411,6 +411,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 branchLocked,
               )}
             </SysField>
+            {renderFields(['cltrCtrtNo', 'ctrtDt'], ['cltrCtrtNo', 'ctrtDt'])}
             <SysField label={COLLATERAL_FIELDS.branchNm.label}>
               {renderBranchInput(
                 [branch?.fnstNm, branch?.fnstBrnchNm].filter(Boolean).join(' - '),

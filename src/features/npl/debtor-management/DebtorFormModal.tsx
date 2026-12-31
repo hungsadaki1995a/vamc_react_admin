@@ -154,6 +154,8 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         return codes.businessStatuses;
       case 'actTknCd':
         return codes.actions;
+      case 'uiiSeCd':
+        return codes.idTypes;
       case 'entShpCd':
         return codes.enterpriseTypes;
       default:
@@ -172,7 +174,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         <AppSelect<string>
           value={value || undefined}
           placeholder="Select"
-          allowClear={!isRequired(key)}
+          allowClear={!isRequired(key) && key !== 'uiiSeCd'}
           showSearch={key === 'mctpvCd' || key === 'distCd' ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
           options={options}

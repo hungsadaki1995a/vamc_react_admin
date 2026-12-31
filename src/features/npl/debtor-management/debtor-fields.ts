@@ -32,7 +32,8 @@ export const DEBTOR_FIELDS = {
     info: 'Customer number assigned by the Credit Information Center (CIC)',
   },
 
-  uiiNo: { label: 'Citizen ID No.', max: 50 },
+  uiiSeCd: { label: 'ID Type', type: 'select', full: true },
+  uiiNo: { label: 'ID No.', max: 50 },
   uiiIssuDt: { label: 'Issue Date', type: 'date' },
   uiiIssuInstNm: { label: 'Issuing Authority', max: 200 },
   telNum: { label: 'Phone Number', max: 20 },
@@ -56,7 +57,7 @@ export const DEBTOR_FIELDS = {
 
 export type DebtorFieldKey = keyof typeof DEBTOR_FIELDS;
 
-const ID_FIELDS: DebtorFieldKey[] = ['uiiNo', 'uiiIssuDt', 'uiiIssuInstNm'];
+const ID_FIELDS: DebtorFieldKey[] = ['uiiSeCd', 'uiiNo', 'uiiIssuDt', 'uiiIssuInstNm'];
 const CONTACT_FIELDS: DebtorFieldKey[] = [
   'telNum',
   'mctpvCd',
@@ -67,7 +68,7 @@ const CONTACT_FIELDS: DebtorFieldKey[] = [
   'actTknCd',
 ];
 
-/** "Identity, Contact": the citizen ID items belong to individuals. */
+/** "Identity, Contact": the ID items belong to individuals. */
 export const identityFields = (corporate: boolean): DebtorFieldKey[] =>
   corporate ? CONTACT_FIELDS : [...ID_FIELDS, ...CONTACT_FIELDS];
 

@@ -53,13 +53,12 @@ export default function LinkedNplTable({ npls = NO_NPLS, onLeave }: LinkedNplTab
       align: 'center',
       render: (v: string) => link(v, openNpl),
     },
-    // TODO(schema): the collateral detail does not return the loan contract number of the linked NPL.
     {
       title: 'Loan Contract No.',
-      key: 'loanCtrtNo',
+      dataIndex: 'loanCtrtNo',
       width: 140,
       align: 'center',
-      render: () => '-',
+      render: (v?: string) => v || '-',
     },
     { title: 'Debtor', key: 'debtor', render: (_, npl) => link(debtors[npl.bndCd], openDebtor) },
     {

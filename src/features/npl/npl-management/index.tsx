@@ -24,6 +24,7 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { formatSysDateTime } from '@/utils/system-utils';
 import type { NplDetail, NplItem } from '@/api/npl/npl-api';
+import { changedBy } from '../collateral-asset-management/collateral-utils';
 import NplDetailModal from './NplDetailModal';
 import NplFormModal from './NplFormModal';
 import {
@@ -36,7 +37,6 @@ import {
   disclosureStatus,
   formatDmyDash,
   formatMoney,
-  maskName,
   toNplSearch,
   totalPrincipal,
 } from './npl-utils';
@@ -89,6 +89,25 @@ export default function NplManagement() {
   const handleReset = () => {
     if (!list.reset()) void refetch();
   };
+
+  /** Deleted NPL checked (as searched): two more columns, and nothing to register. */
+  const showsDeleted = list.applied.deleted;
+  const deletedColumns: TableColumnsType<NplItem> = [
+    {
+      title: 'Deleted Date',
+      dataIndex: 'delDt',
+      sorter: true,
+      width: 125,
+      align: 'center',
+      render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
+    },
+    {
+      title: 'Deleted By',
+      dataIndex: 'delByNm',
+      width: 140,
+      render: (v?: string) => v || '-',
+    },
+  ];
 
   const columns: TableColumnsType<NplItem> = [
     {
@@ -168,7 +187,7 @@ export default function NplManagement() {
     },
     {
       title: 'Total Outstanding Principal',
-      dataIndex: 'prnBlncOn',
+      dataIndex: 'prnBlnc',
       sorter: true,
       width: 197,
       align: 'right',
@@ -211,7 +230,13 @@ export default function NplManagement() {
       align: 'center',
       render: (v?: string) => v || '-',
     },
-    { title: 'Modified By', dataIndex: 'mdfcnByNm', sorter: true, width: 140, render: maskName },
+    {
+      title: 'Modified By',
+      dataIndex: 'mdfcnByNm',
+      sorter: true,
+      width: 140,
+      render: (v: string | undefined, row) => changedBy(v, row.mdfcnSrcCd),
+    },
     {
       title: 'Modified Date',
       dataIndex: 'mdfcnDt',
@@ -220,6 +245,7 @@ export default function NplManagement() {
       align: 'center',
       render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
     },
+    ...(showsDeleted ? deletedColumns : []),
   ];
 
   return (
@@ -322,7 +348,8 @@ export default function NplManagement() {
           />
         }
         primaryActions={
-          canWrite && (
+          canWrite &&
+          !showsDeleted && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
               New
             </SysButton>
@@ -352,7 +379,6 @@ export default function NplManagement() {
           key={`detail-${detailCd}`}
           bndCd={detailCd}
           canWrite={canWrite}
-          findRow={(code) => rows.find((row) => row.bndCd === code)}
           onEdit={setFormTarget}
           onClose={() => setDetailCd(null)}
         />

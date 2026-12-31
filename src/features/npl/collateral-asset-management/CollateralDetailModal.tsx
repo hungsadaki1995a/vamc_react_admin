@@ -13,6 +13,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { COLLATERAL_DELETION_PROCESS } from '@/api/npl/npl-api';
 import type { CollateralAssetDetail } from '@/api/npl/npl-api';
+import ApprovalInformation from '../_shared/ApprovalInformation';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
@@ -195,7 +196,7 @@ export default function CollateralDetailModal({
       <>
         <SysFormSection title="Basic Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            {fields(['cltrAstCd', 'crdCltCd'])}
+            {fields(['cltrAstCd', 'crdCltCd', 'cltrCtrtNo', 'ctrtDt'])}
             <SysField label={COLLATERAL_FIELDS.branchCd.label}>
               {detail.fnstBrnchCd ?? '-'}
             </SysField>
@@ -213,6 +214,9 @@ export default function CollateralDetailModal({
         <SysFormSection title="Value Information">
           <div className={shared.stack}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
+              <SysField label="Currency" span="full">
+                {detail.crncCd ?? '-'}
+              </SysField>
               {fields(VALUE_FIELDS)}
               {/* TODO(schema): no AI price service yet. */}
               <SysField label="AI Estimated Price" span="full">
@@ -287,6 +291,7 @@ export default function CollateralDetailModal({
         {files.media.length > 0 && <MediaSection files={files.media} />}
         {files.legal.length > 0 && <NplFileSection title="Legal Documents" files={files.legal} />}
 
+        <ApprovalInformation approval={detail.deletionApproval} />
         <div className={shared.audit}>
           <span>
             Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}
