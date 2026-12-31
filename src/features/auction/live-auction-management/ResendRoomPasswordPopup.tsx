@@ -11,13 +11,10 @@ import { byText } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionPopup from '../_shared/AuctionPopup';
 import { canReceiveRoomPassword } from './live-auction-form';
-import { useLiveParticipants, useResendRoomPassword } from './use-live-auctions';
+import { useAllLiveParticipants, useResendRoomPassword } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Resend Bidding Room Password popup (VPA060503P05): while the auction is awaited, once the room is open.
-
-/** Most bidders one request accepts; the list has no pager so that the header selects everyone. */
-const MAX_TARGETS = 500;
 
 const columnsOf = (t: TFunction): TableColumnsType<BidderItem> => [
   {
@@ -59,14 +56,10 @@ export default function ResendRoomPasswordPopup({
   const { toast } = useNotify();
   const { alert } = useSysDialogs();
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const { data, isLoading, error } = useLiveParticipants(
-    auctnNo,
-    auctnSttsCd,
-    {},
-    { page: 1, size: MAX_TARGETS },
-  );
+  // No pager, so that the header selects everyone.
+  const { data, isLoading, error } = useAllLiveParticipants(auctnNo, auctnSttsCd);
   const resendPassword = useResendRoomPassword(auctnNo);
-  const rows = (data?.content ?? []).filter(canReceiveRoomPassword);
+  const rows = (data ?? []).filter(canReceiveRoomPassword);
   // A bidder who left the list meanwhile leaves the selection.
   const selected = rows.map((row) => row.bdrNo).filter((bdrNo) => selectedKeys.includes(bdrNo));
 
