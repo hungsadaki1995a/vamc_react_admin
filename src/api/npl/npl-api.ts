@@ -40,6 +40,8 @@ export interface NplItem {
   loanMtryDmy?: string;
   crncCd?: string;
   bndEvlAmt?: number;
+  /** Total Outstanding Principal. */
+  prnBlnc?: number;
   /** On- / off-balance principal. */
   prnBlncOn?: number;
   prnBlncOff?: number;
@@ -90,8 +92,6 @@ export interface NplDetail extends NplItem {
   prpSctCd?: string;
   prpDsc?: string;
   blncCrtrDmy?: string;
-  /** Outstanding debt in the original currency. */
-  prnBlnc?: number;
   ovdPrnAmt?: number;
   argBgngDmy?: string;
   ovdIntAmt?: number;
@@ -100,6 +100,10 @@ export interface NplDetail extends NplItem {
   rstPrnAmt?: number;
   rstIntAmt?: number;
   unsdBddbtApamt?: number;
+  /** Penalty, Unpaid Fees, Unpaid Interest. */
+  pnlt?: number;
+  otspyFee?: number;
+  otspyIntAmt?: number;
   cicClsCd?: string;
   bndPrcsMsrsCd?: string;
   bndPrcsMsrsCn?: string;
@@ -206,7 +210,16 @@ export interface SaveNplRequest {
   prpDsc?: string;
   blncCrtrDt?: string;
   crncCd?: string;
+  /** Total Outstanding Principal: on-book + off-book when one of them is set. */
   prnBlnc?: number;
+  /**
+   * Sent together, null when empty: on Edit the server keeps the stored five only when all of them are left out.
+   */
+  prnBlncOn: number | null;
+  prnBlncOff: number | null;
+  pnlt: number | null;
+  otspyFee: number | null;
+  otspyIntAmt: number | null;
   ovdPrnAmt?: number;
   argBgngDt?: string;
   ovdIntAmt?: number;

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
@@ -28,6 +28,7 @@ import AmountInput from './AmountInput';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  BLANK_AFTER_FIELDS,
   DEBTOR_LINK_FIELDS,
   EVALUATION_FIELDS,
   FULL_ROW_FIELDS,
@@ -39,6 +40,8 @@ import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
   DEFAULT_CURRENCY,
   hasLoanPeriod,
+  outstandingPrincipal,
+  principalSum,
   toFieldErrors,
   toFormFiles,
   toFormValues,
@@ -52,6 +55,7 @@ import {
   NPL_POPUP_WIDTH,
   SOLD,
   debtorType,
+  formatMoney,
   parseMoney,
   toCreditor,
 } from './npl-utils';
@@ -70,6 +74,8 @@ dayjs.extend(customParseFormat);
 const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
+/** One stored amount: see `outstandingPrincipal`. */
+const OUTSTANDING_FIELDS: readonly NplFieldKey[] = ['outstanding', 'totalPrin'];
 const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(
   (key) => NPL_FIELDS[key].type === 'amount',
 );
@@ -222,10 +228,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     void submit();
   };
 
+  const valueOf = (key: NplFieldKey) =>
+    OUTSTANDING_FIELDS.includes(key) ? outstandingPrincipal(values) : values[key];
+
   // ── Fields ─────────────────────────────────────────────────────────────────
   const renderControl = (key: NplFieldKey) => {
     const field: NplField = NPL_FIELDS[key];
-    const value = values[key] ?? '';
+    const value = valueOf(key) ?? '';
     const disabled = READ_ONLY_FIELDS.includes(key) || (editing && KEY_FIELDS.includes(key));
     if (disabled) {
       return <TextInput value={value || (key === 'nplCd' ? 'Auto-numbered' : '-')} disabled />;
@@ -273,6 +282,10 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         />
       );
     }
+    // Summed from the on-book and off-book balances: typed only when both are empty.
+    if (OUTSTANDING_FIELDS.includes(key) && principalSum(values) !== undefined) {
+      return <TextInput value={value ? formatMoney(value, currency) : '-'} disabled />;
+    }
     if (field.type === 'amount') {
       const withUnit = key === 'proposedPrice';
       return (
@@ -281,7 +294,8 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
             value={value}
             currency={currency}
             alignRight={withUnit}
-            onChange={(next) => change(key, next)}
+            placeholder={key === 'totalPrin' ? 'Auto sum' : undefined}
+            onChange={(next) => change(key === 'totalPrin' ? 'outstanding' : key, next)}
           />
           {withUnit && <span className={styles.amountUnit}>{currency}</span>}
         </>
@@ -308,15 +322,17 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   ) => (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
-        <SysField
-          key={key}
-          label={<NplFieldLabel name={key} />}
-          required={isRequired(key)}
-          span={fullRow.has(key) ? 'full' : 1}
-          error={shownError(key)}
-        >
-          {renderControl(key)}
-        </SysField>
+        <Fragment key={key}>
+          <SysField
+            label={<NplFieldLabel name={key} />}
+            required={isRequired(key)}
+            span={fullRow.has(key) ? 'full' : 1}
+            error={shownError(key)}
+          >
+            {renderControl(key)}
+          </SysField>
+          {BLANK_AFTER_FIELDS.has(key) && <SysField label="">{null}</SysField>}
+        </Fragment>
       ))}
     </SysFieldGrid>
   );

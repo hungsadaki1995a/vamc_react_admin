@@ -120,8 +120,9 @@ export function parseMoney(text: string, currency: string): string {
   return decimals.length ? `${whole}.${decimals.join('').slice(0, 2)}` : whole;
 }
 
-/** On- + off-balance principal; undefined when the server has neither. */
+/** Stored total principal (all the list has), else on-book + off-book; undefined when the server has none. */
 export function totalPrincipal(npl: NplItem): number | undefined {
+  if (npl.prnBlnc != null) return npl.prnBlnc;
   if (npl.prnBlncOn == null && npl.prnBlncOff == null) return undefined;
   return (npl.prnBlncOn ?? 0) + (npl.prnBlncOff ?? 0);
 }
@@ -186,8 +187,11 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     purposeDesc: npl.prpDsc,
     balanceDt: formatDmyDash(npl.blncCrtrDmy),
     currency: npl.crncCd,
-    outstanding: text(npl.prnBlnc ?? totalPrincipal(npl)),
+    outstanding: text(totalPrincipal(npl)),
     overduePrin: text(npl.ovdPrnAmt),
+    onBookPrin: text(npl.prnBlncOn),
+    offBookPrin: text(npl.prnBlncOff),
+    totalPrin: text(totalPrincipal(npl)),
     prinOverdueDt: formatDmyDash(npl.argBgngDmy),
     restructCnt: text(npl.rstCnt),
     overdueInt: text(npl.ovdIntAmt),
@@ -195,6 +199,9 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     restructPrin: text(npl.rstPrnAmt),
     provision: text(npl.unsdBddbtApamt),
     restructInt: text(npl.rstIntAmt),
+    penalty: text(npl.pnlt),
+    unpaidFees: text(npl.otspyFee),
+    unpaidInt: text(npl.otspyIntAmt),
     internalClass: label('internalClass', npl.evaluation?.bndClsfGrdCd),
     cicClass: label('cicClass', npl.cicClsCd),
     resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),

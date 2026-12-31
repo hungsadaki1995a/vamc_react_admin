@@ -168,7 +168,7 @@ export default function NplManagement() {
     },
     {
       title: 'Total Outstanding Principal',
-      dataIndex: 'prnBlncOn',
+      dataIndex: 'prnBlnc',
       sorter: true,
       width: 197,
       align: 'right',

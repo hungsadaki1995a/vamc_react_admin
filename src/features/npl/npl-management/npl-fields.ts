@@ -50,6 +50,9 @@ export const NPL_FIELDS = {
   currency: { label: 'Currency', type: 'select', group: 'CRNC_CD' },
   outstanding: { label: 'Outstanding Debt (Original Currency)', type: 'amount' },
   overduePrin: { label: 'Actual Overdue Principal', type: 'amount' },
+  onBookPrin: { label: 'On-book Principal Balance', type: 'amount' },
+  offBookPrin: { label: 'Off-book Principal Balance', type: 'amount' },
+  totalPrin: { label: 'Total Outstanding Principal', type: 'amount' },
   prinOverdueDt: { label: 'Principal Overdue Date', type: 'date' },
   restructCnt: { label: 'Restructuring Count', type: 'number' },
   overdueInt: { label: 'Actual Overdue Interest', type: 'amount' },
@@ -57,6 +60,9 @@ export const NPL_FIELDS = {
   restructPrin: { label: 'Restructured Principal', type: 'amount' },
   provision: { label: 'Unused Loan Loss Provision', type: 'amount' },
   restructInt: { label: 'Restructured Interest', type: 'amount' },
+  penalty: { label: 'Penalty', type: 'amount' },
+  unpaidFees: { label: 'Unpaid Fees', type: 'amount' },
+  unpaidInt: { label: 'Unpaid Interest', type: 'amount' },
 
   internalClass: {
     label: 'Internal Debt Classification',
@@ -130,13 +136,19 @@ export const AMOUNT_FIELDS: NplFieldKey[] = [
   'currency',
   'outstanding',
   'overduePrin',
+  'onBookPrin',
+  'offBookPrin',
+  'totalPrin',
   'prinOverdueDt',
   'restructCnt',
   'overdueInt',
   'intOverdueDt',
   'restructPrin',
-  'provision',
   'restructInt',
+  'provision',
+  'penalty',
+  'unpaidFees',
+  'unpaidInt',
 ];
 
 export const EVALUATION_FIELDS: NplFieldKey[] = [
@@ -160,10 +172,12 @@ export const DISCLOSURE_FIELDS: NplFieldKey[] = [
 /** Numbers the server finds the debtor with. */
 export const DEBTOR_LINK_FIELDS: NplFieldKey[] = ['fiCustomerNo', 'cicCustomerNo'];
 
+/** Items followed by an empty cell, so the next one starts a row (design). */
+export const BLANK_AFTER_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>(['totalPrin']);
+
 /** Items with a row of their own in both popups. */
 export const FULL_ROW_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([
   'nplStatus',
-  'restructInt',
   'resolutionPlan',
   'resolutionDesc',
 ]);

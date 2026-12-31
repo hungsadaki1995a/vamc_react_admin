@@ -39,6 +39,8 @@ const REQUEST_FIELDS = {
   currency: 'crncCd',
   outstanding: 'prnBlnc',
   overduePrin: 'ovdPrnAmt',
+  onBookPrin: 'prnBlncOn',
+  offBookPrin: 'prnBlncOff',
   prinOverdueDt: 'argBgngDt',
   restructCnt: 'rstCnt',
   overdueInt: 'ovdIntAmt',
@@ -46,6 +48,9 @@ const REQUEST_FIELDS = {
   restructPrin: 'rstPrnAmt',
   provision: 'unsdBddbtApamt',
   restructInt: 'rstIntAmt',
+  penalty: 'pnlt',
+  unpaidFees: 'otspyFee',
+  unpaidInt: 'otspyIntAmt',
   internalClass: 'bndClsfGrdCd',
   cicClass: 'cicClsCd',
   resolutionPlan: 'bndPrcsMsrsCd',
@@ -116,6 +121,21 @@ const toNumber = (value: string) => {
   return Number.isFinite(number) ? number : undefined;
 };
 
+/** On-book + Off-book Principal Balance; undefined when both are empty, '' when one is not a number. */
+export function principalSum({ onBookPrin, offBookPrin }: NplValues): string | undefined {
+  const parts = [onBookPrin, offBookPrin].flatMap((value) => value?.trim() || []);
+  if (!parts.length) return undefined;
+  const sum = parts.reduce((total, value) => total + Number(value), 0);
+  return Number.isFinite(sum) ? String(Number(sum.toFixed(2))) : '';
+}
+
+/**
+ * Outstanding Debt and Total Outstanding Principal: the server has one amount for both. It is the sum of the on-book
+ * and off-book balances, and is typed only when both are empty.
+ */
+export const outstandingPrincipal = (values: NplValues): string | undefined =>
+  principalSum(values) ?? values.outstanding;
+
 /**
  * Register / edit body without the file groups. Empty items are left out: on Edit that clears them, except the Sale
  * Information. The two debtor numbers are always sent: left out they would be kept, '' clears them. The registering
@@ -138,8 +158,15 @@ export function toSaveNplRequest(
           ? toNumber(value)
           : value;
   }
+  const amount = (value?: string) => (value?.trim() ? toNumber(value.trim()) : undefined);
   return {
     ...(body as Partial<SaveNplRequest>),
+    prnBlnc: amount(outstandingPrincipal(values)),
+    prnBlncOn: amount(values.onBookPrin) ?? null,
+    prnBlncOff: amount(values.offBookPrin) ?? null,
+    pnlt: amount(values.penalty) ?? null,
+    otspyFee: amount(values.unpaidFees) ?? null,
+    otspyIntAmt: amount(values.unpaidInt) ?? null,
     nplAstSeCd: values.category?.trim() || VAMC_ASSET,
     loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
     ...toTermFields(values.creditTerm?.trim() ?? '', npl),

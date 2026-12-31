@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { ContentTabs } from '@/components/common';
@@ -29,6 +29,7 @@ import { toSavedFile } from '../_shared/npl-file';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  BLANK_AFTER_FIELDS,
   DEBTOR_LINK_FIELDS,
   DISCLOSURE_FIELDS,
   EVALUATION_FIELDS,
@@ -82,13 +83,15 @@ function NplGrid({ fields, values }: { fields: NplFieldKey[]; values: NplValues 
   return (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
-        <SysField
-          key={key}
-          label={<NplFieldLabel name={key} />}
-          span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}
-        >
-          {displayValue(key, values)}
-        </SysField>
+        <Fragment key={key}>
+          <SysField
+            label={<NplFieldLabel name={key} />}
+            span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}
+          >
+            {displayValue(key, values)}
+          </SysField>
+          {BLANK_AFTER_FIELDS.has(key) && <SysField label="">{null}</SysField>}
+        </Fragment>
       ))}
     </SysFieldGrid>
   );
