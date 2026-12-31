@@ -81,7 +81,10 @@ export interface NplDetail extends NplItem {
   lndMthCd?: string;
   /** Interest Rate (% per year). */
   lonInrRat?: number;
+  /** Platform term, 2 levels (BND_MTRY_SE_CD). */
   bndMtrySeCd?: string;
+  /** Credit Term (CIC_CRDT_TRM_CD); empty on an NPL saved with the platform term only. */
+  crdTrmCd?: string;
   lonCtrDmy?: string;
   prpIndCd?: string;
   prpSctCd?: string;
@@ -191,8 +194,10 @@ export interface SaveNplRequest {
   loanCtrtTypeCd?: string;
   lndMthCd?: string;
   lonInrRat?: number;
-  /** Credit Term. */
-  bndMtrySeCd: string;
+  /** Platform term (BND_MTRY_SE_CD); the server derives it from `crdTrmCd`. */
+  bndMtrySeCd?: string;
+  /** Credit Term (CIC_CRDT_TRM_CD); not sent = kept. */
+  crdTrmCd?: string;
   lonCtrDt?: string;
   loanExcnDt?: string;
   loanMtryDt?: string;

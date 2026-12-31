@@ -28,7 +28,7 @@ const REQUEST_FIELDS = {
   creditExtTp: 'loanCtrtTypeCd',
   lendingMethod: 'lndMthCd',
   interestRate: 'lonInrRat',
-  creditTerm: 'bndMtrySeCd',
+  creditTerm: 'crdTrmCd',
   loanCtrtDt: 'lonCtrDt',
   loanDisbDt: 'loanExcnDt',
   assumEndDt: 'loanMtryDt',
@@ -75,6 +75,8 @@ export function toFormValues(npl?: NplDetail): NplValues {
     if (value === undefined || value === null || value === '') continue;
     values[key] = isDate ? formatDmyDash(String(value)) : String(value);
   }
+  // Without a CIC code the platform term is shown: Medium/Long-Term may be CIC 02 or 03, so it is not guessed.
+  values.creditTerm ??= npl.bndMtrySeCd;
   values.currency ??= DEFAULT_CURRENCY;
   return values;
 }
@@ -83,6 +85,20 @@ const toIsoDate = (value: string) => {
   const date = dayjs(value, SYS_DATE_FORMAT, true);
   return date.isValid() ? date.format(API_DATE_ISO) : undefined;
 };
+
+/** Platform term of the CIC codes with a fixed term; 04 is decided by the server from the loan dates. */
+const PLATFORM_TERMS: Record<string, string> = { '01': 'SHTM', '02': 'LTRM', '03': 'LTRM' };
+
+/** A CIC code goes with its platform term; an untouched platform term is sent back alone. */
+function toTermFields(
+  term: string,
+  npl?: NplDetail,
+): Pick<SaveNplRequest, 'crdTrmCd' | 'bndMtrySeCd'> {
+  if (!npl?.crdTrmCd && term === npl?.bndMtrySeCd) {
+    return { crdTrmCd: undefined, bndMtrySeCd: term };
+  }
+  return { crdTrmCd: term, bndMtrySeCd: PLATFORM_TERMS[term] ?? npl?.bndMtrySeCd };
+}
 
 const toNumber = (value: string) => {
   const number = Number(value);
@@ -115,7 +131,7 @@ export function toSaveNplRequest(
     ...(body as Partial<SaveNplRequest>),
     nplAstSeCd: values.category?.trim() || VAMC_ASSET,
     loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
-    bndMtrySeCd: values.creditTerm?.trim() ?? '',
+    ...toTermFields(values.creditTerm?.trim() ?? '', npl),
     crdtrCd: creditor.crdtrCd ?? '',
     crdtrBrnchCd: Number(creditor.branchCd),
     mbrNo: npl?.mbrNo,
@@ -127,9 +143,11 @@ export function toSaveNplRequest(
 /** Server validation messages by popup item; the creditor fields go to the Creditor Information section. */
 export type NplFieldErrors = Partial<Record<NplFieldKey | 'creditor', string>>;
 
-const ITEM_OF_FIELD: Record<string, NplFieldKey> = Object.fromEntries(
-  SAVED_KEYS.map((key) => [REQUEST_FIELDS[key], key]),
-);
+const ITEM_OF_FIELD: Record<string, NplFieldKey> = {
+  ...Object.fromEntries(SAVED_KEYS.map((key) => [REQUEST_FIELDS[key], key])),
+  bndMtrySeCd: 'creditTerm',
+  creditTermPresent: 'creditTerm',
+};
 
 export function toFieldErrors(validation?: Record<string, string>): NplFieldErrors {
   const errors: NplFieldErrors = {};

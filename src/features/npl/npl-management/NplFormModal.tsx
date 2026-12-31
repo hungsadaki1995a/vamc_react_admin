@@ -33,6 +33,7 @@ import {
   FULL_ROW_FIELDS,
   LOAN_FIELDS,
   NPL_FIELDS,
+  PLATFORM_TERM_GROUP,
 } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
@@ -231,11 +232,17 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
               (option) => option.value !== MEMBER_REGISTERED || option.value === value,
             )
           : groupOptions;
+      // An NPL saved before the CIC codes keeps its platform term as an option of Credit Term.
+      const platformTerm =
+        key === 'creditTerm' && npl && !npl.crdTrmCd
+          ? codes[PLATFORM_TERM_GROUP]?.find((option) => option.value === npl.bndMtrySeCd)
+          : undefined;
+      const offered = platformTerm ? [platformTerm, ...listed] : listed;
       // A server value outside the list stays selectable.
       const options =
-        value && !listed.some((option) => option.value === value)
-          ? [{ value, label: value }, ...listed]
-          : listed;
+        value && !offered.some((option) => option.value === value)
+          ? [{ value, label: value }, ...offered]
+          : offered;
       return (
         <AppSelect<string>
           value={value || undefined}

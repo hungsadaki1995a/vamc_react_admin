@@ -1,7 +1,7 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
 import type { NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
 import { ALL } from '@/config/sys-constants';
-import { NPL_FIELDS } from './npl-fields';
+import { NPL_FIELDS, PLATFORM_TERM_GROUP } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 
 export const NPL_TITLE = 'NPL Management';
@@ -157,10 +157,11 @@ export type NplCodes = Record<string, { value: string; label: string }[]>;
 
 /** Detail popup values; empty items are shown as `-`. */
 export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
+  const codeLabel = (group: string, code?: string) =>
+    code ? (codes[group]?.find((option) => option.value === code)?.label ?? code) : undefined;
   const label = (key: NplFieldKey, code?: string) => {
     const { group }: NplField = NPL_FIELDS[key];
-    if (!code) return undefined;
-    return codes[group ?? '']?.find((option) => option.value === code)?.label ?? code;
+    return codeLabel(group ?? '', code);
   };
   const contracts = (npl.relatedContracts ?? []).flatMap(({ srvcCtrtNo }) => srvcCtrtNo || []);
   return {
@@ -174,7 +175,9 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     creditExtTp: label('creditExtTp', npl.loanCtrtTypeCd),
     lendingMethod: label('lendingMethod', npl.lndMthCd),
     interestRate: text(npl.lonInrRat),
-    creditTerm: label('creditTerm', npl.bndMtrySeCd),
+    creditTerm: npl.crdTrmCd
+      ? label('creditTerm', npl.crdTrmCd)
+      : codeLabel(PLATFORM_TERM_GROUP, npl.bndMtrySeCd),
     loanCtrtDt: formatDmyDash(npl.lonCtrDmy),
     loanDisbDt: formatDmyDash(npl.loanExcnDmy),
     assumEndDt: formatDmyDash(npl.loanMtryDmy),

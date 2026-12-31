@@ -26,7 +26,7 @@ export const NPL_FIELDS = {
   creditExtTp: { label: 'Credit Extension Type', type: 'select', group: 'LOAN_CTRT_TYPE_CD' },
   lendingMethod: { label: 'Lending Method', type: 'select', group: 'CIC_LEND_MTHD_CD' },
   interestRate: { label: 'Interest Rate (%)', type: 'number' },
-  creditTerm: { label: 'Credit Term', type: 'select', group: 'BND_MTRY_SE_CD' },
+  creditTerm: { label: 'Credit Term', type: 'select', group: 'CIC_CRDT_TRM_CD' },
   loanCtrtDt: { label: 'Loan Contract Date', type: 'date' },
   loanDisbDt: { label: 'Loan Disbursement Date', type: 'date' },
   assumEndDt: { label: 'Debt Assumption Agreement End Date', type: 'date' },
@@ -96,10 +96,16 @@ export const NPL_FIELDS = {
 
 export type NplFieldKey = keyof typeof NPL_FIELDS;
 
+/** Platform term (2 levels): the Credit Term of an NPL saved without a CIC code. */
+export const PLATFORM_TERM_GROUP = 'BND_MTRY_SE_CD';
+
 /** Code groups of the select items, in item order: the Register/Edit popup loads them in one call. */
-export const NPL_CODE_GROUPS: readonly string[] = (Object.values(NPL_FIELDS) as NplField[]).flatMap(
-  (field) => (field.group ? [field.group] : []),
-);
+export const NPL_CODE_GROUPS: readonly string[] = [
+  ...(Object.values(NPL_FIELDS) as NplField[]).flatMap((field) =>
+    field.group ? [field.group] : [],
+  ),
+  PLATFORM_TERM_GROUP,
+];
 
 /** Dates are DD-MM-YYYY; amounts are plain numbers ("1234.5"), formatted by currency when shown. */
 export type NplValues = Partial<Record<NplFieldKey, string>>;
