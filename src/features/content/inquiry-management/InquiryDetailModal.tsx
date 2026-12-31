@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
 import RichTextEditor from '@/features/content/_shared/RichTextEditor';
+import { hasRichContent } from '../_shared/content-validation';
 import {
   originalFileName,
   useDownloadContentFile,
@@ -70,7 +71,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
 
   const handleAnswer = async () => {
     const text = answerText.trim();
-    if (!text) {
+    if (!hasRichContent(text)) {
       setError(t('messages.content.inquiry.answerRequired'));
       return;
     }
@@ -117,7 +118,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
         <SysFieldGrid columns={2}>
           <SysField label={t('content.inquiryType')}>{detail.categoryNm || '-'}</SysField>
           {/* Login ID of General / Full members; "-" for non-members and Temporary members. */}
-          <SysField label={t('content.customer')}>{detail.customerLoginId || '-'}</SysField>
+          <SysField label={t('content.loginId')}>{detail.customerLoginId || '-'}</SysField>
           <SysField label={t('content.inquirer')}>{detail.inquirerNm || '-'}</SysField>
           <SysField label={t('content.emailMobile')}>{contact}</SysField>
           <SysField label={t('content.answerNotification')}>
@@ -165,6 +166,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
             ) : (
               <div className={styles.answerEditor}>
                 <RichTextEditor
+                  validateImageUrls
                   ariaLabel={t('content.answer')}
                   placeholder={t('content.enterTheAnswer')}
                   invalid={Boolean(error)}

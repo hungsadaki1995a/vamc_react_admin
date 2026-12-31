@@ -3,38 +3,44 @@ import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
-import type { Banner } from '@/api/contents/banner-api';
+import type { Banner, BannerPosition } from '@/api/contents/banner-api';
+import AppSelect from '@/components/inputs/AppSelect';
 import {
   DateTimeText,
   SysButton,
+  SysFilterItem,
+  SysFilterPanel,
   SysPage,
+  SysSearchActions,
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
 import BannerModal from './BannerModal';
 import BannerThumb from './BannerThumb';
-import { BANNER_HOME_POSITION, BANNER_LIST_SIZE, BANNER_MAX } from './banner-constants';
-import { useBanners } from './use-banners';
+import { BANNER_LIST_SIZE } from './banner-constants';
+import { useBannerPositions, useBanners } from './use-banners';
 import styles from './banner-management.module.scss';
 
 // Banner Management - List (VPA07060101), menu A07060100.
-// Design: no search filter, "Search Results | Total n / Max 5", rows in display order, row click → edit popup.
-// The screen lists the user home banner area; every banner there is shown on the user home.
-
-const HOME_SEARCH = { positionId: BANNER_HOME_POSITION };
 
 const byText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');
 
 /** Popup state: closed, register (null) or edit (row). */
 type ModalState = { banner: Banner | null } | null;
 
-const getColumns = (): TableColumnsType<Banner> => [
+const getColumns = (positions: BannerPosition[]): TableColumnsType<Banner> => [
+  {
+    title: i18n.t('content.bannerLocation'),
+    dataIndex: 'positionId',
+    key: 'positionId',
+    width: 220,
+    render: (id: string) => positions.find((p) => p.positionId === id)?.positionName ?? id,
+  },
   {
     title: i18n.t('common.order'),
     dataIndex: 'order',
     key: 'order',
     width: 80,
-    defaultSortOrder: 'ascend',
     sorter: (a, b) => (a.order ?? 0) - (b.order ?? 0),
   },
   {
@@ -73,10 +79,26 @@ const getColumns = (): TableColumnsType<Banner> => [
 export default function BannerManagement() {
   const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
-  const { data, isFetching, error } = useBanners(HOME_SEARCH, 1, BANNER_LIST_SIZE);
+  const [draft, setDraft] = useState('');
+  const [applied, setApplied] = useState('');
+  const { data, isFetching, error, refetch } = useBanners(
+    { positionId: applied || undefined },
+    1,
+    BANNER_LIST_SIZE,
+  );
+  const locations = useBannerPositions();
+  const positions = (locations.data ?? []).map((p) =>
+    p.positionId === 'BROKERAGE_TOP' ? { ...p, positionName: t('content.brokerageBanner') } : p,
+  );
   const [modal, setModal] = useState<ModalState>(null);
 
-  const banners = data?.content ?? [];
+  const apply = (id: string) => {
+    if (id === applied) void refetch();
+    else setApplied(id);
+    void locations.refetch();
+  };
+  const rank = (row: Banner) => positions.findIndex((p) => p.positionId === row.positionId);
+  const banners = [...(data?.content ?? [])].sort((a, b) => rank(a) - rank(b) || a.order - b.order);
   const total = data?.totalElements ?? 0;
 
   return (
@@ -89,18 +111,40 @@ export default function BannerManagement() {
           t('content.bannerManagement'),
         ]}
       />
+      <SysFilterPanel>
+        <SysFilterItem label={t('content.bannerLocation')}>
+          <AppSelect
+            value={draft}
+            options={[
+              { value: '', label: t('common.all') },
+              ...positions.map((p) => ({ value: p.positionId, label: p.positionName })),
+            ]}
+            onChange={setDraft}
+          />
+        </SysFilterItem>
+      </SysFilterPanel>
+      <SysSearchActions
+        loading={isFetching}
+        onSearch={() => apply(draft)}
+        onReset={() => {
+          setDraft('');
+          apply('');
+        }}
+      />
       <div className={styles.sectionHeader}>
         <div className={styles.sectionTitle}>
           <span>{t('common.searchResults')}</span>
           <span className={styles.sectionTotal}>
-            {t('common.total')} <strong>{total}</strong> {t('content.max')} {BANNER_MAX}
+            {t('common.total')} <strong>{total}</strong>
           </span>
-          {error && <span className={styles.errorText}>{error.message}</span>}
+          {(error || locations.error) && (
+            <span className={styles.errorText}>{(error ?? locations.error)?.message}</span>
+          )}
         </div>
         {canWrite && (
           <SysButton
             look="navy"
-            disabled={total >= BANNER_MAX}
+            disabled={positions.every((p) => p.full)}
             onClick={() => setModal({ banner: null })}
           >
             {t('common.new')}
@@ -113,7 +157,7 @@ export default function BannerManagement() {
           banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable
         }
         tableLayout="fixed"
-        columns={getColumns()}
+        columns={getColumns(positions)}
         dataSource={banners}
         loading={isFetching}
         locale={{ emptyText: t('messages.content.banner.empty') }}
@@ -123,8 +167,7 @@ export default function BannerManagement() {
         <BannerModal
           key={modal.banner?.bannerId ?? 'new'}
           banner={modal.banner}
-          bannerCount={total}
-          nextOrder={total + 1}
+          positions={positions}
           canWrite={canWrite}
           onClose={() => setModal(null)}
         />

@@ -5,8 +5,15 @@ import type { PageResponse } from '@/api/common/api-utils';
 import type { ContentFileGroup } from './post-api';
 
 // Banner Management API — BannerController (`/api/v1/contents/banners`), menu A07060100.
-// Screens VPA07060101 (list) / VPA070601P01 (popup). Server rules: max 5 home banners (BNR005), display orders
-// kept 1..n (register / edit move the others, delete closes the gap), every saved banner is shown on the user home.
+// Screens VPA07060101 (list) / VPA070601P01 (popup).
+
+export interface BannerPosition {
+  positionId: string;
+  positionName: string;
+  maxCount: number;
+  count: number;
+  full: boolean;
+}
 
 export interface Banner {
   bannerId: string;
@@ -32,6 +39,7 @@ export interface BannerSearch {
 }
 
 export interface BannerRequest {
+  positionId: string;
   /** Max 50 characters. */
   title: string;
   /** 1 ~ number of banners (+1 on register); omitted = last. */
@@ -41,7 +49,7 @@ export interface BannerRequest {
 
 /** Business error codes of the banner screens. */
 export const BANNER_ERRORS = {
-  /** [New] with 5 banners registered. */
+  /** The selected location is full. */
   limitExceeded: 'BNR005',
   /** E03 — image not JPG / PNG or over 10MB. */
   imageInvalid: 'BNR006',
@@ -50,6 +58,9 @@ export const BANNER_ERRORS = {
 } as const;
 
 const BASE = '/api/v1/contents/banners';
+
+/** Localized positions in menu order, independent of the list filter. */
+export const getBannerPositions = () => apiGet<BannerPosition[]>(`${BASE}/positions`);
 
 export const getBanners = (search: BannerSearch, page: number, size: number) =>
   apiGet<PageResponse<Banner>>(BASE, { ...search, page, size });

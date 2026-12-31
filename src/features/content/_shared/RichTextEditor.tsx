@@ -32,6 +32,7 @@ import TaskItem from '@tiptap/extension-task-item';
 import TaskList from '@tiptap/extension-task-list';
 import TextAlign from '@tiptap/extension-text-align';
 import Youtube from '@tiptap/extension-youtube';
+import { useNotify } from '@/hooks/use-notify';
 import styles from './rich-text-editor.module.scss';
 
 // Rich text editor of the content pages (About VAMC Overview / Organization Chart bodies).
@@ -49,6 +50,7 @@ interface RichTextEditorProps {
   ariaLabel?: string;
   /** Max number of text characters (markup not counted); typing or pasting past it is refused. */
   maxLength?: number;
+  validateImageUrls?: boolean;
 }
 
 /** Refuses any edit that would make the document's text longer than `limit` (shrinking edits always pass). */
@@ -70,12 +72,31 @@ const textLimit = (limit: number) =>
     },
   });
 
+function isImageUrl(src: string): boolean {
+  if (!src.trim()) return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(src, document.baseURI).protocol);
+  } catch {
+    return false;
+  }
+}
+
+const ContentImage = Image.extend({
+  parseHTML() {
+    return [
+      {
+        tag: 'img[src]',
+        getAttrs: (node) => (isImageUrl(node.getAttribute('src') ?? '') ? {} : false),
+      },
+    ];
+  },
+});
+
 const EXTENSIONS = [
   StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
   TaskList,
   TaskItem.configure({ nested: true }),
   TextAlign.configure({ types: ['heading', 'paragraph'] }),
-  Image,
   TableKit.configure({ table: { resizable: false } }),
   Youtube.configure({ nocookie: true }),
 ];
@@ -117,8 +138,17 @@ function Tool({ title, icon, active, disabled, onClick }: ToolProps) {
   );
 }
 
-function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+function Toolbar({
+  editor,
+  disabled,
+  validateImageUrls,
+}: {
+  editor: Editor;
+  disabled: boolean;
+  validateImageUrls: boolean;
+}) {
   const { t } = useTranslation();
+  const { toast } = useNotify();
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -153,7 +183,12 @@ function Toolbar({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   };
   const addImage = () => {
     const url = askUrl(t('content.imageUrl'));
-    if (url) chain().setImage({ src: url }).run();
+    if (!url) return;
+    if (validateImageUrls && !isImageUrl(url)) {
+      toast.error(t('messages.content.post.invalidImageUrl'));
+      return;
+    }
+    chain().setImage({ src: url }).run();
   };
   const addVideo = () => {
     const url = askUrl(t('content.youTubeUrl'));
@@ -314,10 +349,12 @@ export default function RichTextEditor({
   invalid = false,
   ariaLabel,
   maxLength,
+  validateImageUrls = false,
 }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [
       ...EXTENSIONS,
+      validateImageUrls ? ContentImage : Image,
       ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
       ...(maxLength ? [textLimit(maxLength)] : []),
     ],
@@ -351,7 +388,9 @@ export default function RichTextEditor({
 
   return (
     <div className={frameClass}>
-      {editor && <Toolbar editor={editor} disabled={disabled} />}
+      {editor && (
+        <Toolbar editor={editor} disabled={disabled} validateImageUrls={validateImageUrls} />
+      )}
       <EditorContent editor={editor} className={styles.body} />
     </div>
   );

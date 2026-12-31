@@ -8,6 +8,7 @@ import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { ApiError } from '@/lib/api/error';
 import RichTextEditor from '@/features/content/_shared/RichTextEditor';
+import { hasRichContent } from '../_shared/content-validation';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import type { FaqItem } from './faq.types';
@@ -22,6 +23,8 @@ import styles from './faq-detail-modal.module.scss';
 // Published FAQs stay editable. Display Order: spin box only (no typing), 1..published FAQs of the category
 // (+1 when this FAQ is not yet among them); new FAQs start at 1. Answers use the rich-text editor (HTML).
 // Edit saves with one PUT /{pstNo} (text + status + order); [Edit] stays disabled until a value changes.
+
+const QUESTION_MAX = 1000;
 
 interface FaqDetailModalProps {
   visible: boolean;
@@ -155,10 +158,11 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
     const next: Errors = {};
     const required = (field: string) => t('messages.sys.fieldRequired', { label: field });
     if (!question.trim()) next.question = required(t('messages.content.faq.fields.question'));
-    if (!answer) next.answer = required(t('messages.content.faq.fields.answer'));
+    if (!hasRichContent(answer)) next.answer = required(t('messages.content.faq.fields.answer'));
     if (provideEn && !questionEn.trim())
       next.questionEn = required(t('messages.content.faq.fields.questionEn'));
-    if (provideEn && !answerEn) next.answerEn = required(t('messages.content.faq.fields.answerEn'));
+    if (provideEn && !hasRichContent(answerEn))
+      next.answerEn = required(t('messages.content.faq.fields.answerEn'));
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -232,7 +236,11 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       onSubmit={handleSubmit}
       submitText={isCreate ? t('common.register') : t('common.edit')}
       submitting={saveFaq.isPending}
-      submitDisabled={busy || unchanged}
+      submitDisabled={
+        busy ||
+        unchanged ||
+        (published === 'Y' && (publishedCount.isFetching || !publishedCount.isSuccess))
+      }
       leftActions={
         isCreate ? undefined : (
           <SysButton
@@ -273,6 +281,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           <SysField label={t('content.question')} required span="full" error={errors.question}>
             <TextInput
               placeholder={t('content.enterTheQuestion')}
+              maxLength={QUESTION_MAX}
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
@@ -283,6 +292,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           <SysField label={t('content.answer')} required span="full" error={errors.answer}>
             <div className={styles.editor}>
               <RichTextEditor
+                validateImageUrls
                 ariaLabel={t('content.answer')}
                 placeholder={t('content.enterTheAnswer')}
                 invalid={Boolean(errors.answer)}
@@ -315,6 +325,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
             <TextInput
               placeholder={t('content.enterTheQuestion')}
               disabled={!provideEn}
+              maxLength={QUESTION_MAX}
               value={questionEn}
               onChange={(e) => {
                 setQuestionEn(e.target.value);
@@ -330,6 +341,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           >
             <div className={styles.editor}>
               <RichTextEditor
+                validateImageUrls
                 ariaLabel={t('content.answerEn')}
                 placeholder={t('content.enterTheAnswer')}
                 disabled={!provideEn}

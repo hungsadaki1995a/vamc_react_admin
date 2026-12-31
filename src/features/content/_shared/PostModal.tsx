@@ -11,6 +11,7 @@ import Spinbox from '@/components/inputs/Spinbox';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
 import RichTextEditor from './RichTextEditor';
+import { hasRichContent } from './content-validation';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -386,11 +387,13 @@ export default function PostModal({
             : t('messages.content.post.fields.title'),
       );
     }
-    if (config.contentRequired && !form.content.trim())
+    const hasContent = (value: string) =>
+      config.richText ? hasRichContent(value) : !!value.trim();
+    if (config.contentRequired && !hasContent(form.content))
       found.content = required(t('messages.content.post.fields.content'));
     if (showEnglish && form.english) {
       if (!form.titleEn.trim()) found.titleEn = required(t('messages.content.post.fields.titleEn'));
-      if (!form.contentEn.trim())
+      if (!hasContent(form.contentEn))
         found.contentEn = required(t('messages.content.post.fields.contentEn'));
     }
     return found;
@@ -815,6 +818,7 @@ export default function PostModal({
       >
         {config.richText ? (
           <RichTextEditor
+            validateImageUrls
             value={form.content}
             placeholder={getContentPlaceholder()[config.id] ?? t('content.enterTheContent')}
             disabled={fieldsDisabled}
@@ -893,6 +897,7 @@ export default function PostModal({
           >
             {config.richText ? (
               <RichTextEditor
+                validateImageUrls
                 value={form.contentEn}
                 placeholder={t('content.enterTheContent')}
                 disabled={englishDisabled}

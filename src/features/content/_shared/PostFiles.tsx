@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { DeleteOutlined } from '@ant-design/icons';
 import { deleteDanger, download as downloadIcon, filePlusFilled } from '@/assets/images';
 import FileTypeIcon from '@/components/common/file/FileTypeIcon';
-import { fileExtension as extensionOf } from '@/components/common/file/file-extension';
 import ActionButton from '@/components/common/actions/ActionButton';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
@@ -20,6 +19,7 @@ import {
   useLocalFileUrl,
 } from './use-content-files';
 import postStyles from './post.module.scss';
+import { isValidContentFile } from './content-validation';
 
 // File inputs of the content popups. Picked files stay in the popup (nothing is uploaded or deleted here);
 // the popup sends them with `useCommitPostFiles` when [Register] / [Edit] is clicked.
@@ -89,11 +89,7 @@ export function AttachmentSection({
     if (input.current) input.current.value = '';
     if (picked.length === 0 || disabled) return;
     // Checked in the design order: extension > size > count.
-    if (
-      picked.some(
-        (f) => !ALLOWED_EXTENSIONS.includes(extensionOf(f.name)) || f.size > MAX_FILE_BYTES,
-      )
-    ) {
+    if (picked.some((file) => !isValidContentFile(file, ALLOWED_EXTENSIONS, MAX_FILE_BYTES))) {
       setError(
         t('messages.content.post.invalidFiles', { extensions: ALLOWED_EXTENSIONS.join(', ') }),
       );
@@ -263,7 +259,7 @@ export function ThumbnailField({
   const handlePick = (file?: File) => {
     if (input.current) input.current.value = '';
     if (!file) return;
-    if (!IMAGE_EXTENSIONS.includes(extensionOf(file.name)) || file.size > MAX_FILE_BYTES) {
+    if (!isValidContentFile(file, IMAGE_EXTENSIONS, MAX_FILE_BYTES)) {
       setError(
         t('messages.content.post.invalidFiles', { extensions: IMAGE_EXTENSIONS.join(', ') }),
       );

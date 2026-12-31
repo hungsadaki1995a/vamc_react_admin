@@ -1,9 +1,11 @@
 import { keepPreviousData } from '@tanstack/react-query';
+import { useLocaleStore } from '@/stores/locale-store';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiTask } from '@/hooks/use-api-action';
 import {
   createBanner,
   deleteBanners,
+  getBannerPositions,
   getBanners,
   updateBanner,
   uploadBannerImage,
@@ -18,6 +20,11 @@ const BANNER_KEYS = {
   list: (search: BannerSearch, page: number, size: number) =>
     ['contents', 'banners', 'list', search, page, size] as const,
 };
+
+export function useBannerPositions() {
+  const locale = useLocaleStore((state) => state.locale);
+  return useApiQuery([...BANNER_KEYS.all, 'positions', locale], getBannerPositions);
+}
 
 /** Paged banner list. */
 export function useBanners(search: BannerSearch, page: number, size: number) {

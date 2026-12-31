@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { FileImageOutlined } from '@ant-design/icons';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import TextInput from '@/components/inputs/TextInput';
@@ -56,7 +57,9 @@ const MAX_LENGTH: Record<FieldKey, number> = {
   closedDaysVn: 200,
   closedDaysEn: 200,
 };
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = z.email();
+// Allow international prefixes, local formatting and optional extensions.
+const PHONE_PATTERN = /^\+?[\d\s()./-]*\d[\d\s()./-]*(?:(?:ext\.?|x|#)\s*\d+)?$/i;
 
 function toState(d: AboutDirections): FormState {
   return {
@@ -148,7 +151,11 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
         valid = false;
       }
     });
-    if (values.email.trim() && !EMAIL_PATTERN.test(values.email.trim())) {
+    if (values.phone.trim() && !PHONE_PATTERN.test(values.phone.trim())) {
+      setError('phone', t('messages.content.directions.phoneInvalid'));
+      valid = false;
+    }
+    if (values.email.trim() && !EMAIL.safeParse(values.email.trim()).success) {
       setError('email', t('messages.content.directions.emailInvalid'));
       valid = false;
     }

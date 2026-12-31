@@ -137,7 +137,7 @@ const getColumns = (): TableColumnsType<InquiryItem> => [
     render: (value?: string) => <DateTimeText value={value} />,
   },
   {
-    title: i18n.t('content.customer'),
+    title: i18n.t('content.loginId'),
     dataIndex: 'customerLoginId',
     key: 'customer',
     width: 150,

@@ -300,6 +300,7 @@
         "searching": "Searching Google Maps for {{query}}",
         "loadFailed": "The directions could not be loaded.",
         "mapLocationRequired": "Map Location is required.",
+        "phoneInvalid": "Please enter a valid phone number.",
         "emailInvalid": "Please enter a valid email."
       },
       "post": {
@@ -312,6 +313,7 @@
         "contentLockedNotice": "※ Content can be edited after the post is set to Unpublished.",
         "invalidFiles": "Only {{extensions}} files of 10MB or less can be uploaded.",
         "maxFiles": "You can upload up to {{max}} files.",
+        "invalidImageUrl": "Enter a valid HTTP or HTTPS image URL or a relative path.",
         "dropGuide": "Add files with the Upload File button or by dragging with the mouse.",
         "thumbnailHint": "Recommended ratio 16:9 (e.g. 1200 × 675px); a different ratio may be cropped on the user screen.",
         "noImage": "No image",
@@ -3504,7 +3506,7 @@
     "directInquiryAnswer": "Direct Inquiry Answer",
     "answer": "Answer",
     "inquiryType": "Inquiry Type",
-    "customer": "Customer",
+    "loginId": "Login ID",
     "inquirer": "Inquirer",
     "emailMobile": "Email, Mobile",
     "answerNotification": "Answer Notification",
@@ -3575,6 +3577,8 @@
     "enterNumberSymbolOrDocumentName": "Enter number/symbol or document name",
     "registerBanner": "Register Banner",
     "editBanner": "Edit Banner",
+    "bannerLocation": "Banner Location",
+    "brokerageBanner": "Debt Sale Brokerage Banner",
     "bannerTitle": "Banner Title",
     "bannerImage": "Banner Image",
     "bannerPreview": "Banner Preview",

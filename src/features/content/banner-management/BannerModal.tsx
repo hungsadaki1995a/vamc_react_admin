@@ -6,11 +6,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { fileX } from '@/assets/images';
 import Popup from '@/components/common/popup/Popup';
+import AppSelect from '@/components/inputs/AppSelect';
 import Spinbox from '@/components/inputs/Spinbox';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import { BANNER_ERRORS } from '@/api/contents/banner-api';
-import type { Banner, BannerRequest } from '@/api/contents/banner-api';
+import type { Banner, BannerPosition, BannerRequest } from '@/api/contents/banner-api';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
@@ -18,6 +19,7 @@ import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-
 import { useAttachmentPreview } from '../_shared/use-content-files';
 import ImageUploadField from './ImageUploadField';
 import {
+  BANNER_HOME_POSITION,
   BANNER_IMAGE_EXTENSIONS,
   BANNER_IMAGE_MAX_BYTES,
   BANNER_TITLE_MAX,
@@ -26,17 +28,11 @@ import { useDeleteBanners, useSaveBanner, useUploadBannerImage } from './use-ban
 import styles from './banner-management.module.scss';
 
 // Banner Management - Register / Edit popup (VPA070601P01).
-// Design fields: Banner Title, Banner Image (+ preview), Display Order; footer [Delete] | [Cancel] [Register / Edit].
-// Every saved banner is shown on the user home; the server keeps the orders 1..n (moves the others on save,
-// closes the gap on delete) and refuses a 6th banner.
 
 interface BannerModalProps {
   /** null = register. */
   banner: Banner | null;
-  /** Banners registered now: Display Order runs from 1 to this (+1 when registering). */
-  bannerCount: number;
-  /** Register default: next after the last order. */
-  nextOrder: number;
+  positions: BannerPosition[];
   canWrite: boolean;
   onClose: () => void;
 }
@@ -44,6 +40,7 @@ interface BannerModalProps {
 function createBannerSchema(maxOrder: number, t: TFunction) {
   const required = (label: string) => t('messages.sys.fieldRequired', { label });
   return z.object({
+    positionId: z.string().min(1, required(t('content.bannerLocation'))),
     title: z
       .string()
       .trim()
@@ -74,18 +71,13 @@ type BannerFormInput = z.input<BannerSchema>;
 type BannerFormOutput = z.output<BannerSchema>;
 
 const BANNER_FIELD_MAP: Record<string, keyof BannerFormInput> = {
+  positionId: 'positionId',
   title: 'title',
   imageFileId: 'imageFileId',
   order: 'order',
 };
 
-export default function BannerModal({
-  banner,
-  bannerCount,
-  nextOrder,
-  canWrite,
-  onClose,
-}: BannerModalProps) {
+export default function BannerModal({ banner, positions, canWrite, onClose }: BannerModalProps) {
   const { t } = useTranslation();
   const isCreate = banner === null;
   const { toast } = useNotify();
@@ -95,31 +87,40 @@ export default function BannerModal({
   const uploadImage = useUploadBannerImage();
 
   const fieldsDisabled = !canWrite;
-  const maxOrder = Math.max(1, isCreate ? bannerCount + 1 : bannerCount);
+  const home = positions.find((p) => p.positionId === BANNER_HOME_POSITION);
+  const initialPosition = banner?.positionId ?? positions.find((p) => !p.full)?.positionId ?? '';
+  const maxOrder = Math.max(1, (home?.count ?? 0) + (isCreate ? 1 : 0));
   const schema = useMemo(() => createBannerSchema(maxOrder, t), [maxOrder, t]);
 
   const {
     control,
     handleSubmit,
+    setValue,
     setError,
     clearErrors,
     formState: { errors },
   } = useForm<BannerFormInput, unknown, BannerFormOutput>({
     resolver: zodResolver(schema),
     defaultValues: {
+      positionId: initialPosition,
       title: banner?.title ?? '',
       imageFileId: banner?.imageFileId ?? '',
-      order: banner?.order ?? nextOrder,
+      order: initialPosition === BANNER_HOME_POSITION ? (banner?.order ?? maxOrder) : 1,
     },
   });
 
-  const [title, imageFileId] = useWatch({ control, name: ['title', 'imageFileId'] });
+  const [title, imageFileId, positionId] = useWatch({
+    control,
+    name: ['title', 'imageFileId', 'positionId'],
+  });
+  const isHome = positionId === BANNER_HOME_POSITION;
   const preview = useAttachmentPreview(imageFileId);
 
   const onValidSubmit = async (values: BannerFormOutput) => {
     const request: BannerRequest = {
+      positionId: values.positionId,
       title: values.title,
-      order: values.order,
+      order: values.positionId === BANNER_HOME_POSITION ? values.order : 1,
       imageFileId: values.imageFileId,
     };
     try {
@@ -176,7 +177,10 @@ export default function BannerModal({
         submitText={isCreate ? t('common.register') : t('common.edit')}
         onSubmit={canWrite ? () => void handleSubmit(onValidSubmit)() : undefined}
         submitting={saveBanner.isPending}
-        submitDisabled={uploadImage.isPending}
+        submitDisabled={
+          uploadImage.isPending ||
+          !positions.some((p) => p.positionId === positionId && (!isCreate || !p.full))
+        }
         onCancel={onClose}
         notice={t('messages.content.banner.imageHint')}
         leftActions={
@@ -193,6 +197,28 @@ export default function BannerModal({
         }
       >
         <SysFieldGrid columns={1}>
+          <SysField label={t('content.bannerLocation')} required error={errors.positionId?.message}>
+            <Controller
+              name="positionId"
+              control={control}
+              render={({ field }) => (
+                <AppSelect
+                  value={field.value}
+                  disabled={fieldsDisabled || !isCreate}
+                  options={positions.map((p) => ({
+                    value: p.positionId,
+                    label: p.positionName,
+                    disabled: p.full,
+                  }))}
+                  onChange={(id: string) => {
+                    field.onChange(id);
+                    setValue('order', id === BANNER_HOME_POSITION ? maxOrder : 1);
+                    clearErrors(['positionId', 'order']);
+                  }}
+                />
+              )}
+            />
+          </SysField>
           <SysField label={t('content.bannerTitle')} required error={errors.title?.message}>
             <Controller
               name="title"
@@ -253,9 +279,9 @@ export default function BannerModal({
                   <Spinbox
                     value={field.value}
                     min={1}
-                    max={maxOrder}
+                    max={isHome ? maxOrder : 1}
                     precision={0}
-                    disabled={fieldsDisabled}
+                    disabled={fieldsDisabled || !isHome}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
                   />

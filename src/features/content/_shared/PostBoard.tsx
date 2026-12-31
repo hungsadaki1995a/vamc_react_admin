@@ -476,6 +476,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
       format={SYS_DATE_FORMAT}
       placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
       allowEmpty={[true, true]}
+      inputReadOnly={config.id === 'notice'}
       value={value}
       onChange={(dates) => onChange(dates as DateRange)}
     />

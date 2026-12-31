@@ -300,6 +300,7 @@
         "searching": "Đang tìm trên Google Maps: {{query}}",
         "loadFailed": "Không thể tải thông tin chỉ đường.",
         "mapLocationRequired": "Vị trí bản đồ là bắt buộc.",
+        "phoneInvalid": "Vui lòng nhập số điện thoại hợp lệ.",
         "emailInvalid": "Vui lòng nhập email hợp lệ."
       },
       "post": {
@@ -312,6 +313,7 @@
         "contentLockedNotice": "※ Chỉ có thể chỉnh sửa nội dung sau khi chuyển bài viết sang trạng thái Chưa xuất bản.",
         "invalidFiles": "Chỉ có thể tải lên tệp {{extensions}} dung lượng tối đa 10MB.",
         "maxFiles": "Bạn có thể tải lên tối đa {{max}} tệp.",
+        "invalidImageUrl": "Nhập URL hình ảnh HTTP, HTTPS hợp lệ hoặc đường dẫn tương đối.",
         "dropGuide": "Thêm tệp bằng nút Tải tệp lên hoặc kéo thả bằng chuột.",
         "thumbnailHint": "Khuyến nghị tỷ lệ 16:9 (ví dụ: 1200 × 675px); tỷ lệ khác có thể bị cắt trên màn hình người dùng.",
         "noImage": "Không có hình ảnh",
@@ -3504,7 +3506,7 @@
     "directInquiryAnswer": "Trả lời hỏi đáp 1:1",
     "answer": "Câu trả lời",
     "inquiryType": "Loại câu hỏi",
-    "customer": "Khách hàng",
+    "loginId": "ID đăng nhập",
     "inquirer": "Người hỏi",
     "emailMobile": "Email, số di động",
     "answerNotification": "Thông báo trả lời",
@@ -3575,6 +3577,8 @@
     "enterNumberSymbolOrDocumentName": "Nhập số/ký hiệu hoặc tên văn bản",
     "registerBanner": "Đăng ký banner",
     "editBanner": "Sửa banner",
+    "bannerLocation": "Vị trí banner",
+    "brokerageBanner": "Banner Môi giới bán nợ",
     "bannerTitle": "Tiêu đề banner",
     "bannerImage": "Hình ảnh banner",
     "bannerPreview": "Xem trước banner",

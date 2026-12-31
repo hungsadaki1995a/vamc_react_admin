@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TextInput from '@/components/inputs/TextInput';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
+import { isValidContentFile } from '../_shared/content-validation';
 
 // "Image / File" row of the Site Display screens (banner popup, logo page): read-only file name + [Upload File].
 // The picked file is checked (E03), uploaded at once, and a new upload replaces the previous image.
@@ -44,8 +45,7 @@ export default function ImageUploadField({
     const file = picked?.[0];
     if (input.current) input.current.value = '';
     if (!file) return;
-    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-    if (!extensions.includes(ext) || file.size > maxBytes) {
+    if (!isValidContentFile(file, extensions, maxBytes)) {
       onError(invalidMessage);
       return;
     }
