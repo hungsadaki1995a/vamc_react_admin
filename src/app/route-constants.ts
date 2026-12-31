@@ -79,7 +79,9 @@ export const ROUTE_MENU_CODES: Record<string, readonly string[]> = {
   '/content-management/faq': ['faq-management', 'faq', 'FaqManagement'],
 };
 
-export const PRIVATE_ROUTES = Object.keys(ROUTE_MENU_CODES);
+// Authenticated shell for menus without a dedicated URL.
+export const WORKSPACE_PATH = '/workspace';
+export const PRIVATE_ROUTES = [...Object.keys(ROUTE_MENU_CODES), WORKSPACE_PATH];
 
 const MENU_CODE_TO_ROUTE: Record<string, string> = Object.entries(ROUTE_MENU_CODES).reduce(
   (acc, [path, codes]) => {

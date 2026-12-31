@@ -21,6 +21,7 @@ import {
   SysTable,
   SysTitleBar,
 } from '@/components/common/sys-ui/SysListUi';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { FaqItem } from './faq.types';
 import { buildFaqQueryParams, useFaqs } from './use-faqs';
@@ -143,6 +144,7 @@ type ModalState = { mode: 'create' } | { mode: 'detail'; faq: FaqItem } | null;
 
 export default function FaqManagement() {
   const { t } = useTranslation();
+  const { canWrite } = useMenuPermission();
   const list = usePagedList<FaqFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
   const params = {
     page: list.page,
@@ -207,9 +209,11 @@ export default function FaqManagement() {
           />
         }
         primaryActions={
-          <SysButton look="navy" onClick={() => setModal({ mode: 'create' })}>
-            {t('common.new')}
-          </SysButton>
+          canWrite ? (
+            <SysButton look="navy" onClick={() => setModal({ mode: 'create' })}>
+              {t('common.new')}
+            </SysButton>
+          ) : undefined
         }
       />
       <SysTable<FaqItem>
@@ -234,6 +238,7 @@ export default function FaqManagement() {
         visible={modal !== null}
         mode={modal?.mode ?? 'create'}
         faq={modal?.mode === 'detail' ? modal.faq : null}
+        canWrite={canWrite}
         onClose={() => setModal(null)}
       />
     </SysPage>

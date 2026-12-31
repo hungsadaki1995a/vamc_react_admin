@@ -27,6 +27,7 @@ interface FaqDetailModalProps {
   visible: boolean;
   mode: 'create' | 'detail';
   faq: FaqItem | null;
+  canWrite: boolean;
   onClose: () => void;
 }
 
@@ -55,7 +56,13 @@ function sameForm(a: FormSnapshot, b: FormSnapshot): boolean {
   );
 }
 
-export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetailModalProps) {
+export default function FaqDetailModal({
+  visible,
+  mode,
+  faq,
+  canWrite,
+  onClose,
+}: FaqDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const isCreate = mode === 'create';
@@ -229,12 +236,12 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       title={isCreate ? t('content.registerFaq') : t('content.editFaq')}
       width={1200}
       onCancel={onClose}
-      onSubmit={handleSubmit}
+      onSubmit={canWrite ? handleSubmit : undefined}
       submitText={isCreate ? t('common.register') : t('common.edit')}
       submitting={saveFaq.isPending}
       submitDisabled={busy || unchanged}
       leftActions={
-        isCreate ? undefined : (
+        !canWrite || isCreate ? undefined : (
           <SysButton
             look="danger"
             onClick={handleDelete}
@@ -248,8 +255,12 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
     >
       <LoadingSpinner spinning={isLoading}>
         <SysFieldGrid columns={2}>
-          <SysField label={t('content.publishStatus')} required>
-            <AppRadio.Group value={published} onChange={(e) => setPublished(e.target.value)}>
+          <SysField label={t('content.publishStatus')} required={canWrite}>
+            <AppRadio.Group
+              disabled={!canWrite}
+              value={published}
+              onChange={(e) => setPublished(e.target.value)}
+            >
               <AppRadio value="Y">{t('content.published')}</AppRadio>
               <AppRadio value="N">{t('content.unpublished')}</AppRadio>
             </AppRadio.Group>
@@ -262,7 +273,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               min={1}
               max={maxOrder}
               precision={0}
-              disabled={published !== 'Y'}
+              disabled={!canWrite || published !== 'Y'}
               onKeyDown={(e) => {
                 if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Tab')
                   e.preventDefault();
@@ -270,9 +281,15 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               onChange={(value) => setDisplayOrder(Math.min(Math.max(value ?? 1, 1), maxOrder))}
             />
           </SysField>
-          <SysField label={t('content.question')} required span="full" error={errors.question}>
+          <SysField
+            label={t('content.question')}
+            required={canWrite}
+            span="full"
+            error={errors.question}
+          >
             <TextInput
               placeholder={t('content.enterTheQuestion')}
+              disabled={!canWrite}
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
@@ -280,11 +297,17 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               }}
             />
           </SysField>
-          <SysField label={t('content.answer')} required span="full" error={errors.answer}>
+          <SysField
+            label={t('content.answer')}
+            required={canWrite}
+            span="full"
+            error={errors.answer}
+          >
             <div className={styles.editor}>
               <RichTextEditor
                 ariaLabel={t('content.answer')}
                 placeholder={t('content.enterTheAnswer')}
+                disabled={!canWrite}
                 invalid={Boolean(errors.answer)}
                 value={answer}
                 onChange={(html) => {
@@ -297,6 +320,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           <SysField label={t('content.provideEnglish')} span="full">
             <AppCheckbox
               checked={provideEn}
+              disabled={!canWrite}
               onChange={(e) => {
                 setProvideEn(e.target.checked);
                 if (!e.target.checked)
@@ -308,13 +332,13 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           </SysField>
           <SysField
             label={t('content.questionEn')}
-            required={provideEn}
+            required={canWrite && provideEn}
             span="full"
             error={errors.questionEn}
           >
             <TextInput
               placeholder={t('content.enterTheQuestion')}
-              disabled={!provideEn}
+              disabled={!canWrite || !provideEn}
               value={questionEn}
               onChange={(e) => {
                 setQuestionEn(e.target.value);
@@ -324,7 +348,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           </SysField>
           <SysField
             label={t('content.answerEn')}
-            required={provideEn}
+            required={canWrite && provideEn}
             span="full"
             error={errors.answerEn}
           >
@@ -332,7 +356,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               <RichTextEditor
                 ariaLabel={t('content.answerEn')}
                 placeholder={t('content.enterTheAnswer')}
-                disabled={!provideEn}
+                disabled={!canWrite || !provideEn}
                 invalid={Boolean(errors.answerEn)}
                 value={answerEn}
                 onChange={(html) => {
