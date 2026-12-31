@@ -26,6 +26,8 @@ import { toLocalFile, toSavedFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError, storedFileMap } from '../_shared/stored-files';
 import { useDistricts, useProvinces } from '../collateral-asset-management/use-collateral-assets';
+import { moneyError, numericError } from '../_shared/numeric-validation';
+import { useDateValidation } from '../_shared/use-date-validation';
 import AmountInput from '../npl-management/AmountInput';
 import { NPL_LABEL_WIDTH, NPL_POPUP_WIDTH } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -103,7 +105,15 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
 
   const isRequired = (key: DebtorFieldKey) => REQUIRED.includes(key);
   const missing = (key: DebtorFieldKey) => isRequired(key) && !values[key]?.trim();
+  const dates = useDateValidation();
+  const inputError = (key: DebtorFieldKey) => {
+    if (key === 'cptl') return moneyError(values[key], debtor?.crncCd ?? 'VND');
+    if (key === 'empCnt') return numericError(values[key], 'integer', 9);
+    return dates.error(key);
+  };
   const shownError = (key: DebtorFieldKey) => {
+    const problem = inputError(key);
+    if (problem) return problem;
     if (!checked) return undefined;
     return missing(key)
       ? t('messages.npl.cicRequired', { item: DEBTOR_FIELDS[key].label })
@@ -112,7 +122,12 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
 
   const handleSubmit = async () => {
     setChecked(true);
-    if (REQUIRED.some(missing)) return;
+    if (
+      REQUIRED.some(missing) ||
+      identityFields(corporate).some(inputError) ||
+      (corporate && CORPORATE_FIELDS.some(inputError))
+    )
+      return;
     stored.current ??= {
       groups: { atchFile: debtor?.atchFileUnqId || undefined },
       files: storedFileMap(savedFiles(debtor)),
@@ -184,6 +199,7 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
       const date = dayjs(value, SYS_DATE_FORMAT, true);
       return (
         <AppDatePicker
+          {...dates.inputProps(key)}
           value={date.isValid() ? date : null}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
@@ -197,15 +213,14 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
           inputMode="numeric"
           value={value}
           placeholder="Enter"
-          // int32 on the server.
-          maxLength={9}
-          onChange={(event) => change(key, event.target.value.replace(/\D/g, ''))}
+          onChange={(event) => change(key, event.target.value)}
         />
       );
     }
     if (field.type === 'amount') {
       return (
         <AmountInput
+          invalid={Boolean(inputError(key))}
           value={value}
           currency={debtor?.crncCd ?? 'VND'}
           onChange={(next) => change(key, next)}
