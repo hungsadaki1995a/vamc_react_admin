@@ -434,6 +434,7 @@
         "paymentRegisteredTemporary": "Membership payment registered. The member becomes a Full Member once the documents pass.",
         "paymentRegistered": "Membership payment registered.",
         "poaRequired": "E01: Power of Attorney attachment is required.",
+        "applicantIdRequired": "E01: ID document of the new applicant is required.",
         "memberRegistered": "Member {{name}} registered successfully.",
         "memberUpdated": "Member information updated.",
         "saveFailed": "Failed to save member information.",
