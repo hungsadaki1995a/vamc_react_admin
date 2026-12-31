@@ -224,12 +224,8 @@ export default function NplDetailModal({
     const debtor = detail.debtors?.[0];
     const debtorCd = debtor?.dbtrCd;
     const collaterals = detail.collaterals ?? [];
-    const files = detail.files ?? [];
-    const evaluationGroup = detail.evaluation?.evlFileUnqId;
-    const evaluationFiles = files.filter(
-      (file) => evaluationGroup && file.fileUnqId === evaluationGroup,
-    );
-    const relatedFiles = files.filter((file) => !evaluationFiles.includes(file));
+    const evaluationFiles = detail.evaluation?.files ?? [];
+    const relatedFiles = detail.files ?? [];
     const row = findRow(detail.bndCd);
 
     return (

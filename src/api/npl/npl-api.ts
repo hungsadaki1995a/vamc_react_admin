@@ -122,9 +122,11 @@ export interface NplDetail extends NplItem {
   expsrBgngDmy?: string;
   /** Contracts on the NPL or its LOT, latest first. */
   relatedContracts?: { srvcCtrtNo?: string }[];
-  evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string } | null;
+  /** Latest evaluation with its own files; they are not part of `files`. */
+  evaluation?: { bndClsfGrdCd?: string; evlFileUnqId?: string; files?: TradeFile[] } | null;
   /** Null for a single NPL. */
   lot?: { bndLotId?: string; bndLotNo?: string; bndLotNm?: string; bndCds?: string[] } | null;
+  /** Related Files. */
   files?: TradeFile[];
   collaterals?: NplCollateral[];
   creditors?: NplCreditor[];

@@ -152,15 +152,9 @@ export interface NplFormFiles {
 }
 
 export function toFormFiles(npl?: NplDetail): NplFormFiles {
-  const evaluationGroup = npl?.evaluation?.evlFileUnqId;
-  const files = npl?.files ?? [];
   return {
-    evaluation: files
-      .filter((file) => evaluationGroup && file.fileUnqId === evaluationGroup)
-      .map(toSavedFile),
-    related: files
-      .filter((file) => !evaluationGroup || file.fileUnqId !== evaluationGroup)
-      .map(toSavedFile),
+    evaluation: (npl?.evaluation?.files ?? []).map(toSavedFile),
+    related: (npl?.files ?? []).map(toSavedFile),
   };
 }
 
