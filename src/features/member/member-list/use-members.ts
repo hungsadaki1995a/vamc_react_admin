@@ -140,11 +140,11 @@ export function memberDetailStatus(detail?: MemberDetailResponse | null): Member
   return account === 'LOCKED' ? 'Locked' : 'Active';
 }
 
-/** MBR_STTS_CD; S (approved) is Active unless the account is locked. */
+/** MBR_STTS_CD; S (approved) is Active unless the account is locked. A rejected sign-up is stored as U. */
 const STATUS_BY_CODE: Record<string, MemberStatus | undefined> = {
   D: 'Deleted',
   P: 'Pending Approval',
-  U: 'Supplement Requested',
+  U: 'Rejected',
   R: 'Rejected',
   C: 'Cancelled',
   B: 'Suspended',
@@ -246,9 +246,7 @@ export function mapMemberResponseToItem(res: MemberResponse, index: number): Mem
   let status: MemberStatus = 'Active';
   if (sttsUpper === 'PENDING_APPROVAL') {
     status = 'Pending Approval';
-  } else if (sttsUpper === 'SUPPLEMENT_REQUESTED') {
-    status = 'Supplement Requested';
-  } else if (sttsUpper === 'REJECTED') {
+  } else if (sttsUpper === 'SUPPLEMENT_REQUESTED' || sttsUpper === 'REJECTED') {
     status = 'Rejected';
   } else if (sttsUpper === 'LOCKED') {
     status = 'Locked';
@@ -345,20 +343,14 @@ function buildMemberFilterParams(params: UseMembersParams): NonNullable<ExcelDat
 
   // Status filter
   if (!params.statusAll && params.selectedStatuses && params.selectedStatuses.length > 0) {
-    const statusMap: Record<
-      string,
-      'PENDING_APPROVAL' | 'SUPPLEMENT_REQUESTED' | 'REJECTED' | 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
-    > = {
-      'Pending Approval': 'PENDING_APPROVAL',
-      'Supplement Requested': 'SUPPLEMENT_REQUESTED',
-      Rejected: 'REJECTED',
-      Active: 'ACTIVE',
-      Locked: 'LOCKED',
-      Suspended: 'SUSPENDED',
+    const statusMap: Partial<Record<MemberStatus, NonNullable<typeof query.sttsCds>>> = {
+      'Pending Approval': ['PENDING_APPROVAL'],
+      Rejected: ['SUPPLEMENT_REQUESTED', 'REJECTED'],
+      Active: ['ACTIVE'],
+      Locked: ['LOCKED'],
+      Suspended: ['SUSPENDED'],
     };
-    const mapped = params.selectedStatuses
-      .map((s) => statusMap[s])
-      .filter((s): s is NonNullable<typeof s> => Boolean(s));
+    const mapped = params.selectedStatuses.flatMap((s) => statusMap[s] ?? []);
     if (mapped.length > 0) {
       query.sttsCds = mapped;
     }

@@ -10,7 +10,6 @@ export type MemberType = 'General' | 'Foreigner' | 'Organization';
 
 export type MemberStatus =
   | 'Pending Approval'
-  | 'Supplement Requested'
   | 'Rejected'
   | 'Active'
   | 'Locked'
