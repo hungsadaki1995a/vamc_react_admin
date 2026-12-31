@@ -120,6 +120,7 @@ export default function LotFormModal({ lot, onClose }: LotFormModalProps) {
             className={styles.description}
             value={description}
             maxLength={2000}
+            showCount
             status={descInputError || errors.bndLotExpln ? 'error' : undefined}
             autoSize={{ minRows: 1, maxRows: 8 }}
             onChange={(e) => {

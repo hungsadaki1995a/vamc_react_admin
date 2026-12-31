@@ -149,6 +149,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     setValues((current) => {
       const next = { ...current, [key]: value };
       for (const lower of LOWER_LEVELS[key] ?? []) next[lower] = undefined;
+      if (key === 'acinspYn' && value !== 'Y') next.acinspDt = undefined;
       return next;
     });
   };
@@ -302,10 +303,12 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     }
     if (field.type === 'date') {
       const date = dayjs(value, SYS_DATE_FORMAT, true);
+      const dateDisabled = key === 'acinspDt' && values.acinspYn !== 'Y';
       return (
         <AppDatePicker
           {...dates.inputProps(key)}
-          value={date.isValid() ? date : null}
+          value={dateDisabled ? null : date.isValid() ? date : null}
+          disabled={dateDisabled}
           format={SYS_DATE_FORMAT}
           placeholder={SYS_DATE_FORMAT}
           onChange={(next) => change(key, next ? next.format(SYS_DATE_FORMAT) : undefined)}
@@ -325,6 +328,27 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           />
           {withUnit && <span className={shared.amountUnit}>VND</span>}
         </>
+      );
+    }
+    if (key === 'curStsDsc') {
+      const max = field.max ?? 2000;
+      return (
+        <div className={styles.textArea}>
+          <TextArea
+            value={value}
+            placeholder={t('npl.common.enter')}
+            maxLength={max}
+            status={shownError(key) ? 'error' : undefined}
+            style={TEXT_AREA_STYLE}
+            onChange={(event) => change(key, event.target.value)}
+          />
+          <div className={styles.count}>
+            <strong>
+              {value.length.toLocaleString('en-US')} / {max.toLocaleString('en-US')}
+            </strong>{' '}
+            {t('npl.collateral.characters')}
+          </div>
+        </div>
       );
     }
     if (key === 'cltrAstLglSttsEtcCn') {

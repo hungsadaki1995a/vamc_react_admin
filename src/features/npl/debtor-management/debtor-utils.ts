@@ -139,6 +139,7 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
     dbtrEngNm: debtor.dbtrEngNm,
     crdtrDbtrCd: debtor.crdtrDbtrCd,
     cicCd: debtor.cicCd,
+    uiiSeCd: debtor.uiiSeCd,
     uiiNo: debtor.uiiNo,
     uiiIssuDt: formatStoredDate(debtor.uiiIssuDmy),
     uiiIssuInstNm: debtor.uiiIssuInstNm,
@@ -165,7 +166,13 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
 export function toDebtorFormValues(debtor?: DebtorDetail): DebtorValues {
   const values = toDebtorValues(debtor);
   return values.dbtrTypeCd === CORPORATE
-    ? { ...values, uiiNo: undefined, uiiIssuDt: undefined, uiiIssuInstNm: undefined }
+    ? {
+        ...values,
+        uiiSeCd: undefined,
+        uiiNo: undefined,
+        uiiIssuDt: undefined,
+        uiiIssuInstNm: undefined,
+      }
     : values;
 }
 
@@ -197,8 +204,7 @@ export function toSaveDebtorRequest(
     fnstBrnchCd: branch?.fnstBrnchCd,
     crdtrDbtrCd: str('crdtrDbtrCd'),
     cicCd: str('cicCd'),
-    // Not on the screen: a stored passport / old ID stays what it is. The server has a default for a new one.
-    uiiSeCd: typeKept ? debtor?.uiiSeCd : undefined,
+    uiiSeCd: trimmed(identity.uiiSeCd) ?? (typeKept ? debtor?.uiiSeCd : undefined),
     uiiNo: trimmed(identity.uiiNo),
     uiiIssuDt: toIsoDate(identity.uiiIssuDt),
     uiiIssuInstNm: trimmed(identity.uiiIssuInstNm),

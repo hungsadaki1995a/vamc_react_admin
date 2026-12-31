@@ -127,7 +127,10 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     if (key === 'cptl') return moneyError(value, debtor?.crncCd ?? 'VND');
     if (key === 'empCnt') return numericError(value, 'integer', 9);
     if (key === 'telNum') return phoneError(value);
-    if (key === 'uiiNo' || key === 'rprIdn') return personalIdError(value);
+    if (key === 'uiiNo') {
+      return values.uiiSeCd === 'PSPT' ? safeTextError(value) : personalIdError(value);
+    }
+    if (key === 'rprIdn') return personalIdError(value);
     if (field.type === 'date') {
       return dates.error(key) ?? dateYearError(value) ?? notFutureDateError(value);
     }
@@ -181,6 +184,8 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
     switch (key) {
       case 'dbtrTypeCd':
         return codes.types;
+      case 'uiiSeCd':
+        return codes.idTypes;
       case 'mctpvCd':
         return (provinces.data ?? []).map((row) => ({ value: row.mctpvCd, label: row.mctpvNm }));
       case 'distCd':
@@ -260,7 +265,11 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         placeholder={t('npl.common.enter')}
         maxLength={field.max}
         inputMode={
-          key === 'telNum' ? 'tel' : key === 'uiiNo' || key === 'rprIdn' ? 'numeric' : undefined
+          key === 'telNum'
+            ? 'tel'
+            : (key === 'uiiNo' && values.uiiSeCd !== 'PSPT') || key === 'rprIdn'
+              ? 'numeric'
+              : undefined
         }
         status={shownError(key) ? 'error' : undefined}
         onChange={(event) => change(key, event.target.value)}

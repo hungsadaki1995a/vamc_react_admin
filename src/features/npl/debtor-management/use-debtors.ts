@@ -44,15 +44,20 @@ export function useDebtorTypes(): CodeSelectOption[] {
 
 const FORM_GROUPS = [
   'DBTR_TYPE_CD',
+  'UII_SE_CD',
   'DBTR_CRDNT_ATT_GRD_NO',
   'ENT_SALS_STTS_YN',
   'CIC_NPL_PRCS_CD',
   'ENT_SHP_CD',
 ] as const;
 
+const INDIVIDUAL_ID_TYPES = new Set(['CCCD', 'CMND', 'PSPT']);
+
 export interface DebtorFormCodes {
   /** Customer Type. */
   types: CodeSelectOption[];
+  /** Individual ID Type (CCCD, CMND, PSPT). */
+  idTypes: CodeSelectOption[];
   /** Cooperation Attitude. */
   attitudes: CodeSelectOption[];
   /** Business Status. */
@@ -69,6 +74,7 @@ export function useDebtorFormCodes(): DebtorFormCodes {
   return useMemo(
     () => ({
       types: toCodeOptions(codes.DBTR_TYPE_CD),
+      idTypes: toCodeOptions(codes.UII_SE_CD).filter(({ value }) => INDIVIDUAL_ID_TYPES.has(value)),
       attitudes: toCodeOptions(codes.DBTR_CRDNT_ATT_GRD_NO),
       businessStatuses: toCodeOptions(codes.ENT_SALS_STTS_YN),
       actions: toCodeOptions(codes.CIC_NPL_PRCS_CD),

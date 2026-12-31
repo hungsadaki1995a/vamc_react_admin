@@ -59,6 +59,7 @@ export default function DebtorDetailModal({
 }: DebtorDetailModalProps) {
   const { t } = useTranslation();
   const { data: debtor, error, isFetching } = useDebtor(dbtrCd);
+  const idTypes = useCommonCodes('UII_SE_CD');
   const attitudes = useCommonCodes('DBTR_CRDNT_ATT_GRD_NO');
   const actions = useCommonCodes('CIC_NPL_PRCS_CD');
   const enterpriseTypes = useCommonCodes('ENT_SHP_CD');
@@ -70,6 +71,8 @@ export default function DebtorDetailModal({
     switch (key) {
       case 'dbtrTypeCd':
         return codeLabel(customerTypeOptions(), value);
+      case 'uiiSeCd':
+        return codeLabel(idTypes, value);
       case 'mctpvCd':
         return detail.mctpvNm ?? value;
       case 'distCd':
