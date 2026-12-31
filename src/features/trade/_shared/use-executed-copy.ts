@@ -25,12 +25,14 @@ type Errors = Partial<Record<'file' | 'signatory' | 'date', string>>;
 
 /**
  * The signed copy, who signed it and when: what [Upload Executed Copy] stores on its own, apart from [Save].
- * A sale contract has its own messages (design 5029:180951); `termination` is its termination confirmation.
+ * Brokerage contracts have the messages of their design (sale 5029:180951, purchase 5029:171884); `termination`
+ * is the termination confirmation.
  */
 export function useExecutedCopy(kind: ContractKind, d: ExecutedCopySource, termination?: boolean) {
   const { toast, dialog } = useNotify();
   const upload = useUploadExecutedCopy();
   const sale = kind === 'sale';
+  const brokerage = kind !== 'consulting';
   const stored = d.executedCopy;
   const [file, setFile] = useState<File | null>(null);
   const [signatory, setSignatory] = useState(
@@ -44,7 +46,7 @@ export function useExecutedCopy(kind: ContractKind, d: ExecutedCopySource, termi
   const choose = (chosen?: File) => {
     if (!chosen) return;
     if (!isAttachable(chosen)) {
-      if (sale) dialog.warning({ content: bc('errors.fileTypePopup'), okCancel: false });
+      if (brokerage) dialog.warning({ content: bc('errors.fileTypePopup'), okCancel: false });
       else setErrors((prev) => ({ ...prev, file: bc('errors.fileNotAllowed') }));
       return;
     }
@@ -52,26 +54,32 @@ export function useExecutedCopy(kind: ContractKind, d: ExecutedCopySource, termi
     clearError('file');
   };
 
-  const missing = (label: string, purchaseKey: string) =>
-    sale ? text('messages.sys.fieldRequired', { label }) : bc(`errors.${purchaseKey}`);
+  const missing = (label: string, consultingKey: string) =>
+    brokerage ? text('messages.sys.fieldRequired', { label }) : bc(`errors.${consultingKey}`);
+  const missingCopy = () =>
+    kind === 'purchase'
+      ? bc('errors.executedCopyRequired')
+      : missing(bc('final.executedCopy'), 'fileRequired');
+
+  /** What the upload changes; replacing a stored purchase copy moves no status. */
+  const question = () => {
+    if (termination) return 'messages.confirmUploadClosed';
+    if (!brokerage) return 'messages.confirmUpload';
+    if (sale) return 'messages.confirmUploadCompleted';
+    return stored ? 'messages.confirmUpload' : 'messages.confirmUploadProgress';
+  };
 
   const submit = () => {
     const next: Errors = {
-      file: file || stored ? undefined : missing(bc('final.executedCopy'), 'fileRequired'),
+      file: file || stored ? undefined : missingCopy(),
       signatory: signatory ? undefined : missing(bc('final.signatory'), 'signatoryRequired'),
       date: date ? undefined : missing(bc('final.approvalDate'), 'approvalDateRequired'),
     };
     setErrors(next);
     if (next.file || next.signatory || next.date) return;
     dialog.confirm({
-      content: bc(
-        !sale
-          ? 'messages.confirmUpload'
-          : termination
-            ? 'messages.confirmUploadClosed'
-            : 'messages.confirmUploadCompleted',
-      ),
-      ...(sale && { okText: bc('confirm.upload') }),
+      content: bc(question()),
+      ...(brokerage && { okText: bc('confirm.upload') }),
       onOk: async () => {
         try {
           await upload.mutateAsync({

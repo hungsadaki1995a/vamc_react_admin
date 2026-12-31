@@ -18,7 +18,8 @@ import { useFeeSchedule, useSaveFeeSchedule } from './use-fees';
 import styles from './fee-management.module.scss';
 
 // Fee Management - Fee Schedule popup (VPA090103P02): one shared record shown at the bottom of the
-// user Fee Guide (VPW03020601). Loads GET /platform/fees/schedule, then shows Effective Date / Basis / Notes.
+// user Fee Guide (VPW03020601). Loads GET /platform/fees/schedule, then shows Effective Date / Basis /
+// Basis (English) / Notes.
 // [Edit] is always enabled: E01 when Effective Date is empty, otherwise PUT /platform/fees/schedule and close.
 
 dayjs.extend(customParseFormat);
@@ -26,6 +27,7 @@ dayjs.extend(customParseFormat);
 interface FeeScheduleState {
   effectiveDate: Dayjs | null;
   basis: string;
+  basisEn: string;
   notes: string;
 }
 
@@ -40,6 +42,7 @@ function toFormValues(schedule: FeeSchedule): FeeScheduleState {
   return {
     effectiveDate: date?.isValid() ? date : null,
     basis: schedule.basis ?? '',
+    basisEn: schedule.basisEn ?? '',
     notes: schedule.notes ?? '',
   };
 }
@@ -52,7 +55,7 @@ export default function FeeScheduleModal({ canWrite, onClose }: FeeScheduleModal
   // Only the first load waits: a background refetch must not unmount the form and drop what the user typed.
   if (!schedule) {
     return (
-      <SysFormModal open title="Fee Schedule" onCancel={onClose} width={700}>
+      <SysFormModal open title={t('system.feeSchedule')} onCancel={onClose} width={700}>
         <LoadingSpinner spinning={isFetching}>
           <div className={styles.loading}>
             {isError ? t('messages.system.fee.scheduleLoadFailed') : null}
@@ -70,6 +73,7 @@ function FeeScheduleForm({
   canWrite,
   onClose,
 }: FeeScheduleModalProps & { schedule: FeeSchedule }) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const saveSchedule = useSaveFeeSchedule();
   const [values, setValues] = useState<FeeScheduleState>(() => toFormValues(schedule));
@@ -86,6 +90,7 @@ function FeeScheduleForm({
       await saveSchedule.mutateAsync({
         effectiveDate: values.effectiveDate.format(API_DATE_DMY),
         basis: values.basis.trim(),
+        basisEn: values.basisEn.trim(),
         notes: values.notes,
       });
       toast.success(SYS_MESSAGES.updated);
@@ -99,15 +104,15 @@ function FeeScheduleForm({
   return (
     <SysFormModal
       open
-      title="Fee Schedule"
-      submitText="Edit"
+      title={t('system.feeSchedule')}
+      submitText={t('common.edit')}
       onSubmit={canWrite ? () => void handleEdit() : undefined}
       submitting={saveSchedule.isPending}
       onCancel={onClose}
       width={700}
     >
       <SysFieldGrid columns={1}>
-        <SysField label="Effective Date" required error={errors.effectiveDate}>
+        <SysField label={t('system.effectiveDate')} required error={errors.effectiveDate}>
           <AppDatePicker
             className={styles.fullWidth}
             value={values.effectiveDate}
@@ -116,15 +121,23 @@ function FeeScheduleForm({
             onChange={(effectiveDate) => patch({ effectiveDate })}
           />
         </SysField>
-        <SysField label="Basis">
+        <SysField label={t('system.basis')}>
           <TextInput
             value={values.basis}
             maxLength={500}
-            placeholder="e.g. decision number and date"
+            placeholder={t('system.eGDecisionNumberAndDate')}
             onChange={(e) => patch({ basis: e.target.value })}
           />
         </SysField>
-        <SysField label="Notes">
+        <SysField label={t('system.basisEnglish')}>
+          <TextInput
+            value={values.basisEn}
+            maxLength={500}
+            placeholder={t('system.basisEnglishPlaceholder')}
+            onChange={(e) => patch({ basisEn: e.target.value })}
+          />
+        </SysField>
+        <SysField label={t('system.notes')}>
           <TextArea
             rows={8}
             value={values.notes}

@@ -112,6 +112,7 @@ export function toSaveNplRequest(
     ...(body as Partial<SaveNplRequest>),
     nplAstSeCd: values.category?.trim() || VAMC_ASSET,
     loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
+    bndMtrySeCd: values.creditTerm?.trim() ?? '',
     crdtrCd: creditor.crdtrCd ?? '',
     crdtrBrnchCd: Number(creditor.branchCd),
     mbrNo: npl?.mbrNo,

@@ -164,6 +164,8 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
   const [modal, setModal] = useState<ModalState>(null);
   const [selectedCd, setSelectedCd] = useState<string | null>(null);
   const dirty = useRef(false);
+  /** Part of the detail key: the same row stays selected after a discard, so the form must be mounted again. */
+  const [discards, setDiscards] = useState(0);
   const rows = data ?? [];
   // The design always shows a rule: the picked row, else the first row.
   const selected = rows.find((row) => row.lmtCd === selectedCd) ?? rows[0] ?? null;
@@ -174,6 +176,7 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
   /** Leaving unsaved edits of the detail panel asks first. */
   const leaveDetail = (proceed: () => void) =>
     guardDiscard(dirty.current, () => {
+      if (dirty.current) setDiscards((n) => n + 1);
       dirty.current = false;
       proceed();
     });
@@ -283,7 +286,7 @@ export default function ZaloLimitRules({ canWrite }: { canWrite: boolean }) {
         }
         right={
           <ZaloLimitRuleDetail
-            key={selected?.lmtCd ?? 'none'}
+            key={`${selected?.lmtCd ?? 'none'}:${discards}`}
             rule={selected}
             canWrite={canWrite}
             onCopy={(rule) => setModal({ source: rule })}

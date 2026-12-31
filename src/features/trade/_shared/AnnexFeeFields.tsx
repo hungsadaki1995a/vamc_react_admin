@@ -177,7 +177,7 @@ export default function AnnexFeeFields({
                 </AppRadio.Group>
               </span>
               {isBelowMinimum(value, minimum) && (
-                <span className={styles.warning}>{bc('fee.belowMinimumSale')}</span>
+                <span className={styles.warning}>{bc('fee.belowMinimumCheck')}</span>
               )}
             </Field>
           </div>

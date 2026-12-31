@@ -4,7 +4,7 @@ import AppRadio from '@/components/inputs/AppRadio';
 import TextInput from '@/components/inputs/TextInput';
 import { useNotify } from '@/hooks/use-notify';
 import type { BatchJobItem, BatchJobSaveRequest } from '@/api/system/batch-api';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import type { YesNo } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
@@ -102,14 +102,16 @@ export default function BatchJobModal({
 
   // Edit: [Execution History] on the left of the footer, [Cancel] [Edit] on the right.
   const leftActions = isEdit && (
-    <SysButton onClick={() => onOpenHistory(job.btchJobNm)}>Execution History</SysButton>
+    <SysButton onClick={() => onOpenHistory(job.btchJobNm)}>
+      {t('system.executionHistory')}
+    </SysButton>
   );
 
   return (
     <SysFormModal
       open
-      title={isEdit ? 'Edit Batch' : 'Register Batch'}
-      submitText={isEdit ? 'Edit' : 'Register'}
+      title={isEdit ? t('system.editBatch') : t('system.registerBatch')}
+      submitText={isEdit ? t('common.edit') : t('common.register')}
       onSubmit={canWrite ? submit : undefined}
       submitting={createJob.isPending || updateJob.isPending}
       onCancel={onClose}
@@ -117,7 +119,7 @@ export default function BatchJobModal({
       width={1200}
     >
       <SysFieldGrid columns={2}>
-        <SysField label="Job Name" required error={errors.btchJobNm}>
+        <SysField label={t('system.jobName')} required error={errors.btchJobNm}>
           <TextInput
             value={values.btchJobNm}
             maxLength={100}
@@ -125,7 +127,7 @@ export default function BatchJobModal({
             onChange={(e) => change({ btchJobNm: e.target.value })}
           />
         </SysField>
-        <SysField label="Class Name" required error={errors.clsNm}>
+        <SysField label={t('system.className')} required error={errors.clsNm}>
           <TextInput
             value={values.clsNm}
             maxLength={100}
@@ -133,25 +135,25 @@ export default function BatchJobModal({
             onChange={(e) => change({ clsNm: e.target.value })}
           />
         </SysField>
-        <SysField label="Use" required>
+        <SysField label={t('system.use')} required>
           <AppRadio.Group
-            options={USE_YN_RADIO_OPTIONS}
+            options={getUseYnRadioOptions()}
             value={values.useYn}
             disabled={!canWrite}
             onChange={(e) => change({ useYn: e.target.value as YesNo })}
           />
         </SysField>
-        <SysField label="Cron" required error={errors.cronExpression}>
+        <SysField label={t('system.cron')} required error={errors.cronExpression}>
           <TextInput
             value={values.cronExpression}
-            placeholder="e.g. 0 0 3 * * *"
+            placeholder={t('common.exampleValue', { value: '0 0 3 * * *' })}
             maxLength={CRON_MAX_LENGTH}
             disabled={!canWrite}
             // Only digits, `*`, `/` and spaces can be typed (or pasted).
             onChange={(e) => change({ cronExpression: toCronInput(e.target.value) })}
           />
         </SysField>
-        <SysField label="Description" span="full">
+        <SysField label={t('system.description')} span="full">
           <TextInput
             value={values.jobExpln}
             maxLength={500}

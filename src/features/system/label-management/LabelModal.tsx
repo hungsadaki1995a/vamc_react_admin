@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -39,14 +40,14 @@ interface FormValues {
   lblExpln: string;
 }
 
-const TYPE_OPTIONS = [
-  { value: 'W', label: 'Web' },
-  { value: 'A', label: 'Admin' },
+const getTypeOptions = () => [
+  { value: 'W', label: i18n.t('system.web') },
+  { value: 'A', label: i18n.t('system.admin') },
 ];
 
-const SCOPE_OPTIONS = [
-  { value: 'B', label: 'Business' },
-  { value: 'C', label: 'Common' },
+const getScopeOptions = () => [
+  { value: 'B', label: i18n.t('system.business') },
+  { value: 'C', label: i18n.t('system.common') },
 ];
 
 interface LabelModalProps {
@@ -199,8 +200,8 @@ export default function LabelModal({
   return (
     <SysFormModal
       open
-      title={isEdit ? 'Edit i18n Label' : 'Register i18n Label'}
-      submitText={isEdit ? 'Edit' : 'Register'}
+      title={isEdit ? t('system.editI18nLabel') : t('system.registerI18nLabel')}
+      submitText={isEdit ? t('common.edit') : t('common.register')}
       onSubmit={canWrite ? (isEdit ? edit : register) : undefined}
       submitting={createLabel.isPending || updateLabel.isPending}
       onCancel={onClose}
@@ -210,40 +211,40 @@ export default function LabelModal({
         canWrite &&
         !RESERVED_LABEL_SCREEN_IDS.includes(label?.scrnId ?? '') && (
           <SysButton look="danger" loading={deleteLabel.isPending} onClick={remove}>
-            Delete
+            {t('common.delete')}
           </SysButton>
         )
       }
     >
       <SysFieldGrid columns={2}>
-        <SysField label="Type" required>
+        <SysField label={t('system.type')} required>
           <AppRadio.Group
-            options={TYPE_OPTIONS}
+            options={getTypeOptions()}
             value={isEdit && !label.sysSeCd ? undefined : values.type}
             disabled={keyFieldsLocked}
             onChange={(e) => change({ type: e.target.value as LabelType })}
           />
         </SysField>
-        <SysField label="Scope" required>
+        <SysField label={t('system.scope')} required>
           <AppRadio.Group
-            options={SCOPE_OPTIONS}
+            options={getScopeOptions()}
             value={values.scope}
             disabled={keyFieldsLocked}
             onChange={(e) => changeScope(e.target.value as Scope)}
           />
         </SysField>
-        <SysField label="Screen ID" required span="full" error={errors.scrnId}>
+        <SysField label={t('system.screenId')} required span="full" error={errors.scrnId}>
           <TextInput
             value={values.scrnId}
             maxLength={20}
-            placeholder="e.g. WB_AB_10004"
+            placeholder={t('common.exampleValue', { value: 'WB_AB_10004' })}
             disabled={keyFieldsLocked || values.scope === 'C'}
             onChange={(e) => change({ scrnId: e.target.value })}
           />
         </SysField>
-        <SysField label="Label Type" required error={errors.lblSeCd}>
+        <SysField label={t('system.labelType')} required error={errors.lblSeCd}>
           <AppSelect
-            placeholder="Select"
+            placeholder={t('system.select')}
             value={values.lblSeCd || undefined}
             options={labelTypes}
             disabled={keyFieldsLocked}
@@ -251,23 +252,23 @@ export default function LabelModal({
             className={styles.fullWidth}
           />
         </SysField>
-        <SysField label="Label Code" required error={errors.code}>
+        <SysField label={t('system.labelCode')} required error={errors.code}>
           <TextInput
             value={values.code}
             maxLength={LABEL_KEY_MAX}
-            placeholder="e.g. download"
+            placeholder={t('common.exampleValue', { value: 'download' })}
             disabled={keyFieldsLocked}
             onChange={(e) => change({ code: e.target.value })}
           />
         </SysField>
-        <SysField label="Label Key" span="full" error={errors.lblKey}>
+        <SysField label={t('system.labelKey')} span="full" error={errors.lblKey}>
           <TextInput
             value={labelKey}
             placeholder="[Screen ID].[Label Type]_[Label Code]"
             disabled
           />
         </SysField>
-        <SysField label="Description" span="full">
+        <SysField label={t('system.description')} span="full">
           <TextArea
             value={values.lblExpln}
             maxLength={4000}

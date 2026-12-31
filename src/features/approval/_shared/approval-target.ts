@@ -1,10 +1,26 @@
-import type { ApprovalTargetSummary } from '@/api/common/approval-api';
+import { approverStepOf } from '@/api/common/approval-api';
+import type { ApprovalDetail, ApprovalTargetSummary } from '@/api/common/approval-api';
 import i18n from '@/lib/i18n';
 import { codeLabel } from '@/lib/i18n/code-label';
 import { formatAmount } from '@/utils/system-utils';
 import type { ApprovalDetailRow } from './ApprovalParts';
 
 // Business rows of an approval target for the approval popups.
+
+/**
+ * Who sent the request, and when: the step before the approver's. The employee of the session can be the assigned
+ * approver, so it is used only while that step is still open.
+ */
+export function requestOf(session?: ApprovalDetail | null): { by: string; at?: string } | null {
+  if (!session) return null;
+  const { steps = [], rtsoEmpNo, rtsoDt } = session;
+  const sent = steps.find((s) => s.stpNo === approverStepOf(session.atrzProcCd) - 1);
+  const isSent = sent?.status === 'APPROVED';
+  const by = isSent
+    ? sent.empNm || sent.empNo
+    : steps.find((s) => s.empNo === rtsoEmpNo)?.empNm || rtsoEmpNo;
+  return by ? { by, at: (isSent && sent.processedAt) || rtsoDt } : null;
+}
 
 const withCurrency = (amount: number | undefined, crncCd?: string) =>
   amount === undefined ? undefined : `${formatAmount(amount)}${crncCd ? ` ${crncCd}` : ''}`;

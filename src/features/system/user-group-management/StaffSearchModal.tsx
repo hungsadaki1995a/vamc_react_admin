@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/lib/i18n';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -39,14 +41,26 @@ const INITIAL_FILTER: Filter = { empNo: '', empNm: '' };
 
 // Department: the employee lookup has no department yet, so the filter only offers "All" and is not sent,
 // and the column shows "-".
-const DEPARTMENT_OPTIONS = [{ value: ALL, label: 'All' }];
+const getDepartmentOptions = () => [{ value: ALL, label: i18n.t('common.all') }];
 
-const columns: TableColumnsType<EmployeeLookup> = [
-  { title: 'Employee No.', dataIndex: 'empNo', sorter: true, width: 119, align: 'center' },
-  { title: 'Name', dataIndex: 'empNm', sorter: true, width: 201, ellipsis: true },
-  { title: 'Department', key: 'department', width: 157, ellipsis: true, render: () => '-' },
+const getColumns = (): TableColumnsType<EmployeeLookup> => [
   {
-    title: 'Position',
+    title: i18n.t('system.employeeNo'),
+    dataIndex: 'empNo',
+    sorter: true,
+    width: 119,
+    align: 'center',
+  },
+  { title: i18n.t('common.name'), dataIndex: 'empNm', sorter: true, width: 201, ellipsis: true },
+  {
+    title: i18n.t('system.department'),
+    key: 'department',
+    width: 157,
+    ellipsis: true,
+    render: () => '-',
+  },
+  {
+    title: i18n.t('system.position'),
     dataIndex: 'jbpsNm',
     sorter: true,
     ellipsis: true,
@@ -61,6 +75,7 @@ export default function StaffSearchModal({
   onClose,
   onSelect,
 }: StaffSearchModalProps) {
+  const { t } = useTranslation();
   const list = usePagedList<Filter>(INITIAL_FILTER);
   const search: EmployeeLookupSearch = {
     empNo: list.applied.empNo.trim(),
@@ -81,7 +96,7 @@ export default function StaffSearchModal({
     <SysFormModal
       open
       width={700}
-      title="Staff Search"
+      title={t('system.staffSearch')}
       submitText="OK"
       submitDisabled={picked.length === 0}
       submitting={saving}
@@ -90,7 +105,7 @@ export default function StaffSearchModal({
     >
       <div className={styles.staffSearch}>
         <SysFilterPanel columns={2} className={styles.staffFilter}>
-          <SysFilterItem label="Employee No.">
+          <SysFilterItem label={t('system.employeeNo')}>
             <TextInput
               value={list.draft.empNo}
               maxLength={10}
@@ -99,7 +114,7 @@ export default function StaffSearchModal({
               onPressEnter={runSearch}
             />
           </SysFilterItem>
-          <SysFilterItem label="Employee Name">
+          <SysFilterItem label={t('system.employeeName')}>
             <TextInput
               value={list.draft.empNm}
               maxLength={100}
@@ -108,8 +123,8 @@ export default function StaffSearchModal({
               onPressEnter={runSearch}
             />
           </SysFilterItem>
-          <SysFilterItem label="Department">
-            <AppSelect options={DEPARTMENT_OPTIONS} value={ALL} />
+          <SysFilterItem label={t('system.department')}>
+            <AppSelect options={getDepartmentOptions()} value={ALL} />
           </SysFilterItem>
         </SysFilterPanel>
         <SysSearchActions
@@ -122,12 +137,18 @@ export default function StaffSearchModal({
         <div className={styles.staffResults}>
           <SysSectionHeader
             total={total}
-            actions={picked.length > 0 ? <span>{picked.length} selected</span> : undefined}
+            actions={
+              picked.length > 0 ? (
+                <span>
+                  {picked.length} {t('system.selected')}
+                </span>
+              ) : undefined
+            }
           />
           <SysTable<EmployeeLookup>
             rowKey="empNo"
             tableLayout="fixed"
-            columns={columns}
+            columns={getColumns()}
             dataSource={data?.content ?? []}
             loading={isFetching}
             scroll={{ y: 380 }}

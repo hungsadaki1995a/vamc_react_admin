@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { FileImageOutlined } from '@ant-design/icons';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -18,16 +19,32 @@ import styles from './directions-management.module.scss';
 // EN values fall back to VN on the user EN screen; empty closed days are not shown there.
 // [Find Location] shows the entered location on Google Maps (1 pin); "latitude,longitude" also moves the user map pin.
 
+const getTitle = () => i18n.t('content.directionsManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
+
 type FieldKey = keyof AboutDirectionsRequest;
 type FormState = Record<FieldKey, string>;
 
-const REQUIRED_FIELDS: FieldKey[] = [
-  'addressVn',
-  'mapLocation',
-  'phone',
-  'email',
-  'businessHoursVn',
+const getFields = (): { key: FieldKey; label: string; required?: boolean }[] => [
+  { key: 'addressVn', label: i18n.t('content.addressVn'), required: true },
+  { key: 'addressEn', label: i18n.t('content.addressEn') },
+  { key: 'mapLocation', label: i18n.t('content.mapLocation'), required: true },
+  { key: 'phone', label: i18n.t('content.phone'), required: true },
+  { key: 'email', label: i18n.t('common.email'), required: true },
+  { key: 'businessHoursVn', label: i18n.t('content.businessHoursVn'), required: true },
+  { key: 'businessHoursEn', label: i18n.t('content.businessHoursEn') },
+  { key: 'closedDaysVn', label: i18n.t('content.closedDaysVn') },
+  { key: 'closedDaysEn', label: i18n.t('content.closedDaysEn') },
 ];
+const getFieldByKey = () =>
+  Object.fromEntries(getFields().map((f) => [f.key, f])) as Record<
+    FieldKey,
+    ReturnType<typeof getFields>[number]
+  >;
 const MAX_LENGTH: Record<FieldKey, number> = {
   addressVn: 500,
   addressEn: 500,
@@ -77,19 +94,11 @@ function mapEmbedUrl(query: string): string {
 
 export default function DirectionsManagement() {
   const { t } = useTranslation();
-  const title = t('messages.content.directions.title');
   const { data, isFetching, isError } = useAboutDirections();
 
   return (
     <SysPage>
-      <SysTitleBar
-        title={title}
-        breadcrumb={[
-          t('messages.content.about.contentManagement'),
-          t('messages.content.about.aboutManagement'),
-          title,
-        ]}
-      />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       {data ? (
         <DirectionsForm key={data.pstNo ?? 'new'} directions={data} />
       ) : (
@@ -112,7 +121,6 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
   const [values, setValues] = useState<FormState>(() => toState(directions));
   // Location shown in the preview; set on load and by [Find Location]
   const [preview, setPreview] = useState(() => ({ query: values.mapLocation.trim(), revision: 0 }));
-  const fieldLabel = (key: FieldKey) => t(`messages.content.directions.${key}`);
 
   const patch = (key: FieldKey, value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -126,7 +134,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
       return;
     }
     if (!values.mapLocation.trim()) patch('mapLocation', query);
-    // A repeated search must also reload a previously blocked or failed frame.
+    // Reload the frame even when the same location is requested again.
     setPreview((prev) => ({ query, revision: prev.revision + 1 }));
     toast.info(t('messages.content.directions.searching', { query }));
   };
@@ -134,9 +142,9 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
   const validate = (): boolean => {
     clearAll();
     let valid = true;
-    REQUIRED_FIELDS.forEach((key) => {
-      if (!values[key].trim()) {
-        setError(key, t('messages.sys.fieldRequired', { label: fieldLabel(key) }));
+    getFields().forEach(({ key, label, required }) => {
+      if (required && !values[key].trim()) {
+        setError(key, t('messages.sys.fieldRequired', { label }));
         valid = false;
       }
     });
@@ -157,9 +165,9 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
     }
   };
 
-  const input = (key: FieldKey) => (
+  const input = (key: FieldKey, label: string) => (
     <TextInput
-      aria-label={fieldLabel(key)}
+      aria-label={label}
       value={values[key]}
       maxLength={MAX_LENGTH[key]}
       disabled={!canWrite}
@@ -167,21 +175,14 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
     />
   );
 
-  const field = (key: FieldKey) => (
-    <SysField
-      key={key}
-      label={fieldLabel(key)}
-      required={REQUIRED_FIELDS.includes(key)}
-      error={errors[key]}
-    >
-      {input(key)}
-      {key === 'mapLocation' && canWrite && (
-        <SysButton onClick={findLocation}>
-          {t('messages.content.directions.findLocation')}
-        </SysButton>
-      )}
-    </SysField>
-  );
+  const field = (key: FieldKey) => {
+    const { label, required } = getFieldByKey()[key];
+    return (
+      <SysField key={key} label={label} required={required} error={errors[key]}>
+        {input(key, label)}
+      </SysField>
+    );
+  };
 
   return (
     <>
@@ -189,21 +190,24 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
         <SysFieldGrid columns={1} labelWidth={150}>
           {field('addressVn')}
           {field('addressEn')}
-          {field('mapLocation')}
-          <SysField label={t('messages.content.directions.mapPreview')}>
+          <SysField label={t('content.mapLocation')} required error={errors.mapLocation}>
+            {input('mapLocation', t('content.mapLocation'))}
+            {canWrite && <SysButton onClick={findLocation}>{t('content.findLocation')}</SysButton>}
+          </SysField>
+          <SysField label={t('content.mapPreview')}>
             <div className={styles.mapPreview}>
               {preview.query ? (
                 <iframe
-                  className={styles.mapFrame}
                   key={preview.revision}
-                  title={t('messages.content.directions.mapPreview')}
+                  className={styles.mapFrame}
+                  title={t('content.googleMapPreview')}
                   src={mapEmbedUrl(preview.query)}
                   referrerPolicy="strict-origin-when-cross-origin"
                 />
               ) : (
                 <div className={styles.mapEmpty}>
                   <FileImageOutlined className={styles.mapEmptyIcon} />
-                  <span>{t('messages.content.directions.emptyPreview')}</span>
+                  <span>{t('content.googleMapPreview1Pin')}</span>
                 </div>
               )}
             </div>

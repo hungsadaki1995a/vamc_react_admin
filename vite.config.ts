@@ -30,6 +30,17 @@ export default defineConfig(({ mode }) => {
             });
           },
         },
+        // Live events of the auction monitor
+        '/ws-auction': {
+          target: proxyTarget,
+          changeOrigin: true,
+          ws: true,
+          configure: (proxy) => {
+            proxy.on('proxyReqWs', (proxyReq) => {
+              proxyReq.setHeader('Origin', proxyOrigin);
+            });
+          },
+        },
       },
     },
     resolve: {

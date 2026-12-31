@@ -1,9 +1,10 @@
+import i18n from '@/lib/i18n';
 // Display / validation helpers of Batch Management (VPA09040401, P01, P02).
 
-export const BATCH_BREADCRUMB = [
-  'System Operation Management',
-  'System Management',
-  'Batch Management',
+export const getBatchBreadcrumb = () => [
+  i18n.t('system.systemOperationManagement'),
+  i18n.t('system.systemManagement'),
+  i18n.t('system.batchManagement'),
 ];
 
 /** Job name of the exchange rate sync batch (Exchange Rate [View All History]). */

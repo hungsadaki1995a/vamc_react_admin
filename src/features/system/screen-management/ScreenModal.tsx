@@ -12,7 +12,7 @@ import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
-import { POPUP_OPTIONS, SCREEN_TYPE_OPTIONS } from './screen-constants';
+import { getPopupOptions, getScreenTypeOptions } from './screen-constants';
 import {
   useBusinessOptions,
   useCreateScreen,
@@ -142,8 +142,8 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
   return (
     <SysFormModal
       open
-      title={isCreate ? 'Register Screen' : 'Edit Screen'}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      title={isCreate ? t('system.registerScreen') : t('system.editScreen')}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={canWrite ? () => void handleSubmit() : undefined}
       submitting={createScreen.isPending || updateScreen.isPending}
       onCancel={onClose}
@@ -152,42 +152,42 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
         !isCreate &&
         canWrite && (
           <SysButton look="danger" loading={deleteScreen.isPending} onClick={handleDelete}>
-            Delete
+            {t('common.delete')}
           </SysButton>
         )
       }
     >
       <SysFieldGrid columns={2}>
-        <SysField label="Type" required error={errors.sysSeCd}>
+        <SysField label={t('system.type')} required error={errors.sysSeCd}>
           <AppRadio.Group
-            options={SCREEN_TYPE_OPTIONS}
+            options={getScreenTypeOptions()}
             value={values.sysSeCd}
             disabled={readOnly}
             onChange={(e) => changeType(e.target.value as ScreenType)}
           />
         </SysField>
-        <SysField label="Business" required error={errors.menuCd}>
+        <SysField label={t('system.business')} required error={errors.menuCd}>
           <AppSelect
             className={styles.fullWidth}
             showSearch
             optionFilterProp="label"
             options={businessOptions}
             value={values.menuCd || undefined}
-            placeholder="Select"
+            placeholder={t('system.select')}
             disabled={readOnly}
             onChange={(v) => change('menuCd', String(v ?? ''))}
           />
         </SysField>
-        <SysField label="Screen ID" required error={errors.scrnId}>
+        <SysField label={t('system.screenId')} required error={errors.scrnId}>
           <TextInput
             value={values.scrnId}
             disabled={!isCreate || readOnly}
             maxLength={20}
-            placeholder="e.g. WB_AB_10000"
+            placeholder={t('common.exampleValue', { value: 'WB_AB_10000' })}
             onChange={(e) => change('scrnId', e.target.value.replace(SCREEN_ID_DISALLOWED, ''))}
           />
         </SysField>
-        <SysField label="Screen Name" required error={errors.scrnNm}>
+        <SysField label={t('system.screenName')} required error={errors.scrnNm}>
           <TextInput
             value={values.scrnNm}
             maxLength={200}
@@ -195,24 +195,24 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
             onChange={(e) => change('scrnNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Popup" required error={errors.popupYn}>
+        <SysField label={t('system.popup')} required error={errors.popupYn}>
           <AppRadio.Group
-            options={POPUP_OPTIONS}
+            options={getPopupOptions()}
             value={values.popupYn}
             disabled={readOnly}
             onChange={(e) => change('popupYn', e.target.value as YesNo)}
           />
         </SysField>
-        <SysField label="Component Path" required error={errors.cmpntPathNm}>
+        <SysField label={t('system.componentPath')} required error={errors.cmpntPathNm}>
           <TextInput
             value={values.cmpntPathNm}
             maxLength={500}
-            placeholder="e.g. /about/vamc/ceo"
+            placeholder={t('common.exampleValue', { value: '/about/vamc/ceo' })}
             disabled={readOnly}
             onChange={(e) => change('cmpntPathNm', e.target.value)}
           />
         </SysField>
-        <SysField label="Label Key" error={errors.lblCd}>
+        <SysField label={t('system.labelKey')} error={errors.lblCd}>
           <TextInput
             value={values.lblCd}
             maxLength={100}
@@ -220,7 +220,7 @@ export function ScreenModal({ item, canWrite, onClose }: ScreenModalProps) {
             onChange={(e) => change('lblCd', e.target.value)}
           />
         </SysField>
-        <SysField label="Remarks" error={errors.scrnExpln}>
+        <SysField label={t('system.remarks')} error={errors.scrnExpln}>
           <TextInput
             value={values.scrnExpln}
             maxLength={4000}

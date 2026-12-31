@@ -13,6 +13,7 @@ import AppRadio from '@/components/inputs/AppRadio';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
+import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { useOpenDetail } from '@/hooks/use-detail-handoff';
 import { FULL_MEMBER_GRADE } from '@/api/member/member-lookup-api';
@@ -34,6 +35,8 @@ import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import ApplicationHistory from '../_shared/ApplicationHistory';
 import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
+import { feeAmountText, isReceiver } from '../_shared/application-display';
+import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
 import ApplicationFormPopup from './ApplicationFormPopup';
 import SaleApprovalRequest from './SaleApprovalRequest';
@@ -66,7 +69,6 @@ import styles from '../_shared/application-form.module.scss';
 // Register / Edit Debt Sale Brokerage Application (VPA050102P01, Figma 5029:155519, policies 5029:156325).
 // TODO: the server now also offers contact changes and a new NPL link for stored offline applications, and the approval
 // round. This popup does not use them yet, so Edit shows contact and NPLs read only.
-// TODO(schema): debtor name, overdue interest, appraised value and legal status show "-" until returned.
 
 const RECEIPT_PROCESS = tradeProcessCode('sale', 'RCPT');
 const MAX_TEXT = 1000;
@@ -101,15 +103,17 @@ function BlockTitle({
   title,
   subtitle,
   action,
+  blockRef,
 }: {
   phase: Phase;
   number?: number;
   title: string;
   subtitle?: string;
   action?: ReactNode;
+  blockRef?: (el: HTMLDivElement | null) => void;
 }) {
   return (
-    <div className={styles.blockTitle} data-phase={phase}>
+    <div ref={blockRef} className={styles.blockTitle} data-phase={phase}>
       {number !== undefined && <StepCircle phase={phase} number={number} />}
       <h3>{title}</h3>
       {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
@@ -236,6 +240,7 @@ function LinkedNplCard({ npl, single }: { npl: LinkedNpl; single: boolean }) {
   const { t } = useTranslation();
   const openNpl = useOpenDetail(NPL_MENU);
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
+  const legalStatuses = useCommonCodes('CLTR_AST_LGL_STTS_CD');
   return (
     <div className={styles.nplCard}>
       <div className={styles.nplHead}>
@@ -309,7 +314,10 @@ function LinkedNplCard({ npl, single }: { npl: LinkedNpl; single: boolean }) {
                 <span className={styles.sub}>
                   {t('trade.saleApplication.detail.details.legalStatus')}
                 </span>{' '}
-                -
+                {c.legalStatusText ||
+                  legalStatuses.find(({ value }) => value === c.legalStatusCd)?.label ||
+                  c.legalStatusCd ||
+                  '-'}
               </span>
             </div>
           );
@@ -327,18 +335,22 @@ interface SaleRow {
 export interface SaleApplicationFormPopupProps {
   /** null = Register. */
   detail: TradeApplicationDetail | null;
+  /** [Assign Staff] of the list: show the Staff in Charge and the approver first. */
+  focusStaff?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }
 
 export default function SaleApplicationFormPopup({
   detail: initialDetail,
+  focusStaff,
   onClose,
   onSaved,
 }: SaleApplicationFormPopupProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const me = useAuthStore((s) => s.user);
+  const receiver = useAuthStore((s) => isReceiver(s.roles));
   const priceId = useId();
 
   // Stored application the form is compared with; read again when only a part of a save went through.
@@ -386,8 +398,12 @@ export default function SaleApplicationFormPopup({
     !detail?.availableActions || detail.availableActions.includes(action);
   const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
   const canUpdate = !isEdit || can('UPDATE');
-  const canStaff = !isEdit || can('RECEIVE') || can('CHANGE_OFFICER');
-  const canDocuments = !isEdit || can('CHECK_DOCUMENTS') || isMe(staff);
+  // Registering with a staff in charge is a receipt: Receiver role or administrator.
+  const canStaff = isEdit ? can('RECEIVE') || can('CHANGE_OFFICER') : receiver;
+  // Registering for another staff in charge: only that person may save the document check afterwards.
+  const canDocuments = isEdit
+    ? can('CHECK_DOCUMENTS') || isMe(staff)
+    : receiver && (!staff || isMe(staff));
 
   // ── Derived values ──────────────────────────────────────────────────────────
   const linked: LinkedTarget | null = isEdit
@@ -407,6 +423,19 @@ export default function SaleApplicationFormPopup({
   const comparable = !linked?.currency || linked.currency === crncCd;
   const principal = comparable ? linked?.principal : undefined;
   const sale = computeSaleInfo(principal === undefined ? [] : [{ prnBlnc: principal }], amount);
+  // The fee of the stored price comes with the application; another price asks the server once typing stops.
+  const storedFee =
+    detail && amount === detail.prpDsplPrc && crncCd === (detail.crncCd || 'VND')
+      ? detail.feeEstimate
+      : undefined;
+  const settled = useSettled(amount);
+  const estimate = useFeeEstimate('sale', storedFee ? undefined : settled, crncCd);
+  const feeText =
+    amount === undefined || !linked
+      ? '-'
+      : !storedFee && (settled !== amount || estimate.isFetching)
+        ? '…'
+        : feeAmountText(storedFee ?? estimate.data);
   const priceExceeds = principal !== undefined && amount !== undefined && amount > principal;
   const priceError =
     errors.price ?? (priceExceeds ? t('messages.trade.askingPriceExceeds') : undefined);
@@ -637,6 +666,15 @@ export default function SaleApplicationFormPopup({
       title={t(`trade.saleApplication.detail.steps.${STEPS[index]}`)}
       subtitle={t(`trade.saleApplication.detail.blockSubtitles.${STEPS[index]}`)}
       action={action}
+      blockRef={
+        index === 2 && focusStaff
+          ? (el) => {
+              if (!el || el.dataset.focused) return;
+              el.dataset.focused = 'true';
+              window.setTimeout(() => el.scrollIntoView({ block: 'start' }), 300);
+            }
+          : undefined
+      }
     />
   );
 
@@ -940,7 +978,7 @@ export default function SaleApplicationFormPopup({
                     </AppCheckbox>
                   ))}
                 </div>
-                {(isEdit ? !canDocuments : documentsEntered && !!staff && !isMe(staff)) && (
+                {!canDocuments && (
                   <div className={styles.hint}>{t('messages.trade.documentsByStaffOnly')}</div>
                 )}
               </Field>
@@ -1257,11 +1295,7 @@ export default function SaleApplicationFormPopup({
             <div className={`${styles.table} ${styles.feeTable}`}>
               <div className={styles.row}>
                 <Field label={t('trade.saleApplication.detail.details.estimatedFee')}>
-                  <span>
-                    {sale.estimatedFee === undefined || !linked
-                      ? '-'
-                      : `${formatMoney(sale.estimatedFee, crncCd)} ${crncCd}`}
-                  </span>
+                  <span>{feeText}</span>
                   <span className={styles.feeNote}>
                     ⓘ {t('trade.saleApplication.detail.details.feeNote')}
                   </span>
@@ -1314,6 +1348,10 @@ export default function SaleApplicationFormPopup({
             if (sub === 'staff') {
               setStaff(person);
               clearError('staff');
+              if (!isEdit && !isMe(person)) {
+                setReceived(new Set());
+                setNote('');
+              }
             } else {
               setApprover(person);
             }

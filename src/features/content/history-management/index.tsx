@@ -1,5 +1,5 @@
-import type { TFunction } from 'i18next';
 import { useState } from 'react';
+import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
@@ -22,11 +22,17 @@ import styles from './history-management.module.scss';
 // History Management - List (VPA07100201): timeline items of user About > About VAMC > History.
 // Default order = year ascending (same as the user timeline); header click sorts; row click opens the edit popup.
 
+const getTitle = () => i18n.t('content.historyManagement');
+const getBreadcrumb = () => [
+  i18n.t('content.contentManagement'),
+  i18n.t('content.aboutVamcManagement'),
+  getTitle(),
+];
 const DEFAULT_SORT = { sortBy: 'year', sortDirection: 'ASC' as const };
 
-const historyColumns = (t: TFunction): TableColumnsType<AboutHistory> => [
+const getColumns = (): TableColumnsType<AboutHistory> => [
   {
-    title: t('messages.content.history.no'),
+    title: i18n.t('common.no'),
     dataIndex: 'no',
     sorter: true,
     align: 'center',
@@ -34,14 +40,14 @@ const historyColumns = (t: TFunction): TableColumnsType<AboutHistory> => [
     render: (v: number) => <span className={styles.noCell}>{v}</span>,
   },
   {
-    title: t('messages.content.history.year'),
+    title: i18n.t('content.year'),
     dataIndex: 'year',
     sorter: true,
     align: 'center',
     width: 80,
   },
   {
-    title: t('messages.content.history.periodVn'),
+    title: i18n.t('content.periodLabelVn'),
     dataIndex: 'periodVn',
     sorter: true,
     align: 'center',
@@ -49,14 +55,14 @@ const historyColumns = (t: TFunction): TableColumnsType<AboutHistory> => [
     ellipsis: true,
   },
   {
-    title: t('messages.content.history.contentVn'),
+    title: i18n.t('common.contentVn'),
     dataIndex: 'contentVn',
     sorter: true,
     ellipsis: true,
     onHeaderCell: () => ({ className: styles.centerHeader }),
   },
   {
-    title: t('messages.content.history.modifiedDate'),
+    title: i18n.t('common.modifiedDate'),
     dataIndex: 'mdfcnDt',
     sorter: true,
     align: 'center',
@@ -64,7 +70,7 @@ const historyColumns = (t: TFunction): TableColumnsType<AboutHistory> => [
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: t('messages.content.history.modifiedBy'),
+    title: i18n.t('common.modifiedBy'),
     dataIndex: 'mdfcnBy',
     sorter: true,
     width: 130,
@@ -82,19 +88,11 @@ export default function HistoryManagement() {
   const list = usePagedList<Record<string, never>>({}, { defaultSort: DEFAULT_SORT });
   const { data } = useAboutHistories(list.pageQuery);
   const [modal, setModal] = useState<ModalState>(null);
-  const title = t('messages.content.history.title');
   const total = data?.totalElements ?? 0;
 
   return (
     <SysPage fill>
-      <SysTitleBar
-        title={title}
-        breadcrumb={[
-          t('messages.content.about.contentManagement'),
-          t('messages.content.about.aboutManagement'),
-          title,
-        ]}
-      />
+      <SysTitleBar title={getTitle()} breadcrumb={getBreadcrumb()} />
       <SysSectionHeader
         total={total}
         primaryActions={
@@ -111,7 +109,7 @@ export default function HistoryManagement() {
           className={styles.list}
           fill
           tableLayout="fixed"
-          columns={historyColumns(t)}
+          columns={getColumns()}
           dataSource={data?.content ?? []}
           onRowClick={(row) => setModal({ pstNo: row.pstNo })}
           sort={list.sort}

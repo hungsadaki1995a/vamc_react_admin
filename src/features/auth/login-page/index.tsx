@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { jwtToMeResponse } from '@/utils/jwt-utils';
 import { setRefreshToken } from '@/utils/token-storage';
 import { useTabStore } from '@/stores/tab-store';
+import { useLabelStore } from '@/stores/label-store';
 import { useMenuStore } from '@/stores/menu-store';
 import { useSettingsStore } from '@/stores/settings-store';
 import { menuConfig } from '@/config/menu-config';
@@ -118,24 +119,22 @@ export default function LoginPage() {
           if (loginRes.data.employee.empNm) me.usrNm = loginRes.data.employee.empNm;
           if (loginRes.data.employee.empEmlAddr) me.email = loginRes.data.employee.empEmlAddr;
           if (loginRes.data.employee.empMoblTelno) me.phnNo = loginRes.data.employee.empMoblTelno;
+          if (loginRes.data.employee.jbpsNm) me.jbpsNm = loginRes.data.employee.jbpsNm;
         }
+        me.requirePasswordChange = Boolean(loginRes.data.requirePasswordChange);
 
         if (loginRes.data.refreshToken) {
           setRefreshToken(loginRes.data.refreshToken);
         }
 
         setAuth(loginRes.data.accessToken, me);
+        void useLabelStore.getState().loadLabels();
 
         const redirectTarget = getSafeRedirectPath(searchParams.get(REDIRECT_QUERY_KEY));
 
         resetTabs();
         const homeMenu = findMenuByKey(menuConfig, homeMenuKey);
         if (homeMenu) openTab(homeMenu);
-        if (!redirectTarget) {
-          const memberMenu =
-            findMenuByKey(menuConfig, 'members') || findMenuByKey(menuConfig, 'member.list');
-          if (memberMenu) openTab(memberMenu);
-        }
 
         if (loginRes.data.menuTrees?.length) {
           setMenuTrees(loginRes.data.menuTrees);
@@ -148,7 +147,7 @@ export default function LoginPage() {
         }
 
         setFailedAttempts(0);
-        navigate(redirectTarget ?? '/members', { replace: true });
+        navigate(redirectTarget ?? '/home', { replace: true });
       } else {
         setErrorMsg(t('auth.login.defaultError'));
         refreshCaptcha();
@@ -157,7 +156,12 @@ export default function LoginPage() {
       // The captchaId is used up by this attempt, so the next one needs a new image.
       refreshCaptcha();
       const apiErr = ApiError.from(err);
-      const isLockedError = apiErr.statusCode === 423 || /lock|khóa/i.test(apiErr.userMessage);
+      const isLockedError =
+        apiErr.statusCode === 423 ||
+        apiErr.statusCode === 429 ||
+        apiErr.errorCode === 'AUT003' ||
+        apiErr.errorCode === 'AUT005' ||
+        /lock|khóa/i.test(apiErr.userMessage);
       if (isLockedError) {
         setErrorMsg(apiErr.userMessage);
       } else if (apiErr.statusCode === 400 || apiErr.statusCode === 401) {

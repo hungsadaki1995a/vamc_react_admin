@@ -1,0 +1,62 @@
+.accountTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-subtle, #f5f7fa);
+  }
+}
+
+.accountMenu {
+  min-width: 200px;
+  padding: 12px;
+  border: 1px solid var(--color-border-default, #e5e7eb);
+  border-radius: 8px;
+  background: var(--color-surface-base, #ffffff);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+
+.accountInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-subtle, #edf0f5);
+}
+
+.accountName {
+  font-size: var(--font-size-b2, 13px);
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2937);
+}
+
+.accountTitle {
+  font-size: var(--font-size-b3, 12px);
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.accountAction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: var(--font-size-b2, 13px);
+  color: var(--color-text-primary, #1f2937);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-subtle, #f5f7fa);
+  }
+}

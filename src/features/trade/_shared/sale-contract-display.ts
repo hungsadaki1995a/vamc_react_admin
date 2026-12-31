@@ -1,10 +1,12 @@
 import dayjs from 'dayjs';
 import type {
   BrokerageContract,
+  BrokerageKind,
   ContractFeeInstallment,
   FeeTerms,
 } from '@/api/trade/brokerage-contract-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
+import type { Phase } from './ApplicationFields';
 import { dateText, dmyText, listingText, moneyText } from './application-display';
 import {
   bc,
@@ -18,19 +20,35 @@ import {
 } from './brokerage-contract-display';
 import { feeText } from './brokerage-contract-form';
 
-// Rules of the Debt Sale Brokerage Contract popups per state (VPA050202P01 / P02, Figma 5029:182628 …
-// 5029:180531): which steps are reached, where their documents stand, the fee lines and the approval texts.
+// Rules of the brokerage contract popups per state (sale VPA050202P01 / P02, Figma 5029:182628 … 5029:180531;
+// purchase Details VPA050201P02, Figma 5029:172841 … 5029:172340): which steps are reached, where their documents
+// stand, the fee lines and the approval texts.
 
 type Contract = BrokerageContract;
+/** Common shape of a brokerage or consulting contract, for shared termination helpers. */
+export type AnyContract = Omit<BrokerageContract, 'progressLabelCd' | 'documentCd'> & {
+  progressLabelCd?: string | null;
+  documentCd?: string | null;
+};
 
-const isDiscontinued = (d: Contract) => d.progressLabelCd === 'DISCONTINUED';
+const isDiscontinued = (d: AnyContract) => d.progressLabelCd === 'DISCONTINUED';
 const saleRegistered = (d: Contract) => !!d.saleResult?.registered;
 export const isFeeSkipped = (d: Contract) => !!d.feePayments?.skipped || d.feeTerms?.feeYn === 'N';
-const isFeeDone = (d: Contract) => isFeeSkipped(d) || !!d.feePayments?.allPaid;
+/** A contract without a fee can still wait for the fee of an extension annex: the server then says not all paid. */
+const isExtensionFeeOpen = (d: Contract) => isFeeSkipped(d) && d.feePayments?.allPaid === false;
+const isFeeDone = (d: Contract) =>
+  (isFeeSkipped(d) && !isExtensionFeeOpen(d)) || !!d.feePayments?.allPaid;
 
-/** Past the end date with no annex being prepared: only the termination confirmation is left. */
-export const isExpired = (d: Contract) =>
+/** Its NPL was bought through a purchase contract: a sale contract is then only closed as Completed. */
+const isBought = (d: AnyContract) => !!d.saleResult?.purchaseResult;
+
+/**
+ * Past the end date with no annex being prepared: only the termination confirmation is left. Not once the NPL is
+ * bought, whose sale result is still to be registered, unless the confirmation is already approved.
+ */
+export const isExpired = (d: AnyContract) =>
   d.progressLabelCd === 'IN_PROGRESS' &&
+  (!isBought(d) || isTerminationApproved(d)) &&
   !isMasterAnnex(d.ctrtSeCd) &&
   d.documentCd !== 'EXTENSION_ANNEX' &&
   (d.extensionBlockedCd === 'EXPIRED' || (d.remainingDays != null && d.remainingDays < 0));
@@ -48,7 +66,17 @@ export function isStepReached(d: Contract, index: number): boolean {
   return index === 1 ? saleRegistered(d) : saleRegistered(d) && isFeeDone(d);
 }
 
-export function stepPhase(d: Contract, index: number): 'completed' | 'current' | 'next' {
+/** The step a discontinued contract stopped at: the first one it had not finished. */
+function stoppedStep(d: Contract) {
+  if (!isDiscontinued(d)) return null;
+  if (!d.executedCopy) return 0;
+  if (!saleRegistered(d)) return 1;
+  return isFeeDone(d) ? null : 2;
+}
+
+/** Circle and title of a step. A purchase contract marks in red where it was discontinued (design 5029:172340). */
+export function contractPhase(kind: BrokerageKind, d: Contract, index: number): Phase {
+  if (kind === 'purchase' && index === stoppedStep(d)) return 'stopped';
   const current = currentStepIndex(d);
   if (index === current) return 'current';
   return index < current && isStepReached(d, index) ? 'completed' : 'next';
@@ -61,7 +89,7 @@ export interface StepLine {
 }
 
 /** Documents of a stepper card with their state; a step not reached only names them. */
-export function stepLines(d: Contract, index: number): StepLine[] {
+export function stepLines(kind: BrokerageKind, d: Contract, index: number): StepLine[] {
   const reached = isStepReached(d, index);
   const line = (key: string, state: string | null | undefined): StepLine => ({
     key,
@@ -76,6 +104,9 @@ export function stepLines(d: Contract, index: number): StepLine[] {
       line('DRAFT_CONTRACT', started(draftState(d))),
       line('FINAL_CONTRACT', started(finalState(d))),
     ];
+  // A purchase contract has no extension annex: step 2 is its sale result alone.
+  if (index === 1 && kind === 'purchase')
+    return [line('SALE_RESULT', saleRegistered(d) ? 'COMPLETED' : 'NOT_STARTED')];
   if (index === 1) {
     const annex =
       d.documentCd === 'EXTENSION_ANNEX'
@@ -100,13 +131,15 @@ export function stepLines(d: Contract, index: number): StepLine[] {
     return lines;
   }
   if (index === 2) {
-    const state = isFeeSkipped(d)
-      ? 'SKIPPED'
-      : d.feePayments?.allPaid
-        ? 'PAID'
-        : d.feePayments?.items?.length
-          ? 'UNPAID'
-          : 'NOT_STARTED';
+    const state = isExtensionFeeOpen(d)
+      ? 'UNPAID'
+      : isFeeSkipped(d)
+        ? 'SKIPPED'
+        : d.feePayments?.allPaid
+          ? 'PAID'
+          : d.feePayments?.items?.length
+            ? 'UNPAID'
+            : 'NOT_STARTED';
     return [line('FEE', state)];
   }
   return [line('TERMINATION', d.termination?.docStatusCd || 'NOT_STARTED')];
@@ -193,12 +226,12 @@ export function saleFeeDeadline(d: Contract, contractDate: string) {
 
 // ── Termination confirmation ─────────────────────────────────────────────────
 
-export const isTerminationApproved = (d: Contract) =>
+export const isTerminationApproved = (d: AnyContract) =>
   !!d.termination?.executedCopy ||
   !!d.termination?.sgnRqstDt ||
   ['APPROVED', 'AWAITING_SIGNATURE', 'COMPLETED'].includes(d.termination?.docStatusCd ?? '');
 
-export const finalTerminationState = (d: Contract) =>
+export const finalTerminationState = (d: AnyContract) =>
   d.termination?.executedCopy || d.termination?.docStatusCd === 'COMPLETED'
     ? 'COMPLETED'
     : isTerminationApproved(d)
@@ -213,7 +246,7 @@ export const approvedOn = (rounds: ContractApprovalHistory[], signatureRequested
   );
 
 /** Approval History of a termination confirmation before its first request. */
-export function terminationDraftingText(d: Contract) {
+export function terminationDraftingText(d: AnyContract) {
   const staff = d.tkcgEmpNm;
   if ((d.termination?.docStatusCd || 'NOT_STARTED') !== 'NOT_STARTED')
     return draftingRoundText(staff, d.termination?.atrzEmpNm);
@@ -226,14 +259,14 @@ export function terminationDraftingText(d: Contract) {
 }
 
 /** Reason of the confirmation; a discontinued or expired contract has it before the first save. */
-export const terminationReasonCode = (d: Contract) =>
+export const terminationReasonCode = (d: AnyContract) =>
   d.termination?.endRsnCd || (isDiscontinued(d) ? 'CNCL' : isExpired(d) ? 'EXPR' : '');
 
 export const terminationReasonText = (code: string) =>
   ['CMPL', 'CNCL', 'EXPR'].includes(code) ? bc(`termination.reasons.${code}`) : '-';
 
 /** "Customer request (discontinued 20-10-2026, Name)". */
-export function discontinuationText(d: Contract) {
+export function discontinuationText(d: AnyContract) {
   const info = d.discontinuation;
   if (!info?.reason) return '-';
   const who = [dateText(info.discontinuedDt), info.discontinuedByNm]
@@ -241,6 +274,13 @@ export function discontinuationText(d: Contract) {
     .join(', ');
   return who ? `${info.reason} (${bc('discontinue.by', { who })})` : info.reason;
 }
+
+/** The stored termination record, as its sheet shows it; only a sale contract has an End Date. */
+export const storedTermination = (d: AnyContract, sale = false) => ({
+  reason: terminationReasonText(terminationReasonCode(d)),
+  endDate: sale ? anyDate(d.termination?.endDmy) : undefined,
+  discontinuation: isDiscontinued(d) ? discontinuationText(d) : undefined,
+});
 
 // ── Listing ──────────────────────────────────────────────────────────────────
 
@@ -355,13 +395,6 @@ const withVat = (amount: number, terms: FeeTerms, currency: string) =>
 /** Brokerage Fee row of the fee confirmation. */
 export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
   const terms = d.feeTerms;
-  if (isFeeSkipped(d))
-    return {
-      main: bc('fee.no'),
-      faint: terms?.feeExmptRsn,
-      notes: [],
-    };
-
   const executed = annexes.filter((annex) => annexState(annex) === 'COMPLETED');
   const extensions = executed.flatMap((annex, index) =>
     annex.feeTerms?.feeYn === 'Y'
@@ -370,6 +403,13 @@ export function feeSummary(d: Contract, annexes: Contract[]): FeeSummary {
         ]
       : [],
   );
+
+  if (isFeeSkipped(d))
+    return {
+      main: bc('fee.no'),
+      faint: terms?.feeExmptRsn,
+      notes: extensions,
+    };
 
   if (terms?.feeUnfxYn !== 'Y') return { main: feeText(terms), notes: extensions };
 

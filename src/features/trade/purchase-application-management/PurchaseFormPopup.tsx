@@ -46,6 +46,7 @@ import {
   dateText,
   dmyText,
   editRights,
+  isReceiver,
   feeAmountText,
   memberTypeText,
   moneyText,
@@ -69,7 +70,7 @@ import {
   targetBody,
 } from './purchase-display';
 import type { Currency } from './purchase-display';
-import { usePurchaseFeeEstimate, useSettled } from './use-purchase';
+import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
 import form from '../_shared/application-form.module.scss';
 import parts from '../_shared/application-parts.module.scss';
 import styles from './purchase.module.scss';
@@ -78,7 +79,7 @@ import styles from './purchase.module.scss';
 
 const RECEIPT_PROCESS = tradeProcessCode('purchase', 'RCPT');
 
-type ErrorKey = 'member' | 'target' | 'price' | 'reason';
+type ErrorKey = 'member' | 'target' | 'price' | 'reason' | 'staff';
 type SubPopup = 'history' | 'view' | 'member' | 'npl' | 'staff' | 'approver' | 'request' | null;
 interface Person {
   no: string;
@@ -101,6 +102,7 @@ export default function PurchaseFormPopup({
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const me = useAuthStore((s) => s.user);
+  const receiver = useAuthStore((s) => isReceiver(s.roles));
   const isEdit = d !== null;
   const offline = d?.aplyPathCd !== 'WEB';
   const { saving, register, write, discontinue } = useApplicationSave('purchase', onClose);
@@ -126,9 +128,12 @@ export default function PurchaseFormPopup({
   const storedNationality = useApplicationNationality('purchase', d?.srvcAplyId ?? null);
 
   // ── What the signed-in employee may change ──────────────────────────────────
-  const rights = editRights(d);
+  const rights = editRights(d, receiver);
   const { status, closed, pendingApproval } = rights;
   const canUpdate = rights.update;
+  const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
+  // Registering for another staff in charge: only that person may save the document check afterwards.
+  const canDocuments = rights.documents && (isEdit || !staff || isMe(staff));
   const approval = d ? approvalOf(d) : null;
   const rejected = d?.approvalStage === 'REJECTED';
 
@@ -137,7 +142,8 @@ export default function PurchaseFormPopup({
   const priceStored = isEdit && amount === d.prpDsplPrc && crncCd === (d.crncCd || 'VND');
   // The fee of the stored price comes with the application; another price asks the server once typing stops.
   const settled = useSettled(amount);
-  const estimate = usePurchaseFeeEstimate(
+  const estimate = useFeeEstimate(
+    'purchase',
     priceStored && d.feeEstimate ? undefined : settled,
     crncCd,
   );
@@ -191,6 +197,7 @@ export default function PurchaseFormPopup({
       if (isEdit ? priceCleared || amount === 0 : !amount)
         next.price = t('messages.trade.desiredPurchasePriceRequired');
     }
+    if (!isEdit && documents.changed && !staff) next.staff = t('messages.trade.staffForDocuments');
     setErrors(next);
     const invalidContact = contactError(contact);
     if (invalidContact) toast.error(invalidContact);
@@ -436,7 +443,10 @@ export default function PurchaseFormPopup({
           <div className={form.table}>
             <div className={form.row}>
               <Field label={common('form.receivedDocuments')}>
-                <DocumentChecklist documents={documents} disabled={!rights.documents} />
+                <DocumentChecklist documents={documents} disabled={!canDocuments} />
+                {!isEdit && !canDocuments && (
+                  <div className={form.hint}>{t('messages.trade.documentsByStaffOnly')}</div>
+                )}
               </Field>
             </div>
             {!documents.request.complete && (
@@ -446,7 +456,7 @@ export default function PurchaseFormPopup({
                     label={common('form.supplementRequest')}
                     rows={2}
                     placeholder={common('form.supplementPlaceholder')}
-                    disabled={!rights.documents}
+                    disabled={!canDocuments}
                     value={documents.note}
                     onChange={documents.setNote}
                   />
@@ -475,12 +485,13 @@ export default function PurchaseFormPopup({
           )}
           <div className={form.table}>
             <div className={form.row}>
-              <Field label={common('detail.staffInCharge')}>
+              <Field label={common('detail.staffInCharge')} error={errors.staff}>
                 <PickInput
                   label={common('detail.staffInCharge')}
                   placeholder={common('form.selectStaff')}
                   value={staff?.name}
                   disabled={!rights.staff}
+                  invalid={!!errors.staff}
                   clearLabel={clearLabel}
                   onOpen={() => setSub('staff')}
                   // An assigned application always keeps a staff in charge.
@@ -773,8 +784,11 @@ export default function PurchaseFormPopup({
           onClose={() => setSub(null)}
           onSelect={(employee) => {
             const person = { no: employee.empNo, name: employee.empNm };
-            if (sub === 'staff') setStaff(person);
-            else setApprover(person);
+            if (sub === 'staff') {
+              setStaff(person);
+              clearError('staff');
+              if (!isEdit && !isMe(person)) documents.clear();
+            } else setApprover(person);
             setSub(null);
           }}
         />

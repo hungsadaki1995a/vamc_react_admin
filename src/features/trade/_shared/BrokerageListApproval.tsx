@@ -35,7 +35,8 @@ export default function BrokerageListApproval({
     : { empNo: d?.atrzEmpNo, name: d?.atrzEmpNm };
   const missing = !d
     ? isError && bc('loadFailed')
-    : !termination && !d.ctrDocNum
+    : // An extension annex has no document number of its own.
+      !termination && !annex && !d.ctrDocNum
       ? bc('errors.saveDocumentNoFirst')
       : !approver.empNo && bc('errors.saveApproverFirst');
 

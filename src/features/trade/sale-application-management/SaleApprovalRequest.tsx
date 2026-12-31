@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Popup from '@/components/common/popup/Popup';
 import { useNotify } from '@/hooks/use-notify';
 import { applicationNo, tradeProcessCode } from '@/api/trade/trade-api';
 import type { TradeApplicationDetail } from '@/api/trade/trade-api';
@@ -13,7 +14,8 @@ import parts from '../_shared/application-parts.module.scss';
 
 /**
  * [Request Approval] of a sale brokerage application (list, Details, Register / Edit): the Approval Details of the
- * menu, the member and NPL codes opening their details.
+ * menu, the member and NPL codes opening their details. The approver is the one stored on the application, so the
+ * popup only shows it; without one it asks to select it in Edit first.
  */
 export default function SaleApprovalRequest({
   detail: d,
@@ -29,6 +31,19 @@ export default function SaleApprovalRequest({
   const request = useRequestTradeApplicationApproval();
   const [viewingMember, setViewingMember] = useState(false);
 
+  if (!d.approverEmpNo)
+    return (
+      <Popup
+        open
+        title={t('trade.common.requestApproval')}
+        width={480}
+        onCancel={onClose}
+        cancelText={t('messages.dialog.close')}
+      >
+        {t('messages.trade.approverMissing')}
+      </Popup>
+    );
+
   const isLot = d.bndLotYn === 'Y' || !!d.bndLotId;
   // A LOT shows its own number; NPL Details of one of its NPLs shows the whole LOT.
   const nplCode = d.npls?.[0]?.bndCd ?? d.bndCd;
@@ -38,12 +53,7 @@ export default function SaleApprovalRequest({
     <>
       <ApprovalRequestPopup
         atrzProcCd={tradeProcessCode('sale', 'RCPT')}
-        atrzHstryId={d.atrzHstryId}
-        storedApprover={
-          d.approverEmpNo
-            ? { empNo: d.approverEmpNo, name: d.approverEmpNm || d.approverEmpNo }
-            : undefined
-        }
+        storedApprover={{ empNo: d.approverEmpNo, name: d.approverEmpNm || d.approverEmpNo }}
         details={[
           { label: t('approval.management.fields.applicationNo'), value: applicationNo(d) },
           {

@@ -24,7 +24,6 @@ import {
   ContractFile,
   CounterpartyText,
   FeeScheduleTable,
-  LaterStep,
   Slashed,
   SubTitle,
 } from '../_shared/BrokerageContractParts';
@@ -38,6 +37,8 @@ import {
   finalState,
 } from '../_shared/brokerage-contract-display';
 import { feeSchedule, feeText } from '../_shared/brokerage-contract-form';
+import { storedTermination } from '../_shared/sale-contract-display';
+import { TerminationBlock } from '../_shared/SaleContractBlocks';
 import {
   useBrokerageMember,
   useRequestBrokerageApproval,
@@ -113,7 +114,9 @@ type SubPopup =
   | 'approve'
   | 'reject'
   | 'preview'
-  | 'print';
+  | 'print'
+  | 'terminationPreview'
+  | 'terminationPrint';
 
 function Details({
   id,
@@ -153,17 +156,31 @@ function Details({
   const rounds = approvalRounds(histories, tradeProcessCode('consulting', 'CTRT'));
   const sessionId = d.openAtrzHstryId;
   const termination = d.termination;
+  const closed = d.ctrtSttsCd === 'CMPTN' || d.ctrtSttsCd === 'CNCLN';
   const canEdit =
     canWrite &&
-    !discontinued &&
-    d.progressLabelCd !== 'CONSULTING_COMPLETED' &&
-    (!d.availableActions || actions.some((action) => action !== 'DECIDE'));
+    (d.availableActions
+      ? actions.some(
+          (action) =>
+            action !== 'DECIDE' &&
+            action !== 'CHANGE_OFFICER' &&
+            action !== 'PREVIEW_TERMINATION' &&
+            action !== 'REQUEST_DRAFT_APPROVAL' &&
+            action !== 'REQUEST_REPORT_APPROVAL' &&
+            action !== 'REQUEST_TERMINATION_APPROVAL',
+        )
+      : !closed);
 
   /** The request carries no body: it uses what was saved in Edit. */
   const requestDraft = () => {
     if (!d.ctrDocNum) toast.error(bc('errors.saveDocumentNoFirst'));
     else if (!d.atrzEmpNo) toast.error(bc('errors.saveApproverFirst'));
     else setSub('draft');
+  };
+
+  const requestTermination = () => {
+    if (!termination?.atrzEmpNo) toast.error(bc('errors.saveApproverFirst'));
+    else setSub('termination');
   };
 
   const send = async (target: 'draft' | 'termination') => {
@@ -472,25 +489,16 @@ function Details({
           {block(2, <FollowUps detail={d} onPreview={files.preview} />)}
           {block(
             3,
-            <section>
-              {can('REQUEST_TERMINATION_APPROVAL') && (
-                <div className={styles.inline}>
-                  <ActionButton
-                    intent="secondary"
-                    appearance="outlined"
-                    onClick={() => setSub('termination')}
-                  >
-                    {t('trade.common.requestApproval')}
-                  </ActionButton>
-                </div>
-              )}
-              <LaterStep
-                detail={d}
-                index={3}
-                onPreview={files.preview}
-                onDownload={files.download}
-              />
-            </section>,
+            <TerminationBlock
+              kind="consulting"
+              detail={d}
+              histories={histories}
+              canWrite={canWrite}
+              onRequest={requestTermination}
+              onSheet={(print) => setSub(print ? 'terminationPrint' : 'terminationPreview')}
+              onPreview={files.preview}
+              onDownload={files.download}
+            />,
           )}
         </div>
       </Popup>
@@ -513,6 +521,16 @@ function Details({
           member={member}
           application={application}
           print={sub === 'print'}
+          onClose={close}
+        />
+      )}
+      {(sub === 'terminationPreview' || sub === 'terminationPrint') && (
+        <ConsultingContractView
+          detail={d}
+          member={member}
+          application={application}
+          termination={storedTermination(d)}
+          print={sub === 'terminationPrint'}
           onClose={close}
         />
       )}

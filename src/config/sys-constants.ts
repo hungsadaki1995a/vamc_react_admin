@@ -1,3 +1,4 @@
+import i18n from '@/lib/i18n';
 // Constants shared by the System Operation Management screens (Figma v0.8).
 
 /** Fixed list size of every v0.8 list ("Fixed 20 items per page"). */
@@ -22,14 +23,14 @@ export type YesNo = 'Y' | 'N';
 export const ALL = '';
 
 /** Use filter select: All (default) / Active / Inactive. */
-export const USE_YN_FILTER_OPTIONS: { value: '' | YesNo; label: string }[] = [
-  { value: ALL, label: 'All' },
-  { value: 'Y', label: 'Active' },
-  { value: 'N', label: 'Inactive' },
+export const getUseYnFilterOptions = (): { value: '' | YesNo; label: string }[] => [
+  { value: ALL, label: i18n.t('common.all') },
+  { value: 'Y', label: i18n.t('common.active') },
+  { value: 'N', label: i18n.t('common.inactive') },
 ];
 
 /** Use radio of the register/edit popups: Active (default) / Inactive. */
-export const USE_YN_RADIO_OPTIONS: { value: YesNo; label: string }[] = [
-  { value: 'Y', label: 'Active' },
-  { value: 'N', label: 'Inactive' },
+export const getUseYnRadioOptions = (): { value: YesNo; label: string }[] => [
+  { value: 'Y', label: i18n.t('common.active') },
+  { value: 'N', label: i18n.t('common.inactive') },
 ];

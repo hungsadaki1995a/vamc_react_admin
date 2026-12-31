@@ -20,6 +20,7 @@ import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { useDetailHandoff } from '@/hooks/use-detail-handoff';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -87,7 +88,13 @@ export default function ConsultingContractManagement() {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: CONTRACT_DEFAULT_SORT,
   });
-  const search = toSearch(list.applied);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
+  useHomeFilterHandoff((params) => {
+    setTaskCd(typeof params.taskCd === 'string' ? params.taskCd : undefined);
+    // The Home count has no period or progress limit.
+    list.search({ ...createFilter(), period: null, progress: 'ALL' });
+  });
+  const search = { ...toSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const sort = toContractSort(list.sort);
   const { data, isFetching, refetch } = useConsultingContracts(search, {
     page: list.page,
@@ -122,6 +129,7 @@ export default function ConsultingContractManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
@@ -141,13 +149,12 @@ export default function ConsultingContractManagement() {
     width: number,
     render: (row: Row) => React.ReactNode,
     align: 'left' | 'center' | 'right' = 'center',
-    sorter = true,
   ) => ({
     title: columnTitle,
     key,
     width,
     align,
-    sorter,
+    sorter: true,
     render: (_: unknown, row: Row) => render(row),
   });
 
@@ -166,7 +173,7 @@ export default function ConsultingContractManagement() {
     {
       title: t('trade.common.progress'),
       children: [
-        column(bc('progressStatus'), 'progressLabelCd', 200, (row) => {
+        column(bc('progressStatus'), 'progressLabelCd', 180, (row) => {
           const code = row.progressLabelCd;
           return code ? (
             <StatusBadge color={PROGRESS[code][1]} variant="filled">
@@ -176,19 +183,20 @@ export default function ConsultingContractManagement() {
             '-'
           );
         }),
-        column(t('trade.common.document'), 'documentCd', 200, (row) =>
+        column(t('trade.common.document'), 'documentCd', 210, (row) =>
           documentText(row.documentCd),
         ),
-        column(t('trade.common.documentStatus'), 'documentStatusCd', 170, (row) => {
+        column(t('trade.common.documentStatus'), 'documentStatusCd', 150, (row) => {
           const state = documentState(row.documentStatusCd);
           return state ? <StatusBadge color={state.color}>{state.text}</StatusBadge> : '-';
         }),
-        column(t('trade.common.action'), 'actionCd', 190, (row) => {
+        column(t('trade.common.action'), 'actionCd', 150, (row) => {
           // The server sends an action to the staff in charge only.
           const label = canWrite ? actionText(row.actionCd) : null;
           if (!label) return '-';
           return (
             <ActionButton
+              className={listStyles.rowAction}
               size="small"
               intent="quaternary"
               appearance="outlined"
@@ -204,32 +212,26 @@ export default function ConsultingContractManagement() {
       ],
     },
     column(bc('contractNo'), 'srvcCtrtNo', 150, (row) => row.srvcCtrtNo || '-'),
-    column(
-      bc('contract'),
-      'contract',
-      100,
-      (row) =>
-        row.executedCopyYn === 'Y' ? (
-          <button
-            type="button"
-            className={listStyles.iconButton}
-            aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setViewId(row.srvcCtrtCd);
-            }}
-          >
-            <img src={reportIcon} alt="" width={16} height={16} />
-          </button>
-        ) : (
-          '-'
-        ),
-      'center',
-      false,
+    column(bc('contract'), 'executedCopyYn', 90, (row) =>
+      row.executedCopyYn === 'Y' ? (
+        <button
+          type="button"
+          className={listStyles.iconButton}
+          aria-label={`${bc('view.title')} ${row.srvcCtrtNo ?? ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setViewId(row.srvcCtrtCd);
+          }}
+        >
+          <img src={reportIcon} alt="" width={16} height={16} />
+        </button>
+      ) : (
+        '-'
+      ),
     ),
-    column(cc('consultingType'), 'cnsltTyCd', 160, typeText, 'center', false),
-    column(bc('counterparty'), 'mbrNm', 180, (row) => row.mbrNm || '-', 'left'),
-    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-', 'center', false),
+    column(cc('consultingType'), 'cnsltTyCd', 150, typeText),
+    column(bc('counterparty'), 'mbrNm', 130, (row) => row.mbrNm || '-', 'left'),
+    column(t('trade.common.memberCode'), 'mbrNo', 130, (row) => row.mbrNo || '-'),
     column(
       t('trade.common.companyAffiliation'),
       'companyNm',
@@ -237,17 +239,16 @@ export default function ConsultingContractManagement() {
       (row) => row.companyNm || '-',
       'left',
     ),
-    column(t('trade.common.nplLotCode'), 'bndCd', 200, (row) => row.bndLotCd || row.bndCd || '-'),
+    column(t('trade.common.nplLotCode'), 'bndCd', 180, (row) => row.bndLotCd || row.bndCd || '-'),
     column(
       cc('contractAmount'),
       'feeAmt',
-      190,
+      160,
       (row) => moneyText(row.feeAmt, row.crncCd),
       'right',
-      false,
     ),
-    column(common('detail.staffInCharge'), 'tkcgEmpNm', 160, (row) => row.tkcgEmpNm || '-'),
-    column(cc('reportDeadline'), 'reportDeadlineDmy', 200, deadline),
+    column(common('detail.staffInCharge'), 'tkcgEmpNm', 150, (row) => row.tkcgEmpNm || '-', 'left'),
+    column(cc('reportDeadline'), 'reportDeadlineDmy', 200, deadline, 'left'),
   ];
 
   const progressOptions: { value: ProgressFilter; label: string }[] = [
@@ -316,6 +317,7 @@ export default function ConsultingContractManagement() {
 
       <SysSearchActions
         onReset={() => {
+          setTaskCd(undefined);
           if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}

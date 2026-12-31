@@ -1,10 +1,12 @@
-import i18n from '@/lib/i18n';
+import type { ParseKeys } from 'i18next';
+
 import type { BoardPath, FileBoard } from '@/api/contents/post-api';
 import type { SortState } from '@/hooks/use-paged-list';
 
 // One entry per Content Management menu that is backed by a BBS board.
 // The list screen (PostBoard.tsx) and the popup (PostModal.tsx) are driven by it; columns, filters and
 // popup rows follow the v0.8 design of each menu (VPA0701 – VPA0708).
+// title, itemName, rootMenu, parents and every label hold message keys, translated where they are shown.
 
 export type CategoryOption = {
   value: string;
@@ -14,9 +16,9 @@ export type CategoryOption = {
 /** How a menu relates to the board's category (PST_KND_CD). */
 export type CategoryMode =
   /** Pick one code of a COM_CD group (filter + popup select). */
-  | { kind: 'codes'; groupCd: string; label: string }
+  | { kind: 'codes'; groupCd: string; label: ParseKeys }
   /** Pick one of a fixed list (filter + popup select). */
-  | { kind: 'options'; options: CategoryOption[]; label: string }
+  | { kind: 'options'; options: { value: string; label: ParseKeys }[]; label: ParseKeys }
   /** The menu shows exactly one category. */
   | { kind: 'fixed'; value: string }
   /** The board has a single implicit category (careers). */
@@ -27,14 +29,15 @@ export type BoardConfig = {
   id: string;
   board: BoardPath;
   fileBoard: FileBoard;
+  /** First breadcrumb item; 'Content Management' when omitted. */
+  rootMenu?: ParseKeys;
   /** Page title; also the last breadcrumb item. */
-  title: string;
+  title: ParseKeys;
   /** Singular noun of the popup title: "Register <itemName>" / "Edit <itemName>". */
-  itemName: string;
-  /** Boards that use the title field for a position or a partner name. */
-  titleLabel?: string;
+  itemName: ParseKeys;
+  titleLabel?: ParseKeys;
   /** Breadcrumb items between "Content Management" and the title. */
-  parents?: readonly string[];
+  parents?: readonly ParseKeys[];
   category: CategoryMode;
   /**
    * How posting status is saved on edit:
@@ -65,11 +68,11 @@ export type BoardConfig = {
   hideSummary?: boolean;
   /** No "Provide English" / Title (EN) / Content (EN) rows (legal documents). */
   noEnglish?: boolean;
-  /** Tag column / field with this label (document number, section key, partner type…). */
+  /** Free tag column / field with this label (document number, section key, partner type…). */
   tag?: {
-    label: string;
+    label: ParseKeys;
     requestKey: 'docNumber' | 'tag' | 'sectionKey';
-    options?: CategoryOption[];
+    options?: { value: string; label: ParseKeys }[];
     createOnly?: boolean;
     required?: boolean;
     /** Shown before the title (list column) and first in the popup status rows (Notice). */
@@ -92,24 +95,28 @@ export type BoardConfig = {
   pinnedFilter?: boolean;
 };
 
-const NEWS = { board: 'news', fileBoard: 'NEWS', parents: ['VAMC News Management'] } as const;
+const NEWS = {
+  board: 'news',
+  fileBoard: 'NEWS',
+  parents: ['content.board.vamcNewsManagement'],
+} as const;
 const NPL = {
   board: 'npl-announcements',
   fileBoard: 'NPL_ANNOUNCEMENT',
-  parents: ['NPL Announcement Management'],
+  parents: ['content.board.nplAnnouncementManagement'],
 } as const;
 const ABOUT = {
   board: 'about',
   fileBoard: 'ABOUT',
   flatFilter: true,
-  parents: ['VAMC Introduction Management'],
+  parents: ['content.board.vamcIntroductionManagement'],
 } as const;
 
 // News boards: no pin and no summary in the design (VPA070201P01 – VPA070204P01); Disclosure has no thumbnail.
 const newsBoard = (
   id: string,
-  title: string,
-  itemName: string,
+  title: ParseKeys,
+  itemName: ParseKeys,
   category: string,
   thumbnail = true,
 ): BoardConfig => ({
@@ -134,7 +141,12 @@ const newsBoard = (
   englishColumn: true,
 });
 
-const nplBoard = (id: string, title: string, itemName: string, category: string): BoardConfig => ({
+const nplBoard = (
+  id: string,
+  title: ParseKeys,
+  itemName: ParseKeys,
+  category: string,
+): BoardConfig => ({
   ...NPL,
   id,
   title,
@@ -144,7 +156,7 @@ const nplBoard = (id: string, title: string, itemName: string, category: string)
   pin: true,
   summary: true,
   hideSummary: true,
-  tag: { label: 'Document No.', requestKey: 'docNumber', required: true },
+  tag: { label: 'content.documentNo', requestKey: 'docNumber', required: true },
   contentRequired: true,
   excel: true,
   richText: true,
@@ -158,15 +170,15 @@ export const BOARDS = {
     id: 'notice',
     board: 'notices',
     fileBoard: 'NOTICE',
-    title: 'Notice Management',
-    itemName: 'Notice',
+    title: 'content.board.noticeManagement',
+    itemName: 'content.board.noticeItem',
     // The v0.8 design has no category (NTC_MTTR_SE_CD): a new notice gets the backend default (SVC),
     // an edited one keeps its stored value. "Notice Type" is the pinned / general filter.
     category: { kind: 'none' },
     statusMode: 'put',
     oneSaveCall: true,
     pin: true,
-    tag: { label: 'Document No.', requestKey: 'docNumber', first: true },
+    tag: { label: 'content.documentNo', requestKey: 'docNumber', first: true },
     contentRequired: true,
     excel: true,
     richText: true,
@@ -175,23 +187,34 @@ export const BOARDS = {
     flatFilter: true,
   },
   /** A07020100 / 0200 / 0300 / 0400 — VPA07020101–2601 + Disclosure */
-  news: newsBoard('news', 'News Management', 'News', 'NWS'),
-  media: newsBoard('media', 'Media Management', 'Media', 'MED'),
-  resources: newsBoard('resources', 'Resources Management', 'Resource', 'RSC'),
-  disclosure: newsBoard('disclosure', 'Disclosure Management', 'Disclosure', 'DSC', false),
+  news: newsBoard('news', 'content.board.newsManagement', 'content.board.newsItem', 'NWS'),
+  media: newsBoard('media', 'content.board.mediaManagement', 'content.board.mediaItem', 'MED'),
+  resources: newsBoard(
+    'resources',
+    'content.board.resourcesManagement',
+    'content.board.resourceItem',
+    'RSC',
+  ),
+  disclosure: newsBoard(
+    'disclosure',
+    'content.board.disclosureManagement',
+    'content.board.disclosureItem',
+    'DSC',
+    false,
+  ),
   /** A07030100 / 0200 / 0300 — VPA07030101–2901 */
   appraisalNotice: nplBoard(
     'appraisal-notice',
-    'Appraisal Notice Management',
-    'Appraisal Notice',
+    'content.board.appraisalNoticeManagement',
+    'content.board.appraisalNoticeItem',
     'APPR',
   ),
   /** VPA07030201 / VPA070302P01 v0.8: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   saleBrokerageNotice: {
     ...nplBoard(
       'sale-brokerage-notice',
-      'Sale Brokerage Notice Management',
-      'Sale Brokerage Notice',
+      'content.board.saleBrokerageNoticeManagement',
+      'content.board.saleBrokerageNoticeItem',
       'SALE',
     ),
     pinnedFilter: false,
@@ -199,14 +222,16 @@ export const BOARDS = {
     // Newest first by Created Date.
     defaultSort: { sortBy: 'crtDt', sortDirection: 'DESC' },
   },
-  /** VPA07030301 / VPA070303P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
+  /** VPA06040001 / VPA060400P01: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   auctionNotice: {
     ...nplBoard(
       'auction-notice',
-      'Online Auction Notice Management',
-      'Online Auction Notice',
+      'content.board.auctionNoticeManagement',
+      'content.board.auctionNoticeItem',
       'AUCT',
     ),
+    rootMenu: 'content.board.auctionManagement',
+    parents: [],
     pinnedFilter: false,
     hidePin: true,
     // Newest first by Created Date.
@@ -217,8 +242,8 @@ export const BOARDS = {
     id: 'legal',
     board: 'legal-documents',
     fileBoard: 'LEGAL',
-    title: 'Legal Documents Management',
-    itemName: 'Legal Document',
+    title: 'content.board.legalDocumentsManagement',
+    itemName: 'content.board.legalDocumentItem',
     category: { kind: 'none' },
     categoryKey: 'docType',
     statusMode: 'body',
@@ -235,8 +260,8 @@ export const BOARDS = {
     id: 'careers',
     board: 'careers',
     fileBoard: 'CAREER',
-    title: 'Careers Management',
-    itemName: 'Career Post',
+    title: 'content.board.careersManagement',
+    itemName: 'content.board.careerPostItem',
     category: { kind: 'none' },
     statusMode: 'body',
     // Only Publish Status changed → PATCH /publish; anything else → PUT; nothing changed → [Edit] disabled.
@@ -251,18 +276,16 @@ export const BOARDS = {
   leadership: {
     ...ABOUT,
     id: 'leadership',
-    title: 'Leadership Management',
-    itemName: 'Leader',
-    get titleLabel() {
-      return i18n.t('messages.content.about.position');
-    },
+    title: 'content.board.leadershipManagement',
+    itemName: 'content.board.leaderItem',
+    titleLabel: 'messages.content.about.position',
     category: {
       kind: 'options',
-      label: 'Section',
+      label: 'content.board.section',
       options: [
-        { value: 'BEXB', label: "Members' Council" },
-        { value: 'BDIR', label: 'Board of Directors' },
-        { value: 'BSPV', label: 'Supervisory Board' },
+        { value: 'BEXB', label: 'content.board.membersCouncil' },
+        { value: 'BDIR', label: 'content.board.boardOfDirectors' },
+        { value: 'BSPV', label: 'content.board.supervisoryBoard' },
       ],
     },
     categoryKey: 'section',
@@ -271,44 +294,34 @@ export const BOARDS = {
     summary: true,
     person: true,
     tag: {
-      get label() {
-        return i18n.t('messages.content.about.gender');
-      },
+      label: 'messages.content.about.gender',
       requestKey: 'tag',
       required: true,
-      get options() {
-        return [
-          { value: 'M', label: i18n.t('messages.content.about.male') },
-          { value: 'F', label: i18n.t('messages.content.about.female') },
-        ];
-      },
+      options: [
+        { value: 'M', label: 'messages.content.about.male' },
+        { value: 'F', label: 'messages.content.about.female' },
+      ],
     },
   },
   /** A07100600 — partner section of the About board */
   partners: {
     ...ABOUT,
     id: 'partners',
-    title: 'Partners Management',
-    itemName: 'Partner',
-    get titleLabel() {
-      return i18n.t('messages.content.about.partnerName');
-    },
+    title: 'content.board.partnersManagement',
+    itemName: 'content.board.partnerItem',
+    titleLabel: 'messages.content.about.partnerName',
     category: { kind: 'fixed', value: 'PRTN' },
     categoryKey: 'section',
     statusMode: 'body',
     image: true,
     tag: {
-      get label() {
-        return i18n.t('messages.content.about.partnerType');
-      },
+      label: 'messages.content.about.partnerType',
       requestKey: 'tag',
       required: true,
-      get options() {
-        return [
-          { value: 'DOMESTIC', label: i18n.t('messages.content.about.domestic') },
-          { value: 'FOREIGN', label: i18n.t('messages.content.about.foreign') },
-        ];
-      },
+      options: [
+        { value: 'DOMESTIC', label: 'messages.content.about.domestic' },
+        { value: 'FOREIGN', label: 'messages.content.about.foreign' },
+      ],
     },
   },
   /** A07110000 */
@@ -316,23 +329,28 @@ export const BOARDS = {
     id: 'service-guide',
     board: 'service-guides',
     fileBoard: 'SERVICE_GUIDE',
-    title: 'Service Guide Management',
-    itemName: 'Service Guide Section',
+    title: 'content.board.serviceGuideManagement',
+    itemName: 'content.board.serviceGuideSectionItem',
     category: {
       kind: 'options',
-      label: 'Page',
+      label: 'content.board.page',
       options: [
-        { value: 'TRD', label: 'Trading (TRD)' },
-        { value: 'BUY', label: 'Purchase (BUY)' },
-        { value: 'SELL', label: 'Sale (SELL)' },
-        { value: 'CNSL', label: 'Consulting (CNSL)' },
-        { value: 'FEE', label: 'Fee (FEE)' },
+        { value: 'TRD', label: 'content.board.pageTrading' },
+        { value: 'BUY', label: 'content.board.pagePurchase' },
+        { value: 'SELL', label: 'content.board.pageSale' },
+        { value: 'CNSL', label: 'content.board.pageConsulting' },
+        { value: 'FEE', label: 'content.board.pageFee' },
       ],
     },
     categoryKey: 'page',
     statusMode: 'bulk',
     summary: true,
-    tag: { label: 'Section Key', requestKey: 'sectionKey', createOnly: true, required: true },
+    tag: {
+      label: 'content.board.sectionKey',
+      requestKey: 'sectionKey',
+      createOnly: true,
+      required: true,
+    },
     contentRequired: true,
   },
   /** A07090000 — the AUC page of the service guide board */
@@ -340,13 +358,18 @@ export const BOARDS = {
     id: 'auction-guide',
     board: 'service-guides',
     fileBoard: 'SERVICE_GUIDE',
-    title: 'Auction Guide Management',
-    itemName: 'Auction Guide Section',
+    title: 'content.board.auctionGuideManagement',
+    itemName: 'content.board.auctionGuideSectionItem',
     category: { kind: 'fixed', value: 'AUC' },
     categoryKey: 'page',
     statusMode: 'bulk',
     summary: true,
-    tag: { label: 'Section Key', requestKey: 'sectionKey', createOnly: true, required: true },
+    tag: {
+      label: 'content.board.sectionKey',
+      requestKey: 'sectionKey',
+      createOnly: true,
+      required: true,
+    },
     contentRequired: true,
   },
 } satisfies Record<string, BoardConfig>;

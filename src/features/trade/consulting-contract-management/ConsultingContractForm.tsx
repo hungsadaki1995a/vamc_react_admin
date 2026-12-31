@@ -23,7 +23,7 @@ import { errorMessage } from '@/utils/system-utils';
 import { CollapsibleBlock, Field, LimitedTextArea, PickInput } from '../_shared/ApplicationFields';
 import { common, text } from '../_shared/application-display';
 import BrokerageContractHistory from '../_shared/BrokerageContractHistory';
-import { CounterpartyText, LaterStep, SubTitle } from '../_shared/BrokerageContractParts';
+import { CounterpartyText, SubTitle } from '../_shared/BrokerageContractParts';
 import BrokerageFeeFields from '../_shared/BrokerageFeeFields';
 import {
   approvalRoundText,
@@ -38,12 +38,20 @@ import { REASON_MAX, feeText } from '../_shared/brokerage-contract-form';
 import { ConsultingTargets } from '../_shared/ConsultingTargets';
 import ExecutedCopySection from '../_shared/ExecutedCopySection';
 import {
+  discontinuationText,
+  isTerminationApproved,
+  terminationReasonText,
+} from '../_shared/sale-contract-display';
+import { TerminationDraftSection, TerminationFinalSection } from '../_shared/SaleEditSections';
+import {
   useBrokerageMember,
   useConfirmBrokerageFee,
   useDiscontinueContract,
   useSaveContractDraft,
 } from '../_shared/use-brokerage-contracts';
 import { useContractFiles } from '../_shared/use-contract-files';
+import { useSaveTermination } from '../_shared/use-sale-contract';
+import { useTerminationForm } from '../_shared/use-sale-edit';
 import { useStepBlocks } from '../_shared/use-step-blocks';
 import { useTradeApplication } from '../_shared/use-trade-applications';
 import { useContractApprovalHistories } from '../_shared/use-trade-contract-actions';
@@ -125,7 +133,15 @@ export default function ConsultingContractForm(props: Props) {
   return <Edit key={props.id} detail={detail} {...props} />;
 }
 
-type SubPopup = 'history' | 'member' | 'consultant' | 'approver' | 'preview' | 'print';
+type SubPopup =
+  | 'history'
+  | 'member'
+  | 'consultant'
+  | 'approver'
+  | 'terminationApprover'
+  | 'preview'
+  | 'print'
+  | 'terminationPreview';
 
 function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: ConsultingContract }) {
   const { t } = useTranslation();
@@ -135,9 +151,11 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   const application = useTradeApplication('consulting', d.srvcAplyId ?? null).data ?? undefined;
   const histories = useContractApprovalHistories('consulting-contracts', id).data ?? [];
   const save = useSaveContractDraft();
+  const saveEnd = useSaveTermination();
   const discontinue = useDiscontinueContract();
   const pay = useConfirmBrokerageFee();
   const files = useContractFiles();
+  const terminationForm = useTerminationForm(d, 'consulting');
 
   const [values, setValues] = useState<ConsultingDraft>(() => toConsultingDraft(d));
   const [errors, setErrors] = useState<ConsultingErrors>({});
@@ -156,25 +174,50 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   const approved = draftState(d) === 'APPROVED';
   const executed = finalState(d) === 'COMPLETED';
   const discontinued = d.progressLabelCd === 'DISCONTINUED';
+  const terminationEditable =
+    (can('SAVE_TERMINATION') || (canWrite && terminationForm.documentNoMissing)) &&
+    !isTerminationApproved(d) &&
+    d.termination?.docStatusCd !== 'IN_APPROVAL';
+  const canUploadTermination = can('UPLOAD_TERMINATION_COPY') || can('REPLACE_TERMINATION_COPY');
   const fees = payments(d);
 
   const current = activeStep(d);
+  const terminationFinal = focus === 'final' && (d.documentCd === 'TERMINATION' || current === 3);
   // A contract whose whole fee is due after the execution pays it in step 1.
-  const focusStep =
-    focus === 'fee' && fees.afterReport.length === 0 ? 0 : focus ? FOCUS_STEP[focus] : current;
+  const focusStep = terminationFinal
+    ? 3
+    : focus === 'fee' && fees.afterReport.length === 0
+      ? 0
+      : focus
+        ? FOCUS_STEP[focus]
+        : current;
   const blocks = useStepBlocks(current);
   const finalRef = useRef<HTMLDivElement>(null);
   const paymentRef = useRef<HTMLDivElement>(null);
+  const terminationFinalRef = useRef<HTMLDivElement>(null);
 
   // [Upload Executed Copy], [Paid], … in the list open Edit on that block.
   useEffect(() => {
     if (!focus || focus === 'draft') return;
+    if (terminationFinal) {
+      if (!blocks.isOpen(3)) blocks.goTo(3);
+      const timer = window.setTimeout(
+        () => terminationFinalRef.current?.scrollIntoView({ behavior: 'smooth' }),
+        100,
+      );
+      return () => window.clearTimeout(timer);
+    }
     if (focusStep > 0) {
       blocks.goTo(focusStep);
       return;
     }
+    // Both targets sit in step 1, which is collapsed once the contract has moved on: open it first.
+    if (!blocks.isOpen(0)) blocks.goTo(0);
     const target = focus === 'final' ? finalRef : paymentRef;
-    const timer = window.setTimeout(() => target.current?.scrollIntoView(), 100);
+    const timer = window.setTimeout(
+      () => target.current?.scrollIntoView({ behavior: 'smooth' }),
+      100,
+    );
     return () => window.clearTimeout(timer);
     // Once, when Edit opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,7 +246,9 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
         return;
       }
       // Discontinuing ends the contract: an unfinished draft is not saved with it.
-      const unsaved = editable && !isSameQuery(values, toConsultingDraft(d));
+      const unsaved =
+        (editable && !isSameQuery(values, toConsultingDraft(d))) ||
+        (terminationEditable && terminationForm.dirty);
       dialog.confirm({
         content: bc(unsaved ? 'messages.confirmDiscontinueUnsaved' : 'messages.confirmDiscontinue'),
         onOk: async () => {
@@ -214,6 +259,21 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
           if (done) onClose();
         },
       });
+      return;
+    }
+    if (!editable && terminationEditable) {
+      if (!terminationForm.validate()) return;
+      const done = await run(
+        () =>
+          saveEnd.mutateAsync({
+            kind: 'consulting',
+            id,
+            documentNo: terminationForm.documentNo(),
+            body: terminationForm.body(),
+          }),
+        t('messages.trade.saleSaved'),
+      );
+      if (done) onClose();
       return;
     }
     const next = validateConsultingDraft(values, d);
@@ -247,8 +307,8 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
       <ActionButton
         intent="primary"
         appearance="filled"
-        loading={save.isPending || discontinue.isPending}
-        disabled={!editable && !discontinuing}
+        loading={save.isPending || saveEnd.isPending || discontinue.isPending}
+        disabled={!editable && !terminationEditable && !discontinuing}
         onClick={() => void handleSave()}
       >
         {t('common.save')}
@@ -397,9 +457,29 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
       return <FollowUps detail={d} actions={canWrite ? actions : []} onPreview={files.preview} />;
     }
     return (
-      <section>
-        <LaterStep detail={d} index={3} onPreview={files.preview} onDownload={files.download} />
-      </section>
+      <>
+        <TerminationDraftSection
+          kind="consulting"
+          number={1}
+          detail={d}
+          histories={histories}
+          terminationForm={terminationForm}
+          editable={terminationEditable}
+          onPickApprover={() => setSub('terminationApprover')}
+          onPreview={() => setSub('terminationPreview')}
+        />
+        {d.termination?.finalBlockShown !== false && (
+          <div ref={terminationFinalRef}>
+            <TerminationFinalSection
+              kind="consulting"
+              number={2}
+              detail={d}
+              canUpload={canUploadTermination}
+              onPreview={files.preview}
+            />
+          </div>
+        )}
+      </>
     );
   };
 
@@ -522,6 +602,18 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
           onClose={close}
         />
       )}
+      {sub === 'terminationPreview' && (
+        <ConsultingContractView
+          detail={d}
+          member={member}
+          application={application}
+          termination={{
+            reason: terminationReasonText(terminationForm.values.reason),
+            discontinuation: discontinued ? discontinuationText(d) : undefined,
+          }}
+          onClose={close}
+        />
+      )}
       {sub === 'consultant' && (
         <EmployeeSearchPopup
           // Any employed staff member but the officer in charge.
@@ -535,16 +627,22 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
           onClose={close}
         />
       )}
-      {sub === 'approver' && (
+      {(sub === 'approver' || sub === 'terminationApprover') && (
         <EmployeeSearchPopup
           source={{
             type: 'candidates',
-            atrzProcCd: tradeProcessCode('consulting', 'CTRT'),
-            stpNo: approverStepOf(tradeProcessCode('consulting', 'CTRT')),
+            atrzProcCd: tradeProcessCode(
+              'consulting',
+              sub === 'terminationApprover' ? 'END' : 'CTRT',
+            ),
+            stpNo: approverStepOf(
+              tradeProcessCode('consulting', sub === 'terminationApprover' ? 'END' : 'CTRT'),
+            ),
           }}
           title={t('approval.request.approverSearch')}
           onSelect={(approver) => {
-            change({ ...values, approver });
+            if (sub === 'terminationApprover') terminationForm.change({ approver });
+            else change({ ...values, approver });
             close();
           }}
           onClose={close}

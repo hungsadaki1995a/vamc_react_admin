@@ -15769,6 +15769,21 @@ export interface components {
              */
             prmntDaddr?: string;
             /**
+             * @description Place of origin province code, individual members only; omit to keep it
+             * @example NAN
+             */
+            orgnlMctpvCd?: string;
+            /**
+             * @description Place of origin district / ward code
+             * @example 16681
+             */
+            orgnlDistCd?: string;
+            /**
+             * @description Place of origin detailed address
+             * @example 9 Le Loi Street
+             */
+            orgnlDaddr?: string;
+            /**
              * @description Document upload session (POST /api/v1/member-document-sessions); needed only when a document is replaced
              * @example 3f1c2a9e-7b0d-4c55-9f61-2d8e4b7a1c90
              */
@@ -16376,6 +16391,8 @@ export interface components {
             permanentAddress?: components["schemas"]["MemberAddressDto"];
             /** @description Current residential address */
             currentAddress?: components["schemas"]["MemberAddressDto"];
+            /** @description Place of origin, individual members only */
+            originAddress?: components["schemas"]["MemberAddressDto"];
             /** @description Corporate organization information (for type O) */
             corporate?: components["schemas"]["MemberCorporateDto"];
             /** @description Legal representative information (for type O) */

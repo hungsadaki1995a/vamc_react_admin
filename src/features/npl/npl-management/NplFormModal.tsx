@@ -58,12 +58,12 @@ import styles from './npl-management.module.scss';
 
 dayjs.extend(customParseFormat);
 
-// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No. and the
-// creditor; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
+// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No., Credit
+// Term and the creditor; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
 // Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values.
 // TODO(schema): no OCR service yet: an attached document is only added to Related Files.
 
-const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
+const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo', 'creditTerm'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
 const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(

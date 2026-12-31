@@ -37,10 +37,6 @@ export function getMenuIconByCode(menuCd?: string): string | undefined {
   return MENU_ICON_BY_CODE[menuCd];
 }
 
-const MENU_LABEL_OVERRIDES: Record<string, string> = {
-  A08010000: 'System Statistics',
-};
-
 const PLATFORM_USAGE_MENU_TREE: MenuTreeItem = {
   menuCd: 'A08050000',
   menuNmDisplay: 'Platform Usage Status',
@@ -52,11 +48,7 @@ const PLATFORM_USAGE_MENU_TREE: MenuTreeItem = {
 
 function applyStatisticsTreeOverrides(item: MenuTreeItem): MenuTreeItem {
   if (item.menuCd !== 'A08000000' || !item.children?.length) return item;
-  const normalizedChildren = item.children.map((child) => {
-    const labelOverride = child.menuCd ? MENU_LABEL_OVERRIDES[child.menuCd] : undefined;
-    if (!labelOverride) return child;
-    return { ...child, menuLblVal: labelOverride, menuNmDisplay: labelOverride };
-  });
+  const normalizedChildren = item.children;
   const hasPlatformUsage = normalizedChildren.some(
     (c) => c.menuCd === 'A08050000' || c.menuUrlAddr === 'PlatformUsageStatus',
   );
@@ -89,19 +81,16 @@ const PLATFORM_USAGE_MENU_ITEM: MenuItem = {
 
 /** Converts login menuTrees into MenuItem[] for tabs, breadcrumbs, and permissions. */
 export function mapMenuTreesToMenuItems(menuTrees: MenuTreeItem[]): MenuItem[] {
-  const mapped: MenuItem[] = menuTrees.map((item) => {
-    const labelOverride = item.menuCd ? MENU_LABEL_OVERRIDES[item.menuCd] : undefined;
-    return {
-      key: item.menuCd ?? '',
-      label: labelOverride || item.menuLblVal?.trim() || item.menuNmDisplay?.trim() || '',
-      componentPath: resolveMenuComponent(item.menuCd, item.menuUrlAddr),
-      sceId: resolveMenuComponent(item.menuCd, item.menuUrlAddr),
-      labelKey: labelOverride ? undefined : (item.lblCd ?? undefined),
-      permType: item.menuAuthrt ?? undefined,
-      hidden: !isMenuShown(item) || undefined,
-      children: item.children?.length ? mapMenuTreesToMenuItems(item.children) : undefined,
-    };
-  });
+  const mapped: MenuItem[] = menuTrees.map((item) => ({
+    key: item.menuCd ?? '',
+    label: item.menuLblVal?.trim() || item.menuNmDisplay?.trim() || '',
+    componentPath: resolveMenuComponent(item.menuCd, item.menuUrlAddr),
+    sceId: resolveMenuComponent(item.menuCd, item.menuUrlAddr),
+    labelKey: item.lblCd ?? undefined,
+    permType: item.menuAuthrt ?? undefined,
+    hidden: !isMenuShown(item) || undefined,
+    children: item.children?.length ? mapMenuTreesToMenuItems(item.children) : undefined,
+  }));
 
   // Ensure Platform Usage Status (A08050000, added 26.12.22) appears under Statistics before MENU_MNG adds it.
   const isStatisticsChildrenList =

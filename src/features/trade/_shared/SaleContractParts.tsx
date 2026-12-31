@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
@@ -6,7 +6,8 @@ import { CheckCircleOutlined, InfoCircleOutlined, LockOutlined } from '@ant-desi
 import ActionButton from '@/components/common/actions/ActionButton';
 import StatusBadge from '@/components/common/badge/StatusBadge';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
-import type { BrokerageContract } from '@/api/trade/brokerage-contract-api';
+import { useNotify } from '@/hooks/use-notify';
+import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import { Field } from './ApplicationFields';
 import { moneyText } from './application-display';
@@ -25,11 +26,14 @@ import {
   rejectionText,
 } from './sale-contract-display';
 import type { FeeRow } from './sale-contract-display';
+import { COPY_EXTENSIONS, isAttachable } from './use-executed-copy';
 import type { ContractAnnex } from './use-sale-contract';
+import type { SaleResultFormState } from './use-sale-edit';
 import form from './application-form.module.scss';
 import styles from './brokerage-contract.module.scss';
 
-// Sections of the sale brokerage steps 2–4 that Details and Edit both draw (design 5029:182628 … 5029:180531).
+// Sections of the brokerage steps 2–4 that sale Details and Edit both draw (design 5029:182628 … 5029:180531);
+// purchase Details uses the same sale result and fee tables (design 5029:167868 … 5029:173103).
 
 const NOTE_ICONS = {
   locked: <LockOutlined />,
@@ -58,47 +62,129 @@ export function RejectionRow({ text }: { text: string | null }) {
   );
 }
 
+/** A purchase contract has a handover date in place of the buyer. */
 export function SaleResultTable({
+  kind,
   detail: d,
   onPreview,
   onDownload,
 }: {
+  kind: BrokerageKind;
   detail: BrokerageContract;
   onPreview: (url: string) => void;
   onDownload: (url: string, name: string) => void;
 }) {
   const result = d.saleResult;
+  const purchase = kind === 'purchase';
+  const file = (
+    <Field label={bc('saleResult.file')}>
+      <ContractFile
+        file={result?.tradeContractFile}
+        onPreview={onPreview}
+        onDownload={onDownload}
+      />
+    </Field>
+  );
   return (
     <div className={form.table}>
       <div className={form.row}>
         <Field label={bc('finalPrice')}>{moneyText(result?.rltrPrc, d.crncCd)}</Field>
         <Field label={bc('saleResult.contractDate')}>{anyDate(result?.trdCnclsDt)}</Field>
       </div>
-      {(result?.buyerNm || result?.tradeContractFile) && (
+      {purchase && (
+        <div className={form.row}>
+          <Field label={bc('saleResult.deliveryDate')}>{anyDate(result?.dlvrCmptnDt)}</Field>
+        </div>
+      )}
+      {purchase && result?.tradeContractFile && <div className={form.row}>{file}</div>}
+      {!purchase && (result?.buyerNm || result?.tradeContractFile) && (
         <div className={form.row}>
           <Field label={bc('saleResult.buyer')}>{result.buyerNm || '-'}</Field>
-          <Field label={bc('saleResult.file')}>
-            <ContractFile
-              file={result.tradeContractFile}
-              onPreview={onPreview}
-              onDownload={onDownload}
-            />
-          </Field>
+          {file}
         </div>
       )}
     </div>
   );
 }
 
+/** Sale Contract of a sale result in Edit: the chosen or stored file, and [Choose File]. */
+export function SaleContractFileField({
+  detail: d,
+  resultForm,
+  editable,
+  inputLike,
+  onPreview,
+}: {
+  detail: BrokerageContract;
+  resultForm: Pick<SaleResultFormState, 'file' | 'choose'>;
+  editable: boolean;
+  /** The purchase design draws the file name in a white box, like an input. */
+  inputLike?: boolean;
+  onPreview: (url: string) => void;
+}) {
+  const { dialog } = useNotify();
+  const input = useRef<HTMLInputElement>(null);
+  const { file } = resultForm;
+  const stored = d.saleResult?.tradeContractFile;
+  const fileName = file?.name ?? stored?.fileNm ?? stored?.fileUnqId;
+
+  const choose = (chosen?: File) => {
+    if (!chosen) return;
+    if (!isAttachable(chosen))
+      dialog.warning({ content: bc('errors.fileTypePopup'), okCancel: false });
+    else resultForm.choose(chosen);
+  };
+
+  return (
+    <Field label={bc('saleResult.file')}>
+      <div className={styles.pickRow}>
+        <div className={inputLike ? styles.fileBox : styles.readonlyBox}>
+          {!file && stored?.previewUrl ? (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => onPreview(stored.previewUrl!)}
+            >
+              {fileName}
+            </button>
+          ) : (
+            (fileName ?? '-')
+          )}
+        </div>
+        <ActionButton
+          intent="quaternary"
+          appearance="outlined"
+          disabled={!editable}
+          onClick={() => input.current?.click()}
+        >
+          {bc('chooseFile')}
+        </ActionButton>
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={COPY_EXTENSIONS.map((extension) => `.${extension}`).join(',')}
+          aria-label={bc('saleResult.file')}
+          onChange={(e) => {
+            choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </div>
+    </Field>
+  );
+}
+
 /** `boxed`: Edit draws the two values as disabled inputs. */
 export function ListingTable({ detail: d, boxed }: { detail: BrokerageContract; boxed?: boolean }) {
   const listing = listingInfo(d);
-  const value = (text: string) => (boxed ? <div className={styles.readonlyBox}>{text}</div> : text);
+  const value = (text: string, width = '') =>
+    boxed ? <div className={`${styles.readonlyBox} ${width}`}>{text}</div> : text;
   return (
     <div className={form.table}>
       <div className={form.row}>
         <Field label={bc('listing.status')}>{value(listing.status)}</Field>
-        <Field label={bc('listing.startDate')}>{value(listing.startDate)}</Field>
+        <Field label={bc('listing.startDate')}>{value(listing.startDate, styles.date)}</Field>
       </div>
     </div>
   );
@@ -206,11 +292,13 @@ export function FeeConfirmation({
   rows: FeeRow[];
   /** "Payment confirmed" / "No fee, …" above the table. */
   withNotes?: boolean;
+  /** Edit draws the fee in a disabled input, with what explains it under the box. */
   boxed?: boolean;
   onPaid?: (row: FeeRow, paidDate: string) => void;
 }) {
   const [dates, setDates] = useState<Record<string, Dayjs | null>>({});
-  const skipped = isFeeSkipped(d);
+  // Without a fee of its own the contract still lists the fees of its extension annexes.
+  const skipped = isFeeSkipped(d) && rows.length === 0;
   const summary = feeSummary(
     d,
     annexes.map((annex) => annex.detail),
@@ -235,7 +323,7 @@ export function FeeConfirmation({
           onChange={(value) => setDates((prev) => ({ ...prev, [row.feeId]: value }))}
         />
         <ActionButton
-          intent="quaternary"
+          intent="secondary"
           appearance="outlined"
           disabled={!date}
           onClick={() => onPaid(row, date!.format('YYYY-MM-DD'))}
@@ -246,6 +334,24 @@ export function FeeConfirmation({
     );
   };
 
+  const feeLine = (
+    <span className={styles.inline}>
+      {summary.main}
+      {/* The reason of a skipped fee goes under the box, not into it. */}
+      {summary.faint && !(boxed && skipped) && (
+        <span className={styles.faint}>{summary.faint}</span>
+      )}
+    </span>
+  );
+  const underFee = [
+    ...(boxed && skipped && summary.faint ? [summary.faint] : []),
+    ...summary.notes,
+  ].map((note) => (
+    <div key={note} className={styles.feeNote}>
+      {note}
+    </div>
+  ));
+
   return (
     <section>
       <SubTitle number={number} title={title} />
@@ -254,24 +360,24 @@ export function FeeConfirmation({
       <div className={form.table}>
         <div className={form.row}>
           <Field label={bc('brokerageFee')}>
-            <div className={boxed ? styles.readonlyBox : undefined}>
-              <span className={styles.inline}>
-                {summary.main}
-                {summary.faint && <span className={styles.faint}>{summary.faint}</span>}
-              </span>
-              {summary.notes.map((note) => (
-                <div key={note} className={styles.feeNote}>
-                  {note}
-                </div>
-              ))}
-            </div>
+            {boxed ? (
+              <>
+                <div className={styles.readonlyBox}>{feeLine}</div>
+                {underFee}
+              </>
+            ) : (
+              <div>
+                {feeLine}
+                {underFee}
+              </div>
+            )}
           </Field>
         </div>
         {!skipped && rows.length > 0 && (
           <div className={form.row}>
             <Field label={bc('fee.paymentConfirmation')}>
               <div className={styles.schedule}>
-                <table>
+                <table className={styles.columns}>
                   <thead>
                     <tr>
                       <th>{bc('schedule.type')}</th>

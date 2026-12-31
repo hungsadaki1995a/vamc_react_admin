@@ -12,6 +12,7 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { apiValidationErrors, errorMessage } from '@/utils/system-utils';
+import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { useAboutHistory, useDeleteAboutHistory, useSaveAboutHistory } from './use-history';
 import styles from './history-management.module.scss';
 
@@ -77,12 +78,7 @@ export default function HistoryModal({ pstNo, canWrite, onClose }: HistoryModalP
 
   if (pstNo !== null && !data) {
     return (
-      <SysFormModal
-        width={1200}
-        open
-        title={t('messages.content.history.editTitle')}
-        onCancel={onClose}
-      >
+      <SysFormModal width={1200} open title={t('content.editHistory')} onCancel={onClose}>
         {isError ? <div>{t('messages.content.history.loadFailed')}</div> : null}
       </SysFormModal>
     );
@@ -101,7 +97,8 @@ function HistoryForm({
 }) {
   const { t } = useTranslation();
   const isCreate = item === null;
-  const { toast, dialog } = useNotify();
+  const { toast } = useNotify();
+  const { confirm } = useSysDialogs();
   const save = useSaveAboutHistory();
   const remove = useDeleteAboutHistory();
   const schema = useMemo(() => createHistorySchema(t), [t]);
@@ -148,13 +145,10 @@ function HistoryForm({
 
   const askDelete = () => {
     if (!item) return;
-    dialog.warning({
-      title: t('messages.content.history.deleteTitle'),
-      okCancel: true,
-      cancelText: t('common.cancel'),
+    confirm({
       content: t('messages.content.history.confirmDelete'),
       okText: t('common.delete'),
-      okType: 'danger',
+      danger: true,
       onOk: async () => {
         try {
           await remove.mutateAsync(item.pstNo);
@@ -169,13 +163,11 @@ function HistoryForm({
 
   const counter = (value = '') => (
     <span className={styles.counter}>
-      {t('messages.content.history.counter', { count: value.length, max: CONTENT_MAX })}
+      {value.length} / {CONTENT_MAX} {t('content.characters')}
     </span>
   );
 
-  const title = t(
-    isCreate ? 'messages.content.history.registerTitle' : 'messages.content.history.editTitle',
-  );
+  const title = isCreate ? t('content.registerHistory') : t('content.editHistory');
 
   return (
     <SysFormModal
@@ -199,17 +191,17 @@ function HistoryForm({
       }
     >
       <SysFieldGrid columns={1}>
-        <SysField label={t('messages.content.history.year')} required error={errors.year?.message}>
+        <SysField label={t('content.year')} required error={errors.year?.message}>
           <Controller
             name="year"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label={t('messages.content.history.year')}
+                aria-label={t('content.year')}
                 value={field.value}
                 maxLength={4}
                 inputMode="numeric"
-                placeholder={t('messages.content.history.example', { value: '2014' })}
+                placeholder={t('common.exampleValue', { value: '2014' })}
                 disabled={!canWrite}
                 onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
                 onBlur={field.onBlur}
@@ -217,20 +209,16 @@ function HistoryForm({
             )}
           />
         </SysField>
-        <SysField
-          label={t('messages.content.history.periodVn')}
-          required
-          error={errors.periodVn?.message}
-        >
+        <SysField label={t('content.periodLabelVn')} required error={errors.periodVn?.message}>
           <Controller
             name="periodVn"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label={t('messages.content.history.periodVn')}
+                aria-label={t('content.periodLabelVn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder={t('messages.content.history.example', { value: 'Năm 2013' })}
+                placeholder={t('common.exampleValue', { value: 'Năm 2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -238,16 +226,16 @@ function HistoryForm({
             )}
           />
         </SysField>
-        <SysField label={t('messages.content.history.periodEn')} error={errors.periodEn?.message}>
+        <SysField label={t('content.periodLabelEn')} error={errors.periodEn?.message}>
           <Controller
             name="periodEn"
             control={control}
             render={({ field }) => (
               <TextInput
-                aria-label={t('messages.content.history.periodEn')}
+                aria-label={t('content.periodLabelEn')}
                 value={field.value}
                 maxLength={PERIOD_MAX}
-                placeholder={t('messages.content.history.example', { value: '2013' })}
+                placeholder={t('common.exampleValue', { value: '2013' })}
                 disabled={!canWrite}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -256,7 +244,7 @@ function HistoryForm({
           />
         </SysField>
         <SysField
-          label={t('messages.content.history.contentVn')}
+          label={t('common.contentVn')}
           required
           error={errors.contentVn?.message}
           hint={counter(contentVn)}
@@ -266,7 +254,7 @@ function HistoryForm({
             control={control}
             render={({ field }) => (
               <TextArea
-                aria-label={t('messages.content.history.contentVn')}
+                aria-label={t('common.contentVn')}
                 className={styles.content}
                 rows={3}
                 value={field.value}
@@ -279,7 +267,7 @@ function HistoryForm({
           />
         </SysField>
         <SysField
-          label={t('messages.content.history.contentEn')}
+          label={t('common.contentEn')}
           error={errors.contentEn?.message}
           hint={counter(contentEn)}
         >
@@ -288,7 +276,7 @@ function HistoryForm({
             control={control}
             render={({ field }) => (
               <TextArea
-                aria-label={t('messages.content.history.contentEn')}
+                aria-label={t('common.contentEn')}
                 className={styles.content}
                 rows={3}
                 value={field.value}

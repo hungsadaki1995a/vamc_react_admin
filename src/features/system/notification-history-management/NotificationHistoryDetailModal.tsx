@@ -1,6 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import TextInput from '@/components/inputs/TextInput';
-import { NOTI_CHANNEL_LABELS, NOTI_RECIPIENT_LABELS } from '@/api/system/notification-api';
+import { NOTI_CHANNEL_LABELS, getNotiRecipientLabels } from '@/api/system/notification-api';
 import { ResultBadge } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { formatSysDateTime } from '@/utils/system-utils';
@@ -24,50 +25,51 @@ export default function NotificationHistoryDetailModal({
   logId: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const { data, isFetching, isError, error } = useNotificationHistory(logId);
   const failed = data?.sndngScsYn === 'N';
 
   return (
-    <SysFormModal width={960} open title="Notification Send Detail" onCancel={onClose}>
+    <SysFormModal width={960} open title={t('system.notificationSendDetail')} onCancel={onClose}>
       <LoadingSpinner spinning={isFetching}>
         {isError && <p className={styles.errorText}>{error.message}</p>}
         <SysFieldGrid columns={3}>
-          <SysField label="Sent At">
+          <SysField label={t('system.sentAt')}>
             <ReadOnly
               value={data ? formatSysDateTime(data.notiSndngDt, { withSeconds: true }) : undefined}
             />
           </SysField>
-          <SysField label="Send Result">
+          <SysField label={t('system.sendResult')}>
             <ResultBadge value={data?.sndngScsYn} />
           </SysField>
-          <SysField label="Channel">
+          <SysField label={t('system.channel')}>
             <ReadOnly
               value={data ? (NOTI_CHANNEL_LABELS[data.notiMediaSe] ?? data.notiMediaSe) : undefined}
             />
           </SysField>
-          <SysField label="Service">
+          <SysField label={t('system.service')}>
             <ReadOnly value={data?.notiSrvcNm} />
           </SysField>
-          <SysField label="Code">
+          <SysField label={t('system.code')}>
             <ReadOnly value={data?.notiTmplCd} />
           </SysField>
-          <SysField label="Recipient Type">
+          <SysField label={t('system.recipientType')}>
             <ReadOnly
-              value={data?.notiRcvrSeCd ? NOTI_RECIPIENT_LABELS[data.notiRcvrSeCd] : undefined}
+              value={data?.notiRcvrSeCd ? getNotiRecipientLabels()[data.notiRcvrSeCd] : undefined}
             />
           </SysField>
-          <SysField label="Recipient" span="full">
+          <SysField label={t('system.recipient')} span="full">
             <ReadOnly value={data?.notiRcvrAddr} />
           </SysField>
           {failed && (
-            <SysField label="Failure Reason" span="full">
+            <SysField label={t('system.failureReason')} span="full">
               <div className={`${styles.valueBox} ${styles.failText}`}>{data?.failRsn || '-'}</div>
             </SysField>
           )}
-          <SysField label="Title" span="full">
+          <SysField label={t('common.title')} span="full">
             <ReadOnly value={data?.notiTtl} />
           </SysField>
-          <SysField label="Content" span="full">
+          <SysField label={t('common.content')} span="full">
             {/* Plain text: the stored content may be HTML from the sender. Long content scrolls. */}
             <div className={`${styles.valueBox} ${styles.contentBox}`}>{data?.notiCn || '-'}</div>
           </SysField>

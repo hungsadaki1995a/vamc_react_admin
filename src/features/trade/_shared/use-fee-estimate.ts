@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useApiQuery } from '@/hooks/use-api-query';
-import { purchaseFeeEstimate } from '@/api/trade/trade-api';
+import { brokerageFeeEstimate } from '@/api/trade/trade-api';
 
-// Read hooks only Debt Purchase Brokerage Application needs (VPA050101P01); the others are in
-// `_shared/use-application-details`.
+// Estimated fee of the price typed in Debt Purchase / Sale Brokerage Application (VPA050101P01, VPA050102P01).
 
 /** The value once it has stopped changing for `delay` ms (no request per key typed). */
 export function useSettled<T>(value: T, delay = 400): T {
@@ -15,10 +14,14 @@ export function useSettled<T>(value: T, delay = 400): T {
   return settled;
 }
 
-/** Estimated fee of a desired purchase price; skipped without a price. */
-export const usePurchaseFeeEstimate = (price: number | undefined, crncCd: string) =>
+/** Estimated fee of a desired purchase / sale price; skipped without a price. */
+export const useFeeEstimate = (
+  kind: 'purchase' | 'sale',
+  price: number | undefined,
+  crncCd: string,
+) =>
   useApiQuery(
-    ['trade', 'form', 'purchase-fee', price, crncCd],
-    () => purchaseFeeEstimate(price as number, crncCd),
+    ['trade', 'form', 'fee', kind, price, crncCd],
+    () => brokerageFeeEstimate(kind, price as number, crncCd),
     { enabled: price !== undefined && price > 0, staleTime: 60_000 },
   );

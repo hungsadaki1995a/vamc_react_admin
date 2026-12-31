@@ -119,13 +119,17 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
   };
 
   const editable = canWrite && !readOnly;
-  const title = isCreate ? 'Register Terms' : readOnly ? 'Terms Detail' : 'Edit Terms';
+  const title = isCreate
+    ? t('system.registerTerms')
+    : readOnly
+      ? t('system.termsDetail')
+      : t('system.editTerms');
 
   return (
     <SysFormModal
       open
       title={title}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={editable ? () => void handleSubmit() : undefined}
       submitting={createTerms.isPending || updateTerms.isPending}
       onCancel={onClose}
@@ -133,13 +137,13 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
         !isCreate &&
         editable && (
           <SysButton look="danger" loading={deleteTerms.isPending} onClick={handleDelete}>
-            Delete
+            {t('common.delete')}
           </SysButton>
         )
       }
     >
       <SysFieldGrid columns={2}>
-        <SysField label="Terms Type" required error={errors.type}>
+        <SysField label={t('system.termsType')} required error={errors.type}>
           <AppSelect<TermsType>
             className={styles.fullWidth}
             options={typeOptions}
@@ -148,7 +152,7 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
             onChange={(v) => change('type', v)}
           />
         </SysField>
-        <SysField label="Effective Date" required error={errors.effectiveDate}>
+        <SysField label={t('system.effectiveDate')} required error={errors.effectiveDate}>
           <AppDatePicker
             className={styles.fullWidth}
             format={SYS_DATE_FORMAT}
@@ -159,7 +163,7 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
             onChange={(d) => change('effectiveDate', d)}
           />
         </SysField>
-        <SysField label="Content (VN)" required span="full" error={errors.content}>
+        <SysField label={t('common.contentVn')} required span="full" error={errors.content}>
           <TextArea
             rows={7}
             value={values.content}
@@ -168,7 +172,7 @@ function TermsFormModal({ detail, typeOptions, canWrite, onClose }: TermsFormMod
             onChange={(e) => change('content', e.target.value)}
           />
         </SysField>
-        <SysField label="Content (EN)" span="full" error={errors.contentEn}>
+        <SysField label={t('common.contentEn')} span="full" error={errors.contentEn}>
           <TextArea
             rows={7}
             value={values.contentEn}
@@ -193,6 +197,7 @@ interface TermsModalProps {
 
 /** Loads the detail (content) before opening the edit / detail form. */
 export function TermsModal({ termsId, typeOptions, canWrite, onClose }: TermsModalProps) {
+  const { t } = useTranslation();
   const { data, isError, error } = useTermsPolicy(termsId);
   if (termsId === null)
     return (
@@ -214,7 +219,7 @@ export function TermsModal({ termsId, typeOptions, canWrite, onClose }: TermsMod
       />
     );
   return (
-    <SysFormModal open title="Terms Detail" onCancel={onClose}>
+    <SysFormModal open title={t('system.termsDetail')} onCancel={onClose}>
       <div className={styles.loading}>{isError ? errorMessage(error) : <LoadingSpinner />}</div>
     </SysFormModal>
   );

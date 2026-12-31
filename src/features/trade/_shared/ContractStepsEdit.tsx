@@ -7,12 +7,12 @@ import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { useNotify } from '@/hooks/use-notify';
 import { approverStepOf } from '@/api/common/approval-api';
-import type { BrokerageContract } from '@/api/trade/brokerage-contract-api';
+import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { TRADE_CONTRACT_KIND, tradeProcessCode } from '@/api/trade/trade-api';
 import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
 import { errorMessage } from '@/utils/system-utils';
 import { CollapsibleBlock } from './ApplicationFields';
-import { common } from './application-display';
+import { common, moneyText } from './application-display';
 import { ContractStepper, ContractSummary, SubTitle } from './BrokerageContractParts';
 import BrokerageContractHistory from './BrokerageContractHistory';
 import BrokerageContractView from './BrokerageContractView';
@@ -25,12 +25,14 @@ import {
 } from './brokerage-contract-display';
 import DiscontinueRows from './DiscontinueRows';
 import ExecutedCopySection from './ExecutedCopySection';
+import PurchaseSaleResultSection from './PurchaseSaleResultSection';
 import {
   anyDate,
   annexState,
   discontinuationText,
   feeRows,
   isExpired,
+  isFeeSkipped,
   isTerminationApproved,
   terminationReasonText,
 } from './sale-contract-display';
@@ -62,9 +64,12 @@ import { useContractApprovalHistories } from './use-trade-contract-actions';
 import type { ContractFocus } from './BrokerageContractForm';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
+import styles from './brokerage-contract.module.scss';
 
-// Edit Debt Sale Brokerage Contract after the draft step (VPA050202P01, design 5029:179090 sale result and
-// extension annex, 5029:179988 fee, 5029:180531 termination confirmation). Step 1 is BrokerageContractForm.
+// Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
+// termination confirmation and the extension annex of a sale contract. Purchase design 5029:170718, 5029:171008,
+// 5029:171446; sale design 5029:179090, 5029:179988. Step 4 of both follows the purchase design (5029:171446), a
+// sale contract adding its End Date. Step 1 is BrokerageContractForm.
 
 type SubPopup = 'history' | 'annexApprover' | 'terminationApprover' | 'preview';
 
@@ -89,13 +94,15 @@ function DaysBadge({ detail }: { detail: BrokerageContract }) {
   return days && <StatusBadge color={days.color}>{days.text}</StatusBadge>;
 }
 
-export default function SaleContractEdit({
+export default function ContractStepsEdit({
+  kind,
   id,
   detail: d,
   canWrite,
   focus,
   onClose,
 }: {
+  kind: BrokerageKind;
   id: string;
   detail: BrokerageContract;
   canWrite: boolean;
@@ -104,11 +111,13 @@ export default function SaleContractEdit({
 }) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
-  const member = useBrokerageMember('sale', id).data ?? undefined;
-  const histories = useContractApprovalHistories(TRADE_CONTRACT_KIND.sale, id).data ?? [];
+  const sale = kind === 'sale';
+  const member = useBrokerageMember(kind, id).data ?? undefined;
+  const histories = useContractApprovalHistories(TRADE_CONTRACT_KIND[kind], id).data ?? [];
+  // A purchase contract lists no annex.
   const { annexes, loading } = useContractAnnexes(d);
   const files = useContractFiles();
-  const discontinuation = useDiscontinuation('sale', id);
+  const discontinuation = useDiscontinuation(kind, id);
   const saveAnnex = useSaveContractDraft();
   const saveResult = useSaveSaleResult();
   const registerResult = useRegisterSaleResult();
@@ -151,18 +160,23 @@ export default function SaleContractEdit({
       ));
 
   const annexForm = useAnnexForm(open?.detail, d);
-  const resultForm = useSaleResultForm(d);
-  const terminationForm = useTerminationForm(d);
+  const resultForm = useSaleResultForm(d, kind);
+  const terminationForm = useTerminationForm(d, kind);
 
   const resultEditable =
     step === 1
       ? can('SAVE_SALE_RESULT') || can('REGISTER_SALE_RESULT')
       : step === 2 && can('EDIT_SALE_RESULT') && d.saleResult?.editable !== false;
+  const terminationStatus = d.termination?.docStatusCd || 'NOT_STARTED';
+  // A confirmation not started yet is open even without SAVE_TERMINATION: the server checks [Save].
   const terminationEditable =
     step === 3 &&
-    can('SAVE_TERMINATION') &&
+    canWrite &&
+    (terminationStatus === 'NOT_STARTED' ||
+      can('SAVE_TERMINATION') ||
+      terminationForm.documentNoMissing) &&
     !isTerminationApproved(d) &&
-    d.termination?.docStatusCd !== 'IN_APPROVAL';
+    terminationStatus !== 'IN_APPROVAL';
 
   const rows = feeRows(
     d,
@@ -209,8 +223,25 @@ export default function SaleContractEdit({
 
   const register = () => {
     if (!resultForm.validate()) return;
+    const purchase = d.saleResult?.purchaseResult;
+    const { differs } = resultForm;
     dialog.confirm({
-      content: bc('messages.confirmRegister'),
+      content: (
+        <>
+          {bc(sale ? 'messages.confirmRegister' : 'purchase.confirmRegister')}
+          {purchase && (differs.price || differs.date) && (
+            <div className={styles.warning} role="alert">
+              {bc('saleResult.differs', { no: purchase.srvcCtrtNo || purchase.srvcCtrtCd })}
+              {differs.price && (
+                <div>{`${bc('finalPrice')}: ${moneyText(purchase.rltrPrc, purchase.crncCd)}`}</div>
+              )}
+              {differs.date && (
+                <div>{`${bc('saleResult.contractDate')}: ${anyDate(purchase.trdCnclsDt)}`}</div>
+              )}
+            </div>
+          )}
+        </>
+      ),
       okText: bc('confirm.register'),
       onOk: async () => {
         const done = await run(
@@ -224,11 +255,11 @@ export default function SaleContractEdit({
 
   const onPaid = (row: FeeRow, paidDt: string) =>
     dialog.confirm({
-      content: bc('messages.confirmPaidSale'),
+      content: bc('messages.confirmFeePaid'),
       okText: bc('actions.PAID'),
       onOk: async () => {
         await run(
-          () => pay.mutateAsync({ kind: 'sale', id: row.ownerId, feeId: row.feeId, paidDt }),
+          () => pay.mutateAsync({ kind, id: row.ownerId, feeId: row.feeId, paidDt }),
           bc('messages.paid'),
         );
       },
@@ -249,9 +280,18 @@ export default function SaleContractEdit({
     let work: () => Promise<unknown>;
     if (step === 3) {
       if (!terminationForm.validate()) return;
-      work = () => saveEnd.mutateAsync({ id, body: terminationForm.body() });
+      work = () =>
+        saveEnd.mutateAsync({
+          kind,
+          id,
+          documentNo: terminationForm.documentNo(),
+          body: terminationForm.body(),
+        });
     } else {
-      const withResult = resultEditable && resultForm.dirty;
+      // A purchase contract stores its sale result on every [Save], a sale contract only what was typed.
+      const withResult = resultEditable && (!sale || resultForm.dirty);
+      // Once registered, no value of a purchase sale result can be cleared.
+      if (!sale && withResult && step === 2 && !resultForm.validate()) return;
       // An untouched annex is left alone when only the sale result was typed.
       const withAnnex = annexEditable && (annexForm.dirty || !withResult);
       if (withAnnex && !annexForm.validate()) return;
@@ -301,19 +341,24 @@ export default function SaleContractEdit({
   };
   const resultSection: Section = {
     key: 'result',
-    render: (number) => (
-      <SaleResultSection
-        number={number}
-        detail={d}
-        resultForm={resultForm}
-        registered={step === 2}
-        editable={resultEditable}
-        canRegister={step === 1 && can('REGISTER_SALE_RESULT')}
-        registering={registerResult.isPending}
-        onRegister={register}
-        onPreview={files.preview}
-      />
-    ),
+    render: (number) => {
+      const props = {
+        number,
+        detail: d,
+        resultForm,
+        registered: step === 2,
+        editable: resultEditable,
+        canRegister: step === 1 && can('REGISTER_SALE_RESULT'),
+        registering: registerResult.isPending,
+        onRegister: register,
+        onPreview: files.preview,
+      };
+      return sale ? (
+        <SaleResultSection {...props} />
+      ) : (
+        <PurchaseSaleResultSection {...props} onDownload={files.download} />
+      );
+    },
   };
   const listingSection: Section = {
     key: 'listing',
@@ -344,8 +389,10 @@ export default function SaleContractEdit({
           detail={d}
           annexes={annexes}
           rows={rows}
-          withNotes
-          boxed
+          // No note above the table while the fee is being collected (design 5029:179988, 5029:171008).
+          withNotes={step === 3}
+          // Boxed while a sale contract collects its fee; otherwise only a "No" is.
+          boxed={(sale && step === 2) || isFeeSkipped(d)}
           onPaid={step === 2 && canPay ? onPaid : undefined}
         />
       ),
@@ -354,6 +401,7 @@ export default function SaleContractEdit({
     key: 'termination',
     render: (number) => (
       <TerminationDraftSection
+        kind={kind}
         number={number}
         detail={d}
         histories={histories}
@@ -368,6 +416,7 @@ export default function SaleContractEdit({
     key: 'final',
     render: (number) => (
       <TerminationFinalSection
+        kind={kind}
         number={number}
         detail={d}
         canUpload={can('UPLOAD_TERMINATION_COPY') || can('REPLACE_TERMINATION_COPY')}
@@ -382,7 +431,7 @@ export default function SaleContractEdit({
     if (open || canCreate) sections.push(annexSection, resultSection);
     else if (annexes.length) sections.push(resultSection, annexSection);
     else sections.push(resultSection);
-    sections.push(listingSection);
+    if (sale) sections.push(listingSection);
     if (afterExecution.length) sections.push(feeSection);
   } else if (step === 2) {
     sections.push(feeSection, resultSection);
@@ -415,9 +464,9 @@ export default function SaleContractEdit({
     </div>
   );
 
-  const title = bc('sale.editTitle');
+  const title = bc(`${kind}.editTitle`);
   const annexApprovalCode = tradeProcessCode('sale', 'ANX');
-  const endApprovalCode = tradeProcessCode('sale', 'END');
+  const endApprovalCode = tradeProcessCode(kind, 'END');
   const approverCode =
     sub === 'annexApprover'
       ? annexApprovalCode
@@ -447,17 +496,16 @@ export default function SaleContractEdit({
             </ActionButton>
           </div>
 
-          <ContractSummary kind="sale" detail={d} member={member} />
-          <ContractStepper kind="sale" detail={d} onSelect={goTo} />
+          <ContractSummary kind={kind} detail={d} member={member} />
+          <ContractStepper kind={kind} detail={d} onSelect={goTo} />
 
-          {(step === 1 || step === 2) && (
-            <DiscontinueRows
-              kind="sale"
-              detail={d}
-              allowed={can('DISCONTINUE')}
-              discontinuation={discontinuation}
-            />
-          )}
+          {/* Step 4 keeps the status row, without [Discontinue Contract]. */}
+          <DiscontinueRows
+            kind={kind}
+            detail={d}
+            allowed={step < 3 && can('DISCONTINUE')}
+            discontinuation={discontinuation}
+          />
 
           <LoadingSpinner spinning={loading}>
             <div ref={content} className={form.content}>
@@ -467,8 +515,8 @@ export default function SaleContractEdit({
                 </div>
               ))}
 
-              {/* The signed contract of step 1 can still be replaced. */}
-              {can('REPLACE_EXECUTED_COPY') && (
+              {/* The signed contract of step 1 can still be replaced, until Step 4. */}
+              {can('REPLACE_EXECUTED_COPY') && step < 3 && (
                 <div data-section="drafting">
                   <CollapsibleBlock
                     blockRef={() => {}}
@@ -479,7 +527,7 @@ export default function SaleContractEdit({
                     onToggle={() => setDraftingOpen((value) => !value)}
                   >
                     <ExecutedCopySection
-                      kind="sale"
+                      kind={kind}
                       detail={d}
                       number={1}
                       onPreview={files.preview}
@@ -494,7 +542,7 @@ export default function SaleContractEdit({
 
       {sub === 'history' && (
         <BrokerageContractHistory
-          kind="sale"
+          kind={kind}
           id={id}
           number={d.srvcCtrtNo || d.srvcCtrtCd}
           status={d.progressLabelCd ? progressText(d.progressLabelCd) : '-'}
@@ -503,13 +551,13 @@ export default function SaleContractEdit({
       )}
       {sub === 'preview' && (
         <BrokerageContractView
-          kind="sale"
+          kind={kind}
           detail={d}
           member={member}
-          documentNo={d.ctrDocNum}
+          documentNo={terminationForm.documentNo() ?? d.ctrDocNum}
           termination={{
             reason: terminationReasonText(terminationForm.values.reason),
-            endDate: anyDate(terminationForm.values.endDate),
+            endDate: sale ? anyDate(terminationForm.values.endDate) : undefined,
             discontinuation: discontinued ? discontinuationText(d) : undefined,
           }}
           onClose={close}

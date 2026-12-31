@@ -18,7 +18,7 @@ import {
   SysFormSection,
 } from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
-import { USE_YN_RADIO_OPTIONS } from '@/config/sys-constants';
+import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
@@ -91,6 +91,7 @@ function StepRoleSelect({
   disabled: boolean;
   onChange: (roleId: string) => void;
 }) {
+  const { t } = useTranslation();
   const { data: roles = [], isFetching } = useActiveRoles(row.roleGroupId || null);
   const options = roles.map((role) => ({
     value: role.roleId,
@@ -98,12 +99,12 @@ function StepRoleSelect({
   }));
   // A stored role that is no longer active still shows its code instead of a blank select
   if (row.roleId && !isFetching && !options.some((o) => o.value === row.roleId)) {
-    options.push({ value: row.roleId, label: `${row.roleId} (inactive)` });
+    options.push({ value: row.roleId, label: t('system.inactiveOption', { name: row.roleId }) });
   }
   return (
     <AppSelect<string>
       className={styles.fullWidth}
-      placeholder={row.roleGroupId ? 'Select role' : 'Select a group first'}
+      placeholder={row.roleGroupId ? t('system.selectRole') : t('system.selectAGroupFirst')}
       options={options}
       value={row.roleId || undefined}
       loading={isFetching}
@@ -263,17 +264,17 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
   };
 
   const title = isCreate
-    ? 'Register Approval Process'
+    ? t('system.registerApprovalProcess')
     : editable
-      ? 'Edit Approval Process'
-      : 'Approval Process Detail';
+      ? t('system.editApprovalProcess')
+      : t('system.approvalProcessDetail');
 
   return (
     <SysFormModal
       open
       width={1200}
       title={title}
-      submitText={isCreate ? 'Register' : 'Edit'}
+      submitText={isCreate ? t('common.register') : t('common.edit')}
       onSubmit={editable ? () => void handleSubmit() : undefined}
       submitting={createProcess.isPending || updateProcess.isPending}
       onCancel={onClose}
@@ -286,15 +287,15 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
         !isCreate &&
         editable && (
           <SysButton look="danger" loading={deleteProcess.isPending} onClick={handleDelete}>
-            Delete
+            {t('common.delete')}
           </SysButton>
         )
       }
     >
-      <SysFormSection title="Process">
+      <SysFormSection title={t('system.process')}>
         <SysFieldGrid columns={3}>
           <SysField
-            label="Process Code"
+            label={t('system.processCode')}
             required
             error={errors.atrzProcCd}
             hint={isCreate ? t('messages.system.approvalProcess.codeHint') : undefined}
@@ -302,12 +303,12 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
             <TextInput
               value={values.atrzProcCd}
               maxLength={PROCESS_CODE_MAX}
-              placeholder="e.g. PROC_MBR_JOIN"
+              placeholder={t('common.exampleValue', { value: 'PROC_MBR_JOIN' })}
               disabled={!isCreate}
               onChange={(e) => change('atrzProcCd', e.target.value.toUpperCase())}
             />
           </SysField>
-          <SysField label="Process Name" required error={errors.atrzProcNm}>
+          <SysField label={t('system.processName')} required error={errors.atrzProcNm}>
             <TextInput
               value={values.atrzProcNm}
               maxLength={PROCESS_NAME_MAX}
@@ -315,9 +316,9 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
               onChange={(e) => change('atrzProcNm', e.target.value)}
             />
           </SysField>
-          <SysField label="Use" required error={errors.useYn}>
+          <SysField label={t('system.use')} required error={errors.useYn}>
             <AppRadio.Group
-              options={USE_YN_RADIO_OPTIONS}
+              options={getUseYnRadioOptions()}
               value={values.useYn}
               disabled={!editable}
               onChange={(e) => change('useYn', e.target.value as YesNo)}
@@ -327,7 +328,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
       </SysFormSection>
 
       <SysFormSection
-        title="Steps"
+        title={t('system.steps')}
         actions={
           editable && (
             <SysButton
@@ -335,7 +336,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
               disabled={rows.length >= MAX_STEPS}
               onClick={() => updateRows([...rows, newRow()])}
             >
-              Add Step
+              {t('system.addStep')}
             </SysButton>
           )
         }
@@ -344,12 +345,12 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
           <table className={styles.stepsTable}>
             <thead>
               <tr>
-                <th className={styles.stepNo}>Step</th>
-                <th>Step Name</th>
-                <th>Role Group</th>
-                <th>Role</th>
-                <th>Return on Rejection</th>
-                {editable && <th className={styles.stepActions}>Order</th>}
+                <th className={styles.stepNo}>{t('system.step')}</th>
+                <th>{t('system.stepName')}</th>
+                <th>{t('system.roleGroup')}</th>
+                <th>{t('system.role')}</th>
+                <th>{t('system.returnOnRejection')}</th>
+                {editable && <th className={styles.stepActions}>{t('common.order')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -360,7 +361,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                     <TextInput
                       value={row.stpNm}
                       maxLength={STEP_NAME_MAX}
-                      placeholder="e.g. RCPT, PRCS"
+                      placeholder={t('common.exampleValue', { value: 'RCPT, PRCS' })}
                       readOnly={!editable}
                       onChange={(e) => changeRow(index, { stpNm: e.target.value })}
                     />
@@ -368,7 +369,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                   <td className={styles.stepRole}>
                     <AppSelect<string>
                       className={styles.fullWidth}
-                      placeholder="Select group"
+                      placeholder={t('common.selectGroup')}
                       options={groupOptions}
                       value={row.roleGroupId || undefined}
                       disabled={!editable}
@@ -386,10 +387,11 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                     <AppSelect<number>
                       className={styles.fullWidth}
                       options={[
-                        { value: 0, label: 'None' },
-                        ...rows
-                          .slice(0, index)
-                          .map((_, i) => ({ value: i + 1, label: `Step ${i + 1}` })),
+                        { value: 0, label: t('system.none') },
+                        ...rows.slice(0, index).map((_, i) => ({
+                          value: i + 1,
+                          label: t('system.stepNo', { no: i + 1 }),
+                        })),
                       ]}
                       value={row.rjctStpNo ?? 0}
                       disabled={!editable || index === 0}
@@ -401,7 +403,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                       <button
                         type="button"
                         className={styles.iconButton}
-                        aria-label={`Move step ${index + 1} up`}
+                        aria-label={t('system.moveStepUp', { no: index + 1 })}
                         disabled={index === 0}
                         onClick={() => moveRow(index, -1)}
                       >
@@ -410,7 +412,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                       <button
                         type="button"
                         className={styles.iconButton}
-                        aria-label={`Move step ${index + 1} down`}
+                        aria-label={t('system.moveStepDown', { no: index + 1 })}
                         disabled={index === rows.length - 1}
                         onClick={() => moveRow(index, 1)}
                       >
@@ -419,7 +421,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
                       <button
                         type="button"
                         className={styles.iconButton}
-                        aria-label={`Remove step ${index + 1}`}
+                        aria-label={t('system.removeStep', { no: index + 1 })}
                         disabled={rows.length === 1}
                         onClick={() => updateRows(rows.filter((_, i) => i !== index))}
                       >
@@ -447,6 +449,7 @@ interface ApprovalProcessModalProps {
 
 /** Loads the process with its steps before opening the form. */
 export function ApprovalProcessModal({ atrzProcId, canWrite, onClose }: ApprovalProcessModalProps) {
+  const { t } = useTranslation();
   const { data, isError, error } = useApprovalProcess(atrzProcId);
   if (atrzProcId === null)
     return <ApprovalProcessFormModal detail={null} canWrite={canWrite} onClose={onClose} />;
@@ -460,7 +463,7 @@ export function ApprovalProcessModal({ atrzProcId, canWrite, onClose }: Approval
       />
     );
   return (
-    <SysFormModal open title="Approval Process Detail" onCancel={onClose}>
+    <SysFormModal open title={t('system.approvalProcessDetail')} onCancel={onClose}>
       <div className={styles.loading}>{isError ? errorMessage(error) : <LoadingSpinner />}</div>
     </SysFormModal>
   );

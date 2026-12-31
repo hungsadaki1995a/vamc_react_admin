@@ -4,6 +4,7 @@ import Popup from '@/components/common/popup/Popup';
 import TextInput from '@/components/inputs/TextInput';
 import { useApiMutation } from '@/hooks/use-api-mutation';
 import { changePwd } from '@/api/system/user-password-api';
+import { PASSWORD_POLICY_REGEX } from '../password-policy';
 
 const { Text } = Typography;
 
@@ -62,8 +63,8 @@ export default function InitChangePwModal({ open, usrId, onSuccess }: Props) {
           rules={[
             { required: true, message: t('auth.initialPassword.newPasswordRequired') },
             {
-              pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[$@!%*#?&])[A-Za-z\d$@!%*#?&]{8,20}$/,
-              message: t('auth.initialPassword.newPasswordRule'),
+              pattern: PASSWORD_POLICY_REGEX,
+              message: t('auth.findPassword.newPasswordRule'),
             },
           ]}
         >

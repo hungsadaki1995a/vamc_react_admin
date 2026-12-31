@@ -169,12 +169,7 @@ export function useRequestNplDeletion() {
 
 /** [Suspend Disclosure]: hides the NPL and its collaterals on the platform. */
 export function useSuspendDisclosure() {
-  return useApiAction(
-    (bndCd: string) =>
-      updateNplDisclosure(bndCd, {
-        expsrYn: 'N',
-        reason: 'Disclosure suspended in NPL Management',
-      }),
-    { invalidate: [NPL_KEYS.all] },
-  );
+  return useApiAction((bndCd: string) => updateNplDisclosure(bndCd, { expsrSttsCd: 'SP' }), {
+    invalidate: [NPL_KEYS.all],
+  });
 }

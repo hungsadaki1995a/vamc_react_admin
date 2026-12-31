@@ -25,6 +25,7 @@ import type {
   CreateMemberRequest,
   UpdateMemberRequest,
   MemberAttachmentDto,
+  MemberAddressDto,
   MemberDetailResponse,
 } from '@/api/generated/types.gen';
 
@@ -145,6 +146,15 @@ interface AddressFieldsProps {
   prefix: string;
   disabled?: boolean;
   optional?: boolean;
+}
+
+function toAddressRequest(address?: MemberAddressDto) {
+  if (!address?.daddr?.trim()) return undefined;
+  return {
+    provinceCode: address.mctpvCd,
+    wardCode: address.distCd,
+    addressLine: address.daddr,
+  };
 }
 
 function CascadedAddressRows({
@@ -375,6 +385,11 @@ function buildInitialFormState(
     !apiDetail.currentAddress?.mctpvCd &&
     Boolean(apiDetail.permanentAddress?.daddr);
 
+  const legalRep = apiDetail.legalRepresentative;
+  const isSelfApplied = apiDetail.selfApplyYn === 'Y';
+  // The legal representative who applied in person is the contact person: the server sends no agent then
+  const agent = apiDetail.authorizedAgent ?? (isSelfApplied ? legalRep : undefined);
+
   return {
     initialValues: {
       sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || member.sgdnMemberCode || '',
@@ -400,7 +415,7 @@ function buildInitialFormState(
       foreignerAddressType: isOverseas ? 'OVERSEAS' : 'VN',
       overseasAddress: isOverseas ? apiDetail.permanentAddress?.daddr || '' : '',
       resAddr: apiDetail.currentAddress || {},
-      origAddr: apiDetail.permanentAddress || {},
+      origAddr: apiDetail.originAddress || {},
       companyName: apiDetail.corporate?.orgnzNm || member.companyName || '',
       charterCapital: formatCapitalVnd(apiDetail.corporate?.chrtrCptlAmt),
       legalDocType: apiDetail.corporate?.lglDcmntSeCd || 'B',
@@ -410,23 +425,22 @@ function buildInitialFormState(
       corpIssueDate: parseDateValue(apiDetail.corporate?.issuDt),
       corpEffectiveDate: parseDateValue(apiDetail.corporate?.efctDt),
       corpAddr: apiDetail.corporate?.headOfficeAddress || {},
-      legalRepName: apiDetail.legalRepresentative?.fullNm || '',
-      legalRepPosition: apiDetail.legalRepresentative?.jbpsNm || '',
-      legalRepIdType: apiDetail.legalRepresentative?.uiiSeCd || 'CCCD',
-      legalRepIdNumber:
-        apiDetail.legalRepresentative?.rawUiiNo || apiDetail.legalRepresentative?.uiiNo || '',
-      legalRepIssuingAuthority: apiDetail.legalRepresentative?.issuInstNm || '',
-      legalRepIssueDate: parseDateValue(apiDetail.legalRepresentative?.issuDt),
-      legalRepExpiryDate: parseDateValue(apiDetail.legalRepresentative?.expryDt),
-      legalRepAddr: apiDetail.legalRepresentative?.address || {},
-      selfApplyYn: apiDetail.selfApplyYn === 'Y' ? 'Y' : 'N',
-      agentName: apiDetail.authorizedAgent?.fullNm || '',
-      agentIdType: apiDetail.authorizedAgent?.uiiSeCd || 'CCCD',
-      agentIdNumber: apiDetail.authorizedAgent?.rawUiiNo || apiDetail.authorizedAgent?.uiiNo || '',
-      agentIssuingAuthority: apiDetail.authorizedAgent?.issuInstNm || '',
-      agentIssueDate: parseDateValue(apiDetail.authorizedAgent?.issuDt),
-      agentExpiryDate: parseDateValue(apiDetail.authorizedAgent?.expryDt),
-      agentAddr: apiDetail.authorizedAgent?.address || {},
+      legalRepName: legalRep?.fullNm || '',
+      legalRepPosition: legalRep?.jbpsNm || '',
+      legalRepIdType: legalRep?.uiiSeCd || 'CCCD',
+      legalRepIdNumber: legalRep?.rawUiiNo || legalRep?.uiiNo || '',
+      legalRepIssuingAuthority: legalRep?.issuInstNm || '',
+      legalRepIssueDate: parseDateValue(legalRep?.issuDt),
+      legalRepExpiryDate: parseDateValue(legalRep?.expryDt),
+      legalRepAddr: legalRep?.address || {},
+      selfApplyYn: isSelfApplied ? 'Y' : 'N',
+      agentName: agent?.fullNm || '',
+      agentIdType: agent?.uiiSeCd || 'CCCD',
+      agentIdNumber: agent?.rawUiiNo || agent?.uiiNo || '',
+      agentIssuingAuthority: agent?.issuInstNm || '',
+      agentIssueDate: parseDateValue(agent?.issuDt),
+      agentExpiryDate: parseDateValue(agent?.expryDt),
+      agentAddr: agent?.address || {},
     },
     idFiles: mapAttachmentList(
       apiDetail.identity?.files ||
@@ -442,7 +456,12 @@ function buildInitialFormState(
   };
 }
 
-export default function NewMemberModal({
+/** Mounted only while open, so that each opening loads the member again. */
+export default function NewMemberModal(props: MemberFormModalProps) {
+  return props.visible ? <OpenMemberModal {...props} /> : null;
+}
+
+function OpenMemberModal({
   visible,
   mode = 'register',
   member = null,
@@ -453,11 +472,9 @@ export default function NewMemberModal({
   // Edit loads the decrypted values: saving masked phone / ID numbers back would corrupt them
   const { data: apiDetail, isLoading: isLoadingDetail } = useMemberDetail(
     member?.memberCode,
-    visible && isEdit,
+    isEdit,
     true,
   );
-
-  if (!visible) return null;
 
   return (
     <MemberFormModalContent
@@ -503,13 +520,21 @@ function MemberFormModalContent({
   // Upload session of this popup (one per member type); its id goes with create / update
   const documentSession = useRef<{ id: string; type: MemberDocumentType } | null>(null);
 
-  // Form watches
-  const memberType = (Form.useWatch('memberType', form) as MemberType | undefined) || 'General';
+  // Form watches: only registered fields are watched, so a value shown as plain text comes from the detail
+  const watchedMemberType = Form.useWatch('memberType', form) as MemberType | undefined;
+  const memberType: MemberType = isEdit
+    ? (initial.initialValues.memberType as MemberType)
+    : watchedMemberType || 'General';
+  const isOrganization = memberType === 'Organization';
+  const isForeigner = memberType === 'Foreigner';
   const memberGrade =
     (Form.useWatch('memberGrade', form) as MemberGrade | undefined) || 'Temporary';
-  const statusVal =
-    (Form.useWatch('status', form) as MemberStatus | undefined) || 'Pending Approval';
-  const idCardType = (Form.useWatch('idCardType', form) as string | undefined) || 'CCCD';
+  const watchedStatus = Form.useWatch('status', form) as MemberStatus | undefined;
+  const isLockedReadOnly = isEdit && initial.initialValues.status === 'Locked';
+  const statusVal: MemberStatus = isLockedReadOnly ? 'Locked' : watchedStatus || 'Pending Approval';
+  const watchedIdCardType = Form.useWatch('idCardType', form) as string | undefined;
+  // A foreigner always registers with a passport (no field on the form)
+  const idCardType = isForeigner ? 'PSPT' : watchedIdCardType || 'CCCD';
   const legalDocType = (Form.useWatch('legalDocType', form) as string | undefined) || 'B';
   const legalRepIdType = (Form.useWatch('legalRepIdType', form) as string | undefined) || 'CCCD';
   const agentIdType = (Form.useWatch('agentIdType', form) as string | undefined) || 'CCCD';
@@ -519,6 +544,9 @@ function MemberFormModalContent({
   const foreignerAddressType =
     (Form.useWatch('foreignerAddressType', form) as 'VN' | 'OVERSEAS' | undefined) || 'VN';
   const selfApplyYn = (Form.useWatch('selfApplyYn', form) as 'Y' | 'N' | undefined) || 'N';
+
+  // A member whose legal representative applied in person has no power of attorney on file
+  const isPoaRequired = !(isEdit && selfApplyYn === 'Y');
 
   // Attachments per section
   const [idFiles, setIdFiles] = useState<UploadedFileItem[]>(initial.idFiles);
@@ -558,7 +586,6 @@ function MemberFormModalContent({
   );
   const [payDate, setPayDate] = useState<dayjs.Dayjs | null>(dayjs());
 
-  const isLockedReadOnly = isEdit && statusVal === 'Locked';
   // Register Payment: active members, and Temporary members in Pending Approval / Supplement Requested (2026-11-23)
   const serverGrdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
   const serverSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
@@ -568,8 +595,6 @@ function MemberFormModalContent({
     isEdit && !isLockedReadOnly && (serverSttsCd === 'S' || isTemporaryApplicant);
   // Effective / reissue date: editable only once the backend stores it (schema/44); otherwise it would be dropped
   const canEditEffectiveDate = isEdit && apiDetail?.corporate?.efctDtEnabled === true;
-  const isOrganization = memberType === 'Organization';
-  const isForeigner = memberType === 'Foreigner';
 
   // Sync Place of Origin when Same as Place of Residence is checked
   const resAddrWatch = Form.useWatch('resAddr', form);
@@ -785,17 +810,14 @@ function MemberFormModalContent({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      if (isOrganization && poaFiles.length === 0) {
+      if (isOrganization && isPoaRequired && poaFiles.length === 0) {
         toast.error(t('messages.member.form.poaRequired'));
         return;
       }
 
-      const typeCd =
-        values.memberType === 'Organization' ? 'O' : values.memberType === 'Foreigner' ? 'F' : 'P';
-
       if (!isEdit) {
         const payload: CreateMemberRequest = {
-          mbrTypeCd: typeCd,
+          mbrTypeCd: currentTypeCd(),
           regSessionId: documentSession.current?.id,
           lgnId: values.phone,
           intlTelnoNtnNo: values.phoneCountry || '+84',
@@ -856,14 +878,15 @@ function MemberFormModalContent({
                       expiryDate: values.agentExpiryDate?.format('YYYY-MM-DD'),
                       attachments: toDocumentAttachments(agentFiles),
                     },
+                    permanentAddress: toAddressRequest(values.agentAddr),
                   },
                 },
               }
             : {
                 ntnCd: isForeigner ? values.nationality : 'VNM',
-                uiiSeCd: values.idCardType,
-                cccdNo: values.idCardType === 'CCCD' ? values.idNumber : undefined,
-                ppNo: values.idCardType === 'PSPT' ? values.idNumber : undefined,
+                uiiSeCd: idCardType,
+                cccdNo: idCardType === 'CCCD' ? values.idNumber : undefined,
+                ppNo: idCardType === 'PSPT' ? values.idNumber : undefined,
                 brdt: values.dateOfBirth?.format('DDMMYYYY'),
                 mctpvCd: values.resAddr?.mctpvCd || values.origAddr?.mctpvCd,
                 distCd: values.resAddr?.distCd || values.origAddr?.distCd,
@@ -877,13 +900,22 @@ function MemberFormModalContent({
                   gender: values.gender,
                   nationalityCode: isForeigner ? values.nationality : 'VNM',
                   identityDocument: {
-                    documentType: values.idCardType,
+                    documentType: idCardType,
                     documentNumber: values.idNumber,
                     issuePlace: values.issuingAuthority,
                     issueDate: values.issueDate?.format('YYYY-MM-DD'),
                     expiryDate: values.expiryDate?.format('YYYY-MM-DD'),
                     attachments: toDocumentAttachments(idFiles),
                   },
+                  // Vietnamese individual: the server keeps the second address as the place of origin
+                  ...(isForeigner
+                    ? {}
+                    : {
+                        permanentAddress: toAddressRequest(values.resAddr),
+                        temporaryAddress: values.sameAsResidence
+                          ? undefined
+                          : toAddressRequest(values.origAddr),
+                      }),
                 },
               }),
         };
@@ -899,13 +931,13 @@ function MemberFormModalContent({
           await saveOfficer(created.mbrNo, values.staffInCharge);
       } else if (member) {
         // Files uploaded in this popup replace the stored document; they are sent with the session.
-        // `regSessionId` is not in the generated types yet (regenerate with `pnpm api:generate`).
+        // `regSessionId` and `dlgtUiiExprDmy` are not in the generated types yet (regenerate with `pnpm api:generate`).
         const hasNewFiles = [idFiles, corpFiles, agentFiles, poaFiles].some((list) =>
           list.some((f) => f.slot),
         );
         const storedId = (list: UploadedFileItem[], idx = 0) =>
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
-        const payload: UpdateMemberRequest & { regSessionId?: string } = {
+        const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
@@ -943,6 +975,7 @@ function MemberFormModalContent({
                 dlgtUiiNo: values.agentIdNumber,
                 dlgtUiiIssuInstNm: values.agentIssuingAuthority,
                 dlgtUiiIssuDmy: values.agentIssueDate?.format('DDMMYYYY'),
+                dlgtUiiExprDmy: values.agentExpiryDate?.format('DDMMYYYY'),
                 dlgtMctpvCd: values.agentAddr?.mctpvCd,
                 dlgtDistCd: values.agentAddr?.distCd,
                 dlgtDaddr: values.agentAddr?.daddr,
@@ -970,10 +1003,10 @@ function MemberFormModalContent({
                 brdt: values.dateOfBirth?.format('DDMMYYYY'),
                 gndrCd: values.gender,
                 ntnCd: isForeigner ? values.nationality : 'VNM',
-                uiiSeCd: values.idCardType,
-                cccdNo: values.idCardType === 'CCCD' ? values.idNumber : undefined,
-                cmndNo: values.idCardType === 'CMND' ? values.idNumber : undefined,
-                ppNo: values.idCardType === 'PSPT' ? values.idNumber : undefined,
+                uiiSeCd: idCardType,
+                cccdNo: idCardType === 'CCCD' ? values.idNumber : undefined,
+                cmndNo: idCardType === 'CMND' ? values.idNumber : undefined,
+                ppNo: idCardType === 'PSPT' ? values.idNumber : undefined,
                 uiiIssuInstNm: values.issuingAuthority,
                 uiiIssuDmy: values.issueDate?.format('DDMMYYYY'),
                 uiiExpryDmy: values.expiryDate?.format('DDMMYYYY'),
@@ -983,16 +1016,28 @@ function MemberFormModalContent({
                   foreignerAddressType === 'OVERSEAS'
                     ? values.overseasAddress
                     : values.resAddr?.daddr,
-                prmntMctpvCd: values.origAddr?.mctpvCd,
-                prmntDistCd: values.origAddr?.distCd,
-                prmntDaddr: values.origAddr?.daddr,
+                // Vietnamese individual: the residence is also the permanent address (same as the user web).
+                // Foreigner: the detail reads the overseas address from the permanent one, the residence in
+                // Vietnam from address line 2 when the member signed up on the user web.
+                ...(isForeigner
+                  ? foreignerAddressType === 'OVERSEAS'
+                    ? { prmntDaddr: values.overseasAddress }
+                    : { mbrDaddr2: values.resAddr?.daddr }
+                  : {
+                      prmntMctpvCd: values.resAddr?.mctpvCd,
+                      prmntDistCd: values.resAddr?.distCd,
+                      prmntDaddr: values.resAddr?.daddr,
+                      orgnlMctpvCd: values.origAddr?.mctpvCd,
+                      orgnlDistCd: values.origAddr?.distCd,
+                      orgnlDaddr: values.origAddr?.daddr,
+                    }),
                 file1UnqId: storedId(idFiles, 0),
                 file2UnqId: storedId(idFiles, 1),
                 ...(hasNewFiles
                   ? {
                       individual: {
                         identityDocument: {
-                          documentType: values.idCardType,
+                          documentType: idCardType,
                           attachments: toDocumentAttachments(idFiles),
                         },
                       },
@@ -1847,6 +1892,8 @@ function MemberFormModalContent({
                                   form={form}
                                   prefix="origAddr"
                                   disabled={isLockedReadOnly || sameAsResidence}
+                                  // Older members have no origin on file: other edits must still be saved
+                                  optional={isEdit && !apiDetail?.originAddress}
                                 />
                               </tbody>
                             </table>
@@ -1899,7 +1946,9 @@ function MemberFormModalContent({
                                   ]}
                                 >
                                   <TextInput
-                                    placeholder="e.g. 10.000.000.000"
+                                    placeholder={t('common.exampleValue', {
+                                      value: '10.000.000.000',
+                                    })}
                                     suffix="VND"
                                     onChange={(e) => {
                                       form.setFieldValue(
@@ -2386,7 +2435,7 @@ function MemberFormModalContent({
                           <tbody>
                             <AttachmentFieldRow
                               files={poaFiles}
-                              required
+                              required={isPoaRequired}
                               disabled={isLockedReadOnly}
                               uploading={isUploading}
                               onUpload={(f) => validateAndUpload(f, 'poa')}

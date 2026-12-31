@@ -4,16 +4,23 @@ import {
   createExtensionAnnex,
   getBrokerageContract,
   registerSaleResult,
+  saveBrokerageContractDraft,
   saveSaleResult,
   saveTermination,
 } from '@/api/trade/brokerage-contract-api';
-import type { BrokerageContract, TerminationRequest } from '@/api/trade/brokerage-contract-api';
+import type {
+  BrokerageContract,
+  BrokerageKind,
+  ContractKind,
+  TerminationRequest,
+} from '@/api/trade/brokerage-contract-api';
 import { TRADE_CONTRACT_KIND } from '@/api/trade/trade-api';
 import { getContractApprovalHistories } from '@/api/trade/trade-contract-api';
 import type { ContractApprovalHistory } from '@/api/trade/trade-contract-api';
 import { uploadTradeFiles } from '@/api/trade/trade-file-api';
 
-// Data hooks of the sale brokerage steps 2–4: extension annexes, sale result, termination confirmation.
+// Data hooks of steps 2–4: the sale result and the termination confirmation (purchase and sale), and the
+// extension annexes of a sale contract.
 
 const AFTER_WRITE = [['trade'], ['approval']];
 
@@ -63,10 +70,13 @@ export function useContractAnnexes(d: BrokerageContract) {
 }
 
 export interface SaleResultInput {
+  kind: BrokerageKind;
   id: string;
   price?: number;
   /** yyyy-MM-dd */
   date?: string;
+  /** yyyy-MM-dd; purchase only. */
+  handoverDate?: string;
   buyer: string;
   /** A newly chosen sale contract; without one the stored file group is kept. */
   file: File | null;
@@ -75,13 +85,12 @@ export interface SaleResultInput {
 
 const useSaleResult = (send: typeof saveSaleResult) =>
   useApiTask(
-    async ({ id, price, date, buyer, file, fileUnqId }: SaleResultInput) => {
-      const group = file
-        ? (await uploadTradeFiles('sale', 'contract', [file])).fileUnqId
-        : fileUnqId;
-      const response = await send(id, {
+    async ({ kind, id, price, date, handoverDate, buyer, file, fileUnqId }: SaleResultInput) => {
+      const group = file ? (await uploadTradeFiles(kind, 'contract', [file])).fileUnqId : fileUnqId;
+      const response = await send(kind, id, {
         rltrPrc: price,
         trdCnclsDt: date,
+        dlvrCmptnDt: handoverDate,
         buyerNm: buyer.trim() || undefined,
         trdCtrtFileUnqId: group,
       });
@@ -100,8 +109,25 @@ export const useRegisterSaleResult = () => useSaleResult(registerSaleResult);
 export const useCreateExtensionAnnex = () =>
   useApiAction(({ id }: { id: string }) => createExtensionAnnex(id), { invalidate: AFTER_WRITE });
 
+/** `documentNo`: the number a contract without one gets first. */
 export const useSaveTermination = () =>
   useApiAction(
-    ({ id, body }: { id: string; body: TerminationRequest }) => saveTermination(id, body),
+    async ({
+      kind,
+      id,
+      documentNo,
+      body,
+    }: {
+      kind: ContractKind;
+      id: string;
+      documentNo?: string;
+      body: TerminationRequest;
+    }) => {
+      if (documentNo) {
+        const numbered = await saveBrokerageContractDraft(kind, id, { ctrDocNum: documentNo });
+        if (!numbered.success) throw new Error(numbered.message);
+      }
+      return saveTermination(kind, id, body);
+    },
     { invalidate: AFTER_WRITE },
   );

@@ -51,6 +51,7 @@ const MEMBER_TYPE_OPTIONS: { label: string; value: MemberType }[] = [
 
 const STATUS_OPTIONS: { label: string; value: MemberStatus }[] = [
   { label: 'Pending Approval', value: 'Pending Approval' },
+  { label: 'Supplement Requested', value: 'Supplement Requested' },
   { label: 'Rejected', value: 'Rejected' },
   { label: 'Active', value: 'Active' },
   { label: 'Locked', value: 'Locked' },
@@ -193,8 +194,12 @@ export default function MemberList() {
     selectedMemberships: DEFAULT_MEMBERSHIPS,
   });
 
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
+
   // Apply pre-filter conditions handed off from Admin Home My Pending Tasks (VPA01000001).
   useHomeFilterHandoff((params) => {
+    const nextTaskCd = typeof params.taskCd === 'string' ? params.taskCd : undefined;
+    setTaskCd(nextTaskCd);
     const statusParam =
       typeof params.memberStatus === 'string' ? (params.memberStatus as MemberStatus) : undefined;
     const gradeParam =
@@ -248,6 +253,7 @@ export default function MemberList() {
     pageSize,
     sortBy,
     sortDirection,
+    taskCd,
     searchNonce,
     ...appliedFilters,
   });
@@ -300,6 +306,7 @@ export default function MemberList() {
       return;
     }
 
+    setTaskCd(undefined);
     setPage(1);
     setSearchNonce((n) => n + 1);
     setAppliedFilters({
@@ -318,6 +325,7 @@ export default function MemberList() {
   };
 
   const handleReset = () => {
+    setTaskCd(undefined);
     setDateRange(null);
     setMemberGradeAll(false);
     setSelectedMemberGrades(DEFAULT_MEMBER_GRADES);
@@ -331,6 +339,7 @@ export default function MemberList() {
     setSelectedMemberships(DEFAULT_MEMBERSHIPS);
     setSortBy(undefined);
     setSortDirection(undefined);
+    setTaskCd(undefined);
     setPage(1);
     setSearchNonce((n) => n + 1);
 
@@ -438,19 +447,70 @@ export default function MemberList() {
   // ── Table Column Definitions ───────────────────────────────────────────────
   const showDeletedColumns = appliedFilters.selectedMemberGrades.includes('Deleted');
 
+  const memberGradeOptions = useMemo(
+    () =>
+      MEMBER_GRADE_OPTIONS.map((o) => ({
+        value: o.value,
+        label: t(`member.grades.${o.value}` as never, {
+          defaultValue: o.label,
+        }) as unknown as string,
+      })),
+    [t],
+  );
+  const memberTypeOptions = useMemo(
+    () =>
+      MEMBER_TYPE_OPTIONS.map((o) => ({
+        value: o.value,
+        label: t(`member.types.${o.value}` as never, {
+          defaultValue: o.label,
+        }) as unknown as string,
+      })),
+    [t],
+  );
+  const statusOptions = useMemo(
+    () =>
+      STATUS_OPTIONS.map((o) => ({
+        value: o.value,
+        label: t(`member.statuses.${o.value}` as never, {
+          defaultValue: o.label,
+        }) as unknown as string,
+      })),
+    [t],
+  );
+  const membershipOptions = useMemo(
+    () =>
+      MEMBERSHIP_OPTIONS.map((o) => ({
+        value: o.value,
+        label: t(`member.memberships.${o.value}` as never, {
+          defaultValue: o.label,
+        }) as unknown as string,
+      })),
+    [t],
+  );
+  const searchFieldOptions = useMemo(
+    () =>
+      SEARCH_FIELD_OPTIONS.map((o) => ({
+        value: o.value,
+        label: t(`member.searchFields.${o.value}` as never, {
+          defaultValue: o.label,
+        }) as unknown as string,
+      })),
+    [t],
+  );
+
   const getSortOrder = (field: string): SortOrder =>
     sortBy === field ? (sortDirection === 'ASC' ? 'ascend' : 'descend') : null;
 
   const columns: TableColumnsType<MemberItem> = [
     {
-      title: 'No',
+      title: t('member.columns.no'),
       dataIndex: 'no',
       key: 'no',
       width: 80,
       align: 'center',
     },
     {
-      title: 'Member Grade',
+      title: t('member.columns.memberGrade'),
       key: 'mbrGrdCd',
       width: 120,
       align: 'center',
@@ -463,11 +523,19 @@ export default function MemberList() {
         else if (grade === 'Full') gradeClass = styles.gradeFull;
         else if (grade === 'Deleted') gradeClass = styles.gradeDeleted;
 
-        return <span className={`${styles.gradeBadge} ${gradeClass}`}>{grade}</span>;
+        return (
+          <span className={`${styles.gradeBadge} ${gradeClass}`}>
+            {
+              t(`member.grades.short.${grade}` as never, {
+                defaultValue: grade,
+              }) as unknown as string
+            }
+          </span>
+        );
       },
     },
     {
-      title: 'Status',
+      title: t('member.columns.status'),
       key: 'sttsCd',
       width: 130,
       align: 'center',
@@ -494,15 +562,15 @@ export default function MemberList() {
             type="button"
             className={`${styles.statusBadge} ${statusClass}`}
             onClick={(e) => handleOpenApproval(record, e)}
-            title="Click to update status"
+            title={t('member.tooltips.updateStatus')}
           >
-            {status}
+            {t(`member.statuses.${status}` as never, { defaultValue: status }) as unknown as string}
           </button>
         );
       },
     },
     {
-      title: 'Member Code',
+      title: t('member.columns.memberCode'),
       dataIndex: 'memberCode',
       key: 'mbrNo',
       width: 140,
@@ -512,14 +580,14 @@ export default function MemberList() {
         <span
           className={styles.memberCodeLink}
           onClick={() => handleOpenDetail(record)}
-          title="Click to view member details"
+          title={t('member.tooltips.viewDetails')}
         >
           {val}
         </span>
       ),
     },
     {
-      title: 'SGDN Member Code',
+      title: t('member.columns.sgdnMemberCode'),
       dataIndex: 'sgdnMemberCode',
       key: 'sgdnMbrNo',
       width: 180,
@@ -528,7 +596,7 @@ export default function MemberList() {
       render: (val?: string) => <span>{val || '-'}</span>,
     },
     {
-      title: 'Login ID',
+      title: t('member.columns.loginId'),
       key: 'lgnId',
       width: 140,
       sorter: true,
@@ -538,7 +606,7 @@ export default function MemberList() {
       ),
     },
     {
-      title: 'Member Name',
+      title: t('member.columns.memberName'),
       dataIndex: 'memberName',
       key: 'mbrNm',
       width: 150,
@@ -546,16 +614,24 @@ export default function MemberList() {
       sortOrder: getSortOrder('mbrNm'),
     },
     {
-      title: 'Member Type',
+      title: t('member.columns.memberType'),
       dataIndex: 'memberType',
       key: 'mbrTypeCd',
       width: 140,
       sorter: true,
       sortOrder: getSortOrder('mbrTypeCd'),
-      render: (val: MemberType) => <span>{val === 'General' ? 'Individual' : val}</span>,
+      render: (val: MemberType) => (
+        <span>
+          {
+            t(`member.types.${val}` as never, {
+              defaultValue: val === 'General' ? 'Individual' : val,
+            }) as unknown as string
+          }
+        </span>
+      ),
     },
     {
-      title: 'Company Name',
+      title: t('member.columns.companyName'),
       dataIndex: 'companyName',
       key: 'orgnzNm',
       width: 160,
@@ -567,7 +643,7 @@ export default function MemberList() {
       ),
     },
     {
-      title: 'Sign-up Channel',
+      title: t('member.columns.signUpChannel'),
       dataIndex: 'signUpChannel',
       key: 'mbrJoinChnlCd',
       width: 160,
@@ -578,7 +654,7 @@ export default function MemberList() {
     ...(showDeletedColumns
       ? [
           {
-            title: 'Deleted Date',
+            title: t('member.columns.deletedDate'),
             dataIndex: 'deletedDate',
             key: 'delDt',
             width: 140,
@@ -588,7 +664,7 @@ export default function MemberList() {
             render: (val?: string) => <span>{formatDisplayDate(val)}</span>,
           },
           {
-            title: 'Retention End Date',
+            title: t('member.columns.retentionEndDate'),
             dataIndex: 'retentionEndDate',
             key: 'rtnEndDt',
             width: 160,
@@ -600,17 +676,25 @@ export default function MemberList() {
         ]
       : [
           {
-            title: 'Membership',
+            title: t('member.columns.membership'),
             dataIndex: 'membership',
             key: 'mbrshpPayCd',
             width: 140,
             align: 'center' as const,
             sorter: true,
             sortOrder: getSortOrder('mbrshpPayCd'),
-            render: (val?: string) => <span>{val && val !== 'None' ? val : '-'}</span>,
+            render: (val?: string) => (
+              <span>
+                {val && val !== 'None'
+                  ? (t(`member.memberships.${val}` as never, {
+                      defaultValue: val,
+                    }) as unknown as string)
+                  : '-'}
+              </span>
+            ),
           },
           {
-            title: 'Membership Expiry Date',
+            title: t('member.columns.membershipExpiryDate'),
             dataIndex: 'membershipExpiryDate',
             key: 'mbrshpExprDt',
             width: 210,
@@ -620,7 +704,7 @@ export default function MemberList() {
             render: (val?: string) => <span>{formatDisplayDate(val)}</span>,
           },
           {
-            title: 'Approval Date',
+            title: t('member.columns.approvalDate'),
             dataIndex: 'approvalDate',
             key: 'aprvDt',
             width: 140,
@@ -635,8 +719,8 @@ export default function MemberList() {
           },
           {
             title: (
-              <AppTooltip description="Deadline of an application in Pending Approval: sign-up or re-application date + 15 days. General members have none.">
-                <span>Payment Deadline</span>
+              <AppTooltip description={t('member.tooltips.paymentDeadline')}>
+                <span>{t('member.columns.paymentDeadline')}</span>
               </AppTooltip>
             ),
             dataIndex: 'paymentDeadline',
@@ -654,7 +738,7 @@ export default function MemberList() {
           },
         ]),
     {
-      title: 'Phone Number',
+      title: t('member.columns.phone'),
       dataIndex: 'phone',
       key: 'telno',
       width: 150,
@@ -662,7 +746,7 @@ export default function MemberList() {
       sortOrder: getSortOrder('telno'),
     },
     {
-      title: 'Email Address',
+      title: t('member.columns.email'),
       dataIndex: 'email',
       key: 'emlAddr',
       width: 140,
@@ -670,7 +754,7 @@ export default function MemberList() {
       sortOrder: getSortOrder('emlAddr'),
     },
     {
-      title: 'Staff in Charge',
+      title: t('member.columns.staffInCharge'),
       dataIndex: 'assignee',
       key: 'assigneeNm',
       width: 150,
@@ -698,13 +782,13 @@ export default function MemberList() {
     <div className={styles.memberPageContainer}>
       {/* ── Page Header / Breadcrumb ────────────────────────────────────────── */}
       <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>Member Management</h1>
+        <h1 className={styles.pageTitle}>{t('member.title')}</h1>
         <div className={styles.breadcrumb}>
           <HomeOutlined className={styles.breadcrumbHomeIcon} />
           <RightOutlined className={styles.breadcrumbSeparator} />
-          <span className={styles.breadcrumbItem}>Member Management</span>
+          <span className={styles.breadcrumbItem}>{t('member.title')}</span>
           <RightOutlined className={styles.breadcrumbSeparator} />
-          <span className={styles.breadcrumbActive}>Active Member Management</span>
+          <span className={styles.breadcrumbActive}>{t('member.activeTitle')}</span>
         </div>
       </div>
 
@@ -714,7 +798,7 @@ export default function MemberList() {
           {/* Row 1: Approval Period | Member Grade | Member Type */}
           <div className={styles.filterRow}>
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Approval Period</span>
+              <span className={styles.filterLabel}>{t('member.filters.approvalPeriod')}</span>
               <div className={styles.filterControl}>
                 <AppRangePicker
                   className={styles.dateRangeGroup}
@@ -727,14 +811,14 @@ export default function MemberList() {
             </div>
 
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Member Grade</span>
+              <span className={styles.filterLabel}>{t('member.filters.memberGrade')}</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
                   <AppCheckbox checked={memberGradeAll} onChange={memberGradeHandlers.onAllChange}>
-                    All
+                    {t('member.all')}
                   </AppCheckbox>
                   <AppCheckbox.Group
-                    options={MEMBER_GRADE_OPTIONS}
+                    options={memberGradeOptions}
                     value={selectedMemberGrades}
                     onChange={memberGradeHandlers.onGroupChange}
                   />
@@ -743,14 +827,14 @@ export default function MemberList() {
             </div>
 
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Member Type</span>
+              <span className={styles.filterLabel}>{t('member.filters.memberType')}</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterCheckboxGroup}>
                   <AppCheckbox checked={memberTypeAll} onChange={memberTypeHandlers.onAllChange}>
-                    All
+                    {t('member.all')}
                   </AppCheckbox>
                   <AppCheckbox.Group
-                    options={MEMBER_TYPE_OPTIONS}
+                    options={memberTypeOptions}
                     value={selectedMemberTypes}
                     onChange={memberTypeHandlers.onGroupChange}
                   />
@@ -762,17 +846,17 @@ export default function MemberList() {
           {/* Row 2: Search | Status | Membership */}
           <div className={styles.filterRow}>
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Search</span>
+              <span className={styles.filterLabel}>{t('member.filters.search')}</span>
               <div className={styles.filterControl}>
                 <div className={styles.filterSearchGroup}>
                   <AppSelect
                     className={styles.filterSearchSelect}
                     value={searchField}
-                    options={SEARCH_FIELD_OPTIONS}
+                    options={searchFieldOptions}
                     onChange={(val) => setSearchField(val)}
                   />
                   <TextInput
-                    placeholder="Enter keyword"
+                    placeholder={t('member.enterKeyword')}
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
                     onPressEnter={handleSearch}
@@ -783,16 +867,16 @@ export default function MemberList() {
             </div>
 
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Status</span>
+              <span className={styles.filterLabel}>{t('member.filters.status')}</span>
               <div className={styles.filterControl}>
                 <div
                   className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}
                 >
                   <AppCheckbox checked={statusAll} onChange={statusHandlers.onAllChange}>
-                    All
+                    {t('member.all')}
                   </AppCheckbox>
                   <AppCheckbox.Group
-                    options={STATUS_OPTIONS}
+                    options={statusOptions}
                     value={selectedStatuses}
                     onChange={statusHandlers.onGroupChange}
                   />
@@ -801,16 +885,16 @@ export default function MemberList() {
             </div>
 
             <div className={styles.filterField}>
-              <span className={styles.filterLabel}>Membership</span>
+              <span className={styles.filterLabel}>{t('member.filters.membership')}</span>
               <div className={styles.filterControl}>
                 <div
                   className={`${styles.filterCheckboxGroup} ${styles.filterCheckboxGroupCompact}`}
                 >
                   <AppCheckbox checked={membershipAll} onChange={membershipHandlers.onAllChange}>
-                    All
+                    {t('member.all')}
                   </AppCheckbox>
                   <AppCheckbox.Group
-                    options={MEMBERSHIP_OPTIONS}
+                    options={membershipOptions}
                     value={selectedMemberships}
                     onChange={membershipHandlers.onGroupChange}
                   />
@@ -836,10 +920,10 @@ export default function MemberList() {
       {/* ── Search Results Toolbar ─────────────────────────────────────────── */}
       <div className={styles.resultsToolbar}>
         <div className={styles.resultsSummary}>
-          <span className={styles.resultsTitle}>Search Results</span>
+          <span className={styles.resultsTitle}>{t('member.searchResults')}</span>
           <span className={styles.resultsDivider} />
           <span className={styles.resultsCount}>
-            Total <span className={styles.resultsCountNum}>{totalCount}</span>
+            {t('member.total')} <span className={styles.resultsCountNum}>{totalCount}</span>
           </span>
         </div>
 
@@ -850,7 +934,7 @@ export default function MemberList() {
             loading={isExporting}
             onClick={handleExportExcel}
           >
-            Excel Download
+            {t('member.excelDownload')}
           </ActionButton>
           {canWrite && (
             <>
@@ -864,7 +948,7 @@ export default function MemberList() {
                   setNewMemberModalVisible(true);
                 }}
               >
-                New
+                {t('member.new')}
               </ActionButton>
             </>
           )}

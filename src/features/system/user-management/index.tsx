@@ -22,7 +22,7 @@ import {
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import UserModal from './UserModal';
-import { ACCOUNT_STATUS_LABEL, EMP_STATUS_LABEL } from './user-constants';
+import { getAccountStatusLabel, getEmpStatusLabel } from './user-constants';
 import { useEmployee, useEmployees, useEmployeesExcel } from './use-employees';
 import styles from './user-management.module.scss';
 
@@ -53,15 +53,15 @@ export default function UserManagement() {
   // Widths follow the design proportions so all nine columns fit; only Status and Account Status are centered.
   const columns: TableColumnsType<Employee> = [
     {
-      title: 'Status',
+      title: t('system.status'),
       dataIndex: 'empSttsCd',
       sorter: true,
       width: 100,
       align: 'center',
-      render: (code: Employee['empSttsCd']) => EMP_STATUS_LABEL[code] ?? code,
+      render: (code: Employee['empSttsCd']) => getEmpStatusLabel()[code] ?? code,
     },
     {
-      title: 'Account Status',
+      title: t('system.accountStatus'),
       dataIndex: 'acntSttsCd',
       key: 'acntSttsCd',
       sorter: true,
@@ -70,16 +70,23 @@ export default function UserManagement() {
       render: (code: Employee['acntSttsCd']) =>
         code ? (
           <StatusBadge tone={code === 'LOCKED' ? 'gray' : 'green'}>
-            {ACCOUNT_STATUS_LABEL[code] ?? code}
+            {getAccountStatusLabel()[code] ?? code}
           </StatusBadge>
         ) : (
           '-'
         ),
     },
-    { title: 'Employee No.', dataIndex: 'empNo', sorter: true, width: 120, ellipsis: true },
-    { title: 'Name', dataIndex: 'empNm', key: 'empNm', sorter: true, width: 160, ellipsis: true },
+    { title: t('system.employeeNo'), dataIndex: 'empNo', sorter: true, width: 120, ellipsis: true },
     {
-      title: 'Email',
+      title: t('common.name'),
+      dataIndex: 'empNm',
+      key: 'empNm',
+      sorter: true,
+      width: 160,
+      ellipsis: true,
+    },
+    {
+      title: t('common.email'),
       dataIndex: 'empEmlAddr',
       key: 'empEmlAddr',
       sorter: true,
@@ -88,7 +95,7 @@ export default function UserManagement() {
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Office Phone',
+      title: t('system.officePhone'),
       dataIndex: 'empTelno',
       sorter: true,
       width: 120,
@@ -96,7 +103,7 @@ export default function UserManagement() {
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Mobile Number',
+      title: t('system.mobileNumber'),
       dataIndex: 'empMoblTelno',
       key: 'empMoblTelno',
       sorter: true,
@@ -105,14 +112,14 @@ export default function UserManagement() {
       render: (v?: string) => v || '-',
     },
     {
-      title: 'P/W Fail',
+      title: t('system.pWFail'),
       dataIndex: 'pswdFailNmtm',
       sorter: true,
       width: 80,
       render: (v?: number) => v ?? 0,
     },
     {
-      title: 'Registered Date',
+      title: t('common.registeredDate'),
       dataIndex: 'createdAt',
       sorter: true,
       width: 150,
@@ -126,12 +133,16 @@ export default function UserManagement() {
   return (
     <SysPage>
       <SysTitleBar
-        title="User Management"
-        breadcrumb={['System Operation Management', 'Admin Management', 'User Management']}
+        title={t('system.userManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.adminManagement'),
+          t('system.userManagement'),
+        ]}
       />
 
       <SysFilterPanel>
-        <SysFilterItem label="Employee No.">
+        <SysFilterItem label={t('system.employeeNo')}>
           <TextInput
             value={list.draft.empNo}
             maxLength={10}
@@ -142,7 +153,7 @@ export default function UserManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Staff Name">
+        <SysFilterItem label={t('system.staffName')}>
           <TextInput
             value={list.draft.empNm}
             maxLength={100}
@@ -186,7 +197,7 @@ export default function UserManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setTarget(null)}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

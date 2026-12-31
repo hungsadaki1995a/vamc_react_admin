@@ -8,7 +8,6 @@ import type {
 } from '@/api/trade/brokerage-contract-api';
 import type { TradeFile } from '@/api/trade/trade-api';
 import { StepCircle, Field } from './ApplicationFields';
-import type { Phase } from './ApplicationFields';
 import { common, dateText, dmyText, memberTypeText, moneyText } from './application-display';
 import {
   CONTRACT_STEPS,
@@ -20,33 +19,36 @@ import {
   counterpartyParts,
   currentStepIndex,
   documentState,
-  documentText,
   isMasterAnnex,
   periodText,
   progressText,
   remainingBadge,
-  stepDocuments,
   summaryPrice,
 } from './brokerage-contract-display';
 import type { ScheduleRow } from './brokerage-contract-form';
-import { isStepReached, stepLines, stepPhase } from './sale-contract-display';
+import { contractPhase, isStepReached, stepLines } from './sale-contract-display';
 import form from './application-form.module.scss';
 import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // Building blocks shared by the brokerage contract Details and Edit popups.
 
-/** "A / B / C"; "-" without parts. */
-export function Slashed({ items }: { items: ReactNode[] }) {
+/** "A / B / C"; "-" without parts. `rounded`: the first part is an approval round, with no slash after it. */
+export function Slashed({ items, rounded }: { items: ReactNode[]; rounded?: boolean }) {
   const shown = items.filter(Boolean);
   if (shown.length === 0) return <>-</>;
   return (
-    <span className={styles.slashed}>
+    <span className={rounded ? `${styles.slashed} ${styles.rounded}` : styles.slashed}>
       {shown.map((item, index) => (
         <span key={index}>{item}</span>
       ))}
     </span>
   );
+}
+
+/** One line of Approval History; a sale contract sets the round apart (design 5430:122425). */
+export function HistoryLine({ text, sale }: { text: string; sale: boolean }) {
+  return sale ? <Slashed rounded items={text.split(' / ')} /> : <div>{text}</div>;
 }
 
 /** Progress status, plus the contract type of a sale contract. */
@@ -165,30 +167,16 @@ export function ContractStepper({
   onSelect: (index: number) => void;
 }) {
   const current = currentStepIndex(d);
-  const sale = kind === 'sale';
-  /** Purchase: only the step the contract is at shows where its documents stand. */
-  const purchaseLines = (index: number) =>
-    stepDocuments(kind, d, index).map((document) => ({
-      key: document.code,
-      label: documentText(document.code),
-      state: index === current && document.state !== 'NOT_STARTED' ? document.state : null,
-    }));
   return (
     <ol className={form.stepper}>
       {CONTRACT_STEPS.map((step, index) => {
-        const phase: Phase = sale
-          ? stepPhase(d, index)
-          : index < current
-            ? 'completed'
-            : index === current
-              ? 'current'
-              : 'next';
+        const phase = contractPhase(kind, d, index);
         return (
           <li key={step} data-phase={phase}>
             <button
               type="button"
               className={parts.stepButton}
-              disabled={sale ? !isStepReached(d, index) : index > current}
+              disabled={!isStepReached(d, index)}
               aria-current={index === current ? 'step' : undefined}
               onClick={() => onSelect(index)}
             >
@@ -197,7 +185,7 @@ export function ContractStepper({
                 <strong>{progressText(step)}</strong>
               </span>
               <span className={styles.docs}>
-                {(sale ? stepLines(d, index) : purchaseLines(index)).map((line) => {
+                {stepLines(kind, d, index).map((line) => {
                   const state = documentState(line.state);
                   return (
                     <span key={line.key} className={styles.docRow}>
@@ -277,7 +265,7 @@ export function CounterpartyText({
 export function FeeScheduleTable({ rows, total }: { rows: ScheduleRow[]; total?: string }) {
   return (
     <div className={styles.schedule}>
-      <table>
+      <table className={styles.columns}>
         <thead>
           <tr>
             <th>{bc('schedule.type')}</th>

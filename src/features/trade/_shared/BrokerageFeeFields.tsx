@@ -230,7 +230,8 @@ export default function BrokerageFeeFields({
                         <AppRadio value="Y">{bc('fee.vatIncluded')}</AppRadio>
                         <AppRadio value="N">{bc('fee.vatExcluded')}</AppRadio>
                       </AppRadio.Group>
-                      {kind === 'purchase' && (
+                      {(kind === 'purchase' ||
+                        (kind === 'sale' && d.feeTerms?.estimatedFee != null)) && (
                         <span className={styles.faint}>
                           {bc('fee.estimated', {
                             amount: moneyText(d.feeTerms?.estimatedFee, currency),
@@ -242,9 +243,9 @@ export default function BrokerageFeeFields({
                 </span>
                 {isBelowMinimum(value, minimum) && (
                   <span className={styles.warning}>
-                    {kind === 'sale'
-                      ? bc('fee.belowMinimumSale')
-                      : bc('fee.belowMinimum', { amount: moneyText(minimum, currency) })}
+                    {kind === 'consulting'
+                      ? bc('fee.belowMinimum', { amount: moneyText(minimum, currency) })
+                      : bc('fee.belowMinimumCheck')}
                   </span>
                 )}
               </Field>

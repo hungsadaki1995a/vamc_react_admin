@@ -172,8 +172,8 @@ export default function BannerModal({
       <SysFormModal
         open
         width={1200}
-        title={isCreate ? 'Register Banner' : 'Edit Banner'}
-        submitText={isCreate ? 'Register' : 'Edit'}
+        title={isCreate ? t('content.registerBanner') : t('content.editBanner')}
+        submitText={isCreate ? t('common.register') : t('common.edit')}
         onSubmit={canWrite ? () => void handleSubmit(onValidSubmit)() : undefined}
         submitting={saveBanner.isPending}
         submitDisabled={uploadImage.isPending}
@@ -187,20 +187,20 @@ export default function BannerModal({
               loading={deleteBanners.isPending}
               onClick={() => setConfirmDeleteOpen(true)}
             >
-              Delete
+              {t('common.delete')}
             </SysButton>
           )
         }
       >
         <SysFieldGrid columns={1}>
-          <SysField label="Banner Title" required error={errors.title?.message}>
+          <SysField label={t('content.bannerTitle')} required error={errors.title?.message}>
             <Controller
               name="title"
               control={control}
               render={({ field }) => (
                 <TextInput
                   value={field.value}
-                  placeholder="Enter the title."
+                  placeholder={t('content.enterTheTitle')}
                   maxLength={BANNER_TITLE_MAX}
                   disabled={fieldsDisabled}
                   onChange={field.onChange}
@@ -209,7 +209,7 @@ export default function BannerModal({
               )}
             />
           </SysField>
-          <SysField label="Banner Image" required error={errors.imageFileId?.message}>
+          <SysField label={t('content.bannerImage')} required error={errors.imageFileId?.message}>
             <Controller
               name="imageFileId"
               control={control}
@@ -232,7 +232,7 @@ export default function BannerModal({
               )}
             />
           </SysField>
-          <SysField label="Banner Preview">
+          <SysField label={t('content.bannerPreview')}>
             <div className={styles.preview} data-empty={preview ? undefined : true}>
               {preview ? (
                 <img src={preview} alt={title} className={styles.previewImage} />
@@ -244,7 +244,7 @@ export default function BannerModal({
               )}
             </div>
           </SysField>
-          <SysField label="Display Order" required error={errors.order?.message}>
+          <SysField label={t('content.displayOrder')} required error={errors.order?.message}>
             <div className={styles.orderBox}>
               <Controller
                 name="order"

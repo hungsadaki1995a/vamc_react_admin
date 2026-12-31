@@ -71,12 +71,16 @@ export interface ApprovalDetail {
   nowStpNo?: number;
   atrzSttsCd: ApprovalSessionStatus;
   atrzCmptnDt?: string;
-  /** Employee who sent the approval request. */
+  /** Employee recorded when the session was opened: the receiver, or the assigned approver without a receipt step. */
   rtsoEmpNo?: string;
   rtsoDt?: string;
   /** Readable number of the target (falls back to the key on the server). */
   atrzTrgtNo?: string;
   target?: ApprovalTargetSummary;
+  /** 1 + the requests of the same document rejected since it was last approved. */
+  atrzRound?: number;
+  /** Rejection reason of the previous round. */
+  prevRjctRsnCn?: string;
   steps?: ApprovalStep[];
 }
 
@@ -123,6 +127,33 @@ export interface ApprovalInboxSummary {
 export interface ApprovalInboxSearch {
   kind?: ApprovalInboxKind;
   atrzProcCd?: string;
+}
+
+/** Query filters for GET /api/v1/approvals (Approval Management, VPA10000001). */
+export interface ApprovalListSearch {
+  atrzSttsCd?: 'INPROGRESS' | 'COMPLETED' | 'REJECTED';
+  /** YYYY-MM-DD */
+  requestedFrom?: string;
+  /** YYYY-MM-DD */
+  requestedTo?: string;
+  documentKeyword?: string;
+  /** MEMBER | NPL | PURCHASE | SALE | CONSULTING | AUCTION */
+  businessType?: string;
+  myApprovalsOnly?: boolean;
+}
+
+/** Row returned by GET /api/v1/approvals. */
+export interface ApprovalListRow extends ApprovalInboxItem {
+  atrzSttsCd?: ApprovalSessionStatus;
+  atrzSttsNm?: string;
+  documentNm?: string;
+  businessType?: string;
+  businessTypeNm?: string;
+  approverEmpNo?: string;
+  approverEmpNm?: string;
+  decidedAt?: string;
+  subject?: string;
+  approvable?: boolean;
 }
 
 export interface ApprovalCandidate {
@@ -211,6 +242,10 @@ export const APPROVAL_STEP_LABELS: Record<string, string> = {
 
 const BASE = '/api/v1/approvals';
 const session = (atrzHstryId: string) => `${BASE}/${encodeURIComponent(atrzHstryId)}`;
+
+/** All approval sessions visible in Approval Management (VPA10000001), server-filtered and paginated. */
+export const getApprovals = (search: ApprovalListSearch, query: PageQuery) =>
+  apiGet<PageResponse<ApprovalListRow>>(BASE, { ...search, ...query });
 
 /** Sessions whose current step is assigned to the signed-in employee, newest first. */
 export const getApprovalInbox = (search: ApprovalInboxSearch, query: PageQuery) =>

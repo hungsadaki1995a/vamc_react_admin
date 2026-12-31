@@ -203,20 +203,21 @@ export function toSaveDebtorRequest(
     mctpvCd: values.mctpvCd,
     distCd: values.distCd,
     daddr: str('daddr'),
-    telNum: str('telNum'),
+    telNum: str('telNum') ?? '',
     dbtrCrdntAttGrdNo: values.dbtrCrdntAttGrdNo,
     entSalsSttsYn: values.entSalsSttsYn,
     actTknCd: values.actTknCd,
     entShpCd: company.entShpCd,
     brno: trimmed(company.brno),
     cptl: company.cptl ? Number(company.cptl) : undefined,
-    // Sent as the detail returns them (dates ddMMyyyy).
-    fndDmy: toStoredDate(company.fndDmy, 'DDMMYYYY'),
-    empCnt: company.empCnt ? Number(company.empCnt) : undefined,
-    rprNam: trimmed(company.rprNam),
-    rprIdn: trimmed(company.rprIdn),
-    rprIssDmy: toStoredDate(company.rprIssDmy, 'DDMMYYYY'),
-    rprIssNam: trimmed(company.rprIssNam),
+    // Dates are sent as yyyy-MM-dd to match SaveDebtorRequest in OpenAPI. The server keeps these items when they are
+    // left out, so an emptied one is sent as ''.
+    fndDt: toIsoDate(company.fndDmy) ?? '',
+    empCnt: company.empCnt ? Number(company.empCnt) : '',
+    rprNam: trimmed(company.rprNam) ?? '',
+    rprIdn: trimmed(company.rprIdn) ?? '',
+    rprIssDt: toIsoDate(company.rprIssDmy) ?? '',
+    rprIssNam: trimmed(company.rprIssNam) ?? '',
     crncCd: debtor?.crncCd ?? 'VND',
   };
 }

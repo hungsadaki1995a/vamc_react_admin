@@ -72,10 +72,17 @@ export default function FinanceCodeManagement() {
   // Pixel widths wider than the panel: the frame scrolls sideways (frame VPA09030301).
   const branchColumns = useMemo<GridColumn[]>(
     () => [
-      { field: 'useYn', title: 'Use', kind: 'use', required: true, width: 92, sortable: true },
+      {
+        field: 'useYn',
+        title: t('system.use'),
+        kind: 'use',
+        required: true,
+        width: 92,
+        sortable: true,
+      },
       {
         field: 'fnstBrnchClsfCd',
-        title: 'Category Code',
+        title: t('system.categoryCode'),
         kind: 'select',
         required: true,
         options: classificationOptions,
@@ -84,7 +91,7 @@ export default function FinanceCodeManagement() {
       },
       {
         field: 'fnstBrnchCd',
-        title: 'Branch Code',
+        title: t('system.branchCode'),
         kind: 'number',
         required: true,
         isKey: true,
@@ -95,7 +102,7 @@ export default function FinanceCodeManagement() {
       },
       {
         field: 'fnstBrnchNm',
-        title: 'Branch Name',
+        title: t('system.branchName'),
         kind: 'text',
         required: true,
         maxLength: 200,
@@ -104,7 +111,7 @@ export default function FinanceCodeManagement() {
       },
       {
         field: 'fnstSlsbrNm',
-        title: 'Office Name',
+        title: t('system.officeName'),
         kind: 'text',
         maxLength: 200,
         width: 200,
@@ -112,7 +119,7 @@ export default function FinanceCodeManagement() {
       },
       {
         field: 'fnstBrnchAddr',
-        title: 'Branch Address',
+        title: t('system.branchAddress'),
         kind: 'text',
         maxLength: 320,
         width: 200,
@@ -120,7 +127,7 @@ export default function FinanceCodeManagement() {
       },
       {
         field: 'admdstCd',
-        title: 'Administrative Code',
+        title: t('system.administrativeCode'),
         kind: 'select',
         required: true,
         options: adminUnitOptions,
@@ -128,7 +135,7 @@ export default function FinanceCodeManagement() {
         sortable: true,
       },
     ],
-    [classificationOptions, adminUnitOptions],
+    [classificationOptions, adminUnitOptions, t],
   );
 
   const rows = useMemo<GridRecord[]>(
@@ -176,7 +183,7 @@ export default function FinanceCodeManagement() {
   // Fixed layout fits the half-width panel (frame VPA09030301); long names are cut with an ellipsis.
   const columns: TableColumnsType<InstitutionItem> = [
     {
-      title: 'Use',
+      title: t('system.use'),
       dataIndex: 'useYn',
       sorter: true,
       align: 'center',
@@ -184,7 +191,7 @@ export default function FinanceCodeManagement() {
       render: (v: string) => <UseBadge value={v} />,
     },
     {
-      title: 'Code',
+      title: t('system.code'),
       dataIndex: 'fnstCd',
       sorter: true,
       width: 96,
@@ -201,9 +208,14 @@ export default function FinanceCodeManagement() {
         </button>
       ),
     },
-    { title: 'Institution Name', dataIndex: 'fnstNm', sorter: true, ellipsis: { showTitle: true } },
     {
-      title: 'Short Name',
+      title: t('system.institutionName'),
+      dataIndex: 'fnstNm',
+      sorter: true,
+      ellipsis: { showTitle: true },
+    },
+    {
+      title: t('system.shortName'),
       dataIndex: 'fnstAbbrNm',
       sorter: true,
       width: '30%',
@@ -215,11 +227,15 @@ export default function FinanceCodeManagement() {
   return (
     <SysPage fill>
       <SysTitleBar
-        title="Finance Code Management"
-        breadcrumb={['System Operation Management', 'Code Management', 'Finance Code Management']}
+        title={t('system.financeCodeManagement')}
+        breadcrumb={[
+          t('system.systemOperationManagement'),
+          t('system.codeManagement'),
+          t('system.financeCodeManagement'),
+        ]}
       />
       <SysFilterPanel>
-        <SysFilterItem label="Institution Code">
+        <SysFilterItem label={t('system.institutionCode')}>
           <TextInput
             value={list.draft.fnstCd}
             allowClear
@@ -229,7 +245,7 @@ export default function FinanceCodeManagement() {
             }}
           />
         </SysFilterItem>
-        <SysFilterItem label="Institution Name">
+        <SysFilterItem label={t('system.institutionName')}>
           <TextInput
             value={list.draft.fnstNm}
             allowClear
@@ -255,7 +271,7 @@ export default function FinanceCodeManagement() {
         left={
           <div className={styles.pane}>
             <SysSectionHeader
-              title="Financial Institutions"
+              title={t('system.financialInstitutions')}
               total={data?.totalElements ?? 0}
               actions={
                 <SysExcelButton
@@ -267,7 +283,7 @@ export default function FinanceCodeManagement() {
               primaryActions={
                 canWrite && (
                   <SysButton look="navy" onClick={() => setModalItem(null)}>
-                    New
+                    {t('common.new')}
                   </SysButton>
                 )
               }
@@ -297,7 +313,11 @@ export default function FinanceCodeManagement() {
           <div className={styles.pane}>
             <CodeDetailGrid
               key={`${selected?.fnstCd ?? ''}-${branchesQuery.dataUpdatedAt}`}
-              title={current ? `Branch Codes in [${current.fnstNm}]` : 'Branch Codes'}
+              title={
+                current
+                  ? t('system.branchCodesIn', { name: current.fnstNm })
+                  : t('system.branchCodes')
+              }
               disabled={!selected}
               emptyText={t('messages.system.financeCode.emptyDetail')}
               canWrite={canWrite}

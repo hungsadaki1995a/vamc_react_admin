@@ -17,7 +17,6 @@ import type { ApprovalView } from './ApprovalTargetViewer';
 import InfoGrid from '../_shared/InfoGrid';
 import type { InfoCell } from '../_shared/InfoGrid';
 import type { ApprovalListItem } from './use-approval-list';
-import { useApprovalRound } from './use-approval-round';
 import styles from './approval-popup.module.scss';
 
 // Approver Approval popup (VPA020200P01) of the Approval Management list, and the view-only Approval Information
@@ -29,6 +28,9 @@ const STEPS = {
   memberRestoration: ['requestRestoration', 'approveReject', 'restore'],
   default: ['approvalRequest', 'approveReject', 'completed'],
 } as const;
+
+/** `n` for locales that write "Lần 1", `ordinal` (`1st`) for English. */
+const roundParams = (n: number) => ({ n, ordinal: ordinal(n) });
 
 export default function ApprovalPopup({
   row,
@@ -50,7 +52,8 @@ export default function ApprovalPopup({
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
   const [view, setView] = useState<ApprovalView | null>(null);
-  const { round, previousReason } = useApprovalRound(row);
+  const round = session?.atrzRound;
+  const previousReason = session?.prevRjctRsnCn;
 
   const step = approverStepOf(item.atrzProcCd);
   const status = session?.atrzSttsCd ?? 'INPROGRESS';
@@ -91,13 +94,13 @@ export default function ApprovalPopup({
     },
     {
       label: t('approval.management.fields.round'),
-      value: round && ordinal(round),
+      value: round && t('approval.management.fields.roundValue', roundParams(round)),
       full: !previousReason,
     },
   ];
   if (round && previousReason) {
     info.push({
-      label: t('approval.management.fields.previousReason', { round: ordinal(round - 1) }),
+      label: t('approval.management.fields.previousReason', roundParams(round - 1)),
       value: previousReason,
     });
   }

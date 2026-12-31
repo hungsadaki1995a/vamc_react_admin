@@ -19,6 +19,7 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { report as reportIcon } from '@/assets/images';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
+import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -72,7 +73,13 @@ export default function ConsultingApplicationManagement() {
     pageSize: SYS_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
   });
-  const search = toConsultingSearch(list.applied);
+  const [taskCd, setTaskCd] = useState<string | undefined>(undefined);
+  useHomeFilterHandoff((params) => {
+    setTaskCd(typeof params.taskCd === 'string' ? params.taskCd : undefined);
+    // The Home count has no period limit.
+    list.search({ ...createInitialFilter(), period: null });
+  });
+  const search = { ...toConsultingSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
   const sort = toServerSort(list.sort);
   const { data, isFetching, refetch } = useTradeApplications(
     'consulting',
@@ -104,6 +111,7 @@ export default function ConsultingApplicationManagement() {
       toast.error(t('messages.trade.invalidPeriod'));
       return;
     }
+    setTaskCd(undefined);
     if (!list.search()) void refetch();
   };
 
@@ -147,14 +155,14 @@ export default function ConsultingApplicationManagement() {
         column(
           t('trade.common.document'),
           'document',
-          190,
+          210,
           (row) => {
             const info = documentOf(row);
             return info ? common(`documents.${info.document}`) : '-';
           },
           'left',
         ),
-        column(t('trade.common.documentStatus'), 'documentStatus', 170, (row) => {
+        column(t('trade.common.documentStatus'), 'documentStatus', 150, (row) => {
           const info = documentOf(row);
           return info ? (
             <StatusBadge color={info.color}>{common(`documentStatuses.${info.state}`)}</StatusBadge>
@@ -162,11 +170,12 @@ export default function ConsultingApplicationManagement() {
             '-'
           );
         }),
-        column(t('trade.common.action'), 'action', 160, (row) => {
+        column(t('trade.common.action'), 'action', 150, (row) => {
           const action = rowAction(row);
           if (!action) return '-';
           return (
             <ActionButton
+              className={styles.rowAction}
               size="small"
               intent="quaternary"
               appearance="outlined"
@@ -184,7 +193,7 @@ export default function ConsultingApplicationManagement() {
         }),
       ],
     },
-    column(t('trade.common.applicationNo'), 'srvcAplyNo', 160, applicationNo),
+    column(t('trade.common.applicationNo'), 'srvcAplyNo', 150, applicationNo),
     column(t('trade.common.applicationForm'), 'aplyFormYn', 150, (row) =>
       // Viewable once accepted only.
       row.aplyFormYn === 'Y' && displayStatusOf(row) === 'ACCEPTED' ? (
@@ -212,23 +221,23 @@ export default function ConsultingApplicationManagement() {
     column(t('trade.common.applicationChannel'), 'aplyPathCd', 180, (row) =>
       channelText(row.aplyPathCd),
     ),
-    column(t('trade.common.applicant'), 'mbrNm', 150, (row) => row.mbrNm || '-', 'left'),
-    column(t('trade.common.memberCode'), 'mbrNo', 140, (row) => row.mbrNo || '-'),
+    column(t('trade.common.applicant'), 'mbrNm', 130, (row) => row.mbrNm || '-', 'left'),
+    column(t('trade.common.memberCode'), 'mbrNo', 130, (row) => row.mbrNo || '-'),
     column(
       t('trade.common.companyAffiliation'),
       'orgnzNm',
-      270,
+      260,
       (row) => row.orgnzNm || '-',
       'left',
     ),
     column(
       t('trade.common.nplLotCode'),
       'bndCd',
-      210,
+      180,
       (row) => (row.bndLotYn === 'Y' ? row.bndLotNo || row.bndLotNm : row.bndCd) || '-',
     ),
-    column(t('trade.common.receiver'), 'rcptEmpNm', 140, (row) => row.rcptEmpNm || '-'),
-    column(t('trade.common.approvalDate'), 'aprvDt', 150, (row) => dateText(row.aprvDt)),
+    column(t('trade.common.receiver'), 'rcptEmpNm', 120, (row) => row.rcptEmpNm || '-'),
+    column(t('trade.common.approvalDate'), 'aprvDt', 130, (row) => dateText(row.aprvDt)),
   ];
 
   const title = consulting('title');
@@ -310,6 +319,7 @@ export default function ConsultingApplicationManagement() {
 
       <SysSearchActions
         onReset={() => {
+          setTaskCd(undefined);
           if (!list.reset()) void refetch();
         }}
         onSearch={handleSearch}

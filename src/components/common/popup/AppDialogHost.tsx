@@ -2,6 +2,9 @@ import { useState } from 'react';
 import Popup from '@/components/common/popup/Popup';
 import { useDialogStore, type DialogEntry } from '@/stores/dialog-store';
 
+/** Above every nested popup (antd: 1000 + 100 per level), below the toasts (2010). */
+const DIALOG_Z_INDEX = 1900;
+
 function DialogPopup({ item }: { item: DialogEntry }) {
   const closeDialog = useDialogStore((s) => s.close);
   const [loading, setLoading] = useState(false);
@@ -36,6 +39,7 @@ function DialogPopup({ item }: { item: DialogEntry }) {
   return (
     <Popup
       open
+      zIndex={DIALOG_Z_INDEX}
       status={item.type}
       icon={item.icon}
       title={item.title ?? ''}
