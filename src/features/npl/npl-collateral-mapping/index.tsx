@@ -122,7 +122,7 @@ export default function NplCollateralMapping() {
     <SysPage fill>
       <SysTitleBar title={MAPPING_TITLE} breadcrumb={BREADCRUMB} />
       <SysFilterPanel>
-        <SysFilterItem label="Search">
+        <SysFilterItem label="Search" span={2}>
           <div className={shared.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}

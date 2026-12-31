@@ -284,7 +284,7 @@ export default function NplManagement() {
               ))}
           </AppRadio.Group>
         </SysFilterItem>
-        <SysFilterItem label="Search">
+        <SysFilterItem label="Search" span={2}>
           <div className={styles.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}
