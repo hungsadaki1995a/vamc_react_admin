@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload, useApiTask } from '@/hooks/use-api-action';
@@ -68,8 +69,9 @@ export function useCollateralAsset(cltrAstCd: string | null) {
 
 /** Category > Type > Sub-type > Detail Type. */
 export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
+  const { i18n } = useTranslation();
   const { data } = useApiQuery<CollateralTypeNode[]>(
-    ['npl', 'collateral-type-tree'],
+    ['npl', 'collateral-type-tree', i18n.language],
     getCollateralTypeTree,
     {
       enabled,
@@ -127,8 +129,10 @@ export function useCollateralFormCodes(): CollateralFormCodes {
 
 /** Legal Status codes of the list filter, the list and the detail popup. */
 export function useLegalStatuses(): CommonCode[] {
-  const { data } = useApiQuery<CommonCode[]>(['common-codes', 'CLTR_AST_LGL_STTS_CD'], () =>
-    getCommonCodes('CLTR_AST_LGL_STTS_CD'),
+  const { i18n } = useTranslation();
+  const { data } = useApiQuery<CommonCode[]>(
+    ['common-codes', 'CLTR_AST_LGL_STTS_CD', i18n.language],
+    () => getCommonCodes('CLTR_AST_LGL_STTS_CD'),
   );
   return data ?? NO_CODES;
 }

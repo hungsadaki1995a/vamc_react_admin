@@ -4148,6 +4148,150 @@
         "fiCustomerNo": "Mã khách hàng do tổ chức tín dụng cấp. Dùng để liên kết bên nợ cùng mã tại tổ chức đó",
         "cicCustomerNo": "Mã khách hàng do Trung tâm Thông tin Tín dụng (CIC) cấp. Dùng khi không tìm thấy bên nợ theo Số khách hàng tại TCTD"
       }
+    },
+    "collateral": {
+      "title": "Quản lý tài sản bảo đảm",
+      "registerTitle": "Đăng ký tài sản bảo đảm",
+      "editTitle": "Chỉnh sửa tài sản bảo đảm",
+      "detailTitle": "Chi tiết tài sản bảo đảm",
+      "requestDeletionTitle": "Yêu cầu xóa tài sản bảo đảm",
+      "notLinked": "Chưa liên kết",
+      "andMore": "{{code}} và {{count}} khoản khác",
+      "userApplication": "Đơn đăng ký người dùng",
+      "selectCategoryFirst": "Chọn phân loại tài sản trước",
+      "autoFilledAddress": "Tự động điền khi kiểm tra vị trí địa chỉ",
+      "legalEtcPlaceholder": "Nhập khi chọn Tình trạng pháp lý là Khác",
+      "checkAddressLocation": "Kiểm tra vị trí địa chỉ",
+      "aiEstimatedPrice": "Giá ước tính AI",
+      "calculateAiPrice": "Tính giá ước tính AI",
+      "customerNoPlaceholder": "Mã khách hàng",
+      "customerNamePlaceholder": "Tên khách hàng",
+      "characters": "ký tự",
+      "main": "Chính",
+      "photo": "Ảnh",
+      "playAria": "Phát {{name}}",
+      "enlargeAria": "Phóng to {{name}}",
+      "legalStatusTooltipAlt": "Ý nghĩa từng tình trạng pháp lý",
+      "options": {
+        "ownedByBorrower": "Thuộc bên vay",
+        "ownedByThirdParty": "Thuộc bên thứ ba",
+        "notNotarized": "Chưa công chứng",
+        "notarized": "Đã công chứng",
+        "notRegistered": "Chưa đăng ký",
+        "registered": "Đã đăng ký"
+      },
+      "legalMeanings": {
+        "clean": { "label": "Sạch", "desc": "Không có quyền khác được thiết lập." },
+        "priorClaims": {
+          "label": "Quyền ưu tiên",
+          "desc": "Có quyền ưu tiên hoặc nghĩa vụ ưu tiên."
+        },
+        "occupancy": {
+          "label": "Đang bị chiếm giữ",
+          "desc": "Bên thứ ba đang chiếm giữ hoặc nắm giữ quyền."
+        },
+        "defect": {
+          "label": "Có khiếm khuyết",
+          "desc": "Quyền đối với tài sản có khiếm khuyết hoặc sai sót."
+        },
+        "stopped": {
+          "label": "Đã đình chỉ",
+          "desc": "Quyền đã bị đình chỉ, chấm dứt hoặc bị bác bỏ cuối cùng."
+        },
+        "etc": { "label": "Khác", "desc": "Tình trạng khác." }
+      },
+      "filters": {
+        "category": "Nhóm tài sản bảo đảm",
+        "type": "Loại tài sản bảo đảm",
+        "legalStatus": "Tình trạng pháp lý",
+        "search": "Tìm kiếm",
+        "linked": "Liên kết"
+      },
+      "searchBy": {
+        "cltrAstCd": "Mã tài sản bảo đảm",
+        "cltrAstNm": "Tên tài sản bảo đảm",
+        "bndCd": "Mã nợ xấu"
+      },
+      "columns": {
+        "code": "Mã tài sản bảo đảm",
+        "name": "Tên tài sản bảo đảm",
+        "disclosureStatus": "Trạng thái công bố",
+        "category": "Nhóm tài sản bảo đảm",
+        "type": "Loại tài sản bảo đảm",
+        "location": "Vị trí (Tỉnh / Thành phố)",
+        "nplCode": "Mã nợ xấu",
+        "totalValueMil": "Tổng giá trị tài sản bảo đảm (triệu VND)",
+        "appraisalDate": "Ngày thẩm định",
+        "loanValueMil": "Giá trị tài sản bảo đảm cho khoản vay (triệu VND)",
+        "legalStatus": "Tình trạng pháp lý",
+        "watchlisted": "Theo dõi"
+      },
+      "sections": {
+        "basicInfo": "Thông tin cơ bản",
+        "classification": "Phân loại",
+        "valueInfo": "Thông tin giá trị",
+        "evaluationFiles": "Tệp thẩm định",
+        "rightsInfo": "Thông tin quyền sở hữu",
+        "location": "Vị trí",
+        "vehicleInfo": "Thông tin phương tiện",
+        "machineryInfo": "Thông tin máy móc/thiết bị",
+        "description": "Mô tả",
+        "linkInfo": "Thông tin liên kết",
+        "linkedNpls": "Nợ xấu liên kết",
+        "media": "Hình ảnh, Video",
+        "legalDocuments": "Tài liệu pháp lý"
+      },
+      "fields": {
+        "cltrAstCd": "Mã tài sản bảo đảm",
+        "crdCltCd": "Mã tài sản bảo đảm tín dụng",
+        "lonCtrNum": "Số hợp đồng tín dụng",
+        "branchCd": "Mã chi nhánh TCTD",
+        "branchNm": "Tên chi nhánh TCTD",
+        "cltrAstNm": "Tên tài sản bảo đảm",
+        "cltrAstEngNm": "Tên tài sản bảo đảm (EN)",
+        "cltrAstSttsCd": "Trạng thái tài sản bảo đảm",
+        "cltTypCd": "Mã loại tài sản bảo đảm",
+        "cltrAstLclsfCd": "Nhóm tài sản bảo đảm",
+        "cltrAstTypeCd": "Loại tài sản bảo đảm",
+        "cltrAstClsfCd": "Tiểu loại tài sản bảo đảm",
+        "cltrAstDtlClsfCd": "Chi tiết loại tài sản bảo đảm",
+        "usePrpDsc": "Mục đích sử dụng",
+        "curStsDsc": "Hiện trạng",
+        "totCltAmt": "Tổng giá trị tài sản bảo đảm",
+        "cltrScpAmt": "Giá trị tài sản bảo đảm cho khoản vay",
+        "rcntCltrWrthAmt": "Giá trị thẩm định gần nhất",
+        "aprAgcNam": "Đơn vị thẩm định",
+        "aprDt": "Ngày thẩm định",
+        "loanTtmEvlAmt": "Giá trị tài sản tại thời điểm vay",
+        "expcDspslAmt": "Giá chào bán dự kiến",
+        "acinspYn": "Thẩm định thực địa",
+        "acinspDt": "Ngày thẩm định thực địa",
+        "ownNam": "Tên chủ sở hữu tài sản",
+        "ownTypCd": "Chủ sở hữu (Bên vay / Bên thứ ba)",
+        "cltrAstLglSttsCd": "Tình trạng pháp lý",
+        "cltrAstLglSttsEtcCn": "Chi tiết khác",
+        "notarYn": "Tình trạng công chứng",
+        "cltrRghtStngRegYn": "Đăng ký giao dịch bảo đảm",
+        "jointBranch": "Tổ chức đồng bảo đảm",
+        "jointCustomer": "Khách hàng đồng bảo đảm",
+        "mctpvCd": "Tỉnh / Thành phố",
+        "distCd": "Phường / Xã",
+        "ladr": "Diện tích (m²)",
+        "daddr": "Địa chỉ chi tiết",
+        "lat": "Vĩ độ",
+        "lng": "Kinh độ",
+        "vhcUseDsc": "Mục đích sử dụng phương tiện",
+        "mkrNm": "Nhãn hiệu",
+        "loadWght": "Tải trọng",
+        "wgtUntCd": "Đơn vị khối lượng",
+        "mchUseDsc": "Mục đích sử dụng máy móc/thiết bị",
+        "mnftrYr": "Năm sản xuất",
+        "mnftrNtnNm": "Nơi sản xuất",
+        "cltrAstBscCn": "Đặc điểm tóm tắt",
+        "cltrAstBscEngCn": "Đặc điểm tóm tắt (EN)",
+        "cltrAstDtlCn": "Mô tả tài sản bảo đảm",
+        "cltrAstDtlEngCn": "Mô tả tài sản bảo đảm (EN)"
+      }
     }
   }
 }
