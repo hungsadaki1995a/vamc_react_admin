@@ -78,6 +78,7 @@ export function useReadPickedCollaterals() {
           lonCtrNum: detail?.lonCtrNum,
           cltrAstTypeCd: asset.cltrAstTypeCd,
           cltrAstTypeNm: asset.cltrAstTypeNm,
+          cltrAstLclsfNm: asset.cltrAstLclsfNm,
           rcntCltrWrthAmt: asset.rcntCltrWrthAmt,
           crncCd: asset.crncCd,
           linkedBndCnt: asset.bndCnt,

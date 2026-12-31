@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
@@ -28,15 +28,20 @@ import AmountInput from './AmountInput';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  BLANK_AFTER_FIELDS,
   DEBTOR_LINK_FIELDS,
   EVALUATION_FIELDS,
   FULL_ROW_FIELDS,
   LOAN_FIELDS,
   NPL_FIELDS,
+  PLATFORM_TERM_GROUP,
 } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
   DEFAULT_CURRENCY,
+  hasLoanPeriod,
+  outstandingPrincipal,
+  principalSum,
   toFieldErrors,
   toFormFiles,
   toFormValues,
@@ -50,6 +55,7 @@ import {
   NPL_POPUP_WIDTH,
   SOLD,
   debtorType,
+  formatMoney,
   parseMoney,
   toCreditor,
 } from './npl-utils';
@@ -59,15 +65,17 @@ import styles from './npl-management.module.scss';
 
 dayjs.extend(customParseFormat);
 
-// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No., Credit
-// Term and the creditor; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
+// NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No. and the
+// creditor; Credit Term only when the loan dates do not tell it; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
 // Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values;
 // the server links the debtor by FI Customer No., then by CIC Customer No.
 // TODO(schema): no OCR service yet: an attached document is only added to Related Files.
 
-const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo', 'creditTerm'];
+const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
 const READ_ONLY_FIELDS: readonly NplFieldKey[] = ['nplCd', 'lotNo'];
+/** One stored amount: see `outstandingPrincipal`. */
+const OUTSTANDING_FIELDS: readonly NplFieldKey[] = ['outstanding', 'totalPrin'];
 const AMOUNT_KEYS = (Object.keys(NPL_FIELDS) as NplFieldKey[]).filter(
   (key) => NPL_FIELDS[key].type === 'amount',
 );
@@ -96,13 +104,18 @@ const NO_CREDITOR: CreditorValue = { branchNm: '-', branchCd: '-' };
 interface DebtorRow {
   code: string;
   type: string;
+  linked?: number;
 }
 
 const debtorColumns: TableColumnsType<DebtorRow> = [
   { title: 'Debtor Code', dataIndex: 'code', width: '23%', align: 'center' },
   { title: 'Type', dataIndex: 'type', width: '29%', align: 'center' },
-  // TODO(schema): the detail API does not return the number of linked NPLs.
-  { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
+  {
+    title: 'Linked NPLs',
+    dataIndex: 'linked',
+    align: 'right',
+    render: (v?: number) => v ?? '-',
+  },
 ];
 
 interface NplFormModalProps {
@@ -162,13 +175,20 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     isRequired(key) && !values[key]?.trim()
       ? t('messages.npl.cicRequired', { item: NPL_FIELDS[key].label })
       : undefined;
+  const creditTermError =
+    values.creditTerm?.trim() || hasLoanPeriod(values)
+      ? undefined
+      : t('messages.npl.nplTermRequired');
   const creditorError = creditor ? undefined : t('messages.npl.cicRequired', { item: 'Creditor' });
   const salePairError =
     Boolean(values.saleDt) !== Boolean(values.finalPrice)
       ? t('messages.npl.nplSalePair')
       : undefined;
-  const shownError = (key: NplFieldKey) =>
-    checked ? (fieldError(key) ?? serverErrors[key]) : undefined;
+  const shownError = (key: NplFieldKey) => {
+    if (!checked) return undefined;
+    const error = key === 'creditTerm' ? creditTermError : fieldError(key);
+    return error ?? serverErrors[key];
+  };
 
   const submit = async () => {
     if (!creditor) return;
@@ -198,7 +218,8 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
 
   const handleSubmit = () => {
     setChecked(true);
-    if (REQUIRED_FIELDS.some(fieldError) || creditorError || salePairError) return;
+    if (REQUIRED_FIELDS.some(fieldError) || creditTermError || creditorError || salePairError)
+      return;
     // C02: the sale result turns the NPL into Sale Completed.
     if (values.saleDt && values.finalPrice && npl?.bndSttsCd !== SOLD) {
       dialog.confirm({
@@ -212,10 +233,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     void submit();
   };
 
+  const valueOf = (key: NplFieldKey) =>
+    OUTSTANDING_FIELDS.includes(key) ? outstandingPrincipal(values) : values[key];
+
   // ── Fields ─────────────────────────────────────────────────────────────────
   const renderControl = (key: NplFieldKey) => {
     const field: NplField = NPL_FIELDS[key];
-    const value = values[key] ?? '';
+    const value = valueOf(key) ?? '';
     const disabled = READ_ONLY_FIELDS.includes(key) || (editing && KEY_FIELDS.includes(key));
     if (disabled) {
       return <TextInput value={value || (key === 'nplCd' ? 'Auto-numbered' : '-')} disabled />;
@@ -231,11 +255,17 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
               (option) => option.value !== MEMBER_REGISTERED || option.value === value,
             )
           : groupOptions;
+      // An NPL saved before the CIC codes keeps its platform term as an option of Credit Term.
+      const platformTerm =
+        key === 'creditTerm' && npl && !npl.crdTrmCd
+          ? codes[PLATFORM_TERM_GROUP]?.find((option) => option.value === npl.bndMtrySeCd)
+          : undefined;
+      const offered = platformTerm ? [platformTerm, ...listed] : listed;
       // A server value outside the list stays selectable.
       const options =
-        value && !listed.some((option) => option.value === value)
-          ? [{ value, label: value }, ...listed]
-          : listed;
+        value && !offered.some((option) => option.value === value)
+          ? [{ value, label: value }, ...offered]
+          : offered;
       return (
         <AppSelect<string>
           value={value || undefined}
@@ -257,6 +287,10 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         />
       );
     }
+    // Summed from the on-book and off-book balances: typed only when both are empty.
+    if (OUTSTANDING_FIELDS.includes(key) && principalSum(values) !== undefined) {
+      return <TextInput value={value ? formatMoney(value, currency) : '-'} disabled />;
+    }
     if (field.type === 'amount') {
       const withUnit = key === 'proposedPrice';
       return (
@@ -265,7 +299,8 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
             value={value}
             currency={currency}
             alignRight={withUnit}
-            onChange={(next) => change(key, next)}
+            placeholder={key === 'totalPrin' ? 'Auto sum' : undefined}
+            onChange={(next) => change(key === 'totalPrin' ? 'outstanding' : key, next)}
           />
           {withUnit && <span className={styles.amountUnit}>{currency}</span>}
         </>
@@ -292,15 +327,17 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   ) => (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
-        <SysField
-          key={key}
-          label={<NplFieldLabel name={key} />}
-          required={isRequired(key)}
-          span={fullRow.has(key) ? 'full' : 1}
-          error={shownError(key)}
-        >
-          {renderControl(key)}
-        </SysField>
+        <Fragment key={key}>
+          <SysField
+            label={<NplFieldLabel name={key} />}
+            required={isRequired(key)}
+            span={fullRow.has(key) ? 'full' : 1}
+            error={shownError(key)}
+          >
+            {renderControl(key)}
+          </SysField>
+          {BLANK_AFTER_FIELDS.has(key) && <SysField label="">{null}</SysField>}
+        </Fragment>
       ))}
     </SysFieldGrid>
   );
@@ -383,7 +420,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
               rowKey="code"
               tableLayout="fixed"
               columns={debtorColumns}
-              dataSource={[{ code: debtor?.dbtrCd ?? '-', type: debtorType(debtor?.dbtrTypeCd) }]}
+              dataSource={[
+                {
+                  code: debtor?.dbtrCd ?? '-',
+                  type: debtorType(debtor?.dbtrTypeCd),
+                  linked: debtor?.lnkdBndCnt,
+                },
+              ]}
             />
           </div>
         </SysFormSection>

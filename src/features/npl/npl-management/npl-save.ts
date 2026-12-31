@@ -28,7 +28,7 @@ const REQUEST_FIELDS = {
   creditExtTp: 'loanCtrtTypeCd',
   lendingMethod: 'lndMthCd',
   interestRate: 'lonInrRat',
-  creditTerm: 'bndMtrySeCd',
+  creditTerm: 'crdTrmCd',
   loanCtrtDt: 'lonCtrDt',
   loanDisbDt: 'loanExcnDt',
   assumEndDt: 'loanMtryDt',
@@ -39,6 +39,8 @@ const REQUEST_FIELDS = {
   currency: 'crncCd',
   outstanding: 'prnBlnc',
   overduePrin: 'ovdPrnAmt',
+  onBookPrin: 'prnBlncOn',
+  offBookPrin: 'prnBlncOff',
   prinOverdueDt: 'argBgngDt',
   restructCnt: 'rstCnt',
   overdueInt: 'ovdIntAmt',
@@ -46,6 +48,9 @@ const REQUEST_FIELDS = {
   restructPrin: 'rstPrnAmt',
   provision: 'unsdBddbtApamt',
   restructInt: 'rstIntAmt',
+  penalty: 'pnlt',
+  unpaidFees: 'otspyFee',
+  unpaidInt: 'otspyIntAmt',
   internalClass: 'bndClsfGrdCd',
   cicClass: 'cicClsCd',
   resolutionPlan: 'bndPrcsMsrsCd',
@@ -75,6 +80,8 @@ export function toFormValues(npl?: NplDetail): NplValues {
     if (value === undefined || value === null || value === '') continue;
     values[key] = isDate ? formatDmyDash(String(value)) : String(value);
   }
+  // Without a CIC code the platform term is shown: Medium/Long-Term may be CIC 02 or 03, so it is not guessed.
+  values.creditTerm ??= npl.bndMtrySeCd;
   values.currency ??= DEFAULT_CURRENCY;
   return values;
 }
@@ -84,10 +91,50 @@ const toIsoDate = (value: string) => {
   return date.isValid() ? date.format(API_DATE_ISO) : undefined;
 };
 
+/** Platform term of the CIC codes with a fixed term; 04 is decided by the server from the loan dates. */
+const PLATFORM_TERMS: Record<string, string> = { '01': 'SHTM', '02': 'LTRM', '03': 'LTRM' };
+
+/** Both loan dates are given, in order: the server can tell the platform term without a Credit Term. */
+export function hasLoanPeriod(values: NplValues): boolean {
+  const from = dayjs(values.loanDisbDt ?? '', SYS_DATE_FORMAT, true);
+  const to = dayjs(values.assumEndDt ?? '', SYS_DATE_FORMAT, true);
+  return from.isValid() && to.isValid() && !to.isBefore(from);
+}
+
+/**
+ * A CIC code goes with its platform term; an untouched platform term is sent back alone; an empty Credit Term clears
+ * the code and the server takes the platform term from the loan dates.
+ */
+function toTermFields(
+  term: string,
+  npl?: NplDetail,
+): Pick<SaveNplRequest, 'crdTrmCd' | 'bndMtrySeCd'> {
+  if (!term) return { crdTrmCd: '', bndMtrySeCd: undefined };
+  if (!npl?.crdTrmCd && term === npl?.bndMtrySeCd) {
+    return { crdTrmCd: undefined, bndMtrySeCd: term };
+  }
+  return { crdTrmCd: term, bndMtrySeCd: PLATFORM_TERMS[term] ?? npl?.bndMtrySeCd };
+}
+
 const toNumber = (value: string) => {
   const number = Number(value);
   return Number.isFinite(number) ? number : undefined;
 };
+
+/** On-book + Off-book Principal Balance; undefined when both are empty, '' when one is not a number. */
+export function principalSum({ onBookPrin, offBookPrin }: NplValues): string | undefined {
+  const parts = [onBookPrin, offBookPrin].flatMap((value) => value?.trim() || []);
+  if (!parts.length) return undefined;
+  const sum = parts.reduce((total, value) => total + Number(value), 0);
+  return Number.isFinite(sum) ? String(Number(sum.toFixed(2))) : '';
+}
+
+/**
+ * Outstanding Debt and Total Outstanding Principal: the server has one amount for both. It is the sum of the on-book
+ * and off-book balances, and is typed only when both are empty.
+ */
+export const outstandingPrincipal = (values: NplValues): string | undefined =>
+  principalSum(values) ?? values.outstanding;
 
 /**
  * Register / edit body without the file groups. Empty items are left out: on Edit that clears them, except the Sale
@@ -111,11 +158,18 @@ export function toSaveNplRequest(
           ? toNumber(value)
           : value;
   }
+  const amount = (value?: string) => (value?.trim() ? toNumber(value.trim()) : undefined);
   return {
     ...(body as Partial<SaveNplRequest>),
+    prnBlnc: amount(outstandingPrincipal(values)),
+    prnBlncOn: amount(values.onBookPrin) ?? null,
+    prnBlncOff: amount(values.offBookPrin) ?? null,
+    pnlt: amount(values.penalty) ?? null,
+    otspyFee: amount(values.unpaidFees) ?? null,
+    otspyIntAmt: amount(values.unpaidInt) ?? null,
     nplAstSeCd: values.category?.trim() || VAMC_ASSET,
     loanCtrtNo: values.loanCtrtNo?.trim() ?? '',
-    bndMtrySeCd: values.creditTerm?.trim() ?? '',
+    ...toTermFields(values.creditTerm?.trim() ?? '', npl),
     crdtrCd: creditor.crdtrCd ?? '',
     crdtrBrnchCd: Number(creditor.branchCd),
     mbrNo: npl?.mbrNo,
@@ -127,9 +181,11 @@ export function toSaveNplRequest(
 /** Server validation messages by popup item; the creditor fields go to the Creditor Information section. */
 export type NplFieldErrors = Partial<Record<NplFieldKey | 'creditor', string>>;
 
-const ITEM_OF_FIELD: Record<string, NplFieldKey> = Object.fromEntries(
-  SAVED_KEYS.map((key) => [REQUEST_FIELDS[key], key]),
-);
+const ITEM_OF_FIELD: Record<string, NplFieldKey> = {
+  ...Object.fromEntries(SAVED_KEYS.map((key) => [REQUEST_FIELDS[key], key])),
+  bndMtrySeCd: 'creditTerm',
+  creditTermPresent: 'creditTerm',
+};
 
 export function toFieldErrors(validation?: Record<string, string>): NplFieldErrors {
   const errors: NplFieldErrors = {};

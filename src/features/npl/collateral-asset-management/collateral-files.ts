@@ -33,11 +33,10 @@ export function mediaError(current: NplFile[], added: File[]) {
     isVideo(file.name)
       ? file.size <= VIDEO_MAX_BYTES
       : isPhoto(file.name) && file.size <= PHOTO_MAX_BYTES;
-  if (!added.every(allowed)) return 'messages.npl.cltrMediaInvalid' as const;
   const names = [...current, ...added].map((file) => file.name);
   const videos = names.filter(isVideo).length;
   const tooMany = videos > VIDEO_MAX_COUNT || names.length - videos > PHOTO_MAX_COUNT;
-  return tooMany ? ('messages.npl.cltrMediaCount' as const) : undefined;
+  return tooMany || !added.every(allowed) ? ('messages.npl.cltrMediaLimit' as const) : undefined;
 }
 
 // ── Saving ───────────────────────────────────────────────────────────────────

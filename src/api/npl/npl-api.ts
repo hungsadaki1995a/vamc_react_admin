@@ -40,15 +40,38 @@ export interface NplItem {
   loanMtryDmy?: string;
   crncCd?: string;
   bndEvlAmt?: number;
+  /** Total Outstanding Principal. */
+  prnBlnc?: number;
   /** On- / off-balance principal. */
   prnBlncOn?: number;
   prnBlncOff?: number;
   /** Published once (Y/N). */
   pblntYn?: 'Y' | 'N';
   mdfcnDt?: string;
+  /** Masked by the server; empty when mdfcnSrcCd = APLY. */
   mdfcnByNm?: string;
+  mdfcnSrcCd?: string;
   crtDt?: string;
+  /** Detail: empty when crtSrcCd = APLY. */
   crtByNm?: string;
+  crtSrcCd?: string;
+  /** Deleted NPLs only; the name is masked by the server. */
+  delDt?: string;
+  delByNm?: string;
+}
+
+/** Latest deletion approval of an NPL or a collateral asset. */
+export interface DeletionApproval {
+  atrzHstryId?: string;
+  atrzTrgtSeCd?: 'NPL_DEL' | 'CLTR_DEL';
+  atrzNo?: string;
+  atrzSttsCd?: 'INPROGRESS' | 'COMPLETED' | 'REJECTED';
+  /** Masked by the server. */
+  approverNm?: string;
+  requestedAt?: string;
+  /** Approval or rejection time; null while in approval. */
+  decidedAt?: string | null;
+  rejectReason?: string | null;
 }
 
 export interface NplCreditor {
@@ -62,6 +85,8 @@ export interface NplDebtor {
   dbtrCd?: string;
   /** P = individual. */
   dbtrTypeCd?: string;
+  /** Number of NPLs linked to this debtor. */
+  lnkdBndCnt?: number;
 }
 
 export interface NplCollateral {
@@ -70,6 +95,10 @@ export interface NplCollateral {
   cltrAstTypeCd?: string;
   crncCd?: string;
   rcntCltrWrthAmt?: number;
+  /** Total Collateral Value, always VND. */
+  totCltAmt?: number;
+  /** Number of NPLs linked to this collateral asset. */
+  lnkdBndCnt?: number;
 }
 
 /** GET /npls/{bndCd}; `*Dmy` dates are ddMMyyyy. */
@@ -81,14 +110,15 @@ export interface NplDetail extends NplItem {
   lndMthCd?: string;
   /** Interest Rate (% per year). */
   lonInrRat?: number;
+  /** Platform term, 2 levels (BND_MTRY_SE_CD). */
   bndMtrySeCd?: string;
+  /** Credit Term (CIC_CRDT_TRM_CD); empty on an NPL saved with the platform term only. */
+  crdTrmCd?: string;
   lonCtrDmy?: string;
   prpIndCd?: string;
   prpSctCd?: string;
   prpDsc?: string;
   blncCrtrDmy?: string;
-  /** Outstanding debt in the original currency. */
-  prnBlnc?: number;
   ovdPrnAmt?: number;
   argBgngDmy?: string;
   ovdIntAmt?: number;
@@ -97,6 +127,10 @@ export interface NplDetail extends NplItem {
   rstPrnAmt?: number;
   rstIntAmt?: number;
   unsdBddbtApamt?: number;
+  /** Penalty, Unpaid Fees, Unpaid Interest. */
+  pnlt?: number;
+  otspyFee?: number;
+  otspyIntAmt?: number;
   cicClsCd?: string;
   bndPrcsMsrsCd?: string;
   bndPrcsMsrsCn?: string;
@@ -118,6 +152,8 @@ export interface NplDetail extends NplItem {
     approverNm?: string;
     reason?: string;
   } | null;
+  /** Null when the deletion was never requested. */
+  deletionApproval?: DeletionApproval | null;
   /** Y while an auction locks the NPL: an edit answers 409 NPL014. */
   inAuctnYn?: 'Y' | 'N';
   /** Y once that auction is awarded: only a save with the Sale Information passes. */
@@ -191,8 +227,10 @@ export interface SaveNplRequest {
   loanCtrtTypeCd?: string;
   lndMthCd?: string;
   lonInrRat?: number;
-  /** Credit Term. */
-  bndMtrySeCd: string;
+  /** Platform term (BND_MTRY_SE_CD); the server derives it from `crdTrmCd`. */
+  bndMtrySeCd?: string;
+  /** Credit Term (CIC_CRDT_TRM_CD); not sent = kept. */
+  crdTrmCd?: string;
   lonCtrDt?: string;
   loanExcnDt?: string;
   loanMtryDt?: string;
@@ -201,7 +239,16 @@ export interface SaveNplRequest {
   prpDsc?: string;
   blncCrtrDt?: string;
   crncCd?: string;
+  /** Total Outstanding Principal: on-book + off-book when one of them is set. */
   prnBlnc?: number;
+  /**
+   * Sent together, null when empty: on Edit the server keeps the stored five only when all of them are left out.
+   */
+  prnBlncOn: number | null;
+  prnBlncOff: number | null;
+  pnlt: number | null;
+  otspyFee: number | null;
+  otspyIntAmt: number | null;
   ovdPrnAmt?: number;
   argBgngDt?: string;
   ovdIntAmt?: number;
@@ -360,6 +407,7 @@ export interface CollateralCharacteristic {
 
 export interface CollateralLinkedNpl {
   bndCd: string;
+  loanCtrtNo?: string;
   bndNm?: string;
   bndSttsCd?: string;
   expsrSttsCd?: string;
@@ -378,6 +426,9 @@ export interface CollateralAssetDetail {
   fnstBrnchNm?: string;
   crdCltCd?: string;
   lonCtrNum?: string;
+  /** Collateral Contract No. and Date (ddMMyyyy). */
+  cltrCtrtNo?: string;
+  ctrtDmy?: string;
   cltrAstSttsCd?: string;
   cltTypCd?: string;
   cltrAstLclsfCd?: string;
@@ -435,6 +486,8 @@ export interface CollateralAssetDetail {
     requestedAt?: string;
     reason?: string;
   } | null;
+  /** Null when the deletion was never requested. */
+  deletionApproval?: DeletionApproval | null;
   crtDt?: string;
   crtByNm?: string;
   crtSrcCd?: string;
@@ -488,6 +541,9 @@ export interface SaveCollateralAssetRequest
   crdCltCd: string;
   fnstCd: number;
   fnstBrnchCd: number;
+  /** '' clears it; left out = kept. */
+  cltrCtrtNo: string;
+  ctrtDt?: string;
   aprDt?: string;
   acinspDt?: string;
 }
@@ -805,6 +861,8 @@ export interface NplMappingCollateral {
   lonCtrNum?: string;
   cltrAstTypeCd?: string;
   cltrAstTypeNm?: string;
+  /** Collateral Category. */
+  cltrAstLclsfNm?: string;
   /** Latest Appraised Value, in `crncCd`. */
   rcntCltrWrthAmt?: number;
   crncCd?: string;

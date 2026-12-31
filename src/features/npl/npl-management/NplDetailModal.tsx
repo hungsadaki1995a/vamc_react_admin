@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import { ContentTabs } from '@/components/common';
@@ -21,14 +21,18 @@ import { useNotify } from '@/hooks/use-notify';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { NPL_DELETION_PROCESS } from '@/api/npl/npl-api';
-import type { NplCollateral, NplDetail, NplItem } from '@/api/npl/npl-api';
+import type { NplCollateral, NplDetail } from '@/api/npl/npl-api';
+import ApprovalInformation from '../_shared/ApprovalInformation';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import { toSavedFile } from '../_shared/npl-file';
+import { changedBy } from '../collateral-asset-management/collateral-utils';
+import { useCollateralTypeTree } from '../collateral-asset-management/use-collateral-assets';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  BLANK_AFTER_FIELDS,
   DEBTOR_LINK_FIELDS,
   DISCLOSURE_FIELDS,
   EVALUATION_FIELDS,
@@ -72,8 +76,6 @@ const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES 
 interface NplDetailModalProps {
   bndCd: string;
   canWrite: boolean;
-  /** List row of an NPL, for the employee names the detail API does not return. */
-  findRow: (bndCd: string) => NplItem | undefined;
   onEdit: (npl: NplDetail) => void;
   onClose: () => void;
 }
@@ -82,25 +84,21 @@ function NplGrid({ fields, values }: { fields: NplFieldKey[]; values: NplValues 
   return (
     <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
       {fields.map((key) => (
-        <SysField
-          key={key}
-          label={<NplFieldLabel name={key} />}
-          span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}
-        >
-          {displayValue(key, values)}
-        </SysField>
+        <Fragment key={key}>
+          <SysField
+            label={<NplFieldLabel name={key} />}
+            span={FULL_ROW_FIELDS.has(key) ? 'full' : 1}
+          >
+            {displayValue(key, values)}
+          </SysField>
+          {BLANK_AFTER_FIELDS.has(key) && <SysField label="">{null}</SysField>}
+        </Fragment>
       ))}
     </SysFieldGrid>
   );
 }
 
-export default function NplDetailModal({
-  bndCd,
-  canWrite,
-  findRow,
-  onEdit,
-  onClose,
-}: NplDetailModalProps) {
+export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: NplDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const [tab, setTab] = useState<string | null>(null);
@@ -108,6 +106,7 @@ export default function NplDetailModal({
   const openDebtor = useOpenDetail(DEBTOR_MENU);
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
   const collateralTypes = useCommonCodes('CLTR_AST_TYPE_CD');
+  const collateralTree = useCollateralTypeTree();
   const codes = useNplFormCodes();
   const suspend = useSuspendDisclosure();
   const checkDeletion = useCheckNplDeletion();
@@ -181,6 +180,17 @@ export default function NplDetailModal({
     }
   };
 
+  /** `Real Estate > Land`. */
+  const collateralTypeText = (code?: string) => {
+    if (!code) return '-';
+    const category = collateralTree.find(({ children }) => children?.some(({ cd }) => cd === code));
+    const type =
+      category?.children?.find(({ cd }) => cd === code)?.nm ??
+      collateralTypes.find(({ value }) => value === code)?.label ??
+      code;
+    return category ? `${category.nm} > ${type}` : type;
+  };
+
   const collateralColumns: TableColumnsType<NplCollateral> = [
     {
       title: 'Collateral Asset Code',
@@ -201,22 +211,25 @@ export default function NplDetailModal({
         ),
     },
     {
-      title: 'Collateral Category / Type',
+      title: 'Collateral Type',
       dataIndex: 'cltrAstTypeCd',
       width: '29%',
       align: 'center',
-      render: (v?: string) => collateralTypes.find((type) => type.value === v)?.label ?? v ?? '-',
+      render: collateralTypeText,
     },
     {
       title: 'Total Collateral Value',
-      dataIndex: 'rcntCltrWrthAmt',
+      dataIndex: 'totCltAmt',
       width: '18%',
       align: 'right',
-      render: (v: number | undefined, row) =>
-        v == null ? '-' : `${formatMoney(v, row.crncCd)} ${row.crncCd ?? ''}`,
+      render: (v?: number) => (v == null ? '-' : `${formatMoney(v, 'VND')} VND`),
     },
-    // TODO(schema): the detail API does not return the number of linked NPLs.
-    { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
+    {
+      title: 'Linked NPLs',
+      dataIndex: 'lnkdBndCnt',
+      align: 'right',
+      render: (v?: number) => v ?? '-',
+    },
   ];
 
   const renderBody = (detail: NplDetail) => {
@@ -227,7 +240,6 @@ export default function NplDetailModal({
     const collaterals = detail.collaterals ?? [];
     const evaluationFiles = detail.evaluation?.files ?? [];
     const relatedFiles = detail.files ?? [];
-    const row = findRow(detail.bndCd);
 
     return (
       <>
@@ -292,9 +304,8 @@ export default function NplDetailModal({
                   )}
                 </SysField>
                 <SysField label="Type">{debtorType(debtor?.dbtrTypeCd)}</SysField>
-                {/* TODO(schema): the detail API does not return the number of linked NPLs. */}
                 <SysField label="Linked NPLs" span="full">
-                  -
+                  {debtor?.lnkdBndCnt ?? '-'}
                 </SysField>
               </SysFieldGrid>
             </div>
@@ -313,12 +324,15 @@ export default function NplDetailModal({
         {relatedFiles.length > 0 && (
           <NplFileSection title="Related Files" files={relatedFiles.map(toSavedFile)} />
         )}
+        <ApprovalInformation approval={detail.deletionApproval} />
         <div className={styles.audit}>
           <span>
-            Registered : {row?.crtByNm ?? '-'}, {formatSysDateTime(detail.crtDt)}
+            Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}
+            {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {row?.mdfcnByNm ?? '-'}, {formatSysDateTime(detail.mdfcnDt)}
+            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
+            {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
       </>

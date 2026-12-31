@@ -147,6 +147,8 @@ export function toValues(asset?: CollateralAssetDetail): CollateralValues {
     cltrAstCd: asset.cltrAstCd,
     crdCltCd: asset.crdCltCd,
     lonCtrNum: asset.lonCtrNum,
+    cltrCtrtNo: asset.cltrCtrtNo,
+    ctrtDt: formatDmyDash(asset.ctrtDmy),
     cltrAstNm: asset.cltrAstNm,
     cltrAstEngNm: asset.cltrAstEngNm,
     cltTypCd: asset.cltTypCd,
@@ -228,6 +230,9 @@ export function toSaveRequest({
     fnstCd: branch.fnstCd,
     fnstBrnchCd: branch.fnstBrnchCd,
     lonCtrNum: str('lonCtrNum'),
+    // Always sent: when both are left out the server keeps the stored ones.
+    cltrCtrtNo: str('cltrCtrtNo') ?? '',
+    ctrtDt: toIsoDate(values.ctrtDt),
     cltrAstNm: str('cltrAstNm'),
     cltrAstEngNm: str('cltrAstEngNm'),
     cltTypCd: str('cltTypCd'),
