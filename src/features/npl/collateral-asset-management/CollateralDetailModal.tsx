@@ -196,7 +196,7 @@ export default function CollateralDetailModal({
       <>
         <SysFormSection title="Basic Information">
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-            {fields(['cltrAstCd', 'crdCltCd'])}
+            {fields(['cltrAstCd', 'crdCltCd', 'cltrCtrtNo', 'ctrtDt'])}
             <SysField label={COLLATERAL_FIELDS.branchCd.label}>
               {detail.fnstBrnchCd ?? '-'}
             </SysField>
@@ -214,6 +214,9 @@ export default function CollateralDetailModal({
         <SysFormSection title="Value Information">
           <div className={shared.stack}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
+              <SysField label="Currency" span="full">
+                {detail.crncCd ?? '-'}
+              </SysField>
               {fields(VALUE_FIELDS)}
               {/* TODO(schema): no AI price service yet. */}
               <SysField label="AI Estimated Price" span="full">

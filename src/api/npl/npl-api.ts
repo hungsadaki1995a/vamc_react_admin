@@ -426,6 +426,9 @@ export interface CollateralAssetDetail {
   fnstBrnchNm?: string;
   crdCltCd?: string;
   lonCtrNum?: string;
+  /** Collateral Contract No. and Date (ddMMyyyy). */
+  cltrCtrtNo?: string;
+  ctrtDmy?: string;
   cltrAstSttsCd?: string;
   cltTypCd?: string;
   cltrAstLclsfCd?: string;
@@ -538,6 +541,9 @@ export interface SaveCollateralAssetRequest
   crdCltCd: string;
   fnstCd: number;
   fnstBrnchCd: number;
+  /** '' clears it; left out = kept. */
+  cltrCtrtNo: string;
+  ctrtDt?: string;
   aprDt?: string;
   acinspDt?: string;
 }

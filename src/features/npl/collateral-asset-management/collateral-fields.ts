@@ -19,6 +19,8 @@ export const COLLATERAL_FIELDS = {
   cltrAstCd: { label: 'Collateral Asset Code' },
   crdCltCd: { label: 'Credit Collateral Code', max: 50 },
   lonCtrNum: { label: 'Credit Contract No.', max: 100 },
+  cltrCtrtNo: { label: 'Collateral Contract No.', max: 25 },
+  ctrtDt: { label: 'Collateral Contract Date', type: 'date' },
   branchCd: { label: 'Credit Institution Branch Code' },
   branchNm: { label: 'Credit Institution Branch Name' },
   cltrAstNm: { label: 'Collateral Name', max: 500 },
