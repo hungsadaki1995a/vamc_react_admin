@@ -2,7 +2,7 @@ import { useState } from 'react';
 import i18n from '@/lib/i18n';
 import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
-import { apiDownload } from '@/api/common/api-utils';
+import { downloadListExcel } from '@/api/common/api-utils';
 import type { PostSearchRequest } from '@/api/contents/faq-api';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -153,7 +153,7 @@ export default function FaqManagement() {
   };
   const { items, total, isFetching, refetch } = useFaqs(params);
   const excel = useApiDownload((cond: PostSearchRequest) =>
-    apiDownload('/api/v1/contents/faqs/excel', 'faqs.xlsx', {
+    downloadListExcel('/api/v1/contents/faqs/excel', 'FAQ Management', {
       ...cond,
       sortBy: list.sort?.sortBy,
       sortDirection: list.sort?.sortDirection,

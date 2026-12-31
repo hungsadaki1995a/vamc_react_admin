@@ -1,6 +1,14 @@
 import i18n from '@/lib/i18n';
 import { apiClient } from '@/lib/api/client';
-import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiDownload,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageResponse } from '@/api/common/api-utils';
 
 // Content board API — the admin backend serves every board (BBS_MNG) with the same
@@ -140,8 +148,8 @@ export const deletePosts = (board: BoardPath, pstNos: string[]) =>
   apiDelete<void>(base(board), { pstNos });
 
 /** Same filters and sort as the list (notices, news, npl-announcements, careers, legal-documents). */
-export const downloadPostExcel = (board: BoardPath, search: PostSearch) =>
-  apiDownload(`${base(board)}/excel`, `${board}.xlsx`, search);
+export const downloadPostExcel = (board: BoardPath, menuName: string, search: PostSearch) =>
+  downloadListExcel(`${base(board)}/excel`, menuName, search);
 
 // ── Legal document dropdowns ────────────────────────────────────────────────
 

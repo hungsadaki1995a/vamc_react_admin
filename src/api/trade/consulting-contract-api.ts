@@ -1,4 +1,4 @@
-import { apiDownload, apiGet } from '@/api/common/api-utils';
+import { apiGet, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import type {
   BrokerageContract,
@@ -89,7 +89,7 @@ export const getConsultingContracts = (search: ConsultingContractSearch, page: P
 
 export const downloadConsultingContractsExcel = (
   params: ConsultingContractSearch & Partial<PageQuery>,
-) => apiDownload(`${BASE}/excel`, 'consulting-contracts.xlsx', params);
+) => downloadListExcel(`${BASE}/excel`, 'Consulting Contract Management', params);
 
 export const getConsultingContract = (id: string) =>
   apiGet<ConsultingContract>(`${BASE}/${encodeURIComponent(id)}`);

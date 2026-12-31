@@ -1,6 +1,6 @@
 import { apiClient } from '@/lib/api/client';
 import type { ApiResponse } from '@/lib/api/types';
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // ── i18n Label Management (menu A09040300 / screen SYS050301SC) ──────────────
@@ -126,7 +126,7 @@ export const createLabel = (body: CreateLabelRequest) => apiPost<LabelDetail>(BA
 export const updateLabel = (body: LabelSaveRequest) => apiPut<LabelDetail>(BASE, body);
 
 export const downloadLabelsExcel = (search: LabelSearch) =>
-  apiDownload(`${BASE}/excel`, 'labels.xlsx', {
+  downloadListExcel(`${BASE}/excel`, 'i18n Label Management', {
     ...search,
     missingOnly: search.missingOnly || undefined,
   });

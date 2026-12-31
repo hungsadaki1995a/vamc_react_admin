@@ -25,6 +25,7 @@ import type {
   UpdateMemberRequest,
   ExcelData,
 } from '@/api/generated/types.gen';
+import { listExcelFileName } from '@/api/common/api-utils';
 import { openAttachment } from '@/api/common/attachment-api';
 import {
   cancelMemberDocumentSession,
@@ -464,7 +465,7 @@ export function useExportMembers() {
         throwOnError: true,
       });
 
-      const fileName = `VAMC_Member_Management_${dayjs().format('YYYYMMDD_HHmmss')}.xlsx`;
+      const fileName = listExcelFileName('Member Management');
       const objectUrl = window.URL.createObjectURL(new Blob([response.data as BlobPart]));
       try {
         const link = document.createElement('a');

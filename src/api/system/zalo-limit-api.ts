@@ -1,4 +1,11 @@
-import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { YesNo } from '@/config/sys-constants';
 import type { ZaloChangeHistory, ZaloMsgType } from './zalo-api';
 
@@ -190,7 +197,7 @@ export const getZaloLimitRules = (search: ZaloLimitRuleSearch) =>
   apiGet<ZaloLimitRule[]>(RULES, search);
 
 export const downloadZaloLimitRulesExcel = (search: ZaloLimitRuleSearch) =>
-  apiDownload(`${RULES}/excel`, 'zalo-limit-rules.xlsx', search);
+  downloadListExcel(`${RULES}/excel`, 'Zalo Sending Limits', search);
 
 export const getZaloLimitRule = (lmtCd: string) => apiGet<ZaloLimitRule>(rulePath(lmtCd));
 
@@ -229,7 +236,7 @@ export const getZaloCostSummary = (month?: string) =>
   apiGet<ZaloCostSummary>(`${LIMITS}/cost-summary`, { month });
 
 export const downloadZaloCostSummaryExcel = (month?: string) =>
-  apiDownload(`${LIMITS}/cost-summary/excel`, `zalo-cost-${month ?? 'month'}.xlsx`, { month });
+  downloadListExcel(`${LIMITS}/cost-summary/excel`, 'Zalo Sending Limits', { month });
 
 export const getZaloChannel = () => apiGet<ZaloChannel>(`${LIMITS}/channel`);
 

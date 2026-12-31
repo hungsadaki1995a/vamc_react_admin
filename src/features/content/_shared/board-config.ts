@@ -85,8 +85,8 @@ export type BoardConfig = {
   /** Request key that carries the category on create/update (default `category`). */
   categoryKey?: 'category' | 'section' | 'page' | 'docType';
   contentRequired?: boolean;
-  /** GET /excel is available. */
-  excel?: boolean;
+  /** English menu name for the Excel file name; set when GET /excel is available. */
+  excel?: string;
   /** Content / Content (EN) use the rich text editor (HTML) — boards with a v0.8 popup design. */
   richText?: boolean;
   /** "English" list column (Y / -). */
@@ -118,6 +118,7 @@ const newsBoard = (
   title: ParseKeys,
   itemName: ParseKeys,
   category: string,
+  excel: string,
   thumbnail = true,
 ): BoardConfig => ({
   ...NEWS,
@@ -136,7 +137,7 @@ const newsBoard = (
   summary: true,
   hideSummary: true,
   contentRequired: true,
-  excel: true,
+  excel,
   richText: true,
   englishColumn: true,
 });
@@ -146,6 +147,7 @@ const nplBoard = (
   title: ParseKeys,
   itemName: ParseKeys,
   category: string,
+  excel: string,
 ): BoardConfig => ({
   ...NPL,
   id,
@@ -158,7 +160,7 @@ const nplBoard = (
   hideSummary: true,
   tag: { label: 'content.documentNo', requestKey: 'docNumber', required: true },
   contentRequired: true,
-  excel: true,
+  excel,
   richText: true,
   englishColumn: true,
   pinnedFilter: true,
@@ -180,26 +182,40 @@ export const BOARDS = {
     pin: true,
     tag: { label: 'content.documentNo', requestKey: 'docNumber', first: true },
     contentRequired: true,
-    excel: true,
+    excel: 'Notice Management',
     richText: true,
     englishColumn: true,
     pinnedFilter: true,
     flatFilter: true,
   },
   /** A07020100 / 0200 / 0300 / 0400 — VPA07020101–2601 + Disclosure */
-  news: newsBoard('news', 'content.board.newsManagement', 'content.board.newsItem', 'NWS'),
-  media: newsBoard('media', 'content.board.mediaManagement', 'content.board.mediaItem', 'MED'),
+  news: newsBoard(
+    'news',
+    'content.board.newsManagement',
+    'content.board.newsItem',
+    'NWS',
+    'News Management',
+  ),
+  media: newsBoard(
+    'media',
+    'content.board.mediaManagement',
+    'content.board.mediaItem',
+    'MED',
+    'Media Management',
+  ),
   resources: newsBoard(
     'resources',
     'content.board.resourcesManagement',
     'content.board.resourceItem',
     'RSC',
+    'Resources Management',
   ),
   disclosure: newsBoard(
     'disclosure',
     'content.board.disclosureManagement',
     'content.board.disclosureItem',
     'DSC',
+    'Disclosure Management',
     false,
   ),
   /** A07030100 / 0200 / 0300 — VPA07030101–2901 */
@@ -208,6 +224,7 @@ export const BOARDS = {
     'content.board.appraisalNoticeManagement',
     'content.board.appraisalNoticeItem',
     'APPR',
+    'Appraisal Notice Management',
   ),
   /** VPA07030201 / VPA070302P01 v0.8: no "Notice Type" filter and no "Pin to Top" (list or popup). */
   saleBrokerageNotice: {
@@ -216,6 +233,7 @@ export const BOARDS = {
       'content.board.saleBrokerageNoticeManagement',
       'content.board.saleBrokerageNoticeItem',
       'SALE',
+      'Sale Brokerage Notice Management',
     ),
     pinnedFilter: false,
     hidePin: true,
@@ -229,6 +247,7 @@ export const BOARDS = {
       'content.board.auctionNoticeManagement',
       'content.board.auctionNoticeItem',
       'AUCT',
+      'Auction Notice Management',
     ),
     rootMenu: 'content.board.auctionManagement',
     parents: [],
@@ -252,7 +271,7 @@ export const BOARDS = {
     legal: true,
     hideSummary: true,
     noEnglish: true,
-    excel: true,
+    excel: 'Legal Documents Management',
     richText: true,
   },
   /** A07080000 — VPA07080001 / VPA070800P01 */
@@ -268,7 +287,7 @@ export const BOARDS = {
     oneSaveCall: true,
     pin: true,
     contentRequired: true,
-    excel: true,
+    excel: 'Careers Management',
     richText: true,
     englishColumn: true,
   },

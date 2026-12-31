@@ -81,8 +81,10 @@ export function useDeletePosts(config: BoardRef) {
   });
 }
 
-export function useDownloadPostExcel(config: BoardRef) {
-  return useApiTask((search: PostSearch) => downloadPostExcel(config.board, search));
+export function useDownloadPostExcel(config: BoardRef & Pick<BoardConfig, 'excel'>) {
+  return useApiTask((search: PostSearch) =>
+    downloadPostExcel(config.board, config.excel ?? config.id, search),
+  );
 }
 
 export interface SavePostVariables {

@@ -1,4 +1,4 @@
-import { apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import { apiGet, apiPost, apiPut, downloadListExcel } from '@/api/common/api-utils';
 import type { PageQuery, PageResponse, SortDirection } from '@/api/common/api-utils';
 
 // Form Management API (VPA09010201 / VPA090102P01, guard menu A09010200, table FORM_MNG).
@@ -67,4 +67,4 @@ export const updateForm = (request: FormSaveRequest) =>
 
 /** Same filters and sort as the list. */
 export const downloadFormExcel = (search: FormSearch, sort: FormSort) =>
-  apiDownload(`${BASE}/excel`, 'forms.xlsx', { ...search, ...sort });
+  downloadListExcel(`${BASE}/excel`, 'Form Management', { ...search, ...sort });

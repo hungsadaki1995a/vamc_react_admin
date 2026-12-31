@@ -1,4 +1,11 @@
-import { apiDelete, apiDownload, apiGet, apiPatch, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 
 // Fee Management API — FeeController (`/api/v1/platform/fees`), guard menu A09010300, table SRVC_FEE_MNG.
@@ -112,7 +119,7 @@ export const changeFeeUse = (feeIds: string[], useYn: YesNo) =>
 export const deleteFees = (feeIds: string[]) => apiDelete<number>(BASE, { feeIds });
 
 export const downloadFeeExcel = (search: FeeSearch) =>
-  apiDownload(`${BASE}/excel`, 'fees.xlsx', search);
+  downloadListExcel(`${BASE}/excel`, 'Fee Management', search);
 
 // ── Fee Schedule (VPA090103P02) ──────────────────────────────────────────────
 // One record per fee batch, shown at the bottom of the user Fee Guide (VPW03020601).

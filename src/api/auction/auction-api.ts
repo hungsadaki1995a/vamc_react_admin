@@ -1,6 +1,13 @@
 import i18n from '@/lib/i18n';
 import { apiClient } from '@/lib/api/client';
-import { apiDelete, apiDownload, apiGet, apiPost, apiPut } from '@/api/common/api-utils';
+import {
+  apiDelete,
+  apiDownload,
+  apiGet,
+  apiPost,
+  apiPut,
+  downloadListExcel,
+} from '@/api/common/api-utils';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { openAttachment } from '@/api/common/attachment-api';
 
@@ -317,7 +324,7 @@ export const deleteAuctions = (auctnNos: string[]) => apiDelete<number>(AUCTIONS
 
 /** Same conditions as the list, up to 10,000 rows. */
 export const downloadAuctionsExcel = (search: AuctionSearch) =>
-  apiDownload(`${AUCTIONS}/excel`, 'auctions.xlsx', search);
+  downloadListExcel(`${AUCTIONS}/excel`, 'Auction Registration Management', search);
 
 export const getAuctionCollaterals = (bndCd: string) =>
   apiGet<AuctionCollateral[]>(`${AUCTIONS}/lookups/collaterals`, { bndCd }, []);

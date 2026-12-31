@@ -1,4 +1,5 @@
 import type { AxiosRequestConfig } from 'axios';
+import dayjs from 'dayjs';
 import { apiClient } from '@/lib/api/client';
 import type { ApiResponse } from '@/lib/api/types';
 
@@ -95,6 +96,14 @@ export async function apiDelete<T>(url: string, body?: unknown): Promise<ApiResp
   const { data } = await apiClient.delete<RawBody<T>>(url, body ? { data: body } : undefined);
   return normalize(data);
 }
+
+/** File name of a list export: `{English menu name}_{YYYYMMDD_HHmmss}.xlsx`, e.g. `NPL_Management_20261230_143015.xlsx`. */
+export const listExcelFileName = (menuName: string) =>
+  `${menuName.replace(/[^A-Za-z0-9]+/g, '_')}_${dayjs().format('YYYYMMDD_HHmmss')}.xlsx`;
+
+/** [Excel Download] of a list. `menuName` is the English menu name in every UI language. */
+export const downloadListExcel = (url: string, menuName: string, params?: object) =>
+  apiDownload(url, listExcelFileName(menuName), params);
 
 /** Streams a binary response (xlsx, attachment) and saves it under `fileName`. */
 export async function apiDownload(url: string, fileName: string, params?: object): Promise<void> {
