@@ -434,6 +434,7 @@
         "paymentRegisteredTemporary": "Đã đăng ký thanh toán phí thành viên. Thành viên sẽ trở thành Thành viên chính thức sau khi hồ sơ đạt yêu cầu.",
         "paymentRegistered": "Đã đăng ký thanh toán phí thành viên.",
         "poaRequired": "E01: Tệp đính kèm Giấy ủy quyền là bắt buộc.",
+        "applicantIdRequired": "E01: Giấy tờ tùy thân của người nộp hồ sơ mới là bắt buộc.",
         "memberRegistered": "Đã đăng ký thành viên {{name}} thành công.",
         "memberUpdated": "Đã cập nhật thông tin thành viên.",
         "saveFailed": "Lưu thông tin thành viên thất bại.",
