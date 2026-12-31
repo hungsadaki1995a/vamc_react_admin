@@ -86,12 +86,13 @@ function FeeScheduleForm({
   const handleEdit = async () => {
     if (!checkRequired(values, ['effectiveDate']) || !values.effectiveDate) return;
     try {
-      // fileId (fee schedule PDF) is left out for now.
       await saveSchedule.mutateAsync({
         effectiveDate: values.effectiveDate.format(API_DATE_DMY),
         basis: values.basis.trim(),
         basisEn: values.basisEn.trim(),
         notes: values.notes,
+        // No field for it yet: sent back as stored, because an empty value removes the PDF.
+        fileId: schedule.fileId,
       });
       toast.success(SYS_MESSAGES.updated);
       onClose();

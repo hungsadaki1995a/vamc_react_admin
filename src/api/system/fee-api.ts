@@ -148,7 +148,7 @@ export interface FeeScheduleRequest {
   /** Empty removes it. */
   basisEn?: string;
   notes?: string;
-  /** Fee schedule PDF group: empty removes the PDF. Not sent by the popup for now. */
+  /** Fee schedule PDF group: empty removes the PDF. The popup sends the stored one back. */
   fileId?: string;
 }
 
