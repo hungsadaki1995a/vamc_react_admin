@@ -15,6 +15,7 @@ import styles from './cic-data-management.module.scss';
 // Input of one Integrated Form item in the register/edit popup, by field type.
 
 interface CicFieldInputProps {
+  fieldKey?: string;
   field: CicField;
   dateProps?: DateInputProps;
   value: string;
@@ -32,6 +33,7 @@ const SELECT_TYPES: CicField['type'][] = ['code', 'option', 'province', 'ward'];
 const SEARCHABLE_FROM = 12;
 
 export default function CicFieldInput({
+  fieldKey,
   field,
   dateProps,
   value,
@@ -102,7 +104,17 @@ export default function CicFieldInput({
           value={value}
           placeholder={t('npl.common.enter')}
           status={invalid ? 'error' : undefined}
-          inputMode={type === 'text' ? undefined : type === 'decimal' ? 'decimal' : 'numeric'}
+          inputMode={
+            fieldKey === 'telNo'
+              ? 'tel'
+              : fieldKey === 'cccdNo' || fieldKey === 'rprIdNo'
+                ? 'numeric'
+                : type === 'text'
+                  ? undefined
+                  : type === 'decimal'
+                    ? 'decimal'
+                    : 'numeric'
+          }
           maxLength={type === 'text' ? (field.max ?? 24) : undefined}
           disabled={disabled}
           onChange={(event) =>

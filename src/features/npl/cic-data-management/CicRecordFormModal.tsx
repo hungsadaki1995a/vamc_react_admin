@@ -166,6 +166,7 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
                   error={err}
                 >
                   <CicFieldInput
+                    fieldKey={key}
                     field={field}
                     dateProps={field.type === 'date' ? dates.inputProps(key) : undefined}
                     value={values[key] ?? (key === 'rowNo' ? t('npl.common.autoNumbered') : '')}

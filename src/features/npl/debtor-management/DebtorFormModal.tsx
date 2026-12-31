@@ -259,6 +259,9 @@ export default function DebtorFormModal({ debtor, onClose }: DebtorFormModalProp
         value={value}
         placeholder={t('npl.common.enter')}
         maxLength={field.max}
+        inputMode={
+          key === 'telNum' ? 'tel' : key === 'uiiNo' || key === 'rprIdn' ? 'numeric' : undefined
+        }
         status={shownError(key) ? 'error' : undefined}
         onChange={(event) => change(key, event.target.value)}
       />
