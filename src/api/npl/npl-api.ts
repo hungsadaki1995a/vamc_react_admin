@@ -55,6 +55,9 @@ export interface NplItem {
   /** Detail: empty when crtSrcCd = APLY. */
   crtByNm?: string;
   crtSrcCd?: string;
+  /** Deleted NPLs only; the name is masked by the server. */
+  delDt?: string;
+  delByNm?: string;
 }
 
 export interface NplCreditor {

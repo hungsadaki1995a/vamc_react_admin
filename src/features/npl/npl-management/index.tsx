@@ -90,6 +90,25 @@ export default function NplManagement() {
     if (!list.reset()) void refetch();
   };
 
+  /** Deleted NPL checked (as searched): two more columns, and nothing to register. */
+  const showsDeleted = list.applied.deleted;
+  const deletedColumns: TableColumnsType<NplItem> = [
+    {
+      title: 'Deleted Date',
+      dataIndex: 'delDt',
+      sorter: true,
+      width: 125,
+      align: 'center',
+      render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
+    },
+    {
+      title: 'Deleted By',
+      dataIndex: 'delByNm',
+      width: 140,
+      render: (v?: string) => v || '-',
+    },
+  ];
+
   const columns: TableColumnsType<NplItem> = [
     {
       title: 'NPL Code',
@@ -226,6 +245,7 @@ export default function NplManagement() {
       align: 'center',
       render: (v?: string) => formatSysDateTime(v, { dateOnly: true }),
     },
+    ...(showsDeleted ? deletedColumns : []),
   ];
 
   return (
@@ -328,7 +348,8 @@ export default function NplManagement() {
           />
         }
         primaryActions={
-          canWrite && (
+          canWrite &&
+          !showsDeleted && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
               New
             </SysButton>
