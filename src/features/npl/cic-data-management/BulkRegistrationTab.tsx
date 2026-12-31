@@ -18,6 +18,7 @@ import {
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_CODE_PAGE_SIZE, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { useDateValidation } from '../_shared/use-date-validation';
 import { lastDaysRange } from '@/utils/system-utils';
 import type { CicBatchResult, CicUpload, CicUploadSearch } from '@/api/npl/cic-api';
 import CicFailureModal from './CicFailureModal';
@@ -78,10 +79,17 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
 
   const total = data?.totalElements ?? 0;
 
+  const dates = useDateValidation();
+  const [resetKey, setResetKey] = useState(0);
+  const [start, end] = list.draft.period ?? [];
+  const dateError = dates.error('start') ?? dates.error('end');
   const handleSearch = () => {
+    if (dateError) return;
     if (!list.search()) void refetch();
   };
   const handleReset = () => {
+    dates.reset();
+    setResetKey((key) => key + 1);
     if (!list.reset()) void refetch();
   };
 
@@ -167,13 +175,25 @@ export default function BulkRegistrationTab({ canWrite }: { canWrite: boolean })
     <>
       <SysFilterPanel>
         <SysFilterItem label="Upload Time" span={2}>
-          <AppRangePicker
-            className={styles.rangePicker}
-            value={list.draft.period}
-            format={SYS_DATE_FORMAT}
-            placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
-            onChange={(period) => list.setDraft({ period })}
-          />
+          <div className={styles.rangePicker}>
+            <AppRangePicker
+              key={resetKey}
+              inputProps={[
+                dates.inputProps('start', (d) => !!end && d.isAfter(end, 'day')),
+                dates.inputProps('end', (d) => !!start && d.isBefore(start, 'day')),
+              ]}
+              className={styles.rangePicker}
+              value={list.draft.period}
+              format={SYS_DATE_FORMAT}
+              placeholder={['DD-MM-YYYY', 'DD-MM-YYYY']}
+              onChange={(period) => list.setDraft({ period })}
+            />
+            {dateError && (
+              <div role="alert" className={styles.dateError}>
+                {dateError}
+              </div>
+            )}
+          </div>
         </SysFilterItem>
         <SysFilterItem label="Batch Result">
           <AppSelect<ResultFilter>

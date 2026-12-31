@@ -12,6 +12,7 @@ import { useNotify } from '@/hooks/use-notify';
 import { apiErrorCode, apiValidationErrors, errorMessage } from '@/utils/system-utils';
 import type { CicRow } from '@/api/npl/cic-api';
 import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
+import { useDateValidation } from '../_shared/use-date-validation';
 import { useCodeGroups } from '../_shared/use-code-groups';
 import { useDistricts, useProvinces } from '../collateral-asset-management/use-collateral-assets';
 import CicFieldInput from './CicFieldInput';
@@ -20,6 +21,7 @@ import {
   CIC_CODE_GROUPS,
   CIC_LABEL_WIDTH,
   CIC_POPUP_WIDTH,
+  cicNumberError,
   fieldOptions,
   storedLabel,
   toCicRequest,
@@ -55,6 +57,7 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   const wards = useDistricts(values.mctpvCd);
   const save = useSaveCicRow(config.sheet);
 
+  const dates = useDateValidation();
   const sections = visibleSections(config, values);
   const isKey = (key: string) => config.keyFields.includes(key);
   const isRequired = (key: string) => Boolean(config.fields[key].required);
@@ -72,16 +75,19 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
     else change({ [key]: value });
   };
 
+  const inputError = (key: string) =>
+    dates.error(key) ?? cicNumberError(config.fields[key], values[key]);
   /** E01 for every empty required (*) item of the shown areas; the key of an edited row cannot change. */
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    for (const key of sections.flatMap((section) => section.fields)) {
+    const visible = sections.flatMap((section) => section.fields);
+    for (const key of visible) {
       if (!isRequired(key) || (row && isKey(key)) || (values[key] ?? '').trim()) continue;
       const { formLabel, label } = config.fields[key];
       next[key] = t('messages.npl.cicRequired', { item: formLabel ?? label });
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return Object.keys(next).length === 0 && !visible.some(inputError);
   };
 
   const submit = async (overwrite: boolean) => {
@@ -152,10 +158,11 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
                   key={key}
                   label={field.formLabel ?? field.label}
                   required={isRequired(key)}
-                  error={errors[key]}
+                  error={inputError(key) ?? errors[key]}
                 >
                   <CicFieldInput
                     field={field}
+                    dateProps={field.type === 'date' ? dates.inputProps(key) : undefined}
                     value={values[key] ?? (key === 'rowNo' ? 'Auto-numbered' : '')}
                     disabled={Boolean(row) && isKey(key)}
                     options={selectOptions(key)}

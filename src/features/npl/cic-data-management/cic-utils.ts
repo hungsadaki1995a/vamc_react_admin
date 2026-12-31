@@ -5,6 +5,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import type { CicRow } from '@/api/npl/cic-api';
 import type { CodeLookup } from '@/api/common/common-code-api';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
+import { decimalText, numericError } from '../_shared/numeric-validation';
 import { DEBT_SHEET, COLLATERAL_SHEET } from './cic-fields';
 import type { CicColumnNode, CicField, CicSection, CicSheetConfig, CicValues } from './cic-fields';
 import styles from './cic-data-management.module.scss';
@@ -62,19 +63,29 @@ export function formatAmount(value: string): string {
     : number.toLocaleString('vi-VN', { maximumFractionDigits: 6 });
 }
 
-/** Digits with one decimal point; a leading minus is kept for coordinates. */
-function toPlainNumber(text: string, negative = false): string {
-  const sign = negative && text.trim().startsWith('-') ? '-' : '';
-  const [whole, ...decimals] = text.replace(/[^\d.]/g, '').split('.');
-  return sign + (decimals.length ? `${whole}.${decimals.join('')}` : whole);
+/** Recognize a complete pasted Vietnamese amount. Keep malformed input for the inline error. */
+export function parseAmount(text: string, pasted: boolean): string {
+  if (pasted && /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(text)) {
+    return text.replaceAll('.', '').replace(',', '.');
+  }
+  return decimalText(text);
 }
 
-/** Typed amount (dot = thousands, comma = decimals, as displayed) as a plain number. */
-export const parseAmount = (text: string): string =>
-  toPlainNumber(text.replace(/\./g, '').replace(/,/g, '.'));
-
-/** Typed rate or coordinate: the dot and the comma are both the decimal separator. */
-export const parseDecimal = (text: string): string => toPlainNumber(text.replace(/,/g, '.'), true);
+export function cicNumberError(field: CicField, value?: string) {
+  switch (field.type) {
+    case 'amount':
+      return numericError(value, 'decimal', 24);
+    case 'decimal':
+      // Rates and coordinates previously accepted signed decimals.
+      return numericError(value, 'signed', field.max ?? 24);
+    case 'count':
+      return numericError(value, 'integer', 9);
+    case 'digits':
+      return numericError(value, 'digits', field.max ?? 24);
+    default:
+      return undefined;
+  }
+}
 
 // ── Values ───────────────────────────────────────────────────────────────────
 

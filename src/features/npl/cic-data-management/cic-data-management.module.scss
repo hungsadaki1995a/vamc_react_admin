@@ -10,6 +10,11 @@ $fs-b1: var(--font-size-b1, 13px);
 /* Group header rows of the sheet lists (Customer Information / Individual / …): 28px high. */
 $group-row: 28px;
 
+.dateError {
+  color: $danger;
+  font-size: 12px;
+}
+
 .rangePicker {
   width: 100%;
 }
