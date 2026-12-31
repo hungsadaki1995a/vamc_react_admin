@@ -100,6 +100,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
   const dialogs = useSysDialogs();
   const { canWrite } = useMenuPermission();
   const { category } = config;
+  const tagOptions = config.tag?.options?.map(({ value, label }) => ({ value, label: t(label) }));
 
   // ── Category options ──────────────────────────────────────────────────────
   const codeOptions = useCommonCodes(category.kind === 'codes' ? category.groupCd : null);
@@ -261,7 +262,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
     render: text,
   };
   const titleColumn: Column = {
-    title: t('common.title'),
+    title: t(config.titleLabel ?? 'common.title'),
     key: 'title',
     dataIndex: 'title',
     sorter: true,
@@ -429,7 +430,8 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
                 dataIndex: 'tag',
                 width: 150,
                 ellipsis: true,
-                render: text,
+                render: (value?: string) =>
+                  tagOptions?.find((option) => option.value === value)?.label ?? text(value),
               },
             ] as TableColumnsType<PostRow>)
           : []),
@@ -527,7 +529,9 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
             {rangePicker(filter.period, (period) => setDraft({ period }))}
           </SysFilterItem>
         )}
-        <SysFilterItem label={config.legal ? t('content.keyword') : t('common.title')}>
+        <SysFilterItem
+          label={t(config.titleLabel ?? (config.legal ? 'content.keyword' : 'common.title'))}
+        >
           <TextInput
             placeholder={config.legal ? t('content.enterNumberSymbolOrDocumentName') : undefined}
             value={filter.keyword}
@@ -588,6 +592,7 @@ export default function PostBoard({ config }: { config: BoardConfig }) {
           config={config}
           pstNo={modalPstNo}
           canWrite={canWrite}
+          initialCategory={config.person ? applied.category : undefined}
           categoryOptions={categoryOptions}
           categoryLabel={categoryLabel}
           legalOptions={legalOptions}

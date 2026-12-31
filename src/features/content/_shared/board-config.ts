@@ -35,6 +35,7 @@ export type BoardConfig = {
   title: ParseKeys;
   /** Singular noun of the popup title: "Register <itemName>" / "Edit <itemName>". */
   itemName: ParseKeys;
+  titleLabel?: ParseKeys;
   /** Breadcrumb items between "Content Management" and the title. */
   parents?: readonly ParseKeys[];
   category: CategoryMode;
@@ -71,6 +72,7 @@ export type BoardConfig = {
   tag?: {
     label: ParseKeys;
     requestKey: 'docNumber' | 'tag' | 'sectionKey';
+    options?: { value: string; label: ParseKeys }[];
     createOnly?: boolean;
     required?: boolean;
     /** Shown before the title (list column) and first in the popup status rows (Notice). */
@@ -106,6 +108,7 @@ const NPL = {
 const ABOUT = {
   board: 'about',
   fileBoard: 'ABOUT',
+  flatFilter: true,
   parents: ['content.board.vamcIntroductionManagement'],
 } as const;
 
@@ -275,6 +278,7 @@ export const BOARDS = {
     id: 'leadership',
     title: 'content.board.leadershipManagement',
     itemName: 'content.board.leaderItem',
+    titleLabel: 'messages.content.about.position',
     category: {
       kind: 'options',
       label: 'content.board.section',
@@ -289,7 +293,15 @@ export const BOARDS = {
     image: true,
     summary: true,
     person: true,
-    tag: { label: 'content.board.tag', requestKey: 'tag' },
+    tag: {
+      label: 'messages.content.about.gender',
+      requestKey: 'tag',
+      required: true,
+      options: [
+        { value: 'M', label: 'messages.content.about.male' },
+        { value: 'F', label: 'messages.content.about.female' },
+      ],
+    },
   },
   /** A07100600 — partner section of the About board */
   partners: {
@@ -297,11 +309,20 @@ export const BOARDS = {
     id: 'partners',
     title: 'content.board.partnersManagement',
     itemName: 'content.board.partnerItem',
+    titleLabel: 'messages.content.about.partnerName',
     category: { kind: 'fixed', value: 'PRTN' },
     categoryKey: 'section',
     statusMode: 'body',
     image: true,
-    tag: { label: 'content.board.partnerType', requestKey: 'tag' },
+    tag: {
+      label: 'messages.content.about.partnerType',
+      requestKey: 'tag',
+      required: true,
+      options: [
+        { value: 'DOMESTIC', label: 'messages.content.about.domestic' },
+        { value: 'FOREIGN', label: 'messages.content.about.foreign' },
+      ],
+    },
   },
   /** A07110000 */
   serviceGuide: {

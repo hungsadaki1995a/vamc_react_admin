@@ -277,6 +277,17 @@
         "imageVnRequired": "Hình ảnh sơ đồ tổ chức (VN) là bắt buộc.",
         "bodyVnRequired": "Nội dung (VN) là bắt buộc."
       },
+      "about": {
+        "male": "Nam",
+        "female": "Nữ",
+        "domestic": "Trong nước",
+        "foreign": "Nước ngoài",
+        "name": "Tên (VN)",
+        "position": "Chức vụ (VN)",
+        "gender": "Giới tính",
+        "partnerName": "Tên đối tác",
+        "partnerType": "Loại đối tác"
+      },
       "history": {
         "loadFailed": "Không thể tải mục lịch sử.",
         "yearRequired": "Năm là bắt buộc.",
@@ -286,6 +297,7 @@
         "confirmDelete": "Bạn có chắc chắn muốn xóa không?"
       },
       "directions": {
+        "searching": "Đang tìm trên Google Maps: {{query}}",
         "loadFailed": "Không thể tải thông tin chỉ đường.",
         "mapLocationRequired": "Vị trí bản đồ là bắt buộc.",
         "emailInvalid": "Vui lòng nhập email hợp lệ."

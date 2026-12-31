@@ -89,7 +89,7 @@ function toRequest(values: FormState): AboutDirectionsRequest {
 
 /** Google Maps embed (no API key) centred on the query with one pin. */
 function mapEmbedUrl(query: string): string {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
 }
 
 export default function DirectionsManagement() {
@@ -120,7 +120,7 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
   const { errors, setError, clearError, clearAll, applyApiError } = useFieldErrors<FieldKey>();
   const [values, setValues] = useState<FormState>(() => toState(directions));
   // Location shown in the preview; set on load and by [Find Location]
-  const [mapQuery, setMapQuery] = useState(() => toState(directions).mapLocation.trim());
+  const [preview, setPreview] = useState(() => ({ query: values.mapLocation.trim(), revision: 0 }));
 
   const patch = (key: FieldKey, value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -133,7 +133,10 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
       setError('mapLocation', t('messages.content.directions.mapLocationRequired'));
       return;
     }
-    setMapQuery(query);
+    if (!values.mapLocation.trim()) patch('mapLocation', query);
+    // Reload the frame even when the same location is requested again.
+    setPreview((prev) => ({ query, revision: prev.revision + 1 }));
+    toast.info(t('messages.content.directions.searching', { query }));
   };
 
   const validate = (): boolean => {
@@ -193,12 +196,13 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
           </SysField>
           <SysField label={t('content.mapPreview')}>
             <div className={styles.mapPreview}>
-              {mapQuery ? (
+              {preview.query ? (
                 <iframe
+                  key={preview.revision}
                   className={styles.mapFrame}
                   title={t('content.googleMapPreview')}
-                  src={mapEmbedUrl(mapQuery)}
-                  referrerPolicy="no-referrer-when-downgrade"
+                  src={mapEmbedUrl(preview.query)}
+                  referrerPolicy="strict-origin-when-cross-origin"
                 />
               ) : (
                 <div className={styles.mapEmpty}>

@@ -277,6 +277,17 @@
         "imageVnRequired": "Organization Chart Image (VN) is required.",
         "bodyVnRequired": "Body (VN) is required."
       },
+      "about": {
+        "male": "Male",
+        "female": "Female",
+        "domestic": "Domestic",
+        "foreign": "Foreign",
+        "name": "Name (VN)",
+        "position": "Position (VN)",
+        "gender": "Gender",
+        "partnerName": "Partner Name",
+        "partnerType": "Partner Type"
+      },
       "history": {
         "loadFailed": "The history item could not be loaded.",
         "yearRequired": "Year is required.",
@@ -286,6 +297,7 @@
         "confirmDelete": "Are you sure you want to delete?"
       },
       "directions": {
+        "searching": "Searching Google Maps for {{query}}",
         "loadFailed": "The directions could not be loaded.",
         "mapLocationRequired": "Map Location is required.",
         "emailInvalid": "Please enter a valid email."

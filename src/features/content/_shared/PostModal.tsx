@@ -20,6 +20,7 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { API_DATE_DMY, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
+import { errorMessage } from '@/utils/system-utils';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { BoardConfig, CategoryOption } from './board-config';
 import { AttachmentSection, ImageField, ThumbnailField } from './PostFiles';
@@ -41,6 +42,7 @@ interface PostModalProps {
   /** null = register a new post. */
   pstNo: string | null;
   canWrite: boolean;
+  initialCategory?: string;
   categoryOptions: CategoryOption[];
   categoryLabel: string;
   legalOptions?: LegalOptions;
@@ -264,6 +266,7 @@ export default function PostModal({
   config,
   pstNo,
   canWrite,
+  initialCategory,
   categoryOptions,
   categoryLabel,
   legalOptions,
@@ -286,7 +289,7 @@ export default function PostModal({
       ? category.value
       : config.legal
         ? ''
-        : (categoryOptions[0]?.value ?? '');
+        : (initialCategory ?? categoryOptions[0]?.value ?? '');
   const [form, setForm] = useState<FormState>(() => emptyForm(defaultCategory));
   const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -338,18 +341,25 @@ export default function PostModal({
   // The category of a saved post can only change where the PUT carries it.
   const categoryDisabled =
     statusDisabled || (!isCreate && config.statusMode !== 'put' && !config.legal);
+  const tagOptions = config.tag?.options?.map(({ value, label }) => ({ value, label: t(label) }));
   const tagEditable = !!config.tag && (isCreate || !config.tag.createOnly);
   const showPin = !!config.pin && !config.hidePin;
   const showEnglish = !config.noEnglish;
   const tagLabel = config.tag ? t(config.tag.label) : '';
-  const titleLabel = config.legal ? t('content.documentName') : t('common.title');
+  const titleLabel = t(
+    config.titleLabel ?? (config.legal ? 'content.documentName' : 'common.title'),
+  );
 
   const required = (field: string) => t('messages.sys.fieldRequired', { label: field });
 
   const validate = (): FieldErrors => {
     const found: FieldErrors = {};
     if (showCategorySelect && !form.category) found.category = required(categoryLabel);
-    if (config.tag?.required && isCreate && config.tag.requestKey === 'sectionKey') {
+    // About sections reject missing names or unsupported tag codes (CNT017).
+    if (config.person && !form.name.trim()) found.name = required(t('messages.content.about.name'));
+    if (config.tag && tagOptions && !tagOptions.some((option) => option.value === form.tag)) {
+      found.tag = required(tagLabel);
+    } else if (config.tag?.required && isCreate && config.tag.requestKey === 'sectionKey') {
       if (!/^[A-Z][A-Z0-9_]{1,49}$/.test(form.tag.trim())) {
         found.tag = t('messages.content.post.tagFormat', { label: t(config.tag.label) });
       }
@@ -369,9 +379,11 @@ export default function PostModal({
       found.pinOrder = required(t('messages.content.post.fields.pinOrder'));
     if (!form.title.trim()) {
       found.title = required(
-        config.legal
-          ? t('messages.content.post.fields.documentName')
-          : t('messages.content.post.fields.title'),
+        config.titleLabel
+          ? titleLabel
+          : config.legal
+            ? t('messages.content.post.fields.documentName')
+            : t('messages.content.post.fields.title'),
       );
     }
     if (config.contentRequired && !form.content.trim())
@@ -390,8 +402,12 @@ export default function PostModal({
       await savePost.mutateAsync(variables);
       toast.success(isCreate ? SYS_MESSAGES.created : SYS_MESSAGES.updated);
       onClose();
-    } catch {
-      toast.warning(SYS_MESSAGES.saveFailed);
+    } catch (error) {
+      toast.warning(
+        config.board === 'about'
+          ? errorMessage(error, SYS_MESSAGES.saveFailed)
+          : SYS_MESSAGES.saveFailed,
+      );
     }
   };
 
@@ -457,7 +473,7 @@ export default function PostModal({
       });
       return;
     }
-    save();
+    void save();
   };
 
   const handleDelete = () => {
@@ -532,30 +548,41 @@ export default function PostModal({
     key: 'tag',
     node: (span) => (
       <SysField label={tagLabel} required={config.tag?.required} span={span} error={errors.tag}>
-        <TextInput
-          placeholder={
-            config.tag?.requestKey === 'docNumber'
-              ? t('content.enterTheDocumentNumber')
-              : t('content.enterItem', { name: tagLabel.toLowerCase() })
-          }
-          value={form.tag}
-          maxLength={
-            config.tag?.requestKey === 'sectionKey'
-              ? 50
-              : config.tag?.requestKey === 'docNumber'
+        {config.tag && tagOptions ? (
+          <AppSelect
+            aria-label={tagLabel}
+            className={styles.fullWidth}
+            value={form.tag || undefined}
+            options={tagOptions}
+            disabled={fieldsDisabled || !tagEditable}
+            onChange={(value) => patch({ tag: value })}
+          />
+        ) : (
+          <TextInput
+            placeholder={
+              config.tag?.requestKey === 'docNumber'
+                ? t('content.enterTheDocumentNumber')
+                : t('content.enterItem', { name: tagLabel.toLowerCase() })
+            }
+            value={form.tag}
+            maxLength={
+              config.tag?.requestKey === 'sectionKey'
                 ? 50
-                : 1000
-          }
-          disabled={fieldsDisabled || !tagEditable}
-          onChange={(e) =>
-            patch({
-              tag:
-                config.tag?.requestKey === 'sectionKey'
-                  ? e.target.value.toUpperCase()
-                  : e.target.value,
-            })
-          }
-        />
+                : config.tag?.requestKey === 'docNumber'
+                  ? 50
+                  : 1000
+            }
+            disabled={fieldsDisabled || !tagEditable}
+            onChange={(e) =>
+              patch({
+                tag:
+                  config.tag?.requestKey === 'sectionKey'
+                    ? e.target.value.toUpperCase()
+                    : e.target.value,
+              })
+            }
+          />
+        )}
       </SysField>
     ),
   };
@@ -693,21 +720,19 @@ export default function PostModal({
     if (showCategorySelect && showPin && config.tag) cells.push(tagCell);
     if (showCategorySelect && showPin && config.thumbnail) cells.push(thumbnailCell);
     if (config.person) {
-      (['name', 'email', 'phone'] as const).forEach((key) =>
+      (['name', 'email', 'phone'] as const).forEach((key) => {
+        const label =
+          key === 'name'
+            ? t('messages.content.about.name')
+            : key === 'email'
+              ? t('common.email')
+              : t('content.phone');
         cells.push({
           key,
           node: (span) => (
-            <SysField
-              label={
-                key === 'name'
-                  ? t('common.name')
-                  : key === 'email'
-                    ? t('common.email')
-                    : t('content.phone')
-              }
-              span={span}
-            >
+            <SysField label={label} required={key === 'name'} error={errors[key]} span={span}>
               <TextInput
+                aria-label={label}
                 value={form[key]}
                 maxLength={key === 'name' ? 100 : 256}
                 disabled={fieldsDisabled}
@@ -715,8 +740,8 @@ export default function PostModal({
               />
             </SysField>
           ),
-        }),
-      );
+        });
+      });
     }
     if (config.image) {
       cells.push({
@@ -746,8 +771,13 @@ export default function PostModal({
     node: (span) => (
       <SysField label={titleLabel} required span={span} error={errors.title}>
         <TextInput
+          aria-label={config.titleLabel ? titleLabel : undefined}
           placeholder={
-            config.legal ? t('content.enterTheDocumentName') : t('content.enterTheTitle')
+            config.board === 'about'
+              ? undefined
+              : config.legal
+                ? t('content.enterTheDocumentName')
+                : t('content.enterTheTitle')
           }
           value={form.title}
           maxLength={TITLE_MAX}
