@@ -204,6 +204,8 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     proposedPrice: text(npl.prpDspslPrc),
     saleDt: formatDmyDash(npl.dspslCmptnDmy),
     finalPrice: text(npl.lastDspslPrc),
+    fiCustomerNo: npl.cusNum,
+    cicCustomerNo: npl.dbtCicCd,
   };
 }
 

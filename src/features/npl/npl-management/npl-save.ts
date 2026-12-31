@@ -53,6 +53,8 @@ const REQUEST_FIELDS = {
   proposedPrice: 'prpDspslPrc',
   saleDt: 'dspslCmptnDt',
   finalPrice: 'lastDspslPrc',
+  fiCustomerNo: 'cusNum',
+  cicCustomerNo: 'dbtCicCd',
 } as const satisfies Partial<Record<NplFieldKey, keyof SaveNplRequest>>;
 
 type SavedKey = keyof typeof REQUEST_FIELDS;
@@ -89,7 +91,8 @@ const toNumber = (value: string) => {
 
 /**
  * Register / edit body without the file groups. Empty items are left out: on Edit that clears them, except the Sale
- * Information. Debtor link and registering member are not on the popup and are sent back as stored.
+ * Information. The two debtor numbers are always sent: left out they would be kept, '' clears them. The registering
+ * member is not on the popup and is sent back as stored.
  */
 export function toSaveNplRequest(
   values: NplValues,
@@ -116,8 +119,8 @@ export function toSaveNplRequest(
     crdtrCd: creditor.crdtrCd ?? '',
     crdtrBrnchCd: Number(creditor.branchCd),
     mbrNo: npl?.mbrNo,
-    cusNum: npl?.cusNum,
-    dbtCicCd: npl?.dbtCicCd,
+    cusNum: values.fiCustomerNo?.trim() ?? '',
+    dbtCicCd: values.cicCustomerNo?.trim() ?? '',
   };
 }
 

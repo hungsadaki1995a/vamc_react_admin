@@ -8,6 +8,8 @@ export interface NplField {
   type: NplFieldType;
   /** Select items: common code group of the options (`/api/v1/codes`). */
   group?: string;
+  /** Text items: server limit, when it is not the usual 200. */
+  max?: number;
   /** Placeholder / text of the ⓘ next to the label. */
   info?: string;
 }
@@ -77,6 +79,19 @@ export const NPL_FIELDS = {
   proposedPrice: { label: 'Proposed Sale Price', type: 'amount' },
   saleDt: { label: 'Sale Completion Date', type: 'date' },
   finalPrice: { label: 'Final Sale Price', type: 'amount' },
+
+  fiCustomerNo: {
+    label: 'FI Customer No.',
+    type: 'text',
+    max: 100,
+    info: 'Customer number assigned by the creditor financial institution. Links the debtor with this number at the same institution',
+  },
+  cicCustomerNo: {
+    label: 'CIC Customer No.',
+    type: 'text',
+    max: 12,
+    info: 'Customer number assigned by the Credit Information Center (CIC). Used when the FI Customer No. finds no debtor',
+  },
 } satisfies Record<string, NplField>;
 
 export type NplFieldKey = keyof typeof NPL_FIELDS;
@@ -135,6 +150,9 @@ export const DISCLOSURE_FIELDS: NplFieldKey[] = [
   'saleDt',
   'finalPrice',
 ];
+
+/** Numbers the server finds the debtor with. */
+export const DEBTOR_LINK_FIELDS: NplFieldKey[] = ['fiCustomerNo', 'cicCustomerNo'];
 
 /** Items with a row of their own in both popups. */
 export const FULL_ROW_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([
