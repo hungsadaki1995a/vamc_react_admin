@@ -135,8 +135,7 @@ function PendingRequestPanel({
 function getStatusClass(status?: MemberStatus): string {
   if (!status) return '';
   if (status === 'Active') return styles.statusActive;
-  if (status === 'Pending Approval' || status === 'Supplement Requested')
-    return styles.statusPending;
+  if (status === 'Pending Approval') return styles.statusPending;
   if (status === 'Rejected') return styles.statusRejected;
   if (status === 'Deleted') return styles.statusDeleted;
   return styles.statusLocked;

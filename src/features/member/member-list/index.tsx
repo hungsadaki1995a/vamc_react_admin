@@ -51,7 +51,6 @@ const MEMBER_TYPE_OPTIONS: { label: string; value: MemberType }[] = [
 
 const STATUS_OPTIONS: { label: string; value: MemberStatus }[] = [
   { label: 'Pending Approval', value: 'Pending Approval' },
-  { label: 'Supplement Requested', value: 'Supplement Requested' },
   { label: 'Rejected', value: 'Rejected' },
   { label: 'Active', value: 'Active' },
   { label: 'Locked', value: 'Locked' },
@@ -544,7 +543,7 @@ export default function MemberList() {
       render: (_: unknown, record: MemberItem) => {
         const status = deriveMemberStatus(record);
         let statusClass = styles.statusActive;
-        if (status === 'Pending Approval' || status === 'Supplement Requested') {
+        if (status === 'Pending Approval') {
           statusClass = styles.statusPendingApproval;
         } else if (status === 'Rejected') {
           statusClass = styles.statusRejected;

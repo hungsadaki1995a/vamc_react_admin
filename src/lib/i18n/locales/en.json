@@ -387,7 +387,7 @@
         "sgdnFormat": "Enter 1 to 10 characters: letters, digits, . _ / -",
         "received": "The application was received.",
         "documentsComplete": "The documents were marked complete.",
-        "supplementRequested": "The supplement request was sent to the applicant.",
+        "rejected": "The application was rejected and the applicant was notified.",
         "assigned": "The officer in charge was assigned.",
         "completed": "The member sign-up was completed.",
         "approved": "The application was approved."
@@ -3437,7 +3437,6 @@
     },
     "statuses": {
       "Pending Approval": "Pending Approval",
-      "Supplement Requested": "Supplement Requested",
       "Rejected": "Rejected",
       "Active": "Active",
       "Locked": "Locked",

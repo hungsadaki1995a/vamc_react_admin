@@ -24,7 +24,7 @@ import {
 import styles from './member-approval-modal.module.scss';
 
 // Member sign-up popup (ADF1234 P08–P12). Two steps (decided 2026-11-22):
-//   1 receiver: Receive → Check documents (complete / supplement request) → Assign the officer in charge;
+//   1 receiver: Receive → Check documents (complete / reject) → Assign the officer in charge;
 //   2 officer in charge: SGDN member code + fee terms → Complete.
 // No approval and no rejection. The server decides which action is open to the signed-in employee
 // (`availableAction`); the popup only shows that form.
@@ -205,7 +205,7 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
       });
       return isComplete
         ? t('messages.member.approval.documentsComplete')
-        : t('messages.member.approval.supplementRequested');
+        : t('messages.member.approval.rejected');
     }
     if (action === 'ASSIGN') {
       await assign.mutateAsync({ mbrNo, assigneeEmpNo: values.assigneeEmpNo });
@@ -248,7 +248,7 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
   const confirmText =
     action === 'CHECK_DOCUMENTS'
       ? values.documents === 'N'
-        ? 'Request Supplement'
+        ? 'Reject'
         : 'Documents Complete'
       : CONFIRM_TEXT[action];
 
@@ -317,17 +317,17 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
               onChange={(event) => patch({ documents: event.target.value as YesNo })}
               options={[
                 { label: 'Complete', value: 'Y' },
-                { label: 'Incomplete (request supplement)', value: 'N' },
+                { label: 'Incomplete (reject)', value: 'N' },
               ]}
             />
           </div>
           {values.documents === 'N' && (
             <div className={styles.field}>
-              <label className={`${styles.label} ${styles.required}`}>Supplement Request</label>
+              <label className={`${styles.label} ${styles.required}`}>Rejection Reason</label>
               <TextArea
                 rows={3}
                 maxLength={1000}
-                placeholder="Describe what the applicant must supplement"
+                placeholder="Describe what the applicant must correct"
                 value={values.supplementNote}
                 onChange={(event) =>
                   patch({ supplementNote: event.target.value }, 'supplementNote')

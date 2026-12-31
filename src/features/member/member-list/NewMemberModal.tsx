@@ -591,7 +591,7 @@ function MemberFormModalContent({
   );
   const [payDate, setPayDate] = useState<dayjs.Dayjs | null>(dayjs());
 
-  // Register Payment: active members, and Temporary members in Pending Approval / Supplement Requested (2026-11-23)
+  // Register Payment: active members, and Temporary members in Pending Approval / Rejected (2026-11-23)
   const serverGrdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
   const serverSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
   // The other statuses follow from the approval steps, a payment or a termination: only a rejection is set here
@@ -1368,13 +1368,14 @@ function MemberFormModalContent({
                                 className={styles.formItemCompact}
                                 rules={[
                                   {
-                                    required: true,
-                                    whitespace: true,
+                                    required: canReject,
+                                    whitespace: canReject,
                                     message: t('messages.member.form.rejectionReasonRequired'),
                                   },
                                 ]}
                               >
                                 <TextArea
+                                  disabled={!canReject}
                                   rows={2}
                                   maxLength={500}
                                   showCount

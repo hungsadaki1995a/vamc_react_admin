@@ -387,7 +387,7 @@
         "sgdnFormat": "Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -",
         "received": "Đã tiếp nhận hồ sơ.",
         "documentsComplete": "Đã đánh dấu hồ sơ đầy đủ.",
-        "supplementRequested": "Đã gửi yêu cầu bổ sung đến người đăng ký.",
+        "rejected": "Đã từ chối hồ sơ và thông báo cho người đăng ký.",
         "assigned": "Đã phân công nhân viên phụ trách.",
         "completed": "Đã hoàn tất đăng ký thành viên.",
         "approved": "Đã phê duyệt hồ sơ."
@@ -3437,7 +3437,6 @@
     },
     "statuses": {
       "Pending Approval": "Chờ phê duyệt",
-      "Supplement Requested": "Yêu cầu bổ sung",
       "Rejected": "Bị từ chối",
       "Active": "Đang hoạt động",
       "Locked": "Bị khóa",
