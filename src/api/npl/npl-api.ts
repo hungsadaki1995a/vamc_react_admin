@@ -33,6 +33,8 @@ export interface NplItem {
   loanMtryDmy?: string;
   crncCd?: string;
   bndEvlAmt?: number;
+  /** Outstanding principal (when returned directly on list rows). */
+  prnBlnc?: number;
   /** On- / off-balance principal. */
   prnBlncOn?: number;
   prnBlncOff?: number;

@@ -40,3 +40,32 @@ export function numericError(value: string | undefined, kind: keyof typeof forma
 
 export const moneyError = (value: string | undefined, currency: string) =>
   numericError(value, currency === 'VND' ? 'integer' : 'money', 24);
+
+/** Interest rate (%): 0 to 100, up to 4 decimal places. */
+export function interestRateError(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const base = numericError(value, 'decimal', 10);
+  if (base) return base;
+  if (!/^\d+(?:\.\d{1,4})?$/.test(value)) {
+    return i18n.t('messages.npl.validation.interestRate');
+  }
+  const num = Number(value);
+  if (num < 0 || num > 100) {
+    return i18n.t('messages.npl.validation.interestRate');
+  }
+  return undefined;
+}
+
+/** Strictly positive amount (> 0) when entered. */
+export function positiveMoneyError(
+  value: string | undefined,
+  currency: string,
+): string | undefined {
+  if (!value) return undefined;
+  const base = moneyError(value, currency);
+  if (base) return base;
+  if (Number(value) <= 0) {
+    return i18n.t('messages.npl.validation.positiveAmount');
+  }
+  return undefined;
+}

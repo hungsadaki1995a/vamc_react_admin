@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import AppRadio from '@/components/inputs/AppRadio';
@@ -31,9 +32,8 @@ import {
   DISCLOSURE_STATUS,
   INITIAL_FILTER,
   MEMBER_REGISTERED,
-  NPL_BREADCRUMB,
-  NPL_TITLE,
   disclosureStatus,
+  disclosureStatusLabel,
   formatDmyDash,
   formatMoney,
   maskName,
@@ -47,15 +47,6 @@ import styles from './npl-management.module.scss';
 // NPL Management - List (VPA04020001, menu A04020000).
 // Disclosure Status, Asset Category, NPL Term and Internal Debt Classification list their codes (/api/v1/codes).
 
-const ALL_OPTION = { value: ALL, label: 'All' };
-
-const SEARCH_BY_OPTIONS = [
-  { value: 'bndCd', label: 'NPL Code' },
-  { value: 'bndNm', label: 'NPL Name' },
-  { value: 'dbtrCd', label: 'Debtor' },
-  { value: 'loanCtrtNo', label: 'Loan Contract No.' },
-];
-
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
@@ -66,7 +57,17 @@ const codeName = (options: CodeSelectOption[], code?: string) =>
 type FormTarget = NplDetail | 'new' | null;
 
 export default function NplManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
+  const allOption = { value: ALL, label: t('npl.common.all') };
+  const searchByOptions = [
+    { value: 'bndCd', label: t('npl.management.searchBy.bndCd') },
+    { value: 'bndNm', label: t('npl.management.searchBy.bndNm') },
+    { value: 'dbtrCd', label: t('npl.management.searchBy.dbtrCd') },
+    { value: 'loanCtrtNo', label: t('npl.management.searchBy.loanCtrtNo') },
+  ];
+  const title = t('npl.management.title');
+  const breadcrumb = [t('npl.common.breadcrumbRoot'), title];
   const list = usePagedList<NplFilter>(INITIAL_FILTER, {
     pageSize: SYS_CODE_PAGE_SIZE,
     defaultSort: DEFAULT_SORT,
@@ -92,7 +93,7 @@ export default function NplManagement() {
 
   const columns: TableColumnsType<NplItem> = [
     {
-      title: 'NPL Code',
+      title: t('npl.management.columns.nplCode'),
       dataIndex: 'bndCd',
       sorter: true,
       width: 110,
@@ -104,7 +105,7 @@ export default function NplManagement() {
       ),
     },
     {
-      title: 'Asset Category',
+      title: t('npl.management.columns.assetCategory'),
       dataIndex: 'nplAstSeCd',
       sorter: true,
       width: 133,
@@ -112,7 +113,7 @@ export default function NplManagement() {
       render: (v?: string) => codeName(codes.categories, v),
     },
     {
-      title: 'NPL Name',
+      title: t('npl.management.columns.nplName'),
       dataIndex: 'bndNm',
       sorter: true,
       width: 160,
@@ -120,25 +121,26 @@ export default function NplManagement() {
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Disclosure Status',
+      title: t('npl.management.columns.disclosureStatus'),
       dataIndex: 'expsrSttsCd',
       sorter: true,
       width: 144,
       align: 'center',
       render: (_, row) => {
-        const { label, tone } = DISCLOSURE_STATUS[disclosureStatus(row)];
-        return <StatusBadge tone={tone}>{label}</StatusBadge>;
+        const status = disclosureStatus(row);
+        const { tone } = DISCLOSURE_STATUS[status];
+        return <StatusBadge tone={tone}>{disclosureStatusLabel(status)}</StatusBadge>;
       },
     },
     {
-      title: 'Creditor Name',
+      title: t('npl.management.columns.creditorName'),
       dataIndex: 'crdtrNm',
       width: 210,
       ellipsis: true,
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Debtor',
+      title: t('npl.management.columns.debtor'),
       dataIndex: 'rprsDbtrCd',
       sorter: true,
       width: 110,
@@ -153,21 +155,21 @@ export default function NplManagement() {
         ),
     },
     {
-      title: 'NPL Term',
+      title: t('npl.management.columns.nplTerm'),
       dataIndex: 'bndMtrySeCd',
       width: 96,
       align: 'center',
       render: (v?: string) => codeName(codes.terms, v),
     },
     {
-      title: 'Currency',
+      title: t('npl.management.columns.currency'),
       dataIndex: 'crncCd',
       width: 96,
       align: 'center',
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Total Outstanding Principal',
+      title: t('npl.management.columns.totalPrincipal'),
       dataIndex: 'prnBlncOn',
       sorter: true,
       width: 197,
@@ -175,21 +177,21 @@ export default function NplManagement() {
       render: (_, row) => formatMoney(totalPrincipal(row), row.crncCd),
     },
     {
-      title: 'Balance Reference Date',
+      title: t('npl.management.columns.balanceRefDate'),
       dataIndex: 'blncCrtrDmy',
       width: 179,
       align: 'center',
       render: (v?: string) => formatDmyDash(v) ?? '-',
     },
     {
-      title: 'Internal Debt Classification',
+      title: t('npl.management.columns.internalDebtClass'),
       dataIndex: 'bndClsfGrdCd',
       width: 196,
       align: 'center',
       render: (v?: string) => codeName(codes.classifications, v),
     },
     {
-      title: 'Collaterals',
+      title: t('npl.management.columns.collaterals'),
       dataIndex: 'cltrAstCnt',
       sorter: true,
       width: 106,
@@ -197,23 +199,29 @@ export default function NplManagement() {
       render: (v?: number) => v ?? 0,
     },
     {
-      title: 'Watchlisted',
+      title: t('npl.management.columns.watchlisted'),
       dataIndex: 'itrstCnt',
       width: 112,
       align: 'right',
       render: (v?: number) => v ?? 0,
     },
     {
-      title: 'LOT',
+      title: t('npl.management.columns.lot'),
       dataIndex: 'bndLotNo',
       sorter: true,
       width: 174,
       align: 'center',
       render: (v?: string) => v || '-',
     },
-    { title: 'Modified By', dataIndex: 'mdfcnByNm', sorter: true, width: 140, render: maskName },
     {
-      title: 'Modified Date',
+      title: t('npl.common.modifiedBy'),
+      dataIndex: 'mdfcnByNm',
+      sorter: true,
+      width: 140,
+      render: maskName,
+    },
+    {
+      title: t('npl.common.modifiedDate'),
       dataIndex: 'mdfcnDt',
       sorter: true,
       width: 125,
@@ -224,31 +232,31 @@ export default function NplManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={NPL_TITLE} breadcrumb={NPL_BREADCRUMB} />
+      <SysTitleBar title={title} breadcrumb={breadcrumb} />
       <SysFilterPanel>
-        <SysFilterItem label="Disclosure Status">
+        <SysFilterItem label={t('npl.management.filters.disclosureStatus')}>
           <AppSelect<string>
             value={list.draft.disclosure}
-            options={[ALL_OPTION, ...codes.disclosures]}
+            options={[allOption, ...codes.disclosures]}
             onChange={(disclosure) => list.setDraft({ disclosure })}
           />
         </SysFilterItem>
-        <SysFilterItem label="In LOT">
+        <SysFilterItem label={t('npl.management.filters.inLot')}>
           <AppRadio.Group
             value={list.draft.lotYn}
             onChange={(e) => list.setDraft({ lotYn: e.target.value })}
           >
-            <AppRadio value={ALL}>All</AppRadio>
-            <AppRadio value="Y">Yes</AppRadio>
-            <AppRadio value="N">No</AppRadio>
+            <AppRadio value={ALL}>{t('npl.common.all')}</AppRadio>
+            <AppRadio value="Y">{t('npl.common.yes')}</AppRadio>
+            <AppRadio value="N">{t('npl.common.no')}</AppRadio>
           </AppRadio.Group>
         </SysFilterItem>
-        <SysFilterItem label="Asset Category" span={2}>
+        <SysFilterItem label={t('npl.management.filters.assetCategory')} span={2}>
           <AppRadio.Group
             value={list.draft.category}
             onChange={(e) => list.setDraft({ category: e.target.value })}
           >
-            <AppRadio value={ALL}>All</AppRadio>
+            <AppRadio value={ALL}>{t('npl.common.all')}</AppRadio>
             {codes.categories
               .filter(({ value }) => value !== MEMBER_REGISTERED)
               .map(({ value, label }) => (
@@ -258,12 +266,12 @@ export default function NplManagement() {
               ))}
           </AppRadio.Group>
         </SysFilterItem>
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('npl.management.filters.search')}>
           <div className={styles.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}
               value={list.draft.searchBy}
-              options={SEARCH_BY_OPTIONS}
+              options={searchByOptions}
               popupMatchSelectWidth={false}
               onChange={(searchBy) =>
                 list.setDraft({ searchBy: searchBy as NplFilter['searchBy'] })
@@ -279,7 +287,7 @@ export default function NplManagement() {
             />
           </div>
         </SysFilterItem>
-        <SysFilterItem label="Creditor Name">
+        <SysFilterItem label={t('npl.management.filters.creditorName')}>
           <TextInput
             value={list.draft.creditor}
             allowClear
@@ -288,26 +296,26 @@ export default function NplManagement() {
             onPressEnter={handleSearch}
           />
         </SysFilterItem>
-        <SysFilterItem label="NPL Term">
+        <SysFilterItem label={t('npl.management.filters.nplTerm')}>
           <AppSelect<string>
             value={list.draft.term}
-            options={[ALL_OPTION, ...codes.terms]}
+            options={[allOption, ...codes.terms]}
             onChange={(term) => list.setDraft({ term })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Internal Debt Classification">
+        <SysFilterItem label={t('npl.management.filters.internalDebtClass')}>
           <AppSelect<string>
             value={list.draft.classification}
-            options={[ALL_OPTION, ...codes.classifications]}
+            options={[allOption, ...codes.classifications]}
             onChange={(classification) => list.setDraft({ classification })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Deleted NPL">
+        <SysFilterItem label={t('npl.management.filters.deletedNpl')}>
           <AppCheckbox
             checked={list.draft.deleted}
             onChange={(e) => list.setDraft({ deleted: e.target.checked })}
           >
-            Show deleted NPLs only
+            {t('npl.management.filters.showDeletedOnly')}
           </AppCheckbox>
         </SysFilterItem>
       </SysFilterPanel>
@@ -324,7 +332,7 @@ export default function NplManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
-              New
+              {t('npl.common.new')}
             </SysButton>
           )
         }

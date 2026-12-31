@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import TextInput from '@/components/inputs/TextInput';
 import { decimalText } from '../_shared/numeric-validation';
 import { formatMoney } from './npl-utils';
@@ -21,15 +22,16 @@ export default function AmountInput({
   currency,
   onChange,
   alignRight = false,
-  placeholder = 'Enter',
+  placeholder,
   invalid,
 }: AmountInputProps) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   return (
     <TextInput
       variant={alignRight ? 'sum' : 'default'}
       inputMode="decimal"
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('npl.common.enter')}
       status={invalid ? 'error' : undefined}
       value={editing || invalid || !value ? value : formatMoney(value, currency)}
       onFocus={(event) => {

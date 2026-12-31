@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import TextInput from '@/components/inputs/TextInput';
 import {
@@ -33,6 +34,7 @@ export default function CreditorSearchPopup({
   onSelect,
   onClose,
 }: CreditorSearchPopupProps) {
+  const { t } = useTranslation();
   const list = usePagedList<CreditorSearch>(INITIAL);
   const { data, isFetching, refetch } = useCreditors(list.applied, list.pageQuery);
   // Kept across pages and searches.
@@ -47,7 +49,7 @@ export default function CreditorSearchPopup({
 
   const columns: TableColumnsType<NplCreditor> = [
     {
-      title: 'Financial Institution Name',
+      title: t('npl.common.creditor.fiName'),
       dataIndex: 'fnstNm',
       sorter: true,
       width: 120,
@@ -55,32 +57,40 @@ export default function CreditorSearchPopup({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Branch Name',
+      title: t('npl.common.creditor.branchName'),
       dataIndex: 'fnstBrnchNm',
       sorter: true,
       ellipsis: true,
       render: (v: string | undefined, row) => {
         const name = v || '-';
-        return String(row.fnstBrnchCd) === linkedBranchCd ? `${name} (Linked)` : name;
+        return String(row.fnstBrnchCd) === linkedBranchCd
+          ? `${name} (${t('npl.common.linked')})`
+          : name;
       },
     },
     {
-      title: 'Financial Institution Code',
+      title: t('npl.common.creditor.fiCode'),
       dataIndex: 'fnstCd',
       sorter: true,
       width: 150,
       align: 'center',
       ellipsis: true,
     },
-    { title: 'Branch Code', dataIndex: 'fnstBrnchCd', sorter: true, width: 108, align: 'center' },
+    {
+      title: t('npl.common.creditor.branchCode'),
+      dataIndex: 'fnstBrnchCd',
+      sorter: true,
+      width: 108,
+      align: 'center',
+    },
   ];
 
   return (
     <SysFormModal
       open
       width={700}
-      title="Creditor Search"
-      submitText="Select"
+      title={t('npl.common.creditor.searchTitle')}
+      submitText={t('npl.common.select')}
       submitDisabled={!selectedKey}
       // Nothing new picked: the linked branch stays as it is.
       onSubmit={() => (picked ? onSelect(picked) : onClose())}
@@ -88,7 +98,7 @@ export default function CreditorSearchPopup({
     >
       <div className={styles.search}>
         <SysFilterPanel columns={2} className={styles.searchFilter}>
-          <SysFilterItem label="Financial Institution Name">
+          <SysFilterItem label={t('npl.common.creditor.fiName')}>
             <TextInput
               value={list.draft.fnstNm}
               maxLength={200}
@@ -96,7 +106,7 @@ export default function CreditorSearchPopup({
               onPressEnter={search}
             />
           </SysFilterItem>
-          <SysFilterItem label="Branch Name">
+          <SysFilterItem label={t('npl.common.creditor.branchName')}>
             <TextInput
               value={list.draft.fnstBrnchNm}
               maxLength={200}
@@ -127,7 +137,7 @@ export default function CreditorSearchPopup({
             onRowClick={setPicked}
             rowSelection={{
               type: 'radio',
-              columnTitle: 'Select',
+              columnTitle: t('npl.common.select'),
               columnWidth: 56,
               selectedRowKeys: selectedKey ? [selectedKey] : [],
               onChange: (_keys, rows) => setPicked(rows[0] ?? null),

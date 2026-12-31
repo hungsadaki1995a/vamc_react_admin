@@ -21,7 +21,7 @@ export const NPL_FIELDS = {
   nplEngNm: { label: 'NPL Name (EN)', type: 'text' },
   nplStatus: { label: 'NPL Status', type: 'text' },
 
-  loanCtrtNo: { label: 'Loan Contract No.', type: 'text' },
+  loanCtrtNo: { label: 'Loan Contract No.', type: 'text', max: 100 },
   assumAgrNo: { label: 'Debt Assumption Agreement No.', type: 'text' },
   creditExtTp: { label: 'Credit Extension Type', type: 'select', group: 'LOAN_CTRT_TYPE_CD' },
   lendingMethod: { label: 'Lending Method', type: 'select', group: 'CIC_LEND_MTHD_CD' },
