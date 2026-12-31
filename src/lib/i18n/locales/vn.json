@@ -4292,6 +4292,83 @@
         "cltrAstDtlCn": "Mô tả tài sản bảo đảm",
         "cltrAstDtlEngCn": "Mô tả tài sản bảo đảm (EN)"
       }
+    },
+    "debtor": {
+      "title": "Quản lý bên nợ",
+      "registerTitle": "Đăng ký bên nợ",
+      "editTitle": "Chỉnh sửa bên nợ",
+      "detailTitle": "Chi tiết bên nợ",
+      "debtorStatus": "Trạng thái bên nợ",
+      "searchFiPlaceholder": "Tìm kiếm tổ chức tín dụng",
+      "clearFiAria": "Xóa tổ chức tín dụng",
+      "autoFilledBranch": "Tự động điền khi chọn tổ chức tín dụng",
+      "businessStatus": {
+        "operating": "Đang hoạt động",
+        "notOperating": "Ngừng hoạt động"
+      },
+      "statuses": {
+        "active": "Hoạt động",
+        "deleted": "Đã xóa"
+      },
+      "filters": {
+        "type": "Loại",
+        "search": "Tìm kiếm",
+        "linked": "Liên kết",
+        "financialInstitution": "Tổ chức tín dụng"
+      },
+      "searchBy": {
+        "dbtrCd": "Mã bên nợ",
+        "dbtrNm": "Tên",
+        "cicCd": "Mã khách hàng CIC"
+      },
+      "columns": {
+        "debtorCode": "Mã bên nợ",
+        "name": "Tên",
+        "type": "Loại",
+        "cicCustomerNo": "Mã khách hàng CIC",
+        "npls": "Số khoản nợ",
+        "totalPrincipal": "Tổng dư nợ gốc",
+        "collaterals": "Tài sản bảo đảm"
+      },
+      "sections": {
+        "basicInfo": "Thông tin cơ bản",
+        "identityContact": "Định danh, Liên hệ",
+        "corporateInfo": "Thông tin doanh nghiệp",
+        "linkInfo": "Thông tin liên kết",
+        "linkedNpls": "Nợ xấu liên kết",
+        "relatedFiles": "Tệp liên quan"
+      },
+      "fields": {
+        "dbtrCd": "Mã bên nợ",
+        "dbtrTypeCd": "Loại khách hàng",
+        "dbtrNm": "Tên khách hàng",
+        "dbtrEngNm": "Tên khách hàng (EN)",
+        "crdtrDbtrCd": "Số khách hàng tại TCTD",
+        "cicCd": "Mã khách hàng CIC",
+        "uiiNo": "Số CMND/CCCD",
+        "uiiIssuDt": "Ngày cấp",
+        "uiiIssuInstNm": "Nơi cấp",
+        "telNum": "Số điện thoại",
+        "mctpvCd": "Tỉnh / Thành phố",
+        "distCd": "Quận / Huyện",
+        "daddr": "Địa chỉ chi tiết",
+        "dbtrCrdntAttGrdNo": "Thái độ hợp tác",
+        "entSalsSttsYn": "Tình trạng hoạt động",
+        "actTknCd": "Biện pháp xử lý của TCTD",
+        "entShpCd": "Loại hình doanh nghiệp",
+        "brno": "Mã số thuế",
+        "fndDmy": "Ngày thành lập",
+        "empCnt": "Số lượng nhân viên",
+        "cptl": "Vốn điều lệ",
+        "rprNam": "Tên người đại diện",
+        "rprIdn": "Số CMND/CCCD người đại diện",
+        "rprIssDmy": "Ngày cấp CMND/CCCD người đại diện",
+        "rprIssNam": "Nơi cấp CMND/CCCD người đại diện"
+      },
+      "fieldInfo": {
+        "crdtrDbtrCd": "Mã khách hàng do tổ chức tín dụng cấp",
+        "cicCd": "Mã khách hàng do Trung tâm Thông tin Tín dụng (CIC) cấp"
+      }
     }
   }
 }

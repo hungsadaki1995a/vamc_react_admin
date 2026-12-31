@@ -4286,6 +4286,83 @@
         "cltrAstDtlCn": "Collateral Description",
         "cltrAstDtlEngCn": "Collateral Description (EN)"
       }
+    },
+    "debtor": {
+      "title": "Debtor Management",
+      "registerTitle": "Debtor Register",
+      "editTitle": "Debtor Edit",
+      "detailTitle": "Debtor Details",
+      "debtorStatus": "Debtor Status",
+      "searchFiPlaceholder": "Search Financial Institution",
+      "clearFiAria": "Clear Financial Institution",
+      "autoFilledBranch": "Auto-filled when a financial institution is selected",
+      "businessStatus": {
+        "operating": "Operating",
+        "notOperating": "Not Operating"
+      },
+      "statuses": {
+        "active": "Active",
+        "deleted": "Deleted"
+      },
+      "filters": {
+        "type": "Type",
+        "search": "Search",
+        "linked": "Linked",
+        "financialInstitution": "Financial Institution"
+      },
+      "searchBy": {
+        "dbtrCd": "Debtor Code",
+        "dbtrNm": "Name",
+        "cicCd": "CIC Customer No."
+      },
+      "columns": {
+        "debtorCode": "Debtor Code",
+        "name": "Name",
+        "type": "Type",
+        "cicCustomerNo": "CIC Customer No.",
+        "npls": "NPLs",
+        "totalPrincipal": "Total Outstanding Principal",
+        "collaterals": "Collaterals"
+      },
+      "sections": {
+        "basicInfo": "Basic Information",
+        "identityContact": "Identity, Contact",
+        "corporateInfo": "Corporate Information",
+        "linkInfo": "Link Information",
+        "linkedNpls": "Linked NPLs",
+        "relatedFiles": "Related Files"
+      },
+      "fields": {
+        "dbtrCd": "Debtor Code",
+        "dbtrTypeCd": "Customer Type",
+        "dbtrNm": "Customer Name",
+        "dbtrEngNm": "Customer Name (EN)",
+        "crdtrDbtrCd": "FI Customer No.",
+        "cicCd": "CIC Customer No.",
+        "uiiNo": "Citizen ID No.",
+        "uiiIssuDt": "Issue Date",
+        "uiiIssuInstNm": "Issuing Authority",
+        "telNum": "Phone Number",
+        "mctpvCd": "Province / City",
+        "distCd": "District",
+        "daddr": "Detailed Address",
+        "dbtrCrdntAttGrdNo": "Cooperation Attitude",
+        "entSalsSttsYn": "Business Status",
+        "actTknCd": "Actions Taken by Credit Institution",
+        "entShpCd": "Enterprise Type",
+        "brno": "Tax Code",
+        "fndDmy": "Establishment Date",
+        "empCnt": "Number of Employees",
+        "cptl": "Charter Capital",
+        "rprNam": "Representative Name",
+        "rprIdn": "Representative Citizen ID No.",
+        "rprIssDmy": "Representative ID Issue Date",
+        "rprIssNam": "Representative ID Issuing Authority"
+      },
+      "fieldInfo": {
+        "crdtrDbtrCd": "Customer number assigned by the creditor financial institution",
+        "cicCd": "Customer number assigned by the Credit Information Center (CIC)"
+      }
     }
   }
 }

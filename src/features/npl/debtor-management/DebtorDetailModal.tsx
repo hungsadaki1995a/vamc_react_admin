@@ -21,6 +21,7 @@ import {
   NPL_LABEL_WIDTH,
   NPL_MENU,
   NPL_POPUP_WIDTH,
+  disclosureStatusLabel,
   formatMoney,
 } from '../npl-management/npl-utils';
 import shared from '../npl-management/npl-management.module.scss';
@@ -28,12 +29,12 @@ import DebtorFieldLabel from './DebtorFieldLabel';
 import { CORPORATE_FIELDS, DEBTOR_FIELDS, identityFields } from './debtor-fields';
 import type { DebtorField, DebtorFieldKey } from './debtor-fields';
 import {
-  BUSINESS_STATUSES,
   CORPORATE,
-  CUSTOMER_TYPES,
-  DEBTOR_STATUSES,
   DELETED,
+  businessStatusOptions,
   codeWithName,
+  customerTypeOptions,
+  debtorStatusOptions,
   principalTexts,
   toDebtorValues,
 } from './debtor-utils';
@@ -68,7 +69,7 @@ export default function DebtorDetailModal({
     if (!value) return '-';
     switch (key) {
       case 'dbtrTypeCd':
-        return codeLabel(CUSTOMER_TYPES, value);
+        return codeLabel(customerTypeOptions(), value);
       case 'mctpvCd':
         return detail.mctpvNm ?? value;
       case 'distCd':
@@ -76,7 +77,7 @@ export default function DebtorDetailModal({
       case 'dbtrCrdntAttGrdNo':
         return codeLabel(attitudes, value);
       case 'entSalsSttsYn':
-        return codeLabel(BUSINESS_STATUSES, value);
+        return codeLabel(businessStatusOptions(), value);
       case 'actTknCd':
         return codeLabel(actions, value);
       case 'entShpCd':
@@ -92,7 +93,7 @@ export default function DebtorDetailModal({
 
   const nplColumns: TableColumnsType<CollateralLinkedNpl> = [
     {
-      title: 'NPL Code',
+      title: t('npl.management.columns.nplCode'),
       dataIndex: 'bndCd',
       align: 'center',
       render: (v: string) =>
@@ -112,7 +113,7 @@ export default function DebtorDetailModal({
         ),
     },
     {
-      title: 'Total Outstanding Principal',
+      title: t('npl.management.columns.totalPrincipal'),
       dataIndex: 'prnBlnc',
       width: 200,
       align: 'right',
@@ -120,13 +121,17 @@ export default function DebtorDetailModal({
         v == null ? '-' : `${formatMoney(v, npl.crncCd)} ${npl.crncCd ?? 'VND'}`,
     },
     {
-      title: 'Disclosure Status',
+      title: t('npl.management.columns.disclosureStatus'),
       dataIndex: 'expsrSttsCd',
       width: 140,
       align: 'center',
       render: (v?: string) => {
-        const status = v ? DISCLOSURE_STATUS[DISCLOSURE_BY_CODE[v]] : undefined;
-        return status ? <StatusBadge tone={status.tone}>{status.label}</StatusBadge> : (v ?? '-');
+        const key = v ? DISCLOSURE_BY_CODE[v] : undefined;
+        return key ? (
+          <StatusBadge tone={DISCLOSURE_STATUS[key].tone}>{disclosureStatusLabel(key)}</StatusBadge>
+        ) : (
+          (v ?? '-')
+        );
       },
     },
   ];
@@ -154,38 +159,38 @@ export default function DebtorDetailModal({
 
     return (
       <>
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.debtor.sections.basicInfo')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['dbtrCd'])}
-            <SysField label="Debtor Status">
-              {codeLabel(DEBTOR_STATUSES, detail.dbtrSttsCd) ?? '-'}
+            <SysField label={t('npl.debtor.debtorStatus')}>
+              {codeLabel(debtorStatusOptions(), detail.dbtrSttsCd) ?? '-'}
             </SysField>
             {fields(['dbtrTypeCd', 'dbtrNm', 'dbtrEngNm', 'crdtrDbtrCd'])}
-            <SysField label="Financial Institution Code">
+            <SysField label={t('npl.common.creditor.fiCode')}>
               {codeWithName(detail.fnstCd, detail.fnstNm) || '-'}
             </SysField>
-            <SysField label="Branch Code">
+            <SysField label={t('npl.common.creditor.branchCode')}>
               {codeWithName(detail.fnstBrnchCd, detail.fnstBrnchNm) || '-'}
             </SysField>
             {fields(['cicCd'], ['cicCd'])}
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Identity, Contact">
+        <SysFormSection title={t('npl.debtor.sections.identityContact')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(identityFields(corporate), corporate ? ['telNum'] : [])}
           </SysFieldGrid>
         </SysFormSection>
 
         {corporate && (
-          <SysFormSection title="Corporate Information">
+          <SysFormSection title={t('npl.debtor.sections.corporateInfo')}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>{fields(CORPORATE_FIELDS)}</SysFieldGrid>
           </SysFormSection>
         )}
 
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.debtor.sections.linkInfo')}>
           <div className={shared.subSection}>
-            <SysSectionHeader title="Linked NPLs" total={npls.length} />
+            <SysSectionHeader title={t('npl.debtor.sections.linkedNpls')} total={npls.length} />
             <SysTable<CollateralLinkedNpl>
               rowKey="bndCd"
               tableLayout="fixed"
@@ -194,25 +199,30 @@ export default function DebtorDetailModal({
               locale={{ emptyText: t('messages.npl.cltrNoLinkedNpl') }}
             />
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-              <SysField label="NPLs">{detail.linkedNplCnt ?? npls.length}</SysField>
-              <SysField label="Total Outstanding Principal">
+              <SysField label={t('npl.debtor.columns.npls')}>
+                {detail.linkedNplCnt ?? npls.length}
+              </SysField>
+              <SysField label={t('npl.debtor.columns.totalPrincipal')}>
                 <span className={styles.lines}>{principals.join('\n') || '-'}</span>
               </SysField>
-              <SysField label="Collaterals" span="full">
+              <SysField label={t('npl.debtor.columns.collaterals')} span="full">
                 {detail.cltrCnt ?? 0}
               </SysField>
             </SysFieldGrid>
           </div>
         </SysFormSection>
 
-        {files.length > 0 && <NplFileSection title="Related Files" files={files} />}
+        {files.length > 0 && (
+          <NplFileSection title={t('npl.debtor.sections.relatedFiles')} files={files} />
+        )}
 
         <div className={shared.audit}>
           <span>
-            Registered : {detail.crtByNm || '-'}, {formatSysDateTime(detail.crtDt)}
+            {t('npl.common.registered')} : {detail.crtByNm || '-'},{' '}
+            {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
+            {t('npl.common.modified')} : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
             {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
@@ -223,10 +233,10 @@ export default function DebtorDetailModal({
   return (
     <SysFormModal
       open
-      title="Debtor Details"
+      title={t('npl.debtor.detailTitle')}
       width={NPL_POPUP_WIDTH}
-      submitText="Edit"
-      cancelText="Close"
+      submitText={t('npl.common.edit')}
+      cancelText={t('npl.common.close')}
       // Masked personal data would be saved over the real one.
       submitDisabled={!debtor || debtor.piiMaskedYn === 'Y' || debtor.dbtrSttsCd === DELETED}
       onSubmit={canWrite ? () => debtor && onEdit(debtor) : undefined}
