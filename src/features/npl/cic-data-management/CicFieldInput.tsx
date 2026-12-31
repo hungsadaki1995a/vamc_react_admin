@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { search as searchIcon } from '@/assets/images';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -18,6 +19,7 @@ interface CicFieldInputProps {
   dateProps?: DateInputProps;
   value: string;
   disabled: boolean;
+  invalid?: boolean;
   /** Options of a select item. */
   options: CodeSelectOption[];
   onChange: (value: string) => void;
@@ -34,19 +36,22 @@ export default function CicFieldInput({
   dateProps,
   value,
   disabled,
+  invalid = false,
   options,
   onChange,
   onPickBranch,
 }: CicFieldInputProps) {
+  const { t } = useTranslation();
   const { type = 'text' } = field;
   if (SELECT_TYPES.includes(type)) {
     return (
       <AppSelect<string>
         value={value || undefined}
-        placeholder="Select"
+        placeholder={t('npl.common.select')}
         allowClear={!field.required}
         showSearch={options.length >= SEARCHABLE_FROM ? { optionFilterProp: 'label' } : false}
         disabled={disabled || options.length === 0}
+        status={invalid ? 'error' : undefined}
         options={options}
         onChange={(next) => onChange(next ?? '')}
       />
@@ -70,14 +75,15 @@ export default function CicFieldInput({
         <TextInput
           readOnly
           value={value}
-          placeholder="Search Financial Institution"
+          placeholder={t('npl.debtor.searchFiPlaceholder')}
           disabled={disabled}
+          status={invalid ? 'error' : undefined}
           suffix={
             !disabled && (
               <button
                 type="button"
                 className={styles.searchIcon}
-                aria-label="Search Financial Institution"
+                aria-label={t('npl.debtor.searchFiPlaceholder')}
                 onClick={onPickBranch}
               >
                 <img src={searchIcon} alt="" width={16} height={16} />
@@ -94,7 +100,8 @@ export default function CicFieldInput({
       return (
         <TextInput
           value={value}
-          placeholder="Enter"
+          placeholder={t('npl.common.enter')}
+          status={invalid ? 'error' : undefined}
           inputMode={type === 'text' ? undefined : type === 'decimal' ? 'decimal' : 'numeric'}
           maxLength={type === 'text' ? (field.max ?? 24) : undefined}
           disabled={disabled}
@@ -112,13 +119,15 @@ function CicAmountInput({
   disabled,
   onChange,
 }: Pick<CicFieldInputProps, 'value' | 'disabled' | 'onChange'>) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const invalid = numericError(value, 'decimal', 24);
   const unformatted = editing || !value || (value.split('.')[1]?.length ?? 0) > 6;
   return (
     <TextInput
       inputMode="decimal"
-      placeholder="Enter"
+      placeholder={t('npl.common.enter')}
+      status={invalid ? 'error' : undefined}
       disabled={disabled}
       value={invalid ? value : unformatted ? value.replace('.', ',') : formatAmount(value)}
       onFocus={(event) => {

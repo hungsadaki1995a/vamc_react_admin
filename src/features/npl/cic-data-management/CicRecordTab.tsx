@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import {
@@ -35,6 +36,7 @@ interface CicRecordTabProps {
 }
 
 export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
+  const { t, i18n } = useTranslation();
   const list = usePagedList<CicRowSearch>(
     { searchType: config.searchOptions[0].value, keyword: '' },
     { pageSize: SYS_CODE_PAGE_SIZE },
@@ -46,7 +48,11 @@ export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
   const [detailId, setDetailId] = useState<number | null>(null);
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
 
-  const columns = useMemo(() => buildColumns(config, codes), [config, codes]);
+  const columns = useMemo(() => buildColumns(config, codes), [config, codes, i18n.language]);
+  const searchOptions = config.searchOptions.map((opt) => ({
+    value: opt.value,
+    label: t(`npl.cic.searchOptions.${opt.value}` as never, { defaultValue: opt.label }) as string,
+  }));
   const total = data?.page.totalElements ?? 0;
 
   const handleSearch = () => {
@@ -59,12 +65,12 @@ export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
   return (
     <>
       <SysFilterPanel>
-        <SysFilterItem label="Search" span={2}>
+        <SysFilterItem label={t('npl.common.search')} span={2}>
           <div className={styles.searchBy}>
             <AppSelect<CicSearchType>
               className={styles.searchBySelect}
               value={list.draft.searchType}
-              options={config.searchOptions}
+              options={searchOptions}
               onChange={(searchType) => list.setDraft({ searchType })}
             />
             <TextInput
@@ -83,7 +89,7 @@ export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
         total={total}
         totalNote={
           data?.lastAppliedDt
-            ? `, Last applied ${formatSysDateTime(data.lastAppliedDt)}`
+            ? t('npl.cic.lastApplied', { date: formatSysDateTime(data.lastAppliedDt) })
             : undefined
         }
         actions={
@@ -96,7 +102,7 @@ export default function CicRecordTab({ config, canWrite }: CicRecordTabProps) {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
-              New
+              {t('npl.common.new')}
             </SysButton>
           )
         }

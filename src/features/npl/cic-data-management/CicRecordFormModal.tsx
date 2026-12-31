@@ -21,6 +21,8 @@ import {
   CIC_CODE_GROUPS,
   CIC_LABEL_WIDTH,
   CIC_POPUP_WIDTH,
+  cicFieldLabel,
+  cicGroupTitle,
   cicNumberError,
   fieldOptions,
   storedLabel,
@@ -76,15 +78,14 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   };
 
   const inputError = (key: string) =>
-    dates.error(key) ?? cicNumberError(config.fields[key], values[key]);
+    dates.error(key) ?? cicNumberError(config.fields[key], values[key], key);
   /** E01 for every empty required (*) item of the shown areas; the key of an edited row cannot change. */
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     const visible = sections.flatMap((section) => section.fields);
     for (const key of visible) {
       if (!isRequired(key) || (row && isKey(key)) || (values[key] ?? '').trim()) continue;
-      const { formLabel, label } = config.fields[key];
-      next[key] = t('messages.npl.cicRequired', { item: formLabel ?? label });
+      next[key] = t('messages.npl.cicRequired', { item: cicFieldLabel(key, config.fields[key]) });
     }
     setErrors(next);
     return Object.keys(next).length === 0 && !visible.some(inputError);
@@ -139,9 +140,9 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   return (
     <SysFormModal
       open
-      title={row ? 'CIC Data Edit' : 'CIC Data Register'}
+      title={row ? t('npl.cic.editTitle') : t('npl.cic.registerTitle')}
       width={CIC_POPUP_WIDTH}
-      submitText={row ? 'Edit' : 'Register'}
+      submitText={row ? t('npl.common.edit') : t('npl.common.register')}
       submitting={save.isPending}
       onSubmit={() => {
         if (validate()) void submit(false);
@@ -149,22 +150,27 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
       onCancel={onClose}
     >
       {sections.map((section) => (
-        <SysFormSection key={section.title} title={section.formTitle ?? section.title}>
+        <SysFormSection
+          key={section.title}
+          title={cicGroupTitle(section.formTitle ?? section.title)}
+        >
           <SysFieldGrid labelWidth={CIC_LABEL_WIDTH}>
             {section.fields.map((key) => {
               const field = config.fields[key];
+              const err = inputError(key) ?? errors[key];
               return (
                 <SysField
                   key={key}
-                  label={field.formLabel ?? field.label}
+                  label={cicFieldLabel(key, field)}
                   required={isRequired(key)}
-                  error={inputError(key) ?? errors[key]}
+                  error={err}
                 >
                   <CicFieldInput
                     field={field}
                     dateProps={field.type === 'date' ? dates.inputProps(key) : undefined}
-                    value={values[key] ?? (key === 'rowNo' ? 'Auto-numbered' : '')}
+                    value={values[key] ?? (key === 'rowNo' ? t('npl.common.autoNumbered') : '')}
                     disabled={Boolean(row) && isKey(key)}
+                    invalid={Boolean(err)}
                     options={selectOptions(key)}
                     onChange={(value) => changeField(key, value)}
                     onPickBranch={() => setPicking(true)}

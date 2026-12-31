@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
@@ -10,6 +11,7 @@ import { useUploadCicFile } from './use-cic-data';
 // here: the batch validates it and converts it into the Integrated Form.
 
 export default function CicUploadModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const [file, setFile] = useState<File | null>(null);
   const upload = useUploadCicFile();
@@ -28,11 +30,11 @@ export default function CicUploadModal({ onClose }: { onClose: () => void }) {
   return (
     <SysFormModal
       open
-      title="Upload File"
+      title={t('npl.cic.uploadTitle')}
       heading={false}
       width={1000}
-      submitText="Register"
-      cancelText="Close"
+      submitText={t('npl.common.register')}
+      cancelText={t('npl.common.close')}
       submitDisabled={!file}
       submitting={upload.isPending}
       onSubmit={() => void handleRegister()}
@@ -40,8 +42,8 @@ export default function CicUploadModal({ onClose }: { onClose: () => void }) {
     >
       <ExcelFileField
         file={file}
-        fileType="CIC Template (.xlsx)"
-        hint="1 Excel file (.xlsx) received from CIC"
+        fileType={t('npl.cic.uploadFileType')}
+        hint={t('npl.cic.uploadHint')}
         disabled={upload.isPending}
         onPick={setFile}
       />
