@@ -658,6 +658,7 @@ function AuctionForm({
       )}
       {lookup === 'collateral' && (
         <CollateralSearchPopup
+          auctnNo={auction?.auctnNo}
           onClose={() => setLookup(null)}
           onSelect={(collateral) => {
             const bndCds = collateral.bndCds ?? [];

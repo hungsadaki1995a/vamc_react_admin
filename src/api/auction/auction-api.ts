@@ -272,6 +272,8 @@ export interface CollateralSearch {
   searchType?: CollateralSearchType;
   /** Partial match. */
   keyword?: string;
+  /** Auction being edited: the collateral it already holds stays selectable. */
+  auctnNo?: string;
 }
 
 /** Collateral linked to an NPL (GET /auctions/lookups/collaterals). */

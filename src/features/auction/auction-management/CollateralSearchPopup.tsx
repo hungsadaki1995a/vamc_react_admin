@@ -40,17 +40,24 @@ const columnsOf = (t: TFunction): TableColumnsType<CollateralSearchItem> => [
 ];
 
 export interface CollateralSearchPopupProps {
+  /** Auction being edited; none while registering. */
+  auctnNo?: string;
   onSelect: (collateral: CollateralSearchItem) => void;
   onClose: () => void;
 }
 
-export default function CollateralSearchPopup({ onSelect, onClose }: CollateralSearchPopupProps) {
+export default function CollateralSearchPopup({
+  auctnNo,
+  onSelect,
+  onClose,
+}: CollateralSearchPopupProps) {
   const { t } = useTranslation();
   const list = usePagedList<CollateralFilter>(INITIAL_FILTER);
   const { data, isFetching, refetch } = useCollateralSearch(
     {
       searchType: list.applied.searchType,
       keyword: list.applied.keyword.trim() || undefined,
+      auctnNo,
     },
     list.pageQuery,
   );
