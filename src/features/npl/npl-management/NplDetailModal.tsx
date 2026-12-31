@@ -29,6 +29,7 @@ import { toSavedFile } from '../_shared/npl-file';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  DEBTOR_LINK_FIELDS,
   DISCLOSURE_FIELDS,
   EVALUATION_FIELDS,
   FULL_ROW_FIELDS,
@@ -279,6 +280,7 @@ export default function NplDetailModal({
           <div className={styles.stack}>
             <div className={styles.subSection}>
               <SysSectionHeader title="Debtor" />
+              <NplGrid fields={DEBTOR_LINK_FIELDS} values={values} />
               <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
                 <SysField label="Debtor Code">
                   {debtorCd && openDebtor ? (

@@ -671,6 +671,7 @@
       "cicOverwrite": "Dữ liệu này đã được đăng ký. Ghi đè bằng các giá trị đã nhập?",
       "cicOverwriteOk": "Ghi đè",
       "nplSalePair": "Vui lòng nhập cả Ngày hoàn tất bán và Giá bán cuối cùng.",
+      "nplDebtorNotFound": "Chưa liên kết được người vay nợ: không có đúng một người vay nợ khớp Số khách hàng tại TCTD hoặc Mã CIC.",
       "nplOcrInvalidFile": "Chỉ có thể tải lên tệp JPG, PNG, PDF từ 10MB trở xuống.",
       "nplOcrUnavailable": "Chưa hỗ trợ nhận dạng tự động. Tài liệu đã được thêm vào Tệp liên quan. Vui lòng nhập thủ công.",
       "nplOcrReplace": "Đính kèm thêm tài liệu sẽ thay các giá trị đã nhập bằng giá trị nhận dạng được. Bạn có muốn đính kèm?",
