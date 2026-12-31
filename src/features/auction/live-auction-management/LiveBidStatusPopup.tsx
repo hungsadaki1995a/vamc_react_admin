@@ -29,7 +29,7 @@ import {
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionPopup from '../_shared/AuctionPopup';
 import { InfoSection } from '../_shared/InfoTable';
-import { cumulativeBids, serverNowOf } from './live-auction-form';
+import { bidOrders, cumulativeBids, serverNowOf } from './live-auction-form';
 import { useExtendAuction, useLiveMonitor, useNow, useSuspendAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
@@ -42,6 +42,7 @@ const EXTENSION_MINUTES = 15;
 
 function bidColumns(
   t: TFunction,
+  orders: Map<number, number>,
   cumulative: Map<number, number> | null,
 ): TableColumnsType<AuctionBid> {
   return [
@@ -50,6 +51,7 @@ function bidColumns(
       dataIndex: 'bidNo',
       width: 80,
       sorter: (a, b) => a.bidNo - b.bidNo,
+      render: (bidNo: number) => orders.get(bidNo) ?? '-',
     },
     {
       title: t('auction.fields.bidTime'),
@@ -282,7 +284,11 @@ export default function LiveBidStatusPopup({
                 <SysTable<AuctionBid>
                   fill
                   rowKey="bidNo"
-                  columns={bidColumns(t, logComplete ? cumulativeBids(data.bids) : null)}
+                  columns={bidColumns(
+                    t,
+                    bidOrders(data.bids, totalBids),
+                    logComplete ? cumulativeBids(data.bids) : null,
+                  )}
                   dataSource={data.bids}
                   rowClassName={(bid) => (bid.cnclYn === 'Y' ? styles.cancelledRow : '')}
                 />

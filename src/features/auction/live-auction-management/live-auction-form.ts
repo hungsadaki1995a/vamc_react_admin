@@ -61,6 +61,18 @@ export function roomOpenAt(auctnBgngDt?: string): string | undefined {
   return dayjs(auctnBgngDt).subtract(ROOM_OPEN_MINUTES, 'minute').format('YYYY-MM-DDTHH:mm:ss');
 }
 
+/**
+ * Order of each bid in the auction, by `bidNo`: 1 is the first one. When the log holds only the latest bids, the
+ * valid bids before it are counted in.
+ */
+export function bidOrders(bids: AuctionBid[], totalBids: number): Map<number, number> {
+  const valid = bids.filter((bid) => bid.cnclYn !== 'Y').length;
+  const before = Math.max(0, totalBids - valid);
+  return new Map(
+    [...bids].sort((a, b) => a.bidNo - b.bidNo).map(({ bidNo }, i) => [bidNo, before + i + 1]),
+  );
+}
+
 /** Bids of the same bidder up to each bid, by `bidNo`. */
 export function cumulativeBids(bids: AuctionBid[]): Map<number, number> {
   const counts = new Map<string, number>();
