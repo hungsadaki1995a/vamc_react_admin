@@ -4150,14 +4150,14 @@
       }
     },
     "collateral": {
-      "title": "Quản lý tài sản bảo đảm",
-      "registerTitle": "Đăng ký tài sản bảo đảm",
-      "editTitle": "Chỉnh sửa tài sản bảo đảm",
-      "detailTitle": "Chi tiết tài sản bảo đảm",
-      "requestDeletionTitle": "Yêu cầu xóa tài sản bảo đảm",
+      "title": "Quản lý tài sản thế chấp",
+      "registerTitle": "Đăng ký tài sản thế chấp",
+      "editTitle": "Chỉnh sửa tài sản thế chấp",
+      "detailTitle": "Chi tiết tài sản thế chấp",
+      "requestDeletionTitle": "Yêu cầu xóa tài sản thế chấp",
       "notLinked": "Chưa liên kết",
       "andMore": "{{code}} và {{count}} khoản khác",
-      "userApplication": "Đơn đăng ký người dùng",
+      "userApplication": "Người dùng đăng ký",
       "selectCategoryFirst": "Chọn phân loại tài sản trước",
       "autoFilledAddress": "Tự động điền khi kiểm tra vị trí địa chỉ",
       "legalEtcPlaceholder": "Nhập khi chọn Tình trạng pháp lý là Khác",
@@ -4294,11 +4294,11 @@
       }
     },
     "debtor": {
-      "title": "Quản lý bên nợ",
-      "registerTitle": "Đăng ký bên nợ",
-      "editTitle": "Chỉnh sửa bên nợ",
-      "detailTitle": "Chi tiết bên nợ",
-      "debtorStatus": "Trạng thái bên nợ",
+      "title": "Quản lý con nợ",
+      "registerTitle": "Đăng ký con nợ",
+      "editTitle": "Chỉnh sửa con nợ",
+      "detailTitle": "Chi tiết con nợ",
+      "debtorStatus": "Trạng thái con nợ",
       "searchFiPlaceholder": "Tìm kiếm tổ chức tín dụng",
       "clearFiAria": "Xóa tổ chức tín dụng",
       "autoFilledBranch": "Tự động điền khi chọn tổ chức tín dụng",
@@ -4317,12 +4317,12 @@
         "financialInstitution": "Tổ chức tín dụng"
       },
       "searchBy": {
-        "dbtrCd": "Mã bên nợ",
+        "dbtrCd": "Mã con nợ",
         "dbtrNm": "Tên",
         "cicCd": "Mã khách hàng CIC"
       },
       "columns": {
-        "debtorCode": "Mã bên nợ",
+        "debtorCode": "Mã con nợ",
         "name": "Tên",
         "type": "Loại",
         "cicCustomerNo": "Mã khách hàng CIC",
@@ -4339,7 +4339,7 @@
         "relatedFiles": "Tệp liên quan"
       },
       "fields": {
-        "dbtrCd": "Mã bên nợ",
+        "dbtrCd": "Mã con nợ",
         "dbtrTypeCd": "Loại khách hàng",
         "dbtrNm": "Tên khách hàng",
         "dbtrEngNm": "Tên khách hàng (EN)",
