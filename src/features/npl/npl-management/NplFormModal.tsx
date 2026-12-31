@@ -28,6 +28,7 @@ import AmountInput from './AmountInput';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
+  DEBTOR_LINK_FIELDS,
   EVALUATION_FIELDS,
   FULL_ROW_FIELDS,
   LOAN_FIELDS,
@@ -60,7 +61,8 @@ dayjs.extend(customParseFormat);
 
 // NPL Register/Edit (VPA040200P01): POST /npls, PUT /npls/{bndCd}. Required: Asset Category, Loan Contract No., Credit
 // Term and the creditor; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
-// Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values.
+// Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values;
+// the server links the debtor by FI Customer No., then by CIC Customer No.
 // TODO(schema): no OCR service yet: an attached document is only added to Related Files.
 
 const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo', 'creditTerm'];
@@ -185,6 +187,9 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       }
       onClose();
       toast.success(editing ? SYS_MESSAGES.updated : SYS_MESSAGES.registered);
+      if (!result.dbtrCd && DEBTOR_LINK_FIELDS.some((key) => values[key]?.trim())) {
+        toast.warning(t('messages.npl.nplDebtorNotFound'));
+      }
     } catch (error) {
       setServerErrors(toFieldErrors(apiValidationErrors(error)));
       toast.error(errorMessage(error));
@@ -270,7 +275,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       <TextInput
         value={value}
         placeholder="Enter"
-        maxLength={field.type === 'number' ? 10 : TEXT_MAX}
+        maxLength={field.type === 'number' ? 10 : (field.max ?? TEXT_MAX)}
         onChange={(event) =>
           change(
             key,
@@ -373,6 +378,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         <SysFormSection title="Link Information">
           <div className={styles.subSection}>
             <SysSectionHeader title="Debtor" total={debtor ? 1 : 0} />
+            {renderGrid(DEBTOR_LINK_FIELDS)}
             <SysTable<DebtorRow>
               rowKey="code"
               tableLayout="fixed"
