@@ -38,7 +38,22 @@
     "contentEn": "Content (EN)",
     "order": "Order",
     "contentVn": "Content (VN)",
-    "no": "No"
+    "no": "No",
+    "controls": {
+      "pagination": "Pagination",
+      "firstPage": "First page",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "lastPage": "Last page",
+      "increaseValue": "Increase value",
+      "decreaseValue": "Decrease value",
+      "closeTooltip": "Close tooltip",
+      "closeTab": "Close {{name}}",
+      "closeAllTabs": "Close all tabs",
+      "tabList": "Tab list",
+      "scrollTabsLeft": "Scroll tabs left",
+      "scrollTabsRight": "Scroll tabs right"
+    }
   },
   "auth": {
     "login": {
@@ -639,6 +654,7 @@
       "deadlineBeforeNotice": "Set the Application Deadline later than the Notice Start.",
       "deadlineTooLate": "Set the Application Deadline to 3 business days before the auction start date or earlier.",
       "auctionTooShort": "Set the auction duration to 15 minutes or more.",
+      "timeStep": "Set the times in 15-minute steps (minute 00, 15, 30 or 45).",
       "confirmRefund": "Mark the deposit as refunded?",
       "confirmRefundSelected": "Mark the deposits of the {{count}} selected bidders as refunded?",
       "displayAfterDeadline": "The Application Deadline has passed and this cannot be displayed. Suspend the auction in Live Auction Management and re-notice it.",
@@ -1190,6 +1206,7 @@
       },
       "applicationForm": {
         "heading": "Request for Brokerage of NPL and Collateral Sale",
+        "formNo": "(Form 4)",
         "sections": {
           "document": "Document Information",
           "applicant": "Applicant",

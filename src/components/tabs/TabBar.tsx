@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo, memo, startTransition } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PushpinFilled, HomeOutlined } from '@ant-design/icons';
 import { Dropdown } from 'antd';
 import type { MenuProps } from 'antd';
@@ -41,6 +42,7 @@ const TabItem = memo(function TabItem({
   onDragOver: (e: React.DragEvent, idx: number) => void;
   onDrop: (e: React.DragEvent, idx: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className={`tab-item ${isActive ? 'active' : ''} ${isDropTarget ? 'drop-target' : ''} ${isHome ? 'home-tab' : ''}`}
@@ -67,7 +69,7 @@ const TabItem = memo(function TabItem({
         <span
           className="tab-close"
           role="button"
-          aria-label={`Close ${label}`}
+          aria-label={t('common.controls.closeTab', { name: label })}
           onClick={(e) => {
             e.stopPropagation();
             onClose(tab.key);
@@ -341,6 +343,7 @@ export default function TabBar() {
     [tabs],
   );
 
+  const { t: translate } = useTranslation();
   const hasClosableTabs = tabs.some((t) => t.closable);
 
   if (tabs.length === 0) {
@@ -390,7 +393,11 @@ export default function TabBar() {
             trigger={['click']}
             placement="bottomRight"
           >
-            <button type="button" className="tab-action-btn" aria-label="Tab list">
+            <button
+              type="button"
+              className="tab-action-btn"
+              aria-label={translate('common.controls.tabList')}
+            >
               <img src={hamburger} alt="" aria-hidden="true" className="w-3 h-3" />
             </button>
           </Dropdown>
@@ -399,7 +406,7 @@ export default function TabBar() {
             type="button"
             className={`tab-action-btn ${!canScrollLeft ? 'disabled' : ''}`}
             disabled={!canScrollLeft}
-            aria-label="Scroll tabs left"
+            aria-label={translate('common.controls.scrollTabsLeft')}
             {...scrollLeftProps}
           >
             <img src={historytabLeftFilled} alt="" aria-hidden="true" className="w-3 h-3" />
@@ -409,7 +416,7 @@ export default function TabBar() {
             type="button"
             className={`tab-action-btn ${!canScrollRight ? 'disabled' : ''}`}
             disabled={!canScrollRight}
-            aria-label="Scroll tabs right"
+            aria-label={translate('common.controls.scrollTabsRight')}
             {...scrollRightProps}
           >
             <img src={historytabRightFilled} alt="" aria-hidden="true" className="w-3 h-3" />
@@ -419,7 +426,7 @@ export default function TabBar() {
             type="button"
             className={`tab-action-btn ${!hasClosableTabs ? 'disabled' : ''}`}
             disabled={!hasClosableTabs}
-            aria-label="Close all tabs"
+            aria-label={translate('common.controls.closeAllTabs')}
             onClick={closeAllTabs}
           >
             <img src={close} alt="" aria-hidden="true" className="w-3 h-3" />

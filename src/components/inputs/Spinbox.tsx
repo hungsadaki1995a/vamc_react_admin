@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { InputNumber, type InputNumberProps } from 'antd';
 import styles from './spinbox.module.scss';
 
@@ -26,6 +27,7 @@ export default function Spinbox({
   ...props
 }: SpinboxProps) {
   const resolvedMode = mode ?? (variant === 'stepper' ? 'spinner' : undefined);
+  const { t } = useTranslation();
   const ref = useRef<ComponentRef<typeof InputNumber>>(null);
 
   // React never sets `readOnly` on the inner input (the prop stays undefined), so setting it on the DOM node persists.
@@ -33,6 +35,15 @@ export default function Spinbox({
     const input = ref.current?.nativeElement?.querySelector('input');
     if (input) input.readOnly = stepOnly;
   }, [stepOnly]);
+
+  // antd has no text setting for the names of the arrows. No dependency list: the arrows come and go with `disabled`.
+  useEffect(() => {
+    const box = ref.current?.nativeElement;
+    const name = (action: 'up' | 'down', label: string) =>
+      box?.querySelector(`.ant-input-number-action-${action}`)?.setAttribute('aria-label', label);
+    name('up', t('common.controls.increaseValue'));
+    name('down', t('common.controls.decreaseValue'));
+  });
 
   // antd drops the arrows of a disabled InputNumber; step-only keeps them, so it draws the disabled look itself and
   // blocks clicks/focus instead (the input is read-only anyway).

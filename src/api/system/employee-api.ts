@@ -106,7 +106,7 @@ export const downloadEmployeesExcel = (search: EmployeeSearch) =>
 
 export const getEmployee = (empNo: string) => apiGet<EmployeeDetail>(`${BASE}/${empNo}`);
 
-/** Errors: EMP_DUPLICATED (emp no.), EMP001 (email), EMP002 (mobile). */
+/** Errors: EMP012 (emp no.), EMP001 (email), EMP002 (mobile). */
 export const createEmployee = (request: CreateEmployeeRequest) =>
   apiPost<CreateEmployeeResponse>(BASE, request);
 

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import styles from './pagination.module.scss';
 
 export type PaginationVariant = 'numbered' | 'fraction';
@@ -79,6 +80,7 @@ export default function Pagination({
   className,
   hideOnSinglePage = false,
 }: PaginationProps) {
+  const { t } = useTranslation();
   const computedTotalPages =
     totalPages ?? (total !== undefined ? Math.max(1, Math.ceil(total / pageSize)) : 1);
 
@@ -100,14 +102,14 @@ export default function Pagination({
     .join(' ');
 
   return (
-    <nav className={rootClass} aria-label="Pagination">
+    <nav className={rootClass} aria-label={t('common.controls.pagination')}>
       <div className={styles.navGroup}>
         <button
           type="button"
           className={styles.navBtn}
           disabled={safePage <= 1}
           onClick={() => onChange(1)}
-          aria-label="First page"
+          aria-label={t('common.controls.firstPage')}
         >
           <NavChevron kind="first" />
         </button>
@@ -116,7 +118,7 @@ export default function Pagination({
           className={styles.navBtn}
           disabled={safePage <= 1}
           onClick={() => onChange(safePage - 1)}
-          aria-label="Previous page"
+          aria-label={t('common.controls.previousPage')}
         >
           <NavChevron kind="prev" />
         </button>
@@ -150,7 +152,7 @@ export default function Pagination({
           className={styles.navBtn}
           disabled={safePage >= computedTotalPages}
           onClick={() => onChange(safePage + 1)}
-          aria-label="Next page"
+          aria-label={t('common.controls.nextPage')}
         >
           <NavChevron kind="next" />
         </button>
@@ -159,7 +161,7 @@ export default function Pagination({
           className={styles.navBtn}
           disabled={safePage >= computedTotalPages}
           onClick={() => onChange(computedTotalPages)}
-          aria-label="Last page"
+          aria-label={t('common.controls.lastPage')}
         >
           <NavChevron kind="last" />
         </button>

@@ -31,7 +31,11 @@ export default function App() {
     <ConfigProvider
       locale={antLocale}
       theme={APP_THEME}
-      modal={{ centered: true, mask: { blur: false } }}
+      modal={{
+        centered: true,
+        mask: { blur: false },
+        closable: { 'aria-label': t('common.close') },
+      }}
       spin={{ indicator: DEFAULT_SPIN_INDICATOR }}
       // antd removes the click ripple through a node that may be gone already (`__rc_react_root__` error).
       wave={{ disabled: true }}

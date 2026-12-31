@@ -78,6 +78,8 @@ export const BID_INCREMENT_PRESETS = [1_000_000, 5_000_000, 10_000_000, 50_000_0
 /** Business days between the application deadline and the auction start date (E03). */
 const DEADLINE_BUSINESS_DAYS = 3;
 export const DEADLINE_HOUR = 17;
+/** Times are set in steps of this many minutes; the server refuses the others. */
+const TIME_STEP_MINUTES = 15;
 /** Shortest auction (E04). */
 const MIN_AUCTION_MINUTES = 15;
 
@@ -247,10 +249,18 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
   required('aplyEndDt', i18n.t('auction.fields.applicationDeadline'));
   required('auctnBgngDt', i18n.t('auction.fields.auctionStart'));
   required('auctnEndDt', i18n.t('auction.fields.auctionEnd'));
+  // A notice saved before the rule can hold any minute.
+  SCHEDULE_FIELDS.forEach((field) => {
+    const minute = values[field]?.minute() ?? 0;
+    put(field, minute % TIME_STEP_MINUTES ? AUCTION_MESSAGES.timeStep : undefined);
+  });
 
   put('infoRlsCn', tooLong(values.infoRlsCn, AUCTION_FORM_LIMITS.infoRlsCn));
   return errors;
 }
+
+/** Fields of the Auction Schedule. */
+export const SCHEDULE_FIELDS = ['pbancBgngDt', 'aplyEndDt', 'auctnBgngDt', 'auctnEndDt'] as const;
 
 /** Request body of a form that passed the validation; blank optional fields are left out. */
 export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
