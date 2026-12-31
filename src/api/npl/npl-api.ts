@@ -96,8 +96,9 @@ export interface NplDetail extends NplItem {
   prpDspslPrc?: number;
   dspslCmptnDmy?: string;
   lastDspslPrc?: number;
-  /** Registering member. */
+  /** Registering member (name masked by the server); empty when staff registered the NPL. */
   mbrNo?: string;
+  mbrNm?: string;
   /** Debtor customer number at the creditor / debtor CIC code: link the debtor. */
   cusNum?: string;
   dbtCicCd?: string;
