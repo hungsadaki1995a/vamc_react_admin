@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -41,6 +42,7 @@ export default function CollateralAssetSearchPopup({
   onAdd,
   onClose,
 }: CollateralAssetSearchPopupProps) {
+  const { t } = useTranslation();
   const categories = useCommonCodes('CLTR_AST_TYPE_CD');
   const list = usePagedList<Filter>(INITIAL);
   const { data, isFetching, refetch } = useCollateralAssetSearch(
@@ -71,15 +73,15 @@ export default function CollateralAssetSearchPopup({
 
   const columns: TableColumnsType<CollateralAssetItem> = [
     {
-      title: 'Collateral Asset Code',
+      title: t('npl.collateral.columns.code'),
       dataIndex: 'cltrAstCd',
       sorter: true,
       align: 'center',
       ellipsis: true,
-      render: (v: string) => (isLinked(v) ? `${v} (Linked)` : v),
+      render: (v: string) => (isLinked(v) ? `${v} (${t('npl.common.linked')})` : v),
     },
     {
-      title: 'Collateral Name',
+      title: t('npl.collateral.columns.name'),
       dataIndex: 'cltrAstNm',
       sorter: true,
       width: 130,
@@ -87,16 +89,20 @@ export default function CollateralAssetSearchPopup({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Collateral Category / Type',
+      title: t('npl.management.columns.collateralType'),
       dataIndex: 'cltrAstTypeNm',
       sorter: true,
       width: 150,
       align: 'center',
       ellipsis: true,
-      render: (v: string | undefined, row) => v || row.cltrAstTypeCd || '-',
+      render: (v: string | undefined, row) =>
+        v ||
+        categories.find((cat) => cat.value === row.cltrAstTypeCd)?.label ||
+        row.cltrAstTypeCd ||
+        '-',
     },
     {
-      title: 'Linked NPLs',
+      title: t('npl.mapping.columns.linkedNpls'),
       dataIndex: 'bndCnt',
       sorter: true,
       width: 108,
@@ -109,15 +115,15 @@ export default function CollateralAssetSearchPopup({
     <SysFormModal
       open
       width={700}
-      title="Collateral Asset Search"
-      submitText="Add"
+      title={t('npl.mapping.collateralSearchTitle')}
+      submitText={t('npl.lot.add')}
       submitDisabled={picked.length === 0}
       onSubmit={() => onAdd(picked)}
       onCancel={onClose}
     >
       <div className={styles.search}>
         <SysFilterPanel columns={2} className={styles.searchFilter}>
-          <SysFilterItem label="Collateral Asset Code">
+          <SysFilterItem label={t('npl.collateral.columns.code')}>
             <TextInput
               value={list.draft.cltrAstCd}
               maxLength={50}
@@ -125,7 +131,7 @@ export default function CollateralAssetSearchPopup({
               onPressEnter={search}
             />
           </SysFilterItem>
-          <SysFilterItem label="Collateral Name">
+          <SysFilterItem label={t('npl.collateral.columns.name')}>
             <TextInput
               value={list.draft.cltrAstNm}
               maxLength={100}
@@ -133,10 +139,10 @@ export default function CollateralAssetSearchPopup({
               onPressEnter={search}
             />
           </SysFilterItem>
-          <SysFilterItem label="Collateral Category">
+          <SysFilterItem label={t('npl.collateral.filters.category')}>
             <AppSelect<string>
               value={list.draft.cltrAstTypeCd}
-              options={[{ value: ALL, label: 'All' }, ...categories]}
+              options={[{ value: ALL, label: t('npl.common.all') }, ...categories]}
               onChange={(cltrAstTypeCd) => list.setDraft({ cltrAstTypeCd })}
             />
           </SysFilterItem>
@@ -163,7 +169,7 @@ export default function CollateralAssetSearchPopup({
             onRowClick={toggle}
             rowSelection={{
               hideSelectAll: true,
-              columnTitle: 'Select',
+              columnTitle: t('npl.common.select'),
               columnWidth: 56,
               selectedRowKeys: [...linkedCodes, ...picked.map((asset) => asset.cltrAstCd)],
               getCheckboxProps: (row) => ({ disabled: isLinked(row.cltrAstCd) }),

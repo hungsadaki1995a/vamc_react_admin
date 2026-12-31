@@ -3,7 +3,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import type { TableColumnsType } from 'antd';
-import { SysButton, SysSectionHeader, SysTable } from '@/components/common/sys-ui/SysListUi';
+import {
+  StatusBadge,
+  SysButton,
+  SysSectionHeader,
+  SysTable,
+} from '@/components/common/sys-ui/SysListUi';
+import { useCommonCodes } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { errorMessage } from '@/utils/system-utils';
 import type { CollateralAssetItem, NplMappingCollateral } from '@/api/npl/npl-api';
@@ -40,6 +46,7 @@ interface LinkedCollateralPanelProps {
 export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollateralPanelProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
+  const collateralTypes = useCommonCodes('CLTR_AST_TYPE_CD');
   const { data: npl, error, isLoading, refetch } = useNplMapping(bndCd);
   const save = useSaveNplMapping();
   const readPicked = useReadPickedCollaterals();
@@ -106,9 +113,15 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
     });
   };
 
+  const resolveType = (row: NplMappingCollateral) =>
+    row.cltrAstTypeNm ||
+    collateralTypes.find((type) => type.value === row.cltrAstTypeCd)?.label ||
+    collateralType(row) ||
+    '-';
+
   const columns: TableColumnsType<NplMappingCollateral> = [
     {
-      title: 'Credit Collateral Code',
+      title: t('npl.mapping.columns.creditCollateralCode'),
       key: 'code',
       width: 166,
       align: 'center',
@@ -121,23 +134,23 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
       ),
     },
     {
-      title: 'Credit Contract No.',
+      title: t('npl.mapping.columns.creditContractNo'),
       dataIndex: 'lonCtrNum',
       ellipsis: true,
       sorter: (a, b) => compareText(a.lonCtrNum, b.lonCtrNum),
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Collateral Type',
+      title: t('npl.mapping.columns.collateralType'),
       key: 'type',
       width: 130,
       align: 'center',
       ellipsis: true,
-      sorter: (a, b) => compareText(collateralType(a), collateralType(b)),
-      render: (_, row) => collateralType(row) || '-',
+      sorter: (a, b) => compareText(resolveType(a), resolveType(b)),
+      render: (_, row) => resolveType(row),
     },
     {
-      title: 'Latest Appraised Value (VND mil.)',
+      title: t('npl.mapping.columns.latestAppraisedValueMil'),
       dataIndex: 'rcntCltrWrthAmt',
       width: 237,
       align: 'right',
@@ -145,7 +158,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
       render: (_, row) => appraisedValue(row),
     },
     {
-      title: 'Linked NPLs',
+      title: t('npl.mapping.columns.linkedNpls'),
       dataIndex: 'linkedBndCnt',
       width: 116,
       align: 'right',
@@ -161,9 +174,13 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
         {bndCd ? (
           <SelectedInfo
             items={[
-              { label: 'NPL Code', value: bndCd },
-              { label: 'Loan Contract No.', value: npl?.loanCtrtNo, grow: true },
-              { label: 'Debtor', value: npl?.dbtrCd },
+              { label: t('npl.mapping.columns.nplCode'), value: bndCd },
+              {
+                label: t('npl.mapping.columns.loanContractNo'),
+                value: npl?.loanCtrtNo,
+                grow: true,
+              },
+              { label: t('npl.mapping.columns.debtor'), value: npl?.dbtrCd },
             ]}
           />
         ) : (
@@ -203,19 +220,24 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
   return (
     <>
       <SysSectionHeader
-        title="Linked Collateral Assets"
+        title={t('npl.mapping.linkedCollaterals')}
         total={rows.length}
+        totalNote={
+          hasChanges ? (
+            <StatusBadge tone="orange">{t('npl.common.unsavedChanges')}</StatusBadge>
+          ) : undefined
+        }
         actions={
           canWrite && (
             <>
               <SysButton disabled={!editable} onClick={handleUnlink}>
-                Unlink
+                {t('npl.mapping.unlink')}
               </SysButton>
               <SysButton disabled={!editable} onClick={() => setAdding(true)}>
-                Add Collateral Asset
+                {t('npl.mapping.addCollateralAsset')}
               </SysButton>
               <SysButton look="navy" disabled={!canSave} onClick={confirmSave}>
-                Save
+                {t('npl.common.save')}
               </SysButton>
             </>
           )

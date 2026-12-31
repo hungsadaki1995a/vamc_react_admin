@@ -4593,6 +4593,38 @@
         "ownTypeCd": "Chủ sở hữu (Bên vay / Bên thứ ba)",
         "cltrDsc": "Mô tả tài sản bảo đảm"
       }
+    },
+    "mapping": {
+      "title": "Liên kết nợ xấu - tài sản bảo đảm",
+      "nplSection": "Nợ xấu",
+      "linkedCollaterals": "Tài sản bảo đảm liên kết",
+      "unlink": "Gỡ liên kết",
+      "addCollateralAsset": "Thêm tài sản bảo đảm",
+      "collateralSearchTitle": "Tìm kiếm tài sản bảo đảm",
+      "linkChange": {
+        "ALLOWED": "Được phép",
+        "LOT": "Không được phép (Thuộc lô)",
+        "BROKERAGE": "Không được phép (Đang môi giới)"
+      },
+      "searchBy": {
+        "LOAN_CTRT_NO": "Số hợp đồng tín dụng",
+        "BND_CD": "Mã nợ xấu",
+        "DBTR_NM": "Tên khách hàng",
+        "CUS_NUM": "Mã khách hàng"
+      },
+      "columns": {
+        "nplCode": "Mã nợ xấu",
+        "loanContractNo": "Số hợp đồng tín dụng",
+        "debtor": "Bên nợ",
+        "lotCode": "Mã lô",
+        "linkedCollaterals": "Tài sản bảo đảm liên kết",
+        "linkChange": "Thay đổi liên kết",
+        "creditCollateralCode": "Mã tài sản bảo đảm tín dụng",
+        "creditContractNo": "Số hợp đồng tín dụng",
+        "collateralType": "Loại tài sản bảo đảm",
+        "latestAppraisedValueMil": "Giá trị thẩm định gần nhất (triệu VND)",
+        "linkedNpls": "Nợ xấu liên kết"
+      }
     }
   }
 }

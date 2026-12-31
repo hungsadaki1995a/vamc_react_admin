@@ -4587,6 +4587,38 @@
         "ownTypeCd": "Owned by Borrower or Third Party",
         "cltrDsc": "Collateral Description"
       }
+    },
+    "mapping": {
+      "title": "NPL-Collateral Mapping",
+      "nplSection": "NPL",
+      "linkedCollaterals": "Linked Collateral Assets",
+      "unlink": "Unlink",
+      "addCollateralAsset": "Add Collateral Asset",
+      "collateralSearchTitle": "Collateral Asset Search",
+      "linkChange": {
+        "ALLOWED": "Allowed",
+        "LOT": "Not Allowed (LOT)",
+        "BROKERAGE": "Not Allowed (Brokerage)"
+      },
+      "searchBy": {
+        "LOAN_CTRT_NO": "Loan Contract No.",
+        "BND_CD": "NPL Code",
+        "DBTR_NM": "Customer Name",
+        "CUS_NUM": "Customer No."
+      },
+      "columns": {
+        "nplCode": "NPL Code",
+        "loanContractNo": "Loan Contract No.",
+        "debtor": "Debtor",
+        "lotCode": "LOT Code",
+        "linkedCollaterals": "Linked Collaterals",
+        "linkChange": "Link Change",
+        "creditCollateralCode": "Credit Collateral Code",
+        "creditContractNo": "Credit Contract No.",
+        "collateralType": "Collateral Type",
+        "latestAppraisedValueMil": "Latest Appraised Value (VND mil.)",
+        "linkedNpls": "Linked NPLs"
+      }
     }
   }
 }
