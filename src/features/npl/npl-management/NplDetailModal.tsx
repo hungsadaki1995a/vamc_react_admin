@@ -206,14 +206,17 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
     },
     {
       title: 'Total Collateral Value',
-      dataIndex: 'rcntCltrWrthAmt',
+      dataIndex: 'totCltAmt',
       width: '18%',
       align: 'right',
-      render: (v: number | undefined, row) =>
-        v == null ? '-' : `${formatMoney(v, row.crncCd)} ${row.crncCd ?? ''}`,
+      render: (v?: number) => (v == null ? '-' : `${formatMoney(v, 'VND')} VND`),
     },
-    // TODO(schema): the detail API does not return the number of linked NPLs.
-    { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
+    {
+      title: 'Linked NPLs',
+      dataIndex: 'lnkdBndCnt',
+      align: 'right',
+      render: (v?: number) => v ?? '-',
+    },
   ];
 
   const renderBody = (detail: NplDetail) => {
@@ -288,9 +291,8 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
                   )}
                 </SysField>
                 <SysField label="Type">{debtorType(debtor?.dbtrTypeCd)}</SysField>
-                {/* TODO(schema): the detail API does not return the number of linked NPLs. */}
                 <SysField label="Linked NPLs" span="full">
-                  -
+                  {debtor?.lnkdBndCnt ?? '-'}
                 </SysField>
               </SysFieldGrid>
             </div>

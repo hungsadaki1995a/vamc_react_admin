@@ -85,6 +85,8 @@ export interface NplDebtor {
   dbtrCd?: string;
   /** P = individual. */
   dbtrTypeCd?: string;
+  /** Number of NPLs linked to this debtor. */
+  lnkdBndCnt?: number;
 }
 
 export interface NplCollateral {
@@ -93,6 +95,10 @@ export interface NplCollateral {
   cltrAstTypeCd?: string;
   crncCd?: string;
   rcntCltrWrthAmt?: number;
+  /** Total Collateral Value, always VND. */
+  totCltAmt?: number;
+  /** Number of NPLs linked to this collateral asset. */
+  lnkdBndCnt?: number;
 }
 
 /** GET /npls/{bndCd}; `*Dmy` dates are ddMMyyyy. */
@@ -401,6 +407,7 @@ export interface CollateralCharacteristic {
 
 export interface CollateralLinkedNpl {
   bndCd: string;
+  loanCtrtNo?: string;
   bndNm?: string;
   bndSttsCd?: string;
   expsrSttsCd?: string;

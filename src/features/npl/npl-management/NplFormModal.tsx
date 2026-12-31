@@ -104,13 +104,18 @@ const NO_CREDITOR: CreditorValue = { branchNm: '-', branchCd: '-' };
 interface DebtorRow {
   code: string;
   type: string;
+  linked?: number;
 }
 
 const debtorColumns: TableColumnsType<DebtorRow> = [
   { title: 'Debtor Code', dataIndex: 'code', width: '23%', align: 'center' },
   { title: 'Type', dataIndex: 'type', width: '29%', align: 'center' },
-  // TODO(schema): the detail API does not return the number of linked NPLs.
-  { title: 'Linked NPLs', key: 'linked', align: 'right', render: () => '-' },
+  {
+    title: 'Linked NPLs',
+    dataIndex: 'linked',
+    align: 'right',
+    render: (v?: number) => v ?? '-',
+  },
 ];
 
 interface NplFormModalProps {
@@ -415,7 +420,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
               rowKey="code"
               tableLayout="fixed"
               columns={debtorColumns}
-              dataSource={[{ code: debtor?.dbtrCd ?? '-', type: debtorType(debtor?.dbtrTypeCd) }]}
+              dataSource={[
+                {
+                  code: debtor?.dbtrCd ?? '-',
+                  type: debtorType(debtor?.dbtrTypeCd),
+                  linked: debtor?.lnkdBndCnt,
+                },
+              ]}
             />
           </div>
         </SysFormSection>
