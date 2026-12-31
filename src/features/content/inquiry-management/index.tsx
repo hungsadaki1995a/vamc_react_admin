@@ -25,6 +25,7 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { API_DATE_DMY, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { InquiryItem } from './inquiry.types';
@@ -169,6 +170,7 @@ const getColumns = (): TableColumnsType<InquiryItem> => [
 
 export default function InquiryManagement() {
   const { t } = useTranslation();
+  const { canWrite } = useMenuPermission();
   const { alert } = useSysDialogs();
   const list = usePagedList<InquiryFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
   useHomeFilterHandoff((params) => {
@@ -297,6 +299,7 @@ export default function InquiryManagement() {
       <InquiryDetailModal
         visible={selected !== null}
         inquiry={selected}
+        canWrite={canWrite}
         onClose={() => setSelected(null)}
       />
     </SysPage>

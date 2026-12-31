@@ -16,14 +16,16 @@ import { setRefreshToken } from '@/utils/token-storage';
 import { useTabStore } from '@/stores/tab-store';
 import { useLabelStore } from '@/stores/label-store';
 import { useMenuStore } from '@/stores/menu-store';
-import { useSettingsStore } from '@/stores/settings-store';
-import { menuConfig } from '@/config/menu-config';
-import { findMenuByKey } from '@/utils/menu-utils';
-import { fetchAuthMenuList } from '@/api/common/my-menu-api';
+import { getLandingMenu } from '@/utils/menu-utils';
 import { ApiError } from '@/lib/api/error';
 import type { LoginRequest } from '@/lib/api/types';
 import { useLocaleStore } from '@/stores/locale-store';
-import { REDIRECT_QUERY_KEY, getSafeRedirectPath } from '@/app/route-constants';
+import {
+  REDIRECT_QUERY_KEY,
+  WORKSPACE_PATH,
+  getRouteByMenuCode,
+  getSafeRedirectPath,
+} from '@/app/route-constants';
 import { useImageCaptcha } from './hooks/use-image-captcha';
 import styles from './index.module.scss';
 import vamcLogoLogin from '@/assets/vamc-logo-login.png';
@@ -47,8 +49,7 @@ export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const setAuth = useAuthStore((s) => s.setAuth);
   const { openTab, resetTabs } = useTabStore();
-  const { setMenuTrees, setServerMenus } = useMenuStore();
-  const homeMenuKey = useSettingsStore((s) => s.homeMenuKey);
+  const { setMenuTrees, clearServerMenus, loadMenuForProject } = useMenuStore();
   const locale = useLocaleStore((s) => s.locale);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -133,21 +134,19 @@ export default function LoginPage() {
         const redirectTarget = getSafeRedirectPath(searchParams.get(REDIRECT_QUERY_KEY));
 
         resetTabs();
-        const homeMenu = findMenuByKey(menuConfig, homeMenuKey);
-        if (homeMenu) openTab(homeMenu);
 
         if (loginRes.data.menuTrees?.length) {
           setMenuTrees(loginRes.data.menuTrees);
         } else {
-          fetchAuthMenuList()
-            .then(setServerMenus)
-            .catch(() => {
-              /* silent */
-            });
+          clearServerMenus();
+          await loadMenuForProject();
         }
+        const initialMenu = getLandingMenu(useMenuStore.getState().serverMenus);
+        if (initialMenu) openTab(initialMenu);
+        const landingPath = getRouteByMenuCode(initialMenu?.key) ?? WORKSPACE_PATH;
 
         setFailedAttempts(0);
-        navigate(redirectTarget ?? '/home', { replace: true });
+        void navigate(redirectTarget ?? landingPath, { replace: true });
       } else {
         setErrorMsg(t('auth.login.defaultError'));
         refreshCaptcha();

@@ -2,11 +2,15 @@ import { useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTabStore } from '@/stores/tab-store';
 import { useMenuStore } from '@/stores/menu-store';
-import { useSettingsStore } from '@/stores/settings-store';
 import { useAllMenus } from '@/hooks/use-all-menus';
 import { menuConfig } from '@/config/menu-config';
-import { ROUTE_MENU_CODES, getRouteByMenuCode } from '@/app/route-constants';
-import { findMenuByKey, findTopLevelMenuKey, findMenuByComponentPath } from '@/utils/menu-utils';
+import { ROUTE_MENU_CODES, WORKSPACE_PATH, getRouteByMenuCode } from '@/app/route-constants';
+import {
+  getLandingMenu,
+  findMenuByKey,
+  findTopLevelMenuKey,
+  findMenuByComponentPath,
+} from '@/utils/menu-utils';
 import type { MenuItem } from '@/types/menu';
 
 function resolveMenuForPath(allMenus: MenuItem[], pathname: string): MenuItem | null {
@@ -83,18 +87,58 @@ export function useTabRouteSync() {
     [allMenus, setSelectedKey, setActiveRailKey, closeFlyout],
   );
 
+  const revertToAccessibleRoute = useCallback(
+    (currentPath: string) => {
+      const permittedMenus = useMenuStore.getState().serverMenus;
+      const active = useTabStore.getState().activeTabKey;
+      const activePermitted = active ? Boolean(findMenuByKey(permittedMenus, active)) : false;
+      const fallbackPath = activePermitted
+        ? (getRouteByMenuCode(active) ?? WORKSPACE_PATH)
+        : undefined;
+      if (fallbackPath) {
+        if (currentPath !== fallbackPath) {
+          isNavigatingRef.current = true;
+          void navigate(fallbackPath, { replace: true });
+        }
+        if (active) syncRailFromKey(active);
+        return;
+      }
+
+      const firstMenu = getLandingMenu(permittedMenus);
+      if (firstMenu) {
+        openTab(firstMenu);
+        syncRailFromKey(firstMenu.key);
+        const firstPath = getRouteByMenuCode(firstMenu.key) ?? WORKSPACE_PATH;
+        if (currentPath !== firstPath) {
+          isNavigatingRef.current = true;
+          void navigate(firstPath, { replace: true });
+        }
+      }
+    },
+    [navigate, openTab, syncRailFromKey],
+  );
+
   // URL → Tab: when URL changes (back/forward, direct address input)
   useEffect(() => {
     const codes = ROUTE_MENU_CODES[location.pathname];
-    if (!codes) return;
     if (isNavigatingRef.current) {
       isNavigatingRef.current = false;
       return;
     }
 
-    const existingTab = tabs.find(
-      (t) => codes.includes(t.key) || codes.includes(t.menuKey) || codes.includes(t.componentKey),
-    );
+    if (!codes) {
+      pendingPathRef.current = null;
+      return;
+    }
+    const serverMenus = useMenuStore.getState().serverMenus;
+    const menusLoaded = serverMenus.length > 0;
+    const menuItem = menusLoaded ? resolveMenuForPath(serverMenus, location.pathname) : null;
+    const existingTab =
+      menusLoaded &&
+      menuItem &&
+      tabs.find(
+        (t) => codes.includes(t.key) || codes.includes(t.menuKey) || codes.includes(t.componentKey),
+      );
 
     if (existingTab) {
       pendingPathRef.current = null;
@@ -103,15 +147,18 @@ export function useTabRouteSync() {
       return;
     }
 
-    const menuItem = resolveMenuForPath(allMenus, location.pathname);
     if (menuItem) {
       pendingPathRef.current = null;
       openTab(menuItem);
       syncRailFromKey(menuItem.key);
-    } else {
-      // Menus may not have arrived yet — the retry effect below takes over.
+    } else if (!menusLoaded) {
+      // Menus have not arrived yet — the retry effect below takes over.
       pendingPathRef.current = location.pathname;
       syncRailFromKey(codes[0]);
+    } else {
+      // Menus are loaded and this route is not permitted for the signed-in user.
+      pendingPathRef.current = null;
+      revertToAccessibleRoute(location.pathname);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
@@ -120,24 +167,18 @@ export function useTabRouteSync() {
   useEffect(() => {
     const pendingPath = pendingPathRef.current;
     if (!pendingPath) return;
-    if (useMenuStore.getState().serverMenus.length === 0) return;
+    const serverMenus = useMenuStore.getState().serverMenus;
+    if (serverMenus.length === 0) return;
 
-    const menuItem = resolveMenuForPath(allMenus, pendingPath);
+    pendingPathRef.current = null;
+    const menuItem = resolveMenuForPath(serverMenus, pendingPath);
     if (menuItem) {
       openTab(menuItem);
       syncRailFromKey(menuItem.key);
     } else {
-      // Still missing after menus arrived → invalid URL. Revert to active tab's mapped address or default.
-      const active = useTabStore.getState().activeTabKey;
-      const fallbackPath = getRouteByMenuCode(active);
-      if (fallbackPath && location.pathname !== fallbackPath) {
-        isNavigatingRef.current = true;
-        navigate(fallbackPath, { replace: true });
-      } else if (!fallbackPath && location.pathname !== '/members') {
-        navigate('/members', { replace: true });
-      }
+      // Still missing after menus arrived → unpermitted or invalid URL.
+      revertToAccessibleRoute(location.pathname);
     }
-    pendingPathRef.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allMenus]);
 
@@ -153,12 +194,11 @@ export function useTabRouteSync() {
 
     syncRailFromKey(currentKey);
 
-    const targetPath = getRouteByMenuCode(currentKey);
-    if (!targetPath) return;
+    const targetPath = getRouteByMenuCode(currentKey) ?? WORKSPACE_PATH;
 
     if (location.pathname !== targetPath) {
       isNavigatingRef.current = true;
-      navigate(targetPath, { replace: false });
+      void navigate(targetPath, { replace: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTabKey]);
@@ -174,13 +214,25 @@ export function useTabRouteSync() {
     if (key) syncRailFromKey(key);
   }, [allMenus, syncRailFromKey]);
 
-  // Ensure home tab — since home menu may be a server menu, check whenever menus are populated.
+  // Ensure home tab and purge unpermitted tabs once server menus are loaded.
   useEffect(() => {
-    const homeKey = useSettingsStore.getState().homeMenuKey;
-    if (tabs.some((t) => t.menuKey === homeKey)) return;
+    const serverMenus = useMenuStore.getState().serverMenus;
+    if (serverMenus.length === 0) return;
 
-    const homeMenu = findMenuByKey(allMenus, homeKey);
-    if (homeMenu && homeMenu.componentPath) openTab(homeMenu);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allMenus]);
+    const { tabs: currentTabs, unpinTab, closeTab } = useTabStore.getState();
+    for (const t of currentTabs) {
+      const permitted = findMenuByKey(serverMenus, t.menuKey) ?? findMenuByKey(serverMenus, t.key);
+      if (!permitted) {
+        if (t.pinned) unpinTab(t.key);
+        closeTab(t.key);
+      }
+    }
+  }, [allMenus, tabs.length]);
+
+  // Closing the last tab must not mount a dashboard outside the server menu.
+  useEffect(() => {
+    if (tabs.length || useTabStore.getState().tabs.length) return;
+    const landing = getLandingMenu(useMenuStore.getState().serverMenus);
+    if (landing) openTab(landing);
+  }, [tabs.length, allMenus, openTab]);
 }

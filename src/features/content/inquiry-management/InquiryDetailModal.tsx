@@ -25,6 +25,7 @@ import styles from './inquiry-detail-modal.module.scss';
 interface InquiryDetailModalProps {
   visible: boolean;
   inquiry: InquiryItem | null;
+  canWrite: boolean;
   onClose: () => void;
 }
 
@@ -39,7 +40,12 @@ function channelText(channels?: NotificationChannel[]): string {
   return labels.length > 0 ? labels.join(', ') : '-';
 }
 
-export default function InquiryDetailModal({ visible, inquiry, onClose }: InquiryDetailModalProps) {
+export default function InquiryDetailModal({
+  visible,
+  inquiry,
+  canWrite,
+  onClose,
+}: InquiryDetailModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
   const pstNo = inquiry?.pstNo || inquiry?.id;
@@ -58,7 +64,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
 
   // Only the detail API is shown — no list values while it loads or when it fails.
   const answered = (detail?.answerStatus || 'UNANSWERED').toUpperCase() === 'ANSWERED';
-  const canAnswer = Boolean(detail) && !answered;
+  const canAnswer = canWrite && Boolean(detail) && !answered;
   const attachments = detail?.attachments ?? [];
   const contact = [detail?.inquirerEmail, detail?.inquirerPhone].filter(Boolean).join(', ') || '-';
 
@@ -154,7 +160,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
           <SysField label={t('content.inquiryContent')} span="full">
             <div className={styles.content}>{detail.content || ''}</div>
           </SysField>
-          <SysField label={t('content.answer')} required={!answered} span="full" error={error}>
+          <SysField label={t('content.answer')} required={canAnswer} span="full" error={error}>
             {answered ? (
               <div
                 className={styles.answer}
@@ -162,6 +168,8 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
                 // eslint-disable-next-line react/no-danger -- sanitized with DOMPurify
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(detail.answer || '-') }}
               />
+            ) : !canWrite ? (
+              <div className={styles.answer}>-</div>
             ) : (
               <div className={styles.answerEditor}>
                 <RichTextEditor

@@ -3,6 +3,24 @@ import type { MenuProps } from 'antd';
 import * as Icons from '@ant-design/icons';
 import React from 'react';
 
+export const HOME_MENU_KEY = 'A01000000';
+
+function firstVisiblePage(items: MenuItem[]): MenuItem | null {
+  for (const item of items) {
+    if (item.hidden) continue;
+    if (item.componentPath) return item;
+    const child = item.children && firstVisiblePage(item.children);
+    if (child) return child;
+  }
+  return null;
+}
+
+// Home may be hidden from the rail even when granted by the server.
+export function getLandingMenu(menus: MenuItem[]): MenuItem | null {
+  const home = findMenuByKey(menus, HOME_MENU_KEY);
+  return home?.componentPath ? home : firstVisiblePage(menus);
+}
+
 type AntMenuItem = NonNullable<MenuProps['items']>[number];
 
 export function findMenuByKey(items: MenuItem[], key: string): MenuItem | null {

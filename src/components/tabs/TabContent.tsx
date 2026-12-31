@@ -1,6 +1,8 @@
 import { Suspense, useRef, useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
+import { useMenuStore } from '@/stores/menu-store';
+import { findMenuByKey } from '@/utils/menu-utils';
 import { useTabStore } from '@/stores/tab-store';
 import { componentRegistry } from '@/config/component-registry';
 import { TabContext } from '@/contexts/tab-context';
@@ -63,7 +65,10 @@ const TabPanel = memo(function TabPanel({ tab, isActive }: { tab: Tab; isActive:
 export default function TabContent() {
   const { t } = useTranslation();
   // Subscribe to tab keys only (shallow-stable when order/count doesn't change)
-  const tabs = useTabStore((s) => s.tabs);
+  const storedTabs = useTabStore((s) => s.tabs);
+  const serverMenus = useMenuStore((s) => s.serverMenus);
+  // Never mount a persisted page before the current session's menus confirm access.
+  const tabs = storedTabs.filter((tab) => findMenuByKey(serverMenus, tab.menuKey));
   const activeTabKey = useTabStore((s) => s.activeTabKey);
   const mountedKeysRef = useRef<Set<string>>(new Set());
 
@@ -81,19 +86,6 @@ export default function TabContent() {
   }
 
   if (tabs.length === 0) {
-    const HomeComponent: ComponentType | undefined = componentRegistry.Dashboard;
-    if (HomeComponent) {
-      return (
-        <div className="tab-content-container">
-          <div className="tab-content-panel">
-            <Suspense fallback={<FullscreenLoading />}>
-              <HomeComponent />
-            </Suspense>
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div className="tab-content-container flex items-center justify-center text-[#999]">
         {t('common.selectMenu')}
