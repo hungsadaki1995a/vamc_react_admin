@@ -51,9 +51,14 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
 
   const saved = npl?.collaterals ?? NO_ROWS;
   const rows = draft ?? saved;
-  const isSaved = (row: NplMappingCollateral) => saved.some((s) => s.cltrAstCd === row.cltrAstCd);
+  const savedCodes = new Set(saved.map((row) => row.cltrAstCd));
+  const isSaved = (row: NplMappingCollateral) => savedCodes.has(row.cltrAstCd);
+  // Re-adding an unlinked asset can change the order without changing any links.
+  const hasChanges = draft !== null && (draft.length !== saved.length || !draft.every(isSaved));
   const busy = save.isPending || readPicked.isPending;
   const editable = npl?.chgPsblCd === 'ALLOWED' && !busy;
+
+  const canSave = canWrite && editable && hasChanges;
 
   const handleUnlink = () => {
     if (checked.length === 0) {
@@ -79,7 +84,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
   };
 
   const handleSave = async () => {
-    if (!bndCd) return;
+    if (!bndCd || !canSave) return;
     try {
       await save.mutateAsync({ bndCd, cltrAstCds: rows.map((row) => row.cltrAstCd) });
       setDraft(null);
@@ -209,7 +214,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
               <SysButton disabled={!editable} onClick={() => setAdding(true)}>
                 Add Collateral Asset
               </SysButton>
-              <SysButton look="navy" disabled={!editable} onClick={confirmSave}>
+              <SysButton look="navy" disabled={!canSave} onClick={confirmSave}>
                 Save
               </SysButton>
             </>
