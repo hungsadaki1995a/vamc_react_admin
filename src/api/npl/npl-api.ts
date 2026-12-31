@@ -48,9 +48,13 @@ export interface NplItem {
   /** Published once (Y/N). */
   pblntYn?: 'Y' | 'N';
   mdfcnDt?: string;
+  /** Masked by the server; empty when mdfcnSrcCd = APLY. */
   mdfcnByNm?: string;
+  mdfcnSrcCd?: string;
   crtDt?: string;
+  /** Detail: empty when crtSrcCd = APLY. */
   crtByNm?: string;
+  crtSrcCd?: string;
 }
 
 export interface NplCreditor {

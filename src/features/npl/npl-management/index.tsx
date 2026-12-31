@@ -24,6 +24,7 @@ import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { formatSysDateTime } from '@/utils/system-utils';
 import type { NplDetail, NplItem } from '@/api/npl/npl-api';
+import { changedBy } from '../collateral-asset-management/collateral-utils';
 import NplDetailModal from './NplDetailModal';
 import NplFormModal from './NplFormModal';
 import {
@@ -36,7 +37,6 @@ import {
   disclosureStatus,
   formatDmyDash,
   formatMoney,
-  maskName,
   toNplSearch,
   totalPrincipal,
 } from './npl-utils';
@@ -211,7 +211,13 @@ export default function NplManagement() {
       align: 'center',
       render: (v?: string) => v || '-',
     },
-    { title: 'Modified By', dataIndex: 'mdfcnByNm', sorter: true, width: 140, render: maskName },
+    {
+      title: 'Modified By',
+      dataIndex: 'mdfcnByNm',
+      sorter: true,
+      width: 140,
+      render: (v: string | undefined, row) => changedBy(v, row.mdfcnSrcCd),
+    },
     {
       title: 'Modified Date',
       dataIndex: 'mdfcnDt',
@@ -352,7 +358,6 @@ export default function NplManagement() {
           key={`detail-${detailCd}`}
           bndCd={detailCd}
           canWrite={canWrite}
-          findRow={(code) => rows.find((row) => row.bndCd === code)}
           onEdit={setFormTarget}
           onClose={() => setDetailCd(null)}
         />

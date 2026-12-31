@@ -36,15 +36,7 @@ export default function ApprovalTargetViewer({
         <MemberDetailModal visible readOnly member={memberItemFor(view.id)} onClose={onClose} />
       );
     case 'npl':
-      return (
-        <NplDetailModal
-          bndCd={view.id}
-          canWrite={false}
-          findRow={() => undefined}
-          onEdit={nothing}
-          onClose={onClose}
-        />
-      );
+      return <NplDetailModal bndCd={view.id} canWrite={false} onEdit={nothing} onClose={onClose} />;
     case 'collateral':
       return (
         <CollateralDetailModal

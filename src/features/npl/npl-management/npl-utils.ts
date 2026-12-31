@@ -131,14 +131,6 @@ export function totalPrincipal(npl: NplItem): number | undefined {
 export const formatDmyDash = (value?: string | null): string | undefined =>
   value ? value.replace(/^(\d{2})(\d{2})(\d{4})$/, '$1-$2-$3') : undefined;
 
-/** Employee name of the list: Nguyen Van A → N** Van A. */
-export function maskName(name?: string | null): string {
-  if (!name) return '-';
-  if (name === 'User Application') return name;
-  const [first, ...rest] = name.trim().split(/\s+/);
-  return [`${first.charAt(0)}**`, ...rest].join(' ');
-}
-
 /** Detail popup text of an item, `-` when empty. */
 export function displayValue(key: NplFieldKey, values: NplValues): string {
   const value = values[key];

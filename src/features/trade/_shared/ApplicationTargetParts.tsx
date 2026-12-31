@@ -35,7 +35,7 @@ export function RecordLink({
       >
         {children}
       </button>
-      {open && kind === 'npl' && <NplDetailModal {...props} bndCd={id} findRow={() => undefined} />}
+      {open && kind === 'npl' && <NplDetailModal {...props} bndCd={id} />}
       {open && kind === 'collateral' && <CollateralDetailModal {...props} cltrAstCd={id} />}
       {open && kind === 'debtor' && <DebtorDetailModal {...props} dbtrCd={id} />}
     </>

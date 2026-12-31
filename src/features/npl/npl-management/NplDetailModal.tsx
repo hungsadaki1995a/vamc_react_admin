@@ -21,11 +21,12 @@ import { useNotify } from '@/hooks/use-notify';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { NPL_DELETION_PROCESS } from '@/api/npl/npl-api';
-import type { NplCollateral, NplDetail, NplItem } from '@/api/npl/npl-api';
+import type { NplCollateral, NplDetail } from '@/api/npl/npl-api';
 import DeleteRequestPopup from '../_shared/DeleteRequestPopup';
 import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import { toSavedFile } from '../_shared/npl-file';
+import { changedBy } from '../collateral-asset-management/collateral-utils';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
@@ -73,8 +74,6 @@ const isKnownBlocking = (code?: string): code is keyof typeof BLOCKING_MESSAGES 
 interface NplDetailModalProps {
   bndCd: string;
   canWrite: boolean;
-  /** List row of an NPL, for the employee names the detail API does not return. */
-  findRow: (bndCd: string) => NplItem | undefined;
   onEdit: (npl: NplDetail) => void;
   onClose: () => void;
 }
@@ -97,13 +96,7 @@ function NplGrid({ fields, values }: { fields: NplFieldKey[]; values: NplValues 
   );
 }
 
-export default function NplDetailModal({
-  bndCd,
-  canWrite,
-  findRow,
-  onEdit,
-  onClose,
-}: NplDetailModalProps) {
+export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: NplDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const [tab, setTab] = useState<string | null>(null);
@@ -230,7 +223,6 @@ export default function NplDetailModal({
     const collaterals = detail.collaterals ?? [];
     const evaluationFiles = detail.evaluation?.files ?? [];
     const relatedFiles = detail.files ?? [];
-    const row = findRow(detail.bndCd);
 
     return (
       <>
@@ -318,10 +310,12 @@ export default function NplDetailModal({
         )}
         <div className={styles.audit}>
           <span>
-            Registered : {row?.crtByNm ?? '-'}, {formatSysDateTime(detail.crtDt)}
+            Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}
+            {formatSysDateTime(detail.crtDt)}
           </span>
           <span>
-            Modified : {row?.mdfcnByNm ?? '-'}, {formatSysDateTime(detail.mdfcnDt)}
+            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
+            {formatSysDateTime(detail.mdfcnDt)}
           </span>
         </div>
       </>
