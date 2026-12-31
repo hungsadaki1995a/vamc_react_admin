@@ -29,12 +29,7 @@ import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-n
 import { errorMessage } from '@/utils/system-utils';
 import { common, consulting, moneyText } from '../_shared/application-display';
 import { isInvalidPeriod } from '../_shared/application-filters';
-import {
-  CONTRACT_DEFAULT_SORT,
-  bc,
-  documentState,
-  toContractSort,
-} from '../_shared/brokerage-contract-display';
+import { CONTRACT_DEFAULT_SORT, bc, documentState } from '../_shared/brokerage-contract-display';
 import {
   useAdditionalConsultingSetting,
   useSetAdditionalConsultingSetting,
@@ -95,7 +90,7 @@ export default function ConsultingContractManagement() {
     list.search({ ...createFilter(), period: null, progress: 'ALL' });
   });
   const search = { ...toSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
-  const sort = toContractSort(list.sort);
+  const sort = list.sort;
   const { data, isFetching, refetch } = useConsultingContracts(search, {
     page: list.page,
     size: SYS_PAGE_SIZE,

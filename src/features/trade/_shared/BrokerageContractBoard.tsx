@@ -53,7 +53,6 @@ import {
   progressText,
   remainingBadge,
   toContractSearch,
-  toContractSort,
 } from './brokerage-contract-display';
 import type { ContractFilter, ProgressFilter } from './brokerage-contract-display';
 import {
@@ -110,7 +109,7 @@ export default function BrokerageContractBoard({
     });
   });
   const search = { ...toContractSearch(list.applied), ...(taskCd ? { taskCd } : {}) };
-  const sort = toContractSort(list.sort);
+  const sort = list.sort;
   const { data, isFetching, refetch } = useBrokerageContracts(kind, search, {
     page: list.page,
     size: SYS_PAGE_SIZE,
