@@ -861,6 +861,8 @@ export interface NplMappingCollateral {
   lonCtrNum?: string;
   cltrAstTypeCd?: string;
   cltrAstTypeNm?: string;
+  /** Collateral Category. */
+  cltrAstLclsfNm?: string;
   /** Latest Appraised Value, in `crncCd`. */
   rcntCltrWrthAmt?: number;
   crncCd?: string;

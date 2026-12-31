@@ -12,9 +12,10 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { ALL, SYS_PAGE_SIZE } from '@/config/sys-constants';
-import { useCommonCodes } from '@/hooks/use-common-codes';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { CollateralAssetItem } from '@/api/npl/npl-api';
+import { toOptions } from '../collateral-asset-management/collateral-utils';
+import { useCollateralTypeTree } from '../collateral-asset-management/use-collateral-assets';
 import { useCollateralAssetSearch } from './use-npl-popups';
 import styles from './npl-popups.module.scss';
 
@@ -24,10 +25,10 @@ import styles from './npl-popups.module.scss';
 interface Filter {
   cltrAstCd: string;
   cltrAstNm: string;
-  cltrAstTypeCd: string;
+  cltrAstLclsfCd: string;
 }
 
-const INITIAL: Filter = { cltrAstCd: '', cltrAstNm: '', cltrAstTypeCd: ALL };
+const INITIAL: Filter = { cltrAstCd: '', cltrAstNm: '', cltrAstLclsfCd: ALL };
 
 interface CollateralAssetSearchPopupProps {
   linkedCodes?: string[];
@@ -41,13 +42,13 @@ export default function CollateralAssetSearchPopup({
   onAdd,
   onClose,
 }: CollateralAssetSearchPopupProps) {
-  const categories = useCommonCodes('CLTR_AST_TYPE_CD');
+  const categories = toOptions(useCollateralTypeTree());
   const list = usePagedList<Filter>(INITIAL);
   const { data, isFetching, refetch } = useCollateralAssetSearch(
     {
       cltrAstCd: list.applied.cltrAstCd.trim(),
       cltrAstNm: list.applied.cltrAstNm.trim(),
-      cltrAstTypeCd: list.applied.cltrAstTypeCd,
+      cltrAstLclsfCd: list.applied.cltrAstLclsfCd,
     },
     list.pageQuery,
   );
@@ -87,13 +88,14 @@ export default function CollateralAssetSearchPopup({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Collateral Category / Type',
+      title: 'Collateral Type',
       dataIndex: 'cltrAstTypeNm',
       sorter: true,
       width: 150,
       align: 'center',
       ellipsis: true,
-      render: (v: string | undefined, row) => v || row.cltrAstTypeCd || '-',
+      render: (v: string | undefined, row) =>
+        [row.cltrAstLclsfNm, v || row.cltrAstTypeCd].filter(Boolean).join(' > ') || '-',
     },
     {
       title: 'Linked NPLs',
@@ -135,9 +137,9 @@ export default function CollateralAssetSearchPopup({
           </SysFilterItem>
           <SysFilterItem label="Collateral Category">
             <AppSelect<string>
-              value={list.draft.cltrAstTypeCd}
+              value={list.draft.cltrAstLclsfCd}
               options={[{ value: ALL, label: 'All' }, ...categories]}
-              onChange={(cltrAstTypeCd) => list.setDraft({ cltrAstTypeCd })}
+              onChange={(cltrAstLclsfCd) => list.setDraft({ cltrAstLclsfCd })}
             />
           </SysFilterItem>
         </SysFilterPanel>

@@ -49,4 +49,6 @@ export function appraisedValue({ rcntCltrWrthAmt: value, crncCd }: NplMappingCol
 
 /** Older collateral assets have no Credit Collateral Code: their asset code identifies them. */
 export const collateralCode = (row: NplMappingCollateral) => row.crdCltCd || row.cltrAstCd;
-export const collateralType = (row: NplMappingCollateral) => row.cltrAstTypeNm || row.cltrAstTypeCd;
+/** Category > Type. */
+export const collateralType = (row: NplMappingCollateral) =>
+  [row.cltrAstLclsfNm, row.cltrAstTypeNm || row.cltrAstTypeCd].filter(Boolean).join(' > ');

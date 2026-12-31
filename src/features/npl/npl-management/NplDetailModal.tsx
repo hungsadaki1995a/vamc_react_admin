@@ -28,6 +28,7 @@ import type { DeleteRequest } from '../_shared/DeleteRequestPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import { toSavedFile } from '../_shared/npl-file';
 import { changedBy } from '../collateral-asset-management/collateral-utils';
+import { useCollateralTypeTree } from '../collateral-asset-management/use-collateral-assets';
 import NplFieldLabel from './NplFieldLabel';
 import {
   AMOUNT_FIELDS,
@@ -105,6 +106,7 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
   const openDebtor = useOpenDetail(DEBTOR_MENU);
   const openCollateral = useOpenDetail(COLLATERAL_MENU);
   const collateralTypes = useCommonCodes('CLTR_AST_TYPE_CD');
+  const collateralTree = useCollateralTypeTree();
   const codes = useNplFormCodes();
   const suspend = useSuspendDisclosure();
   const checkDeletion = useCheckNplDeletion();
@@ -178,6 +180,17 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
     }
   };
 
+  /** `Real Estate > Land`. */
+  const collateralTypeText = (code?: string) => {
+    if (!code) return '-';
+    const category = collateralTree.find(({ children }) => children?.some(({ cd }) => cd === code));
+    const type =
+      category?.children?.find(({ cd }) => cd === code)?.nm ??
+      collateralTypes.find(({ value }) => value === code)?.label ??
+      code;
+    return category ? `${category.nm} > ${type}` : type;
+  };
+
   const collateralColumns: TableColumnsType<NplCollateral> = [
     {
       title: 'Collateral Asset Code',
@@ -198,11 +211,11 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
         ),
     },
     {
-      title: 'Collateral Category / Type',
+      title: 'Collateral Type',
       dataIndex: 'cltrAstTypeCd',
       width: '29%',
       align: 'center',
-      render: (v?: string) => collateralTypes.find((type) => type.value === v)?.label ?? v ?? '-',
+      render: collateralTypeText,
     },
     {
       title: 'Total Collateral Value',
