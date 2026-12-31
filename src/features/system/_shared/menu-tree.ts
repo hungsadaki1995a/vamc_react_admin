@@ -2,6 +2,7 @@
 // Both APIs answer a flat list ordered by sortPath with `upMenuCd` links; the root row
 // (depth 0, upMenuCd = itself) is not shown, its children are the 1Depth menus.
 import i18n from '@/lib/i18n';
+import type { MenuSeCd } from '@/api/system/menu-setting-api';
 
 export interface FlatMenu {
   menuCd: string;
@@ -31,6 +32,11 @@ export interface MenuTree<T extends FlatMenu> {
 }
 
 export const isRootMenu = (menu: FlatMenu) => menu.menuDpth === 0 || menu.menuCd === menu.upMenuCd;
+
+/** Home menu on Web Menu Settings / Permission Management (VPA09010101 / VPA09010501): Use, Read and Write are fixed. */
+export const isFixedWebMenu = (menuSeCd: MenuSeCd, menu: Pick<FlatMenu, 'menuCd' | 'menuNmEn'>) =>
+  menuSeCd === 'W' &&
+  (menu.menuCd === 'W01010000' || menu.menuNmEn?.trim().toLowerCase() === 'home');
 
 /** Display name in the page language; the other language fills in when it is empty. */
 export const menuName = (menu: Partial<Pick<FlatMenu, 'menuNmEn' | 'menuNmVn' | 'menuCd'>>) =>

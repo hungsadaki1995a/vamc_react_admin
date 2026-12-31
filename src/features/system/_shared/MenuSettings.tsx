@@ -11,7 +11,7 @@ import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
-import { buildMenuTree, menuName, parentCodes, visibleNodes } from './menu-tree';
+import { buildMenuTree, isFixedWebMenu, menuName, parentCodes, visibleNodes } from './menu-tree';
 import type { MenuMove, MenuNode } from './menu-tree';
 import {
   REQUIRED_MENU_FIELDS,
@@ -98,6 +98,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
 
   const isNew = selection !== null && selection.menuCd === null;
   const selectedNode = selection?.menuCd ? tree.byCd.get(selection.menuCd) : undefined;
+  const useLocked = Boolean(selectedNode && isFixedWebMenu(menuSeCd, selectedNode.menu));
   const dirty = selection !== null && !sameMenuForm(form, baseline);
 
   const load = (next: Selection, values: MenuForm) => {
@@ -174,7 +175,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
       menuUrlAddr: stored?.menuUrlAddr || undefined,
       lblCd: form.lblCd,
       menuExpln: stored?.menuExpln,
-      useYn: form.useYn,
+      useYn: useLocked ? 'Y' : form.useYn,
       menuExpsrYn: stored?.menuExpsrYn,
     };
 
@@ -279,6 +280,7 @@ export default function MenuSettings({ menuSeCd }: Props) {
             form={form}
             errors={errors}
             canWrite={canWrite}
+            useLocked={useLocked}
             saving={saveMenu.isPending}
             onChange={handleChange}
             onCancel={() => {
