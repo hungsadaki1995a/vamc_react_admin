@@ -4257,6 +4257,7 @@
         "cltrAstDtlClsfCd": "Chi tiết loại tài sản bảo đảm",
         "usePrpDsc": "Mục đích sử dụng",
         "curStsDsc": "Hiện trạng",
+        "crncCd": "Loại tiền",
         "totCltAmt": "Tổng giá trị tài sản bảo đảm",
         "cltrScpAmt": "Giá trị tài sản bảo đảm cho khoản vay",
         "rcntCltrWrthAmt": "Giá trị thẩm định gần nhất",

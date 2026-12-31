@@ -82,6 +82,7 @@ export function useCollateralTypeTree(enabled = true): CollateralTypeNode[] {
 
 /** Code groups of the Register/Edit popup's select boxes, loaded in one `/api/v1/codes` call. */
 const FORM_GROUPS = [
+  'CRNC_CD',
   'CIC_CLTR_TYPE_CD',
   'ACINSP_YN',
   'OWN_TYP_CD',
@@ -92,6 +93,8 @@ const FORM_GROUPS = [
 ] as const;
 
 export interface CollateralFormCodes {
+  /** Currency (CRNC_CD), shown by code. */
+  crncCd: CodeSelectOption[];
   /** Collateral Type Code (CIC code table 12), shown as "code - name". */
   cltTypCd: CodeSelectOption[];
   /** Due Diligence. */
@@ -112,6 +115,7 @@ export function useCollateralFormCodes(): CollateralFormCodes {
   const codes = useCodeGroups(FORM_GROUPS);
   return useMemo(
     () => ({
+      crncCd: (codes.CRNC_CD ?? []).map(({ cd }) => ({ value: cd, label: cd })),
       cltTypCd: (codes.CIC_CLTR_TYPE_CD ?? []).map(({ cd, cdNm }) => ({
         value: cd,
         label: `${cd} - ${cdNm}`,

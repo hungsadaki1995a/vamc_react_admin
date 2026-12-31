@@ -146,7 +146,7 @@ export interface JointCustomer {
 const text = (value?: number | null) => (value == null ? undefined : String(value));
 
 export function toValues(asset?: CollateralAssetDetail): CollateralValues {
-  if (!asset) return {};
+  if (!asset) return { crncCd: 'VND' };
   const place = asset.characteristics?.[0] ?? {};
   return {
     cltrAstCd: asset.cltrAstCd,
@@ -161,6 +161,7 @@ export function toValues(asset?: CollateralAssetDetail): CollateralValues {
     cltrAstDtlClsfCd: asset.cltrAstDtlClsfCd,
     usePrpDsc: asset.usePrpDsc,
     curStsDsc: asset.curStsDsc,
+    crncCd: asset.crncCd ?? 'VND',
     totCltAmt: text(asset.totCltAmt),
     cltrScpAmt: text(asset.cltrScpAmt),
     rcntCltrWrthAmt: text(asset.rcntCltrWrthAmt),
@@ -242,7 +243,7 @@ export function toSaveRequest({
     cltrAstDtlClsfCd: values.cltrAstDtlClsfCd,
     usePrpDsc: str('usePrpDsc'),
     curStsDsc: str('curStsDsc'),
-    crncCd: asset?.crncCd ?? 'VND',
+    crncCd: values.crncCd || asset?.crncCd || 'VND',
     totCltAmt: amount('totCltAmt'),
     cltrScpAmt: amount('cltrScpAmt'),
     rcntCltrWrthAmt: amount('rcntCltrWrthAmt'),

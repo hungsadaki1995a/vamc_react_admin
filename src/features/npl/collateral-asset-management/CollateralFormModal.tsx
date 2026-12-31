@@ -176,7 +176,8 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   const requiredMessage = (key: CollateralFieldKey) =>
     t('messages.npl.cicRequired', { item: fieldLabel(key) });
   const dates = useDateValidation();
-  const currencyOf = (field: CollateralField) => (field.vnd ? 'VND' : (asset?.crncCd ?? 'VND'));
+  const currency = values.crncCd || asset?.crncCd || 'VND';
+  const currencyOf = (field: CollateralField) => (field.vnd ? 'VND' : currency);
   const inputError = (key: CollateralFieldKey) => {
     const field: CollateralField = COLLATERAL_FIELDS[key];
     const value = values[key];
@@ -253,6 +254,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         return toOptions(childrenOf(tree, category, type));
       case 'cltrAstDtlClsfCd':
         return toOptions(childrenOf(tree, category, type, subType));
+      case 'crncCd':
       case 'cltTypCd':
       case 'acinspYn':
       case 'ownTypCd':
@@ -290,7 +292,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <AppSelect<string>
           value={value || undefined}
           placeholder={t('npl.common.select')}
-          allowClear
+          allowClear={key !== 'crncCd'}
           showSearch={SEARCHABLE.has(key) ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
           options={options}

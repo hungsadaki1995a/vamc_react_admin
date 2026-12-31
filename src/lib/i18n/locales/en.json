@@ -4251,6 +4251,7 @@
         "cltrAstDtlClsfCd": "Collateral Detail Type",
         "usePrpDsc": "Purpose of Use",
         "curStsDsc": "Current Status",
+        "crncCd": "Currency",
         "totCltAmt": "Total Collateral Value",
         "cltrScpAmt": "Collateral Value for Customer Loan",
         "rcntCltrWrthAmt": "Latest Appraised Value",
