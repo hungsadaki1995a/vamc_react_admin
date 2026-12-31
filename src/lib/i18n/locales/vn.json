@@ -590,24 +590,36 @@
     },
     "auction": {
       "confirmStartLive": "Bắt đầu phiên đấu giá trực tuyến {{auctnNo}}?",
-      "confirmCloseLive": "Đóng phiên đấu giá trực tuyến {{auctnNo}}?",
+      "confirmCloseLive": "Kết thúc phiên đấu giá trực tuyến {{auctnNo}}?",
       "confirmSuspend": "Tạm dừng phiên đấu giá này?",
+      "confirmExtend": "Gia hạn giờ kết thúc phiên đấu giá thêm {{minutes}} phút?",
+      "extendEndTime": "Giờ kết thúc : {{before}} -> {{after}}",
       "confirmDeleteOne": "Xoá phiên đấu giá này?",
       "loadFailed": "Không thể tải thông tin phiên đấu giá.",
       "approverRequired": "Vui lòng chọn người phê duyệt.",
       "approvalRequested": "Đã gửi yêu cầu phê duyệt.",
       "started": "Phiên đấu giá đã bắt đầu.",
-      "closed": "Phiên đấu giá đã đóng.",
+      "closed": "Phiên đấu giá đã kết thúc.",
       "suspended": "Đã tạm dừng phiên đấu giá.",
       "maxLength": "Nhập tối đa {{max}} ký tự.",
       "nplCodeInvalid": "Mã khoản nợ phải có dạng KN và 8 chữ số.",
       "positiveAmount": "Nhập số tiền lớn hơn 0.",
       "nonNegativeAmount": "Nhập số tiền từ 0 trở lên.",
       "amountTooLarge": "Số tiền quá lớn.",
-      "depositRateRange": "Tỷ lệ đặt cọc phải từ 0 đến 100.",
+      "depositRateRange": "Tỷ lệ tiền đặt trước phải từ 0 đến 100.",
       "currencyInvalid": "Nhập mã tiền tệ gồm 3 chữ cái.",
       "confirmWithdraw": "Rút đơn tham gia này? Tiền đặt trước sẽ chuyển sang trạng thái chờ hoàn trả.",
       "confirmReenter": "Cho người tham gia {{bdrNo}} vào lại phòng đấu giá? Tiền đặt trước sẽ không còn bị tịch thu.",
+      "confirmResendPassword": "Gửi lại mật khẩu phòng đấu giá cho {{count}} người tham gia đã chọn?",
+      "confirmComplete": "Hoàn tất phiên đấu giá này?",
+      "completeBlocked": "Sau khi nhận biên bản có chữ ký và chọn kết quả hợp đồng mua bán",
+      "monitorBefore": "Khi phiên đấu giá bắt đầu, nhật ký trả giá sẽ tự động cập nhật.",
+      "monitorLive": "Trong khi đấu giá đang diễn ra, nhật ký trả giá được tự động cập nhật.",
+      "monitorEnded": "Phiên đấu giá đã kết thúc. Xem phản hồi trúng đấu giá tại màn Chi tiết quản lý đấu giá trực tiếp.",
+      "followUpSaved": "Đã lưu.",
+      "completed": "Phiên đấu giá đã hoàn tất.",
+      "selectResendTargets": "Chọn người đã được xác nhận tham gia để gửi lại.",
+      "passwordSent": "Đã gửi.",
       "removalReasonRequired": "Vui lòng nhập lý do buộc rời phòng.",
       "awardResponseStarted": "Đã kết thúc trả giá. Đang chờ người trả giá cao nhất xác nhận kết quả.",
       "fieldRequired": "Vui lòng nhập {{field}}.",
@@ -616,13 +628,14 @@
       "auctionTooShort": "Thời lượng phiên đấu giá phải từ 15 phút trở lên.",
       "confirmRefund": "Xác nhận đã hoàn trả tiền đặt trước?",
       "confirmRefundSelected": "Xác nhận đã hoàn trả tiền đặt trước của {{count}} người tham gia đã chọn?",
-      "displayAfterDeadline": "Đã quá hạn nộp đơn nên không thể hiển thị. Hãy tạm dừng phiên trong Live Auction Management và thông báo lại.",
+      "displayAfterDeadline": "Đã quá hạn nộp đơn nên không thể hiển thị. Hãy tạm dừng phiên trong Quản lý đấu giá trực tiếp và thông báo lại.",
       "displayNotChecked": "Sau khi kiểm tra trước khi hiển thị",
       "postedOnPortal": "Đã đăng trên cổng (dgts.moj.gov.vn)",
       "documentsAttached": "Đã đính kèm quy chế và thông báo đấu giá",
       "documentsMissing": "Hãy đính kèm quy chế và thông báo đấu giá trước.",
-      "bidderDocumentsMissing": "Hãy đính kèm ít nhất một hồ sơ đã nộp trước khi chọn Submitted.",
+      "bidderDocumentsMissing": "Hãy đính kèm ít nhất một hồ sơ đã nộp trước khi chọn Đã nộp.",
       "confirmChangeProcessing": "Thay đổi cách xử lý tiền đặt trước?",
+      "applicationFromProfile": "Đơn này được nộp trước khi hệ thống lưu bản đơn: chỉ tên, số điện thoại và e-mail là như lúc nộp, phần còn lại lấy từ hồ sơ thành viên hiện tại.",
       "thumbnailHint": "PNG hoặc JPG, tối đa 10MB. Để trống thì dùng ảnh mặc định.",
       "invalidFiles": "Chỉ tải lên được tệp {{extensions}} có dung lượng tối đa 10MB.",
       "maxFiles": "Chỉ được tải lên tối đa {{max}} tệp."
@@ -2247,8 +2260,8 @@
         "auctionDateTime": "Thời gian đấu giá"
       },
       "noticeTypes": {
-        "new": "Đăng mới",
-        "repeat": "Đăng lại"
+        "new": "Thông báo mới",
+        "repeat": "Thông báo lại"
       },
       "notices": {
         "memberDeletion": "Sau khi phê duyệt, khách hàng không thể đăng nhập nữa; thông tin đăng ký được lưu 1 năm rồi hủy.",
@@ -2270,7 +2283,7 @@
       },
       "auction": {
         "title": "Chi tiết đăng ký đấu giá",
-        "name": "Tên cuộc đấu giá",
+        "name": "Tên phiên đấu giá",
         "depositRate": "Tỷ lệ tiền đặt trước",
         "depositAmount": "Tiền đặt trước",
         "participationFee": "Phí tham gia",
@@ -2280,6 +2293,381 @@
         "documents": "Quy chế đấu giá, thông báo",
         "details": "Nội dung chi tiết"
       }
+    }
+  },
+  "auction": {
+    "breadcrumb": {
+      "root": "Quản lý đấu giá",
+      "online": "Quản lý đấu giá trực tuyến"
+    },
+    "titles": {
+      "registration": "Quản lý đăng ký đấu giá",
+      "bidder": "Quản lý người đấu giá",
+      "live": "Quản lý đấu giá trực tiếp",
+      "registerAuction": "Đăng ký đấu giá",
+      "editAuction": "Sửa đấu giá",
+      "registrationDetail": "Chi tiết đăng ký đấu giá",
+      "bidderList": "Chi tiết quản lý người đấu giá",
+      "bidderDetail": "Chi tiết người tham gia",
+      "liveDetail": "Chi tiết quản lý đấu giá trực tiếp",
+      "liveBidStatus": "Tình hình trả giá trực tiếp",
+      "collateralSearch": "Tìm tài sản bảo đảm",
+      "auctionSearch": "Tìm phiên đấu giá",
+      "staffSearch": "Tìm cán bộ phụ trách",
+      "application": "Đơn đăng ký",
+      "participationApplication": "Đơn đăng ký tham gia đấu giá"
+    },
+    "status": {
+      "AWAITING": "Chờ đấu giá",
+      "IN_PROGRESS": "Đang đấu giá",
+      "ENDED": "Đã kết thúc",
+      "COMPLETED": "Đã hoàn tất"
+    },
+    "statusSearch": {
+      "ENDED": "Đã kết thúc"
+    },
+    "noticeStatus": {
+      "DRAFT": "Bản nháp",
+      "OPEN": "Đang nhận đăng ký",
+      "CLOSED": "Đã đóng thông báo"
+    },
+    "approvalStatus": {
+      "DR": "Chưa yêu cầu",
+      "RQ": "Đang phê duyệt",
+      "AP": "Đã phê duyệt",
+      "RJ": "Bị từ chối"
+    },
+    "result": {
+      "WON": "Trúng đấu giá",
+      "FAILED": "Đấu giá không thành",
+      "SUSPENDED": "Đã tạm dừng"
+    },
+    "collateralBlock": {
+      "LOCKED": "Đã bán, hoặc có NPL liên kết đang thuộc LOT, đang môi giới hoặc đã bán.",
+      "NO_NPL": "Chưa có NPL nào liên kết với tài sản bảo đảm này."
+    },
+    "documentStatus": {
+      "NR": "Chưa nộp",
+      "RC": "Đã nộp"
+    },
+    "paymentStatus": {
+      "UN": "Chưa nộp",
+      "PA": "Đã nộp"
+    },
+    "depositProcessing": {
+      "RP": "Chờ hoàn trả",
+      "RF": "Đã hoàn trả",
+      "FF": "Đã tịch thu",
+      "CV": "Chuyển thành đặt cọc hợp đồng"
+    },
+    "memberTypes": {
+      "P": "Cá nhân",
+      "O": "Tổ chức",
+      "F": "Người nước ngoài"
+    },
+    "memberGrades": {
+      "T": "Thành viên tạm thời",
+      "G": "Thành viên thường",
+      "F": "Thành viên chính thức"
+    },
+    "qualification": {
+      "AP": "Chờ phê duyệt",
+      "AV": "Đã xác nhận tham gia",
+      "DQ": "Không được phê duyệt",
+      "WD": "Đã rút tham gia"
+    },
+    "participationResult": {
+      "AB": "Vắng mặt",
+      "FR": "Buộc rời phòng",
+      "BW": "Đã rút trả giá",
+      "AD": "Từ chối trúng đấu giá"
+    },
+    "bidCancel": {
+      "BW": "Đã rút",
+      "FR": "Buộc rời phòng",
+      "AD": "Từ chối trúng đấu giá",
+      "OTHER": "Đã hủy"
+    },
+    "stepStatus": {
+      "Y": "Hoàn tất",
+      "N": "Chưa hoàn tất"
+    },
+    "taskStatus": {
+      "Y": "Hoàn tất",
+      "N": "Chưa thực hiện"
+    },
+    "phases": {
+      "AR": "Chờ xác nhận trúng đấu giá",
+      "RB": "Trả giá tiếp 3 phút"
+    },
+    "noticeTypes": {
+      "new": "Thông báo mới",
+      "repeat": "Thông báo lại"
+    },
+    "yesNo": {
+      "Y": "Có",
+      "N": "Không"
+    },
+    "reasonTypes": {
+      "FM": "Bất khả kháng",
+      "AE": "Lỗi của quản trị viên"
+    },
+    "signedCopyStatus": {
+      "RC": "Đã nhận",
+      "RJ": "Bị từ chối",
+      "NONE": "Chưa thực hiện"
+    },
+    "contractStatus": {
+      "SG": "Đã ký",
+      "RJ": "Bị từ chối",
+      "NONE": "Chưa thực hiện"
+    },
+    "changeItems": {
+      "RMVL": "Buộc rời phòng",
+      "REENT": "Cho vào lại",
+      "EXTN": "Gia hạn",
+      "IDNTY": "Kiểm tra danh tính",
+      "DCMNT": "Nộp hồ sơ",
+      "DPST": "Nộp tiền đặt trước",
+      "FEE": "Nộp phí tham gia",
+      "WTHDR": "Rút tham gia",
+      "DPRCS": "Xử lý tiền đặt trước"
+    },
+    "fields": {
+      "auctionNo": "Số đấu giá",
+      "auctionName": "Tên phiên đấu giá",
+      "auctionStatus": "Trạng thái đấu giá",
+      "auctionResult": "Kết quả đấu giá",
+      "noticeNo": "Số thông báo",
+      "noticeStatus": "Trạng thái thông báo",
+      "noticePeriod": "Thời gian thông báo",
+      "noticeStart": "Bắt đầu thông báo",
+      "applicationDeadline": "Hạn đăng ký",
+      "auctionStart": "Bắt đầu đấu giá",
+      "auctionEnd": "Kết thúc đấu giá",
+      "auctionDate": "Thời gian đấu giá",
+      "approval": "Phê duyệt",
+      "approvalStatus": "Trạng thái phê duyệt",
+      "approvalNo": "Số phê duyệt",
+      "approvalRound": "Lần phê duyệt",
+      "round": "Lần {{round}}",
+      "approvalStage": "Giai đoạn phê duyệt",
+      "approver": "Người phê duyệt",
+      "requestDate": "Ngày yêu cầu",
+      "resultDate": "Ngày có kết quả",
+      "rejectionReason": "Lý do từ chối",
+      "display": "Hiển thị",
+      "staffInCharge": "Cán bộ phụ trách",
+      "auctionStaff": "Cán bộ phụ trách đấu giá",
+      "npl": "NPL",
+      "collateral": "Tài sản bảo đảm",
+      "collateralCode": "Mã tài sản bảo đảm",
+      "collateralName": "Tên tài sản bảo đảm",
+      "collateralVn": "Tài sản bảo đảm (VN)",
+      "collateralEn": "Tài sản bảo đảm (EN)",
+      "collateralRegistration": "Đăng ký tài sản bảo đảm",
+      "type": "Loại",
+      "previousAuctionNo": "Số đấu giá trước",
+      "startingPrice": "Giá khởi điểm",
+      "depositRate": "Tỷ lệ tiền đặt trước",
+      "depositRatePercent": "Tỷ lệ tiền đặt trước (%)",
+      "depositAmount": "Số tiền đặt trước",
+      "deposit": "Tiền đặt trước",
+      "participationFee": "Phí tham gia",
+      "bidIncrement": "Bước giá",
+      "thumbnail": "Ảnh đại diện",
+      "rulesAndNotice": "Quy chế, thông báo đấu giá",
+      "details": "Nội dung chi tiết",
+      "portalPosting": "Đăng trên cổng",
+      "auctionDocuments": "Tài liệu đấu giá",
+      "suspensionReason": "Lý do tạm dừng",
+      "status": "Trạng thái",
+      "reason": "Lý do",
+      "memo": "Ghi chú",
+      "numberOfBidders": "Số người tham gia",
+      "bidderNo": "Mã người tham gia",
+      "bidder": "Người tham gia",
+      "loginId": "ID đăng nhập",
+      "memberName": "Tên thành viên",
+      "applicationDate": "Ngày đăng ký",
+      "identityCheck": "Kiểm tra danh tính",
+      "documentSubmission": "Nộp hồ sơ",
+      "documents": "Hồ sơ",
+      "submittedDocuments": "Hồ sơ đã nộp",
+      "depositPayment": "Nộp tiền đặt trước",
+      "feePayment": "Nộp phí",
+      "depositProcessing": "Xử lý tiền đặt trước",
+      "refundOrForfeit": "Hoàn trả / Tịch thu",
+      "withdrawalDate": "Ngày yêu cầu rút",
+      "withdrawalReason": "Lý do rút",
+      "present": "Có mặt",
+      "result": "Kết quả",
+      "highestBid": "Giá trả cao nhất",
+      "finalHighestBid": "Giá trả cao nhất cuối cùng",
+      "currentHighestBid": "Giá trả cao nhất hiện tại",
+      "processingType": "Hình thức xử lý",
+      "changeType": "Hình thức thay đổi",
+      "reasonType": "Loại lý do",
+      "changeReason": "Lý do thay đổi",
+      "refundDeadline": "Hạn hoàn trả",
+      "refundDate": "Ngày hoàn trả",
+      "applicationName": "Tên",
+      "address": "Địa chỉ",
+      "phoneEmail": "Điện thoại / Email",
+      "representative": "Người đại diện",
+      "idCardNumber": "Số giấy tờ tùy thân",
+      "businessNumber": "Số đăng ký kinh doanh",
+      "auctionAsset": "Tài sản đấu giá",
+      "pledgeAgreement": "Đồng ý cam kết",
+      "winningBidder": "Người trúng đấu giá",
+      "winningPrice": "Giá trúng đấu giá",
+      "roomOpen": "Mở phòng đấu giá",
+      "bid": "Trả giá",
+      "bids": "Số lượt trả giá",
+      "bidCount": "Số lượt trả giá",
+      "awardResponse": "Xác nhận trúng đấu giá",
+      "minutesSignature": "Ký biên bản",
+      "confirmedBidders": "Đã xác nhận tham gia",
+      "applied": "Đã đăng ký",
+      "participants": "Người tham gia",
+      "resumed": "Trả giá tiếp",
+      "signedCopy": "Biên bản có chữ ký",
+      "contractSigning": "Ký hợp đồng",
+      "processingStatus": "Tình trạng xử lý",
+      "completionDate": "Ngày hoàn tất",
+      "removalReason": "Lý do buộc rời phòng",
+      "rowNo": "STT",
+      "bidTime": "Thời điểm trả giá",
+      "bidPrice": "Giá trả",
+      "cumulativeBids": "Số lượt trả giá cộng dồn",
+      "untilStart": "Đến khi bắt đầu đấu giá",
+      "changedAt": "Ngày",
+      "changeItem": "Nội dung thay đổi",
+      "changeDetails": "Chi tiết",
+      "changedBy": "Người thay đổi"
+    },
+    "sections": {
+      "auctionInformation": "Thông tin đấu giá",
+      "noticePosting": "Đăng thông báo",
+      "basicInformation": "Thông tin cơ bản",
+      "amountConditions": "Số tiền, điều kiện trả giá",
+      "schedule": "Lịch đấu giá",
+      "additionalInformation": "Thông tin bổ sung",
+      "preDisplayCheck": "Kiểm tra trước khi hiển thị",
+      "bidderInformation": "Thông tin người tham gia",
+      "participationApplication": "Đăng ký tham gia",
+      "participationApproval": "Phê duyệt tham gia",
+      "applicationInformation": "Thông tin đăng ký",
+      "participationWithdrawal": "Rút tham gia",
+      "participationResult": "Kết quả tham gia đấu giá",
+      "applicant": "Người đăng ký",
+      "appliedAsset": "Tài sản đăng ký",
+      "pledge": "Cam kết",
+      "followUp": "Xử lý sau đấu giá",
+      "biddingRoom": "Phòng đấu giá",
+      "liveStatus": "Tình hình trực tiếp",
+      "bidderAttendance": "Tình hình tham dự",
+      "bidLog": "Nhật ký trả giá",
+      "minutesSignature": "Ký biên bản đấu giá",
+      "saleContract": "Hợp đồng mua bán",
+      "completion": "Hoàn tất đấu giá"
+    },
+    "actions": {
+      "requestApproval": "Yêu cầu phê duyệt",
+      "attach": "Đính kèm",
+      "uploadFile": "Tải tệp lên",
+      "view": "Xem",
+      "download": "Tải xuống",
+      "viewHistory": "Xem lịch sử",
+      "viewApplication": "Xem đơn đăng ký",
+      "withdraw": "Rút tham gia",
+      "withdrawParticipation": "Rút tham gia",
+      "cancelWithdrawal": "Hủy rút tham gia",
+      "change": "Thay đổi",
+      "changeProcessing": "Đổi cách xử lý",
+      "cancelChange": "Hủy thay đổi",
+      "completeRefund": "Xác nhận hoàn trả",
+      "startAuction": "Bắt đầu đấu giá",
+      "closeAuction": "Kết thúc đấu giá",
+      "suspendAuction": "Tạm dừng đấu giá",
+      "completeAuction": "Hoàn tất đấu giá",
+      "extend": "Gia hạn",
+      "resendPassword": "Gửi lại mật khẩu phòng đấu giá",
+      "send": "Gửi",
+      "reenter": "Cho vào lại",
+      "forcedRemoval": "Buộc rời phòng",
+      "viewMinutes": "Xem biên bản đấu giá"
+    },
+    "search": {
+      "placeholder": "Nhập từ khóa",
+      "criteria": "Điều kiện tìm kiếm",
+      "term": "Từ khóa",
+      "target": "Tìm {{target}}",
+      "auctions": "phiên đấu giá",
+      "bidders": "người tham gia",
+      "collaterals": "tài sản bảo đảm"
+    },
+    "files": {
+      "delete": "Xóa {{name}}",
+      "view": "Xem {{name}}",
+      "download": "Tải xuống {{name}}",
+      "total": "Tổng {{n}}"
+    },
+    "dateTime": {
+      "date": "{{label}}: ngày",
+      "hour": "{{label}}: giờ",
+      "minute": "{{label}}: phút",
+      "hours": "{{value}} giờ",
+      "minutes": "{{value}} phút"
+    },
+    "form": {
+      "locked": "Không thể sửa phiên đấu giá này nữa (đang phê duyệt hoặc đã kết thúc).",
+      "renoticeCollateral": "Thông báo lại giữ nguyên tài sản bảo đảm của phiên đấu giá trước.",
+      "registerCollateral": "Đăng ký tài sản bảo đảm",
+      "severalNpls": "Tài sản bảo đảm này dùng cho nhiều NPL.",
+      "noFee": "0 = không thu phí tham gia",
+      "incrementPlaceholder": "Nhập trực tiếp hoặc chọn mức có sẵn",
+      "inProgress": "Đang thực hiện",
+      "createdAfterApproval": "Tạo sau khi phê duyệt",
+      "noticePostingApproval": "Đăng thông báo đấu giá",
+      "requestConfirmation": "Tôi đã kiểm tra thông tin đấu giá và yêu cầu phê duyệt để đăng thông báo.",
+      "withdrawalBeforeDeadline": "Rút tham gia trước hạn đăng ký",
+      "identityChecked": "Đã kiểm tra danh tính",
+      "lost": "Không trúng đấu giá"
+    },
+    "application": {
+      "pledges": {
+        "1": "Tôi đã xem hồ sơ tài sản đấu giá, quy chế đấu giá và tự nguyện đăng ký tham gia",
+        "2": "Tham gia theo hình thức đấu giá do VAMC quy định (trực tuyến)",
+        "3": "Tuân thủ quy chế đấu giá và pháp luật có liên quan",
+        "4": "Không thuộc trường hợp không được tham gia theo Khoản 2 Điều 2 của quy chế đấu giá"
+      },
+      "purchasedFrom": "{{name}} (VAMC mua từ {{creditor}})",
+      "withoutVat": "{{price}} (chưa gồm thuế GTGT)",
+      "agreedOnline": "{{date}} (trực tuyến)"
+    },
+    "history": {
+      "endTime": "Giờ kết thúc : {{before}} → {{after}}",
+      "system": "Hệ thống"
+    },
+    "live": {
+      "ends": "Kết thúc {{time}}",
+      "ended": "Đã kết thúc",
+      "winningBidder": "Người trúng đấu giá {{name}}",
+      "participants": "Có mặt {{present}} / Đã xác nhận tham gia {{confirmed}}",
+      "draw": "Bốc thăm",
+      "timeLeft": "Còn lại {{time}}",
+      "confirmed": "Đã xác nhận",
+      "confirmedAutomatically": "Tự động xác nhận do không phản hồi",
+      "declined": "Đã từ chối",
+      "awaitingResponse": "Chờ phản hồi",
+      "resumption": "Giá cao kế tiếp {{price}}, trả giá tiếp 3 phút (kết thúc {{time}})",
+      "afterSignedCopy": "Sau khi nhận biên bản có chữ ký",
+      "bidTotal": "Tổng {{n}}",
+      "latestShown": "(hiển thị {{n}} lượt gần nhất)",
+      "removeQuestion": "Buộc người tham gia này rời phòng?",
+      "target": "Đối tượng : {{bdrNo}} {{name}}",
+      "removalPlaceholder": "Nhập lý do buộc rời phòng"
     }
   },
   "zalo": {

@@ -1,49 +1,43 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import ActionButton from '@/components/common/actions/ActionButton';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
-import {
-  SysField,
-  SysFieldGrid,
-  SysFormModal,
-  SysFormSection,
-} from '@/components/common/sys-ui/SysFormUi';
 import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
-import ApprovalDecisionPopup from '@/features/approval/_shared/ApprovalDecisionPopup';
-import type { ApprovalDecision } from '@/features/approval/_shared/ApprovalDecisionPopup';
-import ApprovalInfoPopup from '@/features/approval/_shared/ApprovalInfoPopup';
+import { requestOf } from '@/features/approval/_shared/approval-target';
+import { useApprovalDetail } from '@/features/approval/_shared/use-approval';
+import { CollapsibleBlock } from '@/features/trade/_shared/ApplicationFields';
+import { useStepBlocks } from '@/features/trade/_shared/use-step-blocks';
 import { useNotify } from '@/hooks/use-notify';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionItem } from '@/api/auction/auction-api';
+import { approverStepOf } from '@/api/common/approval-api';
+import { codeLabel } from '@/lib/i18n/code-label';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
-import { CodeBadge } from '../_shared/AuctionParts';
 import {
   AUCTION_APPROVAL_STATUS,
   STEP_STATUS,
-  auctionNoText,
-  bidderCountText,
+  amountText,
+  codeText,
   depositAmountOf,
-  hasNoAuctionNo,
   moneyText,
   noticeTypeText,
-  nplText,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import { AuctionFileList } from '../_shared/AuctionFiles';
+import AuctionPopup from '../_shared/AuctionPopup';
+import { InfoField, InfoRow, InfoSection, InfoTable } from '../_shared/InfoTable';
+import RichContent from '../_shared/RichContent';
+import { auctionStepTitles } from './auction-form';
 import AuctionApprovalRequestPopup from './AuctionApprovalRequestPopup';
 import AuctionStepCards from './AuctionStepCards';
 import AuctionSummaryCard from './AuctionSummaryCard';
-import {
-  useAuction,
-  useAuctionCollaterals,
-  useDeleteAuctions,
-  useRefreshAuctions,
-} from './use-auctions';
+import { useAuction, useAuctionCollaterals, useDeleteAuctions } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Registration Detail popup (VPA060501P02): read-only auction, the notice approval block and the
 // [Edit] / [Delete] / [Request Approval] actions the server allows (`editable`, `deletable`, `approvalActions`).
-
-type SubPopup = 'request' | 'info' | ApprovalDecision | null;
+// The approver decides in Approval Management.
 
 export interface AuctionDetailPopupProps {
   auctnNo: string;
@@ -58,17 +52,14 @@ export default function AuctionDetailPopup({
   onClose,
   onEdit,
 }: AuctionDetailPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
   const { data: auction, isFetching, isError } = useAuction(auctnNo);
   const deleteAuctions = useDeleteAuctions();
-  const refreshAuctions = useRefreshAuctions();
-  const [subPopup, setSubPopup] = useState<SubPopup>(null);
-  /** Expanded step blocks; null = the current step of the auction. */
-  const [steps, setSteps] = useState<number[] | null>(null);
-  const expanded = steps ?? [auction?.pbancSttsCd === 'AP' ? 1 : 0];
-  const toggleStep = (index: number) =>
-    setSteps(expanded.includes(index) ? expanded.filter((i) => i !== index) : [...expanded, index]);
+  const [requesting, setRequesting] = useState(false);
+  const approved = auction?.pbancSttsCd === 'AP';
+  const blocks = useStepBlocks(approved ? 1 : 0);
 
   const handleDelete = () =>
     confirm({
@@ -86,35 +77,19 @@ export default function AuctionDetailPopup({
       },
     });
 
-  const actions = auction?.approvalActions ?? [];
-  const approvalDetails = auction
-    ? [
-        { label: 'Notice No.', value: auction.ntcNo || '-' },
-        { label: 'Auction No.', value: auctionNoText(auction) },
-        { label: 'Auction Name', value: auction.auctnNm },
-        { label: 'Starting Price', value: moneyText(auction.lowstBidPrc, auction.crncCd) },
-      ]
-    : [];
-
   return (
-    <SysFormModal
-      open
-      title="Auction Registration Detail"
-      width={1100}
+    <AuctionPopup
+      title={t('auction.titles.registrationDetail')}
       onCancel={onClose}
+      cancelText={t('common.close')}
+      onSubmit={canWrite && auction ? () => onEdit(auctnNo) : undefined}
+      submitText={t('common.edit')}
+      submitDisabled={!auction?.editable && !auction?.postingEditable}
       leftActions={
         canWrite &&
         auction?.deletable && (
           <SysButton look="danger" loading={deleteAuctions.isPending} onClick={handleDelete}>
-            Delete
-          </SysButton>
-        )
-      }
-      extraActions={
-        canWrite &&
-        (auction?.editable || auction?.postingEditable) && (
-          <SysButton look="outline" onClick={() => onEdit(auctnNo)}>
-            Edit
+            {t('common.delete')}
           </SysButton>
         )
       }
@@ -123,182 +98,242 @@ export default function AuctionDetailPopup({
         {!auction ? (
           <div className={styles.notice}>{isError ? AUCTION_MESSAGES.loadFailed : null}</div>
         ) : (
-          <>
+          <div className={styles.stack}>
             <AuctionSummaryCard auction={auction} />
-            <AuctionStepCards auction={auction} expanded={expanded} onToggle={toggleStep} />
-            {expanded.includes(0) && (
-              <>
-                <AuctionDetailBody auction={auction} />
-                <SysFormSection
-                  title="Approval"
-                  actions={
-                    <div className={styles.rowActions}>
-                      {auction.atrzHstryId && (
-                        <SysButton onClick={() => setSubPopup('info')}>
-                          Approval Information
-                        </SysButton>
-                      )}
-                      {canWrite && actions.includes('REQUEST') && (
-                        <SysButton look="navy" onClick={() => setSubPopup('request')}>
-                          Request Approval
-                        </SysButton>
-                      )}
-                      {actions.includes('REJECT') && auction.atrzHstryId && (
-                        <SysButton look="danger" onClick={() => setSubPopup('reject')}>
-                          Reject
-                        </SysButton>
-                      )}
-                      {actions.includes('APPROVE') && auction.atrzHstryId && (
-                        <SysButton look="primary" onClick={() => setSubPopup('approve')}>
-                          Approve
-                        </SysButton>
-                      )}
-                    </div>
-                  }
-                >
-                  <SysFieldGrid columns={2} labelWidth={150}>
-                    <SysField label="Approval Status">
-                      <CodeBadge specs={AUCTION_APPROVAL_STATUS} code={auction.pbancSttsCd} />
-                    </SysField>
-                    <SysField label="Approver">{auction.approverEmpNo || '-'}</SysField>
-                  </SysFieldGrid>
-                </SysFormSection>
-              </>
-            )}
-            {expanded.includes(1) && (
-              <SysFormSection title="Notice Posting">
-                <SysFieldGrid columns={2} labelWidth={150}>
-                  <SysField label="Portal Posting">
-                    <CodeBadge specs={STEP_STATUS} code={auction.prtlPstgCnfmYn ?? 'N'} />
-                  </SysField>
-                  <SysField label="Auction Documents">
-                    <CodeBadge specs={STEP_STATUS} code={auction.auctnDcmntCnfmYn ?? 'N'} />
-                  </SysField>
-                  <SysField label="Display" span="full">
-                    {auction.expsrYn ?? 'N'}
-                  </SysField>
-                </SysFieldGrid>
-              </SysFormSection>
-            )}
-          </>
+            <AuctionStepCards
+              auction={auction}
+              phases={['completed', approved ? 'current' : 'next']}
+              onSelect={blocks.goTo}
+            />
+            <CollapsibleBlock
+              phase="completed"
+              number={1}
+              title={auctionStepTitles()[0]}
+              open={blocks.isOpen(0)}
+              onToggle={() => blocks.toggle(0)}
+              blockRef={blocks.keepRef(0)}
+              action={
+                canWrite && (
+                  <ActionButton
+                    intent="quaternary"
+                    appearance="filled"
+                    disabled={!auction.approvalActions?.includes('REQUEST')}
+                    onClick={() => setRequesting(true)}
+                  >
+                    {t('auction.actions.requestApproval')}
+                  </ActionButton>
+                )
+              }
+            >
+              <AuctionDetailBody auction={auction} />
+              {auction.atrzHstryId && (
+                <ApprovalSection auction={auction} atrzHstryId={auction.atrzHstryId} />
+              )}
+            </CollapsibleBlock>
+            <CollapsibleBlock
+              phase={approved ? 'current' : 'disabled'}
+              number={2}
+              title={auctionStepTitles()[1]}
+              open={blocks.isOpen(1)}
+              disabled={!approved}
+              onToggle={() => blocks.toggle(1)}
+              blockRef={blocks.keepRef(1)}
+            >
+              <InfoSection number={1} title={t('auction.sections.preDisplayCheck')}>
+                <InfoTable>
+                  <InfoRow>
+                    <InfoField label={t('auction.fields.portalPosting')}>
+                      {codeText(STEP_STATUS, auction.prtlPstgCnfmYn ?? 'N')}
+                    </InfoField>
+                  </InfoRow>
+                  <InfoRow>
+                    <InfoField label={t('auction.fields.auctionDocuments')}>
+                      {codeText(STEP_STATUS, auction.auctnDcmntCnfmYn ?? 'N')}
+                    </InfoField>
+                  </InfoRow>
+                </InfoTable>
+              </InfoSection>
+              <InfoSection number={2} title={t('auction.fields.display')}>
+                <InfoTable>
+                  <InfoRow>
+                    <InfoField label={t('auction.fields.display')}>
+                      {codeLabel('auction.yesNo', auction.expsrYn ?? 'N')}
+                    </InfoField>
+                  </InfoRow>
+                </InfoTable>
+              </InfoSection>
+            </CollapsibleBlock>
+          </div>
         )}
       </LoadingSpinner>
 
-      {auction && subPopup === 'request' && (
-        <AuctionApprovalRequestPopup auction={auction} onClose={() => setSubPopup(null)} />
+      {auction && requesting && (
+        <AuctionApprovalRequestPopup auction={auction} onClose={() => setRequesting(false)} />
       )}
-      {auction?.atrzHstryId && subPopup === 'info' && (
-        <ApprovalInfoPopup
-          atrzHstryId={auction.atrzHstryId}
-          target={auction.ntcNo ?? auction.auctnNo}
-          details={approvalDetails}
-          onClose={() => setSubPopup(null)}
-        />
-      )}
-      {auction?.atrzHstryId && (subPopup === 'approve' || subPopup === 'reject') && (
-        <ApprovalDecisionPopup
-          atrzHstryId={auction.atrzHstryId}
-          mode={subPopup}
-          target={auction.ntcNo ?? auction.auctnNo}
-          details={approvalDetails}
-          onClose={() => setSubPopup(null)}
-          onDone={refreshAuctions}
-        />
-      )}
-    </SysFormModal>
+    </AuctionPopup>
   );
 }
 
-/** Read-only blocks in the order of the register form. */
+/** Read-only sections 1 to 5 in the order of the register form. */
 function AuctionDetailBody({ auction }: { auction: AuctionItem }) {
+  const { t } = useTranslation();
   const currency = auction.crncCd ?? 'VND';
   const deposit = depositAmountOf(auction.lowstBidPrc, auction.granteAmtRt);
-  const thumbnail = Boolean(auction.thumbnailFiles?.length);
   const { data: collaterals } = useAuctionCollaterals(auction.bndCd ?? null);
   const collateral = collaterals?.find((c) => c.cltrAstCd === auction.cltrAstCd);
   return (
     <>
-      <SysFormSection title="Basic Information">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Type">{noticeTypeText(auction)}</SysField>
-          <SysField label="Auction Round">
-            {hasNoAuctionNo(auction) ? '-' : (auction.auctnCycl ?? '-')}
-          </SysField>
-          <SysField label="Previous Auction No.">{auction.prntAuctnNo || '-'}</SysField>
-          <SysField label="Notice No.">{auction.ntcNo || '-'}</SysField>
+      <InfoSection number={1} title={t('auction.sections.basicInformation')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.type')} width={510}>
+              {[noticeTypeText(auction), auction.prntAuctnNo].filter(Boolean).join(' ')}
+            </InfoField>
+            <InfoField label={t('auction.fields.auctionName')}>{auction.auctnNm}</InfoField>
+          </InfoRow>
           {auction.itrpRsn && (
-            <SysField label="Suspension Reason" span="full">
-              <span className={styles.multiline}>{auction.itrpRsn}</span>
-            </SysField>
+            <InfoRow>
+              <InfoField label={t('auction.fields.suspensionReason')}>{auction.itrpRsn}</InfoField>
+            </InfoRow>
           )}
-        </SysFieldGrid>
-      </SysFormSection>
+        </InfoTable>
+      </InfoSection>
 
-      <SysFormSection title="Auction Information">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Auction Staff in Charge">{auction.picNm || '-'}</SysField>
-          <SysField label="Collateral Code">{auction.cltrAstCd || '-'}</SysField>
-          <SysField label="Collateral (VN)">{auction.cltrAstNm || '-'}</SysField>
-          <SysField label="Collateral (EN)">{collateral?.cltrAstEngNm || '-'}</SysField>
-          <SysField label="NPL">{nplText(auction)}</SysField>
-          <SysField label="Number of Bidders">{bidderCountText(auction)}</SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+      <InfoSection number={2} title={t('auction.sections.auctionInformation')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.auctionStaff')}>{auction.picNm || '-'}</InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.collateralCode')}>
+              {auction.cltrAstCd || '-'}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.collateralVn')}>
+              {auction.cltrAstNm || '-'}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.collateralEn')}>
+              {collateral?.cltrAstEngNm || '-'}
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
 
-      <SysFormSection title="Amount, Bid Conditions">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Starting Price">{moneyText(auction.lowstBidPrc, currency)}</SysField>
-          <SysField label="Deposit Rate (%)">{auction.granteAmtRt ?? '-'}</SysField>
-          <SysField label="Deposit Amount">{moneyText(deposit, currency)}</SysField>
-          <SysField label="Participation Fee">{moneyText(auction.ptcpFeeAmt, currency)}</SysField>
-          <SysField label="Bid Increment">{moneyText(auction.lowstBidUntprc, currency)}</SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+      <InfoSection number={3} title={t('auction.sections.amountConditions')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.startingPrice')}>
+              {moneyText(auction.lowstBidPrc, currency)}
+            </InfoField>
+            <InfoField label={t('auction.fields.depositRatePercent')}>
+              {amountText(auction.granteAmtRt)}
+            </InfoField>
+            <InfoField label={t('auction.fields.depositAmount')}>
+              {moneyText(deposit, currency)}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.participationFee')}>
+              {moneyText(auction.ptcpFeeAmt, currency)}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.bidIncrement')}>
+              {moneyText(auction.lowstBidUntprc, currency)}
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
 
-      <SysFormSection title="Auction Schedule">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          <SysField label="Notice Start">
-            {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
-          </SysField>
-          <SysField label="Application Deadline">{formatSysDateTime(auction.aplyEndDt)}</SysField>
-          <SysField label="Auction Start">{formatSysDateTime(auction.auctnBgngDt)}</SysField>
-          <SysField label="Auction End">{formatSysDateTime(auction.auctnEndDt)}</SysField>
-          {(auction.actlBgngDt || auction.actlEndDt) && (
-            <>
-              <SysField label="Actual Start">{formatSysDateTime(auction.actlBgngDt)}</SysField>
-              <SysField label="Actual End">{formatSysDateTime(auction.actlEndDt)}</SysField>
-            </>
-          )}
-        </SysFieldGrid>
-      </SysFormSection>
+      <InfoSection number={4} title={t('auction.sections.schedule')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.noticeStart')}>
+              {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
+            </InfoField>
+            <InfoField label={t('auction.fields.applicationDeadline')}>
+              {formatSysDateTime(auction.aplyEndDt)}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.auctionStart')}>
+              {formatSysDateTime(auction.auctnBgngDt)}
+            </InfoField>
+            <InfoField label={t('auction.fields.auctionEnd')}>
+              {formatSysDateTime(auction.auctnEndDt)}
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
 
-      <SysFormSection title="Additional Information">
-        <SysFieldGrid columns={2} labelWidth={150}>
-          {(thumbnail || auction.infoRlsUrlAddr) && (
-            <SysField label="Register Thumbnail" span="full">
-              {thumbnail ? (
+      <InfoSection number={5} title={t('auction.sections.additionalInformation')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.thumbnail')}>
+              {auction.thumbnailFiles?.length ? (
                 <AuctionFileList files={auction.thumbnailFiles} />
               ) : (
-                auction.infoRlsUrlAddr
+                auction.infoRlsUrlAddr || '-'
               )}
-            </SysField>
-          )}
-          {Boolean(auction.documentFiles?.length) && (
-            <SysField label="Auction Rules, Notice" span="full">
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.rulesAndNotice')}>
               <AuctionFileList files={auction.documentFiles} />
-            </SysField>
-          )}
-          <SysField label="Details" span="full">
-            <span className={styles.multiline}>{auction.infoRlsCn || '-'}</span>
-          </SysField>
-          <SysField label="Registered">
-            {formatSysDateTime(auction.crtDt)} {auction.crtByNm ? `(${auction.crtByNm})` : ''}
-          </SysField>
-          <SysField label="Last Modified">
-            {formatSysDateTime(auction.mdfcnDt)} {auction.mdfcnByNm ? `(${auction.mdfcnByNm})` : ''}
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.details')}>
+              <RichContent content={auction.infoRlsCn} />
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
     </>
+  );
+}
+
+/** Section 6: the last approval session of the notice, read only. */
+function ApprovalSection({ auction, atrzHstryId }: { auction: AuctionItem; atrzHstryId: string }) {
+  const { t } = useTranslation();
+  const { data: session } = useApprovalDetail(atrzHstryId);
+  const steps = session?.steps ?? [];
+  const approver = session && steps.find((s) => s.stpNo === approverStepOf(session.atrzProcCd));
+  const rejected = steps.find((s) => s.status === 'REJECTED');
+  const rows = [
+    [t('auction.fields.approvalNo'), session?.atrzNo],
+    [
+      t('auction.fields.approvalRound'),
+      session?.atrzRound && t('auction.fields.round', { round: session.atrzRound }),
+    ],
+    [
+      t('auction.fields.requestDate'),
+      formatSysDateTime(requestOf(session)?.at, { dateOnly: true }),
+    ],
+    [t('auction.fields.approver'), approver?.empNm || auction.approverEmpNo],
+    [t('auction.fields.approvalStatus'), codeText(AUCTION_APPROVAL_STATUS, auction.pbancSttsCd)],
+    ...(session?.atrzCmptnDt
+      ? [
+          [
+            t('auction.fields.resultDate'),
+            formatSysDateTime(session.atrzCmptnDt, { dateOnly: true }),
+          ],
+        ]
+      : []),
+    ...(rejected ? [[t('auction.fields.rejectionReason'), rejected.comment]] : []),
+  ];
+  return (
+    <InfoSection number={6} title={t('auction.fields.approval')}>
+      <InfoTable>
+        {rows.map(([label, value]) => (
+          <InfoRow key={label}>
+            <InfoField label={String(label)}>{value || '-'}</InfoField>
+          </InfoRow>
+        ))}
+      </InfoTable>
+    </InfoSection>
   );
 }

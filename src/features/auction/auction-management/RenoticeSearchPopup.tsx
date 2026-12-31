@@ -1,19 +1,14 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
-import { SysFormModal } from '@/components/common/sys-ui/SysFormUi';
-import {
-  SysFilterItem,
-  SysFilterPanel,
-  SysPager,
-  SysSearchActions,
-  SysSectionHeader,
-  SysTable,
-} from '@/components/common/sys-ui/SysListUi';
+import { SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_PAGE_SIZE } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
 import type { AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
-import { AuctionSearchField } from '../_shared/AuctionParts';
-import { RENOTICE_SEARCH_TYPE_OPTIONS } from '../_shared/auction-constants';
+import { PopupSearchField } from '../_shared/AuctionParts';
+import AuctionPopup from '../_shared/AuctionPopup';
+import { renoticeSearchTypeOptions } from '../_shared/auction-constants';
 import { useRenoticeCandidates } from './use-auctions';
 
 // Auction Search popup (VPA060501P04): previous auction of a re-notice, failed, suspended or won without a signature.
@@ -25,9 +20,9 @@ interface RenoticeFilter {
 
 const INITIAL_FILTER: RenoticeFilter = { searchType: 'AUCTN_NO', keyword: '' };
 
-const columns: TableColumnsType<AuctionItem> = [
-  { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center' },
-  { title: 'Auction Name', dataIndex: 'auctnNm', ellipsis: true },
+const columnsOf = (t: TFunction): TableColumnsType<AuctionItem> => [
+  { title: t('auction.fields.auctionNo'), dataIndex: 'auctnNo', width: 201, align: 'center' },
+  { title: t('auction.fields.auctionName'), dataIndex: 'auctnNm', ellipsis: true },
 ];
 
 export interface RenoticeSearchPopupProps {
@@ -42,6 +37,7 @@ export default function RenoticeSearchPopup({
   onSelect,
   onClose,
 }: RenoticeSearchPopupProps) {
+  const { t } = useTranslation();
   const list = usePagedList<RenoticeFilter>(INITIAL_FILTER);
   const { data, isFetching, refetch } = useRenoticeCandidates(
     {
@@ -57,49 +53,41 @@ export default function RenoticeSearchPopup({
   };
 
   return (
-    <SysFormModal
-      open
-      width={760}
-      title="Auction Search"
-      submitText="Register"
+    <AuctionPopup
+      width={800}
+      title={t('auction.titles.auctionSearch')}
+      heading={null}
+      submitText={t('common.register')}
       submitDisabled={!picked}
       submitting={loading}
       onSubmit={() => picked && onSelect(picked)}
       onCancel={onClose}
     >
-      <SysFilterPanel columns={2}>
-        <SysFilterItem label="Search" span={2}>
-          <AuctionSearchField
-            options={RENOTICE_SEARCH_TYPE_OPTIONS}
-            searchType={list.draft.searchType}
-            keyword={list.draft.keyword}
-            onChange={list.setDraft}
-            onSearch={search}
-          />
-        </SysFilterItem>
-      </SysFilterPanel>
-      <SysSearchActions
-        onReset={() => {
-          if (!list.reset()) void refetch();
-        }}
+      <PopupSearchField
+        withButton
+        label={t('auction.search.auctions')}
+        options={renoticeSearchTypeOptions()}
+        searchType={list.draft.searchType}
+        keyword={list.draft.keyword}
+        onChange={list.setDraft}
         onSearch={search}
-        loading={isFetching}
       />
-      <SysSectionHeader total={total} />
       <SysTable<AuctionItem>
         rowKey="auctnNo"
-        columns={columns}
+        columns={columnsOf(t)}
         dataSource={data?.content ?? []}
         loading={isFetching}
         scroll={{ y: 320 }}
         onRowClick={setPicked}
+        selectedRowKey={picked?.auctnNo}
         rowSelection={{
           type: 'radio',
+          columnWidth: 38,
           selectedRowKeys: picked ? [picked.auctnNo] : [],
           onChange: (_k, rows) => setPicked(rows[0] ?? null),
         }}
       />
       <SysPager page={list.page} pageSize={SYS_PAGE_SIZE} total={total} onChange={list.setPage} />
-    </SysFormModal>
+    </AuctionPopup>
   );
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import {
@@ -17,22 +19,23 @@ import {
 import { useHomeFilterHandoff } from '@/hooks/use-home-filter-handoff';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { codeLabel } from '@/lib/i18n/code-label';
 import type { AuctionItem, AuctionSearch, AuctionSearchType } from '@/api/auction/auction-api';
 import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
 import {
-  AUCTION_APPROVAL_OPTIONS,
   AUCTION_APPROVAL_STATUS,
-  AUCTION_BREADCRUMB,
   AUCTION_PAGE_SIZE,
   AUCTION_RESULT,
-  AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
   NOTICE_STATUS,
+  amountText,
+  FIGURE_COLUMN,
   auctionNoText,
+  auctionApprovalOptions,
+  auctionBreadcrumb,
   auctionResultOf,
+  auctionSearchTypeOptions,
   auctionStatusOf,
-  auctionTargetText,
-  moneyText,
 } from '../_shared/auction-constants';
 import NoticeFilterItems from '../_shared/NoticeFilterItems';
 import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
@@ -43,8 +46,6 @@ import { useAuctions, useDownloadAuctionsExcel } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Auction Registration Management - List (VPA06050101).
-
-const TITLE = 'Auction Registration Management';
 
 interface AuctionFilter extends NoticeFilter {
   pbancSttsCd: string;
@@ -71,110 +72,126 @@ function toSearch(filter: AuctionFilter): AuctionSearch {
   };
 }
 
-const columns: TableColumnsType<AuctionItem> = [
+const columnsOf = (t: TFunction): TableColumnsType<AuctionItem> => [
   {
-    title: 'Notice Status',
+    title: t('auction.fields.noticeStatus'),
     dataIndex: 'noticeSttsCd',
-    width: 170,
+    width: 129,
     align: 'center',
+    sorter: true,
     render: (v?: string) => <CodeBadge specs={NOTICE_STATUS} code={v} />,
   },
   {
-    title: 'Approval',
+    title: t('auction.fields.approval'),
     dataIndex: 'pbancSttsCd',
-    width: 110,
+    width: 130,
     align: 'center',
+    sorter: true,
     // Design: "-" while approval is not requested.
     render: (v?: string) =>
       v && v !== 'DR' ? <CodeBadge specs={AUCTION_APPROVAL_STATUS} code={v} /> : '-',
   },
   {
-    title: 'Auction Status',
+    title: t('auction.fields.auctionStatus'),
     dataIndex: 'auctnSttsCd',
-    width: 150,
+    width: 130,
     align: 'center',
     sorter: true,
-    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
+    render: (_v, row) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(row)} />,
   },
   {
-    title: 'Auction Result',
-    key: 'result',
-    width: 120,
+    title: t('auction.fields.auctionResult'),
+    key: 'auctnResult',
+    width: 131,
     align: 'center',
+    sorter: true,
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
   },
   {
-    title: 'Notice No.',
+    title: t('auction.fields.noticeNo'),
     dataIndex: 'ntcNo',
-    width: 130,
+    width: 150,
     align: 'center',
+    sorter: true,
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Auction No.',
+    title: t('auction.fields.auctionNo'),
     dataIndex: 'auctnNo',
     width: 150,
     align: 'center',
     sorter: true,
     render: (_v, row) => auctionNoText(row),
   },
-  { title: 'Auction Name', dataIndex: 'auctnNm', width: 280, sorter: true },
   {
-    title: 'Collateral',
-    key: 'collateral',
-    width: 220,
-    render: (_v, row) => auctionTargetText(row),
-  },
-  {
-    title: 'Starting Price',
-    dataIndex: 'lowstBidPrc',
-    width: 170,
-    align: 'right',
+    title: t('auction.fields.auctionName'),
+    dataIndex: 'auctnNm',
+    width: 260,
+    ellipsis: true,
     sorter: true,
-    render: (v: number | undefined, row) => (
-      <span className={styles.amount}>{moneyText(v, row.crncCd)}</span>
-    ),
   },
   {
-    title: 'Notice Start',
+    title: t('auction.fields.collateral'),
+    dataIndex: 'cltrAstCd',
+    width: 150,
+    sorter: true,
+    render: (v: string | undefined, row) => <span title={row.cltrAstNm}>{v || '-'}</span>,
+  },
+  {
+    title: t('auction.fields.startingPrice'),
+    dataIndex: 'lowstBidPrc',
+    width: 160,
+    ...FIGURE_COLUMN,
+    sorter: true,
+    render: (v?: number) => <span className={styles.amount}>{amountText(v)}</span>,
+  },
+  {
+    title: t('auction.fields.noticeStart'),
     dataIndex: 'pbancBgngDt',
     width: 150,
-    align: 'center',
-    render: (v?: string) => <DateTimeText value={v} />,
-  },
-  {
-    title: 'Application Deadline',
-    dataIndex: 'aplyEndDt',
-    width: 160,
-    align: 'center',
-    render: (v?: string) => <DateTimeText value={v} />,
-  },
-  {
-    title: 'Auction Start',
-    dataIndex: 'auctnBgngDt',
-    width: 150,
-    align: 'center',
     sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Auction End',
-    dataIndex: 'auctnEndDt',
+    title: t('auction.fields.applicationDeadline'),
+    dataIndex: 'aplyEndDt',
     width: 150,
-    align: 'center',
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Display',
-    dataIndex: 'expsrYn',
-    width: 80,
-    align: 'center',
-    render: (v?: string) => v ?? '-',
+    title: t('auction.fields.auctionStart'),
+    dataIndex: 'auctnBgngDt',
+    width: 150,
+    sorter: true,
+    render: (v?: string) => <DateTimeText value={v} />,
   },
-  { title: 'Staff in Charge', dataIndex: 'picNm', width: 150, render: (v?: string) => v || '-' },
+  {
+    title: t('auction.fields.auctionEnd'),
+    dataIndex: 'auctnEndDt',
+    width: 150,
+    sorter: true,
+    render: (v?: string) => <DateTimeText value={v} />,
+  },
+  {
+    title: t('auction.fields.display'),
+    dataIndex: 'expsrYn',
+    width: 90,
+    align: 'center',
+    sorter: true,
+    render: (v?: string) => codeLabel('auction.yesNo', v),
+  },
+  {
+    title: t('auction.fields.staffInCharge'),
+    dataIndex: 'picNm',
+    width: 150,
+    sorter: true,
+    render: (v?: string) => v || '-',
+  },
 ];
+const TABLE_WIDTH = 2230;
 
 /** closed / register / edit / detail. */
 type ModalState =
@@ -183,6 +200,8 @@ type ModalState =
   | null;
 
 export default function AuctionManagement() {
+  const { t } = useTranslation();
+  const title = t('auction.titles.registration');
   const { canWrite } = useMenuPermission();
   const list = usePagedList<AuctionFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
   // Pre-filter handed off from Admin Home My Pending Tasks (VPA01000001).
@@ -208,19 +227,19 @@ export default function AuctionManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
-      <SysFilterPanel columns={4}>
+      <SysTitleBar title={title} breadcrumb={auctionBreadcrumb(title)} />
+      <SysFilterPanel className={styles.filter}>
         <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
-        <SysFilterItem label="Approval Status">
+        <SysFilterItem label={t('auction.fields.approvalStatus')}>
           <AppSelect
             value={list.draft.pbancSttsCd}
-            options={AUCTION_APPROVAL_OPTIONS}
+            options={auctionApprovalOptions()}
             onChange={(v) => list.setDraft({ pbancSttsCd: String(v ?? '') })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Search" span={2}>
+        <SysFilterItem label={t('common.search')}>
           <AuctionSearchField
-            options={AUCTION_SEARCH_TYPE_OPTIONS}
+            options={auctionSearchTypeOptions()}
             searchType={list.draft.searchType}
             keyword={list.draft.keyword}
             onChange={list.setDraft}
@@ -243,17 +262,19 @@ export default function AuctionManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setModal({ mode: 'form', auctnNo: null })}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }
       />
       <SysTable<AuctionItem>
+        fill
+        className={styles.list}
         rowKey="auctnNo"
-        columns={columns}
+        columns={columnsOf(t)}
         dataSource={data?.content ?? []}
         loading={isFetching}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: TABLE_WIDTH }}
         sort={list.sort}
         onSortChange={list.setSort}
         onRowClick={(row) => setModal({ mode: 'detail', auctnNo: row.auctnNo })}

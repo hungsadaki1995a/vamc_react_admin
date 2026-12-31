@@ -1,43 +1,37 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
-import {
-  SysField,
-  SysFieldGrid,
-  SysFormModal,
-  SysFormSection,
-} from '@/components/common/sys-ui/SysFormUi';
-import {
-  DateTimeText,
-  SysButton,
-  SysFilterItem,
-  SysFilterPanel,
-  SysPager,
-  SysSearchActions,
-  SysSectionHeader,
-  SysTable,
-} from '@/components/common/sys-ui/SysListUi';
+import ActionButton from '@/components/common/actions/ActionButton';
+import { SysPager, SysTable } from '@/components/common/sys-ui/SysListUi';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
 import { usePagedList } from '@/hooks/use-paged-list';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import type { AuctionItem, BidderItem, BidderSearchType } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
-import { AuctionSearchField, CodeBadge, InfoCards } from '../_shared/AuctionParts';
+import { PopupSearchField, StatusCounts } from '../_shared/AuctionParts';
 import {
   AUCTION_STATUS,
   BIDDER_DEPOSIT_STATUS,
   BIDDER_DOCUMENT_STATUS,
   BIDDER_QUALIFICATION,
-  BIDDER_SEARCH_TYPE_OPTIONS,
   DEPOSIT_PROCESSING,
   NOTICE_STATUS,
+  TASK_STATUS,
   auctionStatusOf,
+  bidderSearchTypeOptions,
+  codeText,
   depositAmountOf,
   depositPaymentOf,
 } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import AuctionPopup from '../_shared/AuctionPopup';
+import { InfoField, InfoRow, InfoSection, InfoTable } from '../_shared/InfoTable';
 import BidderDetailPopup from './BidderDetailPopup';
 import { useBidders, useBidderSummary, useRefundDeposits } from './use-bidders';
+import styles from '../_shared/auction.module.scss';
 
 // Bidder Management Detail popup (VPA060502P01): the auction and its participation applications.
 
@@ -50,59 +44,90 @@ interface BidderFilter {
 
 const INITIAL_FILTER: BidderFilter = { searchType: 'APLCNT_NM', keyword: '' };
 
-const columns: TableColumnsType<BidderItem> = [
-  { title: 'Bidder No.', dataIndex: 'bdrNo', width: 150, align: 'center' },
-  { title: 'Login ID', dataIndex: 'lgnId', width: 220, render: (v?: string) => v || '-' },
-  { title: 'Member Name', dataIndex: 'aplcntNm', render: (v?: string) => v || '-' },
+const columnsOf = (t: TFunction): TableColumnsType<BidderItem> => [
   {
-    title: 'Application Date',
+    title: t('auction.fields.bidderNo'),
+    dataIndex: 'bdrNo',
+    width: 150,
+    align: 'center',
+    sorter: true,
+  },
+  {
+    title: t('auction.fields.loginId'),
+    dataIndex: 'lgnId',
+    width: 200,
+    sorter: true,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('auction.fields.memberName'),
+    dataIndex: 'aplcntNm',
+    width: 150,
+    align: 'center',
+    sorter: true,
+    // The click reaches the row, which opens the bidder.
+    render: (v?: string) => (
+      <button type="button" className={styles.link}>
+        {v || '-'}
+      </button>
+    ),
+  },
+  {
+    title: t('auction.fields.applicationDate'),
     dataIndex: 'dcmntAplyDt',
     width: 150,
     align: 'center',
-    render: (v?: string) => <DateTimeText value={v} />,
+    sorter: true,
+    render: (v?: string) => formatSysDateTime(v),
   },
   {
-    title: 'Identity Check',
+    title: t('auction.fields.identityCheck'),
     dataIndex: 'idntyCnfmDt',
-    width: 120,
+    width: 130,
     align: 'center',
-    render: (v?: string) => (v ? 'Completed' : '-'),
+    sorter: true,
+    render: (v?: string) => (v ? codeText(TASK_STATUS, 'Y') : '-'),
   },
   {
-    title: 'Document Submission',
+    title: t('auction.fields.documentSubmission'),
     dataIndex: 'dcmntRcptSttsCd',
-    width: 150,
+    width: 170,
     align: 'center',
-    render: (v?: string) => <CodeBadge specs={BIDDER_DOCUMENT_STATUS} code={v} />,
+    sorter: true,
+    render: (v?: string) => codeText(BIDDER_DOCUMENT_STATUS, v),
   },
   {
-    title: 'Deposit',
+    title: t('auction.fields.deposit'),
     dataIndex: 'gramtPrcsSeCd',
     width: 110,
     align: 'center',
-    render: (v?: string) => <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={depositPaymentOf(v)} />,
+    sorter: true,
+    render: (v?: string) => codeText(BIDDER_DEPOSIT_STATUS, depositPaymentOf(v)),
   },
   {
-    title: 'Participation Fee',
+    title: t('auction.fields.participationFee'),
     dataIndex: 'ptcpFeePayDt',
-    width: 140,
+    width: 130,
     align: 'center',
+    sorter: true,
     render: (v: string | undefined, row) =>
-      row.ptcpFeeAmt ? <CodeBadge specs={BIDDER_DEPOSIT_STATUS} code={v ? 'PA' : 'UN'} /> : '-',
+      row.ptcpFeeAmt ? codeText(BIDDER_DEPOSIT_STATUS, v ? 'PA' : 'UN') : '-',
   },
   {
-    title: 'Status',
+    title: t('auction.fields.status'),
     dataIndex: 'qlfcSttsCd',
     width: 170,
     align: 'center',
-    render: (v?: string) => <CodeBadge specs={BIDDER_QUALIFICATION} code={v} />,
+    sorter: true,
+    render: (v?: string) => codeText(BIDDER_QUALIFICATION, v),
   },
   {
-    title: 'Deposit Processing',
+    title: t('auction.fields.depositProcessing'),
     dataIndex: 'dpstPrcsCd',
     width: 200,
     align: 'center',
-    render: (v?: string) => <CodeBadge specs={DEPOSIT_PROCESSING} code={v} />,
+    sorter: true,
+    render: (v?: string) => codeText(DEPOSIT_PROCESSING, v),
   },
 ];
 
@@ -114,6 +139,7 @@ export interface BidderListPopupProps {
 }
 
 export default function BidderListPopup({ auction, canWrite, onClose }: BidderListPopupProps) {
+  const { t } = useTranslation();
   const { toast } = useNotify();
   const { confirm } = useSysDialogs();
   const list = usePagedList<BidderFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
@@ -141,15 +167,11 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
     setSelectedKeys([]);
     if (!list.search()) void refetch();
   };
-  const reset = () => {
-    setSelectedKeys([]);
-    if (!list.reset()) void refetch();
-  };
 
   const refund = () =>
     confirm({
       content: AUCTION_MESSAGES.confirmRefundSelected(selected.length),
-      okText: 'Refund Completed',
+      okText: t('auction.actions.completeRefund'),
       cancelText: SYS_DIALOG_LABELS.cancel,
       onOk: async () => {
         try {
@@ -164,98 +186,121 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
     });
 
   return (
-    <SysFormModal open title="Bidder Management Detail" width={1280} onCancel={onClose}>
-      <SysFormSection title="Basic Information">
-        <SysFieldGrid columns={2} labelWidth={170}>
-          <SysField label="Auction Staff in Charge">{auction.picNm || '-'}</SysField>
-          <SysField label="Notice Status">
-            <CodeBadge specs={NOTICE_STATUS} code={auction.noticeSttsCd} />
-          </SysField>
-          <SysField label="Auction Status">
-            <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(auction.auctnSttsCd)} />
-          </SysField>
-          <SysField label="Auction No.">{auction.auctnNo}</SysField>
-          <SysField label="Auction Name" span="full">
-            {auction.auctnNm}
-          </SysField>
-        </SysFieldGrid>
-      </SysFormSection>
-      <SysFormSection title="Auction Schedule">
-        <SysFieldGrid columns={2} labelWidth={170}>
-          <SysField label="Notice Start">
-            {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
-          </SysField>
-          <SysField label="Application Deadline">{formatSysDateTime(auction.aplyEndDt)}</SysField>
-          <SysField label="Auction Start">{formatSysDateTime(auction.auctnBgngDt)}</SysField>
-          <SysField label="Auction End">{formatSysDateTime(auction.auctnEndDt)}</SysField>
-        </SysFieldGrid>
-      </SysFormSection>
+    <AuctionPopup title={t('auction.titles.bidderList')} onCancel={onClose}>
+      <InfoSection number={1} title={t('auction.sections.basicInformation')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.auctionStaff')} look="box" width={408}>
+              {auction.picNm || '-'}
+            </InfoField>
+            <InfoField label={t('auction.fields.noticeStatus')} look="box" width={409}>
+              {codeText(NOTICE_STATUS, auction.noticeSttsCd)}
+            </InfoField>
+            <InfoField label={t('auction.fields.auctionStatus')} look="box">
+              {codeText(AUCTION_STATUS, auctionStatusOf(auction))}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.auctionNo')} look="box" width={408}>
+              {auction.auctnNo}
+            </InfoField>
+            <InfoField label={t('auction.fields.auctionName')} look="box">
+              {auction.auctnNm}
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
 
-      <SysFormSection title="Bidder Information Search">
-        <SysFilterPanel columns={2}>
-          <SysFilterItem label="Search" span={2}>
-            <AuctionSearchField
-              options={BIDDER_SEARCH_TYPE_OPTIONS}
-              searchType={list.draft.searchType}
-              keyword={list.draft.keyword}
-              onChange={list.setDraft}
-              onSearch={search}
-            />
-          </SysFilterItem>
-        </SysFilterPanel>
-        <SysSearchActions onReset={reset} onSearch={search} loading={isFetching} />
-      </SysFormSection>
+      <InfoSection number={2} title={t('auction.sections.schedule')}>
+        <InfoTable>
+          <InfoRow>
+            <InfoField label={t('auction.fields.noticeStart')} look="box">
+              {formatSysDateTime(auction.pbancBgngDt ?? auction.pbancBgngDate)}
+            </InfoField>
+            <InfoField label={t('auction.fields.applicationDeadline')} look="box">
+              {formatSysDateTime(auction.aplyEndDt)}
+            </InfoField>
+          </InfoRow>
+          <InfoRow>
+            <InfoField label={t('auction.fields.auctionStart')} look="box">
+              {formatSysDateTime(auction.auctnBgngDt)}
+            </InfoField>
+            <InfoField label={t('auction.fields.auctionEnd')} look="box">
+              {formatSysDateTime(auction.auctnEndDt)}
+            </InfoField>
+          </InfoRow>
+        </InfoTable>
+      </InfoSection>
 
-      <InfoCards
-        cards={[
-          { label: 'Applied', value: summary?.appliedCount },
-          { label: 'Pending Approval', value: summary?.pendingCount },
-          { label: 'Participation Confirmed', value: summary?.confirmedCount },
-          { label: 'Not Approved', value: summary?.notApprovedCount },
-          { label: 'Participation Withdrawn', value: summary?.withdrawnCount },
-        ]}
-      />
-      <SysSectionHeader
-        total={total}
-        actions={
-          canWrite && (
-            <SysButton
-              look="navy"
-              disabled={!selected.length}
-              loading={refundDeposits.isPending}
-              onClick={refund}
-            >
-              Refund Completed
-            </SysButton>
-          )
-        }
-      />
-      <SysTable<BidderItem>
-        rowKey="bdrNo"
-        columns={columns}
-        dataSource={rows}
-        loading={isFetching}
-        scroll={{ x: 'max-content' }}
-        onRowClick={(row) => setBdrNo(row.bdrNo)}
-        rowSelection={
-          canWrite
-            ? {
-                selectedRowKeys: selected,
-                onChange: (keys) => setSelectedKeys(keys.map(String)),
-                getCheckboxProps: (row) => ({ disabled: !row.refundPending }),
-              }
-            : undefined
-        }
-      />
-      <SysPager
-        page={list.page}
-        pageSize={PAGE_SIZE}
-        total={total}
-        onChange={(page) => {
-          setSelectedKeys([]);
-          list.setPage(page);
-        }}
-      />
+      <InfoSection number={3} title={t('auction.sections.bidderInformation')}>
+        <PopupSearchField
+          label={t('auction.search.bidders')}
+          options={bidderSearchTypeOptions()}
+          searchType={list.draft.searchType}
+          keyword={list.draft.keyword}
+          onChange={list.setDraft}
+          onSearch={search}
+        />
+        <StatusCounts
+          items={[
+            { label: t('auction.fields.applied'), count: summary?.appliedCount },
+            { label: t('auction.qualification.AP'), count: summary?.pendingCount },
+            { label: t('auction.qualification.AV'), count: summary?.confirmedCount },
+            { label: t('auction.qualification.DQ'), count: summary?.notApprovedCount },
+            { label: t('auction.qualification.WD'), count: summary?.withdrawnCount },
+          ]}
+          action={
+            canWrite && (
+              <ActionButton
+                intent="secondary"
+                appearance="outlined"
+                disabled={!selected.length}
+                loading={refundDeposits.isPending}
+                onClick={refund}
+              >
+                {t('auction.actions.completeRefund')}
+              </ActionButton>
+            )
+          }
+        />
+        <div className={styles.tableFrame} style={{ '--frame-height': '326px' } as CSSProperties}>
+          <SysTable<BidderItem>
+            fill
+            rowKey="bdrNo"
+            columns={columnsOf(t)}
+            dataSource={rows}
+            loading={isFetching}
+            scroll={{ x: 1599 }}
+            sort={list.sort}
+            onSortChange={list.setSort}
+            rowClassName={(row) =>
+              row.bdrNo === bdrNo ? `${styles.openRow} ${styles.opened}` : styles.openRow
+            }
+            onRowClick={(row) => setBdrNo(row.bdrNo)}
+            rowSelection={
+              canWrite
+                ? {
+                    columnWidth: 39,
+                    selectedRowKeys: selected,
+                    onChange: (keys) => setSelectedKeys(keys.map(String)),
+                    getCheckboxProps: (row) => ({ disabled: !row.refundPending }),
+                  }
+                : undefined
+            }
+          />
+        </div>
+        {total > PAGE_SIZE && (
+          <SysPager
+            page={list.page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onChange={(page) => {
+              setSelectedKeys([]);
+              list.setPage(page);
+            }}
+          />
+        )}
+      </InfoSection>
 
       {bdrNo && (
         <BidderDetailPopup
@@ -267,6 +312,6 @@ export default function BidderListPopup({ auction, canWrite, onClose }: BidderLi
           onClose={() => setBdrNo(null)}
         />
       )}
-    </SysFormModal>
+    </AuctionPopup>
   );
 }

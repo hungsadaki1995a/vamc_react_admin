@@ -4,31 +4,39 @@ import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction, useApiDownload } from '@/hooks/use-api-action';
 import {
   closeLiveAuction,
-  getAuctionRecord,
+  completeAuction,
+  extendAuction,
+  getAuctionFollowUp,
+  getAuctionHistory,
   getBiddersByAuction,
   getLiveAuction,
   getLiveAuctionBids,
   getLiveAuctionSnapshot,
   getLiveAuctions,
-  getWinningBidCertificate,
   openAuctionMinutes,
   reenterLiveBidder,
   removeLiveBidder,
+  resendRoomPassword,
+  saveAuctionFollowUp,
   startLiveAuction,
   suspendAuction,
 } from '@/api/auction/auction-api';
 import type {
   AuctionBid,
   AuctionBoardSearch,
+  AuctionChange,
+  AuctionFollowUp,
+  AuctionFollowUpRequest,
   AuctionItem,
-  AuctionResult,
   BidderItem,
+  BidderSearch,
   LiveAuctionSummary,
 } from '@/api/auction/auction-api';
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { useOpenAuction } from '../_shared/use-open-auction';
 import { isLiveStatus } from '../_shared/auction-constants';
 import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auction-form';
+import { connectLiveAuction, createRefresher } from './live-auction-socket';
 
 // Data hooks of Live Auction Management — the screen never calls the API itself.
 
@@ -36,17 +44,25 @@ import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auc
 const LIVE_POLL_MS = 2000;
 /** Poll while waiting for the start, so the state follows the schedule. */
 const WAITING_POLL_MS = 5000;
+/** Poll while live events arrive: who is in the room is not an event, and an event may be lost. */
+const CONNECTED_POLL_MS = 10_000;
+/** Shortest time between two reads caused by events. */
+const EVENT_GAP_MS = 300;
+
+type ParticipantSearch = Pick<BidderSearch, 'searchType' | 'keyword'>;
 
 const LIVE_KEYS = {
   domain: ['auction'] as const,
   list: (search: AuctionBoardSearch, query: PageQuery) =>
     ['auction', 'live-auctions', 'list', search, query] as const,
   detail: (auctnNo: string) => ['auction', 'live-auctions', 'detail', auctnNo] as const,
-  participants: (auctnNo: string, query: PageQuery) =>
-    ['auction', 'live-auctions', 'participants', auctnNo, query] as const,
+  participants: (auctnNo: string, search: ParticipantSearch, query: PageQuery) =>
+    ['auction', 'live-auctions', 'participants', auctnNo, search, query] as const,
+  allParticipants: (auctnNo: string) =>
+    ['auction', 'live-auctions', 'participants', auctnNo, 'all'] as const,
+  followUp: (auctnNo: string) => ['auction', 'live-auctions', 'follow-up', auctnNo] as const,
+  history: (auctnNo: string) => ['auction', 'live-auctions', 'history', auctnNo] as const,
   monitor: (auctnNo: string) => ['auction', 'live-auctions', 'monitor', auctnNo] as const,
-  result: (kind: AuctionDocumentKind, auctnNo: string) =>
-    ['auction', 'live-auctions', kind, auctnNo] as const,
 };
 
 /** Interval of a query that follows the session: fast while running, slow while announced, off afterwards. */
@@ -81,16 +97,44 @@ export function useLiveAuction(auctnNo: string) {
 export function useLiveParticipants(
   auctnNo: string,
   auctnSttsCd: string | undefined,
+  search: ParticipantSearch,
   query: PageQuery,
 ) {
   return useApiQuery<PageResponse<BidderItem>>(
-    LIVE_KEYS.participants(auctnNo, query),
-    () => getBiddersByAuction(auctnNo, { qlfcSttsCd: 'AV' }, query),
+    LIVE_KEYS.participants(auctnNo, search, query),
+    () => getBiddersByAuction(auctnNo, { ...search, qlfcSttsCd: 'AV' }, query),
     {
       gcTime: 0,
       placeholderData: keepPreviousData,
       refetchInterval: pollInterval(auctnSttsCd) && WAITING_POLL_MS,
     },
+  );
+}
+
+/** Largest page the server returns. */
+const MAX_PAGE_SIZE = 100;
+
+/** Every confirmed bidder of the auction, read page by page: for a list without a pager. */
+export function useAllLiveParticipants(auctnNo: string, auctnSttsCd: string | undefined) {
+  return useApiQuery<BidderItem[]>(
+    LIVE_KEYS.allParticipants(auctnNo),
+    async () => {
+      const read = (page: number) =>
+        getBiddersByAuction(auctnNo, { qlfcSttsCd: 'AV' }, { page, size: MAX_PAGE_SIZE });
+      const first = await read(1);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max((first.data?.totalPages ?? 1) - 1, 0) }, (_, i) =>
+          read(i + 2),
+        ),
+      );
+      const pages = [first, ...rest];
+      // A page that failed fails the list: a missing bidder would not be noticed.
+      const failed = pages.find((page) => !page.success || !page.data);
+      return failed
+        ? { ...failed, data: undefined }
+        : { ...first, data: pages.flatMap((page) => page.data?.content ?? []) };
+    },
+    { gcTime: 0, refetchInterval: pollInterval(auctnSttsCd) && WAITING_POLL_MS },
   );
 }
 
@@ -102,13 +146,15 @@ export interface LiveMonitorState {
 
 /**
  * Monitor of the Live Bid Status popup. The first load reads the newest page of bids, then every poll asks the
- * snapshot only for the bids after the last one it has, so the log grows without reloading. Polling stops when
- * the session has ended and pauses while the browser tab is hidden.
+ * snapshot only for the bids after the last one it has, so the log grows without reloading. Every live event of
+ * the auction asks at once; the polling is then slow, and fast again while the live connection is down. Both stop
+ * when the session has ended and pause while the browser tab is hidden.
  */
 export function useLiveMonitor(auctnNo: string) {
   const queryClient = useQueryClient();
+  const [connected, setConnected] = useState(false);
   const key = LIVE_KEYS.monitor(auctnNo);
-  return useApiQuery<LiveMonitorState>(
+  const query = useApiQuery<LiveMonitorState>(
     key,
     async () => {
       const previous = queryClient.getQueryData<LiveMonitorState>(key);
@@ -132,9 +178,40 @@ export function useLiveMonitor(auctnNo: string) {
     },
     {
       gcTime: 0,
-      refetchInterval: (query) => pollInterval(query.state.data?.summary.auctnSttsCd),
+      refetchInterval: ({ state }) => {
+        const interval = pollInterval(state.data?.summary.auctnSttsCd);
+        return interval && connected ? CONNECTED_POLL_MS : interval;
+      },
     },
   );
+
+  const { refetch } = query;
+  const following = pollInterval(query.data?.summary.auctnSttsCd) !== false;
+  useEffect(() => {
+    if (!following) return;
+    // An answer already on its way may be older than the event: it is not reused
+    const refresher = createRefresher(() => refetch({ cancelRefetch: true }), EVENT_GAP_MS);
+    const refreshIfVisible = () => {
+      if (!document.hidden) refresher.refresh();
+    };
+    const disconnect = connectLiveAuction(auctnNo, {
+      onEvent: refreshIfVisible,
+      onConnected: (value) => {
+        setConnected(value);
+        // Events sent before the subscription are only in the snapshot
+        if (value) refreshIfVisible();
+      },
+    });
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      refresher.stop();
+      disconnect();
+      setConnected(false);
+    };
+  }, [auctnNo, following, refetch]);
+
+  return query;
 }
 
 export function useStartLiveAuction() {
@@ -159,22 +236,52 @@ export function useReenterBidder(auctnNo: string) {
   });
 }
 
+export function useResendRoomPassword(auctnNo: string) {
+  return useApiAction((bdrNos: string[]) => resendRoomPassword(auctnNo, bdrNos), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
 export function useOpenAuctionMinutes() {
   return useApiDownload(openAuctionMinutes);
+}
+
+export function useExtendAuction(auctnNo: string) {
+  return useApiAction((auctnEndDt: string) => extendAuction(auctnNo, auctnEndDt), {
+    invalidate: [LIVE_KEYS.domain],
+  });
 }
 
 export function useSuspendAuction() {
   return useApiAction(suspendAuction, { invalidate: [LIVE_KEYS.domain] });
 }
 
-export type AuctionDocumentKind = 'record' | 'certificate';
+/** Step 4 of the detail popup; loaded once the auction has ended. */
+export function useAuctionFollowUp(auctnNo: string, ended: boolean) {
+  return useApiQuery<AuctionFollowUp>(
+    LIVE_KEYS.followUp(auctnNo),
+    () => getAuctionFollowUp(auctnNo),
+    { enabled: ended, gcTime: 0 },
+  );
+}
 
-/** Data of the auction record or of the winning bid certificate. */
-export function useAuctionDocument(kind: AuctionDocumentKind, auctnNo: string) {
-  return useApiQuery<AuctionResult>(
-    LIVE_KEYS.result(kind, auctnNo),
-    () => (kind === 'record' ? getAuctionRecord(auctnNo) : getWinningBidCertificate(auctnNo)),
-    { gcTime: 0, retry: false },
+export function useSaveFollowUp(auctnNo: string) {
+  return useApiAction((request: AuctionFollowUpRequest) => saveAuctionFollowUp(auctnNo, request), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useCompleteAuction(auctnNo: string) {
+  return useApiAction((request: AuctionFollowUpRequest) => completeAuction(auctnNo, request), {
+    invalidate: [LIVE_KEYS.domain],
+  });
+}
+
+export function useAuctionHistory(auctnNo: string) {
+  return useApiQuery<AuctionChange[]>(
+    LIVE_KEYS.history(auctnNo),
+    () => getAuctionHistory(auctnNo),
+    { gcTime: 0 },
   );
 }
 

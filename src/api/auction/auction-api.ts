@@ -146,6 +146,8 @@ export interface AuctionItem {
   documentFiles?: AuctionFile[];
   /** Detail only. */
   infoRlsCn?: string;
+  /** Auction Completed at; `auctnSttsCd` keeps the result (won, failed, suspended). */
+  cmptnDt?: string;
   /** Reason of the suspension. */
   itrpRsn?: string;
   /** Approval session of the notice; empty before the first request. */
@@ -361,6 +363,10 @@ export interface BidderItem {
   mbrNo?: string;
   lgnId?: string;
   aplcntNm?: string;
+  /** Detail only: P individual, O institution / organization, F foreigner. */
+  mbrTypeCd?: string;
+  /** Detail only: T temporary, G general, F full member. */
+  mbrGrdCd?: string;
   aplcntTelno?: string;
   aplcntEmlAddr?: string;
   dcmntAplyDt?: string;
@@ -394,9 +400,10 @@ export interface BidderItem {
   dqRsn?: string;
   dqDt?: string;
   bidCount?: number;
-  /** Detail only: Submitted Documents, entered the Bidding Room, highest valid bid, won the auction. */
-  documentFiles?: AuctionFile[];
+  /** Entered the Bidding Room at least once. */
   entered?: boolean;
+  /** Detail only: Submitted Documents, highest valid bid, won the auction. */
+  documentFiles?: AuctionFile[];
   highestBid?: number;
   winner?: boolean;
   auctnSttsCd?: AuctionStatus;
@@ -449,6 +456,49 @@ export const getBiddersByAuction = (auctnNo: string, search: BidderSearch, query
 export const getBidderSummary = (auctnNo: string) =>
   apiGet<BidderStatusSummary>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/summary`);
 
+/** Identity document or business registration of an applicant. */
+export interface BidderDocument {
+  number?: string;
+  issuingAuthority?: string;
+  /** dd/MM/yyyy. */
+  issueDate?: string;
+}
+
+/** Application form (08-BĐG) as the bidder agreed to it. */
+export interface BidderApplication {
+  bdrNo: string;
+  pldgAgreDt?: string;
+  /** false = older application: only the name, phone and e-mail are as submitted, the rest is the current profile. */
+  asSubmitted?: boolean;
+  applicant?: {
+    /** P individual, O institution / organization, F foreigner. */
+    memberType?: string;
+    name?: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    representativeName?: string;
+    /** Of the member, or of the legal representative. */
+    identity?: BidderDocument;
+    businessRegistration?: BidderDocument;
+  };
+  auctnNo?: string;
+  auctnNm?: string;
+  bndCd?: string;
+  bndNm?: string;
+  /** Creditor the NPL was purchased from. */
+  crdtrNm?: string;
+  lowstBidPrc?: number;
+  crncCd?: string;
+}
+
+export const getBidderApplication = (bdrNo: string) =>
+  apiGet<BidderApplication>(`${bidder(bdrNo)}/application`);
+
+/** Changes of one bidder, newest first. */
+export const getBidderHistory = (bdrNo: string) =>
+  apiGet<AuctionChange[]>(`${bidder(bdrNo)}/history`);
+
 /** All or nothing: every bidder must be Refund Pending. Answers the number refunded. */
 export const refundBidderDeposits = (auctnNo: string, bdrNos: string[]) =>
   apiPost<number>(`${BIDDERS}/auctions/${encodeURIComponent(auctnNo)}/deposits/refund`, { bdrNos });
@@ -488,7 +538,14 @@ export const refundBidderDeposit = (bdrNo: string, rfndCmptnDate: string) =>
 
 /** AUCTN_PHS_CD while in progress: RG bidding, AR award response (2 min), RB resumed bidding (3 min). */
 export type AuctionPhase = 'RG' | 'AR' | 'RB';
-export type LiveAuctionAction = 'START' | 'CLOSE' | 'SUSPEND' | 'CERTIFICATE' | 'RECORD';
+export type LiveAuctionAction =
+  | 'START'
+  | 'CLOSE'
+  | 'EXTEND'
+  | 'SUSPEND'
+  | 'RESEND_ROOM_PASSWORD'
+  | 'CERTIFICATE'
+  | 'RECORD';
 
 /** One valid bid. */
 export interface AuctionBid {
@@ -514,6 +571,8 @@ export interface LiveAuctionSummary {
   currentHighestBid?: number;
   totalBids?: number;
   lowstBidPrc?: number;
+  /** Bidders who entered the Bidding Room, whatever happened to them later. */
+  presentCount?: number;
   /** Bidders who placed at least one bid / approved bidders. */
   participatingCount?: number;
   registeredCount?: number;
@@ -521,9 +580,16 @@ export interface LiveAuctionSummary {
   auctnEndDt?: string;
   actlBgngDt?: string;
   actlEndDt?: string;
+  /** Auction Completed at; `auctnSttsCd` keeps the result. */
+  cmptnDt?: string;
   auctnPhsCd?: AuctionPhase;
   /** End of the phase, for the countdown. */
   phsEndDt?: string;
+  /** Answer of the highest bidder: CF confirmed, NR no answer in time (awarded), DC declined. */
+  awrdRspnCd?: string;
+  awrdRspnDt?: string;
+  /** Resumed bidding: highest price left after the declined one. */
+  nextHighestPrice?: number;
   /** HB highest bid, DR draw. */
   awrdMthCd?: string;
   /** Winning price. */
@@ -537,25 +603,56 @@ export interface LiveAuctionSummary {
   newBids?: AuctionBid[];
 }
 
-/** Data of the auction record and the winning bid certificate. */
-export interface AuctionResult {
-  auction?: AuctionItem;
-  /** AW awarded, FL failed. */
-  auctnSttsCd?: string;
-  participantCount?: number;
-  totalBidCount?: number;
-  winnerBdrNo?: string;
-  winnerMbrNo?: string;
-  /** Full name on the certificate. */
-  winnerNm?: string;
-  scsbdAmt?: number;
-  grnteAmt?: number;
-  /** Balance to pay = winning price − deposit. */
-  balPayAmt?: number;
-  lastBidDt?: string;
-  scsbdDt?: string;
-  /** Record only, oldest first. */
-  bids?: AuctionBid[];
+/** RC received, RJ rejected. */
+export type SignedCopyStatus = 'RC' | 'RJ';
+/** SG signed, RJ rejected. */
+export type ContractSigning = 'SG' | 'RJ';
+
+/** Auction Follow-up: signed copy of the minutes, sale and purchase contract, completion. */
+export interface AuctionFollowUp {
+  auctnNo: string;
+  /** Awarded: the signed copy and the contract apply. */
+  won: boolean;
+  /** Ended and not completed. */
+  editable: boolean;
+  sgndCpySttsCd?: SignedCopyStatus;
+  sgndCpyDt?: string;
+  sgndCpyRjctRsn?: string;
+  ctrtSgnSttsCd?: ContractSigning;
+  ctrtSgnDt?: string;
+  ctrtSgnRjctRsn?: string;
+  refundPendingCount: number;
+  refundCompletedCount: number;
+  conversionCount: number;
+  forfeitedCount: number;
+  cmptnMemoCn?: string;
+  cmptnDt?: string;
+}
+
+export interface AuctionFollowUpRequest {
+  sgndCpySttsCd?: SignedCopyStatus;
+  /** Required with a rejection, ≤ 2,000 characters; also the contract's. */
+  sgndCpyRjctRsn?: string;
+  ctrtSgnSttsCd?: ContractSigning;
+  ctrtSgnRjctRsn?: string;
+  cmptnMemoCn?: string;
+}
+
+/** One row of [View History]. */
+export interface AuctionChange {
+  /**
+   * Auction: RMVL forced removal, REENT re-entry, EXTN extension. Bidder: also IDNTY, DCMNT, DPST, FEE, WTHDR and
+   * DPRCS (`BIDDER_CHANGES`).
+   */
+  chgItemCd: string;
+  bdrNo?: string;
+  /** End time before / after an extension; status code of a bidder change. */
+  bfrVal?: string;
+  aftVal?: string;
+  chgRsn?: string;
+  chgDt?: string;
+  /** Empty for a change of the system. */
+  chgByNm?: string;
 }
 
 const LIVE = '/api/v1/live-auctions';
@@ -594,16 +691,32 @@ export const removeLiveBidder = (auctnNo: string, bdrNo: string, reason: string)
 export const reenterLiveBidder = (auctnNo: string, bdrNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/bidders/${encodeURIComponent(bdrNo)}/re-enter`, {});
 
+/** Emails a new Bidding Room password to each bidder (1–500), all or nothing; the previous one stops working. */
+export const resendRoomPassword = (auctnNo: string, bdrNos: string[]) =>
+  apiPost<null>(`${live(auctnNo)}/room-password/resend`, { bdrNos });
+
 /** Opens the auction minutes (15-ĐDG, PDF) in a new tab; awarded auctions only. */
 export const openAuctionMinutes = (auctnNo: string) => openAttachment(`${live(auctnNo)}/minutes`);
+
+/** Regular bidding only: moves the end by 15 minutes. `auctnEndDt` is the end shown; 409 when it has changed. */
+export const extendAuction = (auctnNo: string, auctnEndDt: string) =>
+  apiPost<LiveAuctionSummary>(`${live(auctnNo)}/extend`, { auctnEndDt });
 
 /** AN / IP / PS → CN: ends the auction and cancels its bids; it is held again through a re-notice. */
 export const suspendAuction = (auctnNo: string) =>
   apiPost<LiveAuctionSummary>(`${live(auctnNo)}/suspend`, {});
 
-/** Awarded auctions only. */
-export const getWinningBidCertificate = (auctnNo: string) =>
-  apiGet<AuctionResult>(`${live(auctnNo)}/winning-bid-certificate`);
+export const getAuctionFollowUp = (auctnNo: string) =>
+  apiGet<AuctionFollowUp>(`${live(auctnNo)}/follow-up`);
 
-export const getAuctionRecord = (auctnNo: string) =>
-  apiGet<AuctionResult>(`${live(auctnNo)}/auction-record`);
+/** Interim save. A rejection takes effect at once: deposit forfeited, NPLs released. */
+export const saveAuctionFollowUp = (auctnNo: string, request: AuctionFollowUpRequest) =>
+  apiPut<AuctionFollowUp>(`${live(auctnNo)}/follow-up`, request);
+
+/** Saves the input and closes the auction for good; with a signed contract its NPL becomes sold. */
+export const completeAuction = (auctnNo: string, request: AuctionFollowUpRequest) =>
+  apiPost<AuctionFollowUp>(`${live(auctnNo)}/follow-up/complete`, request);
+
+/** Forced removals, re-entries and extensions, newest first. */
+export const getAuctionHistory = (auctnNo: string) =>
+  apiGet<AuctionChange[]>(`${live(auctnNo)}/history`);

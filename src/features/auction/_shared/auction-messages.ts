@@ -11,6 +11,9 @@ export const AUCTION_MESSAGES = {
   get confirmSuspend() {
     return i18n.t('messages.auction.confirmSuspend');
   },
+  confirmExtend: (minutes: number) => i18n.t('messages.auction.confirmExtend', { minutes }),
+  extendEndTime: (before: string, after: string) =>
+    i18n.t('messages.auction.extendEndTime', { before, after }),
   get loadFailed() {
     return i18n.t('messages.auction.loadFailed');
   },
@@ -28,6 +31,27 @@ export const AUCTION_MESSAGES = {
   },
   get suspended() {
     return i18n.t('messages.auction.suspended');
+  },
+  get confirmComplete() {
+    return i18n.t('messages.auction.confirmComplete');
+  },
+  get completeBlocked() {
+    return i18n.t('messages.auction.completeBlocked');
+  },
+  get monitorBefore() {
+    return i18n.t('messages.auction.monitorBefore');
+  },
+  get monitorLive() {
+    return i18n.t('messages.auction.monitorLive');
+  },
+  get monitorEnded() {
+    return i18n.t('messages.auction.monitorEnded');
+  },
+  get followUpSaved() {
+    return i18n.t('messages.auction.followUpSaved');
+  },
+  get completed() {
+    return i18n.t('messages.auction.completed');
   },
   maxLength: (max: number) => i18n.t('messages.auction.maxLength', { max }),
   get nplCodeInvalid() {
@@ -52,6 +76,14 @@ export const AUCTION_MESSAGES = {
     return i18n.t('messages.auction.confirmWithdraw');
   },
   confirmReenter: (bdrNo: string) => i18n.t('messages.auction.confirmReenter', { bdrNo }),
+  confirmResendPassword: (count: number) =>
+    i18n.t('messages.auction.confirmResendPassword', { count }),
+  get selectResendTargets() {
+    return i18n.t('messages.auction.selectResendTargets');
+  },
+  get passwordSent() {
+    return i18n.t('messages.auction.passwordSent');
+  },
   get removalReasonRequired() {
     return i18n.t('messages.auction.removalReasonRequired');
   },
@@ -93,6 +125,9 @@ export const AUCTION_MESSAGES = {
   },
   get confirmChangeProcessing() {
     return i18n.t('messages.auction.confirmChangeProcessing');
+  },
+  get applicationFromProfile() {
+    return i18n.t('messages.auction.applicationFromProfile');
   },
   get thumbnailHint() {
     return i18n.t('messages.auction.thumbnailHint');

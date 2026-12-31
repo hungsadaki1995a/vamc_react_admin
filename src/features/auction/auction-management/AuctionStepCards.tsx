@@ -1,45 +1,55 @@
+import { useTranslation } from 'react-i18next';
+import StatusBadge from '@/components/common/badge/StatusBadge';
+import type { Phase } from '@/features/trade/_shared/ApplicationFields';
 import type { AuctionItem } from '@/api/auction/auction-api';
 import { CodeBadge } from '../_shared/AuctionParts';
 import { AUCTION_APPROVAL_STATUS, STEP_STATUS } from '../_shared/auction-constants';
 import { StepCards } from '../_shared/StepCards';
-import { isPreDisplayChecked } from './auction-form';
+import { auctionStepTitles, isPreDisplayChecked } from './auction-form';
 
 /** Auction Information → Notice Posting. */
 export default function AuctionStepCards({
   auction,
-  expanded,
-  onToggle,
+  phases,
+  onSelect,
 }: {
   /** null = register. */
   auction: AuctionItem | null;
-  expanded?: number[];
-  onToggle?: (index: number) => void;
+  phases: [Phase, Phase];
+  onSelect: (index: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <StepCards
-      expanded={expanded}
-      onToggle={onToggle}
+      onSelect={onSelect}
       steps={[
         {
-          title: 'Auction Information',
+          title: auctionStepTitles()[0],
+          phase: phases[0],
           items: [
             {
-              label: 'Approval',
+              label: t('auction.fields.approval'),
               value: (
                 <CodeBadge specs={AUCTION_APPROVAL_STATUS} code={auction?.pbancSttsCd ?? 'DR'} />
               ),
             },
             {
-              label: 'Auction Information',
-              value: auction ? <CodeBadge specs={STEP_STATUS} code="Y" /> : 'In Progress',
+              label: t('auction.sections.auctionInformation'),
+              value: auction ? (
+                <CodeBadge specs={STEP_STATUS} code="Y" />
+              ) : (
+                <StatusBadge>{t('auction.form.inProgress')}</StatusBadge>
+              ),
             },
           ],
         },
         {
-          title: 'Notice Posting',
+          title: auctionStepTitles()[1],
+          phase: phases[1],
+          disabled: phases[1] === 'next',
           items: [
             {
-              label: 'Pre-display Check',
+              label: t('auction.sections.preDisplayCheck'),
               value: (
                 <CodeBadge
                   specs={STEP_STATUS}

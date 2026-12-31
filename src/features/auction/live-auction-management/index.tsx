@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import {
@@ -17,17 +19,17 @@ import { usePagedList } from '@/hooks/use-paged-list';
 import type { AuctionBoardSearch, AuctionItem, AuctionSearchType } from '@/api/auction/auction-api';
 import { AuctionSearchField, CodeBadge } from '../_shared/AuctionParts';
 import {
-  AUCTION_BREADCRUMB,
   AUCTION_PAGE_SIZE,
   AUCTION_RESULT,
-  AUCTION_SEARCH_TYPE_OPTIONS,
   AUCTION_STATUS,
-  AUCTION_STATUS_OPTIONS,
+  amountText,
+  FIGURE_COLUMN,
+  auctionBreadcrumb,
   auctionResultOf,
+  auctionSearchTypeOptions,
   auctionStatusCodes,
   auctionStatusOf,
-  auctionTargetText,
-  moneyText,
+  auctionStatusOptions,
 } from '../_shared/auction-constants';
 import NoticeFilterItems from '../_shared/NoticeFilterItems';
 import { INITIAL_NOTICE_FILTER, toNoticeSearch } from '../_shared/notice-filter';
@@ -37,8 +39,6 @@ import { useLiveAuctions, useOpenLiveAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management - List (VPA06050301): auctions whose notice was posted; a row opens the session.
-
-const TITLE = 'Live Auction Management';
 
 interface BoardFilter extends NoticeFilter {
   status: string;
@@ -65,72 +65,90 @@ function toSearch(filter: BoardFilter): AuctionBoardSearch {
   };
 }
 
-const columns: TableColumnsType<AuctionItem> = [
+const columnsOf = (t: TFunction): TableColumnsType<AuctionItem> => [
   {
-    title: 'Auction Status',
+    title: t('auction.fields.auctionStatus'),
     dataIndex: 'auctnSttsCd',
-    width: 150,
+    width: 129,
     align: 'center',
     sorter: true,
-    render: (v?: string) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(v)} />,
+    render: (_v, row) => <CodeBadge specs={AUCTION_STATUS} code={auctionStatusOf(row)} />,
   },
   {
-    title: 'Auction Result',
-    key: 'result',
-    width: 120,
+    title: t('auction.fields.auctionResult'),
+    key: 'auctnResult',
+    width: 130,
     align: 'center',
+    sorter: true,
     render: (_v, row) => (
       <CodeBadge specs={AUCTION_RESULT} code={auctionResultOf(row.auctnSttsCd)} />
     ),
   },
   {
-    title: 'Notice No.',
+    title: t('auction.fields.noticeNo'),
     dataIndex: 'ntcNo',
-    width: 130,
-    align: 'center',
-    render: (v?: string) => v || '-',
-  },
-  { title: 'Auction No.', dataIndex: 'auctnNo', width: 150, align: 'center', sorter: true },
-  { title: 'Auction Name', dataIndex: 'auctnNm', sorter: true },
-  {
-    title: 'Starting Price',
-    dataIndex: 'lowstBidPrc',
-    width: 170,
-    align: 'right',
-    render: (v: number | undefined, row) => (
-      <span className={styles.amount}>{moneyText(v, row.crncCd)}</span>
-    ),
-  },
-  {
-    title: 'Collateral',
-    key: 'collateral',
-    width: 220,
-    render: (_v, row) => auctionTargetText(row),
-  },
-  {
-    title: 'Number of Bidders',
-    dataIndex: 'bidderCount',
     width: 150,
     align: 'center',
+    sorter: true,
+    render: (v?: string) => v || '-',
+  },
+  {
+    title: t('auction.fields.auctionNo'),
+    dataIndex: 'auctnNo',
+    width: 150,
+    align: 'center',
+    sorter: true,
+  },
+  {
+    title: t('auction.fields.auctionName'),
+    width: 252,
+    ellipsis: true,
+    dataIndex: 'auctnNm',
+    sorter: true,
+  },
+  {
+    title: t('auction.fields.startingPrice'),
+    dataIndex: 'lowstBidPrc',
+    width: 160,
+    ...FIGURE_COLUMN,
+    sorter: true,
+    render: (v?: number) => <span className={styles.amount}>{amountText(v)}</span>,
+  },
+  {
+    title: t('auction.fields.collateral'),
+    dataIndex: 'cltrAstCd',
+    width: 150,
+    sorter: true,
+    render: (v: string | undefined, row) => <span title={row.cltrAstNm}>{v || '-'}</span>,
+  },
+  {
+    title: t('auction.fields.numberOfBidders'),
+    dataIndex: 'bidderCount',
+    width: 130,
+    align: 'center',
+    sorter: true,
     render: (v?: number) => v ?? 0,
   },
   {
-    title: 'Auction Start',
+    title: t('auction.fields.auctionStart'),
     dataIndex: 'auctnBgngDt',
     width: 150,
-    align: 'center',
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
   {
-    title: 'Auction End',
+    title: t('auction.fields.auctionEnd'),
     dataIndex: 'auctnEndDt',
-    width: 150,
-    align: 'center',
+    width: 149,
+    sorter: true,
     render: (v?: string) => <DateTimeText value={v} />,
   },
 ];
+const TABLE_WIDTH = 1550;
 
 export default function LiveAuctionManagement() {
+  const { t } = useTranslation();
+  const title = t('auction.titles.live');
   const { canWrite } = useMenuPermission();
   const list = usePagedList<BoardFilter>(INITIAL_FILTER, { pageSize: AUCTION_PAGE_SIZE });
   const { data, isFetching, refetch } = useLiveAuctions(toSearch(list.applied), list.pageQuery);
@@ -152,19 +170,19 @@ export default function LiveAuctionManagement() {
 
   return (
     <SysPage>
-      <SysTitleBar title={TITLE} breadcrumb={[...AUCTION_BREADCRUMB, TITLE]} />
-      <SysFilterPanel columns={4}>
+      <SysTitleBar title={title} breadcrumb={auctionBreadcrumb(title)} />
+      <SysFilterPanel className={styles.filter}>
         <NoticeFilterItems value={list.draft} onChange={list.setDraft} />
-        <SysFilterItem label="Auction Status">
+        <SysFilterItem label={t('auction.fields.auctionStatus')}>
           <AppSelect
             value={list.draft.status}
-            options={AUCTION_STATUS_OPTIONS}
+            options={auctionStatusOptions()}
             onChange={(v) => list.setDraft({ status: String(v ?? '') })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Search" span={2}>
+        <SysFilterItem label={t('common.search')}>
           <AuctionSearchField
-            options={AUCTION_SEARCH_TYPE_OPTIONS}
+            options={auctionSearchTypeOptions()}
             searchType={list.draft.searchType}
             keyword={list.draft.keyword}
             onChange={list.setDraft}
@@ -181,11 +199,13 @@ export default function LiveAuctionManagement() {
       />
       <SysSectionHeader total={total} />
       <SysTable<AuctionItem>
+        fill
+        className={styles.list}
         rowKey="auctnNo"
-        columns={columns}
+        columns={columnsOf(t)}
         dataSource={rows}
         loading={isFetching}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: TABLE_WIDTH }}
         sort={list.sort}
         onSortChange={list.setSort}
         onRowClick={open}
