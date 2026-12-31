@@ -30,6 +30,10 @@ export const BUSINESS_STATUSES: CodeSelectOption[] = [
   { value: 'N', label: 'Not Operating' },
 ];
 export const DELETED = 'D';
+
+/** UII_SE_CD: the ID types of an individual (the group also has the numbers of a company). */
+export const CITIZEN_ID = 'CCCD';
+export const PERSONAL_ID_TYPES: readonly string[] = [CITIZEN_ID, 'CMND', 'PSPT'];
 export const DEBTOR_STATUSES: CodeSelectOption[] = [
   { value: 'S', label: 'Active' },
   { value: DELETED, label: 'Deleted' },
@@ -137,6 +141,7 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
     dbtrEngNm: debtor.dbtrEngNm,
     crdtrDbtrCd: debtor.crdtrDbtrCd,
     cicCd: debtor.cicCd,
+    uiiSeCd: debtor.uiiSeCd,
     uiiNo: debtor.uiiNo,
     uiiIssuDt: formatStoredDate(debtor.uiiIssuDmy),
     uiiIssuInstNm: debtor.uiiIssuInstNm,
@@ -159,9 +164,16 @@ export function toDebtorValues(debtor?: DebtorDetail): DebtorValues {
   };
 }
 
-/** Form values: an ID stored for a company (tax code) must not turn up as Citizen ID No. when the type changes. */
+/**
+ * Form values: an ID stored for a company (tax code) must not turn up as ID No. when the type changes. The ID Type is
+ * CCCD until another one is chosen.
+ */
 export function toDebtorFormValues(debtor?: DebtorDetail): DebtorValues {
-  const values = toDebtorValues(debtor);
+  const stored = toDebtorValues(debtor);
+  const values = {
+    ...stored,
+    uiiSeCd: PERSONAL_ID_TYPES.includes(stored.uiiSeCd ?? '') ? stored.uiiSeCd : CITIZEN_ID,
+  };
   return values.dbtrTypeCd === CORPORATE
     ? { ...values, uiiNo: undefined, uiiIssuDt: undefined, uiiIssuInstNm: undefined }
     : values;
@@ -195,8 +207,8 @@ export function toSaveDebtorRequest(
     fnstBrnchCd: branch?.fnstBrnchCd,
     crdtrDbtrCd: str('crdtrDbtrCd'),
     cicCd: str('cicCd'),
-    // Not on the screen: a stored passport / old ID stays what it is. The server has a default for a new one.
-    uiiSeCd: typeKept ? debtor?.uiiSeCd : undefined,
+    // A company has no ID Type on the screen: the stored one stays, and the server has a default for a new one.
+    uiiSeCd: identity.uiiSeCd,
     uiiNo: trimmed(identity.uiiNo),
     uiiIssuDt: toIsoDate(identity.uiiIssuDt),
     uiiIssuInstNm: trimmed(identity.uiiIssuInstNm),

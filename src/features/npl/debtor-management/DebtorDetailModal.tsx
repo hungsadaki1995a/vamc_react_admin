@@ -61,6 +61,7 @@ export default function DebtorDetailModal({
   const attitudes = useCommonCodes('DBTR_CRDNT_ATT_GRD_NO');
   const actions = useCommonCodes('CIC_NPL_PRCS_CD');
   const enterpriseTypes = useCommonCodes('CIC_ENT_SHP_CD');
+  const idTypes = useCommonCodes('UII_SE_CD');
   const openNpl = useOpenDetail(NPL_MENU);
 
   const displayValue = (key: DebtorFieldKey, values: DebtorValues, detail: DebtorDetail) => {
@@ -69,6 +70,8 @@ export default function DebtorDetailModal({
     switch (key) {
       case 'dbtrTypeCd':
         return codeLabel(CUSTOMER_TYPES, value);
+      case 'uiiSeCd':
+        return codeLabel(idTypes, value);
       case 'mctpvCd':
         return detail.mctpvNm ?? value;
       case 'distCd':

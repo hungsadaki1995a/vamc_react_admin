@@ -17,6 +17,7 @@ import type { NplFile } from '../_shared/npl-file';
 import { toCodeOptions, useCodeGroups } from '../_shared/use-code-groups';
 import { deleteRemoved, uploadPending } from '../_shared/stored-files';
 import type { StoredFiles } from '../_shared/stored-files';
+import { PERSONAL_ID_TYPES } from './debtor-utils';
 
 // Data hooks of Debtor Management — the screen never calls the API itself.
 
@@ -48,6 +49,7 @@ const FORM_GROUPS = [
   'ENT_SALS_STTS_YN',
   'CIC_NPL_PRCS_CD',
   'CIC_ENT_SHP_CD',
+  'UII_SE_CD',
 ] as const;
 
 export interface DebtorFormCodes {
@@ -61,6 +63,8 @@ export interface DebtorFormCodes {
   actions: CodeSelectOption[];
   /** Enterprise Type. */
   enterpriseTypes: CodeSelectOption[];
+  /** ID Type of an individual. */
+  idTypes: CodeSelectOption[];
 }
 
 /** Options of the Register/Edit popup's select boxes. */
@@ -73,6 +77,9 @@ export function useDebtorFormCodes(): DebtorFormCodes {
       businessStatuses: toCodeOptions(codes.ENT_SALS_STTS_YN),
       actions: toCodeOptions(codes.CIC_NPL_PRCS_CD),
       enterpriseTypes: toCodeOptions(codes.CIC_ENT_SHP_CD),
+      idTypes: toCodeOptions(codes.UII_SE_CD).filter(({ value }) =>
+        PERSONAL_ID_TYPES.includes(value),
+      ),
     }),
     [codes],
   );
