@@ -687,7 +687,7 @@
       "mapSelect": "Vui lòng chọn một khoản nợ ở bên trái.",
       "mapSelectToUnlink": "Vui lòng chọn tài sản bảo đảm cần gỡ liên kết.",
       "mapInLot": "Không thể thay đổi liên kết của khoản nợ trong lô ({{code}}). Vui lòng loại khoản nợ khỏi lô rồi thay đổi.",
-      "mapInBrokerage": "Không thể thay đổi liên kết của khoản nợ đang trong quá trình môi giới.",
+      "mapInBrokerage": "Không thể thay đổi liên kết của khoản nợ đang trong quá trình môi giới hoặc đấu giá trực tuyến.",
       "mapLimit": "Mỗi khoản nợ có tối đa {{max}} tài sản bảo đảm liên kết.",
       "cicRequired": "{{item}} là bắt buộc.",
       "cicOverwrite": "Dữ liệu này đã được đăng ký. Ghi đè bằng các giá trị đã nhập?",
@@ -4604,7 +4604,7 @@
       "linkChange": {
         "ALLOWED": "Được phép",
         "LOT": "Không được phép (Thuộc lô)",
-        "BROKERAGE": "Không được phép (Đang môi giới)"
+        "BROKERAGE": "Không được phép (Đang giao dịch)"
       },
       "searchBy": {
         "LOAN_CTRT_NO": "Số hợp đồng tín dụng",

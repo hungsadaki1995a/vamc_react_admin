@@ -687,7 +687,7 @@
       "mapSelect": "Please select an NPL on the left.",
       "mapSelectToUnlink": "Please select the collateral assets to unlink.",
       "mapInLot": "NPLs in LOT ({{code}}) cannot change links. Exclude it from the LOT and then change.",
-      "mapInBrokerage": "Links of NPLs with brokerage in progress cannot be changed.",
+      "mapInBrokerage": "Links of NPLs with brokerage or an online auction in progress cannot be changed.",
       "mapLimit": "An NPL can have up to {{max}} linked collateral assets.",
       "cicRequired": "{{item}} is required.",
       "cicOverwrite": "This data is already registered. Overwrite it with the entered values?",
@@ -4598,7 +4598,7 @@
       "linkChange": {
         "ALLOWED": "Allowed",
         "LOT": "Not Allowed (LOT)",
-        "BROKERAGE": "Not Allowed (Brokerage)"
+        "BROKERAGE": "Not Allowed (In Transaction)"
       },
       "searchBy": {
         "LOAN_CTRT_NO": "Loan Contract No.",

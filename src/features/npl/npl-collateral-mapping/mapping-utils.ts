@@ -35,7 +35,7 @@ export const toMappingSearch = ({
 export const LINK_CHANGE: Record<LinkChange, { label: string; tone: BadgeTone }> = {
   ALLOWED: { label: 'Allowed', tone: 'gray' },
   LOT: { label: 'Not Allowed (LOT)', tone: 'red' },
-  BROKERAGE: { label: 'Not Allowed (Brokerage)', tone: 'red' },
+  BROKERAGE: { label: 'Not Allowed (In Transaction)', tone: 'red' },
 };
 
 const MILLION = 1_000_000;
