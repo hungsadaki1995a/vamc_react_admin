@@ -16211,6 +16211,11 @@ export interface components {
              */
             trmsAgreDt?: string;
             /**
+             * @description True when [Resend Temporary Password] may be used: registered by staff, approved, no password set yet
+             * @example false
+             */
+            tempPasswordResendable?: boolean;
+            /**
              * @description Membership Fee Exemption (Y: Exempt, N: Charged)
              * @example N
              */

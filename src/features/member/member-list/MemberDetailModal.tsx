@@ -334,8 +334,9 @@ export default function MemberDetailModal({
   const isSuspended = !isDeleted && memberSttsCd === 'B';
   const canSuspend = editable && statusValue === 'Active' && memberSttsCd === 'S';
 
-  const signUpChannel = member.signUpChannel || '-';
-  const isOffline = signUpChannel === 'Offline';
+  const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
+  const signUpChannel =
+    channelCd === 'ON' ? 'Online' : channelCd === 'OFF' ? 'Offline' : member.signUpChannel || '-';
 
   const approvalDate = isTemporary
     ? '-'
@@ -829,8 +830,7 @@ export default function MemberDetailModal({
                   }
                   extra={
                     editable &&
-                    isOffline &&
-                    !isDeleted && (
+                    apiDetail?.basic?.tempPasswordResendable && (
                       <ActionButton
                         intent="quaternary"
                         appearance="outlined"

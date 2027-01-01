@@ -4704,6 +4704,10 @@ export type MemberBasicDto = {
      */
     trmsAgreDt?: string;
     /**
+     * True when [Resend Temporary Password] may be used: registered by staff, approved, no password set yet
+     */
+    tempPasswordResendable?: boolean;
+    /**
      * Membership Fee Exemption (Y: Exempt, N: Charged)
      */
     mbrshpFeeExmpYn?: string;
