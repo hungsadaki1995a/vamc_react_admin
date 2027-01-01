@@ -340,7 +340,9 @@ export default function MemberDetailModal({
   const approvalDate = isTemporary
     ? '-'
     : formatDateHyphen(apiDetail?.basic?.aprvDt || member.approvalDate);
-  const termsAgreementDate = formatDateHyphen(apiDetail?.basic?.aplyDt || member.applicationDate);
+  const termsAgreementDate = formatDateHyphen(
+    apiDetail?.basic?.trmsAgreDt || apiDetail?.basic?.aplyDt || member.applicationDate,
+  );
   const staffInCharge = apiDetail?.basic?.officerNm || member.assignee || '-';
   const rejectionReason = apiDetail?.basic?.splmntRqstCn || '-';
   const paymentDeadline = formatDeadline(

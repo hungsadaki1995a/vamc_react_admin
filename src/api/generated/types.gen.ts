@@ -4200,6 +4200,10 @@ export type UpdateMemberRequest = {
      */
     sgdnMbrCd?: string;
     /**
+     * Terms agreement date (ddMMyyyy)
+     */
+    trmsAgreDmy?: string;
+    /**
      * Member full name
      */
     mbrNm?: string;
@@ -4691,6 +4695,14 @@ export type MemberBasicDto = {
      * SGDN Member Code
      */
     sgdnMbrCd?: string;
+    /**
+     * Sign-up channel code (ON: online, OFF: offline)
+     */
+    mbrJoinChnlCd?: string;
+    /**
+     * Terms agreement date (DD/MM/YYYY)
+     */
+    trmsAgreDt?: string;
     /**
      * Membership Fee Exemption (Y: Exempt, N: Charged)
      */
@@ -9723,6 +9735,10 @@ export type CreateMemberRequest = {
      * SGDN member code issued by the SGDN internal system
      */
     sgdnMbrCd?: string;
+    /**
+     * Terms agreement date (ddMMyyyy)
+     */
+    trmsAgreDmy?: string;
     /**
      * Document upload session (POST /api/v1/member-document-sessions), required: the documents of the request must be uploaded in it
      */

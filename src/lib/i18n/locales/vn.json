@@ -491,7 +491,8 @@
         "mstRequired": "E01: Mã số thuế (MST) là bắt buộc",
         "mstInvalid": "E02: MST phải gồm 10 hoặc 13 chữ số",
         "projectCodeRequired": "E01: Mã dự án là bắt buộc",
-        "positionRequired": "E01: Chức vụ là bắt buộc"
+        "positionRequired": "E01: Chức vụ là bắt buộc",
+        "sgdnFormat": "E02: Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -"
       }
     },
     "system": {

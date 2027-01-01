@@ -354,8 +354,9 @@ function buildInitialFormState(
     return {
       initialValues: {
         memberType: 'General',
-        memberGrade: 'Temporary',
-        status: 'Pending Approval',
+        // Registered by staff with the original documents: active at once
+        memberGrade: 'General',
+        status: 'Active',
         termsAgreementDate: dayjs(),
         phoneCountry: '+84',
         idCardType: 'CCCD',
@@ -396,12 +397,14 @@ function buildInitialFormState(
 
   return {
     initialValues: {
-      sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || member.sgdnMemberCode || '',
+      sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || '',
       memberType: mappedType,
       memberGrade: mappedGrade,
       status: mappedStatus,
       termsAgreementDate:
-        parseDateValue(apiDetail.basic?.aplyDt || member.applicationDate) || dayjs(),
+        parseDateValue(
+          apiDetail.basic?.trmsAgreDt || apiDetail.basic?.aplyDt || member.applicationDate,
+        ) || dayjs(),
       staffInCharge: apiDetail.basic?.officerEmpNo || undefined,
       rejectionReason: apiDetail.basic?.splmntRqstCn || '',
       phoneCountry: apiDetail.account?.intlTelnoNtnNo || '+84',
@@ -849,6 +852,9 @@ function MemberFormModalContent({
       if (!isEdit) {
         const payload: CreateMemberRequest = {
           mbrTypeCd: currentTypeCd(),
+          mbrGrdCd: values.memberGrade === 'Temporary' ? 'T' : 'G',
+          sgdnMbrCd: values.sgdnMbrCd?.trim() || undefined,
+          trmsAgreDmy: values.termsAgreementDate?.format('DDMMYYYY'),
           regSessionId: documentSession.current?.id,
           lgnId: values.phone,
           intlTelnoNtnNo: values.phoneCountry || '+84',
@@ -970,6 +976,9 @@ function MemberFormModalContent({
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
         const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
+          // Empty string clears the stored code
+          sgdnMbrCd: values.sgdnMbrCd?.trim() ?? '',
+          trmsAgreDmy: values.termsAgreementDate?.format('DDMMYYYY'),
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
@@ -1198,7 +1207,16 @@ function MemberFormModalContent({
                           </td>
                           <td className={styles.labelCell}>SGDN Member Code</td>
                           <td className={styles.valueCell}>
-                            <Form.Item name="sgdnMbrCd" className={styles.formItemCompact}>
+                            <Form.Item
+                              name="sgdnMbrCd"
+                              className={styles.formItemCompact}
+                              rules={[
+                                {
+                                  pattern: /^\s*[A-Za-z0-9._/-]{1,10}\s*$/,
+                                  message: t('messages.member.form.sgdnFormat'),
+                                },
+                              ]}
+                            >
                               <TextInput placeholder="Enter SGDN Member Code" />
                             </Form.Item>
                           </td>
@@ -1324,7 +1342,11 @@ function MemberFormModalContent({
                                 },
                               ]}
                             >
-                              <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                              <AppDatePicker
+                                format="DD-MM-YYYY"
+                                className="w-full"
+                                disabledDate={(d) => d.isAfter(dayjs(), 'day')}
+                              />
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>

@@ -491,7 +491,8 @@
         "mstRequired": "E01: Enterprise Code (MST) is required",
         "mstInvalid": "E02: MST must be 10 or 13 digits",
         "projectCodeRequired": "E01: Project Code is required",
-        "positionRequired": "E01: Position is required"
+        "positionRequired": "E01: Position is required",
+        "sgdnFormat": "E02: Enter 1 to 10 characters: letters, digits, . _ / -"
       }
     },
     "system": {
