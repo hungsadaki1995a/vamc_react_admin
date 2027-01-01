@@ -565,6 +565,8 @@ function MemberFormModalContent({
   // Staff in Charge (2026-11-23): chosen here among the sign-up officer candidates, changeable later. With the
   // member's session the server lists the roles snapshotted for it, the same roles it checks on save.
   const currentOfficerEmpNo = apiDetail?.basic?.officerEmpNo || undefined;
+  // A re-submitted application may show its former Staff in Charge while nobody is assigned in the new round yet
+  const isUnassignedRound = ['RECEIVE', 'ASSIGN'].includes(apiDetail?.basic?.availableAction || '');
   const { data: officerCandidates = NO_OFFICERS, isFetching: isLoadingOfficers } =
     useMemberApprovalCandidates(
       visible ? MEMBER_JOIN_OFFICER_STEP : null,
@@ -1159,7 +1161,7 @@ function MemberFormModalContent({
         // Changed only after the member update succeeded; the new officer gets an e-mail
         const officerSaved =
           !values.staffInCharge ||
-          values.staffInCharge === currentOfficerEmpNo ||
+          (values.staffInCharge === currentOfficerEmpNo && !isUnassignedRound) ||
           (await saveOfficer(member.memberCode, values.staffInCharge));
         // After the assignment: only the Staff in Charge may approve or reject
         if (canReview && officerSaved && values.status !== initialStatus) {
