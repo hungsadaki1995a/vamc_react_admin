@@ -4,12 +4,11 @@ import Popup from '@/components/common/popup/Popup';
 import AppCheckbox from '@/components/inputs/AppCheckbox';
 import { ApprovalSummary, EmployeePickField } from '@/features/approval/_shared/ApprovalParts';
 import { useNotify } from '@/hooks/use-notify';
-import { AUCTION_APPROVAL_PROCESS } from '@/api/auction/auction-api';
 import type { AuctionItem } from '@/api/auction/auction-api';
-import { approverStepOf } from '@/api/common/approval-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { auctionTargetText, moneyText, nplText } from '../_shared/auction-constants';
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
+import { AUCTION_APPROVER_SOURCE } from './auction-approver';
 import { useRequestAuctionApproval } from './use-auctions';
 import styles from '../_shared/auction.module.scss';
 
@@ -28,7 +27,7 @@ export default function AuctionApprovalRequestPopup({
   const { t } = useTranslation();
   const { toast } = useNotify();
   const requestApproval = useRequestAuctionApproval();
-  const [approverEmpNo, setApproverEmpNo] = useState(auction.approverEmpNo ?? '');
+  const [approverEmpNo, setApproverEmpNo] = useState(auction.noticeApproverEmpNo ?? '');
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState('');
 
@@ -89,11 +88,7 @@ export default function AuctionApprovalRequestPopup({
             setApproverEmpNo(empNo);
             setError('');
           }}
-          source={{
-            type: 'candidates',
-            atrzProcCd: AUCTION_APPROVAL_PROCESS,
-            stpNo: approverStepOf(AUCTION_APPROVAL_PROCESS),
-          }}
+          source={AUCTION_APPROVER_SOURCE}
         />
         {error && <div className={styles.fieldError}>{error}</div>}
       </div>

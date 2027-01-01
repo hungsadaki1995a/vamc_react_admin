@@ -662,7 +662,6 @@
       "bidderDocumentsMissing": "Hãy đính kèm ít nhất một hồ sơ đã nộp trước khi chọn Đã nộp.",
       "confirmChangeProcessing": "Thay đổi cách xử lý tiền đặt trước?",
       "applicationFromProfile": "Đơn này được nộp trước khi hệ thống lưu bản đơn: chỉ tên, số điện thoại và e-mail là như lúc nộp, phần còn lại lấy từ hồ sơ thành viên hiện tại.",
-      "thumbnailHint": "PNG hoặc JPG, tối đa 10MB. Để trống thì dùng ảnh mặc định.",
       "invalidFiles": "Chỉ tải lên được tệp {{extensions}} có dung lượng tối đa 10MB.",
       "maxFiles": "Chỉ được tải lên tối đa {{max}} tệp."
     },
@@ -2455,6 +2454,7 @@
       "RMVL": "Buộc rời phòng",
       "REENT": "Cho vào lại",
       "EXTN": "Gia hạn",
+      "MISS": "Không diễn ra",
       "IDNTY": "Kiểm tra danh tính",
       "DCMNT": "Nộp hồ sơ",
       "DPST": "Nộp tiền đặt trước",
@@ -2652,6 +2652,7 @@
     "form": {
       "locked": "Không thể sửa phiên đấu giá này nữa (đang phê duyệt hoặc đã kết thúc).",
       "renoticeCollateral": "Thông báo lại giữ nguyên tài sản bảo đảm của phiên đấu giá trước.",
+      "selectApprover": "Chọn người phê duyệt",
       "registerCollateral": "Đăng ký tài sản bảo đảm",
       "severalNpls": "Tài sản bảo đảm này dùng cho nhiều NPL.",
       "noFee": "0 = không thu phí tham gia",

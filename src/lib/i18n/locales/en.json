@@ -662,7 +662,6 @@
       "bidderDocumentsMissing": "Attach one or more submitted documents before selecting Submitted.",
       "confirmChangeProcessing": "Change the deposit processing?",
       "applicationFromProfile": "This application was made before the form was stored: only the name, phone and e-mail are as submitted, the rest is the current member profile.",
-      "thumbnailHint": "PNG or JPG, up to 10MB. The default image is shown when empty.",
       "invalidFiles": "Only {{extensions}} files of 10MB or less can be uploaded.",
       "maxFiles": "You can upload up to {{max}} files."
     },
@@ -2455,6 +2454,7 @@
       "RMVL": "Forced Removal",
       "REENT": "Re-entry",
       "EXTN": "Extension",
+      "MISS": "Not Held",
       "IDNTY": "Identity Check",
       "DCMNT": "Document Submission",
       "DPST": "Deposit Payment",
@@ -2652,6 +2652,7 @@
     "form": {
       "locked": "This auction can no longer be edited (approval in progress or auction ended).",
       "renoticeCollateral": "A re-notice keeps the collateral of the previous auction.",
+      "selectApprover": "Select Approver",
       "registerCollateral": "Register a collateral",
       "severalNpls": "The collateral secures several NPLs.",
       "noFee": "0 = no participation fee",

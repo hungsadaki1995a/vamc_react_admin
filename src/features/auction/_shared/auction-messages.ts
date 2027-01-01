@@ -132,9 +132,6 @@ export const AUCTION_MESSAGES = {
   get applicationFromProfile() {
     return i18n.t('messages.auction.applicationFromProfile');
   },
-  get thumbnailHint() {
-    return i18n.t('messages.auction.thumbnailHint');
-  },
   invalidFiles: (extensions: string) => i18n.t('messages.auction.invalidFiles', { extensions }),
   maxFiles: (max: number) => i18n.t('messages.auction.maxFiles', { max }),
 };
