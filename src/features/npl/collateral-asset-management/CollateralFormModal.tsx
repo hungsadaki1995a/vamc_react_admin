@@ -460,6 +460,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 'cltrAstLglSttsEtcCn',
                 'notarYn',
                 'cltrRghtStngRegYn',
+                'cltrAplcnScpCn',
               ],
               ['cltrAstLglSttsCd'],
             )}

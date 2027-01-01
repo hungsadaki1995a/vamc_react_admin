@@ -63,6 +63,11 @@ export const NPL_FIELDS = {
   penalty: { label: 'Penalty', type: 'amount' },
   unpaidFees: { label: 'Unpaid Fees', type: 'amount' },
   unpaidInt: { label: 'Unpaid Interest', type: 'amount' },
+  duesTotal: {
+    label: 'Total Interest, Penalty and Fees',
+    type: 'amount',
+    info: 'Interest, penalty and unpaid fees as one sum, the way the application form (Form 04) prints it. Saved as entered, not calculated',
+  },
 
   internalClass: {
     label: 'Internal Debt Classification',
@@ -73,6 +78,11 @@ export const NPL_FIELDS = {
     label: 'CIC-referenced Debt Classification',
     type: 'select',
     group: 'CIC_CLSF_GRD_CD',
+  },
+  appraisalAmt: {
+    label: 'Appraisal Amount',
+    type: 'amount',
+    info: 'Appraised value of the loan, e.g. the total of an appraisal report',
   },
   resolutionPlan: { label: 'Resolution Plan', type: 'select', group: 'BND_PRCS_MSRS_CD' },
   resolutionDesc: { label: 'Resolution Plan Details', type: 'text' },
@@ -149,11 +159,13 @@ export const AMOUNT_FIELDS: NplFieldKey[] = [
   'penalty',
   'unpaidFees',
   'unpaidInt',
+  'duesTotal',
 ];
 
 export const EVALUATION_FIELDS: NplFieldKey[] = [
   'internalClass',
   'cicClass',
+  'appraisalAmt',
   'resolutionPlan',
   'resolutionDesc',
 ];
@@ -173,7 +185,11 @@ export const DISCLOSURE_FIELDS: NplFieldKey[] = [
 export const DEBTOR_LINK_FIELDS: NplFieldKey[] = ['fiCustomerNo', 'cicCustomerNo'];
 
 /** Items followed by an empty cell, so the next one starts a row (design). */
-export const BLANK_AFTER_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>(['totalPrin']);
+export const BLANK_AFTER_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([
+  'totalPrin',
+  'duesTotal',
+  'appraisalAmt',
+]);
 
 /** Items with a row of their own in both popups. */
 export const FULL_ROW_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([

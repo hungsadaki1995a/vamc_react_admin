@@ -49,6 +49,7 @@ export const COLLATERAL_FIELDS = {
   ownTypCd: { label: 'Owned by Borrower / Third Party', type: 'select' },
   cltrAstLglSttsCd: { label: 'Legal Status', type: 'select' },
   cltrAstLglSttsEtcCn: { label: 'Other Details', max: 1000, full: true },
+  cltrAplcnScpCn: { label: 'Scope of Secured Obligation', max: 1000, full: true },
   notarYn: { label: 'Notarization Status', type: 'select' },
   cltrRghtStngRegYn: { label: 'Secured Transaction Registration', type: 'select' },
   jointBranch: { label: 'Joint Collateral Institution' },

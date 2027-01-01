@@ -194,6 +194,8 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     penalty: text(npl.pnlt),
     unpaidFees: text(npl.otspyFee),
     unpaidInt: text(npl.otspyIntAmt),
+    duesTotal: text(npl.tintPnltOtspyFee),
+    appraisalAmt: text(npl.bndEvlAmt),
     internalClass: label('internalClass', npl.evaluation?.bndClsfGrdCd),
     cicClass: label('cicClass', npl.cicClsCd),
     resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),
