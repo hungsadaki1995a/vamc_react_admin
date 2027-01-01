@@ -1,35 +1,14 @@
-import { useApiQuery } from '@/hooks/use-api-query';
 import { useApiAction } from '@/hooks/use-api-action';
 import {
   approveMemberApplication,
   assignMemberOfficer,
-  getMemberApprovalCandidates,
   rejectMemberApplication,
 } from '@/api/member/member-approval-api';
-import type { ApprovalCandidate } from '@/api/member/member-approval-api';
 
 // Data hooks of the member sign-up review in Edit Member (VPA030100P01) — the popup never calls the API itself.
 
-const MEMBER_APPROVAL_KEYS = {
-  all: ['member', 'approval'] as const,
-  candidates: (stpNo: number | null, atrzHstryId: string | null) =>
-    ['member', 'approval', 'candidates', stpNo, atrzHstryId] as const,
-};
-
 /** Every write changes the member row and its detail, which `use-members.ts` caches under these keys. */
-const AFTER_WRITE = [MEMBER_APPROVAL_KEYS.all, ['members'], ['memberDetail']];
-
-/** Employees selectable for a step of the member's session; skipped while `stpNo` is null. */
-export function useMemberApprovalCandidates(
-  stpNo: number | null,
-  atrzHstryId: string | null = null,
-) {
-  return useApiQuery<ApprovalCandidate[]>(
-    MEMBER_APPROVAL_KEYS.candidates(stpNo, atrzHstryId),
-    () => getMemberApprovalCandidates(stpNo as number, atrzHstryId),
-    { enabled: stpNo !== null },
-  );
-}
+const AFTER_WRITE = [['members'], ['memberDetail']];
 
 /** Status Active of the Edit Member popup: the Staff in Charge approves the application. */
 export function useApproveMemberApplication() {

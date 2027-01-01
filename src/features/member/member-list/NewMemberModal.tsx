@@ -12,19 +12,27 @@ import AppSelect from '@/components/inputs/AppSelect';
 import TextArea from '@/components/inputs/TextArea';
 import TextInput from '@/components/inputs/TextInput';
 import type { FormInstance } from 'antd';
-import { UploadOutlined, DeleteOutlined } from '@ant-design/icons';
+import { DeleteOutlined } from '@ant-design/icons';
+import { aiEditSpark, fileX, search } from '@/assets/images';
 import dayjs from 'dayjs';
 import { MEMBER_FEE_ERRORS } from '@/api/member/member-fee-api';
+import type { RegisterMembershipPaymentRequest } from '@/api/member/member-fee-api';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
-import { buildFeeHistoryRows, nextPeriodStart } from './member-fee-history';
-import { useMemberFeePayments, useRegisterMembershipPayment } from './use-member-fee';
+import { buildFeeHistoryRows, draftFeeRow, nextPeriodStart } from './member-fee-history';
+import type { FeeHistoryRow } from './member-fee-history';
+import {
+  useMemberFeePayments,
+  useRegisterMembershipPayment,
+  useTerminateMembership,
+} from './use-member-fee';
 import { useNotify } from '@/hooks/use-notify';
 import { useAuthStore } from '@/stores/auth-store';
-import { MEMBER_JOIN_OFFICER_STEP } from '@/api/member/member-approval-api';
+import EmployeeSearchPopup from '@/features/approval/_shared/EmployeeSearchPopup';
+import type { PickedEmployee } from '@/features/approval/_shared/EmployeeSearchPopup';
+import { MEMBER_JOIN_OFFICER_STEP, MEMBER_JOIN_PROCESS } from '@/api/member/member-approval-api';
 import {
   useApproveMemberApplication,
   useAssignMemberOfficer,
-  useMemberApprovalCandidates,
   useRejectMemberApplication,
 } from './use-member-approval';
 import type {
@@ -149,6 +157,20 @@ function mapAttachmentList(files?: MemberAttachmentDto[]): UploadedFileItem[] {
     }));
 }
 
+/** Label / value × 3: every table of the form shares one grid, so short rows line up with the full ones. */
+function FormColumns() {
+  return (
+    <colgroup>
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+    </colgroup>
+  );
+}
+
 interface AddressFieldsProps {
   form: FormInstance;
   prefix: string;
@@ -203,7 +225,7 @@ function CascadedAddressRows({
               allowClear
               disabled={disabled}
               loading={loadingProv}
-              placeholder="Select Province / City"
+              placeholder="Select province / city"
               optionFilterProp="label"
               onChange={() => form.setFieldValue([prefix, 'distCd'], undefined)}
               options={provinces.map((p) => ({
@@ -216,7 +238,7 @@ function CascadedAddressRows({
         <td className={styles.labelCell}>
           District{isRequired && <span className={styles.requiredMark}>*</span>}
         </td>
-        <td className={styles.valueCell}>
+        <td className={styles.valueCell} colSpan={3}>
           <Form.Item
             name={[prefix, 'distCd']}
             className={styles.formItemCompact}
@@ -231,7 +253,7 @@ function CascadedAddressRows({
               allowClear
               disabled={disabled || !provinceCode}
               loading={loadingDist}
-              placeholder="Select District"
+              placeholder="Select district"
               optionFilterProp="label"
               options={districts.map((d) => ({
                 value: d.distCd,
@@ -245,7 +267,7 @@ function CascadedAddressRows({
         <td className={styles.labelCell}>
           Detailed Address{isRequired && <span className={styles.requiredMark}>*</span>}
         </td>
-        <td className={styles.valueCell} colSpan={3}>
+        <td className={styles.valueCell} colSpan={5}>
           <Form.Item
             name={[prefix, 'daddr']}
             className={styles.formItemCompact}
@@ -255,7 +277,10 @@ function CascadedAddressRows({
                 : []
             }
           >
-            <TextInput disabled={disabled} placeholder="Ward, street name, house number" />
+            <TextInput
+              disabled={disabled}
+              placeholder="Ward, street name, building, house number"
+            />
           </Form.Item>
         </td>
       </tr>
@@ -263,7 +288,7 @@ function CascadedAddressRows({
   );
 }
 
-interface AttachmentFieldRowProps {
+interface AttachmentBlockProps {
   files: UploadedFileItem[];
   guideText?: string;
   required?: boolean;
@@ -274,7 +299,8 @@ interface AttachmentFieldRowProps {
   onOpen: (url: string) => void;
 }
 
-function AttachmentFieldRow({
+/** "Attachments | Total n" with [Upload File], and the files below it. */
+function AttachmentBlock({
   files,
   guideText,
   required = false,
@@ -283,16 +309,20 @@ function AttachmentFieldRow({
   onUpload,
   onRemove,
   onOpen,
-}: AttachmentFieldRowProps) {
+}: AttachmentBlockProps) {
   const { t } = useTranslation();
   return (
-    <tr>
-      <td className={styles.labelCell}>
-        Attachments ({files.length}){required && <span className={styles.requiredMark}>*</span>}
-      </td>
-      <td className={styles.valueCell} colSpan={5}>
-        <div className={styles.uploadRow}>
-          {!disabled && (
+    <div className={styles.attachments}>
+      <div className={styles.subHeaderRow}>
+        <span className={styles.subSectionTitle}>
+          Attachments{required && <span className={styles.requiredMark}>*</span>}
+        </span>
+        <span className={styles.attachmentTotal}>
+          Total <strong>{files.length}</strong>
+        </span>
+        {guideText && <span className={styles.uploadGuide}>{guideText}</span>}
+        {!disabled && (
+          <div className="ml-auto">
             <Upload
               showUploadList={false}
               accept=".jpg,.jpeg,.png,.pdf"
@@ -301,52 +331,72 @@ function AttachmentFieldRow({
                 return false;
               }}
             >
-              <ActionButton size="small" icon={<UploadOutlined />} loading={uploading}>
-                Upload File
-              </ActionButton>
+              <ActionButton loading={uploading}>Upload File</ActionButton>
             </Upload>
-          )}
-          {guideText && <span className={styles.uploadGuide}>{guideText}</span>}
+          </div>
+        )}
+      </div>
+      {files.length > 0 ? (
+        <div className={styles.attachmentsList}>
+          {files.map((f, idx) => (
+            <div key={`${f.fileUnqId}-${idx}`} className={styles.inlineGroup}>
+              <a
+                href={f.url || '#'}
+                className={styles.attachmentItem}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (f.url) onOpen(f.url);
+                }}
+              >
+                <FileTypeIcon name={f.fileNm} size={16} />
+                <span>{f.fileNm}</span>
+              </a>
+              {!disabled && (
+                <DeleteOutlined
+                  className="text-red-500! cursor-pointer text-[12px]!"
+                  onClick={() => onRemove(idx)}
+                />
+              )}
+            </div>
+          ))}
         </div>
-        <div className={`${styles.attachmentsList} ${files.length > 0 ? 'mt-1.5!' : 'mt-1!'}`}>
-          {files.length > 0 ? (
-            files.map((f, idx) => (
-              <div key={`${f.fileUnqId}-${idx}`} className={styles.inlineGroup}>
-                <a
-                  href={f.url || '#'}
-                  className={styles.attachmentItem}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (f.url) onOpen(f.url);
-                  }}
-                >
-                  <FileTypeIcon name={f.fileNm} size={16} />
-                  <span>{f.fileNm}</span>
-                </a>
-                {!disabled && (
-                  <DeleteOutlined
-                    className="text-red-500! cursor-pointer text-[12px]!"
-                    onClick={() => onRemove(idx)}
-                  />
-                )}
-              </div>
-            ))
-          ) : (
-            <span className={styles.uploadGuide}>{t('messages.member.form.noFilesAttached')}</span>
-          )}
+      ) : (
+        <div className={styles.attachmentsEmpty}>
+          <img src={fileX} alt="" width={32} height={32} />
+          {t('messages.member.form.noFilesAttached')}
         </div>
-      </td>
-    </tr>
+      )}
+    </div>
   );
 }
-
-/** Stable empty list while the officer candidates load. */
-const NO_OFFICERS: never[] = [];
 
 /** "Name (EMP0000001)"; empty when no officer is assigned. */
 function formatOfficer(name?: string, empNo?: string) {
   if (!empNo) return '';
   return name ? `${name} (${empNo})` : empNo;
+}
+
+interface StaffFieldProps {
+  /** Employee number, set by the form item. */
+  value?: string;
+  nameOf: (empNo?: string) => string | undefined;
+  disabled: boolean;
+  onSearch: () => void;
+}
+
+/** Read-only name with a magnifier that opens Staff Search (VPA020500P01). */
+function StaffField({ value, nameOf, disabled, onSearch }: StaffFieldProps) {
+  return (
+    <TextInput
+      readOnly
+      placeholder="Select Staff"
+      value={formatOfficer(nameOf(value), value)}
+      className={disabled ? undefined : styles.pickerInput}
+      suffix={<img src={search} alt="" width={16} height={16} />}
+      onClick={disabled ? undefined : onSearch}
+      onPressEnter={disabled ? undefined : onSearch}
+    />
+  );
 }
 
 function buildInitialFormState(
@@ -362,6 +412,7 @@ function buildInitialFormState(
         memberGrade: 'General',
         status: 'Active',
         termsAgreementDate: dayjs(),
+        gender: 'M',
         phoneCountry: '+84',
         idCardType: 'CCCD',
         nationality: 'VNM',
@@ -549,6 +600,12 @@ function MemberFormModalContent({
   const agentIdType = (Form.useWatch('agentIdType', form) as string | undefined) || 'CCCD';
   const phoneInput = (Form.useWatch('phone', form) as string | undefined) || '';
   const phoneCountry = (Form.useWatch('phoneCountry', form) as string | undefined) || '+84';
+  const emailInput = (Form.useWatch('email', form) as string | undefined) || '';
+  // Login ID of a new member as the server stores it: the e-mail of an organization, otherwise the phone number, where
+  // a Vietnamese number starts with 0
+  const phoneLoginId =
+    phoneCountry === '+84' && /^[1-9]\d{8,9}$/.test(phoneInput) ? `0${phoneInput}` : phoneInput;
+  const newLoginId = isOrganization ? emailInput.trim() : phoneLoginId;
   const sameAsResidence = Boolean(Form.useWatch('sameAsResidence', form));
   const foreignerAddressType =
     (Form.useWatch('foreignerAddressType', form) as 'VN' | 'OVERSEAS' | undefined) || 'VN';
@@ -563,37 +620,29 @@ function MemberFormModalContent({
   const [agentFiles, setAgentFiles] = useState<UploadedFileItem[]>(initial.agentFiles);
   const [poaFiles, setPoaFiles] = useState<UploadedFileItem[]>(initial.poaFiles);
 
-  // Staff in Charge (2026-11-23): chosen here among the sign-up officer candidates, changeable later. With the
-  // member's session the server lists the roles snapshotted for it, the same roles it checks on save.
+  // Staff in Charge (2026-11-23): chosen here among the sign-up officer candidates, changeable later
   const currentOfficerEmpNo = apiDetail?.basic?.officerEmpNo || undefined;
   // A re-submitted application may show its former Staff in Charge while nobody is assigned in the new round yet
   const isUnassignedRound = ['RECEIVE', 'ASSIGN'].includes(apiDetail?.basic?.availableAction || '');
-  const { data: officerCandidates = NO_OFFICERS, isFetching: isLoadingOfficers } =
-    useMemberApprovalCandidates(
-      visible ? MEMBER_JOIN_OFFICER_STEP : null,
-      apiDetail?.basic?.atrzHstryId ?? null,
-    );
-  const officerOptions = officerCandidates.map((c) => ({
-    value: c.empNo,
-    label: formatOfficer(c.jbpsNm ? `${c.empNm} · ${c.jbpsNm}` : c.empNm, c.empNo),
-  }));
-  // The current officer stays visible even when no longer among the candidates
-  if (currentOfficerEmpNo && !officerOptions.some((o) => o.value === currentOfficerEmpNo)) {
-    officerOptions.unshift({
-      value: currentOfficerEmpNo,
-      label: formatOfficer(apiDetail?.basic?.officerNm, currentOfficerEmpNo),
-    });
-  }
+  const [staffSearchOpen, setStaffSearchOpen] = useState(false);
+  const [pickedStaff, setPickedStaff] = useState<PickedEmployee | null>(null);
+  const staffName = (empNo?: string) =>
+    empNo === pickedStaff?.empNo ? pickedStaff?.empNm : apiDetail?.basic?.officerNm;
   const assignOfficer = useAssignMemberOfficer();
   const resendTempPassword = useResendTempPassword();
   const approveApplication = useApproveMemberApplication();
   const rejectApplication = useRejectMemberApplication();
 
-  // Membership fee: history from the server (one derived row while it keeps none); Register Payment saves at once
+  // Membership fee: history from the server (one derived row while it keeps none); Register Payment saves at once.
+  // A new member has no number yet: its payments wait here (oldest first) and are sent after the registration.
   const feeMbrNo = isEdit && member ? member.memberCode : null;
   const { data: feePayments } = useMemberFeePayments(feeMbrNo);
-  const paymentHistory = buildFeeHistoryRows(feePayments, apiDetail?.basic);
-  const registerPayment = useRegisterMembershipPayment(feeMbrNo);
+  const [draftPayments, setDraftPayments] = useState<RegisterMembershipPaymentRequest[]>([]);
+  const paymentHistory = isEdit
+    ? buildFeeHistoryRows(feePayments, apiDetail?.basic)
+    : draftPayments.map((payment, index) => draftFeeRow(payment, index + 1)).reverse();
+  const registerPayment = useRegisterMembershipPayment();
+  const terminateMembership = useTerminateMembership();
   const [payType, setPayType] = useState<'Paid' | 'Exempt'>('Paid');
   const [payStartDate, setPayStartDate] = useState<dayjs.Dayjs | null>(() =>
     nextPeriodStart(buildFeeHistoryRows(undefined, apiDetail?.basic)),
@@ -613,14 +662,14 @@ function MemberFormModalContent({
   const canReview = isPendingApplication && !!me && staffInCharge === me;
   const isRejecting = canReview && statusVal === 'Rejected';
   // A payment or exemption registered before the approval makes the applicant a Full Member at once
-  const approvedGrade: MemberGrade =
-    isEdit &&
-    (apiDetail?.basic?.mbrshpEndDt ||
+  const hasPayment = isEdit
+    ? apiDetail?.basic?.mbrshpEndDt ||
       apiDetail?.basic?.mbrshpFeeExmpYn === 'Y' ||
-      apiDetail?.basic?.mbrshpPayYn === 'Y')
-      ? 'Full'
-      : 'General';
+      apiDetail?.basic?.mbrshpPayYn === 'Y'
+    : draftPayments.length > 0;
+  const approvedGrade: MemberGrade = hasPayment ? 'Full' : 'General';
   const canChoose = canReview || !isEdit;
+  const isStaffRequired = !isEdit;
   /** Why Rejected and Active cannot be chosen */
   const reviewHint =
     isPendingApplication && !canReview && apiDetail
@@ -640,7 +689,8 @@ function MemberFormModalContent({
     label,
     value,
     disabled:
-      value !== initialGrade && !(canChoose && (value === 'Temporary' || value === approvedGrade)),
+      !(isEdit && value === initialGrade) &&
+      !(canChoose && (value === 'Temporary' || value === approvedGrade)),
   }));
   const statusOptions = (
     isEdit && !isPendingApplication
@@ -665,10 +715,18 @@ function MemberFormModalContent({
     if (value !== 'Temporary') form.setFieldValue('rejectionReason', '');
   };
   /** Another staff reviews the application: an approval or rejection chosen before is dropped. */
-  const handleStaffChange = (empNo?: string) => {
-    if (!isPendingApplication || empNo === me) return;
+  const handleStaffSelect = (staff: PickedEmployee) => {
+    setPickedStaff(staff);
+    setStaffSearchOpen(false);
+    form.setFieldValue('staffInCharge', staff.empNo);
+    form.setFields([{ name: 'staffInCharge', errors: [] }]);
+    if (!isPendingApplication || staff.empNo === me) return;
     form.setFieldsValue({ status: initialStatus, memberGrade: initialGrade, rejectionReason: '' });
   };
+  const deadlineInfo = formatDeadline(member?.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt);
+  // Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days, applications in Pending Approval only
+  const hasPaymentDeadline =
+    serverGrdCd === 'T' && serverSttsCd === 'P' && deadlineInfo.text !== '-';
   // The opening screen may not know these values (Approval Management)
   const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
   const signUpChannel =
@@ -678,7 +736,10 @@ function MemberFormModalContent({
   const isTemporaryApplicant =
     serverGrdCd === 'T' && (serverSttsCd === 'P' || serverSttsCd === 'U');
   const canRegisterPayment =
-    isEdit && !isLockedReadOnly && (serverSttsCd === 'S' || isTemporaryApplicant);
+    !isEdit || (!isLockedReadOnly && (serverSttsCd === 'S' || isTemporaryApplicant));
+  // The server ends only the running period of an active Full Member who is not exempt for life
+  const canTerminate =
+    serverSttsCd === 'S' && serverGrdCd === 'F' && apiDetail?.basic?.mbrshpFeeExmpYn !== 'Y';
   // Effective / reissue date: editable only once the backend stores it (schema/44); otherwise it would be dropped
   const canEditEffectiveDate = isEdit && apiDetail?.corporate?.efctDtEnabled === true;
 
@@ -787,8 +848,8 @@ function MemberFormModalContent({
   };
 
   const handleMemberTypeChange = (nextType: MemberType) => {
-    const prevType = form.getFieldValue('memberType');
-    if (prevType === nextType) return;
+    // The select has changed already: it goes back until the change is confirmed
+    form.setFieldValue('memberType', memberType);
     dialog.confirm({
       title: t('messages.member.form.changeMemberTypeTitle'),
       content: t('messages.member.form.changeMemberTypeConfirm'),
@@ -796,7 +857,7 @@ function MemberFormModalContent({
         form.setFieldsValue({
           memberType: nextType,
           idCardType: nextType === 'Foreigner' ? 'PSPT' : 'CCCD',
-          nationality: nextType === 'General' ? 'VNM' : '',
+          nationality: nextType === 'General' ? 'VNM' : undefined,
           fullName: undefined,
           dateOfBirth: null,
           idNumber: undefined,
@@ -816,6 +877,7 @@ function MemberFormModalContent({
   };
 
   const handleIdCardTypeChange = (nextIdType: string) => {
+    form.setFieldValue('idCardType', idCardType);
     dialog.confirm({
       title: t('messages.member.form.changeIdTypeTitle'),
       content: t('messages.member.form.changeIdTypeConfirm'),
@@ -875,18 +937,13 @@ function MemberFormModalContent({
     });
   };
 
+  const canAddPayment = Boolean(payStartDate && (payType === 'Exempt' || payDate));
+
   const handleRegisterPayment = async () => {
-    if (!feeMbrNo) return;
-    if (!payStartDate) {
-      toast.error(t('messages.member.form.payStartDateRequired'));
-      return;
-    }
-    if (payType === 'Paid' && !payDate) {
-      toast.error(t('messages.member.form.payDateRequired'));
-      return;
-    }
+    if (!payStartDate || !canAddPayment) return;
     const endD = payStartDate.add(1, 'year').subtract(1, 'day');
     const overlaps = paymentHistory.some((row) => {
+      if (row.type === 'Terminated') return false;
       const rStart = dayjs(row.startDate, 'DD-MM-YYYY', true);
       const rEnd = dayjs(row.endDate, 'DD-MM-YYYY', true);
       if (!rStart.isValid() || !rEnd.isValid()) return false;
@@ -896,12 +953,26 @@ function MemberFormModalContent({
       toast.error(t('messages.member.form.periodOverlap'));
       return;
     }
+    const request: RegisterMembershipPaymentRequest = {
+      payType: payType === 'Exempt' ? 'EXEMPT' : 'PAID',
+      periodStartDate: payStartDate.format('YYYY-MM-DD'),
+      paymentDate: payType === 'Exempt' ? undefined : payDate?.format('YYYY-MM-DD'),
+    };
+    const resetInputs = () => {
+      setPayType('Paid');
+      setPayStartDate(endD.add(1, 'day'));
+      setPayDate(dayjs());
+    };
+    if (!feeMbrNo) {
+      setDraftPayments((prev) =>
+        [...prev, request].sort((a, b) => a.periodStartDate.localeCompare(b.periodStartDate)),
+      );
+      if (memberGrade !== 'Temporary') form.setFieldValue('memberGrade', 'Full');
+      resetInputs();
+      return;
+    }
     try {
-      await registerPayment.mutateAsync({
-        payType: payType === 'Exempt' ? 'EXEMPT' : 'PAID',
-        periodStartDate: payStartDate.format('YYYY-MM-DD'),
-        paymentDate: payType === 'Exempt' ? undefined : payDate!.format('YYYY-MM-DD'),
-      });
+      await registerPayment.mutateAsync({ mbrNo: feeMbrNo, request });
       if (isTemporaryApplicant) {
         // A Temporary member stays T and becomes Full once its documents pass
         toast.success(t('messages.member.form.paymentRegisteredTemporary'));
@@ -909,8 +980,7 @@ function MemberFormModalContent({
         toast.success(t('messages.member.form.paymentRegistered'));
         form.setFieldValue('memberGrade', 'Full');
       }
-      setPayStartDate(endD.add(1, 'day'));
-      setPayDate(dayjs());
+      resetInputs();
     } catch (err) {
       // The server checks the overlap too (MBR016), e.g. when the history was changed in another tab
       toast.error(
@@ -919,6 +989,33 @@ function MemberFormModalContent({
           : errorMessage(err),
       );
     }
+  };
+
+  /** A payment not saved yet is only taken off the list. */
+  const handleRemoveDraftPayment = (row: FeeHistoryRow) => {
+    const next = draftPayments.filter((_, index) => index + 1 !== row.no);
+    setDraftPayments(next);
+    setPayStartDate(nextPeriodStart(next.map((payment, index) => draftFeeRow(payment, index + 1))));
+    if (next.length === 0 && memberGrade === 'Full') form.setFieldValue('memberGrade', 'General');
+  };
+
+  const handleTerminate = () => {
+    if (!feeMbrNo) return;
+    dialog.confirm({
+      title: t('messages.member.form.terminateTitle'),
+      content: t('messages.member.form.terminateConfirm'),
+      okText: 'Terminate',
+      onOk: async () => {
+        try {
+          await terminateMembership.mutateAsync(feeMbrNo);
+          toast.success(t('messages.member.form.membershipTerminated'));
+          form.setFieldValue('memberGrade', 'General');
+          setPayStartDate(dayjs());
+        } catch (err) {
+          toast.error(errorMessage(err));
+        }
+      },
+    });
   };
 
   const handleSubmit = async () => {
@@ -944,13 +1041,13 @@ function MemberFormModalContent({
           sgdnMbrCd: values.sgdnMbrCd?.trim() || undefined,
           trmsAgreDmy: values.termsAgreementDate?.format('DDMMYYYY'),
           regSessionId: documentSession.current?.id,
-          lgnId: values.phone,
+          lgnId: newLoginId,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
           mbrEmlAddr: values.email,
           mbrNm: isOrganization ? values.companyName : values.fullName,
           contact: { phoneNumber: values.phone, email: values.email },
-          account: { loginId: values.phone },
+          account: { loginId: newLoginId },
           ...(isOrganization
             ? {
                 mstNo: values.mstNo,
@@ -1051,6 +1148,7 @@ function MemberFormModalContent({
             name: values.fullName || values.companyName,
           }),
         );
+        if (created?.mbrNo) await saveDraftPayments(created.mbrNo);
         // Not received yet: the server receives the application and hands it to the officer at once
         if (created?.mbrNo && values.staffInCharge)
           await saveOfficer(created.mbrNo, values.staffInCharge);
@@ -1207,6 +1305,15 @@ function MemberFormModalContent({
     }
   };
 
+  /** Oldest period first. The member is registered already: a refused payment is reported, not thrown. */
+  const saveDraftPayments = async (mbrNo: string) => {
+    try {
+      for (const request of draftPayments) await registerPayment.mutateAsync({ mbrNo, request });
+    } catch (err) {
+      toast.error(t('messages.member.form.paymentNotRegistered', { error: errorMessage(err) }));
+    }
+  };
+
   /** The member itself is saved already: a refused officer change is reported, not thrown. */
   const saveOfficer = async (mbrNo: string, assigneeEmpNo: string) => {
     try {
@@ -1245,13 +1352,7 @@ function MemberFormModalContent({
     }
   };
 
-  const deadlineInfo = formatDeadline(member?.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt);
-  // Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days, applications in Pending Approval only
-  const hasPaymentDeadline =
-    serverGrdCd === 'T' && serverSttsCd === 'P' && deadlineInfo.text !== '-';
-  const computedPayEndDate = payStartDate
-    ? payStartDate.add(1, 'year').subtract(1, 'day').format('DD-MM-YYYY')
-    : '-';
+  const payEndDate = payStartDate ? payStartDate.add(1, 'year').subtract(1, 'day') : null;
 
   return (
     <>
@@ -1279,11 +1380,14 @@ function MemberFormModalContent({
                 {/* AI OCR Auto-fill Banner */}
                 {!isLockedReadOnly && (
                   <div className={styles.ocrBanner}>
+                    <span className={styles.ocrIcon}>
+                      <img src={aiEditSpark} alt="" width={16} height={16} />
+                    </span>
                     <div className={styles.ocrTextGroup}>
                       <span className={styles.ocrTitle}>AI OCR Auto-fill</span>
-                      <span className={styles.ocrGuide}>
+                      <span>
                         Attach a document to review the recognized values and apply them to the
-                        form. (JPG, PNG, PDF up to 10MB)
+                        form.
                       </span>
                     </div>
                     <Upload
@@ -1295,9 +1399,7 @@ function MemberFormModalContent({
                         return false;
                       }}
                     >
-                      <ActionButton type="primary" icon={<UploadOutlined />} loading={isUploading}>
-                        Attach Document
-                      </ActionButton>
+                      <ActionButton loading={isUploading}>Attach Document</ActionButton>
                     </Upload>
                   </div>
                 )}
@@ -1310,11 +1412,18 @@ function MemberFormModalContent({
                   </div>
                   <div className={styles.tableContainer}>
                     <table className={styles.detailTable}>
+                      <FormColumns />
                       <tbody>
                         <tr>
                           <td className={styles.labelCell}>Member Code</td>
                           <td className={styles.valueCell}>
-                            {isEdit ? member?.memberCode || '-' : 'Auto-assigned on registration'}
+                            {isEdit ? (
+                              member?.memberCode || '-'
+                            ) : (
+                              <span className={styles.autoText}>
+                                Assigned automatically on registration
+                              </span>
+                            )}
                           </td>
                           <td className={styles.labelCell}>SGDN Member Code</td>
                           <td className={styles.valueCell}>
@@ -1328,7 +1437,7 @@ function MemberFormModalContent({
                                 },
                               ]}
                             >
-                              <TextInput placeholder="Enter SGDN Member Code" />
+                              <TextInput />
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
@@ -1421,11 +1530,15 @@ function MemberFormModalContent({
                         <tr>
                           <td className={styles.labelCell}>Approval Date</td>
                           <td className={styles.valueCell}>
-                            {memberGrade === 'Temporary'
-                              ? '-'
-                              : approvalDate
-                                ? approvalDate.format('DD-MM-YYYY')
-                                : 'Auto-assigned on save'}
+                            {memberGrade === 'Temporary' ? (
+                              '-'
+                            ) : approvalDate ? (
+                              approvalDate.format('DD-MM-YYYY')
+                            ) : (
+                              <span className={styles.autoText}>
+                                Assigned automatically on change to General Member
+                              </span>
+                            )}
                           </td>
                           <td className={styles.labelCell}>
                             Terms Agreement Date<span className={styles.requiredMark}>*</span>
@@ -1443,6 +1556,7 @@ function MemberFormModalContent({
                             >
                               <AppDatePicker
                                 format="DD-MM-YYYY"
+                                placeholder="DD-MM-YYYY"
                                 className="w-full"
                                 disabledDate={(d) => d.isAfter(dayjs(), 'day')}
                               />
@@ -1450,31 +1564,24 @@ function MemberFormModalContent({
                           </td>
                           <td className={styles.labelCell}>
                             Staff in Charge
-                            {!isEdit && <span className={styles.requiredMark}>*</span>}
+                            {isStaffRequired && <span className={styles.requiredMark}>*</span>}
                           </td>
                           <td className={styles.valueCell}>
                             {/* Saved through the assignee API after the member itself (officer gets an e-mail) */}
                             <Form.Item
                               name="staffInCharge"
                               className={styles.formItemCompact}
-                              rules={
-                                isEdit
-                                  ? []
-                                  : [
-                                      {
-                                        required: true,
-                                        message: t('messages.member.form.officerRequired'),
-                                      },
-                                    ]
-                              }
+                              rules={[
+                                {
+                                  required: isStaffRequired,
+                                  message: t('messages.member.form.officerRequired'),
+                                },
+                              ]}
                             >
-                              <AppSelect<string>
-                                showSearch
-                                optionFilterProp="label"
-                                placeholder={isEdit ? 'Not assigned yet' : 'Select Staff in Charge'}
-                                loading={isLoadingOfficers}
-                                onChange={(val) => handleStaffChange(val as string | undefined)}
-                                options={officerOptions}
+                              <StaffField
+                                nameOf={staffName}
+                                disabled={isLockedReadOnly}
+                                onSearch={() => setStaffSearchOpen(true)}
                               />
                             </Form.Item>
                           </td>
@@ -1498,10 +1605,8 @@ function MemberFormModalContent({
                               >
                                 <TextArea
                                   disabled={!isRejecting}
-                                  rows={2}
+                                  autoSize={{ minRows: 1, maxRows: 6 }}
                                   maxLength={500}
-                                  showCount
-                                  placeholder="Enter rejection reason (up to 500 characters)"
                                 />
                               </Form.Item>
                             </td>
@@ -1528,11 +1633,6 @@ function MemberFormModalContent({
                     </div>
                   )}
 
-                  {!isEdit && (
-                    <div className={styles.emptyHistory}>
-                      {t('messages.member.form.noRegisterHistoryHint')}
-                    </div>
-                  )}
                   {isEdit && !isLockedReadOnly && !canRegisterPayment && (
                     <div className={styles.emptyHistory}>
                       {t('messages.member.form.cannotRegisterPaymentHint')}
@@ -1540,85 +1640,123 @@ function MemberFormModalContent({
                   )}
                   {canRegisterPayment && (
                     <>
-                      <div className={styles.subSectionTitle}>Register Payment</div>
-                      <div className={styles.paymentFormBox}>
-                        <div>
-                          <div className="text-[12px] text-gray-700 mb-1">Type</div>
-                          <AppRadio.Group
-                            value={payType}
-                            onChange={(e) => setPayType(e.target.value)}
-                            options={[
-                              { label: 'Paid', value: 'Paid' },
-                              { label: 'Exempt', value: 'Exempt' },
-                            ]}
-                          />
-                        </div>
-                        <div>
-                          <div className="text-[12px] text-gray-700 mb-1">Membership Period</div>
-                          <div className={styles.inlineGroup}>
-                            <AppDatePicker
-                              format="DD-MM-YYYY"
-                              value={payStartDate}
-                              onChange={setPayStartDate}
-                            />
-                            <span>~</span>
-                            <span>{computedPayEndDate}</span>
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[12px] text-gray-700 mb-1">Payment Date</div>
-                          <AppDatePicker
-                            format="DD-MM-YYYY"
-                            value={payType === 'Exempt' ? null : payDate}
-                            disabled={payType === 'Exempt'}
-                            onChange={setPayDate}
-                            className="w-full"
-                          />
-                        </div>
+                      <div className={styles.subHeaderRow}>
+                        <span className={styles.subSectionTitle}>Register Payment</span>
                         <ActionButton
-                          type="primary"
-                          disabled={registerPayment.isPending}
+                          className="ml-auto"
+                          disabled={!canAddPayment || registerPayment.isPending}
                           onClick={() => void handleRegisterPayment()}
                         >
                           Register Payment
                         </ActionButton>
+                      </div>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <FormColumns />
+                          <tbody>
+                            <tr>
+                              <td className={styles.labelCell}>Type</td>
+                              <td className={styles.valueCell}>
+                                <AppRadio.Group
+                                  value={payType}
+                                  onChange={(e) => setPayType(e.target.value)}
+                                  options={[
+                                    { label: 'Paid', value: 'Paid' },
+                                    { label: 'Exempt', value: 'Exempt' },
+                                  ]}
+                                />
+                              </td>
+                              <td className={styles.labelCell}>Membership Period</td>
+                              <td className={styles.valueCell} colSpan={3}>
+                                <div className={styles.inlineGroup}>
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    value={payStartDate}
+                                    onChange={setPayStartDate}
+                                  />
+                                  <span>~</span>
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    value={payEndDate}
+                                    disabled
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className={styles.labelCell}>Payment Date</td>
+                              <td className={styles.valueCell}>
+                                <AppDatePicker
+                                  format="DD-MM-YYYY"
+                                  placeholder="DD-MM-YYYY"
+                                  value={payType === 'Exempt' ? null : payDate}
+                                  disabled={payType === 'Exempt'}
+                                  onChange={setPayDate}
+                                  className="w-full"
+                                />
+                              </td>
+                              <td className={styles.blankCell} colSpan={4} />
+                            </tr>
+                          </tbody>
+                        </table>
                       </div>
                     </>
                   )}
 
                   <div className={styles.subSectionTitle}>Payment History</div>
                   <div className={styles.tableContainer}>
-                    {paymentHistory.length > 0 ? (
-                      <table className={styles.historyTable}>
-                        <thead>
-                          <tr>
-                            <th className="w-[60px]">No</th>
-                            <th className="w-[140px]">Type</th>
-                            <th>Membership Period</th>
-                            <th className="w-[140px]">Payment Date</th>
+                    <table className={styles.historyTable}>
+                      <thead>
+                        <tr>
+                          <th className="w-[80px]">No</th>
+                          <th className="w-[135px]">Type</th>
+                          <th>Membership Period</th>
+                          <th className="w-[130px]">Payment Date</th>
+                          <th className="w-[130px]">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paymentHistory.map((row) => (
+                          <tr key={row.no}>
+                            <td className="text-center">{row.no}</td>
+                            <td>{row.type}</td>
+                            <td>
+                              <span className={row.isCurrent ? 'font-semibold' : undefined}>
+                                {`${row.startDate} ~ ${row.endDate}`}
+                              </span>
+                              {row.isCurrent && (
+                                <span className={styles.currentBadge}>Current</span>
+                              )}
+                            </td>
+                            <td className="text-center">{row.paymentDate}</td>
+                            <td className="text-center">
+                              {!isEdit && (
+                                <ActionButton onClick={() => handleRemoveDraftPayment(row)}>
+                                  {row.isCurrent ? 'Terminate' : 'Delete'}
+                                </ActionButton>
+                              )}
+                              {isEdit && row.isCurrent && canTerminate && (
+                                <ActionButton
+                                  disabled={terminateMembership.isPending}
+                                  onClick={handleTerminate}
+                                >
+                                  Terminate
+                                </ActionButton>
+                              )}
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {paymentHistory.map((row) => (
-                            <tr key={row.no}>
-                              <td className="text-center">{row.no}</td>
-                              <td className="text-center">{row.type}</td>
-                              <td className="text-center">
-                                <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                                {row.isCurrent && (
-                                  <span className={styles.currentBadge}>Current</span>
-                                )}
-                              </td>
-                              <td className="text-center">{row.paymentDate}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    ) : (
-                      <div className={styles.emptyHistory}>
-                        {t('messages.member.form.noMembershipHistory')}
-                      </div>
-                    )}
+                        ))}
+                        {paymentHistory.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="text-center">
+                              {t('messages.member.form.noMembershipHistory')}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
@@ -1646,15 +1784,19 @@ function MemberFormModalContent({
                   </div>
                   <div className={styles.tableContainer}>
                     <table className={styles.detailTable}>
+                      <FormColumns />
                       <tbody>
                         <tr>
                           <td className={styles.labelCell}>Login ID</td>
                           <td className={styles.valueCell}>
-                            {isEdit
-                              ? apiDetail?.account?.lgnId || member?.loginId || '-'
-                              : phoneInput
-                                ? `${phoneCountry}${phoneInput}`
-                                : 'Auto-set to Phone Number'}
+                            <TextInput
+                              readOnly
+                              value={
+                                isEdit
+                                  ? apiDetail?.account?.lgnId || member?.loginId || '-'
+                                  : newLoginId
+                              }
+                            />
                           </td>
                           <td className={styles.labelCell}>
                             Phone Number<span className={styles.requiredMark}>*</span>
@@ -1686,7 +1828,6 @@ function MemberFormModalContent({
                                 ]}
                               >
                                 <TextInput
-                                  placeholder="Digits only"
                                   onChange={(e) => {
                                     form.setFieldValue('phone', e.target.value.replace(/\D/g, ''));
                                   }}
@@ -1695,7 +1836,8 @@ function MemberFormModalContent({
                             </div>
                           </td>
                           <td className={styles.labelCell}>
-                            Email Address<span className={styles.requiredMark}>*</span>
+                            {isOrganization ? 'Representative Email' : 'Email Address'}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             <Form.Item
@@ -1709,7 +1851,7 @@ function MemberFormModalContent({
                                 { type: 'email', message: t('messages.member.form.emailInvalid') },
                               ]}
                             >
-                              <TextInput placeholder="example@domain.com" />
+                              <TextInput />
                             </Form.Item>
                           </td>
                         </tr>
@@ -1728,28 +1870,8 @@ function MemberFormModalContent({
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
-                            <tr>
-                              <td className={styles.labelCell}>
-                                ID Card Type<span className={styles.requiredMark}>*</span>
-                              </td>
-                              <td className={styles.valueCell} colSpan={5}>
-                                {isForeigner ? (
-                                  <span>Passport</span>
-                                ) : (
-                                  <Form.Item name="idCardType" className={styles.formItemCompact}>
-                                    <AppRadio.Group
-                                      onChange={(e) => handleIdCardTypeChange(e.target.value)}
-                                      options={[
-                                        { label: 'CCCD', value: 'CCCD' },
-                                        { label: 'CMND', value: 'CMND' },
-                                        { label: 'Passport', value: 'PSPT' },
-                                      ]}
-                                    />
-                                  </Form.Item>
-                                )}
-                              </td>
-                            </tr>
                             <tr>
                               <td className={styles.labelCell}>
                                 Full Name<span className={styles.requiredMark}>*</span>
@@ -1765,7 +1887,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Full Name" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -1782,7 +1904,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    className="w-full"
+                                  />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -1826,7 +1952,7 @@ function MemberFormModalContent({
                                   >
                                     <AppSelect
                                       showSearch
-                                      placeholder="Select Nationality"
+                                      placeholder="Select"
                                       options={[
                                         { label: 'Korea (KOR)', value: 'KOR' },
                                         { label: 'Japan (JPN)', value: 'JPN' },
@@ -1837,9 +1963,36 @@ function MemberFormModalContent({
                                     />
                                   </Form.Item>
                                 ) : (
-                                  <span>Vietnamese</span>
+                                  <TextInput readOnly value="Vietnamese" />
                                 )}
                               </td>
+                              <td className={styles.labelCell}>
+                                ID Card Type<span className={styles.requiredMark}>*</span>
+                              </td>
+                              <td className={styles.valueCell}>
+                                {isForeigner ? (
+                                  <AppRadio.Group
+                                    value="PSPT"
+                                    options={[
+                                      { label: 'CCCD', value: 'CCCD', disabled: true },
+                                      { label: 'CMND', value: 'CMND', disabled: true },
+                                      { label: 'Passport', value: 'PSPT' },
+                                    ]}
+                                  />
+                                ) : (
+                                  <Form.Item name="idCardType" className={styles.formItemCompact}>
+                                    <AppRadio.Group
+                                      onChange={(e) => handleIdCardTypeChange(e.target.value)}
+                                      options={[
+                                        { label: 'CCCD', value: 'CCCD' },
+                                        { label: 'CMND', value: 'CMND' },
+                                        { label: 'Passport', value: 'PSPT' },
+                                      ]}
+                                    />
+                                  </Form.Item>
+                                )}
+                              </td>
+
                               <td className={styles.labelCell}>
                                 ID Card Number<span className={styles.requiredMark}>*</span>
                               </td>
@@ -1878,9 +2031,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Enter ID Card Number" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
+                            </tr>
+                            <tr>
                               <td className={styles.labelCell}>
                                 Issuing Authority<span className={styles.requiredMark}>*</span>
                               </td>
@@ -1895,17 +2050,16 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Issuing Authority" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
-                            </tr>
-                            <tr>
+
                               <td className={styles.labelCell}>
                                 Issue Date<span className={styles.requiredMark}>*</span>
                               </td>
                               <td
                                 className={styles.valueCell}
-                                colSpan={idCardType === 'CMND' ? 5 : 1}
+                                colSpan={idCardType === 'CMND' ? 3 : 1}
                               >
                                 <Form.Item
                                   name="issueDate"
@@ -1917,7 +2071,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    className="w-full"
+                                  />
                                 </Form.Item>
                               </td>
                               {idCardType !== 'CMND' && (
@@ -1925,7 +2083,7 @@ function MemberFormModalContent({
                                   <td className={styles.labelCell}>
                                     Expiry Date<span className={styles.requiredMark}>*</span>
                                   </td>
-                                  <td className={styles.valueCell} colSpan={3}>
+                                  <td className={styles.valueCell}>
                                     <Form.Item
                                       name="expiryDate"
                                       className={styles.formItemCompact}
@@ -1936,28 +2094,32 @@ function MemberFormModalContent({
                                         },
                                       ]}
                                     >
-                                      <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                      <AppDatePicker
+                                        format="DD-MM-YYYY"
+                                        placeholder="DD-MM-YYYY"
+                                        className="w-full"
+                                      />
                                     </Form.Item>
                                   </td>
                                 </>
                               )}
                             </tr>
-                            <AttachmentFieldRow
-                              files={idFiles}
-                              guideText={
-                                idCardType === 'PSPT'
-                                  ? t('messages.member.form.passportGuide')
-                                  : t('messages.member.form.idCardGuide')
-                              }
-                              disabled={isLockedReadOnly}
-                              uploading={isUploading}
-                              onUpload={(f) => validateAndUpload(f, 'id', true)}
-                              onRemove={(idx) => handleRemoveFile('id', idx)}
-                              onOpen={handleOpenAttachment}
-                            />
                           </tbody>
                         </table>
                       </div>
+                      <AttachmentBlock
+                        files={idFiles}
+                        guideText={
+                          idCardType === 'PSPT'
+                            ? t('messages.member.form.passportGuide')
+                            : t('messages.member.form.idCardGuide')
+                        }
+                        disabled={isLockedReadOnly}
+                        uploading={isUploading}
+                        onUpload={(f) => validateAndUpload(f, 'id', true)}
+                        onRemove={(idx) => handleRemoveFile('id', idx)}
+                        onOpen={handleOpenAttachment}
+                      />
                     </div>
 
                     <div className={styles.section}>
@@ -1989,6 +2151,7 @@ function MemberFormModalContent({
                               <div className={styles.subSectionTitle}>Vietnam Address</div>
                               <div className={styles.tableContainer}>
                                 <table className={styles.detailTable}>
+                                  <FormColumns />
                                   <tbody>
                                     <CascadedAddressRows
                                       form={form}
@@ -2004,12 +2167,13 @@ function MemberFormModalContent({
                               <div className={styles.subSectionTitle}>Overseas Address</div>
                               <div className={styles.tableContainer}>
                                 <table className={styles.detailTable}>
+                                  <FormColumns />
                                   <tbody>
                                     <tr>
                                       <td className={styles.labelCell}>
                                         Address<span className={styles.requiredMark}>*</span>
                                       </td>
-                                      <td className={styles.valueCell}>
+                                      <td className={styles.valueCell} colSpan={5}>
                                         <Form.Item
                                           name="overseasAddress"
                                           className={styles.formItemCompact}
@@ -2035,6 +2199,7 @@ function MemberFormModalContent({
                           <div className={styles.subSectionTitle}>Place of Origin</div>
                           <div className={styles.tableContainer}>
                             <table className={styles.detailTable}>
+                              <FormColumns />
                               <tbody>
                                 <CascadedAddressRows
                                   form={form}
@@ -2051,6 +2216,7 @@ function MemberFormModalContent({
                           <div className={styles.subSectionTitle}>Place of Residence</div>
                           <div className={styles.tableContainer}>
                             <table className={styles.detailTable}>
+                              <FormColumns />
                               <tbody>
                                 <CascadedAddressRows
                                   form={form}
@@ -2062,7 +2228,7 @@ function MemberFormModalContent({
                           </div>
 
                           <div className={styles.subHeaderRow}>
-                            <div className={`${styles.subSectionTitle} m-0!`}>Place of Origin</div>
+                            <span className={styles.subSectionTitle}>Place of Origin</span>
                             <Form.Item
                               name="sameAsResidence"
                               valuePropName="checked"
@@ -2075,6 +2241,7 @@ function MemberFormModalContent({
                           </div>
                           <div className={styles.tableContainer}>
                             <table className={styles.detailTable}>
+                              <FormColumns />
                               <tbody>
                                 <CascadedAddressRows
                                   form={form}
@@ -2100,6 +2267,7 @@ function MemberFormModalContent({
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>
@@ -2116,11 +2284,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Company Name" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Charter Capital (VND)<span className={styles.requiredMark}>*</span>
+                                Charter Capital<span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2134,9 +2302,6 @@ function MemberFormModalContent({
                                   ]}
                                 >
                                   <TextInput
-                                    placeholder={t('common.exampleValue', {
-                                      value: '10.000.000.000',
-                                    })}
                                     suffix="VND"
                                     onChange={(e) => {
                                       form.setFieldValue(
@@ -2152,7 +2317,7 @@ function MemberFormModalContent({
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="legalDocType" className={styles.formItemCompact}>
-                                  <AppSelect
+                                  <AppRadio.Group
                                     options={[
                                       { label: 'Business Registration Certificate', value: 'B' },
                                       { label: 'Investment Registration Certificate', value: 'I' },
@@ -2180,7 +2345,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="10 or 13 digits" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -2197,7 +2362,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Issuing Authority" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -2214,7 +2379,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    className="w-full"
+                                  />
                                 </Form.Item>
                               </td>
                             </tr>
@@ -2226,7 +2395,11 @@ function MemberFormModalContent({
                                     name="corpEffectiveDate"
                                     className={styles.formItemCompact}
                                   >
-                                    <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                    <AppDatePicker
+                                      format="DD-MM-YYYY"
+                                      placeholder="DD-MM-YYYY"
+                                      className="w-full"
+                                    />
                                   </Form.Item>
                                 </td>
                               </tr>
@@ -2247,7 +2420,7 @@ function MemberFormModalContent({
                                       },
                                     ]}
                                   >
-                                    <TextInput placeholder="Enter Project Code" />
+                                    <TextInput />
                                   </Form.Item>
                                 </td>
                               </tr>
@@ -2259,23 +2432,24 @@ function MemberFormModalContent({
                       <div className={styles.subSectionTitle}>Company Address</div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <CascadedAddressRows
                               form={form}
                               prefix="corpAddr"
                               disabled={isLockedReadOnly}
                             />
-                            <AttachmentFieldRow
-                              files={corpFiles}
-                              disabled={isLockedReadOnly}
-                              uploading={isUploading}
-                              onUpload={(f) => validateAndUpload(f, 'corp', true)}
-                              onRemove={(idx) => handleRemoveFile('corp', idx)}
-                              onOpen={handleOpenAttachment}
-                            />
                           </tbody>
                         </table>
                       </div>
+                      <AttachmentBlock
+                        files={corpFiles}
+                        disabled={isLockedReadOnly}
+                        uploading={isUploading}
+                        onUpload={(f) => validateAndUpload(f, 'corp', true)}
+                        onRemove={(idx) => handleRemoveFile('corp', idx)}
+                        onOpen={handleOpenAttachment}
+                      />
                     </div>
 
                     <div className={styles.section}>
@@ -2287,6 +2461,7 @@ function MemberFormModalContent({
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>
@@ -2303,13 +2478,13 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Full Name" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
                                 Position<span className={styles.requiredMark}>*</span>
                               </td>
-                              <td className={styles.valueCell} colSpan={3}>
+                              <td className={styles.valueCell}>
                                 <Form.Item
                                   name="legalRepPosition"
                                   className={styles.formItemCompact}
@@ -2320,9 +2495,10 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Position" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
+                              <td className={styles.blankCell} colSpan={2} />
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
@@ -2330,7 +2506,7 @@ function MemberFormModalContent({
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="legalRepIdType" className={styles.formItemCompact}>
-                                  <AppSelect
+                                  <AppRadio.Group
                                     options={[
                                       { label: 'CCCD', value: 'CCCD' },
                                       { label: 'CMND', value: 'CMND' },
@@ -2353,7 +2529,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="ID Card Number" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -2370,7 +2546,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput placeholder="Issuing Authority" />
+                                  <TextInput />
                                 </Form.Item>
                               </td>
                             </tr>
@@ -2392,7 +2568,11 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                  <AppDatePicker
+                                    format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
+                                    className="w-full"
+                                  />
                                 </Form.Item>
                               </td>
                               {legalRepIdType !== 'CMND' && (
@@ -2400,7 +2580,7 @@ function MemberFormModalContent({
                                   <td className={styles.labelCell}>
                                     Expiry Date<span className={styles.requiredMark}>*</span>
                                   </td>
-                                  <td className={styles.valueCell} colSpan={3}>
+                                  <td className={styles.valueCell}>
                                     <Form.Item
                                       name="legalRepExpiryDate"
                                       className={styles.formItemCompact}
@@ -2411,9 +2591,14 @@ function MemberFormModalContent({
                                         },
                                       ]}
                                     >
-                                      <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                                      <AppDatePicker
+                                        format="DD-MM-YYYY"
+                                        placeholder="DD-MM-YYYY"
+                                        className="w-full"
+                                      />
                                     </Form.Item>
                                   </td>
+                                  <td className={styles.blankCell} colSpan={2} />
                                 </>
                               )}
                             </tr>
@@ -2424,6 +2609,7 @@ function MemberFormModalContent({
                       <div className={styles.subSectionTitle}>Legal Representative Address</div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <CascadedAddressRows
                               form={form}
@@ -2444,6 +2630,7 @@ function MemberFormModalContent({
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>Applied by Legal Representative</td>
@@ -2461,7 +2648,7 @@ function MemberFormModalContent({
                               <td className={styles.labelCell}>
                                 Full Name<span className={styles.requiredMark}>*</span>
                               </td>
-                              <td className={styles.valueCell} colSpan={3}>
+                              <td className={styles.valueCell}>
                                 <Form.Item
                                   name="agentName"
                                   className={styles.formItemCompact}
@@ -2472,12 +2659,10 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput
-                                    disabled={selfApplyYn === 'Y'}
-                                    placeholder="Full Name"
-                                  />
+                                  <TextInput disabled={selfApplyYn === 'Y'} />
                                 </Form.Item>
                               </td>
+                              <td className={styles.blankCell} colSpan={2} />
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
@@ -2485,7 +2670,7 @@ function MemberFormModalContent({
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="agentIdType" className={styles.formItemCompact}>
-                                  <AppSelect
+                                  <AppRadio.Group
                                     disabled={selfApplyYn === 'Y'}
                                     options={[
                                       { label: 'CCCD', value: 'CCCD' },
@@ -2509,10 +2694,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput
-                                    disabled={selfApplyYn === 'Y'}
-                                    placeholder="ID Card Number"
-                                  />
+                                  <TextInput disabled={selfApplyYn === 'Y'} />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
@@ -2529,10 +2711,7 @@ function MemberFormModalContent({
                                     },
                                   ]}
                                 >
-                                  <TextInput
-                                    disabled={selfApplyYn === 'Y'}
-                                    placeholder="Issuing Authority"
-                                  />
+                                  <TextInput disabled={selfApplyYn === 'Y'} />
                                 </Form.Item>
                               </td>
                             </tr>
@@ -2557,6 +2736,7 @@ function MemberFormModalContent({
                                   <AppDatePicker
                                     disabled={selfApplyYn === 'Y'}
                                     format="DD-MM-YYYY"
+                                    placeholder="DD-MM-YYYY"
                                     className="w-full"
                                   />
                                 </Form.Item>
@@ -2566,7 +2746,7 @@ function MemberFormModalContent({
                                   <td className={styles.labelCell}>
                                     Expiry Date<span className={styles.requiredMark}>*</span>
                                   </td>
-                                  <td className={styles.valueCell} colSpan={3}>
+                                  <td className={styles.valueCell}>
                                     <Form.Item
                                       name="agentExpiryDate"
                                       className={styles.formItemCompact}
@@ -2580,10 +2760,12 @@ function MemberFormModalContent({
                                       <AppDatePicker
                                         disabled={selfApplyYn === 'Y'}
                                         format="DD-MM-YYYY"
+                                        placeholder="DD-MM-YYYY"
                                         className="w-full"
                                       />
                                     </Form.Item>
                                   </td>
+                                  <td className={styles.blankCell} colSpan={2} />
                                 </>
                               )}
                             </tr>
@@ -2594,23 +2776,24 @@ function MemberFormModalContent({
                       <div className={styles.subSectionTitle}>Contact Person Address</div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <FormColumns />
                           <tbody>
                             <CascadedAddressRows
                               form={form}
                               prefix="agentAddr"
                               disabled={isLockedReadOnly || selfApplyYn === 'Y'}
                             />
-                            <AttachmentFieldRow
-                              files={agentFiles}
-                              disabled={isLockedReadOnly}
-                              uploading={isUploading}
-                              onUpload={(f) => validateAndUpload(f, 'agent')}
-                              onRemove={(idx) => handleRemoveFile('agent', idx)}
-                              onOpen={handleOpenAttachment}
-                            />
                           </tbody>
                         </table>
                       </div>
+                      <AttachmentBlock
+                        files={agentFiles}
+                        disabled={isLockedReadOnly}
+                        uploading={isUploading}
+                        onUpload={(f) => validateAndUpload(f, 'agent')}
+                        onRemove={(idx) => handleRemoveFile('agent', idx)}
+                        onOpen={handleOpenAttachment}
+                      />
                     </div>
 
                     <div className={styles.section}>
@@ -2618,21 +2801,15 @@ function MemberFormModalContent({
                         <span className={styles.sectionBadge}>7</span>
                         <span className={styles.sectionTitle}>Power of Attorney</span>
                       </div>
-                      <div className={styles.tableContainer}>
-                        <table className={styles.detailTable}>
-                          <tbody>
-                            <AttachmentFieldRow
-                              files={poaFiles}
-                              required={isPoaRequired}
-                              disabled={isLockedReadOnly}
-                              uploading={isUploading}
-                              onUpload={(f) => validateAndUpload(f, 'poa')}
-                              onRemove={(idx) => handleRemoveFile('poa', idx)}
-                              onOpen={handleOpenAttachment}
-                            />
-                          </tbody>
-                        </table>
-                      </div>
+                      <AttachmentBlock
+                        files={poaFiles}
+                        required={isPoaRequired}
+                        disabled={isLockedReadOnly}
+                        uploading={isUploading}
+                        onUpload={(f) => validateAndUpload(f, 'poa')}
+                        onRemove={(idx) => handleRemoveFile('poa', idx)}
+                        onOpen={handleOpenAttachment}
+                      />
                     </div>
                   </>
                 )}
@@ -2643,7 +2820,7 @@ function MemberFormModalContent({
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
             <div className={styles.footerRight}>
-              <ActionButton action="cancel" onClick={handleClose}>
+              <ActionButton intent="primary" appearance="outlined" onClick={handleClose}>
                 Cancel
               </ActionButton>
               {!isLockedReadOnly && (
@@ -2665,6 +2842,19 @@ function MemberFormModalContent({
           </div>
         </div>
       </Popup>
+      {staffSearchOpen && (
+        <EmployeeSearchPopup
+          // With the member's session the server lists the roles snapshotted for it, the same it checks on save
+          source={{
+            type: 'candidates',
+            atrzProcCd: MEMBER_JOIN_PROCESS,
+            stpNo: MEMBER_JOIN_OFFICER_STEP,
+            atrzHstryId: apiDetail?.basic?.atrzHstryId,
+          }}
+          onSelect={handleStaffSelect}
+          onClose={() => setStaffSearchOpen(false)}
+        />
+      )}
     </>
   );
 }
