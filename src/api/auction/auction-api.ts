@@ -650,8 +650,8 @@ export interface AuctionFollowUpRequest {
 /** One row of [View History]. */
 export interface AuctionChange {
   /**
-   * Auction: RMVL forced removal, REENT re-entry, EXTN extension. Bidder: also IDNTY, DCMNT, DPST, FEE, WTHDR and
-   * DPRCS (`BIDDER_CHANGES`).
+   * Auction: RMVL forced removal, REENT re-entry, EXTN extension, MISS not started before its end. Bidder: also IDNTY,
+   * DCMNT, DPST, FEE, WTHDR and DPRCS (`BIDDER_CHANGES`).
    */
   chgItemCd: string;
   bdrNo?: string;
