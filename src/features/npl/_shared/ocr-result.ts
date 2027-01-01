@@ -31,6 +31,11 @@ export function ocrText(source: Source, name: string): string | undefined {
   return 'mapped' in field ? clean(field.mapped) : clean(field.value);
 }
 
+/** Text as printed on the document, whatever system value comes with it: for free text items only. */
+export function ocrPrinted(source: Source, name: string): string | undefined {
+  return clean(fieldOf(source, name)?.value);
+}
+
 /** Amount or other number as a plain number string (`1727000000`, `126.5`). */
 export function ocrNumber(source: Source, name: string): string | undefined {
   const text = ocrText(source, name);

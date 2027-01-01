@@ -19,10 +19,14 @@ import { SYS_MESSAGES } from '@/config/sys-messages';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { useNotify } from '@/hooks/use-notify';
 import { apiValidationErrors, errorMessage } from '@/utils/system-utils';
+import type { OcrJob } from '@/api/common/ocr-api';
 import type { CollateralAssetDetail } from '@/api/npl/npl-api';
 import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import OcrAutoFill from '../_shared/OcrAutoFill';
+import { findCreditor } from '../_shared/find-creditor';
+import type { OcrApplied } from '../_shared/ocr-box';
+import { ocrReviewLabels } from '../_shared/ocr-result';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
@@ -44,6 +48,14 @@ import {
   VEHICLE_FIELDS,
 } from './collateral-fields';
 import type { CollateralField, CollateralFieldKey } from './collateral-fields';
+import {
+  COLLATERAL_OCR_DOCUMENTS,
+  COLLATERAL_OCR_LABELS,
+  COLLATERAL_OCR_LIST,
+  COLLATERAL_OCR_SCREEN,
+  collateralOcrValues,
+  filledCount,
+} from './collateral-ocr';
 import {
   LEGAL_ETC,
   MACHINERY,
@@ -68,7 +80,8 @@ dayjs.extend(customParseFormat);
 
 // Collateral Asset Register/Edit (VPA040300P01). Key = Credit Institution Branch Code + Credit Collateral Code: read
 // only in edit mode; registering an existing key overwrites that collateral asset.
-// TODO(schema): no OCR, AI price and address location (map) service yet; those buttons say so.
+// An attached document is added to Legal Documents and read: see `collateral-ocr.ts`.
+// TODO(schema): no AI price and address location (map) service yet; those buttons say so.
 
 /** Label cells of the Description block (design). */
 const DESCRIPTION_LABEL_WIDTH = 150;
@@ -155,6 +168,37 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   const handleDocuments = (group: 'evaluation' | 'legal') => (next: NplFile[]) => {
     const problem = changeDocuments(group, next);
     if (problem) toast.error(problem);
+  };
+
+  /** Values read from a document replace the entered ones; the creditor branch is looked up by its codes. */
+  const applyOcr = async (job: OcrJob): Promise<OcrApplied> => {
+    const read = collateralOcrValues(job.fields, {
+      branchLocked,
+      categories: tree.map((node) => node.cd),
+      weightUnits: codes.wgtUntCd.map((option) => option.value),
+      current: values,
+    });
+    setServerErrors({});
+    setValues((current) => ({ ...current, ...read.values }));
+    const found = read.branch
+      ? await findCreditor(read.branch.bank, read.branch.branch)
+      : undefined;
+    if (found)
+      setBranch({
+        fnstCd: found.fnstCd,
+        fnstNm: found.fnstNm,
+        fnstBrnchCd: found.fnstBrnchCd,
+        fnstBrnchNm: found.fnstBrnchNm,
+      });
+    const check = ocrReviewLabels(job, COLLATERAL_OCR_LABELS, COLLATERAL_OCR_LIST);
+    // Codes without an active branch: the branch is still to be selected
+    if (read.branch && !found) check.push(COLLATERAL_OCR_LABELS.FNST_BRNCH_NM);
+    return {
+      filled: filledCount(read.values) + (found ? 1 : 0),
+      check: [...new Set([...check, ...read.undecided])],
+      notes:
+        read.assets > 1 ? [t('messages.ocr.manyCollaterals', { total: read.assets })] : undefined,
+    };
   };
 
   // ── Validation (shown after the first [Register]) ──────────────────────────
@@ -395,6 +439,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           onAttach={(added) =>
             changeDocuments('legal', [...files.legal, ...added.map(toLocalFile)])
           }
+          screenId={COLLATERAL_OCR_SCREEN}
+          documents={COLLATERAL_OCR_DOCUMENTS}
+          onValues={applyOcr}
         />
 
         <SysFormSection title="Basic Information">
