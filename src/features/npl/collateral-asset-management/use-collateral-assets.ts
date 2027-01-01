@@ -173,7 +173,12 @@ export function useMediaBlob(url?: string) {
   return useApiQuery<Blob>(
     ['npl', 'media', url],
     async () => ({ success: true, message: '', data: await getNplFileBlob(url as string) }),
-    { enabled: !!url, staleTime: Infinity, retry: false },
+    {
+      enabled: !!url,
+      staleTime: Infinity,
+      retry: false,
+      meta: { keepOnLocaleChange: true },
+    },
   );
 }
 
