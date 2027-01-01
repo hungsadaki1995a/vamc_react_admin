@@ -457,6 +457,7 @@
         "phoneInvalid": "E02: Định dạng số điện thoại không hợp lệ",
         "emailRequired": "E01: Địa chỉ email là bắt buộc",
         "emailInvalid": "E02: Định dạng địa chỉ email không hợp lệ",
+        "saveEmailBeforeResend": "Vui lòng lưu địa chỉ email mới trước khi gửi lại mật khẩu tạm thời.",
         "fullNameRequired": "E01: Họ tên là bắt buộc",
         "dobRequired": "E01: Ngày sinh là bắt buộc",
         "genderRequired": "E01: Giới tính là bắt buộc",

@@ -457,6 +457,7 @@
         "phoneInvalid": "E02: Invalid phone number format",
         "emailRequired": "E01: Email Address is required",
         "emailInvalid": "E02: Invalid email address format",
+        "saveEmailBeforeResend": "Save the new email address before resending the temporary password.",
         "fullNameRequired": "E01: Full Name is required",
         "dobRequired": "E01: Date of Birth is required",
         "genderRequired": "E01: Gender is required",

@@ -46,6 +46,7 @@ import {
   useUploadMemberDocument,
   useRemoveMemberDocument,
   useOpenAttachment,
+  useResendTempPassword,
 } from './use-members';
 import type { MemberDocumentSlot, MemberDocumentType } from './use-members';
 import styles from './member-detail-modal.module.scss';
@@ -584,6 +585,7 @@ function MemberFormModalContent({
     });
   }
   const assignOfficer = useAssignMemberOfficer();
+  const resendTempPassword = useResendTempPassword();
   const approveApplication = useApproveMemberApplication();
   const rejectApplication = useRejectMemberApplication();
 
@@ -850,6 +852,19 @@ function MemberFormModalContent({
     }
     // The stored ID belongs to the stored applicant: a new one uploads their own
     if (isEdit) setAgentFiles(val === initial.initialValues.selfApplyYn ? initial.agentFiles : []);
+  };
+
+  // The mail goes to the stored address, so an edited address has to be saved first
+  const handleResendTempPassword = () => {
+    if (!member) return;
+    if (form.getFieldValue('email') !== initial.initialValues.email) {
+      toast.error(t('messages.member.form.saveEmailBeforeResend'));
+      return;
+    }
+    resendTempPassword.mutate(member.memberCode, {
+      onSuccess: () => toast.success(t('messages.member.detail.tempPasswordSent')),
+      onError: () => toast.error(t('messages.member.detail.tempPasswordFailed')),
+    });
   };
 
   const handleRegisterPayment = async () => {
@@ -1607,6 +1622,18 @@ function MemberFormModalContent({
                         ? 'Account Information (Contact Person)'
                         : 'Account Information'}
                     </span>
+                    {isEdit && apiDetail?.basic?.tempPasswordResendable && (
+                      <ActionButton
+                        intent="quaternary"
+                        appearance="outlined"
+                        size="small"
+                        className="ml-auto"
+                        loading={resendTempPassword.isPending}
+                        onClick={handleResendTempPassword}
+                      >
+                        Resend Temporary Password
+                      </ActionButton>
+                    )}
                   </div>
                   <div className={styles.tableContainer}>
                     <table className={styles.detailTable}>
