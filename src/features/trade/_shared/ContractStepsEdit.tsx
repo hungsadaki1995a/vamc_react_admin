@@ -25,6 +25,7 @@ import {
 } from './brokerage-contract-display';
 import DiscontinueRows from './DiscontinueRows';
 import ExecutedCopySection from './ExecutedCopySection';
+import { EditFooter } from './PopupFooters';
 import PurchaseSaleResultSection from './PurchaseSaleResultSection';
 import {
   anyDate,
@@ -63,7 +64,6 @@ import {
 import { useContractApprovalHistories } from './use-trade-contract-actions';
 import type { ContractFocus } from './BrokerageContractForm';
 import form from './application-form.module.scss';
-import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
@@ -443,25 +443,14 @@ export default function ContractStepsEdit({
   }
 
   const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.cancel')}
-      </ActionButton>
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        loading={
-          saveAnnex.isPending ||
-          saveResult.isPending ||
-          saveEnd.isPending ||
-          discontinuation.pending
-        }
-        disabled={!savable && !discontinuation.open}
-        onClick={() => void handleSave()}
-      >
-        {t('common.save')}
-      </ActionButton>
-    </div>
+    <EditFooter
+      saving={
+        saveAnnex.isPending || saveResult.isPending || saveEnd.isPending || discontinuation.pending
+      }
+      disabled={!savable && !discontinuation.open}
+      onCancel={onClose}
+      onSave={() => void handleSave()}
+    />
   );
 
   const title = bc(`${kind}.editTitle`);

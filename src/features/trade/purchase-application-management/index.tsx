@@ -110,6 +110,8 @@ export default function PurchaseApplicationManagement() {
 
   const rows = data?.content ?? [];
   const total = data?.totalElements ?? 0;
+  const detailRow = rows.find((row) => row.srvcAplyId === detailId);
+  const detailStatus = detailRow && displayStatusOf(detailRow);
 
   const handleSearch = () => {
     if (isInvalidPeriod(list.draft.period)) {
@@ -376,6 +378,7 @@ export default function PurchaseApplicationManagement() {
       {detailId && !form && (
         <PurchaseDetail
           id={detailId}
+          status={detailStatus}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
           onEdit={() => setForm({ id: detailId })}

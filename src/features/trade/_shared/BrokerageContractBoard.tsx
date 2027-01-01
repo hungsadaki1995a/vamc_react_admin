@@ -376,6 +376,7 @@ export default function BrokerageContractBoard({
         <BrokerageContractDetail
           kind={kind}
           id={detailId}
+          progress={rows.find((row) => row.srvcCtrtCd === detailId)?.progressLabelCd}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
           onEdit={(focus) => setForm({ id: detailId, focus })}

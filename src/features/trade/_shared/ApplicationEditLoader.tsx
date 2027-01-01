@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import type { TradeAppKind, TradeApplicationDetail } from '@/api/trade/trade-api';
+import { EditFooter } from './PopupFooters';
 import { useApplicationEditForm } from './use-application-details';
 import { useTradeApplication } from './use-trade-applications';
+import form from './application-form.module.scss';
 
 /**
  * Edit starts from the application as it is now, not from a cached copy. An offline application is edited with its
@@ -19,7 +22,7 @@ export default function ApplicationEditLoader({
 }: {
   kind: TradeAppKind;
   id: string;
-  /** Title of the small popup shown while loading. */
+  /** Title of the popup shown while loading. */
   title: string;
   onClose: () => void;
   children: (detail: TradeApplicationDetail) => ReactNode;
@@ -32,16 +35,20 @@ export default function ApplicationEditLoader({
   const fresh = clear ? editForm.data : data;
   if (!detail && data?.srvcAplyId === id && fresh && isFetchedAfterMount && !isFetching)
     setDetail(fresh);
+  const failed = isError || editForm.isError;
   if (!detail)
     return (
       <Popup
         open
-        width={480}
+        width={1200}
+        className={form.popup}
         title={title}
         onCancel={onClose}
-        cancelText={t('messages.dialog.close')}
+        footer={<EditFooter disabled onCancel={onClose} />}
       >
-        {isError || editForm.isError ? t('messages.trade.loadFailed') : '…'}
+        <LoadingSpinner spinning={!failed}>
+          <div style={{ minHeight: 240 }}>{failed ? t('messages.trade.loadFailed') : null}</div>
+        </LoadingSpinner>
       </Popup>
     );
   return <>{children(detail)}</>;

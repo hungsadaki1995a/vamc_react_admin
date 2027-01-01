@@ -31,12 +31,15 @@ import {
   displayStatusOf,
   dmyText,
   feeAmountText,
+  isApplicationOpen,
   memberTypeText,
   moneyText,
   statusText,
   targetText,
 } from '../_shared/application-display';
 import { STATUSES } from '../_shared/application-filters';
+import type { DisplayStatus } from '../_shared/application-filters';
+import { DetailFooter } from '../_shared/PopupFooters';
 import { useApplicationNationality } from '../_shared/use-application-details';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useTradeApplication } from '../_shared/use-trade-applications';
@@ -56,11 +59,14 @@ const DETAILS = 'details';
 
 export default function PurchaseDetail({
   id,
+  status,
   canWrite,
   onClose,
   onEdit,
 }: {
   id: string;
+  /** Status of the list row: tells whether [Edit] is offered before the details are read. */
+  status?: DisplayStatus;
   canWrite: boolean;
   onClose: () => void;
   onEdit: () => void;
@@ -75,8 +81,16 @@ export default function PurchaseDetail({
         open
         width={1200}
         title={purchase('detail.title')}
+        className={form.popup}
         onCancel={onClose}
-        cancelText={t('messages.dialog.close')}
+        footer={
+          <DetailFooter
+            canEdit={canWrite && !!status && isApplicationOpen(status)}
+            loading
+            onClose={onClose}
+            onEdit={onEdit}
+          />
+        }
       >
         <LoadingSpinner spinning={isFetching}>
           <div style={{ minHeight: 240 }}>{isError ? t('messages.trade.loadFailed') : null}</div>
@@ -180,16 +194,11 @@ function Details({
   };
 
   const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.close')}
-      </ActionButton>
-      {canWrite && !pending && !accepted && !stopped && (
-        <ActionButton intent="primary" appearance="filled" onClick={onEdit}>
-          {t('common.edit')}
-        </ActionButton>
-      )}
-    </div>
+    <DetailFooter
+      canEdit={canWrite && isApplicationOpen(status)}
+      onClose={onClose}
+      onEdit={onEdit}
+    />
   );
   const detailsOpen = current === 0 && !stopped;
 

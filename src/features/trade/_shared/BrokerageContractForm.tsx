@@ -32,6 +32,7 @@ import BrokerageContractHistory from './BrokerageContractHistory';
 import BrokerageContractView from './BrokerageContractView';
 import BrokerageFeeFields from './BrokerageFeeFields';
 import DiscontinueRows from './DiscontinueRows';
+import { EditFooter } from './PopupFooters';
 import ExecutedCopySection from './ExecutedCopySection';
 import {
   approvalRoundText,
@@ -60,7 +61,6 @@ import { useContractFiles } from './use-contract-files';
 import { useDiscontinuation } from './use-discontinuation';
 import { useContractApprovalHistories } from './use-trade-contract-actions';
 import form from './application-form.module.scss';
-import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract (VPA050201P01 / VPA050202P01, Figma 5029:169902 / 5029:178054,
@@ -80,7 +80,6 @@ interface Props {
 }
 
 export default function BrokerageContractForm(props: Props) {
-  const { t } = useTranslation();
   const { data, isFetching, isError } = useBrokerageContract(props.kind, props.id);
   const detail = data && data.srvcCtrtCd === props.id ? data : undefined;
 
@@ -90,8 +89,9 @@ export default function BrokerageContractForm(props: Props) {
         open
         width={1200}
         title={bc(`${props.kind}.editTitle`)}
+        className={form.popup}
         onCancel={props.onClose}
-        cancelText={t('messages.dialog.cancel')}
+        footer={<EditFooter disabled onCancel={props.onClose} />}
       >
         <LoadingSpinner spinning={isFetching}>
           <div style={{ minHeight: 240 }}>{isError ? bc('loadFailed') : null}</div>
@@ -185,20 +185,12 @@ function Edit({
   };
 
   const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.cancel')}
-      </ActionButton>
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        loading={save.isPending || discontinuation.pending}
-        disabled={!editable && !discontinuation.open}
-        onClick={() => void handleSave()}
-      >
-        {t('common.save')}
-      </ActionButton>
-    </div>
+    <EditFooter
+      saving={save.isPending || discontinuation.pending}
+      disabled={!editable && !discontinuation.open}
+      onCancel={onClose}
+      onSave={() => void handleSave()}
+    />
   );
 
   const draftAndFinal = (

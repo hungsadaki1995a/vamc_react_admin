@@ -57,6 +57,7 @@ import {
 } from '../_shared/application-display';
 import { STATUSES } from '../_shared/application-filters';
 import { useApplicationNationality } from '../_shared/use-application-details';
+import { EditFooter } from '../_shared/PopupFooters';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useApplicationSave } from '../_shared/use-application-save';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
@@ -322,14 +323,17 @@ export default function PurchaseFormPopup({
         width={1200}
         className={form.popup}
         title={title}
-        footerAlign="right"
         mask={{ closable: false }}
         onCancel={onClose}
-        cancelText={t('messages.dialog.cancel')}
-        onConfirm={() => void handleSubmit()}
-        confirmText={isEdit ? t('trade.common.save') : t('trade.common.register')}
-        confirmLoading={saving}
-        confirmDisabled={saving || (isEdit && closed)}
+        footer={
+          <EditFooter
+            register={!isEdit}
+            saving={saving}
+            disabled={saving || (isEdit && closed)}
+            onCancel={onClose}
+            onSave={() => void handleSubmit()}
+          />
+        }
       >
         <div className={form.content}>
           <div className={form.titleRow}>
