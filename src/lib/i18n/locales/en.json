@@ -4056,6 +4056,7 @@
     "expiryTimeOfTheCodeOrLink": "Expiry time of the code or link",
     "editNotificationMessage": "Edit Notification Message",
     "serviceType": "Service Type",
+    "serviceTypeExample": "OTP Verification, Sign Up, Auction",
     "titleTemplate": "Title Template",
     "contentTemplate": "Content Template",
     "eGNewMembershipRequest": "e.g. New membership request: {mbrName}",

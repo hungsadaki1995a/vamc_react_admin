@@ -4056,6 +4056,7 @@
     "expiryTimeOfTheCodeOrLink": "Thời hạn của mã hoặc liên kết",
     "editNotificationMessage": "Sửa mẫu thông báo",
     "serviceType": "Loại dịch vụ",
+    "serviceTypeExample": "Xác thực OTP, Đăng ký thành viên, Đấu giá",
     "titleTemplate": "Mẫu tiêu đề",
     "contentTemplate": "Mẫu nội dung",
     "eGNewMembershipRequest": "Ví dụ: Yêu cầu đăng ký thành viên mới: {mbrName}",
