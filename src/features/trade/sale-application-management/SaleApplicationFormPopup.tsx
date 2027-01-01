@@ -37,6 +37,7 @@ import type { NplTarget } from '../_shared/TradeLookupPopups';
 import { useCancelApplication } from '../_shared/use-trade-application-actions';
 import { feeAmountText, isReceiver } from '../_shared/application-display';
 import { useFeeEstimate, useSettled } from '../_shared/use-fee-estimate';
+import { useApplicationOcr } from '../_shared/use-application-ocr';
 import { useMemberLookup, useUploadFormScans } from '../_shared/use-trade-application-form';
 import ApplicationFormPopup from './ApplicationFormPopup';
 import SaleApprovalRequest from './SaleApprovalRequest';
@@ -398,6 +399,23 @@ export default function SaleApplicationFormPopup({
     !detail?.availableActions || detail.availableActions.includes(action);
   const isMe = (person: Person | null) => !!person && person.no === me?.usrId;
   const canUpdate = !isEdit || can('UPDATE');
+  // Form 04 fills the applicant (Register), the currency and the asking price
+  const ocr = useApplicationOcr({
+    kind: 'sale',
+    currency: crncCd,
+    onMember: isEdit
+      ? undefined
+      : (no) => {
+          setMbrNo(no);
+          clearError('member');
+        },
+    onCurrency: setCrncCd,
+    onPrice: (value) => {
+      setPrice(value);
+      clearError('price');
+    },
+    priceLabel: t('trade.common.askingPrice'),
+  });
   // Registering with a staff in charge is a receipt: Receiver role or administrator.
   const canStaff = isEdit ? can('RECEIVE') || can('CHANGE_OFFICER') : receiver;
   // Registering for another staff in charge: only that person may save the document check afterwards.
@@ -1099,6 +1117,7 @@ export default function SaleApplicationFormPopup({
                 confirmReplace={false}
                 unavailableMessage={t('messages.trade.saleOcrUnavailable')}
                 onAttach={(files) => setPendingFiles((prev) => [...prev, ...files])}
+                {...ocr}
               />
               {storedFiles.length + pendingFiles.length > 0 && (
                 <ul

@@ -34,7 +34,7 @@ import ApplicationHistory from '../_shared/ApplicationHistory';
 import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import { LinkedTargets, PickedTarget } from '../_shared/ApplicationTargets';
 import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
-import { contactError } from '../_shared/application-contact';
+import { contactError, mergeContact } from '../_shared/application-contact';
 import type { Contact } from '../_shared/application-contact';
 import {
   STEPS,
@@ -60,6 +60,7 @@ import { useApplicationNationality } from '../_shared/use-application-details';
 import { EditFooter } from '../_shared/PopupFooters';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useApplicationSave } from '../_shared/use-application-save';
+import { useApplicationOcr } from '../_shared/use-application-ocr';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
 import PurchaseApproval from './PurchaseApproval';
 import ViewPurchaseApplication from './ViewPurchaseApplication';
@@ -173,6 +174,24 @@ export default function PurchaseFormPopup({
   );
   const title = purchase(`form.${isEdit ? 'editTitle' : 'registerTitle'}`);
   const priceLabel = purchase('desiredPurchasePrice');
+  // Form 15 fills the applicant (Register), the currency and the price; the contact of an offline application (Edit)
+  const ocr = useApplicationOcr({
+    kind: 'purchase',
+    currency: crncCd,
+    onMember: isEdit
+      ? undefined
+      : (no) => {
+          setMbrNo(no);
+          clearError('member');
+        },
+    onCurrency: setCrncCd,
+    onPrice: (value) => {
+      setPrice(value);
+      clearError('price');
+    },
+    priceLabel,
+    onContact: d ? (value) => setContact((prev) => mergeContact(d, prev, value)) : undefined,
+  });
 
   // ── Changes against the stored application ─────────────────────────────────
   const body: SaveTradeApplicationRequest = isEdit && offline ? { ...contact } : {};
@@ -559,6 +578,7 @@ export default function PurchaseFormPopup({
                 confirmReplace={false}
                 unavailableMessage={t('messages.trade.saleOcrUnavailable')}
                 onAttach={(selected) => setFiles((prev) => [...prev, ...selected])}
+                {...ocr}
               />
               {storedFiles.length + files.length > 0 && (
                 <ul className={form.files} aria-label={common('form.attachedDocuments')}>

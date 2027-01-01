@@ -32,7 +32,7 @@ import type { Phase, StepBadge } from '../_shared/ApplicationFields';
 import ApplicationHistory from '../_shared/ApplicationHistory';
 import ApplicationTargetSearch from '../_shared/ApplicationTargetSearch';
 import { MemberSearchPopup } from '../_shared/TradeLookupPopups';
-import { contactError } from '../_shared/application-contact';
+import { contactError, mergeContact } from '../_shared/application-contact';
 import type { Contact } from '../_shared/application-contact';
 import {
   STEPS,
@@ -52,6 +52,7 @@ import {
 import { STATUSES } from '../_shared/application-filters';
 import { useApplicationDocuments } from '../_shared/use-application-documents';
 import { useApplicationSave } from '../_shared/use-application-save';
+import { useApplicationOcr } from '../_shared/use-application-ocr';
 import { useMemberLookup } from '../_shared/use-trade-application-form';
 import ConsultingApproval from './ConsultingApproval';
 import { ConsultingTargets, LinkedTarget } from '../_shared/ConsultingTargets';
@@ -146,6 +147,24 @@ export default function ConsultingFormPopup({
     </StatusBadge>
   );
   const title = consulting(`form.${isEdit ? 'editTitle' : 'registerTitle'}`);
+  // Form 17 fills the applicant (Register), the currency and the purpose; the contact of an offline application (Edit)
+  const ocr = useApplicationOcr({
+    kind: 'consulting',
+    currency: crncCd === 'USD' ? 'USD' : 'VND',
+    onMember: isEdit
+      ? undefined
+      : (no) => {
+          setMbrNo(no);
+          clearError('member');
+        },
+    onCurrency: setCrncCd,
+    onPurpose: (value) => {
+      setPurpose(value);
+      clearError('purpose');
+    },
+    purposeLabel: consulting('form.purposeSection'),
+    onContact: d ? (value) => setContact((prev) => mergeContact(d, prev, value)) : undefined,
+  });
 
   // ── Changes against the stored application ─────────────────────────────────
   const body: SaveTradeApplicationRequest = isEdit && offline ? { ...contact } : {};
@@ -561,6 +580,7 @@ export default function ConsultingFormPopup({
                 confirmReplace={false}
                 unavailableMessage={t('messages.trade.consultingOcrUnavailable')}
                 onAttach={(selected) => setFiles((prev) => [...prev, ...selected])}
+                {...ocr}
               />
               {storedFiles.length + files.length > 0 && (
                 <ul className={form.files} aria-label={common('form.attachedDocuments')}>
