@@ -484,7 +484,10 @@
         "sgdnFormat": "E02: Enter 1 to 10 characters: letters, digits, . _ / -",
         "applicationApproved": "The application was approved and the applicant was notified.",
         "approveFailed": "The member was saved, but the application could not be approved: {{error}}",
-        "reviewByStaffOnly": "Only the Staff in Charge can approve or reject the application."
+        "reviewByStaffOnly": "Only the Staff in Charge can approve or reject the application.",
+        "applicationResubmitted": "The application is waiting for approval again.",
+        "resubmitFailed": "The member was saved, but the application could not be returned to Pending Approval: {{error}}",
+        "resubmitHint": "Upload the corrected documents and save to return the application to Pending Approval."
       }
     },
     "system": {

@@ -3,6 +3,7 @@ import {
   approveMemberApplication,
   assignMemberOfficer,
   rejectMemberApplication,
+  resubmitPaperApplication,
 } from '@/api/member/member-approval-api';
 
 // Data hooks of the member sign-up review in Edit Member (VPA030100P01) — the popup never calls the API itself.
@@ -22,6 +23,14 @@ export function useRejectMemberApplication() {
   return useApiAction(
     ({ mbrNo, reason }: { mbrNo: string; reason: string }) =>
       rejectMemberApplication(mbrNo, reason),
+    { invalidate: AFTER_WRITE },
+  );
+}
+
+/** Corrected documents saved in Edit Member: a rejected paper application waits for approval again. */
+export function useResubmitPaperApplication() {
+  return useApiAction(
+    ({ mbrNo, files }: { mbrNo: string; files: File[] }) => resubmitPaperApplication(mbrNo, files),
     { invalidate: AFTER_WRITE },
   );
 }
