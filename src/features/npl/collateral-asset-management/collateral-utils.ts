@@ -10,11 +10,10 @@ import type {
 } from '@/api/npl/npl-api';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
 import { formatDmyDash, formatMoney } from '../npl-management/npl-utils';
+import i18n from '@/lib/i18n';
 import type { CollateralFieldKey } from './collateral-fields';
 
 dayjs.extend(customParseFormat);
-
-export const COLLATERAL_TITLE = 'Collateral Asset Management';
 
 // ── Codes ────────────────────────────────────────────────────────────────────
 
@@ -26,22 +25,18 @@ export const MACHINERY = 'MMTB';
 /** CLTR_AST_LGL_STTS_CD "etc.". */
 export const LEGAL_ETC = 'E';
 
-export const YES_NO: CodeSelectOption[] = [
-  { value: 'Y', label: 'Yes' },
-  { value: 'N', label: 'No' },
-];
-export const OWNED_BY: CodeSelectOption[] = [
-  { value: 'B', label: 'Owned by Borrower' },
-  { value: 'T', label: 'Owned by Third Party' },
-];
-export const NOTARIZED: CodeSelectOption[] = [
-  { value: 'N', label: 'Not Notarized' },
-  { value: 'Y', label: 'Notarized' },
-];
-export const REGISTERED: CodeSelectOption[] = [
-  { value: 'N', label: 'Not Registered' },
-  { value: 'Y', label: 'Registered' },
-];
+/** Groups of `npl.collateral` that hold the label of each code. */
+type CollateralCodeGroup = 'yesNo' | 'ownedBy' | 'notarized' | 'registered';
+
+/** Label of a code in a locale group; the code itself when the group does not have it. Call it while rendering. */
+export function collateralCodeLabel(
+  group: CollateralCodeGroup,
+  code?: string | null,
+): string | undefined {
+  if (!code) return undefined;
+  const key = `npl.collateral.${group}.${code}`;
+  return i18n.exists(key) ? String(i18n.t(key as never)) : code;
+}
 
 /** Label of a code; the code itself when the list does not have it. */
 export const codeLabel = (options: CodeSelectOption[], code?: string | null) =>
@@ -106,11 +101,13 @@ export function formatListAmount(value?: number | null, currency = 'VND'): strin
 
 /** `KN26083844 and 1 more`. */
 export const linkedNplText = ({ rprsBndCd, bndCnt = 0 }: CollateralAssetItem) =>
-  bndCnt > 1 ? `${rprsBndCd} and ${bndCnt - 1} more` : rprsBndCd;
+  bndCnt > 1
+    ? i18n.t('npl.collateral.linkedNplText', { code: rprsBndCd, n: bndCnt - 1 })
+    : rprsBndCd;
 
 /** Employee (masked by the server) or the user application. */
 export const changedBy = (name?: string | null, source?: string | null) =>
-  source === 'APLY' ? 'User Application' : name || '-';
+  source === 'APLY' ? i18n.t('npl.collateral.userApplication') : name || '-';
 
 /** 260 → 260,00; text that is not a plain number is shown as stored. */
 export function formatArea(value?: string | null): string | undefined {

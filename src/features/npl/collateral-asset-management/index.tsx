@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -31,7 +32,6 @@ import shared from '../npl-management/npl-management.module.scss';
 import CollateralDetailModal from './CollateralDetailModal';
 import CollateralFormModal from './CollateralFormModal';
 import {
-  COLLATERAL_TITLE,
   INITIAL_FILTER,
   changedBy,
   childrenOf,
@@ -52,21 +52,6 @@ import styles from './collateral-asset.module.scss';
 // Collateral Asset Management - List (VPA04030001, menu A04030000).
 // The server cannot sort by Total Collateral Value, Appraisal Date and Modified By.
 
-const BREADCRUMB = ['NPL Information Management', COLLATERAL_TITLE];
-const ALL_OPTION = { value: ALL, label: 'All' };
-
-const LINKED_OPTIONS = [
-  ALL_OPTION,
-  { value: 'Y', label: 'Linked' },
-  { value: 'N', label: 'Not Linked' },
-];
-
-const SEARCH_BY_OPTIONS = [
-  { value: 'cltrAstCd', label: 'Collateral Asset Code' },
-  { value: 'cltrAstNm', label: 'Collateral Name' },
-  { value: 'bndCd', label: 'NPL Code' },
-];
-
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
@@ -76,6 +61,7 @@ const orDash = (value?: string) => value || '-';
 type FormTarget = CollateralAssetDetail | 'new' | null;
 
 export default function CollateralAssetManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<CollateralFilter>(INITIAL_FILTER, {
     pageSize: SYS_CODE_PAGE_SIZE,
@@ -101,9 +87,22 @@ export default function CollateralAssetManagement() {
     if (!list.reset()) void refetch();
   };
 
+  const title = t('npl.collateral.title');
+  const allOption = { value: ALL, label: t('common.all') };
+  const linkedOptions = [
+    allOption,
+    { value: 'Y', label: t('npl.collateral.linked') },
+    { value: 'N', label: t('npl.collateral.notLinked') },
+  ];
+  const searchByOptions = [
+    { value: 'cltrAstCd', label: t('npl.collateral.fields.cltrAstCd') },
+    { value: 'cltrAstNm', label: t('npl.collateral.fields.cltrAstNm') },
+    { value: 'bndCd', label: t('npl.collateral.columns.nplCode') },
+  ];
+
   const columns: TableColumnsType<CollateralAssetItem> = [
     {
-      title: 'Collateral Asset Code',
+      title: t('npl.collateral.fields.cltrAstCd'),
       dataIndex: 'cltrAstCd',
       sorter: true,
       width: 166,
@@ -115,7 +114,7 @@ export default function CollateralAssetManagement() {
       ),
     },
     {
-      title: 'Collateral Name',
+      title: t('npl.collateral.fields.cltrAstNm'),
       dataIndex: 'cltrAstNm',
       sorter: true,
       width: 180,
@@ -123,7 +122,7 @@ export default function CollateralAssetManagement() {
       render: orDash,
     },
     {
-      title: 'Disclosure Status',
+      title: t('npl.collateral.columns.disclosureStatus'),
       // Sort field of the server for this column.
       dataIndex: 'expsrBndCnt',
       sorter: true,
@@ -135,7 +134,7 @@ export default function CollateralAssetManagement() {
       },
     },
     {
-      title: 'Collateral Category',
+      title: t('npl.collateral.fields.cltrAstLclsfCd'),
       dataIndex: 'cltrAstLclsfCd',
       sorter: true,
       width: 155,
@@ -143,7 +142,7 @@ export default function CollateralAssetManagement() {
       render: (v: string | undefined, row) => row.cltrAstLclsfNm || v || '-',
     },
     {
-      title: 'Collateral Type',
+      title: t('npl.collateral.fields.cltrAstTypeCd'),
       dataIndex: 'cltrAstTypeCd',
       sorter: true,
       width: 150,
@@ -151,7 +150,7 @@ export default function CollateralAssetManagement() {
       render: (v: string | undefined, row) => row.cltrAstTypeNm || v || '-',
     },
     {
-      title: 'Location (Province / City)',
+      title: t('npl.collateral.columns.location'),
       dataIndex: 'mctpvNm',
       sorter: true,
       width: 186,
@@ -159,7 +158,7 @@ export default function CollateralAssetManagement() {
       render: orDash,
     },
     {
-      title: 'NPL Code',
+      title: t('npl.collateral.columns.nplCode'),
       dataIndex: 'rprsBndCd',
       sorter: true,
       width: 170,
@@ -175,21 +174,21 @@ export default function CollateralAssetManagement() {
       },
     },
     {
-      title: 'Total Collateral Value (VND mil.)',
+      title: t('npl.collateral.columns.totalValue'),
       dataIndex: 'totCltAmt',
       width: 223,
       align: 'right',
       render: (v?: number) => formatListAmount(v),
     },
     {
-      title: 'Appraisal Date',
+      title: t('npl.collateral.fields.aprDt'),
       dataIndex: 'aprDmy',
       width: 123,
       align: 'center',
       render: (v?: string) => formatDmyDash(v) ?? '-',
     },
     {
-      title: 'Collateral Value for Customer Loan (VND mil.)',
+      title: t('npl.collateral.columns.customerLoanValue'),
       dataIndex: 'cltrScpAmt',
       sorter: true,
       width: 310,
@@ -197,7 +196,7 @@ export default function CollateralAssetManagement() {
       render: (v: number | undefined, row) => formatListAmount(v, row.crncCd),
     },
     {
-      title: 'Legal Status',
+      title: t('npl.collateral.fields.cltrAstLglSttsCd'),
       dataIndex: 'cltrAstLglSttsCd',
       sorter: true,
       width: 120,
@@ -206,7 +205,7 @@ export default function CollateralAssetManagement() {
         legalStatusName(v) ?? row.cltrAstLglSttsNm ?? orDash(v),
     },
     {
-      title: 'Watchlisted',
+      title: t('npl.collateral.columns.watchlisted'),
       dataIndex: 'itrstCnt',
       sorter: true,
       width: 112,
@@ -214,13 +213,13 @@ export default function CollateralAssetManagement() {
       render: (v?: number) => v ?? 0,
     },
     {
-      title: 'Modified By',
+      title: t('common.modifiedBy'),
       dataIndex: 'mdfcnByNm',
       width: 140,
       render: (v: string | undefined, row) => changedBy(v, row.mdfcnSrcCd),
     },
     {
-      title: 'Modified Date',
+      title: t('common.modifiedDate'),
       dataIndex: 'mdfcnDt',
       sorter: true,
       width: 125,
@@ -231,29 +230,29 @@ export default function CollateralAssetManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={COLLATERAL_TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar title={title} breadcrumb={[t('npl.collateral.menuGroup'), title]} />
       <SysFilterPanel>
-        <SysFilterItem label="Collateral Category">
+        <SysFilterItem label={t('npl.collateral.fields.cltrAstLclsfCd')}>
           <AppSelect<string>
             value={list.draft.category}
-            options={[ALL_OPTION, ...toOptions(tree)]}
+            options={[allOption, ...toOptions(tree)]}
             onChange={(category) => list.setDraft({ category, type: ALL })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Collateral Type">
+        <SysFilterItem label={t('npl.collateral.fields.cltrAstTypeCd')}>
           <AppSelect<string>
             value={list.draft.category ? list.draft.type : undefined}
-            placeholder="Select category first"
+            placeholder={t('npl.collateral.selectCategoryFirst')}
             disabled={!list.draft.category}
-            options={[ALL_OPTION, ...toOptions(childrenOf(tree, list.draft.category))]}
+            options={[allOption, ...toOptions(childrenOf(tree, list.draft.category))]}
             onChange={(type) => list.setDraft({ type })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Legal Status">
+        <SysFilterItem label={t('npl.collateral.fields.cltrAstLglSttsCd')}>
           <AppSelect<string>
             value={list.draft.legalStatus}
             options={[
-              ALL_OPTION,
+              allOption,
               ...legalStatuses.map(({ cd, cdNm }) => ({ value: cd, label: cdNm })),
             ]}
             onChange={(legalStatus) => list.setDraft({ legalStatus })}
@@ -261,12 +260,12 @@ export default function CollateralAssetManagement() {
         </SysFilterItem>
         {/* Design: Search and Linked start the second row. */}
         <span />
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('common.search')}>
           <div className={shared.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}
               value={list.draft.searchBy}
-              options={SEARCH_BY_OPTIONS}
+              options={searchByOptions}
               popupMatchSelectWidth={false}
               onChange={(searchBy) =>
                 list.setDraft({ searchBy: searchBy as CollateralFilter['searchBy'] })
@@ -281,10 +280,10 @@ export default function CollateralAssetManagement() {
             />
           </div>
         </SysFilterItem>
-        <SysFilterItem label="Linked">
+        <SysFilterItem label={t('npl.collateral.linkedFilter')}>
           <AppSelect<string>
             value={list.draft.linkedYn}
-            options={LINKED_OPTIONS}
+            options={linkedOptions}
             onChange={(linkedYn) =>
               list.setDraft({ linkedYn: linkedYn as CollateralFilter['linkedYn'] })
             }
@@ -304,7 +303,7 @@ export default function CollateralAssetManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }
@@ -312,6 +311,7 @@ export default function CollateralAssetManagement() {
       <div className={shared.listBody}>
         <SysTable<CollateralAssetItem>
           fill
+          className={styles.listTable}
           rowKey="cltrAstCd"
           columns={columns}
           dataSource={data?.content ?? []}

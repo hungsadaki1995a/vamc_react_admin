@@ -33,6 +33,9 @@ import { useSaveCicRow } from './use-cic-data';
 // Agreement No. / collateral: Credit Institution Branch Code + Credit Collateral Code + Credit Contract No.) is
 // required and read only in edit mode. Registering an existing key overwrites it after C01 (last applied wins).
 
+/** Error marker of an empty required item (E01), worded when shown so that it follows the language. */
+const EMPTY = 'E01';
+
 /** 409: the key is registered already. */
 const KEY_DUPLICATE = 'CIC010';
 
@@ -77,11 +80,16 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
     const next: Record<string, string> = {};
     for (const key of sections.flatMap((section) => section.fields)) {
       if (!isRequired(key) || (row && isKey(key)) || (values[key] ?? '').trim()) continue;
-      const { formLabel, label } = config.fields[key];
-      next[key] = t('messages.npl.cicRequired', { item: formLabel ?? label });
+      next[key] = EMPTY;
     }
     setErrors(next);
     return Object.keys(next).length === 0;
+  };
+
+  const errorText = (key: string): string | undefined => {
+    if (errors[key] !== EMPTY) return errors[key];
+    const { formLabelKey, labelKey } = config.fields[key];
+    return t('messages.npl.cicRequired', { item: t(formLabelKey ?? labelKey) });
   };
 
   const submit = async (overwrite: boolean) => {
@@ -123,7 +131,7 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
         ? (wards.data ?? []).map((item) => ({ value: item.distCd, label: item.distNm }))
         : [];
     } else {
-      options = fieldOptions(field, codes);
+      options = fieldOptions(field, codes, t);
     }
     return value && !options.some((option) => option.value === value)
       ? [{ value, label: storedLabel(row, key, value) }, ...options]
@@ -133,9 +141,9 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
   return (
     <SysFormModal
       open
-      title={row ? 'CIC Data Edit' : 'CIC Data Register'}
+      title={t(row ? 'npl.cic.editTitle' : 'npl.cic.registerTitle')}
       width={CIC_POPUP_WIDTH}
-      submitText={row ? 'Edit' : 'Register'}
+      submitText={t(row ? 'common.edit' : 'common.register')}
       submitting={save.isPending}
       onSubmit={() => {
         if (validate()) void submit(false);
@@ -143,20 +151,20 @@ export default function CicRecordFormModal({ config, row, onClose }: CicRecordFo
       onCancel={onClose}
     >
       {sections.map((section) => (
-        <SysFormSection key={section.title} title={section.formTitle ?? section.title}>
+        <SysFormSection key={section.titleKey} title={t(section.formTitleKey ?? section.titleKey)}>
           <SysFieldGrid labelWidth={CIC_LABEL_WIDTH}>
             {section.fields.map((key) => {
               const field = config.fields[key];
               return (
                 <SysField
                   key={key}
-                  label={field.formLabel ?? field.label}
+                  label={t(field.formLabelKey ?? field.labelKey)}
                   required={isRequired(key)}
-                  error={errors[key]}
+                  error={errorText(key)}
                 >
                   <CicFieldInput
                     field={field}
-                    value={values[key] ?? (key === 'rowNo' ? 'Auto-numbered' : '')}
+                    value={values[key] ?? (key === 'rowNo' ? t('npl.cic.autoNumbered') : '')}
                     disabled={Boolean(row) && isKey(key)}
                     options={selectOptions(key)}
                     onChange={(value) => changeField(key, value)}

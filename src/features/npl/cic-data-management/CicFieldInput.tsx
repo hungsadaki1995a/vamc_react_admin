@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { search as searchIcon } from '@/assets/images';
 import AppDatePicker from '@/components/inputs/AppDatePicker';
 import AppSelect from '@/components/inputs/AppSelect';
@@ -41,12 +42,13 @@ export default function CicFieldInput({
   onChange,
   onPickBranch,
 }: CicFieldInputProps) {
+  const { t } = useTranslation();
   const { type = 'text' } = field;
   if (SELECT_TYPES.includes(type)) {
     return (
       <AppSelect<string>
         value={value || undefined}
-        placeholder="Select"
+        placeholder={t('npl.cic.select')}
         allowClear={!field.required}
         showSearch={options.length >= SEARCHABLE_FROM ? { optionFilterProp: 'label' } : false}
         disabled={disabled || options.length === 0}
@@ -72,14 +74,14 @@ export default function CicFieldInput({
         <TextInput
           readOnly
           value={value}
-          placeholder="Search Financial Institution"
+          placeholder={t('npl.cic.searchInstitution')}
           disabled={disabled}
           suffix={
             !disabled && (
               <button
                 type="button"
                 className={styles.searchIcon}
-                aria-label="Search Financial Institution"
+                aria-label={t('npl.cic.searchInstitution')}
                 onClick={onPickBranch}
               >
                 <img src={searchIcon} alt="" width={16} height={16} />
@@ -96,7 +98,7 @@ export default function CicFieldInput({
       return (
         <TextInput
           value={value}
-          placeholder="Enter"
+          placeholder={t('npl.cic.enter')}
           inputMode={type === 'text' ? undefined : type === 'decimal' ? 'decimal' : 'numeric'}
           // Counts are int32 on the server.
           maxLength={type === 'count' ? 9 : (field.max ?? 24)}
@@ -118,11 +120,12 @@ function CicAmountInput({
   disabled,
   onChange,
 }: Pick<CicFieldInputProps, 'value' | 'disabled' | 'onChange'>) {
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   return (
     <TextInput
       inputMode="decimal"
-      placeholder="Enter"
+      placeholder={t('npl.cic.enter')}
       maxLength={24}
       disabled={disabled}
       value={editing || !value ? value.replace('.', ',') : formatAmount(value)}

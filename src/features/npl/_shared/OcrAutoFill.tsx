@@ -6,8 +6,8 @@ import { SysButton } from '@/components/common/sys-ui/SysListUi';
 import AppSelect from '@/components/inputs/AppSelect';
 import { useNotify } from '@/hooks/use-notify';
 import {
-  ID_SUBTYPES,
   idSubtypeOf,
+  idSubtypeOptions,
   isIdDocument,
   ocrFilesValid,
   ocrLines,
@@ -15,7 +15,7 @@ import {
   type OcrDocument,
   type OcrLine,
 } from './ocr-box';
-import { idSides, OCR_EXTENSIONS } from './ocr-job';
+import { idSides, OCR_EXTENSIONS, type OcrOutcome } from './ocr-job';
 import { useOcrJob } from './use-ocr-job';
 import styles from './npl-popups.module.scss';
 
@@ -29,6 +29,13 @@ const LINE_CLASS: Record<OcrLine['tone'], string> = {
   ok: styles.ocrOk,
   check: styles.ocrCheck,
 };
+
+/** What the lines under the box are about; the texts are built while rendering, so they follow the language. */
+type OcrState =
+  | { kind: 'invalidFile' }
+  | { kind: 'refused'; text: string }
+  | { kind: 'reading' }
+  | { kind: 'ended'; outcome: OcrOutcome; applied: OcrApplied | null };
 
 interface OcrAutoFillProps {
   /** Edit mode: asks first, because recognized values replace the entered ones. */
@@ -59,7 +66,7 @@ export default function OcrAutoFill({
   const { dialog } = useNotify();
   const input = useRef<HTMLInputElement>(null);
   const { busy, read } = useOcrJob();
-  const [lines, setLines] = useState<OcrLine[]>([]);
+  const [state, setState] = useState<OcrState | null>(null);
   const [pickedType, setPickedType] = useState<OcrDocType>();
   const [pickedSubtype, setPickedSubtype] = useState<OcrIdSubtype>();
 
@@ -68,6 +75,15 @@ export default function OcrAutoFill({
   const idDocument = isIdDocument(docType);
   const subtype = pickedSubtype ?? idSubtypeOf(idType);
 
+  const stateLines = (): OcrLine[] => {
+    if (!state) return [];
+    if (state.kind === 'invalidFile')
+      return [{ tone: 'error', text: t('messages.npl.nplOcrInvalidFile') }];
+    if (state.kind === 'refused') return [{ tone: 'error', text: state.text }];
+    if (state.kind === 'reading') return [{ tone: 'info', text: t('messages.ocr.reading') }];
+    return ocrLines(state.outcome, state.applied, unavailableMessage, t);
+  };
+
   const handleClick = () => {
     if (!confirmReplace) {
       input.current?.click();
@@ -75,7 +91,7 @@ export default function OcrAutoFill({
     }
     dialog.confirm({
       content: t('messages.npl.nplOcrReplace'),
-      okText: 'Attach',
+      okText: t('npl.shared.ocr.attach'),
       cancelText: t('common.cancel'),
       onOk: () => input.current?.click(),
     });
@@ -85,15 +101,15 @@ export default function OcrAutoFill({
     if (files.length === 0) return;
     // Nothing is attached when one file has another format or is too large.
     if (!ocrFilesValid(files)) {
-      setLines([{ tone: 'error', text: t('messages.npl.nplOcrInvalidFile') }]);
+      setState({ kind: 'invalidFile' });
       return;
     }
     const error = onAttach(files);
     if (error) {
-      setLines([{ tone: 'error', text: error }]);
+      setState({ kind: 'refused', text: error });
       return;
     }
-    setLines([{ tone: 'info', text: t('messages.ocr.reading') }]);
+    setState({ kind: 'reading' });
     const outcome = await read(
       {
         screenId,
@@ -105,7 +121,7 @@ export default function OcrAutoFill({
     );
     if (outcome.kind === 'cancelled') return;
     const applied = outcome.kind === 'values' ? await onValues(outcome.job, docType) : null;
-    setLines(ocrLines(outcome, applied, unavailableMessage, t));
+    setState({ kind: 'ended', outcome, applied });
   };
 
   return (
@@ -115,13 +131,13 @@ export default function OcrAutoFill({
           <img src={aiEditSpark} alt="" width={16} height={16} />
         </span>
         <div className={styles.ocrText}>
-          <strong>AI OCR Auto-fill</strong>
-          <span>Attach a document to review the recognized values and apply them to the form.</span>
+          <strong>{t('npl.shared.ocr.title')}</strong>
+          <span>{t('npl.shared.ocr.guide')}</span>
         </div>
         {documents.length > 1 && (
           <AppSelect<OcrDocType>
             className={styles.ocrSelect}
-            aria-label="Document Type"
+            aria-label={t('npl.shared.ocr.documentType')}
             value={docType}
             disabled={busy}
             options={documents.map((document) => ({
@@ -134,10 +150,10 @@ export default function OcrAutoFill({
         {idDocument && (
           <AppSelect<OcrIdSubtype>
             className={styles.ocrSubtype}
-            aria-label="ID Document Type"
+            aria-label={t('npl.shared.ocr.idDocumentType')}
             value={subtype}
             disabled={busy}
-            options={ID_SUBTYPES}
+            options={idSubtypeOptions(t)}
             onChange={(value) => setPickedSubtype(value)}
           />
         )}
@@ -154,10 +170,10 @@ export default function OcrAutoFill({
           }}
         />
         <SysButton loading={busy} onClick={handleClick}>
-          Attach Document
+          {t('npl.shared.ocr.attachDocument')}
         </SysButton>
       </div>
-      {lines.map((line) => (
+      {stateLines().map((line) => (
         <div key={`${line.tone}:${line.text}`} className={LINE_CLASS[line.tone]}>
           {line.text}
         </div>

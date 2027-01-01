@@ -14,6 +14,13 @@ $fs-b2: var(--font-size-b2, 12px);
   flex: 0 0 168px;
 }
 
+/* ── List ──────────────────────────────────────────────────────────────── */
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .listTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .listTable :global(.ant-table-thead .ant-table-column-title) {
+  white-space: normal;
+}
+
 /* ── AI Estimated Price ────────────────────────────────────────────────── */
 .aiPrice {
   display: flex;

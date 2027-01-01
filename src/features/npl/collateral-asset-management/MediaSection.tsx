@@ -38,6 +38,7 @@ function BlobMedia({ content, name }: { content: Blob; name: string }) {
 }
 
 function Thumbnail({ file, main, onOpen }: { file: NplFile; main: boolean; onOpen: () => void }) {
+  const { t } = useTranslation();
   const video = isVideo(file.name);
   // Videos are large: loaded only when played.
   const { content } = useMediaContent(file, !video);
@@ -45,12 +46,19 @@ function Thumbnail({ file, main, onOpen }: { file: NplFile; main: boolean; onOpe
     <button
       type="button"
       className={styles.thumb}
-      aria-label={`${video ? 'Play' : 'Enlarge'} ${file.name}`}
+      aria-label={t(video ? 'npl.collateral.media.play' : 'npl.collateral.media.enlarge', {
+        name: file.name,
+      })}
       onClick={onOpen}
     >
       {video && <span className={styles.play} />}
-      {!video && (content ? <BlobMedia content={content} name={file.name} /> : 'Photo')}
-      {main && <span className={styles.mainBadge}>Main</span>}
+      {!video &&
+        (content ? (
+          <BlobMedia content={content} name={file.name} />
+        ) : (
+          t('npl.collateral.media.photo')
+        ))}
+      {main && <span className={styles.mainBadge}>{t('npl.collateral.media.main')}</span>}
     </button>
   );
 }
@@ -90,7 +98,7 @@ export default function MediaSection({ files, onChange }: MediaSectionProps) {
   return (
     <section className={styles.media}>
       <SysSectionHeader
-        title="Photos, Videos"
+        title={t('npl.collateral.sections.media')}
         total={files.length}
         actions={
           onChange && (
@@ -106,7 +114,9 @@ export default function MediaSection({ files, onChange }: MediaSectionProps) {
                   event.target.value = '';
                 }}
               />
-              <SysButton onClick={() => input.current?.click()}>Upload File</SysButton>
+              <SysButton onClick={() => input.current?.click()}>
+                {t('npl.collateral.media.upload')}
+              </SysButton>
             </>
           )
         }
@@ -122,7 +132,7 @@ export default function MediaSection({ files, onChange }: MediaSectionProps) {
               {onChange && (
                 <button
                   type="button"
-                  aria-label={`Delete ${file.name}`}
+                  aria-label={t('npl.collateral.media.delete', { name: file.name })}
                   onClick={() => {
                     setError(undefined);
                     onChange(files.filter((other) => other.key !== file.key));

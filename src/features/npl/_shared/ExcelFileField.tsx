@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { DragEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import styles from './excel-file-field.module.scss';
@@ -26,6 +27,7 @@ export default function ExcelFileField({
   disabled = false,
   onPick,
 }: ExcelFileFieldProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -68,7 +70,7 @@ export default function ExcelFileField({
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
           >
-            Change File
+            {t('npl.shared.file.change')}
           </ActionButton>
         </div>
       ) : (
@@ -88,7 +90,7 @@ export default function ExcelFileField({
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
         >
-          <span className={styles.dropTitle}>Drag and drop a file or click to select</span>
+          <span className={styles.dropTitle}>{t('npl.shared.file.drop')}</span>
           <span className={styles.dropHint}>{hint}</span>
         </div>
       )}

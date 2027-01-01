@@ -15,7 +15,11 @@ import styles from './npl-popups.module.scss';
 // The caller checks first whether the item can be deleted (E04 / E05).
 
 const REASON_MAX = 500;
-const STEPS = [{ label: 'Request Deletion' }, { label: 'Approve / Reject' }, { label: 'Delete' }];
+const STEP_KEYS = [
+  'approval.management.steps.requestDeletion',
+  'approval.management.steps.approveReject',
+  'npl.shared.deleteRequest.step',
+] as const;
 
 export interface DeleteRequest {
   reason: string;
@@ -52,15 +56,19 @@ export default function DeleteRequestPopup({
   const [checked, setChecked] = useState(false);
 
   const required = (item: string) => t('messages.npl.cicRequired', { item });
-  const reasonError = checked && !reason.trim() ? required('Deletion Reason') : undefined;
-  const approverError = checked && !approver ? required('Approver') : undefined;
+  const reasonError =
+    checked && !reason.trim()
+      ? required(t('approval.management.fields.deletionReason'))
+      : undefined;
+  const approverError =
+    checked && !approver ? required(t('approval.management.fields.approver')) : undefined;
 
   const handleSubmit = () => {
     setChecked(true);
     if (!reason.trim() || !approver) return;
     dialog.confirm({
       content: confirmMessage,
-      okText: 'Request Deletion',
+      okText: t('approval.management.steps.requestDeletion'),
       cancelText: t('common.cancel'),
       onOk: () => onSubmit({ reason: reason.trim(), approverEmpNo: approver.empNo }),
     });
@@ -71,21 +79,29 @@ export default function DeleteRequestPopup({
       open
       width={700}
       title={title}
-      barTitle="Request Deletion"
-      submitText="Request Deletion"
+      barTitle={t('approval.management.steps.requestDeletion')}
+      submitText={t('approval.management.steps.requestDeletion')}
       submitDanger
       onSubmit={handleSubmit}
       onCancel={onClose}
     >
-      <ProgressStepper steps={STEPS} current={0} className={styles.stepper} />
+      <ProgressStepper
+        steps={STEP_KEYS.map((key) => ({ label: t(key) }))}
+        current={0}
+        className={styles.stepper}
+      />
       <p className={styles.guide}>{t('messages.npl.nplDeleteGuide')}</p>
       <SysFieldGrid columns={1}>
-        <SysField label="Deletion Reason" required error={reasonError}>
+        <SysField
+          label={t('approval.management.fields.deletionReason')}
+          required
+          error={reasonError}
+        >
           <div className={styles.reason}>
             <TextArea
               value={reason}
               maxLength={REASON_MAX}
-              placeholder="Enter the deletion reason."
+              placeholder={t('npl.shared.deleteRequest.reasonPlaceholder')}
               style={{ height: 138, resize: 'none' }}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -94,19 +110,19 @@ export default function DeleteRequestPopup({
             </div>
           </div>
         </SysField>
-        <SysField label="Approver" required error={approverError}>
+        <SysField label={t('approval.management.fields.approver')} required error={approverError}>
           <div className={styles.approver}>
             <TextInput
               readOnly
               className={styles.approverInput}
               value={approver ? `${approver.empNm} (${approver.empNo})` : ''}
-              placeholder="Select an approver."
+              placeholder={t('npl.shared.deleteRequest.approverPlaceholder')}
               onClick={() => setSearching(true)}
               suffix={
                 <button
                   type="button"
                   className={styles.approverSearch}
-                  aria-label="Staff Search"
+                  aria-label={t('approval.picker.employeeSearch')}
                   onClick={() => setSearching(true)}
                 >
                   <img src={searchIcon} alt="" width={16} height={16} />
@@ -127,7 +143,7 @@ export default function DeleteRequestPopup({
                 }
               : { type: 'employees' }
           }
-          title="Staff Search"
+          title={t('approval.picker.employeeSearch')}
           onClose={() => setSearching(false)}
           onSelect={(employee) => {
             setApprover(employee);

@@ -1,13 +1,16 @@
+import { useTranslation } from 'react-i18next';
 import { infoCircle } from '@/assets/images';
 import AppTooltip from '@/components/common/tooltip/AppTooltip';
-import { NPL_FIELDS } from './npl-fields';
-import type { NplField, NplFieldKey } from './npl-fields';
+import { hasInfo } from './npl-fields';
+import type { NplFieldKey } from './npl-fields';
 import styles from './npl-management.module.scss';
 
 /** Item label; items with an explanation get the ⓘ at the right edge of the label cell. */
 export default function NplFieldLabel({ name }: { name: NplFieldKey }) {
-  const { label, info }: NplField = NPL_FIELDS[name];
-  if (!info) return label;
+  const { t } = useTranslation();
+  const label = t(`npl.management.fields.${name}`);
+  if (!hasInfo(name)) return label;
+  const info = t(`npl.management.info.${name}`);
   return (
     <span className={styles.labelWithInfo}>
       {label}

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { OcrDocType, OcrFields } from '@/api/common/ocr-api';
 import type { OcrDocument } from '../_shared/ocr-box';
 import { filled, ocrCode, ocrDate, ocrNumber, ocrSystem, ocrText } from '../_shared/ocr-result';
@@ -10,11 +11,9 @@ import type { DebtorValues } from './debtor-utils';
 // an individual debtor or the ID document of a company's legal representative → popup items.
 
 export const DEBTOR_OCR_SCREEN = 'VPA040400P01';
-export const DEBTOR_OCR_DOCUMENTS: OcrDocument[] = [
-  { docType: 'ID_CARD', label: 'ID Document' },
-  { docType: 'BUSINESS_REGISTRATION', label: 'Business Registration' },
-  { docType: 'LGL_RPRSV_ID_CARD', label: 'Legal Representative ID' },
-];
+const DOCUMENTS = ['ID_CARD', 'BUSINESS_REGISTRATION', 'LGL_RPRSV_ID_CARD'] as const;
+export const debtorOcrDocuments = (t: TFunction): OcrDocument[] =>
+  DOCUMENTS.map((docType) => ({ docType, label: t(`npl.debtor.ocrDocuments.${docType}`) }));
 
 /** Popup item of each recognized value; a value without an item here has no place on this popup. */
 const ITEMS: Record<string, DebtorFieldKey> = {
@@ -38,9 +37,10 @@ const ITEMS: Record<string, DebtorFieldKey> = {
   LGL_RPRSV_UII_ISSU_INST_NM: 'rprIssNam',
 };
 
-export const DEBTOR_OCR_LABELS: Record<string, string> = Object.fromEntries(
-  Object.entries(ITEMS).map(([name, key]) => [name, DEBTOR_FIELDS[key].label]),
-);
+export const debtorOcrLabels = (t: TFunction): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(ITEMS).map(([name, key]) => [name, t(`npl.debtor.fields.${key}`)]),
+  );
 
 /** Customer type a document belongs to: its items are only on the popup of that type. */
 const TYPE_OF: Partial<Record<OcrDocType, string>> = {
@@ -62,8 +62,8 @@ interface DebtorOcrContext {
 export interface DebtorOcrResult {
   /** Items to merge into the popup values. */
   values: DebtorValues;
-  /** Labels of values that were read but need the user's choice. */
-  undecided: string[];
+  /** Items that were read but need the user's choice. */
+  undecided: DebtorFieldKey[];
 }
 
 export function debtorOcrValues(
@@ -97,12 +97,12 @@ export function debtorOcrValues(
     rprIssDmy: ocrDate(fields, 'LGL_RPRSV_UII_ISSU_DMY'),
     rprIssNam: text('LGL_RPRSV_UII_ISSU_INST_NM'),
   });
-  const undecided: string[] = [];
+  const undecided: DebtorFieldKey[] = [];
   if (Object.keys(values).length > 0) {
     const type = TYPE_OF[context.docType];
     // The document tells the customer type when none is chosen; another chosen type hides the items just filled
     if (type && !context.type) values.dbtrTypeCd = type;
-    else if (type && context.type !== type) undecided.push(DEBTOR_FIELDS.dbtrTypeCd.label);
+    else if (type && context.type !== type) undecided.push('dbtrTypeCd');
   }
   if (province && province !== context.province && !values.distCd) values.distCd = undefined;
   return { values, undecided };

@@ -146,13 +146,7 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf'];
 
 /** Nationality of a foreigner. */
-const FOREIGN_NATIONALITIES = [
-  { label: 'Korea (KOR)', value: 'KOR' },
-  { label: 'Japan (JPN)', value: 'JPN' },
-  { label: 'Singapore (SGP)', value: 'SGP' },
-  { label: 'United States (USA)', value: 'USA' },
-  { label: 'China (CHN)', value: 'CHN' },
-];
+const FOREIGN_NATIONALITIES = ['KOR', 'JPN', 'SGP', 'USA', 'CHN'] as const;
 
 /** Lines under the "AI OCR Auto-fill" banner. */
 const OCR_NOTE_CLASS: Record<OcrLine['tone'], string> = {
@@ -184,7 +178,7 @@ function mapAttachmentList(files?: MemberAttachmentDto[]): UploadedFileItem[] {
     .filter((f) => Boolean(f.fileUnqId || f.fileNm))
     .map((f) => ({
       fileUnqId: f.fileUnqId || '',
-      fileNm: f.fileNm || 'Document',
+      fileNm: f.fileNm || '',
       url: f.previewUrl || f.downloadUrl,
     }));
 }
@@ -240,7 +234,8 @@ function CascadedAddressRows({
     <>
       <tr>
         <td className={styles.labelCell}>
-          Province / City{isRequired && <span className={styles.requiredMark}>*</span>}
+          {t('member.form.provinceCity')}
+          {isRequired && <span className={styles.requiredMark}>*</span>}
         </td>
         <td className={styles.valueCell}>
           <Form.Item
@@ -257,7 +252,7 @@ function CascadedAddressRows({
               allowClear
               disabled={disabled}
               loading={loadingProv}
-              placeholder="Select province / city"
+              placeholder={t('member.form.selectProvinceCity')}
               optionFilterProp="label"
               onChange={() => form.setFieldValue([prefix, 'distCd'], undefined)}
               options={provinces.map((p) => ({
@@ -268,7 +263,8 @@ function CascadedAddressRows({
           </Form.Item>
         </td>
         <td className={styles.labelCell}>
-          District{isRequired && <span className={styles.requiredMark}>*</span>}
+          {t('member.form.district')}
+          {isRequired && <span className={styles.requiredMark}>*</span>}
         </td>
         <td className={styles.valueCell} colSpan={3}>
           <Form.Item
@@ -285,7 +281,7 @@ function CascadedAddressRows({
               allowClear
               disabled={disabled || !provinceCode}
               loading={loadingDist}
-              placeholder="Select district"
+              placeholder={t('member.form.selectDistrict')}
               optionFilterProp="label"
               options={districts.map((d) => ({
                 value: d.distCd,
@@ -297,7 +293,8 @@ function CascadedAddressRows({
       </tr>
       <tr>
         <td className={styles.labelCell}>
-          Detailed Address{isRequired && <span className={styles.requiredMark}>*</span>}
+          {t('member.form.detailedAddress')}
+          {isRequired && <span className={styles.requiredMark}>*</span>}
         </td>
         <td className={styles.valueCell} colSpan={5}>
           <Form.Item
@@ -311,7 +308,7 @@ function CascadedAddressRows({
           >
             <TextInput
               disabled={disabled}
-              placeholder="Ward, street name, building, house number"
+              placeholder={t('member.form.detailedAddressPlaceholder')}
             />
           </Form.Item>
         </td>
@@ -347,10 +344,11 @@ function AttachmentBlock({
     <div className={styles.attachments}>
       <div className={styles.subHeaderRow}>
         <span className={styles.subSectionTitle}>
-          Attachments{required && <span className={styles.requiredMark}>*</span>}
+          {t('member.form.attachments')}
+          {required && <span className={styles.requiredMark}>*</span>}
         </span>
         <span className={styles.attachmentTotal}>
-          Total <strong>{files.length}</strong>
+          {t('member.total')} <strong>{files.length}</strong>
         </span>
         {guideText && <span className={styles.uploadGuide}>{guideText}</span>}
         {!disabled && (
@@ -363,7 +361,7 @@ function AttachmentBlock({
                 return false;
               }}
             >
-              <ActionButton loading={uploading}>Upload File</ActionButton>
+              <ActionButton loading={uploading}>{t('member.form.uploadFile')}</ActionButton>
             </Upload>
           </div>
         )}
@@ -381,7 +379,7 @@ function AttachmentBlock({
                 }}
               >
                 <FileTypeIcon name={f.fileNm} size={16} />
-                <span>{f.fileNm}</span>
+                <span>{f.fileNm || t('member.form.document')}</span>
               </a>
               {!disabled && (
                 <DeleteOutlined
@@ -418,10 +416,11 @@ interface StaffFieldProps {
 
 /** Read-only name with a magnifier that opens Staff Search (VPA020500P01). */
 function StaffField({ value, nameOf, disabled, onSearch }: StaffFieldProps) {
+  const { t } = useTranslation();
   return (
     <TextInput
       readOnly
-      placeholder="Select Staff"
+      placeholder={t('member.form.selectStaff')}
       value={formatOfficer(nameOf(value), value)}
       className={disabled ? undefined : styles.pickerInput}
       suffix={<img src={search} alt="" width={16} height={16} />}
@@ -727,14 +726,8 @@ function MemberFormModalContent({
       : isRejectedPaper
         ? t('messages.member.form.resubmitHint')
         : undefined;
-  const gradeOptions = (
-    [
-      ['Temporary Member', 'Temporary'],
-      ['General Member', 'General'],
-      ['Full Member', 'Full'],
-    ] as const
-  ).map(([label, value]) => ({
-    label,
+  const gradeOptions = (['Temporary', 'General', 'Full'] as const).map((value) => ({
+    label: t(`member.grades.${value}`),
     value,
     disabled:
       !(isEdit && value === initialGrade) &&
@@ -747,7 +740,7 @@ function MemberFormModalContent({
         ? (['Pending Approval', 'Rejected', 'Active'] as const)
         : (['Pending Approval', 'Active'] as const)
   ).map((value) => ({
-    label: value,
+    label: t(`member.statuses.${value}`),
     value,
     disabled: value !== initialStatus && !canChoose,
     title: reviewHint,
@@ -936,7 +929,7 @@ function MemberFormModalContent({
       type,
       docType,
       overseas: foreignerAddressType === 'OVERSEAS',
-      nationalities: FOREIGN_NATIONALITIES.map((option) => option.value),
+      nationalities: FOREIGN_NATIONALITIES,
       lockedIdTypes: [
         ...(attached || idFiles.length > 0 ? ['idCardType'] : []),
         ...(attached || agentFiles.length > 0 ? ['agentIdType'] : []),
@@ -1179,7 +1172,7 @@ function MemberFormModalContent({
     dialog.confirm({
       title: t('messages.member.form.terminateTitle'),
       content: t('messages.member.form.terminateConfirm'),
-      okText: 'Terminate',
+      okText: t('member.form.terminate'),
       onOk: async () => {
         try {
           await terminateMembership.mutateAsync(feeMbrNo);
@@ -1557,12 +1550,14 @@ function MemberFormModalContent({
         open={visible}
         onCancel={handleClose}
         width={1200}
-        title={isEdit ? 'Edit Member' : 'Register Member'}
+        title={isEdit ? t('member.form.editTitle') : t('member.form.registerTitle')}
         footer={null}
       >
         <div className={styles.modalContent}>
           <div className={styles.modalHeaderRow}>
-            <h1 className={styles.modalTitle}>{isEdit ? 'Edit Member' : 'Register Member'}</h1>
+            <h1 className={styles.modalTitle}>
+              {isEdit ? t('member.form.editTitle') : t('member.form.registerTitle')}
+            </h1>
           </div>
 
           <LoadingSpinner spinning={isEdit && isLoadingDetail}>
@@ -1581,15 +1576,12 @@ function MemberFormModalContent({
                       <img src={aiEditSpark} alt="" width={16} height={16} />
                     </span>
                     <div className={styles.ocrTextGroup}>
-                      <span className={styles.ocrTitle}>AI OCR Auto-fill</span>
-                      <span>
-                        Attach a document to review the recognized values and apply them to the
-                        form.
-                      </span>
+                      <span className={styles.ocrTitle}>{t('member.form.ocr.title')}</span>
+                      <span>{t('member.form.ocr.description')}</span>
                     </div>
                     <AppSelect<OcrDocType>
                       className={styles.ocrSelect}
-                      aria-label="Document Type"
+                      aria-label={t('member.form.ocr.documentType')}
                       value={ocrDocType}
                       disabled={isReading || isUploading}
                       options={ocrDocuments.map((document) => ({
@@ -1601,10 +1593,18 @@ function MemberFormModalContent({
                     {isIdDocument(ocrDocType) && !isForeigner && (
                       <AppSelect<OcrIdSubtype>
                         className={styles.ocrSubtype}
-                        aria-label="ID Document Type"
+                        aria-label={t('member.form.ocr.idDocumentType')}
                         value={ocrSubtype}
                         disabled={isReading || isUploading}
-                        options={ID_SUBTYPES}
+                        options={ID_SUBTYPES.map(({ value }) => ({
+                          value,
+                          label:
+                            value === 'UNKN'
+                              ? t('member.form.ocr.autoDetect')
+                              : value === 'PSPT'
+                                ? t('member.form.passport')
+                                : value,
+                        }))}
                         onChange={(value) => setOcrPickedSubtype(value)}
                       />
                     )}
@@ -1620,7 +1620,7 @@ function MemberFormModalContent({
                       }}
                     >
                       <ActionButton loading={isUploading || isReading}>
-                        Attach Document
+                        {t('member.form.ocr.attachDocument')}
                       </ActionButton>
                     </Upload>
                   </div>
@@ -1639,24 +1639,24 @@ function MemberFormModalContent({
                 <div className={styles.section}>
                   <div className={styles.sectionHeader}>
                     <span className={styles.sectionBadge}>1</span>
-                    <span className={styles.sectionTitle}>Basic Information</span>
+                    <span className={styles.sectionTitle}>{t('member.form.basicInformation')}</span>
                   </div>
                   <div className={styles.tableContainer}>
                     <table className={styles.detailTable}>
                       <FormColumns />
                       <tbody>
                         <tr>
-                          <td className={styles.labelCell}>Member Code</td>
+                          <td className={styles.labelCell}>{t('member.columns.memberCode')}</td>
                           <td className={styles.valueCell}>
                             {isEdit ? (
                               member?.memberCode || '-'
                             ) : (
                               <span className={styles.autoText}>
-                                Assigned automatically on registration
+                                {t('member.form.assignedOnRegistration')}
                               </span>
                             )}
                           </td>
-                          <td className={styles.labelCell}>SGDN Member Code</td>
+                          <td className={styles.labelCell}>{t('member.columns.sgdnMemberCode')}</td>
                           <td className={styles.valueCell}>
                             <Form.Item
                               name="sgdnMbrCd"
@@ -1672,17 +1672,12 @@ function MemberFormModalContent({
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
-                            Member Type<span className={styles.requiredMark}>*</span>
+                            {t('member.columns.memberType')}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             {isEdit ? (
-                              <span>
-                                {memberType === 'General'
-                                  ? 'Individual'
-                                  : memberType === 'Foreigner'
-                                    ? 'Foreigner'
-                                    : 'Organization'}
-                              </span>
+                              <span>{t(`member.types.${memberType}`)}</span>
                             ) : (
                               <Form.Item
                                 name="memberType"
@@ -1697,9 +1692,12 @@ function MemberFormModalContent({
                                 <AppSelect
                                   onChange={(val) => handleMemberTypeChange(val as MemberType)}
                                   options={[
-                                    { label: 'Individual', value: 'General' },
-                                    { label: 'Foreigner', value: 'Foreigner' },
-                                    { label: 'Organization', value: 'Organization' },
+                                    { label: t('member.types.General'), value: 'General' },
+                                    { label: t('member.types.Foreigner'), value: 'Foreigner' },
+                                    {
+                                      label: t('member.types.Organization'),
+                                      value: 'Organization',
+                                    },
                                   ]}
                                 />
                               </Form.Item>
@@ -1708,7 +1706,8 @@ function MemberFormModalContent({
                         </tr>
                         <tr>
                           <td className={styles.labelCell}>
-                            Member Grade<span className={styles.requiredMark}>*</span>
+                            {t('member.columns.memberGrade')}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             <Form.Item
@@ -1728,12 +1727,13 @@ function MemberFormModalContent({
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
-                            Status<span className={styles.requiredMark}>*</span>
+                            {t('member.columns.status')}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             {isLockedReadOnly ? (
                               <span className={`${styles.statusLabel} ${styles.statusLocked}`}>
-                                Locked
+                                {t('member.statuses.Locked')}
                               </span>
                             ) : (
                               <Form.Item
@@ -1755,11 +1755,17 @@ function MemberFormModalContent({
                               </Form.Item>
                             )}
                           </td>
-                          <td className={styles.labelCell}>Sign-up Channel</td>
-                          <td className={styles.valueCell}>{isEdit ? signUpChannel : 'Offline'}</td>
+                          <td className={styles.labelCell}>{t('member.columns.signUpChannel')}</td>
+                          <td className={styles.valueCell}>
+                            {!isEdit
+                              ? t('member.list.channels.Offline')
+                              : signUpChannel === '-'
+                                ? '-'
+                                : t(`member.list.channels.${signUpChannel}`)}
+                          </td>
                         </tr>
                         <tr>
-                          <td className={styles.labelCell}>Approval Date</td>
+                          <td className={styles.labelCell}>{t('member.columns.approvalDate')}</td>
                           <td className={styles.valueCell}>
                             {memberGrade === 'Temporary' ? (
                               '-'
@@ -1767,12 +1773,13 @@ function MemberFormModalContent({
                               approvalDate.format('DD-MM-YYYY')
                             ) : (
                               <span className={styles.autoText}>
-                                Assigned automatically on change to General Member
+                                {t('member.form.assignedOnApproval')}
                               </span>
                             )}
                           </td>
                           <td className={styles.labelCell}>
-                            Terms Agreement Date<span className={styles.requiredMark}>*</span>
+                            {t('member.form.termsAgreementDate')}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             <Form.Item
@@ -1794,7 +1801,7 @@ function MemberFormModalContent({
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
-                            Staff in Charge
+                            {t('member.columns.staffInCharge')}
                             {isStaffRequired && <span className={styles.requiredMark}>*</span>}
                           </td>
                           <td className={styles.valueCell}>
@@ -1820,7 +1827,8 @@ function MemberFormModalContent({
                         {statusVal === 'Rejected' && (
                           <tr>
                             <td className={styles.labelCell}>
-                              Rejection Reason<span className={styles.requiredMark}>*</span>
+                              {t('member.form.rejectionReason')}
+                              <span className={styles.requiredMark}>*</span>
                             </td>
                             <td className={styles.valueCell} colSpan={5}>
                               <Form.Item
@@ -1852,7 +1860,9 @@ function MemberFormModalContent({
                 <div className={styles.section}>
                   <div className={styles.sectionHeader}>
                     <span className={styles.sectionBadge}>2</span>
-                    <span className={styles.sectionTitle}>Membership Information</span>
+                    <span className={styles.sectionTitle}>
+                      {t('member.form.membershipInformation')}
+                    </span>
                   </div>
 
                   {isEdit && !isLockedReadOnly && !canRegisterPayment && (
@@ -1863,13 +1873,15 @@ function MemberFormModalContent({
                   {canRegisterPayment && (
                     <>
                       <div className={styles.subHeaderRow}>
-                        <span className={styles.subSectionTitle}>Register Payment</span>
+                        <span className={styles.subSectionTitle}>
+                          {t('member.form.registerPayment')}
+                        </span>
                         <ActionButton
                           className="ml-auto"
                           disabled={!canAddPayment || registerPayment.isPending}
                           onClick={() => void handleRegisterPayment()}
                         >
-                          Register Payment
+                          {t('member.form.registerPayment')}
                         </ActionButton>
                       </div>
                       <div className={styles.tableContainer}>
@@ -1877,18 +1889,20 @@ function MemberFormModalContent({
                           <FormColumns />
                           <tbody>
                             <tr>
-                              <td className={styles.labelCell}>Type</td>
+                              <td className={styles.labelCell}>{t('member.form.paymentType')}</td>
                               <td className={styles.valueCell}>
                                 <AppRadio.Group
                                   value={payType}
                                   onChange={(e) => setPayType(e.target.value)}
                                   options={[
-                                    { label: 'Paid', value: 'Paid' },
-                                    { label: 'Exempt', value: 'Exempt' },
+                                    { label: t('member.memberships.Paid'), value: 'Paid' },
+                                    { label: t('member.memberships.Exempt'), value: 'Exempt' },
                                   ]}
                                 />
                               </td>
-                              <td className={styles.labelCell}>Membership Period</td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.membershipPeriod')}
+                              </td>
                               <td className={styles.valueCell} colSpan={3}>
                                 <div className={styles.inlineGroup}>
                                   <AppDatePicker
@@ -1908,7 +1922,7 @@ function MemberFormModalContent({
                               </td>
                             </tr>
                             <tr>
-                              <td className={styles.labelCell}>Payment Date</td>
+                              <td className={styles.labelCell}>{t('member.form.paymentDate')}</td>
                               <td className={styles.valueCell}>
                                 <AppDatePicker
                                   format="DD-MM-YYYY"
@@ -1927,36 +1941,38 @@ function MemberFormModalContent({
                     </>
                   )}
 
-                  <div className={styles.subSectionTitle}>Payment History</div>
+                  <div className={styles.subSectionTitle}>{t('member.form.paymentHistory')}</div>
                   <div className={styles.tableContainer}>
                     <table className={styles.historyTable}>
                       <thead>
                         <tr>
-                          <th className="w-[80px]">No</th>
-                          <th className="w-[135px]">Type</th>
-                          <th>Membership Period</th>
-                          <th className="w-[130px]">Payment Date</th>
-                          <th className="w-[130px]">Actions</th>
+                          <th className="w-[80px]">{t('member.columns.no')}</th>
+                          <th className="w-[135px]">{t('member.form.paymentType')}</th>
+                          <th>{t('member.form.membershipPeriod')}</th>
+                          <th className="w-[130px]">{t('member.form.paymentDate')}</th>
+                          <th className="w-[130px]">{t('member.form.actions')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {paymentHistory.map((row) => (
                           <tr key={row.no}>
                             <td className="text-center">{row.no}</td>
-                            <td>{row.type}</td>
+                            <td>{t(`member.memberships.${row.type}`)}</td>
                             <td>
                               <span className={row.isCurrent ? 'font-semibold' : undefined}>
                                 {`${row.startDate} ~ ${row.endDate}`}
                               </span>
                               {row.isCurrent && (
-                                <span className={styles.currentBadge}>Current</span>
+                                <span className={styles.currentBadge}>
+                                  {t('member.form.currentPeriod')}
+                                </span>
                               )}
                             </td>
                             <td className="text-center">{row.paymentDate}</td>
                             <td className="text-center">
                               {!isEdit && row.isCurrent && (
                                 <ActionButton onClick={() => handleTerminateDraft(row)}>
-                                  Terminate
+                                  {t('member.form.terminate')}
                                 </ActionButton>
                               )}
                               {isEdit && row.isCurrent && canTerminate && (
@@ -1964,7 +1980,7 @@ function MemberFormModalContent({
                                   disabled={terminateMembership.isPending}
                                   onClick={handleTerminate}
                                 >
-                                  Terminate
+                                  {t('member.form.terminate')}
                                 </ActionButton>
                               )}
                             </td>
@@ -1988,8 +2004,8 @@ function MemberFormModalContent({
                     <span className={styles.sectionBadge}>3</span>
                     <span className={styles.sectionTitle}>
                       {isOrganization
-                        ? 'Account Information (Contact Person)'
-                        : 'Account Information'}
+                        ? t('member.form.accountInformationContact')
+                        : t('member.form.accountInformation')}
                     </span>
                     {isEdit && apiDetail?.basic?.tempPasswordResendable && (
                       <ActionButton
@@ -2000,7 +2016,7 @@ function MemberFormModalContent({
                         loading={resendTempPassword.isPending}
                         onClick={handleResendTempPassword}
                       >
-                        Resend Temporary Password
+                        {t('member.form.resendTempPassword')}
                       </ActionButton>
                     )}
                   </div>
@@ -2009,7 +2025,7 @@ function MemberFormModalContent({
                       <FormColumns />
                       <tbody>
                         <tr>
-                          <td className={styles.labelCell}>Login ID</td>
+                          <td className={styles.labelCell}>{t('member.columns.loginId')}</td>
                           <td className={styles.valueCell}>
                             <TextInput
                               readOnly
@@ -2021,7 +2037,8 @@ function MemberFormModalContent({
                             />
                           </td>
                           <td className={styles.labelCell}>
-                            Phone Number<span className={styles.requiredMark}>*</span>
+                            {t('member.columns.phone')}
+                            <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
                             <div className={`${styles.inlineGroup} w-full`}>
@@ -2058,7 +2075,9 @@ function MemberFormModalContent({
                             </div>
                           </td>
                           <td className={styles.labelCell}>
-                            {isOrganization ? 'Representative Email' : 'Email Address'}
+                            {isOrganization
+                              ? t('member.form.representativeEmail')
+                              : t('member.form.emailAddress')}
                             <span className={styles.requiredMark}>*</span>
                           </td>
                           <td className={styles.valueCell}>
@@ -2078,7 +2097,7 @@ function MemberFormModalContent({
                           </td>
                         </tr>
                         <tr>
-                          <td className={styles.labelCell}>Fax Number</td>
+                          <td className={styles.labelCell}>{t('member.form.faxNumber')}</td>
                           <td className={styles.valueCell}>
                             <Form.Item
                               name="fax"
@@ -2112,7 +2131,9 @@ function MemberFormModalContent({
                     <div className={styles.section}>
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>4</span>
-                        <span className={styles.sectionTitle}>ID Card Information</span>
+                        <span className={styles.sectionTitle}>
+                          {t('member.form.idCardInformation')}
+                        </span>
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
@@ -2120,7 +2141,8 @@ function MemberFormModalContent({
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>
-                                Full Name<span className={styles.requiredMark}>*</span>
+                                {t('member.form.fullName')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2137,7 +2159,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Date of Birth<span className={styles.requiredMark}>*</span>
+                                {t('member.form.dateOfBirth')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2166,7 +2189,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Gender<span className={styles.requiredMark}>*</span>
+                                {t('member.form.gender')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2181,8 +2205,8 @@ function MemberFormModalContent({
                                 >
                                   <AppRadio.Group
                                     options={[
-                                      { label: 'Male', value: 'M' },
-                                      { label: 'Female', value: 'F' },
+                                      { label: t('member.form.male'), value: 'M' },
+                                      { label: t('member.form.female'), value: 'F' },
                                     ]}
                                   />
                                 </Form.Item>
@@ -2190,7 +2214,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                Nationality<span className={styles.requiredMark}>*</span>
+                                {t('member.form.nationality')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 {isForeigner ? (
@@ -2206,16 +2231,20 @@ function MemberFormModalContent({
                                   >
                                     <AppSelect
                                       showSearch
-                                      placeholder="Select"
-                                      options={FOREIGN_NATIONALITIES}
+                                      placeholder={t('member.form.select')}
+                                      options={FOREIGN_NATIONALITIES.map((code) => ({
+                                        label: t(`member.form.nationalities.${code}`),
+                                        value: code,
+                                      }))}
                                     />
                                   </Form.Item>
                                 ) : (
-                                  <TextInput readOnly value="Vietnamese" />
+                                  <TextInput readOnly value={t('member.form.vietnamese')} />
                                 )}
                               </td>
                               <td className={styles.labelCell}>
-                                ID Card Type<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardType')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 {isForeigner ? (
@@ -2224,7 +2253,7 @@ function MemberFormModalContent({
                                     options={[
                                       { label: 'CCCD', value: 'CCCD', disabled: true },
                                       { label: 'CMND', value: 'CMND', disabled: true },
-                                      { label: 'Passport', value: 'PSPT' },
+                                      { label: t('member.form.passport'), value: 'PSPT' },
                                     ]}
                                   />
                                 ) : (
@@ -2234,7 +2263,7 @@ function MemberFormModalContent({
                                       options={[
                                         { label: 'CCCD', value: 'CCCD' },
                                         { label: 'CMND', value: 'CMND' },
-                                        { label: 'Passport', value: 'PSPT' },
+                                        { label: t('member.form.passport'), value: 'PSPT' },
                                       ]}
                                     />
                                   </Form.Item>
@@ -2242,7 +2271,8 @@ function MemberFormModalContent({
                               </td>
 
                               <td className={styles.labelCell}>
-                                ID Card Number<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardNumber')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2285,7 +2315,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                Issuing Authority<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issuingAuthority')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2303,7 +2334,8 @@ function MemberFormModalContent({
                               </td>
 
                               <td className={styles.labelCell}>
-                                Issue Date<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issueDate')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td
                                 className={styles.valueCell}
@@ -2329,7 +2361,8 @@ function MemberFormModalContent({
                               {idCardType !== 'CMND' && (
                                 <>
                                   <td className={styles.labelCell}>
-                                    Expiry Date<span className={styles.requiredMark}>*</span>
+                                    {t('member.form.expiryDate')}
+                                    <span className={styles.requiredMark}>*</span>
                                   </td>
                                   <td className={styles.valueCell}>
                                     <Form.Item
@@ -2373,7 +2406,9 @@ function MemberFormModalContent({
                     <div className={styles.section}>
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>5</span>
-                        <span className={styles.sectionTitle}>Address Information</span>
+                        <span className={styles.sectionTitle}>
+                          {t('member.form.addressInformation')}
+                        </span>
                       </div>
 
                       {isForeigner ? (
@@ -2388,15 +2423,17 @@ function MemberFormModalContent({
                                   form.setFieldsValue({ resAddr: {}, overseasAddress: '' });
                                 }}
                                 options={[
-                                  { label: 'Vietnam Address', value: 'VN' },
-                                  { label: 'Overseas Address', value: 'OVERSEAS' },
+                                  { label: t('member.form.vietnamAddress'), value: 'VN' },
+                                  { label: t('member.form.overseasAddress'), value: 'OVERSEAS' },
                                 ]}
                               />
                             </Form.Item>
                           </div>
                           {foreignerAddressType === 'VN' ? (
                             <>
-                              <div className={styles.subSectionTitle}>Vietnam Address</div>
+                              <div className={styles.subSectionTitle}>
+                                {t('member.form.vietnamAddress')}
+                              </div>
                               <div className={styles.tableContainer}>
                                 <table className={styles.detailTable}>
                                   <FormColumns />
@@ -2412,14 +2449,17 @@ function MemberFormModalContent({
                             </>
                           ) : (
                             <>
-                              <div className={styles.subSectionTitle}>Overseas Address</div>
+                              <div className={styles.subSectionTitle}>
+                                {t('member.form.overseasAddress')}
+                              </div>
                               <div className={styles.tableContainer}>
                                 <table className={styles.detailTable}>
                                   <FormColumns />
                                   <tbody>
                                     <tr>
                                       <td className={styles.labelCell}>
-                                        Address<span className={styles.requiredMark}>*</span>
+                                        {t('member.form.address')}
+                                        <span className={styles.requiredMark}>*</span>
                                       </td>
                                       <td className={styles.valueCell} colSpan={5}>
                                         <Form.Item
@@ -2432,7 +2472,11 @@ function MemberFormModalContent({
                                             },
                                           ]}
                                         >
-                                          <TextInput placeholder="Full address (street, city, state, country)" />
+                                          <TextInput
+                                            placeholder={t(
+                                              'member.form.overseasAddressPlaceholder',
+                                            )}
+                                          />
                                         </Form.Item>
                                       </td>
                                     </tr>
@@ -2444,7 +2488,9 @@ function MemberFormModalContent({
                         </>
                       ) : idCardType === 'PSPT' ? (
                         <>
-                          <div className={styles.subSectionTitle}>Place of Origin</div>
+                          <div className={styles.subSectionTitle}>
+                            {t('member.form.placeOfOrigin')}
+                          </div>
                           <div className={styles.tableContainer}>
                             <table className={styles.detailTable}>
                               <FormColumns />
@@ -2461,7 +2507,9 @@ function MemberFormModalContent({
                         </>
                       ) : (
                         <>
-                          <div className={styles.subSectionTitle}>Place of Residence</div>
+                          <div className={styles.subSectionTitle}>
+                            {t('member.form.placeOfResidence')}
+                          </div>
                           <div className={styles.tableContainer}>
                             <table className={styles.detailTable}>
                               <FormColumns />
@@ -2476,14 +2524,16 @@ function MemberFormModalContent({
                           </div>
 
                           <div className={styles.subHeaderRow}>
-                            <span className={styles.subSectionTitle}>Place of Origin</span>
+                            <span className={styles.subSectionTitle}>
+                              {t('member.form.placeOfOrigin')}
+                            </span>
                             <Form.Item
                               name="sameAsResidence"
                               valuePropName="checked"
                               className={styles.formItemCompact}
                             >
                               <AppCheckbox disabled={isLockedReadOnly}>
-                                Same as Place of Residence
+                                {t('member.form.sameAsResidence')}
                               </AppCheckbox>
                             </Form.Item>
                           </div>
@@ -2511,7 +2561,9 @@ function MemberFormModalContent({
                     <div className={styles.section}>
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>4</span>
-                        <span className={styles.sectionTitle}>Company Information</span>
+                        <span className={styles.sectionTitle}>
+                          {t('member.form.companyInformation')}
+                        </span>
                       </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
@@ -2519,7 +2571,8 @@ function MemberFormModalContent({
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>
-                                Company Name<span className={styles.requiredMark}>*</span>
+                                {t('member.columns.companyName')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2536,7 +2589,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Charter Capital<span className={styles.requiredMark}>*</span>
+                                {t('member.form.charterCapital')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2561,14 +2615,15 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Legal Document Type<span className={styles.requiredMark}>*</span>
+                                {t('member.form.legalDocumentType')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="legalDocType" className={styles.formItemCompact}>
                                   <AppRadio.Group
                                     options={[
-                                      { label: 'Business Registration Certificate', value: 'B' },
-                                      { label: 'Investment Registration Certificate', value: 'I' },
+                                      { label: t('member.form.businessCertificate'), value: 'B' },
+                                      { label: t('member.form.investmentCertificate'), value: 'I' },
                                     ]}
                                   />
                                 </Form.Item>
@@ -2576,7 +2631,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                Enterprise Code (MST)<span className={styles.requiredMark}>*</span>
+                                {t('member.form.enterpriseCode')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2597,7 +2653,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Issuing Authority<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issuingAuthority')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2614,7 +2671,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Issue Date<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issueDate')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2637,7 +2695,9 @@ function MemberFormModalContent({
                             </tr>
                             {canEditEffectiveDate && (
                               <tr>
-                                <td className={styles.labelCell}>Effective / Reissue Date</td>
+                                <td className={styles.labelCell}>
+                                  {t('member.form.effectiveDate')}
+                                </td>
                                 <td className={styles.valueCell} colSpan={5}>
                                   <Form.Item
                                     name="corpEffectiveDate"
@@ -2655,7 +2715,8 @@ function MemberFormModalContent({
                             {legalDocType === 'I' && (
                               <tr>
                                 <td className={styles.labelCell}>
-                                  Project Code<span className={styles.requiredMark}>*</span>
+                                  {t('member.form.projectCode')}
+                                  <span className={styles.requiredMark}>*</span>
                                 </td>
                                 <td className={styles.valueCell} colSpan={5}>
                                   <Form.Item
@@ -2677,7 +2738,9 @@ function MemberFormModalContent({
                         </table>
                       </div>
 
-                      <div className={styles.subSectionTitle}>Company Address</div>
+                      <div className={styles.subSectionTitle}>
+                        {t('member.form.companyAddress')}
+                      </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
                           <FormColumns />
@@ -2704,7 +2767,7 @@ function MemberFormModalContent({
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>5</span>
                         <span className={styles.sectionTitle}>
-                          Legal Representative Information
+                          {t('member.form.legalRepInformation')}
                         </span>
                       </div>
                       <div className={styles.tableContainer}>
@@ -2713,7 +2776,8 @@ function MemberFormModalContent({
                           <tbody>
                             <tr>
                               <td className={styles.labelCell}>
-                                Full Name<span className={styles.requiredMark}>*</span>
+                                {t('member.form.fullName')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2730,7 +2794,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Position<span className={styles.requiredMark}>*</span>
+                                {t('member.form.position')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2750,7 +2815,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                ID Card Type<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardType')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="legalRepIdType" className={styles.formItemCompact}>
@@ -2758,13 +2824,14 @@ function MemberFormModalContent({
                                     options={[
                                       { label: 'CCCD', value: 'CCCD' },
                                       { label: 'CMND', value: 'CMND' },
-                                      { label: 'Passport', value: 'PSPT' },
+                                      { label: t('member.form.passport'), value: 'PSPT' },
                                     ]}
                                   />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                ID Card Number<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardNumber')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2781,7 +2848,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Issuing Authority<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issuingAuthority')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2800,7 +2868,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                Issue Date<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issueDate')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td
                                 className={styles.valueCell}
@@ -2826,7 +2895,8 @@ function MemberFormModalContent({
                               {legalRepIdType !== 'CMND' && (
                                 <>
                                   <td className={styles.labelCell}>
-                                    Expiry Date<span className={styles.requiredMark}>*</span>
+                                    {t('member.form.expiryDate')}
+                                    <span className={styles.requiredMark}>*</span>
                                   </td>
                                   <td className={styles.valueCell}>
                                     <Form.Item
@@ -2854,7 +2924,9 @@ function MemberFormModalContent({
                         </table>
                       </div>
 
-                      <div className={styles.subSectionTitle}>Legal Representative Address</div>
+                      <div className={styles.subSectionTitle}>
+                        {t('member.form.legalRepAddress')}
+                      </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
                           <FormColumns />
@@ -2873,7 +2945,7 @@ function MemberFormModalContent({
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>6</span>
                         <span className={styles.sectionTitle}>
-                          Contact Person (Authorized Representative) Information
+                          {t('member.form.contactPersonInformation')}
                         </span>
                       </div>
                       <div className={styles.tableContainer}>
@@ -2881,20 +2953,23 @@ function MemberFormModalContent({
                           <FormColumns />
                           <tbody>
                             <tr>
-                              <td className={styles.labelCell}>Applied by Legal Representative</td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.appliedByLegalRep')}
+                              </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="selfApplyYn" className={styles.formItemCompact}>
                                   <AppRadio.Group
                                     onChange={(e) => handleSelfApplyChange(e.target.value)}
                                     options={[
-                                      { label: 'Y', value: 'Y' },
-                                      { label: 'N', value: 'N' },
+                                      { label: t('member.form.appliedValues.Y'), value: 'Y' },
+                                      { label: t('member.form.appliedValues.N'), value: 'N' },
                                     ]}
                                   />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Full Name<span className={styles.requiredMark}>*</span>
+                                {t('member.form.fullName')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2914,7 +2989,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                ID Card Type<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardType')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item name="agentIdType" className={styles.formItemCompact}>
@@ -2923,13 +2999,14 @@ function MemberFormModalContent({
                                     options={[
                                       { label: 'CCCD', value: 'CCCD' },
                                       { label: 'CMND', value: 'CMND' },
-                                      { label: 'Passport', value: 'PSPT' },
+                                      { label: t('member.form.passport'), value: 'PSPT' },
                                     ]}
                                   />
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                ID Card Number<span className={styles.requiredMark}>*</span>
+                                {t('member.form.idCardNumber')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2946,7 +3023,8 @@ function MemberFormModalContent({
                                 </Form.Item>
                               </td>
                               <td className={styles.labelCell}>
-                                Issuing Authority<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issuingAuthority')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td className={styles.valueCell}>
                                 <Form.Item
@@ -2965,7 +3043,8 @@ function MemberFormModalContent({
                             </tr>
                             <tr>
                               <td className={styles.labelCell}>
-                                Issue Date<span className={styles.requiredMark}>*</span>
+                                {t('member.form.issueDate')}
+                                <span className={styles.requiredMark}>*</span>
                               </td>
                               <td
                                 className={styles.valueCell}
@@ -2992,7 +3071,8 @@ function MemberFormModalContent({
                               {agentIdType !== 'CMND' && (
                                 <>
                                   <td className={styles.labelCell}>
-                                    Expiry Date<span className={styles.requiredMark}>*</span>
+                                    {t('member.form.expiryDate')}
+                                    <span className={styles.requiredMark}>*</span>
                                   </td>
                                   <td className={styles.valueCell}>
                                     <Form.Item
@@ -3021,7 +3101,9 @@ function MemberFormModalContent({
                         </table>
                       </div>
 
-                      <div className={styles.subSectionTitle}>Contact Person Address</div>
+                      <div className={styles.subSectionTitle}>
+                        {t('member.form.contactPersonAddress')}
+                      </div>
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
                           <FormColumns />
@@ -3047,7 +3129,9 @@ function MemberFormModalContent({
                     <div className={styles.section}>
                       <div className={styles.sectionHeader}>
                         <span className={styles.sectionBadge}>7</span>
-                        <span className={styles.sectionTitle}>Power of Attorney</span>
+                        <span className={styles.sectionTitle}>
+                          {t('member.form.powerOfAttorney')}
+                        </span>
                       </div>
                       <AttachmentBlock
                         files={poaFiles}
@@ -3069,7 +3153,7 @@ function MemberFormModalContent({
           <div className={styles.footerActions}>
             <div className={styles.footerRight}>
               <ActionButton intent="primary" appearance="outlined" onClick={handleClose}>
-                Cancel
+                {t('common.cancel')}
               </ActionButton>
               {!isLockedReadOnly && (
                 <ActionButton
@@ -3083,7 +3167,7 @@ function MemberFormModalContent({
                   }
                   onClick={handleSubmit}
                 >
-                  {isEdit ? 'Save' : 'Register'}
+                  {isEdit ? t('common.save') : t('common.register')}
                 </ActionButton>
               )}
             </div>

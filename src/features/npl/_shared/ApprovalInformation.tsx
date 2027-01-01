@@ -1,13 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { SysField, SysFieldGrid, SysFormSection } from '@/components/common/sys-ui/SysFormUi';
 import type { DeletionApproval } from '@/api/npl/npl-api';
 import { formatSysDateTime } from '@/utils/system-utils';
 import { NPL_LABEL_WIDTH } from '../npl-management/npl-utils';
 
-const DOCUMENTS = { NPL_DEL: 'NPL Deletion', CLTR_DEL: 'Collateral Deletion' } as const;
-const STATUSES = {
-  INPROGRESS: 'In Approval',
-  COMPLETED: 'Approved',
-  REJECTED: 'Rejected',
+const DOCUMENT_KEYS = {
+  NPL_DEL: 'approval.management.documents.PROC_NPL_DEL',
+  CLTR_DEL: 'approval.management.documents.PROC_CLTR_DEL',
+} as const;
+const STATUS_KEYS = {
+  INPROGRESS: 'approval.management.status.INPROGRESS',
+  COMPLETED: 'approval.management.status.COMPLETED',
+  REJECTED: 'approval.management.status.REJECTED',
 } as const;
 
 interface ApprovalInformationProps {
@@ -16,26 +20,41 @@ interface ApprovalInformationProps {
 
 /** "Approval Information" of NPL Details and Collateral Asset Details: the latest deletion approval, if any. */
 export default function ApprovalInformation({ approval }: ApprovalInformationProps) {
+  const { t } = useTranslation();
   if (!approval) return null;
   const { atrzTrgtSeCd: document, atrzSttsCd: status } = approval;
   const decided = status === 'COMPLETED' || status === 'REJECTED';
   return (
-    <SysFormSection title="Approval Information">
+    <SysFormSection title={t('approval.info.title')}>
       <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-        <SysField label="Approval Document">{document ? DOCUMENTS[document] : '-'}</SysField>
-        <SysField label="Approval Status">{status ? STATUSES[status] : '-'}</SysField>
-        <SysField label="Approval No.">{approval.atrzNo || '-'}</SysField>
-        <SysField label="Approver">{approval.approverNm || '-'}</SysField>
-        <SysField label="Request Date" span={decided ? 1 : 'full'}>
+        <SysField label={t('approval.management.fields.approvalDocument')}>
+          {document ? t(DOCUMENT_KEYS[document]) : '-'}
+        </SysField>
+        <SysField label={t('approval.management.fields.status')}>
+          {status ? t(STATUS_KEYS[status]) : '-'}
+        </SysField>
+        <SysField label={t('approval.management.columns.approvalNo')}>
+          {approval.atrzNo || '-'}
+        </SysField>
+        <SysField label={t('approval.management.fields.approver')}>
+          {approval.approverNm || '-'}
+        </SysField>
+        <SysField label={t('approval.management.fields.requestDate')} span={decided ? 1 : 'full'}>
           {formatSysDateTime(approval.requestedAt, { dateOnly: true })}
         </SysField>
         {decided && (
-          <SysField label={status === 'REJECTED' ? 'Rejection Date' : 'Approval Date'}>
+          <SysField
+            label={t(
+              status === 'REJECTED'
+                ? 'approval.management.fields.rejectionDate'
+                : 'approval.management.fields.approvalDate',
+            )}
+          >
             {formatSysDateTime(approval.decidedAt, { dateOnly: true })}
           </SysField>
         )}
         {status === 'REJECTED' && (
-          <SysField label="Rejection Reason" span="full">
+          <SysField label={t('approval.management.fields.rejectionReason')} span="full">
             {approval.rejectReason || '-'}
           </SysField>
         )}

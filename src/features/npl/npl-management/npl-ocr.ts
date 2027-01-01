@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { OcrFields } from '@/api/common/ocr-api';
 import type { OcrDocument } from '../_shared/ocr-box';
 import {
@@ -9,34 +10,40 @@ import {
   ocrRows,
   ocrText,
 } from '../_shared/ocr-result';
-import { NPL_FIELDS } from './npl-fields';
-import type { NplValues } from './npl-fields';
+import type { NplFieldKey, NplValues } from './npl-fields';
 
 // NPL Register/Edit (VPA040200P01): values read from the application form (Form 04) → popup items.
 
 export const NPL_OCR_SCREEN = 'VPA040200P01';
-export const NPL_OCR_DOCUMENTS: OcrDocument[] = [
-  { docType: 'FORM_04', label: 'Application Form (Form 04)' },
+export const nplOcrDocuments = (t: TFunction): OcrDocument[] => [
+  { docType: 'FORM_04', label: t('npl.management.ocrDocuments.FORM_04') },
 ];
 
 /** Name of the list the loans of the form come in. */
 export const NPL_OCR_LIST = 'loans';
 
 /** Popup item of each recognized value; a value without an item here has no place on this popup. */
-export const NPL_OCR_LABELS: Record<string, string> = {
-  FNST_BRNCH_NM: 'Creditor',
-  BLNC_CRTR_DMY: NPL_FIELDS.balanceDt.label,
-  CRNC_CD: NPL_FIELDS.currency.label,
-  PRP_DSPSL_PRC: NPL_FIELDS.proposedPrice.label,
-  LOAN_CTRT_NO: NPL_FIELDS.loanCtrtNo.label,
-  BND_MTRY_SE_CD: NPL_FIELDS.creditTerm.label,
-  LOAN_CTRT_DMY: NPL_FIELDS.loanCtrtDt.label,
-  PRN_BLNC: NPL_FIELDS.outstanding.label,
-  PRN_BLNC_ON: NPL_FIELDS.onBookPrin.label,
-  PRN_BLNC_OFF: NPL_FIELDS.offBookPrin.label,
-  UNSD_BDDBT_APAMT: NPL_FIELDS.provision.label,
-  TINT_PNLT_OTSPY_FEE: NPL_FIELDS.duesTotal.label,
+const ITEMS: Record<string, NplFieldKey> = {
+  BLNC_CRTR_DMY: 'balanceDt',
+  CRNC_CD: 'currency',
+  PRP_DSPSL_PRC: 'proposedPrice',
+  LOAN_CTRT_NO: 'loanCtrtNo',
+  BND_MTRY_SE_CD: 'creditTerm',
+  LOAN_CTRT_DMY: 'loanCtrtDt',
+  PRN_BLNC: 'outstanding',
+  PRN_BLNC_ON: 'onBookPrin',
+  PRN_BLNC_OFF: 'offBookPrin',
+  UNSD_BDDBT_APAMT: 'provision',
+  TINT_PNLT_OTSPY_FEE: 'duesTotal',
 };
+
+/** Labels of the recognized values; the creditor is not one of the popup items. */
+export const nplOcrLabels = (t: TFunction): Record<string, string> => ({
+  FNST_BRNCH_NM: t('npl.management.creditor'),
+  ...Object.fromEntries(
+    Object.entries(ITEMS).map(([name, key]) => [name, t(`npl.management.fields.${key}`)]),
+  ),
+});
 
 /**
  * Credit Term (CIC, 4 levels) of the term printed on the form (platform, 2 levels). Only Short-Term has one CIC
@@ -60,8 +67,8 @@ export interface NplOcrResult {
   creditor?: { bank: string; branch: string };
   /** Number of loans the document holds; the values come from the first one. */
   loans: number;
-  /** Labels of values that were read but need the user's choice. */
-  undecided: string[];
+  /** Items that were read but need the user's choice. */
+  undecided: NplFieldKey[];
 }
 
 export function nplOcrValues(fields: OcrFields | undefined, context: NplOcrContext): NplOcrResult {
@@ -94,6 +101,6 @@ export function nplOcrValues(fields: OcrFields | undefined, context: NplOcrConte
     }),
     creditor: !context.editing && bank && branch ? { bank, branch } : undefined,
     loans: loans.length,
-    undecided: term && !creditTerm ? [NPL_FIELDS.creditTerm.label] : [],
+    undecided: term && !creditTerm ? ['creditTerm'] : [],
   };
 }

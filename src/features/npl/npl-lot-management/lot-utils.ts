@@ -1,8 +1,6 @@
 import type { NplLotNpl, NplLotSearch } from '@/api/npl/npl-api';
 import { formatMoney } from '../npl-management/npl-utils';
 
-export const LOT_TITLE = 'NPL LOT Change Management';
-
 /** Limit of one LOT (server). */
 export const LOT_NPL_MAX = 500;
 

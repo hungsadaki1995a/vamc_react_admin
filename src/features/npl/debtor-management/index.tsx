@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -26,7 +27,6 @@ import DebtorDetailModal from './DebtorDetailModal';
 import DebtorFormModal from './DebtorFormModal';
 import {
   CUSTOMER_TYPES,
-  DEBTOR_TITLE,
   INITIAL_FILTER,
   KEYWORD_MAX,
   maskCic,
@@ -39,20 +39,6 @@ import styles from './debtor-management.module.scss';
 
 // Debtor Management - List (VPA04040001, menu A04040000).
 
-const BREADCRUMB = ['NPL Information Management', DEBTOR_TITLE];
-const ALL_OPTION = { value: ALL, label: 'All' };
-
-const LINKED_OPTIONS = [
-  ALL_OPTION,
-  { value: 'Y', label: 'Linked' },
-  { value: 'N', label: 'Not Linked' },
-];
-const SEARCH_BY_OPTIONS = [
-  { value: 'dbtrCd', label: 'Debtor Code' },
-  { value: 'dbtrNm', label: 'Name' },
-  { value: 'cicCd', label: 'CIC Customer No.' },
-];
-
 /** Latest Modified Date first. */
 const DEFAULT_SORT = { sortBy: 'mdfcnDt', sortDirection: 'DESC' } as const;
 
@@ -62,6 +48,7 @@ const count = (value?: number) => value ?? 0;
 type FormTarget = DebtorDetail | 'new' | null;
 
 export default function DebtorManagement() {
+  const { t } = useTranslation();
   const { canWrite } = useMenuPermission();
   const list = usePagedList<DebtorFilter>(INITIAL_FILTER, {
     pageSize: SYS_CODE_PAGE_SIZE,
@@ -74,6 +61,18 @@ export default function DebtorManagement() {
   const [detailCd, setDetailCd] = useState<string | null>(null);
   const [formTarget, setFormTarget] = useState<FormTarget>(null);
   useDetailHandoff(setDetailCd);
+
+  const allOption = { value: ALL, label: t('common.all') };
+  const linkedOptions = [
+    allOption,
+    { value: 'Y', label: t('npl.debtor.linked') },
+    { value: 'N', label: t('npl.debtor.notLinked') },
+  ];
+  const searchByOptions = [
+    { value: 'dbtrCd', label: t('npl.debtor.fields.dbtrCd') },
+    { value: 'dbtrNm', label: t('npl.debtor.name') },
+    { value: 'cicCd', label: t('npl.debtor.searchByCic') },
+  ];
 
   const total = data?.totalElements ?? 0;
 
@@ -90,7 +89,7 @@ export default function DebtorManagement() {
 
   const columns: TableColumnsType<DebtorItem> = [
     {
-      title: 'Debtor Code',
+      title: t('npl.debtor.fields.dbtrCd'),
       dataIndex: 'dbtrCd',
       sorter: true,
       width: 124,
@@ -102,14 +101,14 @@ export default function DebtorManagement() {
       ),
     },
     {
-      title: 'Name',
+      title: t('npl.debtor.name'),
       dataIndex: 'dbtrNm',
       sorter: true,
       ellipsis: true,
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Type',
+      title: t('npl.management.type'),
       dataIndex: 'dbtrTypeCd',
       sorter: true,
       width: 96,
@@ -117,7 +116,7 @@ export default function DebtorManagement() {
       render: (v?: string) => codeLabel(CUSTOMER_TYPES, v) ?? '-',
     },
     {
-      title: 'CIC Customer No.',
+      title: t('npl.debtor.fields.cicCd'),
       dataIndex: 'cicCd',
       sorter: true,
       width: 150,
@@ -125,7 +124,7 @@ export default function DebtorManagement() {
       render: maskCic,
     },
     {
-      title: 'NPLs',
+      title: t('npl.debtor.npls'),
       dataIndex: 'linkedNplCnt',
       sorter: true,
       width: 90,
@@ -133,7 +132,7 @@ export default function DebtorManagement() {
       render: count,
     },
     {
-      title: 'Total Outstanding Principal',
+      title: t('npl.management.fields.totalPrin'),
       // Sort field of the server for this column.
       dataIndex: 'totPrnBlnc',
       sorter: true,
@@ -146,7 +145,7 @@ export default function DebtorManagement() {
       ),
     },
     {
-      title: 'Collaterals',
+      title: t('npl.management.list.collaterals'),
       dataIndex: 'cltrCnt',
       sorter: true,
       width: 112,
@@ -154,7 +153,7 @@ export default function DebtorManagement() {
       render: count,
     },
     {
-      title: 'Modified By',
+      title: t('common.modifiedBy'),
       dataIndex: 'mdfcnByNm',
       sorter: true,
       width: 150,
@@ -162,7 +161,7 @@ export default function DebtorManagement() {
       render: (v: string | undefined, row) => changedBy(v, row.mdfcnSrcCd),
     },
     {
-      title: 'Modified Date',
+      title: t('common.modifiedDate'),
       dataIndex: 'mdfcnDt',
       sorter: true,
       width: 126,
@@ -173,21 +172,24 @@ export default function DebtorManagement() {
 
   return (
     <SysPage fill>
-      <SysTitleBar title={DEBTOR_TITLE} breadcrumb={BREADCRUMB} />
+      <SysTitleBar
+        title={t('npl.debtor.title')}
+        breadcrumb={[t('npl.management.menuGroup'), t('npl.debtor.title')]}
+      />
       <SysFilterPanel className={styles.filter}>
-        <SysFilterItem label="Type">
+        <SysFilterItem label={t('npl.management.type')}>
           <AppSelect<string>
             value={list.draft.type}
-            options={[ALL_OPTION, ...debtorTypes]}
+            options={[allOption, ...debtorTypes]}
             onChange={(type) => list.setDraft({ type })}
           />
         </SysFilterItem>
-        <SysFilterItem label="Search">
+        <SysFilterItem label={t('common.search')}>
           <div className={shared.searchBy}>
             <AppSelect<string>
               className={styles.searchBySelect}
               value={list.draft.searchBy}
-              options={SEARCH_BY_OPTIONS}
+              options={searchByOptions}
               popupMatchSelectWidth={false}
               onChange={handleSearchBy}
             />
@@ -200,16 +202,16 @@ export default function DebtorManagement() {
             />
           </div>
         </SysFilterItem>
-        <SysFilterItem label="Linked">
+        <SysFilterItem label={t('npl.debtor.linkFilter')}>
           <AppSelect<string>
             value={list.draft.linkedYn}
-            options={LINKED_OPTIONS}
+            options={linkedOptions}
             onChange={(linkedYn) =>
               list.setDraft({ linkedYn: linkedYn as DebtorFilter['linkedYn'] })
             }
           />
         </SysFilterItem>
-        <SysFilterItem label="Financial Institution">
+        <SysFilterItem label={t('npl.debtor.institution')}>
           <TextInput
             value={list.draft.institution}
             maxLength={200}
@@ -231,7 +233,7 @@ export default function DebtorManagement() {
         primaryActions={
           canWrite && (
             <SysButton look="navy" onClick={() => setFormTarget('new')}>
-              New
+              {t('common.new')}
             </SysButton>
           )
         }

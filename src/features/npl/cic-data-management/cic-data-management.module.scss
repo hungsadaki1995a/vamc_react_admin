@@ -62,6 +62,11 @@ $group-row: 28px;
   top: calc(#{$group-row} * 2);
 }
 
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .sheetTable :global(.ant-table-thead) > tr > th {
+  white-space: normal;
+}
+
 .sheetTable :global(.ant-table-tbody > tr > td) {
   white-space: nowrap;
 }

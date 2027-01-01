@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
 import {
   SysField,
@@ -39,16 +40,17 @@ export default function CicRecordDetailModal({
   onEdit,
   onClose,
 }: CicRecordDetailModalProps) {
+  const { t } = useTranslation();
   const { data: row, error, isFetching, refetch } = useCicRow(config.sheet, id);
   const codes = useCodeGroups(CIC_CODE_GROUPS);
 
   return (
     <SysFormModal
       open
-      title="CIC Data Details"
+      title={t('npl.cic.detailTitle')}
       width={CIC_POPUP_WIDTH}
-      submitText="Edit"
-      cancelText="Close"
+      submitText={t('common.edit')}
+      cancelText={t('common.close')}
       submitDisabled={!row || isFetching}
       onSubmit={canWrite ? () => row && onEdit(row) : undefined}
       onCancel={onClose}
@@ -56,13 +58,13 @@ export default function CicRecordDetailModal({
       {!row && error && <PanelLoadError error={error} onRetry={() => void refetch()} />}
       {row &&
         visibleSections(config, toCicValues(config, row)).map((section) => (
-          <SysFormSection key={section.title} title={section.title}>
+          <SysFormSection key={section.titleKey} title={t(section.titleKey)}>
             <SysFieldGrid labelWidth={CIC_LABEL_WIDTH}>
               {section.fields.map((key) => {
                 const field = config.fields[key];
                 return (
-                  <SysField key={key} label={field.formLabel ?? field.label}>
-                    {cicText(row, key, field, codes)}
+                  <SysField key={key} label={t(field.formLabelKey ?? field.labelKey)}>
+                    {cicText(row, key, field, codes, t)}
                   </SysField>
                 );
               })}
