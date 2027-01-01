@@ -271,6 +271,13 @@ export interface DocumentProgress {
 }
 
 /** Index (0–3) of the step the contract is at. */
+/**
+ * [Edit] is offered on every contract but a completed one, whoever opens it (design 5029:172841 … 5029:172340); what
+ * can be changed is decided in Edit.
+ */
+export const isContractOpen = (progress?: BrokerageContract['progressLabelCd']) =>
+  progress !== 'BROKERAGE_COMPLETED';
+
 export const currentStepIndex = (d: { currentStep?: number }) =>
   Math.min(Math.max(d.currentStep ?? 1, 1), 4) - 1;
 

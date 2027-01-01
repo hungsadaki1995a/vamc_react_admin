@@ -102,6 +102,10 @@ export function displayStatusOf(row: StatusSource): DisplayStatus | undefined {
   return row.srvcPrcsSttsCd && STATUS_BY_CODE[row.srvcPrcsSttsCd];
 }
 
+/** [Edit] is offered until the application waits for approval, is accepted or is discontinued. */
+export const isApplicationOpen = (status?: DisplayStatus) =>
+  status !== 'PENDING_APPROVAL' && status !== 'ACCEPTED' && status !== 'DISCONTINUED';
+
 export const statusText = (status: DisplayStatus) => common(`statuses.${STATUSES[status][0]}`);
 
 /** Document the application is at, and its state; null for Accepted and Discontinued. */
