@@ -36,6 +36,7 @@ import {
   finalState,
 } from '../_shared/brokerage-contract-display';
 import { feeSchedule, feeText } from '../_shared/brokerage-contract-form';
+import { DetailFooter } from '../_shared/PopupFooters';
 import { storedTermination } from '../_shared/sale-contract-display';
 import { TerminationBlock } from '../_shared/SaleContractBlocks';
 import {
@@ -56,6 +57,7 @@ import {
   activeStep,
   cc,
   feeSummary,
+  isConsultingOpen,
   payments,
   progressText,
   stepPhase,
@@ -70,17 +72,18 @@ import parts from '../_shared/application-parts.module.scss';
 import styles from '../_shared/brokerage-contract.module.scss';
 
 // Consulting Contract Details (VPA050203P02, Figma 5029:185616, policies 5029:186290). Read only apart from the
-// approval requests and the approver's decision; [Edit] hands over to Edit (VPA050203P01).
+// approval requests (the decision is taken in Approval Management); [Edit] hands over to Edit (VPA050203P01).
 
 interface Props {
   id: string;
+  /** Status (ctrtSttsCd) of the list row: says whether the contract can be edited while it loads. */
+  status?: string;
   canWrite: boolean;
   onClose: () => void;
   onEdit: () => void;
 }
 
 export default function ConsultingContractDetail(props: Props) {
-  const { t } = useTranslation();
   const { data, isFetching, isError } = useConsultingContract(props.id);
   const detail = data && data.srvcCtrtCd === props.id ? data : undefined;
 
@@ -89,9 +92,17 @@ export default function ConsultingContractDetail(props: Props) {
       <Popup
         open
         width={1200}
+        className={form.popup}
         title={cc('detailTitle')}
         onCancel={props.onClose}
-        cancelText={t('messages.dialog.close')}
+        footer={
+          <DetailFooter
+            loading
+            canEdit={props.canWrite && !!props.status && isConsultingOpen(props.status)}
+            onClose={props.onClose}
+            onEdit={props.onEdit}
+          />
+        }
       >
         <LoadingSpinner spinning={isFetching}>
           <div style={{ minHeight: 240 }}>{isError ? bc('loadFailed') : null}</div>
@@ -152,20 +163,7 @@ function Details({
   const advance = payments(d).afterExecution;
   const rounds = approvalRounds(histories, tradeProcessCode('consulting', 'CTRT'));
   const termination = d.termination;
-  const closed = d.ctrtSttsCd === 'CMPTN' || d.ctrtSttsCd === 'CNCLN';
-  const canEdit =
-    canWrite &&
-    (d.availableActions
-      ? actions.some(
-          (action) =>
-            action !== 'DECIDE' &&
-            action !== 'CHANGE_OFFICER' &&
-            action !== 'PREVIEW_TERMINATION' &&
-            action !== 'REQUEST_DRAFT_APPROVAL' &&
-            action !== 'REQUEST_REPORT_APPROVAL' &&
-            action !== 'REQUEST_TERMINATION_APPROVAL',
-        )
-      : !closed);
+  const canEdit = canWrite && isConsultingOpen(d.ctrtSttsCd);
 
   /** The request carries no body: it uses what was saved in Edit. */
   const requestDraft = () => {
@@ -240,18 +238,7 @@ function Details({
     </>
   );
 
-  const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.close')}
-      </ActionButton>
-      {canEdit && (
-        <ActionButton intent="primary" appearance="filled" onClick={onEdit}>
-          {t('common.edit')}
-        </ActionButton>
-      )}
-    </div>
-  );
+  const footer = <DetailFooter canEdit={canEdit} onClose={onClose} onEdit={onEdit} />;
 
   const approvalDetails = [
     { label: bc('contractNo'), value: d.srvcCtrtNo || d.srvcCtrtCd },
