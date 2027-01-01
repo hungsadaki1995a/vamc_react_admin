@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { SysField, SysFieldGrid, SysFormModal } from '@/components/common/sys-ui/SysFormUi';
 import { AuctionFileList } from '@/features/auction/_shared/AuctionFiles';
+import RichContent from '@/features/auction/_shared/RichContent';
 import { depositAmountOf } from '@/features/auction/_shared/auction-constants';
 import { useAuction } from '@/features/auction/auction-management/use-auctions';
 import { moneyText } from '@/features/trade/_shared/application-display';
 import { dateTimeText } from './approval-documents';
-import styles from '@/features/auction/_shared/auction.module.scss';
 
 /** Auction registration details, read only ([View] of an Auction Notice approval). */
 export default function AuctionNoticeViewPopup({
@@ -71,7 +71,7 @@ export default function AuctionNoticeViewPopup({
             <AuctionFileList files={auction?.documentFiles} />
           </SysField>
           <SysField label={t('approval.management.auction.details')} span="full">
-            <span className={styles.multiline}>{auction?.infoRlsCn || '-'}</span>
+            <RichContent content={auction?.infoRlsCn} />
           </SysField>
         </SysFieldGrid>
       </LoadingSpinner>
