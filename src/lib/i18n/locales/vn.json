@@ -483,8 +483,7 @@
         "sgdnFormat": "E02: Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -",
         "applicationApproved": "Đã phê duyệt hồ sơ và thông báo cho người đăng ký.",
         "approveFailed": "Đã lưu thông tin thành viên nhưng không thể phê duyệt hồ sơ: {{error}}",
-        "reviewByStaffOnly": "Chỉ nhân viên phụ trách mới được phê duyệt hoặc từ chối hồ sơ.",
-        "reviewNeedsStaff": "Hãy chọn nhân viên phụ trách trước. Chỉ người đó mới được phê duyệt hoặc từ chối hồ sơ."
+        "reviewByStaffOnly": "Chỉ nhân viên phụ trách mới được phê duyệt hoặc từ chối hồ sơ."
       }
     },
     "system": {
