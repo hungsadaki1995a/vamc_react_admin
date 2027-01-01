@@ -37,24 +37,21 @@ interface OcrAutoFillProps {
   unavailableMessage: string;
   /** Adds the documents to the form; returns an error message when they cannot be added. */
   onAttach: (files: File[]) => string | undefined | void;
-  /** Screen the documents are read for; without it the documents are only attached. */
-  screenId?: OcrScreenId;
-  /** Documents this screen reads; several show a choice. */
-  documents?: OcrDocument[];
+  screenId: OcrScreenId;
+  /** Documents this screen reads (at least one); several show a choice. */
+  documents: OcrDocument[];
   /** ID type chosen in the form: preselects the kind of an ID document. */
   idType?: string | null;
   /** Fills the form from the recognized values of a finished job. */
-  onValues?: (job: OcrJob, docType: OcrDocType) => OcrApplied | Promise<OcrApplied>;
+  onValues: (job: OcrJob, docType: OcrDocType) => OcrApplied | Promise<OcrApplied>;
 }
-
-const NO_DOCUMENTS: OcrDocument[] = [];
 
 export default function OcrAutoFill({
   confirmReplace,
   unavailableMessage,
   onAttach,
   screenId,
-  documents = NO_DOCUMENTS,
+  documents,
   idType,
   onValues,
 }: OcrAutoFillProps) {
@@ -67,8 +64,8 @@ export default function OcrAutoFill({
   const [pickedSubtype, setPickedSubtype] = useState<OcrIdSubtype>();
 
   const docType =
-    documents.find((document) => document.docType === pickedType)?.docType ?? documents[0]?.docType;
-  const idDocument = docType ? isIdDocument(docType) : false;
+    documents.find((document) => document.docType === pickedType)?.docType ?? documents[0].docType;
+  const idDocument = isIdDocument(docType);
   const subtype = pickedSubtype ?? idSubtypeOf(idType);
 
   const handleClick = () => {
@@ -94,10 +91,6 @@ export default function OcrAutoFill({
     const error = onAttach(files);
     if (error) {
       setLines([{ tone: 'error', text: error }]);
-      return;
-    }
-    if (!screenId || !docType || !onValues) {
-      setLines([{ tone: 'info', text: unavailableMessage }]);
       return;
     }
     setLines([{ tone: 'info', text: t('messages.ocr.reading') }]);
