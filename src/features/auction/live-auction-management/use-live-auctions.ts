@@ -35,7 +35,13 @@ import type {
 import type { PageQuery, PageResponse } from '@/api/common/api-utils';
 import { useOpenAuction } from '../_shared/use-open-auction';
 import { isLiveStatus } from '../_shared/auction-constants';
-import { BID_LOG_LIMIT, isLogOutdated, lastBidNoOf, mergeBids } from './live-auction-form';
+import {
+  BID_LOG_LIMIT,
+  clockOffsetOf,
+  isLogOutdated,
+  lastBidNoOf,
+  mergeBids,
+} from './live-auction-form';
 import { connectLiveAuction, createRefresher } from './live-auction-socket';
 
 // Data hooks of Live Auction Management — the screen never calls the API itself.
@@ -85,12 +91,30 @@ export function useOpenLiveAuction(rows: AuctionItem[] | undefined) {
   return useOpenAuction('live', rows, getLiveAuctions);
 }
 
+/** Live summary with the offset of the server clock, for the countdown. */
+export type TimedLiveAuction = LiveAuctionSummary & { clockOffsetMs: number };
+
 /** Live summary of one auction; reloads by itself until the session has ended. */
 export function useLiveAuction(auctnNo: string) {
-  return useApiQuery<LiveAuctionSummary>(LIVE_KEYS.detail(auctnNo), () => getLiveAuction(auctnNo), {
-    gcTime: 0,
-    refetchInterval: (query) => pollInterval(query.state.data?.auctnSttsCd) && WAITING_POLL_MS,
-  });
+  const queryClient = useQueryClient();
+  const key = LIVE_KEYS.detail(auctnNo);
+  return useApiQuery<TimedLiveAuction>(
+    key,
+    async () => {
+      const sentAt = Date.now();
+      const response = await getLiveAuction(auctnNo);
+      const receivedAt = Date.now();
+      if (!response.data) return { ...response, data: null };
+      const previous = queryClient.getQueryData<TimedLiveAuction>(key)?.clockOffsetMs;
+      const { serverTime } = response.data;
+      const clockOffsetMs = clockOffsetOf(serverTime, sentAt, receivedAt, previous);
+      return { ...response, data: { ...response.data, clockOffsetMs } };
+    },
+    {
+      gcTime: 0,
+      refetchInterval: (query) => pollInterval(query.state.data?.auctnSttsCd) && WAITING_POLL_MS,
+    },
+  );
 }
 
 /** Confirmed bidders with the actions they allow; reloads by itself while the session runs. */
@@ -140,6 +164,8 @@ export function useAllLiveParticipants(auctnNo: string, auctnSttsCd: string | un
 
 export interface LiveMonitorState {
   summary: LiveAuctionSummary;
+  /** Server clock minus the local clock, for the countdown. */
+  clockOffsetMs: number;
   /** Newest first, at most `BID_LOG_LIMIT` rows. */
   bids: AuctionBid[];
   /** Bids older than the ones in `bids`, the withdrawn ones included. */
@@ -167,7 +193,9 @@ export function useLiveMonitor(auctnNo: string) {
         return { bids: newest, olderBids: Math.max(0, logged - newest.length) };
       };
       let { bids, olderBids } = previous ?? (await loadNewest());
+      const sentAt = Date.now();
       const snapshot = await getLiveAuctionSnapshot(auctnNo, lastBidNoOf(bids));
+      const receivedAt = Date.now();
       const summary = snapshot.data;
       // A suspension cancels every bid: the log must agree with the totals of the summary.
       if (summary?.auctnSttsCd === 'CN') {
@@ -183,7 +211,17 @@ export function useLiveMonitor(auctnNo: string) {
       const shown = all.slice(0, BID_LOG_LIMIT);
       return {
         ...snapshot,
-        data: { summary, bids: shown, olderBids: olderBids + all.length - shown.length },
+        data: {
+          summary,
+          clockOffsetMs: clockOffsetOf(
+            summary.serverTime,
+            sentAt,
+            receivedAt,
+            previous?.clockOffsetMs,
+          ),
+          bids: shown,
+          olderBids: olderBids + all.length - shown.length,
+        },
       };
     },
     {
@@ -295,12 +333,24 @@ export function useAuctionHistory(auctnNo: string) {
   );
 }
 
-/** Current time, refreshed every `intervalMs` (countdown display). */
-export function useNow(intervalMs = 1000): number {
+/** A timer may fire just before its time: the tick aims a little after the second. */
+const TICK_MARGIN_MS = 5;
+
+/**
+ * Current time of the server, refreshed on each whole second of its clock (countdown display): every screen changes
+ * its seconds at the same moment.
+ */
+export function useServerNow(clockOffsetMs = 0): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), intervalMs);
-    return () => window.clearInterval(timer);
-  }, [intervalMs]);
-  return now;
+    let timer: number;
+    const tick = () => {
+      setNow(Date.now());
+      const elapsed = (Date.now() + clockOffsetMs) % 1000;
+      timer = window.setTimeout(tick, 1000 - elapsed + TICK_MARGIN_MS);
+    };
+    timer = window.setTimeout(tick, 0);
+    return () => window.clearTimeout(timer);
+  }, [clockOffsetMs]);
+  return now + clockOffsetMs;
 }
