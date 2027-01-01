@@ -621,6 +621,15 @@ function MemberFormModalContent({
       ? 'Full'
       : 'General';
   const canChoose = canReview || !isEdit;
+  /** Why Rejected and Active cannot be chosen */
+  const reviewHint =
+    isPendingApplication && !canReview && apiDetail
+      ? t(
+          staffInCharge
+            ? 'messages.member.form.reviewByStaffOnly'
+            : 'messages.member.form.reviewNeedsStaff',
+        )
+      : undefined;
   const gradeOptions = (
     [
       ['Temporary Member', 'Temporary'],
@@ -643,8 +652,7 @@ function MemberFormModalContent({
     label: value,
     value,
     disabled: value !== initialStatus && !canChoose,
-    title:
-      isPendingApplication && !canReview ? t('messages.member.form.reviewByStaffOnly') : undefined,
+    title: reviewHint,
   }));
   /** Active goes with General / Full Member, the other two with Temporary Member. */
   const handleStatusChange = (value: MemberStatus) => {
@@ -1398,6 +1406,7 @@ function MemberFormModalContent({
                                   },
                                 ]}
                                 onReset={() => undefined}
+                                extra={reviewHint}
                               >
                                 <AppSelect
                                   onChange={(val) => handleStatusChange(val as MemberStatus)}
