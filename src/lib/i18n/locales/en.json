@@ -372,6 +372,7 @@
     },
     "member": {
       "list": {
+        "filterRequired": "Select at least one option for {{field}}.",
         "invalidDateRange": "Start date cannot be later than end date. (E07)",
         "exported": "Exported {{fileName}}",
         "exportFailed": "Failed to export Excel file",
