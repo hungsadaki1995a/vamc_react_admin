@@ -40,6 +40,13 @@
     "order": "Thứ tự",
     "contentVn": "Nội dung (VN)",
     "no": "STT",
+    "confirm": "Xác nhận",
+    "upload": {
+      "title": "Chọn hoặc kéo tệp vào đây để tải lên",
+      "select": "Tải tệp lên",
+      "change": "Đổi tệp",
+      "remove": "Xóa"
+    },
     "controls": {
       "breadcrumb": "Đường dẫn",
       "pagination": "Phân trang",
