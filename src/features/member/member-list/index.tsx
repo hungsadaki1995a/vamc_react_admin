@@ -377,6 +377,10 @@ export default function MemberList() {
     setApprovalModalVisible(true);
   };
 
+  /** A local status (e.g. after Unlock) must not hide the one of the reloaded list. */
+  const clearMemberOverride = (memberId: string) =>
+    setMemberOverrides(({ [memberId]: _cleared, ...rest }) => rest);
+
   const handleUpdateAccountStatus = (memberId: string, newAccountStatus: AccountStatus) => {
     const mappedStatus: MemberStatus = newAccountStatus === 'Locked' ? 'Locked' : 'Active';
     setMemberOverrides((prev) => ({
@@ -984,6 +988,7 @@ export default function MemberList() {
         onClose={() => setDetailModalVisible(false)}
         onStatusChange={handleUpdateAccountStatus}
         onApprovalChange={(id, status) => handleUpdateApprovalStatus(id, status)}
+        onSuspensionChange={clearMemberOverride}
         onEdit={(target) => {
           setDetailModalVisible(false);
           setMemberFormMode('edit');

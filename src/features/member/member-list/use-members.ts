@@ -553,9 +553,10 @@ export function useMemberSuspension() {
         : await unsuspend({ path: { mbrNo }, throwOnError: true });
       return res.data;
     },
+    // Waits for the detail: the popup stays open and shows the new status
     onSuccess: (_data, { mbrNo }) => {
-      queryClient.invalidateQueries({ queryKey: ['members'] });
-      queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+      return queryClient.invalidateQueries({ queryKey: ['memberDetail', mbrNo] });
     },
   });
 }

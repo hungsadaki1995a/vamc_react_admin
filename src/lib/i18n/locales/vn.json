@@ -423,11 +423,11 @@
           "REQUEST_PENDING": "Đang có yêu cầu chờ phê duyệt",
           "E09": "Đang có hồ sơ, hợp đồng hoặc lượt đấu giá đang xử lý"
         },
-        "suspensionReasonRequired": "Lý do tạm ngưng là bắt buộc.",
-        "suspendNotice": "Thành viên bị đăng xuất ngay và không thể đăng nhập cho đến khi gỡ tạm ngưng. Hồ sơ, hợp đồng và lượt đấu giá đang xử lý vẫn được giữ.",
-        "suspended": "Đã tạm ngưng thành viên.",
-        "unsuspendConfirm": "Gỡ tạm ngưng thành viên này? Thành viên có thể đăng nhập lại ngay.",
-        "unsuspended": "Đã gỡ tạm ngưng thành viên."
+        "suspensionReasonRequired": "Vui lòng nhập lý do tạm ngưng.",
+        "suspendNotice": "Khi bị tạm ngưng, thành viên bị đăng xuất ngay và không thể đăng nhập.\nCác hồ sơ và hợp đồng đang xử lý vẫn được giữ.",
+        "suspended": "Thành viên đã bị tạm ngưng.",
+        "unsuspendConfirm": "Bạn có muốn gỡ tạm ngưng không? Thành viên sẽ có thể đăng nhập lại.",
+        "unsuspended": "Đã gỡ tạm ngưng."
       },
       "form": {
         "periodOverlap": "E06: Thời hạn này trùng với thời hạn thành viên hiện có. Vui lòng kiểm tra ngày bắt đầu.",
@@ -3492,7 +3492,7 @@
       "suspend": "Tạm ngưng",
       "unsuspend": "Gỡ tạm ngưng",
       "reason": "Lý do tạm ngưng",
-      "reasonPlaceholder": "Nhập lý do tạm ngưng (tối đa 500 ký tự)",
+      "reasonPlaceholder": "Nhập lý do tạm ngưng.",
       "suspendedDate": "Thời điểm tạm ngưng",
       "processedBy": "Người xử lý"
     }
