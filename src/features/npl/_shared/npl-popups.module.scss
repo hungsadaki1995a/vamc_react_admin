@@ -253,3 +253,24 @@ $fs-b2: var(--font-size-b2, 12px);
   font-size: $fs-b2;
   color: $text-sub;
 }
+
+.ocrOk {
+  font-size: $fs-b2;
+  color: $text;
+}
+
+/* Values the user has to check after reading a document */
+.ocrCheck {
+  font-size: $fs-b2;
+  color: var(--color-orange-700, #ce4f00);
+}
+
+.ocrSelect {
+  flex: none;
+  width: 220px;
+}
+
+.ocrSubtype {
+  flex: none;
+  width: 130px;
+}
