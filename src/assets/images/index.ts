@@ -57,6 +57,7 @@ import folderOpen from './files-folders/folder-open.svg';
 import folderRemove from './files-folders/folder-remove.svg';
 import manual from './files-folders/manual.svg';
 import note from './files-folders/note.svg';
+import paperclip from './files-folders/paperclip.svg';
 import receipt from './files-folders/receipt.svg';
 import report from './files-folders/report.svg';
 import templatePlus from './files-folders/template-plus.svg';
@@ -229,6 +230,7 @@ export {
   navigationHome,
   network,
   note,
+  paperclip,
   phone,
   plus,
   popupCheckCircle,
