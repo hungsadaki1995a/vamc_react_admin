@@ -1,5 +1,4 @@
 import { apiPost, apiPut } from '@/api/common/api-utils';
-import { getApprovalCandidates } from '@/api/common/approval-api';
 
 // Member sign-up API — MemberApprovalController (`/api/v1/members/{mbrNo}/…`), process PROC_MBR_JOIN, guard menu
 // A03010000. Member Process (Figma v0.8): the Receiver assigns the Staff in Charge, who approves or rejects.
@@ -16,18 +15,6 @@ export interface ApprovalCandidate {
 }
 
 const member = (mbrNo: string) => `/api/v1/members/${encodeURIComponent(mbrNo)}`;
-
-/**
- * Employees who can hold the given step of the member sign-up process. With `atrzHstryId` (a session in
- * progress) the server uses the roles snapshotted when the session started, the same roles it checks on
- * save, so editing the process mid-session does not shift the list.
- */
-export const getMemberApprovalCandidates = (stpNo: number, atrzHstryId?: string | null) =>
-  getApprovalCandidates({
-    atrzProcCd: MEMBER_JOIN_PROCESS,
-    stpNo,
-    ...(atrzHstryId ? { atrzHstryId } : {}),
-  });
 
 /** Approve a pending sign-up: active at once, General Member, or Full Member with a registered payment. */
 export const approveMemberApplication = (mbrNo: string) =>
