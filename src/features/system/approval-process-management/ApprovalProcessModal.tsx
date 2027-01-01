@@ -22,7 +22,7 @@ import { getUseYnRadioOptions } from '@/config/sys-constants';
 import { SYS_DIALOG_LABELS, SYS_MESSAGES } from '@/config/sys-messages';
 import { useFieldErrors } from '@/hooks/use-field-errors';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import { apiErrorCode, errorMessage } from '@/utils/system-utils';
+import { apiErrorCode, errorMessage, roleName } from '@/utils/system-utils';
 import {
   MAX_STEPS,
   PROCESS_CODE_MAX,
@@ -95,7 +95,7 @@ function StepRoleSelect({
   const { data: roles = [], isFetching } = useActiveRoles(row.roleGroupId || null);
   const options = roles.map((role) => ({
     value: role.roleId,
-    label: `${role.roleNm} (${role.roleId})`,
+    label: `${roleName(role.roleNm)} (${role.roleId})`,
   }));
   // A stored role that is no longer active still shows its code instead of a blank select
   if (row.roleId && !isFetching && !options.some((o) => o.value === row.roleId)) {
@@ -154,7 +154,7 @@ function ApprovalProcessFormModal({ detail, canWrite, onClose }: FormModalProps)
 
   const groupOptions = roleGroups.map((group) => ({
     value: group.roleGroupId,
-    label: `${group.roleGroupNm} (${group.roleGroupId})`,
+    label: `${roleName(group.roleGroupNm)} (${group.roleGroupId})`,
   }));
 
   const change = <K extends keyof typeof values>(key: K, value: (typeof values)[K]) => {

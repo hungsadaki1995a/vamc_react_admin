@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Modal, type ModalProps } from 'antd';
+import { useTranslation } from 'react-i18next';
 import {
   popupCheckCircle,
   popupClose,
@@ -43,8 +44,8 @@ export default function Popup({
   icon,
   onCancel,
   onConfirm,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   confirmLoading = false,
   confirmDisabled = false,
   confirmDanger = false,
@@ -58,6 +59,7 @@ export default function Popup({
   children,
   ...props
 }: PopupProps) {
+  const { t } = useTranslation();
   const isMessagePopup = Boolean(status || icon);
   const resolvedWidth = width ?? (isMessagePopup ? 330 : undefined);
   const resolvedIcon =
@@ -80,7 +82,7 @@ export default function Popup({
             appearance="outlined"
             onClick={(e) => onCancel(e as unknown as React.MouseEvent<HTMLButtonElement>)}
           >
-            {cancelText}
+            {cancelText ?? t('common.cancel')}
           </ActionButton>
         )}
         {onConfirm && (
@@ -92,7 +94,7 @@ export default function Popup({
             disabled={confirmDisabled}
             onClick={onConfirm}
           >
-            {confirmText}
+            {confirmText ?? t('common.confirm')}
           </ActionButton>
         )}
       </div>

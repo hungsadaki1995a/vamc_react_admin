@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import ActionButton from '@/components/common/actions/ActionButton';
 import styles from './file-upload-box.module.scss';
 
@@ -19,10 +20,10 @@ export type FileUploadBoxProps = {
 /** File upload box matching Figma File Upload Box empty/selected states (33955:3389). */
 export default function FileUploadBox({
   fileName,
-  title = 'Select or drag a file to upload',
+  title,
   helperText,
-  uploadButtonText = 'Upload File',
-  changeButtonText = 'Change File',
+  uploadButtonText,
+  changeButtonText,
   accept,
   multiple = false,
   disabled = false,
@@ -30,6 +31,7 @@ export default function FileUploadBox({
   onClear,
   className,
 }: FileUploadBoxProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -99,7 +101,9 @@ export default function FileUploadBox({
           </svg>
         )}
         <div className={styles.textGroup}>
-          <span className={styles.title}>{isSelected ? fileName : title}</span>
+          <span className={styles.title}>
+            {isSelected ? fileName : (title ?? t('common.upload.title'))}
+          </span>
           {helperText && <span className={styles.helper}>{helperText}</span>}
         </div>
       </div>
@@ -113,7 +117,7 @@ export default function FileUploadBox({
             disabled={disabled}
             onClick={onClear}
           >
-            Remove
+            {t('common.upload.remove')}
           </ActionButton>
         )}
         <ActionButton
@@ -123,7 +127,9 @@ export default function FileUploadBox({
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
         >
-          {isSelected ? changeButtonText : uploadButtonText}
+          {isSelected
+            ? (changeButtonText ?? t('common.upload.change'))
+            : (uploadButtonText ?? t('common.upload.select'))}
         </ActionButton>
       </div>
     </div>

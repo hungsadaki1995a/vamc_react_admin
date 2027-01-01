@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import enUS from 'antd/locale/en_US';
 import viVN from 'antd/locale/vi_VN';
 import dayjs from 'dayjs';
@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useComcdStore } from '@/stores/common-code-store';
 import { useLabelStore } from '@/stores/label-store';
 import { useMenuStore } from '@/stores/menu-store';
+import { queryClient } from '@/lib/api/query-client';
 import { toIsoLangTag } from '@/utils/locale-storage';
 import i18n from '@/lib/i18n';
 
@@ -16,6 +17,7 @@ import i18n from '@/lib/i18n';
 export function useAppSync() {
   const locale = useLocaleStore((s) => s.locale);
   const antLocale = locale === 'vn' ? viVN : enUS;
+  const loadedLocale = useRef(locale);
 
   useEffect(() => {
     const isoTag = toIsoLangTag(locale);
@@ -34,7 +36,16 @@ export function useAppSync() {
     if (useAuthStore.getState().accessToken) {
       void useMenuStore.getState().loadMenuForProject();
       void useLabelStore.getState().loadLabels();
+      // The server names codes, menus and statuses in the request language: what is on screen is read
+      // again. Skipped: queries with the language in their key, and grids holding unsaved edits.
+      if (loadedLocale.current !== locale) {
+        void queryClient.invalidateQueries({
+          predicate: ({ queryKey, meta }) =>
+            !queryKey.includes(locale) && meta?.keepOnLocaleChange !== true,
+        });
+      }
     }
+    loadedLocale.current = locale;
   }, [locale]);
 
   return { antLocale };

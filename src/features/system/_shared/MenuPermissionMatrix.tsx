@@ -21,7 +21,7 @@ import type { MenuSeCd } from '@/api/system/menu-setting-api';
 import { SysButton, SysPage, SysTitleBar } from '@/components/common/sys-ui/SysListUi';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useSysDialogs } from '@/hooks/use-sys-dialogs';
-import { errorMessage } from '@/utils/system-utils';
+import { errorMessage, roleName } from '@/utils/system-utils';
 import { buildMenuTree, descendants, isFixedWebMenu, menuName } from './menu-tree';
 import type { MenuNode } from './menu-tree';
 import styles from './menu-permission-matrix.module.scss';
@@ -68,11 +68,8 @@ const getScreen = () =>
 const NO_FLAG: Flag = { read: false, write: false };
 const FIXED_FLAG: Flag = { read: true, write: true };
 
-/** Role names are stored as "English / Vietnamese"; the system screens show the English part. */
 const roleLabel = (column: MatrixColumn) =>
-  column.superAdmin
-    ? i18n.t('system.superAdmin')
-    : column.roleNm?.split(' / ')[0]?.trim() || column.roleId;
+  column.superAdmin ? i18n.t('system.superAdmin') : (roleName(column.roleNm) ?? column.roleId);
 
 /** Display columns of the admin matrix (Figma VPA09020401); other admin roles are not shown and keep their mappings. */
 const getAdminGroups = (t: TFunction): Array<{ label: string; roleIds: string[] }> => [

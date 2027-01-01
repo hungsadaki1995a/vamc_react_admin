@@ -27,6 +27,7 @@ import {
 } from '@/components/common/sys-ui/SysListUi';
 import { ALL, SYS_PAGE_SIZE, getUseYnFilterOptions } from '@/config/sys-constants';
 import { usePagedList } from '@/hooks/use-paged-list';
+import { roleName } from '@/utils/system-utils';
 import {
   getChannelFilterOptions,
   getRecipientTypeFilterOptions,
@@ -123,7 +124,7 @@ export default function NotificationMessageManagement() {
         ellipsis: true,
         sorter: true,
         render: (v: string | undefined, row) =>
-          row.notiRcvrSeCd === 'EMP' ? (v ?? row.roleGroupId ?? '-') : '-',
+          row.notiRcvrSeCd === 'EMP' ? (roleName(v) ?? row.roleGroupId ?? '-') : '-',
       },
       {
         title: t('system.titleTemplate'),

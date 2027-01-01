@@ -47,6 +47,7 @@ export function useDistricts(mctpvCd: string | null) {
     {
       enabled: !!mctpvCd,
       refetchOnWindowFocus: false,
+      meta: { keepOnLocaleChange: true },
     },
   );
 }

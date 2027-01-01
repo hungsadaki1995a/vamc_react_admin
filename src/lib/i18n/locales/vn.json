@@ -40,6 +40,13 @@
     "order": "Thứ tự",
     "contentVn": "Nội dung (VN)",
     "no": "STT",
+    "confirm": "Xác nhận",
+    "upload": {
+      "title": "Chọn hoặc kéo tệp vào đây để tải lên",
+      "select": "Tải tệp lên",
+      "change": "Đổi tệp",
+      "remove": "Xóa"
+    },
     "controls": {
       "breadcrumb": "Đường dẫn",
       "pagination": "Phân trang",
@@ -4049,6 +4056,7 @@
     "expiryTimeOfTheCodeOrLink": "Thời hạn của mã hoặc liên kết",
     "editNotificationMessage": "Sửa mẫu thông báo",
     "serviceType": "Loại dịch vụ",
+    "serviceTypeExample": "Xác thực OTP, Đăng ký thành viên, Đấu giá",
     "titleTemplate": "Mẫu tiêu đề",
     "contentTemplate": "Mẫu nội dung",
     "eGNewMembershipRequest": "Ví dụ: Yêu cầu đăng ký thành viên mới: {mbrName}",
