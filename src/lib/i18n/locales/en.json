@@ -378,22 +378,6 @@
         "empty": "No members found.",
         "fetchFailed": "Failed to fetch members"
       },
-      "approval": {
-        "title": "Member Sign-up",
-        "loadFailed": "The sign-up information could not be loaded.",
-        "viewOnly": "No action is open to you at this step.",
-        "noPermission": "You do not have write permission on this menu.",
-        "receiveHint": "You will check the original documents and assign the officer in charge after receiving.",
-        "assignHint": "The documents are complete. Assign the officer in charge who registers the SGDN member code.",
-        "legacyHint": "This application was received before the approval step was removed and still waits for its approver.",
-        "sgdnFormat": "Enter 1 to 10 characters: letters, digits, . _ / -",
-        "received": "The application was received.",
-        "documentsComplete": "The documents were marked complete.",
-        "rejected": "The application was rejected and the applicant was notified.",
-        "assigned": "The officer in charge was assigned.",
-        "completed": "The member sign-up was completed.",
-        "approved": "The application was approved."
-      },
       "detail": {
         "openFileFailed": "Failed to open {{fileName}}.",
         "previewUnavailable": "Preview unavailable for {{fileName}}",
@@ -492,7 +476,10 @@
         "mstInvalid": "E02: MST must be 10 or 13 digits",
         "projectCodeRequired": "E01: Project Code is required",
         "positionRequired": "E01: Position is required",
-        "sgdnFormat": "E02: Enter 1 to 10 characters: letters, digits, . _ / -"
+        "sgdnFormat": "E02: Enter 1 to 10 characters: letters, digits, . _ / -",
+        "applicationApproved": "The application was approved and the applicant was notified.",
+        "approveFailed": "The member was saved, but the application could not be approved: {{error}}",
+        "reviewByStaffOnly": "Only the Staff in Charge can approve or reject the application."
       }
     },
     "system": {
@@ -3484,7 +3471,6 @@
       "staffInCharge": "Staff in Charge"
     },
     "tooltips": {
-      "updateStatus": "Click to update status",
       "viewDetails": "Click to view member details",
       "paymentDeadline": "Deadline of an application in Pending Approval: sign-up or re-application date + 15 days. General members have none."
     },

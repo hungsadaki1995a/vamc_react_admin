@@ -378,22 +378,6 @@
         "empty": "Không tìm thấy thành viên nào.",
         "fetchFailed": "Tải danh sách thành viên thất bại"
       },
-      "approval": {
-        "title": "Đăng ký thành viên",
-        "loadFailed": "Không thể tải thông tin đăng ký.",
-        "viewOnly": "Không có thao tác nào khả dụng cho bạn ở bước này.",
-        "noPermission": "Bạn không có quyền ghi trên menu này.",
-        "receiveHint": "Bạn sẽ kiểm tra hồ sơ gốc và phân công nhân viên phụ trách sau khi tiếp nhận.",
-        "assignHint": "Hồ sơ đã đầy đủ. Phân công nhân viên phụ trách đăng ký mã thành viên SGDN.",
-        "legacyHint": "Hồ sơ này được tiếp nhận trước khi bỏ bước phê duyệt và vẫn đang chờ người phê duyệt.",
-        "sgdnFormat": "Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -",
-        "received": "Đã tiếp nhận hồ sơ.",
-        "documentsComplete": "Đã đánh dấu hồ sơ đầy đủ.",
-        "rejected": "Đã từ chối hồ sơ và thông báo cho người đăng ký.",
-        "assigned": "Đã phân công nhân viên phụ trách.",
-        "completed": "Đã hoàn tất đăng ký thành viên.",
-        "approved": "Đã phê duyệt hồ sơ."
-      },
       "detail": {
         "openFileFailed": "Không thể mở {{fileName}}.",
         "previewUnavailable": "Không thể xem trước {{fileName}}",
@@ -492,7 +476,10 @@
         "mstInvalid": "E02: MST phải gồm 10 hoặc 13 chữ số",
         "projectCodeRequired": "E01: Mã dự án là bắt buộc",
         "positionRequired": "E01: Chức vụ là bắt buộc",
-        "sgdnFormat": "E02: Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -"
+        "sgdnFormat": "E02: Nhập từ 1 đến 10 ký tự: chữ cái, chữ số, . _ / -",
+        "applicationApproved": "Đã phê duyệt hồ sơ và thông báo cho người đăng ký.",
+        "approveFailed": "Đã lưu thông tin thành viên nhưng không thể phê duyệt hồ sơ: {{error}}",
+        "reviewByStaffOnly": "Chỉ nhân viên phụ trách mới được phê duyệt hoặc từ chối hồ sơ."
       }
     },
     "system": {
@@ -3484,7 +3471,6 @@
       "staffInCharge": "Cán bộ phụ trách"
     },
     "tooltips": {
-      "updateStatus": "Bấm để cập nhật trạng thái",
       "viewDetails": "Bấm để xem chi tiết thành viên",
       "paymentDeadline": "Hạn của hồ sơ đang Chờ phê duyệt: ngày đăng ký hoặc nộp lại + 15 ngày. Thành viên thường không có hạn này."
     },
