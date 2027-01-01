@@ -372,6 +372,7 @@
     },
     "member": {
       "list": {
+        "filterRequired": "Vui lòng chọn ít nhất một mục ở {{field}}.",
         "invalidDateRange": "Ngày bắt đầu không thể lớn hơn ngày kết thúc. (E07)",
         "exported": "Đã xuất {{fileName}}",
         "exportFailed": "Xuất tệp Excel thất bại",

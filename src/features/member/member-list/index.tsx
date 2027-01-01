@@ -265,19 +265,17 @@ export default function MemberList() {
 
   const { mutate: exportMembers, isPending: isExporting } = useExportMembers();
 
-  // ── Filter Checkbox Handlers (at least 1 sub-item must stay selected) ──────
+  // ── Filter Checkbox Handlers ("All" selects or clears every sub-item; Search asks for at least 1) ──────
   const makeCheckboxHandlers = <T extends string>(
     allValues: T[],
     setAll: (v: boolean) => void,
     setSelected: (v: T[]) => void,
   ) => ({
     onAllChange: (e: CheckboxChangeEvent) => {
-      if (!e.target.checked) return;
-      setAll(true);
-      setSelected(allValues);
+      setAll(e.target.checked);
+      setSelected(e.target.checked ? allValues : []);
     },
     onGroupChange: (values: T[]) => {
-      if (values.length === 0) return;
       setSelected(values);
       setAll(values.length === allValues.length);
     },
@@ -308,6 +306,21 @@ export default function MemberList() {
       dateRange[0].startOf('day').isAfter(dateRange[1].startOf('day'))
     ) {
       toast.error(t('messages.member.list.invalidDateRange'));
+      return;
+    }
+
+    const emptyFilter = (
+      [
+        ['memberGrade', selectedMemberGrades],
+        ['memberType', selectedMemberTypes],
+        ['status', selectedStatuses],
+        ['membership', selectedMemberships],
+      ] as const
+    ).find(([, selected]) => selected.length === 0);
+    if (emptyFilter) {
+      toast.error(
+        t('messages.member.list.filterRequired', { field: t(`member.filters.${emptyFilter[0]}`) }),
+      );
       return;
     }
 
