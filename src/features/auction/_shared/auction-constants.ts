@@ -371,9 +371,12 @@ export function depositAmountOf(price?: number | null, ratePercent?: number | nu
   return Math.round(Number((price * ratePercent).toFixed(4))) / 100;
 }
 
-/** Remaining time as `mm:ss`, with the hours in front from one hour on; `00:00` once it is over. */
+/**
+ * Remaining time as `mm:ss`, with the hours in front from one hour on. A started second counts, as in the Bidding
+ * Room of the members: `00:00` shows exactly when the time is over.
+ */
 export function countdownText(remainingMs: number): string {
-  const total = Math.max(0, Math.floor(remainingMs / 1000));
+  const total = Math.max(0, Math.ceil(remainingMs / 1000));
   const pad = (n: number) => String(n).padStart(2, '0');
   const hours = Math.floor(total / 3600);
   const rest = `${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
