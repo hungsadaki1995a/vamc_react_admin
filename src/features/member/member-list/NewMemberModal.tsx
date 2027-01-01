@@ -455,6 +455,11 @@ function buildInitialFormState(
       rejectionReason: apiDetail.basic?.splmntRqstCn || '',
       phoneCountry: apiDetail.account?.intlTelnoNtnNo || '+84',
       phone: (apiDetail.account?.rawTelno || apiDetail.account?.telno || '').replace(/\D/g, ''),
+      // Not in the generated types yet (regenerate with `pnpm api:generate`)
+      fax: ((apiDetail.account as { rawFaxNo?: string } | undefined)?.rawFaxNo || '').replace(
+        /\D/g,
+        '',
+      ),
       email: apiDetail.account?.rawEmlAddr || apiDetail.account?.emlAddr || '',
       idCardType: idTypeCode,
       fullName: apiDetail.identity?.fullNm || member.memberName || '',
@@ -1031,7 +1036,7 @@ function MemberFormModalContent({
       }
 
       if (!isEdit) {
-        const payload: CreateMemberRequest = {
+        const payload: CreateMemberRequest & { mbrFaxNo?: string } = {
           mbrTypeCd: currentTypeCd(),
           mbrGrdCd: values.memberGrade === 'Temporary' ? 'T' : 'G',
           sgdnMbrCd: values.sgdnMbrCd?.trim() || undefined,
@@ -1040,6 +1045,7 @@ function MemberFormModalContent({
           lgnId: newLoginId,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
+          mbrFaxNo: values.fax || undefined,
           mbrEmlAddr: values.email,
           mbrNm: isOrganization ? values.companyName : values.fullName,
           contact: { phoneNumber: values.phone, email: values.email },
@@ -1155,7 +1161,11 @@ function MemberFormModalContent({
         const hasNewFiles = newFiles.length > 0;
         const storedId = (list: UploadedFileItem[], idx = 0) =>
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
-        const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
+        const payload: UpdateMemberRequest & {
+          regSessionId?: string;
+          dlgtUiiExprDmy?: string;
+          mbrFaxNo?: string;
+        } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
           // Empty string clears the stored code
           sgdnMbrCd: values.sgdnMbrCd?.trim() ?? '',
@@ -1163,6 +1173,8 @@ function MemberFormModalContent({
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
+          // Empty string clears the stored number
+          mbrFaxNo: values.fax ?? '',
           mbrEmlAddr: values.email,
           ...(isOrganization
             ? {
@@ -1856,6 +1868,30 @@ function MemberFormModalContent({
                               <TextInput />
                             </Form.Item>
                           </td>
+                        </tr>
+                        <tr>
+                          <td className={styles.labelCell}>Fax Number</td>
+                          <td className={styles.valueCell}>
+                            <Form.Item
+                              name="fax"
+                              className={styles.formItemCompact}
+                              rules={[
+                                {
+                                  pattern: /^\d{8,15}$/,
+                                  message: t('messages.member.form.faxInvalid'),
+                                },
+                              ]}
+                            >
+                              <TextInput
+                                maxLength={15}
+                                onChange={(e) => {
+                                  form.setFieldValue('fax', e.target.value.replace(/\D/g, ''));
+                                }}
+                              />
+                            </Form.Item>
+                          </td>
+                          <td className={styles.labelCell} />
+                          <td className={styles.valueCell} />
                         </tr>
                       </tbody>
                     </table>

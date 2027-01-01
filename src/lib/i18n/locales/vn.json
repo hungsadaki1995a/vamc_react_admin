@@ -467,6 +467,7 @@
         "noMembershipHistory": "Không có lịch sử thành viên.",
         "phoneRequired": "E01: Số điện thoại là bắt buộc",
         "phoneInvalid": "E02: Định dạng số điện thoại không hợp lệ",
+        "faxInvalid": "E02: Định dạng số fax không hợp lệ (8 đến 15 chữ số)",
         "emailRequired": "E01: Địa chỉ email là bắt buộc",
         "emailInvalid": "E02: Định dạng địa chỉ email không hợp lệ",
         "saveEmailBeforeResend": "Vui lòng lưu địa chỉ email mới trước khi gửi lại mật khẩu tạm thời.",

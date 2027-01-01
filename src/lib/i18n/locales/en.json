@@ -467,6 +467,7 @@
         "noMembershipHistory": "No membership history.",
         "phoneRequired": "E01: Phone Number is required",
         "phoneInvalid": "E02: Invalid phone number format",
+        "faxInvalid": "E02: Invalid fax number format (8 to 15 digits)",
         "emailRequired": "E01: Email Address is required",
         "emailInvalid": "E02: Invalid email address format",
         "saveEmailBeforeResend": "Save the new email address before resending the temporary password.",
