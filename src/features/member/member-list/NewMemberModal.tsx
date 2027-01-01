@@ -423,6 +423,7 @@ function buildInitialFormState(
       overseasAddress: isOverseas ? apiDetail.permanentAddress?.daddr || '' : '',
       resAddr: apiDetail.currentAddress || {},
       origAddr: apiDetail.originAddress || {},
+      sameAsResidence: apiDetail.originSameAsResidence === true,
       companyName: apiDetail.corporate?.orgnzNm || member.companyName || '',
       charterCapital: formatCapitalVnd(apiDetail.corporate?.chrtrCptlAmt),
       legalDocType: apiDetail.corporate?.lglDcmntSeCd || 'B',
@@ -2029,7 +2030,9 @@ function MemberFormModalContent({
                               valuePropName="checked"
                               className={styles.formItemCompact}
                             >
-                              <AppCheckbox>Same as Place of Residence</AppCheckbox>
+                              <AppCheckbox disabled={isLockedReadOnly}>
+                                Same as Place of Residence
+                              </AppCheckbox>
                             </Form.Item>
                           </div>
                           <div className={styles.tableContainer}>
