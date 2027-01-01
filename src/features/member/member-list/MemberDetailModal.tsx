@@ -45,6 +45,8 @@ interface MemberDetailModalProps {
   onClose: () => void;
   onStatusChange?: (memberId: string, newAccountStatus: MemberItem['accountStatus']) => void;
   onApprovalChange?: (memberId: string, newApprovalStatus: MemberItem['approvalStatus']) => void;
+  /** Suspended or unsuspended: the reloaded list shows the new status. */
+  onSuspensionChange?: (memberId: string) => void;
   onEdit?: (member: MemberItem) => void;
   /** View only (opened from Approval Management): no write actions, the footer shows [Close] only. */
   readOnly?: boolean;
@@ -238,6 +240,7 @@ export default function MemberDetailModal({
   member,
   onClose,
   onStatusChange,
+  onSuspensionChange,
   onEdit,
   readOnly = false,
 }: MemberDetailModalProps) {
@@ -249,6 +252,7 @@ export default function MemberDetailModal({
   // Sub-modals state
   const [suspendModalOpen, setSuspendModalOpen] = useState(false);
   const [suspendReason, setSuspendReason] = useState('');
+  const [suspendReasonError, setSuspendReasonError] = useState('');
   const suspension = useMemberSuspension();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
@@ -390,15 +394,14 @@ export default function MemberDetailModal({
   const handleSubmitSuspend = async () => {
     const reason = suspendReason.trim();
     if (!reason) {
-      toast.error(t('messages.member.detail.suspensionReasonRequired'));
+      setSuspendReasonError(t('messages.member.detail.suspensionReasonRequired'));
       return;
     }
     try {
       await suspension.mutateAsync({ mbrNo, reason });
       toast.success(t('messages.member.detail.suspended'));
       setSuspendModalOpen(false);
-      // The popup shows the list row it was opened with: close it so the refreshed list shows the new status
-      onClose();
+      onSuspensionChange?.(member.id);
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -408,11 +411,12 @@ export default function MemberDetailModal({
     dialog.confirm({
       title: t('member.suspension.unsuspend'),
       content: t('messages.member.detail.unsuspendConfirm'),
+      okText: t('member.suspension.unsuspend'),
       onOk: async () => {
         try {
           await suspension.mutateAsync({ mbrNo });
           toast.success(t('messages.member.detail.unsuspended'));
-          onClose();
+          onSuspensionChange?.(member.id);
         } catch (error) {
           toast.error(errorMessage(error));
         }
@@ -624,6 +628,7 @@ export default function MemberDetailModal({
                                 className={styles.inlineActionBtn}
                                 onClick={() => {
                                   setSuspendReason('');
+                                  setSuspendReasonError('');
                                   setSuspendModalOpen(true);
                                 }}
                               >
@@ -667,22 +672,24 @@ export default function MemberDetailModal({
                             <td className={styles.labelCell}>
                               {t('member.suspension.suspendedDate')}
                             </td>
-                            <td className={styles.valueCell}>
+                            <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.basic?.sspnDt
                                 ? dayjs(apiDetail.basic.sspnDt).format('DD-MM-YYYY HH:mm')
                                 : '-'}
-                            </td>
-                            <td className={styles.labelCell}>
-                              {t('member.suspension.processedBy')}
-                            </td>
-                            <td className={styles.valueCell} colSpan={3}>
-                              {apiDetail?.basic?.sspnEmpNm || '-'}
                             </td>
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>{t('member.suspension.reason')}</td>
                             <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.basic?.sspnRsn || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td className={styles.labelCell}>
+                              {t('member.suspension.processedBy')}
+                            </td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {apiDetail?.basic?.sspnEmpNm || '-'}
                             </td>
                           </tr>
                         </>
@@ -1136,7 +1143,7 @@ export default function MemberDetailModal({
                   intent="primary"
                   appearance="filled"
                   className={styles.btnEdit}
-                  onClick={() => onEdit?.(member)}
+                  onClick={() => onEdit?.({ ...member, status: statusValue ?? member.status })}
                 >
                   Edit
                 </ActionButton>
@@ -1159,6 +1166,9 @@ export default function MemberDetailModal({
         footerAlign="right"
       >
         <div className="flex flex-col gap-3">
+          <div className={`${styles.deleteNotice} whitespace-pre-line`}>
+            {t('messages.member.detail.suspendNotice')}
+          </div>
           {/* Room for the counter antd puts below the box */}
           <div className="pb-5">
             <div className="mb-1 font-medium">{t('member.suspension.reason')} *</div>
@@ -1166,12 +1176,16 @@ export default function MemberDetailModal({
               rows={3}
               maxLength={500}
               showCount
+              status={suspendReasonError ? 'error' : undefined}
               placeholder={t('member.suspension.reasonPlaceholder')}
               value={suspendReason}
-              onChange={(e) => setSuspendReason(e.target.value)}
+              onChange={(e) => {
+                setSuspendReason(e.target.value);
+                setSuspendReasonError('');
+              }}
             />
+            {suspendReasonError && <div className={styles.fieldError}>{suspendReasonError}</div>}
           </div>
-          <div className={styles.deleteNotice}>{t('messages.member.detail.suspendNotice')}</div>
         </div>
       </Popup>
 
