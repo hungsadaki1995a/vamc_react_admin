@@ -34,6 +34,7 @@ import {
   useApproveMemberApplication,
   useAssignMemberOfficer,
   useRejectMemberApplication,
+  useResubmitPaperApplication,
 } from './use-member-approval';
 import type {
   CreateMemberRequest,
@@ -72,8 +73,9 @@ interface UploadedFileItem {
   fileUnqId: string;
   fileNm: string;
   url?: string;
-  /** Set for a file uploaded in this session: the slot it was stored in. */
+  /** Set for a file uploaded in this session: the slot it was stored in, and the file itself. */
   slot?: MemberDocumentSlot;
+  file?: File;
 }
 
 type DocumentSection = 'id' | 'corp' | 'agent' | 'poa';
@@ -624,6 +626,7 @@ function MemberFormModalContent({
   const resendTempPassword = useResendTempPassword();
   const approveApplication = useApproveMemberApplication();
   const rejectApplication = useRejectMemberApplication();
+  const resubmitApplication = useResubmitPaperApplication();
 
   // Membership fee: history from the server (one derived row while it keeps none); Register Payment saves at once.
   // A new member has no number yet: its payments wait here (oldest first) and are sent after the registration.
@@ -653,6 +656,9 @@ function MemberFormModalContent({
   const isPendingApplication = isEdit && initialStatus === 'Pending Approval';
   const canReview = isPendingApplication && !!me && staffInCharge === me;
   const isRejecting = canReview && statusVal === 'Rejected';
+  // The applicant on paper has no web re-application: staff uploads the corrected documents here
+  const isRejectedPaper =
+    isEdit && initialStatus === 'Rejected' && apiDetail?.basic?.mbrJoinChnlCd === 'OFF';
   // A payment or exemption registered before the approval makes the applicant a Full Member at once
   const hasPayment = isEdit
     ? apiDetail?.basic?.mbrshpEndDt ||
@@ -663,11 +669,16 @@ function MemberFormModalContent({
   const canChoose = canReview || !isEdit;
   // An application rejected before anyone was assigned (former flow) is closed: it cannot get a Staff in Charge
   const isStaffRequired = !(serverSttsCd === 'U' && !currentOfficerEmpNo);
-  /** Why Rejected and Active cannot be chosen; an unassigned application says it with the required Staff in Charge */
+  /**
+   * Why Rejected and Active cannot be chosen; an unassigned application says it with the required Staff in Charge. For
+   * a rejected paper application: how it returns to Pending Approval.
+   */
   const reviewHint =
     isPendingApplication && !canReview && staffInCharge
       ? t('messages.member.form.reviewByStaffOnly')
-      : undefined;
+      : isRejectedPaper
+        ? t('messages.member.form.resubmitHint')
+        : undefined;
   const gradeOptions = (
     [
       ['Temporary Member', 'Temporary'],
@@ -811,7 +822,7 @@ function MemberFormModalContent({
         documentSession.current = { id: regSessionId, type: typeCd };
         setter((prev) => [
           ...prev.filter((f) => f.slot && f.fileUnqId !== uploaded.replacedFileId),
-          { fileUnqId: uploaded.fileId, fileNm: file.name, slot },
+          { fileUnqId: uploaded.fileId, fileNm: file.name, slot, file },
         ]);
         if (isOcrTrigger) {
           toast.info(t('messages.member.form.ocrUnavailable'));
@@ -1140,9 +1151,8 @@ function MemberFormModalContent({
       } else if (member) {
         // Files uploaded in this popup replace the stored document; they are sent with the session.
         // `regSessionId` and `dlgtUiiExprDmy` are not in the generated types yet (regenerate with `pnpm api:generate`).
-        const hasNewFiles = [idFiles, corpFiles, agentFiles, poaFiles].some((list) =>
-          list.some((f) => f.slot),
-        );
+        const newFiles = [idFiles, corpFiles, agentFiles, poaFiles].flat().filter((f) => f.slot);
+        const hasNewFiles = newFiles.length > 0;
         const storedId = (list: UploadedFileItem[], idx = 0) =>
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
         const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
@@ -1264,6 +1274,12 @@ function MemberFormModalContent({
         await updateMemberMutate({ mbrNo: member.memberCode, body: payload });
         documentSession.current = null;
         toast.success(t('messages.member.form.memberUpdated'));
+        // Before the officer change: afterwards the application may belong to somebody else
+        if (isRejectedPaper && hasNewFiles)
+          await saveResubmission(
+            member.memberCode,
+            newFiles.flatMap((f) => (f.file ? [f.file] : [])),
+          );
         // Changed only after the member update succeeded; the new officer gets an e-mail
         const officerSaved =
           !values.staffInCharge ||
@@ -1296,6 +1312,16 @@ function MemberFormModalContent({
       for (const request of draftPayments) await registerPayment.mutateAsync({ mbrNo, request });
     } catch (err) {
       toast.error(t('messages.member.form.paymentNotRegistered', { error: errorMessage(err) }));
+    }
+  };
+
+  /** The member itself is saved already: a refused resubmission is reported, not thrown. */
+  const saveResubmission = async (mbrNo: string, files: File[]) => {
+    try {
+      await resubmitApplication.mutateAsync({ mbrNo, files });
+      toast.success(t('messages.member.form.applicationResubmitted'));
+    } catch (err) {
+      toast.error(t('messages.member.form.resubmitFailed', { error: errorMessage(err) }));
     }
   };
 

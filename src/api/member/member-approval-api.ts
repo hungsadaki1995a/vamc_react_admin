@@ -25,6 +25,16 @@ export const rejectMemberApplication = (mbrNo: string, supplementNote: string) =
   apiPost<unknown>(`${member(mbrNo)}/supplement-request`, { supplementNote });
 
 /**
+ * Corrected documents of a rejected paper application: returns it to Pending Approval for the same Staff in Charge.
+ * Refused for an application sent on the user web (MBR048): its applicant re-applies there.
+ */
+export const resubmitPaperApplication = (mbrNo: string, files: File[]) => {
+  const body = new FormData();
+  files.forEach((file) => body.append('files', file));
+  return apiPost<unknown>(`${member(mbrNo)}/documents/files`, body);
+};
+
+/**
  * Set the Staff in Charge. Works in every state except deleted: while none is assigned it needs the receipt role;
  * afterwards it changes the staff. The new staff gets an e-mail.
  */
