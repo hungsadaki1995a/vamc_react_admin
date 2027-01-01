@@ -107,6 +107,9 @@ export interface AuctionItem {
   auctnSttsCd?: AuctionStatus;
   pbancSttsCd?: AuctionApprovalStatus;
   picNm?: string;
+  /** Approver chosen in the notice; absent on an old draft without one. */
+  noticeApproverEmpNo?: string;
+  noticeApproverNm?: string;
   noticeSttsCd?: NoticeStatus;
   /** Shown on the user site from the notice start. */
   expsrYn?: YesNo;
@@ -159,6 +162,7 @@ export interface AuctionItem {
   itrpRsn?: string;
   /** Approval session of the notice; empty before the first request. */
   atrzHstryId?: string;
+  /** Approver of the open approval step. */
   approverEmpNo?: string;
   /** Members who applied / with Participation Confirmed. */
   bidderCount?: number;
@@ -210,6 +214,8 @@ export interface AuctionRequest {
   auctnBidType?: AuctionBidType;
   /** ≤ 100. */
   picNm?: string;
+  /** Employee who approves the notice (candidate of the approval step). */
+  noticeApproverEmpNo: string;
   mainPstgYn?: YesNo;
   /** KN + 8 digits. */
   bndCd: string;

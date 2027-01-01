@@ -2652,6 +2652,7 @@
     "form": {
       "locked": "This auction can no longer be edited (approval in progress or auction ended).",
       "renoticeCollateral": "A re-notice keeps the collateral of the previous auction.",
+      "selectApprover": "Select Approver",
       "registerCollateral": "Register a collateral",
       "severalNpls": "The collateral secures several NPLs.",
       "noFee": "0 = no participation fee",

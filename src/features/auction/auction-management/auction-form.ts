@@ -31,6 +31,9 @@ export interface AuctionFormState {
   auctnType: AuctionType | '';
   auctnBidType: AuctionBidType;
   picNm: string;
+  noticeApproverEmpNo: string;
+  /** Display only. */
+  noticeApproverNm: string;
   mainPstgYn: 'Y' | 'N';
   bndCd: string;
   /** NPLs of the picked collateral; the choice is shown when there is more than one. */
@@ -59,7 +62,7 @@ export interface AuctionFormState {
 
 export type AuctionFormField = Exclude<
   keyof AuctionFormState,
-  'bndCds' | 'cltrAstNm' | 'cltrAstEngNm' | 'renotice'
+  'bndCds' | 'cltrAstNm' | 'cltrAstEngNm' | 'noticeApproverNm' | 'renotice'
 >;
 export type AuctionFormErrors = Partial<Record<AuctionFormField, string>>;
 
@@ -91,6 +94,8 @@ export function emptyAuctionForm(picNm = ''): AuctionFormState {
     auctnType: 'EN',
     auctnBidType: 'GNB',
     picNm,
+    noticeApproverEmpNo: '',
+    noticeApproverNm: '',
     mainPstgYn: 'N',
     bndCd: '',
     bndCds: [],
@@ -128,6 +133,8 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
     auctnType: (auction.auctnType as AuctionType | undefined) ?? '',
     auctnBidType: auction.auctnBidType === 'PXB' ? 'PXB' : 'GNB',
     picNm: auction.picNm ?? '',
+    noticeApproverEmpNo: auction.noticeApproverEmpNo ?? '',
+    noticeApproverNm: auction.noticeApproverNm ?? '',
     mainPstgYn: auction.mainPstgYn === 'Y' ? 'Y' : 'N',
     bndCd: auction.bndCd ?? '',
     bndCds: auction.bndCd ? [auction.bndCd] : [],
@@ -152,15 +159,19 @@ export function toAuctionForm(auction: AuctionItem): AuctionFormState {
 }
 
 /**
- * Form of a re-notice: the previous auction without its schedule. The staff in charge already entered is kept.
+ * Form of a re-notice: the previous auction without its schedule. The staff in charge and the approver already
+ * entered are kept.
  */
-export function toRenoticeForm(previous: AuctionItem, picNm: string): AuctionFormState {
+export function toRenoticeForm(previous: AuctionItem, entered: AuctionFormState): AuctionFormState {
   const form = toAuctionForm(previous);
+  const approver = entered.noticeApproverEmpNo ? entered : form;
   return {
     ...form,
     renotice: true,
     prntAuctnNo: previous.auctnNo,
-    picNm: picNm || form.picNm,
+    picNm: entered.picNm || form.picNm,
+    noticeApproverEmpNo: approver.noticeApproverEmpNo,
+    noticeApproverNm: approver.noticeApproverNm,
     pbancBgngDt: null,
     aplyEndDt: null,
     auctnBgngDt: null,
@@ -230,6 +241,7 @@ export function validateAuctionForm(values: AuctionFormState): AuctionFormErrors
   put('auctnNm', tooLong(values.auctnNm, AUCTION_FORM_LIMITS.auctnNm));
   required('picNm', i18n.t('auction.fields.auctionStaff'));
   put('picNm', tooLong(values.picNm, AUCTION_FORM_LIMITS.picNm));
+  required('noticeApproverEmpNo', i18n.t('auction.fields.approver'));
   required('cltrAstCd', i18n.t('auction.fields.collateral'));
   if (values.cltrAstCd) required('bndCd', i18n.t('auction.fields.npl'));
 
@@ -271,6 +283,7 @@ export function toAuctionRequest(values: AuctionFormState): AuctionRequest {
     auctnType: values.auctnType as AuctionType,
     auctnBidType: values.auctnBidType,
     picNm: text(values.picNm),
+    noticeApproverEmpNo: values.noticeApproverEmpNo,
     mainPstgYn: values.mainPstgYn,
     bndCd: values.bndCd.trim(),
     cltrAstCd: values.cltrAstCd || undefined,

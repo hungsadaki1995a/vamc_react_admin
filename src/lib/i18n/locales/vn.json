@@ -2652,6 +2652,7 @@
     "form": {
       "locked": "Không thể sửa phiên đấu giá này nữa (đang phê duyệt hoặc đã kết thúc).",
       "renoticeCollateral": "Thông báo lại giữ nguyên tài sản bảo đảm của phiên đấu giá trước.",
+      "selectApprover": "Chọn người phê duyệt",
       "registerCollateral": "Đăng ký tài sản bảo đảm",
       "severalNpls": "Tài sản bảo đảm này dùng cho nhiều NPL.",
       "noFee": "0 = không thu phí tham gia",

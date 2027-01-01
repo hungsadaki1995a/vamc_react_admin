@@ -64,6 +64,7 @@ import {
   validatePostingForm,
 } from './auction-form';
 import type { AuctionFormField, AuctionFormState } from './auction-form';
+import { AUCTION_APPROVER_SOURCE } from './auction-approver';
 import AuctionStepCards from './AuctionStepCards';
 import AuctionSummaryCard from './AuctionSummaryCard';
 import CollateralSearchPopup from './CollateralSearchPopup';
@@ -97,6 +98,7 @@ const FORM_FIELD_MAP = Object.fromEntries(
       'prntAuctnNo',
       'auctnNm',
       'picNm',
+      'noticeApproverEmpNo',
       'cltrAstCd',
       'bndCd',
       'lowstBidPrc',
@@ -166,7 +168,9 @@ function AuctionForm({
     documents: EMPTY_FILE_DRAFT,
   });
   const loadAuction = useLoadAuction();
-  const [lookup, setLookup] = useState<'staff' | 'collateral' | 'renotice' | null>(null);
+  const [lookup, setLookup] = useState<'staff' | 'approver' | 'collateral' | 'renotice' | null>(
+    null,
+  );
 
   // The saved auction has no English name: it is read from the collaterals of its NPL.
   const { data: collaterals = [] } = useAuctionCollaterals(values.bndCd || null);
@@ -209,7 +213,7 @@ function AuctionForm({
     try {
       const { data } = await loadAuction.mutateAsync(previous.auctnNo);
       clearAll();
-      setValues((prev) => toRenoticeForm(data ?? previous, prev.picNm));
+      setValues((prev) => toRenoticeForm(data ?? previous, prev));
       setLookup(null);
     } catch (error) {
       toast.error(errorMessage(error));
@@ -400,6 +404,23 @@ function AuctionForm({
                     disabled={posting}
                     invalid={Boolean(errors.picNm)}
                     onOpen={() => setLookup('staff')}
+                  />
+                </InfoField>
+              </InfoRow>
+              <InfoRow>
+                <InfoField
+                  label={t('auction.fields.approver')}
+                  required
+                  look="control"
+                  error={errors.noticeApproverEmpNo}
+                >
+                  <SearchBox
+                    label={t('auction.fields.approver')}
+                    value={values.noticeApproverNm}
+                    placeholder={t('auction.form.selectApprover')}
+                    disabled={posting}
+                    invalid={Boolean(errors.noticeApproverEmpNo)}
+                    onOpen={() => setLookup('approver')}
                   />
                 </InfoField>
               </InfoRow>
@@ -671,6 +692,19 @@ function AuctionForm({
           title={t('auction.titles.staffSearch')}
           onSelect={(staff) => {
             patch('picNm', { picNm: staff.empNm });
+            setLookup(null);
+          }}
+          onClose={() => setLookup(null)}
+        />
+      )}
+      {lookup === 'approver' && (
+        <EmployeeSearchPopup
+          source={AUCTION_APPROVER_SOURCE}
+          onSelect={(staff) => {
+            patch('noticeApproverEmpNo', {
+              noticeApproverEmpNo: staff.empNo,
+              noticeApproverNm: staff.empNm,
+            });
             setLookup(null);
           }}
           onClose={() => setLookup(null)}
