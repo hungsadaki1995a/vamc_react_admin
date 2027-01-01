@@ -11,7 +11,6 @@ import { RECEIPT_OFFICER_STEP } from '@/api/common/approval-api';
 import type { ConsultingContract } from '@/api/trade/consulting-contract-api';
 import { tradeProcessCode } from '@/api/trade/trade-api';
 import { CONSULTING_REPORT_PROCESS } from '@/api/trade/trade-contract-api';
-import ApprovalDecisionPopup from '@/features/approval/_shared/ApprovalDecisionPopup';
 import ApprovalRequestPopup from '@/features/approval/_shared/ApprovalRequestPopup';
 import AssignOfficerPopup from '@/features/approval/_shared/AssignOfficerPopup';
 import MemberDetailModal from '@/features/member/member-list/MemberDetailModal';
@@ -111,8 +110,6 @@ type SubPopup =
   | 'draft'
   | 'report'
   | 'termination'
-  | 'approve'
-  | 'reject'
   | 'preview'
   | 'print'
   | 'terminationPreview'
@@ -154,7 +151,6 @@ function Details({
   const subject = subjectParts(d, application);
   const advance = payments(d).afterExecution;
   const rounds = approvalRounds(histories, tradeProcessCode('consulting', 'CTRT'));
-  const sessionId = d.openAtrzHstryId;
   const termination = d.termination;
   const closed = d.ctrtSttsCd === 'CMPTN' || d.ctrtSttsCd === 'CNCLN';
   const canEdit =
@@ -249,16 +245,6 @@ function Details({
       <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
         {t('messages.dialog.close')}
       </ActionButton>
-      {actions.includes('DECIDE') && sessionId && (
-        <>
-          <ActionButton intent="danger" appearance="outlined" onClick={() => setSub('reject')}>
-            {t('trade.common.reject')}
-          </ActionButton>
-          <ActionButton intent="primary" appearance="filled" onClick={() => setSub('approve')}>
-            {t('trade.common.approve')}
-          </ActionButton>
-        </>
-      )}
       {canEdit && (
         <ActionButton intent="primary" appearance="filled" onClick={onEdit}>
           {t('common.edit')}
@@ -593,15 +579,6 @@ function Details({
           }}
           details={approvalDetails}
           onSubmit={() => send('termination')}
-          onClose={close}
-        />
-      )}
-      {(sub === 'approve' || sub === 'reject') && sessionId && (
-        <ApprovalDecisionPopup
-          atrzHstryId={sessionId}
-          mode={sub}
-          details={approvalDetails}
-          target={d.srvcCtrtNo}
           onClose={close}
         />
       )}
