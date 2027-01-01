@@ -411,7 +411,8 @@
         "suspendNotice": "Khi bị tạm ngưng, thành viên bị đăng xuất ngay và không thể đăng nhập.\nCác hồ sơ và hợp đồng đang xử lý vẫn được giữ.",
         "suspended": "Thành viên đã bị tạm ngưng.",
         "unsuspendConfirm": "Bạn có muốn gỡ tạm ngưng không? Thành viên sẽ có thể đăng nhập lại.",
-        "unsuspended": "Đã gỡ tạm ngưng."
+        "unsuspended": "Đã gỡ tạm ngưng.",
+        "deadlinePassedReason": "Đã quá hạn thanh toán"
       },
       "form": {
         "periodOverlap": "E06: Thời hạn này trùng với thời hạn thành viên hiện có. Vui lòng kiểm tra ngày bắt đầu.",

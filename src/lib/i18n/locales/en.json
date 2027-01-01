@@ -411,7 +411,8 @@
         "suspendNotice": "Once suspended, the member is logged out immediately and cannot log in.\nOngoing applications and contracts are kept.",
         "suspended": "The member has been suspended.",
         "unsuspendConfirm": "Do you want to lift the suspension? The member will be able to log in again.",
-        "unsuspended": "The suspension has been lifted."
+        "unsuspended": "The suspension has been lifted.",
+        "deadlinePassedReason": "Payment Deadline Passed"
       },
       "form": {
         "periodOverlap": "E06: This overlaps an existing membership period. Please check the start date.",
