@@ -176,12 +176,7 @@ function Details({
   const schedule = feeSchedule(d.feeTerms);
   const rounds = approvalRounds(histories, tradeProcessCode(kind, 'CTRT'));
   const termination = d.termination;
-  // A discontinued contract still has its termination confirmation to write.
-  const canEdit =
-    canWrite &&
-    isContractOpen(d.progressLabelCd) &&
-    (!d.availableActions ||
-      actions.some((action) => action !== 'DECIDE' && action !== 'CHANGE_OFFICER'));
+  const canEdit = canWrite && isContractOpen(d.progressLabelCd);
   /** Next to the step title only while an extension annex can be started (design 5029:183424). */
   const days = sale && current === 1 && d.extensionAvailable ? remainingBadge(d) : null;
 
