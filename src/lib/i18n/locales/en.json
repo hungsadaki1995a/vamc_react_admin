@@ -483,8 +483,7 @@
         "sgdnFormat": "E02: Enter 1 to 10 characters: letters, digits, . _ / -",
         "applicationApproved": "The application was approved and the applicant was notified.",
         "approveFailed": "The member was saved, but the application could not be approved: {{error}}",
-        "reviewByStaffOnly": "Only the Staff in Charge can approve or reject the application.",
-        "reviewNeedsStaff": "Assign a Staff in Charge first. Only that person can approve or reject the application."
+        "reviewByStaffOnly": "Only the Staff in Charge can approve or reject the application."
       }
     },
     "system": {

@@ -663,14 +663,10 @@ function MemberFormModalContent({
   const canChoose = canReview || !isEdit;
   // An application rejected before anyone was assigned (former flow) is closed: it cannot get a Staff in Charge
   const isStaffRequired = !(serverSttsCd === 'U' && !currentOfficerEmpNo);
-  /** Why Rejected and Active cannot be chosen */
+  /** Why Rejected and Active cannot be chosen; an unassigned application says it with the required Staff in Charge */
   const reviewHint =
-    isPendingApplication && !canReview && apiDetail
-      ? t(
-          staffInCharge
-            ? 'messages.member.form.reviewByStaffOnly'
-            : 'messages.member.form.reviewNeedsStaff',
-        )
+    isPendingApplication && !canReview && staffInCharge
+      ? t('messages.member.form.reviewByStaffOnly')
       : undefined;
   const gradeOptions = (
     [
