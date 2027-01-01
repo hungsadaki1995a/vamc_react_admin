@@ -669,7 +669,8 @@ function MemberFormModalContent({
     : draftPayments.length > 0;
   const approvedGrade: MemberGrade = hasPayment ? 'Full' : 'General';
   const canChoose = canReview || !isEdit;
-  const isStaffRequired = !isEdit;
+  // An application rejected before anyone was assigned (former flow) is closed: it cannot get a Staff in Charge
+  const isStaffRequired = !(serverSttsCd === 'U' && !currentOfficerEmpNo);
   /** Why Rejected and Active cannot be chosen */
   const reviewHint =
     isPendingApplication && !canReview && apiDetail
