@@ -28,21 +28,20 @@ import { ContractFile, SubTitle } from '../_shared/BrokerageContractParts';
 import { bc, documentState } from '../_shared/brokerage-contract-display';
 import {
   useAdditionalConsultationAction,
-  useSaveConsultingReport,
   useScheduleAdditionalConsultation,
 } from '../_shared/use-trade-contract-actions';
 import { cc, followUpState, payments, reportState } from './consulting-contract-display';
 import { PaymentTable } from './ConsultingContractParts';
+import type { ReportFormState } from './use-report-form';
 import form from '../_shared/application-form.module.scss';
 import parts from '../_shared/application-parts.module.scss';
 import styles from '../_shared/brokerage-contract.module.scss';
 
 // Steps 2 and 3 of a consulting contract: the consulting report with the fee that follows it, and the follow-up
-// consultations the member asks for. Their frames are not part of the design set; the layout follows Step 1.
+// consultations the member asks for.
 
 const SUMMARY_MAX = 2000;
 const ANSWER_MAX = 4000;
-const REPORT_MAX_SIZE = 10 * 1024 * 1024;
 
 interface Files {
   onPreview: (url: string) => void;
@@ -138,67 +137,20 @@ export function ReportView({
   );
 }
 
-/** Writing the report: the PDF, the summary the member reads and who approves it. */
-export function ReportForm({ detail: d, ...files }: { detail: ConsultingContract } & Files) {
+/** Writing the report: the PDF, the summary the member reads and who approves it. [Save] of the popup stores it. */
+export function ReportForm({
+  detail: d,
+  reportForm,
+  ...files
+}: { detail: ConsultingContract; reportForm: ReportFormState } & Files) {
   const { t } = useTranslation();
-  const { toast } = useNotify();
-  const save = useSaveConsultingReport();
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [summary, setSummary] = useState(d.cnsltRptpSmryCn ?? '');
-  const [approver, setApprover] = useState(
-    d.rptpAtrzEmpNo ? { empNo: d.rptpAtrzEmpNo, empNm: d.rptpAtrzEmpNm ?? d.rptpAtrzEmpNo } : null,
-  );
-  const [errors, setErrors] = useState<Partial<Record<'file' | 'summary' | 'approver', string>>>(
-    {},
-  );
   const [searching, setSearching] = useState(false);
-
-  const choose = (chosen?: File) => {
-    if (!chosen) return;
-    if (!chosen.name.toLowerCase().endsWith('.pdf') || chosen.size > REPORT_MAX_SIZE) {
-      setErrors((prev) => ({ ...prev, file: cc('errors.reportFileNotAllowed') }));
-      return;
-    }
-    setFile(chosen);
-    setErrors((prev) => ({ ...prev, file: undefined }));
-  };
-
-  const submit = async () => {
-    const next = {
-      file: file || d.cnsltRptpFileUnqId ? undefined : cc('errors.reportFileRequired'),
-      summary: summary.trim() ? undefined : cc('errors.summaryRequired'),
-      approver: approver ? undefined : cc('errors.approverRequired'),
-    };
-    setErrors(next);
-    if (next.file || next.summary || next.approver) return;
-    try {
-      await save.mutateAsync({
-        ctrtCd: d.srvcCtrtCd,
-        files: file ? [file] : [],
-        fileUnqId: d.cnsltRptpFileUnqId,
-        summary: summary.trim(),
-        atrzEmpNo: approver!.empNo,
-      });
-      setFile(null);
-      toast.success(t('messages.trade.reportSaved'));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
+  const { values, file, errors, change, choose } = reportForm;
 
   return (
     <section>
-      <SubTitle number={1} title={cc('documents.CONSULTING_REPORT')}>
-        <ActionButton
-          intent="quaternary"
-          appearance="outlined"
-          loading={save.isPending}
-          onClick={() => void submit()}
-        >
-          {t('trade.report.saveReport')}
-        </ActionButton>
-      </SubTitle>
+      <SubTitle number={1} title={cc('documents.CONSULTING_REPORT')} />
       <div className={form.table}>
         <ReportStatus detail={d} />
         <div className={form.row}>
@@ -238,15 +190,12 @@ export function ReportForm({ detail: d, ...files }: { detail: ConsultingContract
           <Field label={cc('reportSummary')} required error={errors.summary}>
             <LimitedTextArea
               label={cc('reportSummary')}
-              value={summary}
+              value={values.summary}
               max={SUMMARY_MAX}
               rows={4}
               placeholder={t('trade.report.summaryPlaceholder')}
               invalid={!!errors.summary}
-              onChange={(value) => {
-                setSummary(value);
-                setErrors((prev) => ({ ...prev, summary: undefined }));
-              }}
+              onChange={(value) => change({ summary: value })}
             />
           </Field>
         </div>
@@ -254,12 +203,12 @@ export function ReportForm({ detail: d, ...files }: { detail: ConsultingContract
           <Field label={bc('approver')} required error={errors.approver}>
             <PickInput
               label={bc('approver')}
-              value={approver?.empNm}
+              value={values.approver?.empNm}
               placeholder={bc('approval.selectApprover')}
               invalid={!!errors.approver}
               clearLabel={t('trade.common.clear')}
               onOpen={() => setSearching(true)}
-              onClear={() => setApprover(null)}
+              onClear={() => change({ approver: null })}
             />
           </Field>
         </div>
@@ -274,8 +223,7 @@ export function ReportForm({ detail: d, ...files }: { detail: ConsultingContract
           }}
           title={t('approval.request.approverSearch')}
           onSelect={(employee) => {
-            setApprover(employee);
-            setErrors((prev) => ({ ...prev, approver: undefined }));
+            change({ approver: employee });
             setSearching(false);
           }}
           onClose={() => setSearching(false)}

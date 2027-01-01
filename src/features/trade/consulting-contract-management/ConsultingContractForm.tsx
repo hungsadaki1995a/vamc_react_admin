@@ -37,6 +37,7 @@ import {
 import { REASON_MAX, feeText } from '../_shared/brokerage-contract-form';
 import { ConsultingTargets } from '../_shared/ConsultingTargets';
 import ExecutedCopySection from '../_shared/ExecutedCopySection';
+import { EditFooter } from '../_shared/PopupFooters';
 import {
   discontinuationText,
   isTerminationApproved,
@@ -54,7 +55,10 @@ import { useSaveTermination } from '../_shared/use-sale-contract';
 import { useTerminationForm } from '../_shared/use-sale-edit';
 import { useStepBlocks } from '../_shared/use-step-blocks';
 import { useTradeApplication } from '../_shared/use-trade-applications';
-import { useContractApprovalHistories } from '../_shared/use-trade-contract-actions';
+import {
+  useContractApprovalHistories,
+  useSaveConsultingReport,
+} from '../_shared/use-trade-contract-actions';
 import {
   STEPS,
   activeStep,
@@ -80,6 +84,7 @@ import {
 import ConsultingContractView from './ConsultingContractView';
 import { FollowUps, ReportFee, ReportForm, ReportView } from './ConsultingSteps';
 import { useConsultingContract } from './use-consulting-contracts';
+import { useReportForm } from './use-report-form';
 import form from '../_shared/application-form.module.scss';
 import parts from '../_shared/application-parts.module.scss';
 import styles from '../_shared/brokerage-contract.module.scss';
@@ -111,7 +116,6 @@ interface Props {
 }
 
 export default function ConsultingContractForm(props: Props) {
-  const { t } = useTranslation();
   const { data, isFetching, isError } = useConsultingContract(props.id);
   const detail = data && data.srvcCtrtCd === props.id ? data : undefined;
 
@@ -120,9 +124,10 @@ export default function ConsultingContractForm(props: Props) {
       <Popup
         open
         width={1200}
+        className={form.popup}
         title={cc('editTitle')}
         onCancel={props.onClose}
-        cancelText={t('messages.dialog.cancel')}
+        footer={<EditFooter disabled onCancel={props.onClose} />}
       >
         <LoadingSpinner spinning={isFetching}>
           <div style={{ minHeight: 240 }}>{isError ? bc('loadFailed') : null}</div>
@@ -151,11 +156,13 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   const application = useTradeApplication('consulting', d.srvcAplyId ?? null).data ?? undefined;
   const histories = useContractApprovalHistories('consulting-contracts', id).data ?? [];
   const save = useSaveContractDraft();
+  const saveReport = useSaveConsultingReport();
   const saveEnd = useSaveTermination();
   const discontinue = useDiscontinueContract();
   const pay = useConfirmBrokerageFee();
   const files = useContractFiles();
   const terminationForm = useTerminationForm(d, 'consulting');
+  const reportForm = useReportForm(d);
 
   const [values, setValues] = useState<ConsultingDraft>(() => toConsultingDraft(d));
   const [errors, setErrors] = useState<ConsultingErrors>({});
@@ -170,11 +177,14 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   const writing = d.documentCd === 'DRAFT_CONTRACT';
   const inApproval = writing && d.documentStatusCd === 'IN_APPROVAL';
   const editable = can('UPDATE_DRAFT') && !inApproval;
+  const reportEditable = can('SAVE_REPORT');
   const canUpload = can('UPLOAD_EXECUTED_COPY') || can('REPLACE_EXECUTED_COPY');
   const approved = draftState(d) === 'APPROVED';
   const executed = finalState(d) === 'COMPLETED';
   const discontinued = d.progressLabelCd === 'DISCONTINUED';
+  // The document number may be missing long before step 4 opens.
   const terminationEditable =
+    stepPhase(d, 3) !== 'disabled' &&
     (can('SAVE_TERMINATION') || (canWrite && terminationForm.documentNoMissing)) &&
     !isTerminationApproved(d) &&
     d.termination?.docStatusCd !== 'IN_APPROVAL';
@@ -248,6 +258,7 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
       // Discontinuing ends the contract: an unfinished draft is not saved with it.
       const unsaved =
         (editable && !isSameQuery(values, toConsultingDraft(d))) ||
+        (reportEditable && reportForm.dirty) ||
         (terminationEditable && terminationForm.dirty);
       dialog.confirm({
         content: bc(unsaved ? 'messages.confirmDiscontinueUnsaved' : 'messages.confirmDiscontinue'),
@@ -261,17 +272,34 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
       });
       return;
     }
-    if (!editable && terminationEditable) {
-      if (!terminationForm.validate()) return;
+    if (!editable) {
+      // The report and the termination confirmation are rarely open together: an untouched one is then left alone.
+      const withReport = reportEditable && (reportForm.dirty || !d.cnsltRptpFileUnqId);
+      const withTermination = terminationEditable && (terminationForm.dirty || !withReport);
+      if (!withReport && !withTermination) {
+        toast.info(t('messages.trade.noChanges'));
+        return;
+      }
+      if (withReport && !reportForm.validate()) {
+        blocks.goTo(1);
+        return;
+      }
+      if (withTermination && !terminationForm.validate()) {
+        blocks.goTo(3);
+        return;
+      }
       const done = await run(
-        () =>
-          saveEnd.mutateAsync({
-            kind: 'consulting',
-            id,
-            documentNo: terminationForm.documentNo(),
-            body: terminationForm.body(),
-          }),
-        t('messages.trade.saleSaved'),
+        async () => {
+          if (withReport) await saveReport.mutateAsync(reportForm.input());
+          if (withTermination)
+            await saveEnd.mutateAsync({
+              kind: 'consulting',
+              id,
+              documentNo: terminationForm.documentNo(),
+              body: terminationForm.body(),
+            });
+        },
+        t(withTermination ? 'messages.trade.saleSaved' : 'messages.trade.reportSaved'),
       );
       if (done) onClose();
       return;
@@ -300,20 +328,11 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
   };
 
   const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.cancel')}
-      </ActionButton>
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        loading={save.isPending || saveEnd.isPending || discontinue.isPending}
-        disabled={!editable && !terminationEditable && !discontinuing}
-        onClick={() => void handleSave()}
-      >
-        {t('common.save')}
-      </ActionButton>
-    </div>
+    <EditFooter
+      saving={save.isPending || saveReport.isPending || saveEnd.isPending || discontinue.isPending}
+      onCancel={onClose}
+      onSave={() => void handleSave()}
+    />
   );
 
   const contractStep = (
@@ -444,8 +463,13 @@ function Edit({ id, detail: d, canWrite, focus, onClose }: Props & { detail: Con
     if (index === 1) {
       return (
         <>
-          {can('SAVE_REPORT') ? (
-            <ReportForm detail={d} onPreview={files.preview} onDownload={files.download} />
+          {reportEditable ? (
+            <ReportForm
+              detail={d}
+              reportForm={reportForm}
+              onPreview={files.preview}
+              onDownload={files.download}
+            />
           ) : (
             <ReportView detail={d} onPreview={files.preview} onDownload={files.download} />
           )}

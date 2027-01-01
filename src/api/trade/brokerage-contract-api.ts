@@ -46,6 +46,7 @@ export interface BrokerageContractRow {
   finalPrc?: number | null;
   ctrtEndDmy?: string;
   remainingDays?: number | null;
+  ctrtSttsCd?: string;
   progressLabelCd?: ProgressCode;
   documentCd?: DocumentCode | null;
   documentStatusCd?: string | null;

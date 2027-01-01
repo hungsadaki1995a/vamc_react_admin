@@ -366,6 +366,7 @@ export default function ConsultingContractManagement() {
       {detailId && !form && (
         <ConsultingContractDetail
           id={detailId}
+          status={rows.find((row) => row.srvcCtrtCd === detailId)?.ctrtSttsCd}
           canWrite={canWrite}
           onClose={() => setDetailId(null)}
           onEdit={() => setForm({ id: detailId })}

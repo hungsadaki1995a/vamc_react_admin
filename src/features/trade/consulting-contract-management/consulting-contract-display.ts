@@ -144,6 +144,12 @@ export type StepPhase = 'completed' | 'current' | 'disabled';
 export const discontinuedStep = (d: ConsultingContract) =>
   d.progressLabelCd !== 'DISCONTINUED' ? null : d.executedCopy ? 1 : 0;
 
+/**
+ * [Edit] is offered until the contract is closed as completed, whoever opens it; what can be changed is decided in
+ * Edit. The progress "Consulting Completed" does not tell: it starts with the report, before the termination is drafted.
+ */
+export const isConsultingOpen = (status?: string) => status !== 'CMPTN';
+
 /** Index (0–3) of the step that is open: Step 4 once discontinued. */
 export const activeStep = (d: ConsultingContract) =>
   discontinuedStep(d) !== null ? 3 : Math.min(Math.max(d.currentStep ?? 1, 1), 4) - 1;
