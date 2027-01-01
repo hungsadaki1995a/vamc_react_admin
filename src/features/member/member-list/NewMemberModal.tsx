@@ -976,9 +976,9 @@ function MemberFormModalContent({
     }
   };
 
-  /** A payment not saved yet is only taken off the list. */
-  const handleRemoveDraftPayment = (row: FeeHistoryRow) => {
-    const next = draftPayments.filter((_, index) => index + 1 !== row.no);
+  /** Nothing is saved yet: the running period is taken off the list together with the periods entered after it. */
+  const handleTerminateDraft = (row: FeeHistoryRow) => {
+    const next = draftPayments.slice(0, row.no - 1);
     setDraftPayments(next);
     setPayStartDate(nextPeriodStart(next.map((payment, index) => draftFeeRow(payment, index + 1))));
     if (next.length === 0 && memberGrade === 'Full') form.setFieldValue('memberGrade', 'General');
@@ -1708,9 +1708,9 @@ function MemberFormModalContent({
                             </td>
                             <td className="text-center">{row.paymentDate}</td>
                             <td className="text-center">
-                              {!isEdit && (
-                                <ActionButton onClick={() => handleRemoveDraftPayment(row)}>
-                                  {row.isCurrent ? 'Terminate' : 'Delete'}
+                              {!isEdit && row.isCurrent && (
+                                <ActionButton onClick={() => handleTerminateDraft(row)}>
+                                  Terminate
                                 </ActionButton>
                               )}
                               {isEdit && row.isCurrent && canTerminate && (
