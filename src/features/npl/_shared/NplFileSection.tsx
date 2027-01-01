@@ -55,7 +55,9 @@ export default function NplFileSection({ title, files, hint, onChange }: NplFile
                   event.target.value = '';
                 }}
               />
-              <SysButton onClick={() => input.current?.click()}>Upload File</SysButton>
+              <SysButton onClick={() => input.current?.click()}>
+                {t('content.uploadFile')}
+              </SysButton>
             </>
           )
         }
@@ -75,7 +77,7 @@ export default function NplFileSection({ title, files, hint, onChange }: NplFile
               {onChange && (
                 <button
                   type="button"
-                  aria-label={`Delete ${file.name}`}
+                  aria-label={t('npl.shared.file.delete', { name: file.name })}
                   onClick={() => onChange(files.filter((other) => other.key !== file.key))}
                 >
                   <img src={deleteDanger} alt="" width={16} height={16} />
@@ -84,7 +86,7 @@ export default function NplFileSection({ title, files, hint, onChange }: NplFile
               <span className={styles.fileDivider} />
               <button
                 type="button"
-                aria-label={`Preview ${file.name}`}
+                aria-label={t('npl.shared.file.preview', { name: file.name })}
                 disabled={!file.local && !file.saved?.previewUrl}
                 onClick={() => preview(file)}
               >
@@ -93,7 +95,7 @@ export default function NplFileSection({ title, files, hint, onChange }: NplFile
               <span className={styles.fileDivider} />
               <button
                 type="button"
-                aria-label={`Download ${file.name}`}
+                aria-label={t('npl.shared.file.download', { name: file.name })}
                 disabled={!file.local && !file.saved?.downloadUrl}
                 onClick={() => download(file)}
               >

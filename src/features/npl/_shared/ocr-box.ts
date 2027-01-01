@@ -32,12 +32,22 @@ export interface OcrLine {
   text: string;
 }
 
-export const ID_SUBTYPES: { value: OcrIdSubtype; label: string }[] = [
-  { value: 'UNKN', label: 'Auto detect' },
-  { value: 'CCCD', label: 'CCCD' },
-  { value: 'CMND', label: 'CMND' },
-  { value: 'PSPT', label: 'Passport' },
+/** Kinds of ID document a reading accepts. */
+export const ID_SUBTYPES: { value: OcrIdSubtype }[] = [
+  { value: 'UNKN' },
+  { value: 'CCCD' },
+  { value: 'CMND' },
+  { value: 'PSPT' },
 ];
+
+/** Options of the ID document select; call it while rendering, so the labels follow the language. */
+export function idSubtypeOptions(t: TFunction): { value: OcrIdSubtype; label: string }[] {
+  return ID_SUBTYPES.map(({ value }) => {
+    if (value === 'UNKN') return { value, label: t('npl.shared.ocr.autoDetect') };
+    if (value === 'PSPT') return { value, label: t('npl.shared.ocr.passport') };
+    return { value, label: value };
+  });
+}
 
 export function isIdDocument(docType: OcrDocType): boolean {
   return docType === 'ID_CARD' || docType === 'LGL_RPRSV_ID_CARD';

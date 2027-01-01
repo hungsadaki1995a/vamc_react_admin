@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { TableColumnsType } from 'antd';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
@@ -43,6 +44,7 @@ export default function CollateralAssetSearchPopup({
   onAdd,
   onClose,
 }: CollateralAssetSearchPopupProps) {
+  const { t } = useTranslation();
   const categories = toOptions(useCollateralTypeTree());
   const list = usePagedList<Filter>(INITIAL);
   const { data, isFetching, refetch } = useCollateralAssetSearch(
@@ -73,15 +75,15 @@ export default function CollateralAssetSearchPopup({
 
   const columns: TableColumnsType<CollateralAssetItem> = [
     {
-      title: 'Collateral Asset Code',
+      title: t('npl.shared.collateralSearch.code'),
       dataIndex: 'cltrAstCd',
       sorter: true,
       align: 'center',
       ellipsis: true,
-      render: (v: string) => (isLinked(v) ? `${v} (Linked)` : v),
+      render: (v: string) => (isLinked(v) ? t('npl.shared.withLinked', { name: v }) : v),
     },
     {
-      title: 'Collateral Name',
+      title: t('npl.shared.collateralSearch.name'),
       dataIndex: 'cltrAstNm',
       sorter: true,
       width: 130,
@@ -89,7 +91,7 @@ export default function CollateralAssetSearchPopup({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Collateral Type',
+      title: t('npl.shared.collateralSearch.type'),
       dataIndex: 'cltrAstTypeNm',
       sorter: true,
       width: 150,
@@ -99,7 +101,7 @@ export default function CollateralAssetSearchPopup({
         collateralTypeText(row.cltrAstLclsfNm, v || row.cltrAstTypeCd) || '-',
     },
     {
-      title: 'Linked NPLs',
+      title: t('npl.shared.collateralSearch.linkedNpls'),
       dataIndex: 'bndCnt',
       sorter: true,
       width: 108,
@@ -112,15 +114,15 @@ export default function CollateralAssetSearchPopup({
     <SysFormModal
       open
       width={700}
-      title="Collateral Asset Search"
-      submitText="Add"
+      title={t('npl.shared.collateralSearch.title')}
+      submitText={t('trade.common.add')}
       submitDisabled={picked.length === 0}
       onSubmit={() => onAdd(picked)}
       onCancel={onClose}
     >
       <div className={styles.search}>
         <SysFilterPanel columns={2} className={styles.searchFilter}>
-          <SysFilterItem label="Collateral Asset Code">
+          <SysFilterItem label={t('npl.shared.collateralSearch.code')}>
             <TextInput
               value={list.draft.cltrAstCd}
               maxLength={50}
@@ -128,7 +130,7 @@ export default function CollateralAssetSearchPopup({
               onPressEnter={search}
             />
           </SysFilterItem>
-          <SysFilterItem label="Collateral Name">
+          <SysFilterItem label={t('npl.shared.collateralSearch.name')}>
             <TextInput
               value={list.draft.cltrAstNm}
               maxLength={100}
@@ -136,10 +138,10 @@ export default function CollateralAssetSearchPopup({
               onPressEnter={search}
             />
           </SysFilterItem>
-          <SysFilterItem label="Collateral Category">
+          <SysFilterItem label={t('npl.shared.collateralSearch.category')}>
             <AppSelect<string>
               value={list.draft.cltrAstLclsfCd}
-              options={[{ value: ALL, label: 'All' }, ...categories]}
+              options={[{ value: ALL, label: t('common.all') }, ...categories]}
               onChange={(cltrAstLclsfCd) => list.setDraft({ cltrAstLclsfCd })}
             />
           </SysFilterItem>
@@ -166,7 +168,7 @@ export default function CollateralAssetSearchPopup({
             onRowClick={toggle}
             rowSelection={{
               hideSelectAll: true,
-              columnTitle: 'Select',
+              columnTitle: t('system.select'),
               columnWidth: 56,
               selectedRowKeys: [...linkedCodes, ...picked.map((asset) => asset.cltrAstCd)],
               getCheckboxProps: (row) => ({ disabled: isLinked(row.cltrAstCd) }),

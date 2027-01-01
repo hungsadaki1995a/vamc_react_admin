@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { OcrFields } from '@/api/common/ocr-api';
 import type { OcrDocument } from '../_shared/ocr-box';
 import {
@@ -11,7 +12,7 @@ import {
   ocrSystem,
   ocrText,
 } from '../_shared/ocr-result';
-import { COLLATERAL_FIELDS } from './collateral-fields';
+import { COLLATERAL_FIELDS, collateralLabelKey } from './collateral-fields';
 import type { CollateralField, CollateralFieldKey } from './collateral-fields';
 import { LEGAL_ETC } from './collateral-utils';
 import type { CollateralValues } from './collateral-utils';
@@ -20,11 +21,11 @@ import type { CollateralValues } from './collateral-utils';
 // contract or an appraisal report → popup items.
 
 export const COLLATERAL_OCR_SCREEN = 'VPA040300P01';
-export const COLLATERAL_OCR_DOCUMENTS: OcrDocument[] = [
-  { docType: 'FORM_04', label: 'Application Form (Form 04)' },
-  { docType: 'COLLATERAL_CONTRACT', label: 'Collateral Contract' },
-  { docType: 'APPRAISAL_REPORT', label: 'Appraisal Report' },
-];
+export const collateralOcrDocuments = (t: TFunction): OcrDocument[] =>
+  (['FORM_04', 'COLLATERAL_CONTRACT', 'APPRAISAL_REPORT'] as const).map((docType) => ({
+    docType,
+    label: t(`npl.collateral.ocrDocuments.${docType}`),
+  }));
 
 /** Name of the list the collateral assets of a document come in. */
 export const COLLATERAL_OCR_LIST = 'collaterals';
@@ -68,12 +69,13 @@ const OTHER_ITEMS: Record<string, CollateralFieldKey> = {
 };
 
 /** Label of each recognized value that has an item on the popup; the others have no place here. */
-export const COLLATERAL_OCR_LABELS: Record<string, string> = Object.fromEntries(
-  Object.entries({ ...TEXT_ITEMS, ...OTHER_ITEMS }).map(([name, key]) => [
-    name,
-    COLLATERAL_FIELDS[key].label,
-  ]),
-);
+export const collateralOcrLabels = (t: TFunction): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries({ ...TEXT_ITEMS, ...OTHER_ITEMS }).map(([name, key]) => [
+      name,
+      t(collateralLabelKey(key)),
+    ]),
+  );
 
 interface CollateralOcrContext {
   /** The creditor branch is part of the key of a stored asset: not changed then. */
@@ -92,8 +94,8 @@ export interface CollateralOcrResult {
   branch?: { bank: string; branch: string };
   /** Number of collateral assets the document holds; the values come from the first one. */
   assets: number;
-  /** Labels of values that were read but could not be placed as they are. */
-  undecided: string[];
+  /** Items whose value was read but could not be placed as it is. */
+  undecided: CollateralFieldKey[];
 }
 
 export function collateralOcrValues(
@@ -102,7 +104,7 @@ export function collateralOcrValues(
 ): CollateralOcrResult {
   const assets = ocrRows(fields, COLLATERAL_OCR_LIST);
   const asset = assets[0];
-  const undecided: string[] = [];
+  const undecided: CollateralFieldKey[] = [];
   const limit = (key: CollateralFieldKey) => (COLLATERAL_FIELDS[key] as CollateralField).max;
 
   const texts: CollateralValues = {};
@@ -116,7 +118,7 @@ export function collateralOcrValues(
   const exact = (text: string | undefined, key: CollateralFieldKey) => {
     const max = limit(key);
     if (text && max && text.length > max) {
-      undecided.push(COLLATERAL_FIELDS[key].label);
+      undecided.push(key);
       return undefined;
     }
     return text;
@@ -156,7 +158,7 @@ export function collateralOcrValues(
   // checked; under another status the details are not shown until the user changes it.
   if (legalDetails && context.current.cltrAstLglSttsCd !== LEGAL_ETC) {
     if (!context.current.cltrAstLglSttsCd) values.cltrAstLglSttsCd = LEGAL_ETC;
-    undecided.push(COLLATERAL_FIELDS.cltrAstLglSttsCd.label);
+    undecided.push('cltrAstLglSttsCd');
   }
   // Lower levels belong to the upper one
   if (category && category !== context.current.cltrAstLclsfCd) {

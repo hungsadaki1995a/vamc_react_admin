@@ -660,7 +660,9 @@ export default function MemberList() {
       width: 160,
       sorter: true,
       sortOrder: getSortOrder('mbrJoinChnlCd'),
-      render: (val?: string) => <span>{val || '-'}</span>,
+      render: (val?: MemberItem['signUpChannel']) => (
+        <span>{val && val !== '-' ? t(`member.list.channels.${val}`) : '-'}</span>
+      ),
     },
     ...(showDeletedColumns
       ? [

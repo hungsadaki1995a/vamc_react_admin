@@ -46,13 +46,14 @@ import {
   MACHINERY_FIELDS,
   VALUE_FIELDS,
   VEHICLE_FIELDS,
+  collateralLabelKey,
 } from './collateral-fields';
 import type { CollateralField, CollateralFieldKey } from './collateral-fields';
 import {
-  COLLATERAL_OCR_DOCUMENTS,
-  COLLATERAL_OCR_LABELS,
   COLLATERAL_OCR_LIST,
   COLLATERAL_OCR_SCREEN,
+  collateralOcrDocuments,
+  collateralOcrLabels,
   collateralOcrValues,
   filledCount,
 } from './collateral-ocr';
@@ -190,12 +191,13 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         fnstBrnchCd: found.fnstBrnchCd,
         fnstBrnchNm: found.fnstBrnchNm,
       });
-    const check = ocrReviewLabels(job, COLLATERAL_OCR_LABELS, COLLATERAL_OCR_LIST);
+    const labels = collateralOcrLabels(t);
+    const check = ocrReviewLabels(job, labels, COLLATERAL_OCR_LIST);
     // Codes without an active branch: the branch is still to be selected
-    if (read.branch && !found) check.push(COLLATERAL_OCR_LABELS.FNST_BRNCH_NM);
+    if (read.branch && !found) check.push(labels.FNST_BRNCH_NM);
     return {
       filled: filledCount(read.values) + (found ? 1 : 0),
-      check: [...new Set([...check, ...read.undecided])],
+      check: [...new Set([...check, ...read.undecided.map((key) => t(collateralLabelKey(key)))])],
       notes:
         read.assets > 1 ? [t('messages.ocr.manyCollaterals', { total: read.assets })] : undefined,
     };
@@ -208,7 +210,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     return key === 'cltrAstLglSttsEtcCn' && values.cltrAstLglSttsCd === LEGAL_ETC;
   };
   const requiredMessage = (key: CollateralFieldKey) =>
-    t('messages.npl.cicRequired', { item: COLLATERAL_FIELDS[key].label });
+    t('messages.npl.cicRequired', { item: t(collateralLabelKey(key)) });
   const fieldError = (key: CollateralFieldKey): string | undefined => {
     if (isRequired(key) && !values[key]?.trim()) return requiredMessage(key);
     if (
@@ -295,14 +297,11 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
     const field: CollateralField = COLLATERAL_FIELDS[key];
     const value = values[key] ?? '';
 
-    if (key === 'cltrAstCd') return <TextInput value={value || 'Auto-numbered'} disabled />;
+    if (key === 'cltrAstCd')
+      return <TextInput value={value || t('npl.collateral.autoNumbered')} disabled />;
     if (key === 'lat' || key === 'lng') {
       return (
-        <TextInput
-          value={value}
-          placeholder="Auto-filled when address location is checked"
-          disabled
-        />
+        <TextInput value={value} placeholder={t('npl.collateral.autoFilledLocation')} disabled />
       );
     }
     if (field.type === 'select') {
@@ -310,7 +309,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       return (
         <AppSelect<string>
           value={value || undefined}
-          placeholder="Select"
+          placeholder={t('npl.collateral.select')}
           allowClear
           showSearch={SEARCHABLE.has(key) ? { optionFilterProp: 'label' } : false}
           disabled={options.length === 0}
@@ -350,7 +349,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <TextInput
           value={enabled ? value : ''}
           disabled={!enabled}
-          placeholder={enabled ? 'Enter' : 'Enter when Legal Status etc. is selected'}
+          placeholder={t(enabled ? 'npl.collateral.enter' : 'npl.collateral.enterLegalEtc')}
           maxLength={field.max}
           onChange={(event) => change(key, event.target.value)}
         />
@@ -365,7 +364,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
         <TextInput
           value={value}
           disabled={key === 'crdCltCd' && codeLocked}
-          placeholder="Enter"
+          placeholder={t('npl.collateral.enter')}
           maxLength={field.max}
           onChange={(event) => change(key, normalize(event.target.value))}
         />
@@ -374,7 +373,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
             className={styles.addressButton}
             onClick={() => dialog.info({ content: t('messages.npl.cltrAddressUnavailable') })}
           >
-            Check Address Location
+            {t('npl.collateral.checkAddress')}
           </SysButton>
         )}
       </>
@@ -413,7 +412,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
       <TextInput
         readOnly={!onClear}
         value={value}
-        placeholder="Select"
+        placeholder={t('npl.collateral.select')}
         allowClear={Boolean(onClear)}
         // Not typed: only the clear icon changes it.
         onChange={(event) => !event.target.value && onClear?.()}
@@ -425,9 +424,9 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
   return (
     <SysFormModal
       open
-      title={editing ? 'Collateral Asset Edit' : 'Collateral Asset Register'}
+      title={t(editing ? 'npl.collateral.editTitle' : 'npl.collateral.registerTitle')}
       width={NPL_POPUP_WIDTH}
-      submitText={editing ? 'Edit' : 'Register'}
+      submitText={t(editing ? 'common.edit' : 'common.register')}
       submitting={save.isPending}
       onSubmit={() => void handleSubmit()}
       onCancel={onClose}
@@ -440,15 +439,15 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
             changeDocuments('legal', [...files.legal, ...added.map(toLocalFile)])
           }
           screenId={COLLATERAL_OCR_SCREEN}
-          documents={COLLATERAL_OCR_DOCUMENTS}
+          documents={collateralOcrDocuments(t)}
           onValues={applyOcr}
         />
 
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.collateral.basicInformation')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(['cltrAstCd', 'crdCltCd', 'lonCtrNum'])}
             <SysField
-              label={COLLATERAL_FIELDS.branchCd.label}
+              label={t('npl.collateral.fields.branchCd')}
               required
               error={checked && branch?.fnstCd == null ? requiredMessage('branchCd') : undefined}
             >
@@ -459,7 +458,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               )}
             </SysField>
             {renderFields(['cltrCtrtNo', 'ctrtDt'], ['cltrCtrtNo', 'ctrtDt'])}
-            <SysField label={COLLATERAL_FIELDS.branchNm.label}>
+            <SysField label={t('npl.collateral.fields.branchNm')}>
               {renderBranchInput(
                 [branch?.fnstNm, branch?.fnstBrnchNm].filter(Boolean).join(' - '),
                 'creditor',
@@ -470,13 +469,15 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Classification">{renderGrid(CLASSIFICATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.classification')}>
+          {renderGrid(CLASSIFICATION_FIELDS)}
+        </SysFormSection>
 
-        <SysFormSection title="Value Information">
+        <SysFormSection title={t('npl.collateral.sections.value')}>
           <div className={shared.stack}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
               {renderFields(VALUE_FIELDS)}
-              <SysField label="AI Estimated Price" span="full">
+              <SysField label={t('npl.collateral.aiPrice')} span="full">
                 <div className={styles.aiPrice}>
                   <span>-</span>
                   <SysButton
@@ -484,20 +485,20 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                       dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })
                     }
                   >
-                    Calculate AI Estimated Price
+                    {t('npl.collateral.calculateAiPrice')}
                   </SysButton>
                 </div>
               </SysField>
             </SysFieldGrid>
             <NplFileSection
-              title="Evaluation Files"
+              title={t('npl.collateral.sections.evaluationFiles')}
               files={files.evaluation}
               onChange={handleDocuments('evaluation')}
             />
           </div>
         </SysFormSection>
 
-        <SysFormSection title="Rights Information">
+        <SysFormSection title={t('npl.collateral.sections.rights')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {renderFields(
               [
@@ -511,7 +512,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               ],
               ['cltrAstLglSttsCd'],
             )}
-            <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
+            <SysField label={t('npl.collateral.fields.jointBranch')}>
               {renderBranchInput(
                 [jointBranch?.fnstBrnchCd, jointBranch?.fnstBrnchNm].filter(Boolean).join(' '),
                 'joint',
@@ -519,10 +520,10 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                 () => setJointBranch(null),
               )}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.jointCustomer.label}>
+            <SysField label={t('npl.collateral.fields.jointCustomer')}>
               <TextInput
                 value={jointCustomer.number}
-                placeholder="Customer No."
+                placeholder={t('npl.collateral.customerNo')}
                 maxLength={100}
                 onChange={(event) =>
                   setJointCustomer((current) => ({ ...current, number: event.target.value }))
@@ -530,7 +531,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
               />
               <TextInput
                 value={jointCustomer.name}
-                placeholder="Customer Name"
+                placeholder={t('npl.collateral.customerName')}
                 maxLength={200}
                 onChange={(event) =>
                   setJointCustomer((current) => ({ ...current, name: event.target.value }))
@@ -540,27 +541,31 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Location">{renderGrid(LOCATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.location')}>
+          {renderGrid(LOCATION_FIELDS)}
+        </SysFormSection>
         {isVehicle && (
-          <SysFormSection title="Vehicle Information">{renderGrid(VEHICLE_FIELDS)}</SysFormSection>
+          <SysFormSection title={t('npl.collateral.sections.vehicle')}>
+            {renderGrid(VEHICLE_FIELDS)}
+          </SysFormSection>
         )}
         {isMachinery && (
-          <SysFormSection title="Machinery/Equipment Information">
+          <SysFormSection title={t('npl.collateral.sections.machinery')}>
             {renderGrid(MACHINERY_FIELDS, ['mnftrNtnNm'])}
           </SysFormSection>
         )}
 
-        <SysFormSection title="Description">
+        <SysFormSection title={t('npl.collateral.sections.description')}>
           <SysFieldGrid columns={1} labelWidth={DESCRIPTION_LABEL_WIDTH}>
             {DESCRIPTION_FIELDS.map((key) => {
-              const { label, max = 0 }: CollateralField = COLLATERAL_FIELDS[key];
+              const { max = 0 }: CollateralField = COLLATERAL_FIELDS[key];
               const value = values[key] ?? '';
               return (
-                <SysField key={key} label={label} error={shownError(key)}>
+                <SysField key={key} label={t(collateralLabelKey(key))} error={shownError(key)}>
                   <div className={styles.textArea}>
                     <TextArea
                       value={value}
-                      placeholder="Enter"
+                      placeholder={t('npl.collateral.enter')}
                       maxLength={max}
                       style={TEXT_AREA_STYLE}
                       onChange={(event) => change(key, event.target.value)}
@@ -569,7 +574,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
                       <strong>
                         {value.length.toLocaleString('en-US')} / {max.toLocaleString('en-US')}
                       </strong>{' '}
-                      characters
+                      {t('content.characters')}
                     </div>
                   </div>
                 </SysField>
@@ -578,7 +583,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.collateral.sections.link')}>
           <LinkedNplTable npls={asset?.linkedNpls} />
           <div className={styles.guide}>{t('messages.npl.cltrLinkGuide')}</div>
         </SysFormSection>
@@ -588,7 +593,7 @@ export default function CollateralFormModal({ asset, onClose }: CollateralFormMo
           onChange={(media) => setFiles((current) => ({ ...current, media }))}
         />
         <NplFileSection
-          title="Legal Documents"
+          title={t('npl.collateral.sections.legalDocuments')}
           hint={t('messages.npl.cltrLegalGuide')}
           files={files.legal}
           onChange={handleDocuments('legal')}

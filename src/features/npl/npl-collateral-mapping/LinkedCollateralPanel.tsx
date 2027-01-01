@@ -103,7 +103,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
 
   const columns: TableColumnsType<NplMappingCollateral> = [
     {
-      title: 'Credit Collateral Code',
+      title: t('npl.mapping.creditCollateralCode'),
       key: 'code',
       width: 166,
       align: 'center',
@@ -116,14 +116,14 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
       ),
     },
     {
-      title: 'Credit Contract No.',
+      title: t('npl.mapping.creditContractNo'),
       dataIndex: 'lonCtrNum',
       ellipsis: true,
       sorter: (a, b) => compareText(a.lonCtrNum, b.lonCtrNum),
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Collateral Type',
+      title: t('npl.mapping.collateralType'),
       key: 'type',
       width: 130,
       align: 'center',
@@ -132,7 +132,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
       render: (_, row) => collateralType(row) || '-',
     },
     {
-      title: 'Latest Appraised Value (VND mil.)',
+      title: t('npl.mapping.latestAppraisedValue'),
       dataIndex: 'rcntCltrWrthAmt',
       width: 237,
       align: 'right',
@@ -140,7 +140,7 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
       render: (_, row) => appraisedValue(row),
     },
     {
-      title: 'Linked NPLs',
+      title: t('npl.mapping.linkedNpls'),
       dataIndex: 'linkedBndCnt',
       width: 116,
       align: 'right',
@@ -156,9 +156,9 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
         {bndCd ? (
           <SelectedInfo
             items={[
-              { label: 'NPL Code', value: bndCd },
-              { label: 'Loan Contract No.', value: npl?.loanCtrtNo, grow: true },
-              { label: 'Debtor', value: npl?.dbtrCd },
+              { label: t('npl.mapping.nplCode'), value: bndCd },
+              { label: t('npl.mapping.loanContractNo'), value: npl?.loanCtrtNo, grow: true },
+              { label: t('npl.mapping.debtor'), value: npl?.dbtrCd },
             ]}
           />
         ) : (
@@ -198,19 +198,19 @@ export default function LinkedCollateralPanel({ bndCd, canWrite }: LinkedCollate
   return (
     <>
       <SysSectionHeader
-        title="Linked Collateral Assets"
+        title={t('npl.mapping.linkedCollateralAssets')}
         total={rows.length}
         actions={
           canWrite && (
             <>
               <SysButton disabled={!editable} onClick={handleUnlink}>
-                Unlink
+                {t('npl.mapping.unlink')}
               </SysButton>
               <SysButton disabled={!editable} onClick={() => setAdding(true)}>
-                Add Collateral Asset
+                {t('npl.mapping.addCollateralAsset')}
               </SysButton>
               <SysButton look="navy" disabled={!editable} onClick={confirmSave}>
-                Save
+                {t('common.save')}
               </SysButton>
             </>
           )

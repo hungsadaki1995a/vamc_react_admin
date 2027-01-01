@@ -7,9 +7,23 @@ $fs-b1: var(--font-size-b1, 13px);
   flex: 0 0 130px;
 }
 
+/* "Số hợp đồng tín dụng" needs more room. */
+:global(html[lang='vi']) .searchBySelect {
+  flex-basis: 168px;
+}
+
 .linkedSelect.linkedSelect.linkedSelect {
   flex: none;
   width: 130px;
+}
+
+/* ── Tables ────────────────────────────────────────────────────────────── */
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .nplTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .nplTable :global(.ant-table-thead .ant-table-column-title),
+:global(html[lang='vi']) .linkedTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .linkedTable :global(.ant-table-thead .ant-table-column-title) {
+  white-space: normal;
 }
 
 /* ── Linked Collateral Assets ──────────────────────────────────────────── */

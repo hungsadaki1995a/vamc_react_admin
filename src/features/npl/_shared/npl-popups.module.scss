@@ -55,6 +55,12 @@ $fs-b2: var(--font-size-b2, 12px);
   min-height: 286px;
 }
 
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .resultTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .resultTable :global(.ant-table-thead .ant-table-column-title) {
+  white-space: normal;
+}
+
 /* ── Files ─────────────────────────────────────────────────────────────── */
 .files {
   display: flex;

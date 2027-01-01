@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
+import type { ParseKeys } from 'i18next';
 import type { OcrDocType, OcrFields, OcrIdSubtype } from '@/api/common/ocr-api';
 import type { OcrDocument } from '@/features/npl/_shared/ocr-box';
+import i18n from '@/lib/i18n';
 import { isoDate, ocrNumber, ocrSystem, ocrText } from '@/features/npl/_shared/ocr-result';
 
 // Register / Edit Member (VPA030100P01): values read from the membership application (Form 01), an ID document,
@@ -13,21 +15,26 @@ export type MemberOcrType = 'P' | 'F' | 'O';
 /** Upload sections of the popup a read document can be attached to. */
 export type MemberOcrSection = 'id' | 'corp' | 'agent';
 
-const FORM_01: OcrDocument = { docType: 'FORM_01', label: 'Membership Application (Form 01)' };
-
 /**
  * Documents the popup reads for a member type; the first one is what the banner attached before reading existed (ID
  * document of a person, business registration of an organization). The contact person of an organization has an ID
- * of their own only when the legal representative did not apply in person.
+ * of their own only when the legal representative did not apply in person. The labels are in the current language.
  */
 export function memberOcrDocuments(type: MemberOcrType, selfApplied: boolean): OcrDocument[] {
-  if (type === 'F') return [{ docType: 'ID_CARD', label: 'Passport' }, FORM_01];
-  if (type === 'P') return [{ docType: 'ID_CARD', label: 'ID Document' }, FORM_01];
+  const form01: OcrDocument = {
+    docType: 'FORM_01',
+    label: i18n.t('member.form.ocr.membershipApplication'),
+  };
+  if (type === 'F') return [{ docType: 'ID_CARD', label: i18n.t('member.form.passport') }, form01];
+  if (type === 'P')
+    return [{ docType: 'ID_CARD', label: i18n.t('member.form.ocr.idDocument') }, form01];
   return [
-    { docType: 'BUSINESS_REGISTRATION', label: 'Business Registration' },
-    FORM_01,
-    { docType: 'LGL_RPRSV_ID_CARD', label: 'Legal Representative ID' },
-    ...(selfApplied ? [] : [{ docType: 'ID_CARD', label: 'Contact Person ID' } as OcrDocument]),
+    { docType: 'BUSINESS_REGISTRATION', label: i18n.t('member.form.ocr.businessRegistration') },
+    form01,
+    { docType: 'LGL_RPRSV_ID_CARD', label: i18n.t('member.form.ocr.legalRepId') },
+    ...(selfApplied
+      ? []
+      : [{ docType: 'ID_CARD', label: i18n.t('member.form.ocr.contactPersonId') } as OcrDocument]),
   ];
 }
 
@@ -54,45 +61,54 @@ export function memberOcrSubtype(type: MemberOcrType, picked: OcrIdSubtype): Ocr
   return type === 'F' ? 'PSPT' : picked;
 }
 
+type LabelKey = Extract<ParseKeys, `member.${string}`>;
+
 type Kind = 'text' | 'date' | 'code' | 'phone' | 'capital' | 'gender' | 'idType' | 'documentType';
 
 interface Item {
   /** Form field; an address is `[field, part]`. */
   path: string | [string, 'mctpvCd' | 'distCd' | 'daddr'];
   kind: Kind;
-  label: string;
+  /** Keys of the label: the field, after its section when the form has several of them. */
+  label: LabelKey[];
 }
+
+const labelOf = (item: Item) => item.label.map((key) => i18n.t(key)).join(': ');
 
 const ID_TYPES = ['CCCD', 'CMND', 'PSPT'];
 const GENDERS = ['M', 'F'];
 const LEGAL_DOCUMENT_TYPES = ['B', 'I'];
 
 /** One block of ID document items. `prefix` names the OCR fields, `field` the form fields. */
-function idItems(prefix: string, field: string, section: string): Record<string, Item> {
-  const label = (text: string) => (section ? `${section}: ${text}` : text);
+function idItems(prefix: string, field: string, section?: LabelKey): Record<string, Item> {
+  const label = (key: LabelKey): LabelKey[] => (section ? [section, key] : [key]);
   const name = (text: string) =>
     field ? `${field}${text}` : text[0].toLowerCase() + text.slice(1);
   return {
     [`${prefix}UII_SE_CD`]: {
       path: field ? `${field}IdType` : 'idCardType',
       kind: 'idType',
-      label: label('ID Card Type'),
+      label: label('member.form.idCardType'),
     },
-    [`${prefix}UII_NO`]: { path: name('IdNumber'), kind: 'text', label: label('ID Card Number') },
+    [`${prefix}UII_NO`]: {
+      path: name('IdNumber'),
+      kind: 'text',
+      label: label('member.form.idCardNumber'),
+    },
     [`${prefix}UII_ISSU_INST_NM`]: {
       path: name('IssuingAuthority'),
       kind: 'text',
-      label: label('Issuing Authority'),
+      label: label('member.form.issuingAuthority'),
     },
     [`${prefix}UII_ISSU_DMY`]: {
       path: name('IssueDate'),
       kind: 'date',
-      label: label('Issue Date'),
+      label: label('member.form.issueDate'),
     },
     [`${prefix}UII_EXPRY_DMY`]: {
       path: name('ExpiryDate'),
       kind: 'date',
-      label: label('Expiry Date'),
+      label: label('member.form.expiryDate'),
     },
   };
 }
@@ -100,70 +116,102 @@ function idItems(prefix: string, field: string, section: string): Record<string,
 function addressItems(
   names: [province: string, ward: string, detail: string],
   field: string,
-  section: string,
+  section: LabelKey,
 ): Record<string, Item> {
   return {
-    [names[0]]: { path: [field, 'mctpvCd'], kind: 'code', label: `${section}: Province / City` },
-    [names[1]]: { path: [field, 'distCd'], kind: 'code', label: `${section}: District` },
-    [names[2]]: { path: [field, 'daddr'], kind: 'text', label: `${section}: Detailed Address` },
+    [names[0]]: {
+      path: [field, 'mctpvCd'],
+      kind: 'code',
+      label: [section, 'member.form.provinceCity'],
+    },
+    [names[1]]: { path: [field, 'distCd'], kind: 'code', label: [section, 'member.form.district'] },
+    [names[2]]: {
+      path: [field, 'daddr'],
+      kind: 'text',
+      label: [section, 'member.form.detailedAddress'],
+    },
   };
 }
 
 const CONTACT: Record<string, Item> = {
-  MBR_TELNO: { path: 'phone', kind: 'phone', label: 'Phone Number' },
-  MBR_FAX_NO: { path: 'fax', kind: 'phone', label: 'Fax Number' },
+  MBR_TELNO: { path: 'phone', kind: 'phone', label: ['member.columns.phone'] },
+  MBR_FAX_NO: { path: 'fax', kind: 'phone', label: ['member.form.faxNumber'] },
 };
 
 /** Individual and foreigner. */
 const PERSON: Record<string, Item> = {
   ...CONTACT,
-  MBR_EML_ADDR: { path: 'email', kind: 'text', label: 'Email Address' },
-  MBR_NM: { path: 'fullName', kind: 'text', label: 'Full Name' },
-  BRDT: { path: 'dateOfBirth', kind: 'date', label: 'Date of Birth' },
-  MBR_GNDR: { path: 'gender', kind: 'gender', label: 'Gender' },
-  NTN_CD: { path: 'nationality', kind: 'code', label: 'Nationality' },
-  ...idItems('', '', ''),
-  ...addressItems(['MCTPV_CD', 'DIST_CD', 'MBR_DADDR1'], 'resAddr', 'Address'),
+  MBR_EML_ADDR: { path: 'email', kind: 'text', label: ['member.form.emailAddress'] },
+  MBR_NM: { path: 'fullName', kind: 'text', label: ['member.form.fullName'] },
+  BRDT: { path: 'dateOfBirth', kind: 'date', label: ['member.form.dateOfBirth'] },
+  MBR_GNDR: { path: 'gender', kind: 'gender', label: ['member.form.gender'] },
+  NTN_CD: { path: 'nationality', kind: 'code', label: ['member.form.nationality'] },
+  ...idItems('', ''),
+  ...addressItems(['MCTPV_CD', 'DIST_CD', 'MBR_DADDR1'], 'resAddr', 'member.form.address'),
   ...addressItems(
     ['ORGNL_MCTPV_CD', 'ORGNL_DIST_CD', 'ORGNL_MBR_DADDR1'],
     'origAddr',
-    'Place of Origin',
+    'member.form.placeOfOrigin',
   ),
 };
 
 /** Organization: the company, its legal representative and the fax of the application form. */
 const ORGANIZATION: Record<string, Item> = {
   MBR_FAX_NO: CONTACT.MBR_FAX_NO,
-  CORP_NM: { path: 'companyName', kind: 'text', label: 'Company Name' },
-  TEQCP: { path: 'charterCapital', kind: 'capital', label: 'Charter Capital' },
-  LGL_DCMNT_SE_CD: { path: 'legalDocType', kind: 'documentType', label: 'Legal Document Type' },
-  CDI_MST_NO: { path: 'mstNo', kind: 'text', label: 'Enterprise Code (MST)' },
+  CORP_NM: { path: 'companyName', kind: 'text', label: ['member.columns.companyName'] },
+  TEQCP: { path: 'charterCapital', kind: 'capital', label: ['member.form.charterCapital'] },
+  LGL_DCMNT_SE_CD: {
+    path: 'legalDocType',
+    kind: 'documentType',
+    label: ['member.form.legalDocumentType'],
+  },
+  CDI_MST_NO: { path: 'mstNo', kind: 'text', label: ['member.form.enterpriseCode'] },
   CDI_ISSU_INST_NM: {
     path: 'corpIssuingAuthority',
     kind: 'text',
-    label: 'Company: Issuing Authority',
+    label: ['member.form.ocr.company', 'member.form.issuingAuthority'],
   },
-  CDI_ISSU_DMY: { path: 'corpIssueDate', kind: 'date', label: 'Company: Issue Date' },
-  ...addressItems(['CORP_MCTPV_CD', 'CORP_DIST_CD', 'CORP_DADDR'], 'corpAddr', 'Head Office'),
-  LGL_RPRSV_NM: { path: 'legalRepName', kind: 'text', label: 'Legal Representative: Full Name' },
+  CDI_ISSU_DMY: {
+    path: 'corpIssueDate',
+    kind: 'date',
+    label: ['member.form.ocr.company', 'member.form.issueDate'],
+  },
+  ...addressItems(
+    ['CORP_MCTPV_CD', 'CORP_DIST_CD', 'CORP_DADDR'],
+    'corpAddr',
+    'member.form.ocr.headOffice',
+  ),
+  LGL_RPRSV_NM: {
+    path: 'legalRepName',
+    kind: 'text',
+    label: ['member.form.ocr.legalRep', 'member.form.fullName'],
+  },
   LGL_RPRSV_PIC_NM: {
     path: 'legalRepPosition',
     kind: 'text',
-    label: 'Legal Representative: Position',
+    label: ['member.form.ocr.legalRep', 'member.form.position'],
   },
-  ...idItems('LGL_RPRSV_', 'legalRep', 'Legal Representative'),
+  ...idItems('LGL_RPRSV_', 'legalRep', 'member.form.ocr.legalRep'),
   ...addressItems(
     ['LGL_RPRSV_MCTPV_CD', 'LGL_RPRSV_DIST_CD', 'LGL_RPRSV_DADDR'],
     'legalRepAddr',
-    'Legal Representative',
+    'member.form.ocr.legalRep',
   ),
 };
 
 /** Organization: ID document of the contact person. */
 const CONTACT_PERSON: Record<string, Item> = {
-  MBR_NM: { path: 'agentName', kind: 'text', label: 'Contact Person: Full Name' },
-  ...idItems('', 'agent', 'Contact Person'),
-  ...addressItems(['MCTPV_CD', 'DIST_CD', 'MBR_DADDR1'], 'agentAddr', 'Contact Person'),
+  MBR_NM: {
+    path: 'agentName',
+    kind: 'text',
+    label: ['member.form.ocr.contactPerson', 'member.form.fullName'],
+  },
+  ...idItems('', 'agent', 'member.form.ocr.contactPerson'),
+  ...addressItems(
+    ['MCTPV_CD', 'DIST_CD', 'MBR_DADDR1'],
+    'agentAddr',
+    'member.form.ocr.contactPerson',
+  ),
 };
 
 function itemsOf(type: MemberOcrType, docType: OcrDocType): Record<string, Item> {
@@ -180,7 +228,7 @@ function itemsOf(type: MemberOcrType, docType: OcrDocType): Record<string, Item>
 /** Label of each recognized value that has a field on the form of this member type. */
 export function memberOcrLabels(type: MemberOcrType, docType: OcrDocType): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(itemsOf(type, docType)).map(([name, item]) => [name, item.label]),
+    Object.entries(itemsOf(type, docType)).map(([name, item]) => [name, labelOf(item)]),
   );
 }
 
@@ -267,14 +315,14 @@ function read(
     case 'code': {
       const code = ocrSystem(fields, name);
       if (name !== 'NTN_CD' || !code || context.nationalities.includes(code)) return code;
-      undecided.push(item.label);
+      undecided.push(labelOf(item));
       return undefined;
     }
     case 'phone': {
       // The form keeps the country code apart: a number written with "+" is entered by hand
       const digits = ocrSystem(fields, name);
       if (!digits || /^\d{8,15}$/.test(digits)) return digits;
-      undecided.push(item.label);
+      undecided.push(labelOf(item));
       return undefined;
     }
     case 'capital':
@@ -289,7 +337,7 @@ function read(
       if (!type || type === context.idTypes[field]) return undefined;
       // A foreigner registers with a passport only
       if (context.type !== 'F' && !context.lockedIdTypes.includes(field)) return type;
-      undecided.push(item.label);
+      undecided.push(labelOf(item));
       return undefined;
     }
     default:

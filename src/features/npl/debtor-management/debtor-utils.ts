@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ALL, SYS_DATE_FORMAT } from '@/config/sys-constants';
 import type { CodeSelectOption } from '@/hooks/use-common-codes';
+import i18n from '@/lib/i18n';
 import type {
   CurrencyAmount,
   DebtorDetail,
@@ -13,21 +14,40 @@ import type { DebtorFieldKey } from './debtor-fields';
 
 dayjs.extend(customParseFormat);
 
-export const DEBTOR_TITLE = 'Debtor Management';
-
 // ── Codes ────────────────────────────────────────────────────────────────────
 
 /** DBTR_TYPE_CD. */
 export const INDIVIDUAL = 'P';
 export const CORPORATE = 'O';
 
+// Getters: the labels are looked up each time they are rendered, in the current language.
 export const CUSTOMER_TYPES: CodeSelectOption[] = [
-  { value: INDIVIDUAL, label: 'Individual' },
-  { value: CORPORATE, label: 'Corporate' },
+  {
+    value: INDIVIDUAL,
+    get label() {
+      return i18n.t('npl.management.debtorTypes.P');
+    },
+  },
+  {
+    value: CORPORATE,
+    get label() {
+      return i18n.t('npl.management.debtorTypes.O');
+    },
+  },
 ];
 export const BUSINESS_STATUSES: CodeSelectOption[] = [
-  { value: 'Y', label: 'Operating' },
-  { value: 'N', label: 'Not Operating' },
+  {
+    value: 'Y',
+    get label() {
+      return i18n.t('npl.debtor.businessStatuses.Y');
+    },
+  },
+  {
+    value: 'N',
+    get label() {
+      return i18n.t('npl.debtor.businessStatuses.N');
+    },
+  },
 ];
 export const DELETED = 'D';
 
@@ -35,8 +55,18 @@ export const DELETED = 'D';
 export const CITIZEN_ID = 'CCCD';
 export const PERSONAL_ID_TYPES: readonly string[] = [CITIZEN_ID, 'CMND', 'PSPT'];
 export const DEBTOR_STATUSES: CodeSelectOption[] = [
-  { value: 'S', label: 'Active' },
-  { value: DELETED, label: 'Deleted' },
+  {
+    value: 'S',
+    get label() {
+      return i18n.t('npl.debtor.statuses.S');
+    },
+  },
+  {
+    value: DELETED,
+    get label() {
+      return i18n.t('npl.debtor.statuses.D');
+    },
+  },
 ];
 
 // ── Search ───────────────────────────────────────────────────────────────────

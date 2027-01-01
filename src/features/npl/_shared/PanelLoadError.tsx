@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SysButton, SysEmpty } from '@/components/common/sys-ui/SysListUi';
 import { errorMessage } from '@/utils/system-utils';
 import styles from './selected-info.module.scss';
@@ -10,11 +11,12 @@ export default function PanelLoadError({
   error: unknown;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <SysEmpty>
       <div className={styles.failed}>
         {errorMessage(error)}
-        <SysButton onClick={onRetry}>Try Again</SysButton>
+        <SysButton onClick={onRetry}>{t('npl.shared.tryAgain')}</SysButton>
       </div>
     </SysEmpty>
   );
