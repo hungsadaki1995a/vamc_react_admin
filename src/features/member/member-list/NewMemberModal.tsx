@@ -139,14 +139,6 @@ function parseCapitalNumber(val?: string): number | undefined {
   return digits ? Number(digits) : undefined;
 }
 
-function formatDeadline(val?: string): { text: string; isDanger: boolean } {
-  const d = parseDateValue(val);
-  if (!d) return { text: '-', isDanger: false };
-  const diffDays = d.startOf('day').diff(dayjs().startOf('day'), 'day');
-  const label = diffDays >= 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
-  return { text: `${d.format('DD-MM-YYYY')} (${label})`, isDanger: diffDays <= 3 };
-}
-
 function mapAttachmentList(files?: MemberAttachmentDto[]): UploadedFileItem[] {
   return (files ?? [])
     .filter((f) => Boolean(f.fileUnqId || f.fileNm))
@@ -724,10 +716,6 @@ function MemberFormModalContent({
     if (!isPendingApplication || staff.empNo === me) return;
     form.setFieldsValue({ status: initialStatus, memberGrade: initialGrade, rejectionReason: '' });
   };
-  const deadlineInfo = formatDeadline(member?.paymentDeadline || apiDetail?.basic?.mbrshpPayDueDt);
-  // Payment deadline (decided 2026-11-23): sign-up / re-application + 15 days, applications in Pending Approval only
-  const hasPaymentDeadline =
-    serverGrdCd === 'T' && serverSttsCd === 'P' && deadlineInfo.text !== '-';
   // The opening screen may not know these values (Approval Management)
   const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
   const signUpChannel =
@@ -1624,15 +1612,6 @@ function MemberFormModalContent({
                     <span className={styles.sectionBadge}>2</span>
                     <span className={styles.sectionTitle}>Membership Information</span>
                   </div>
-
-                  {isEdit && hasPaymentDeadline && (
-                    <div className="mb-2 text-[13px]">
-                      <strong>Payment Deadline: </strong>
-                      <span className={deadlineInfo.isDanger ? styles.deadlineDanger : undefined}>
-                        {deadlineInfo.text}
-                      </span>
-                    </div>
-                  )}
 
                   {isEdit && !isLockedReadOnly && !canRegisterPayment && (
                     <div className={styles.emptyHistory}>
