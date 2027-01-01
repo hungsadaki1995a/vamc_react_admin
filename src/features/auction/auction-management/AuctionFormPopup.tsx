@@ -560,11 +560,7 @@ function AuctionForm({
         <InfoSection number={5} title={t('auction.sections.additionalInformation')}>
           <InfoTable>
             <InfoRow>
-              <InfoField
-                label={t('auction.fields.thumbnail')}
-                look="control"
-                hint={AUCTION_MESSAGES.thumbnailHint}
-              >
+              <InfoField label={t('auction.fields.thumbnail')} look="control">
                 <AuctionFileField
                   kind="THUMBNAIL"
                   files={auction?.thumbnailFiles}
