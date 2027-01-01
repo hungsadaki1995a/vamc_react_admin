@@ -9,7 +9,7 @@ import { useSysDialogs } from '@/hooks/use-sys-dialogs';
 import { SYS_DIALOG_LABELS } from '@/config/sys-messages';
 import { CollapsibleBlock } from '@/features/trade/_shared/ApplicationFields';
 import { useStepBlocks } from '@/features/trade/_shared/use-step-blocks';
-import type { AuctionItem, LiveAuctionAction, LiveAuctionSummary } from '@/api/auction/auction-api';
+import type { AuctionItem, LiveAuctionAction } from '@/api/auction/auction-api';
 import { errorMessage, formatSysDateTime } from '@/utils/system-utils';
 import { AuctionSummary, CodeBadge } from '../_shared/AuctionParts';
 import {
@@ -39,18 +39,19 @@ import LiveBidStatusPopup from './LiveBidStatusPopup';
 import LiveParticipants from './LiveParticipants';
 import { toFollowUpForm, toFollowUpRequest, validateFollowUp } from './follow-up-form';
 import type { FollowUpErrors, FollowUpForm } from './follow-up-form';
-import { currentStepOf, roomOpenAt, serverNowOf } from './live-auction-form';
+import { currentStepOf, roomOpenAt } from './live-auction-form';
 import ResendRoomPasswordPopup from './ResendRoomPasswordPopup';
 import {
   useAuctionFollowUp,
   useCloseLiveAuction,
   useCompleteAuction,
   useLiveAuction,
-  useNow,
   useOpenAuctionMinutes,
   useSaveFollowUp,
+  useServerNow,
   useStartLiveAuction,
 } from './use-live-auctions';
+import type { TimedLiveAuction } from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Auction Management Detail popup (VPA060503P01): four steps, the current one open, and the session controls
@@ -83,7 +84,7 @@ export default function LiveAuctionDetailPopup({
   const { toast } = useNotify();
   const { alert, confirm } = useSysDialogs();
   const { auctnNo } = auction;
-  const { data: summary, isFetching, isError, dataUpdatedAt } = useLiveAuction(auctnNo);
+  const { data: summary, isFetching, isError } = useLiveAuction(auctnNo);
   const startLiveAuction = useStartLiveAuction();
   const closeLiveAuction = useCloseLiveAuction();
   const openMinutes = useOpenAuctionMinutes();
@@ -265,7 +266,7 @@ export default function LiveAuctionDetailPopup({
                     <>
                       {phaseLabel}
                       <br />
-                      <PhaseTimeLeft summary={summary} receivedAt={dataUpdatedAt} />
+                      <PhaseTimeLeft summary={summary} />
                     </>
                   ) : (
                     t('auction.live.ends', { time: timeText(summary.auctnEndDt) })
@@ -471,7 +472,7 @@ export default function LiveAuctionDetailPopup({
                 </InfoTable>
               </InfoSection>
               {(!ended || (won && !drawn)) && (
-                <AwardResponse summary={summary} receivedAt={dataUpdatedAt} currency={currency} />
+                <AwardResponse summary={summary} currency={currency} />
               )}
             </CollapsibleBlock>
 
@@ -522,30 +523,16 @@ export default function LiveAuctionDetailPopup({
 }
 
 /** "Time Left mm:ss" of the award response or the resumed bidding. */
-function PhaseTimeLeft({
-  summary,
-  receivedAt,
-}: {
-  summary: LiveAuctionSummary;
-  receivedAt: number;
-}) {
+function PhaseTimeLeft({ summary }: { summary: TimedLiveAuction }) {
   const { t } = useTranslation();
-  const now = useNow();
+  const serverNow = useServerNow(summary.clockOffsetMs);
   if (!summary.phsEndDt) return <>{t('auction.live.timeLeft', { time: '-' })}</>;
-  const remaining = dayjs(summary.phsEndDt).valueOf() - serverNowOf(summary, receivedAt, now);
+  const remaining = dayjs(summary.phsEndDt).valueOf() - serverNow;
   return <>{t('auction.live.timeLeft', { time: countdownText(remaining) })}</>;
 }
 
 /** Answer of the highest bidder; no answer in time counts as a confirmation. */
-function AwardResponse({
-  summary,
-  receivedAt,
-  currency,
-}: {
-  summary: LiveAuctionSummary;
-  receivedAt: number;
-  currency: string;
-}) {
+function AwardResponse({ summary, currency }: { summary: TimedLiveAuction; currency: string }) {
   const { t } = useTranslation();
   const resumed = summary.auctnPhsCd === 'RB' && isLiveStatus(summary.auctnSttsCd);
   const answeredAt = summary.awrdRspnDt ? ` (${formatSysDateTime(summary.awrdRspnDt)})` : '';
@@ -561,7 +548,7 @@ function AwardResponse({
             ) : (
               <>
                 {t('auction.live.awaitingResponse')} (
-                <PhaseTimeLeft summary={summary} receivedAt={receivedAt} />)
+                <PhaseTimeLeft summary={summary} />)
               </>
             )}
           </InfoField>

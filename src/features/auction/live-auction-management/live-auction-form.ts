@@ -50,9 +50,21 @@ export function currentStepOf({ auctnSttsCd, auctnPhsCd }: LiveAuctionSummary): 
   return auctnPhsCd === 'AR' || auctnPhsCd === 'RB' ? 2 : 1;
 }
 
-/** Current time of the server: the local clock shifted by the offset seen when `summary` was received. */
-export function serverNowOf(summary: LiveAuctionSummary, receivedAt: number, now: number): number {
-  return summary.serverTime ? now + (dayjs(summary.serverTime).valueOf() - receivedAt) : now;
+/**
+ * Server clock minus the local clock, in milliseconds. The server read its clock between the request and the answer,
+ * so the middle of the two is at most half the round trip away. `previous` is kept while it fits that range: a slow
+ * answer does not move a running countdown. 0 without a server time.
+ */
+export function clockOffsetOf(
+  serverTime: string | undefined,
+  sentAt: number,
+  receivedAt: number,
+  previous?: number,
+): number {
+  if (!serverTime) return previous ?? 0;
+  const offset = Math.round(dayjs(serverTime).valueOf() - (sentAt + receivedAt) / 2);
+  const margin = (receivedAt - sentAt) / 2;
+  return previous !== undefined && Math.abs(offset - previous) <= margin ? previous : offset;
 }
 
 /** The Bidding Room opens 30 minutes before the start. */
