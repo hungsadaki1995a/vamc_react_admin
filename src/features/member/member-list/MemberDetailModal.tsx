@@ -9,7 +9,7 @@ import TextArea from '@/components/inputs/TextArea';
 import dayjs from 'dayjs';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
-import { errorMessage } from '@/utils/system-utils';
+import { errorMessage, roleName } from '@/utils/system-utils';
 import { buildFeeHistoryRows } from './member-fee-history';
 import { useMemberFeePayments } from './use-member-fee';
 import type {
@@ -74,7 +74,7 @@ function formatDeadline(val?: string): { text: string; isDanger: boolean; isOver
 function approverOptions(approvers: ApprovalCandidate[]) {
   return approvers.map((a) => ({
     value: a.empNo,
-    label: `${a.empNm} (${a.empNo})${a.roleNm ? ` · ${a.roleNm}` : ''}`,
+    label: `${a.empNm} (${a.empNo})${a.roleNm ? ` · ${roleName(a.roleNm)}` : ''}`,
   }));
 }
 

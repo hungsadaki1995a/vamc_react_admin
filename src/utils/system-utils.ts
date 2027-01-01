@@ -17,6 +17,12 @@ export function splitDateTime(value?: string | null): { date: string; time?: str
   return { date: parsed.format('DD/MM/YYYY'), time: parsed.format('HH:mm:ss') };
 }
 
+/** Role and role group names are stored as "English / Vietnamese": the part of the screen language, or the whole name when it has one part. */
+export function roleName(name?: string | null): string | undefined {
+  const [en, vn] = (name ?? '').split(' / ').map((part) => part.trim());
+  return (i18n.language === 'vn' ? vn || en : en) || undefined;
+}
+
 /** Thousand-separated amount; `-` when empty. */
 export function formatAmount(value?: number | null): string {
   if (value === undefined || value === null) return '-';
