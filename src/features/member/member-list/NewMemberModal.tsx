@@ -18,6 +18,27 @@ import dayjs from 'dayjs';
 import { MEMBER_FEE_ERRORS } from '@/api/member/member-fee-api';
 import type { RegisterMembershipPaymentRequest } from '@/api/member/member-fee-api';
 import { apiErrorCode, errorMessage } from '@/utils/system-utils';
+import type { OcrDocType, OcrIdSubtype, OcrJob } from '@/api/common/ocr-api';
+import {
+  ID_SUBTYPES,
+  idSubtypeOf,
+  isIdDocument,
+  ocrFilesValid,
+  ocrLines,
+} from '@/features/npl/_shared/ocr-box';
+import type { OcrApplied, OcrLine } from '@/features/npl/_shared/ocr-box';
+import { idSides } from '@/features/npl/_shared/ocr-job';
+import { ocrReviewLabels } from '@/features/npl/_shared/ocr-result';
+import { useOcrJob } from '@/features/npl/_shared/use-ocr-job';
+import {
+  MEMBER_OCR_SCREEN,
+  SECTION_DOCUMENT,
+  memberOcrDocuments,
+  memberOcrLabels,
+  memberOcrSection,
+  memberOcrSubtype,
+  memberOcrValues,
+} from './member-ocr';
 import { buildFeeHistoryRows, draftFeeRow, nextPeriodStart } from './member-fee-history';
 import type { FeeHistoryRow } from './member-fee-history';
 import {
@@ -123,6 +144,23 @@ function toDocumentAttachments(files: UploadedFileItem[]): { fileId: string; sid
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf'];
+
+/** Nationality of a foreigner. */
+const FOREIGN_NATIONALITIES = [
+  { label: 'Korea (KOR)', value: 'KOR' },
+  { label: 'Japan (JPN)', value: 'JPN' },
+  { label: 'Singapore (SGP)', value: 'SGP' },
+  { label: 'United States (USA)', value: 'USA' },
+  { label: 'China (CHN)', value: 'CHN' },
+];
+
+/** Lines under the "AI OCR Auto-fill" banner. */
+const OCR_NOTE_CLASS: Record<OcrLine['tone'], string> = {
+  error: styles.ocrNoteError,
+  info: styles.ocrNoteInfo,
+  ok: styles.ocrNoteOk,
+  check: styles.ocrNoteCheck,
+};
 
 function parseDateValue(val?: string): dayjs.Dayjs | null {
   if (!val || val === '-') return null;
@@ -455,6 +493,11 @@ function buildInitialFormState(
       rejectionReason: apiDetail.basic?.splmntRqstCn || '',
       phoneCountry: apiDetail.account?.intlTelnoNtnNo || '+84',
       phone: (apiDetail.account?.rawTelno || apiDetail.account?.telno || '').replace(/\D/g, ''),
+      // Not in the generated types yet (regenerate with `pnpm api:generate`)
+      fax: ((apiDetail.account as { rawFaxNo?: string } | undefined)?.rawFaxNo || '').replace(
+        /\D/g,
+        '',
+      ),
       email: apiDetail.account?.rawEmlAddr || apiDetail.account?.emlAddr || '',
       idCardType: idTypeCode,
       fullName: apiDetail.identity?.fullNm || member.memberName || '',
@@ -613,6 +656,11 @@ function MemberFormModalContent({
   const [corpFiles, setCorpFiles] = useState<UploadedFileItem[]>(initial.corpFiles);
   const [agentFiles, setAgentFiles] = useState<UploadedFileItem[]>(initial.agentFiles);
   const [poaFiles, setPoaFiles] = useState<UploadedFileItem[]>(initial.poaFiles);
+  // Document reading (OCR): the document type chosen in the banner and what the last reading said
+  const { busy: isReading, read: readOcr } = useOcrJob();
+  const [ocrPickedType, setOcrPickedType] = useState<OcrDocType>();
+  const [ocrPickedSubtype, setOcrPickedSubtype] = useState<OcrIdSubtype>();
+  const [ocrNotes, setOcrNotes] = useState<OcrLine[]>([]);
 
   // Staff in Charge (2026-11-23): chosen here among the sign-up officer candidates, changeable later
   const currentOfficerEmpNo = apiDetail?.basic?.officerEmpNo || undefined;
@@ -747,6 +795,18 @@ function MemberFormModalContent({
     }
   }, [sameAsResidence, resAddrWatch, form]);
 
+  /** Applied by the legal representative: the contact person fields show a copy. */
+  const copyLegalRepToAgent = () =>
+    form.setFieldsValue({
+      agentName: form.getFieldValue('legalRepName'),
+      agentIdType: form.getFieldValue('legalRepIdType'),
+      agentIdNumber: form.getFieldValue('legalRepIdNumber'),
+      agentIssuingAuthority: form.getFieldValue('legalRepIssuingAuthority'),
+      agentIssueDate: form.getFieldValue('legalRepIssueDate'),
+      agentExpiryDate: form.getFieldValue('legalRepExpiryDate'),
+      agentAddr: { ...(form.getFieldValue('legalRepAddr') || {}) },
+    });
+
   const sectionFiles: Record<
     DocumentSection,
     [UploadedFileItem[], React.Dispatch<React.SetStateAction<UploadedFileItem[]>>]
@@ -787,60 +847,187 @@ function MemberFormModalContent({
     setter((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const validateAndUpload = async (file: File, section: DocumentSection, isOcrTrigger = false) => {
+  /**
+   * Uploads one file into the next free slot of its section. `current` is the section as the caller knows it (several
+   * files of one selection are uploaded one after the other). Resolves with the section afterwards, or null when
+   * nothing was uploaded.
+   */
+  const uploadToSection = async (
+    file: File,
+    section: DocumentSection,
+    current: UploadedFileItem[],
+    ask: boolean,
+  ): Promise<UploadedFileItem[] | null> => {
     const ext = file.name.split('.').pop()?.toLowerCase() || '';
     if (!ALLOWED_EXTENSIONS.includes(ext) || file.size > MAX_FILE_BYTES) {
       toast.error(t('messages.member.form.invalidFile'));
-      return;
+      return null;
     }
 
-    const [files, setter] = sectionFiles[section];
+    const setter = sectionFiles[section][1];
     const passport =
       section === 'id' ? isForeigner || idCardType === 'PSPT' : agentIdType === 'PSPT';
     // Stored files of an edited member are replaced by the first new upload, so only new files count
     const slot = nextDocumentSlot(
       section,
-      files.filter((f) => f.slot),
+      current.filter((f) => f.slot),
       passport,
     );
     if (!slot) {
       toast.error(t('messages.member.form.sectionFilesFull'));
+      return null;
+    }
+
+    if (ask && isEdit && current.some((f) => !f.slot)) {
+      const confirmed = await new Promise<boolean>((resolve) => {
+        dialog.confirm({
+          title: t('messages.member.form.replaceDocTitle'),
+          content: t('messages.member.form.replaceDocConfirm'),
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      });
+      if (!confirmed) return null;
+    }
+
+    try {
+      const typeCd = currentTypeCd();
+      if (documentSession.current && documentSession.current.type !== typeCd)
+        cancelDocumentSession();
+      const { regSessionId, uploaded } = await uploadDocumentMutate({
+        sessionId: documentSession.current?.id,
+        mbrTypeCd: typeCd,
+        slot,
+        file,
+      });
+      documentSession.current = { id: regSessionId, type: typeCd };
+      const item: UploadedFileItem = { fileUnqId: uploaded.fileId, fileNm: file.name, slot, file };
+      const keep = (f: UploadedFileItem) => f.slot && f.fileUnqId !== uploaded.replacedFileId;
+      setter((prev) => [...prev.filter(keep), item]);
+      return [...current.filter(keep), item];
+    } catch {
+      toast.error(t('messages.member.form.uploadFailed'));
+      return null;
+    }
+  };
+
+  // ── Document reading (OCR) ──────────────────────────────────────────────────
+  const ocrDocuments = memberOcrDocuments(currentTypeCd(), selfApplyYn === 'Y');
+  const ocrDocType =
+    ocrDocuments.find((document) => document.docType === ocrPickedType)?.docType ??
+    ocrDocuments[0].docType;
+  /** ID type on the form of the person a document belongs to. */
+  const idTypeOf = (docType: OcrDocType) =>
+    docType === 'LGL_RPRSV_ID_CARD' ? legalRepIdType : isOrganization ? agentIdType : idCardType;
+  const ocrSubtype = memberOcrSubtype(
+    currentTypeCd(),
+    ocrPickedSubtype ?? idSubtypeOf(idTypeOf(ocrDocType)),
+  );
+
+  /**
+   * Fills the form from the recognized values. `attached`: the document was stored in its section, so the ID type
+   * of that section stays as chosen (the files sit in the slots of that type).
+   */
+  const applyOcr = (job: OcrJob, docType: OcrDocType, attached: boolean): OcrApplied => {
+    const type = currentTypeCd();
+    const address = (field: string) =>
+      (form.getFieldValue(field) as MemberAddressDto | undefined)?.mctpvCd;
+    const read = memberOcrValues(job.fields, {
+      type,
+      docType,
+      overseas: foreignerAddressType === 'OVERSEAS',
+      nationalities: FOREIGN_NATIONALITIES.map((option) => option.value),
+      lockedIdTypes: [
+        ...(attached || idFiles.length > 0 ? ['idCardType'] : []),
+        ...(attached || agentFiles.length > 0 ? ['agentIdType'] : []),
+      ],
+      idTypes: { idCardType, agentIdType, legalRepIdType },
+      provinces: Object.fromEntries(
+        ['resAddr', 'origAddr', 'corpAddr', 'legalRepAddr', 'agentAddr'].map((field) => [
+          field,
+          address(field),
+        ]),
+      ),
+    });
+    const values = { ...read.values };
+    if (typeof values.charterCapital === 'string')
+      values.charterCapital = formatCapitalVnd(values.charterCapital);
+    form.setFieldsValue(values);
+    // Applied by the legal representative: the contact person shows a copy
+    if (isOrganization && selfApplyYn === 'Y') copyLegalRepToAgent();
+    return {
+      filled: read.filled,
+      check: [
+        ...new Set([...ocrReviewLabels(job, memberOcrLabels(type, docType)), ...read.undecided]),
+      ],
+    };
+  };
+
+  /** Reads the documents of one type; the outcome is shown under the banner and as a toast. */
+  const readDocument = async (docType: OcrDocType, files: File[], attached: boolean) => {
+    const unavailable = t('messages.member.form.ocrUnavailable');
+    if (!ocrFilesValid(files)) {
+      setOcrNotes([{ tone: 'error', text: t('messages.npl.nplOcrInvalidFile') }]);
       return;
     }
+    setOcrNotes([{ tone: 'info', text: t('messages.ocr.reading') }]);
+    const idDocument = isIdDocument(docType);
+    const outcome = await readOcr(
+      {
+        screenId: MEMBER_OCR_SCREEN,
+        screenType: currentTypeCd(),
+        docType,
+        docSubtype: idDocument
+          ? memberOcrSubtype(
+              currentTypeCd(),
+              docType === ocrDocType ? ocrSubtype : idSubtypeOf(idTypeOf(docType)),
+            )
+          : undefined,
+        files: idDocument ? idSides(files) : undefined,
+      },
+      files,
+    );
+    if (outcome.kind === 'cancelled') return;
+    const applied = outcome.kind === 'values' ? applyOcr(outcome.job, docType, attached) : null;
+    const notes = ocrLines(outcome, applied, unavailable, t);
+    setOcrNotes(notes);
+    const [first] = notes;
+    if (first?.tone === 'ok') toast.success(first.text);
+    else if (first?.tone === 'error') toast.error(first.text);
+    else if (first) toast.info(first.text);
+  };
 
-    const doUpload = async () => {
-      try {
-        const typeCd = currentTypeCd();
-        if (documentSession.current && documentSession.current.type !== typeCd)
-          cancelDocumentSession();
-        const { regSessionId, uploaded } = await uploadDocumentMutate({
-          sessionId: documentSession.current?.id,
-          mbrTypeCd: typeCd,
-          slot,
-          file,
-        });
-        documentSession.current = { id: regSessionId, type: typeCd };
-        setter((prev) => [
-          ...prev.filter((f) => f.slot && f.fileUnqId !== uploaded.replacedFileId),
-          { fileUnqId: uploaded.fileId, fileNm: file.name, slot, file },
-        ]);
-        if (isOcrTrigger) {
-          toast.info(t('messages.member.form.ocrUnavailable'));
-        }
-      } catch {
-        toast.error(t('messages.member.form.uploadFailed'));
-      }
-    };
-
-    if (isEdit && files.some((f) => !f.slot)) {
-      dialog.confirm({
-        title: t('messages.member.form.replaceDocTitle'),
-        content: t('messages.member.form.replaceDocConfirm'),
-        onOk: doUpload,
-      });
-    } else {
-      await doUpload();
+  /** Banner: the documents of the chosen type are stored in their section (when they have one), then read. */
+  const handleOcrFiles = async (files: File[]) => {
+    const section = memberOcrSection(currentTypeCd(), ocrDocType);
+    if (!section) {
+      await readDocument(ocrDocType, files, false);
+      return;
     }
+    let current = sectionFiles[section][0];
+    const uploaded: File[] = [];
+    for (const file of files) {
+      const next = await uploadToSection(file, section, current, uploaded.length === 0);
+      if (!next) break;
+      current = next;
+      uploaded.push(file);
+    }
+    if (uploaded.length > 0) await readDocument(ocrDocType, uploaded, true);
+  };
+
+  /** Upload button of a section; the ID and the company document are read as well. */
+  const validateAndUpload = async (file: File, section: DocumentSection, isOcrTrigger = false) => {
+    const next = await uploadToSection(file, section, sectionFiles[section][0], true);
+    if (!next || !isOcrTrigger || (section !== 'id' && section !== 'corp')) return;
+    // Both sides of an ID card are read together, front first; a company document page by page
+    const files =
+      section === 'id'
+        ? next
+            .filter((f) => f.file)
+            .sort((a, b) => Number(a.slot === 'ID_BACK') - Number(b.slot === 'ID_BACK'))
+            .flatMap((f) => f.file ?? [])
+        : [file];
+    await readDocument(SECTION_DOCUMENT[section], files, true);
   };
 
   const handleMemberTypeChange = (nextType: MemberType) => {
@@ -893,15 +1080,7 @@ function MemberFormModalContent({
   const handleSelfApplyChange = (val: 'Y' | 'N') => {
     form.setFieldValue('selfApplyYn', val);
     if (val === 'Y') {
-      form.setFieldsValue({
-        agentName: form.getFieldValue('legalRepName'),
-        agentIdType: form.getFieldValue('legalRepIdType'),
-        agentIdNumber: form.getFieldValue('legalRepIdNumber'),
-        agentIssuingAuthority: form.getFieldValue('legalRepIssuingAuthority'),
-        agentIssueDate: form.getFieldValue('legalRepIssueDate'),
-        agentExpiryDate: form.getFieldValue('legalRepExpiryDate'),
-        agentAddr: { ...(form.getFieldValue('legalRepAddr') || {}) },
-      });
+      copyLegalRepToAgent();
     } else {
       // Back to the stored contact person; the copied legal representative is not one
       const stored = initial.initialValues;
@@ -1031,7 +1210,7 @@ function MemberFormModalContent({
       }
 
       if (!isEdit) {
-        const payload: CreateMemberRequest = {
+        const payload: CreateMemberRequest & { mbrFaxNo?: string } = {
           mbrTypeCd: currentTypeCd(),
           mbrGrdCd: values.memberGrade === 'Temporary' ? 'T' : 'G',
           sgdnMbrCd: values.sgdnMbrCd?.trim() || undefined,
@@ -1040,6 +1219,7 @@ function MemberFormModalContent({
           lgnId: newLoginId,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
+          mbrFaxNo: values.fax || undefined,
           mbrEmlAddr: values.email,
           mbrNm: isOrganization ? values.companyName : values.fullName,
           contact: { phoneNumber: values.phone, email: values.email },
@@ -1155,7 +1335,11 @@ function MemberFormModalContent({
         const hasNewFiles = newFiles.length > 0;
         const storedId = (list: UploadedFileItem[], idx = 0) =>
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
-        const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
+        const payload: UpdateMemberRequest & {
+          regSessionId?: string;
+          dlgtUiiExprDmy?: string;
+          mbrFaxNo?: string;
+        } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
           // Empty string clears the stored code
           sgdnMbrCd: values.sgdnMbrCd?.trim() ?? '',
@@ -1163,6 +1347,8 @@ function MemberFormModalContent({
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
+          // Empty string clears the stored number
+          mbrFaxNo: values.fax ?? '',
           mbrEmlAddr: values.email,
           ...(isOrganization
             ? {
@@ -1401,17 +1587,51 @@ function MemberFormModalContent({
                         form.
                       </span>
                     </div>
+                    <AppSelect<OcrDocType>
+                      className={styles.ocrSelect}
+                      aria-label="Document Type"
+                      value={ocrDocType}
+                      disabled={isReading || isUploading}
+                      options={ocrDocuments.map((document) => ({
+                        value: document.docType,
+                        label: document.label,
+                      }))}
+                      onChange={(value) => setOcrPickedType(value)}
+                    />
+                    {isIdDocument(ocrDocType) && !isForeigner && (
+                      <AppSelect<OcrIdSubtype>
+                        className={styles.ocrSubtype}
+                        aria-label="ID Document Type"
+                        value={ocrSubtype}
+                        disabled={isReading || isUploading}
+                        options={ID_SUBTYPES}
+                        onChange={(value) => setOcrPickedSubtype(value)}
+                      />
+                    )}
                     <Upload
                       multiple
                       showUploadList={false}
                       accept=".jpg,.jpeg,.png,.pdf"
-                      beforeUpload={(file) => {
-                        validateAndUpload(file, isOrganization ? 'corp' : 'id', true);
+                      disabled={isReading || isUploading}
+                      beforeUpload={(file, selected) => {
+                        // Once for the whole selection: the files of one document are read together
+                        if (file === selected[0]) void handleOcrFiles(selected);
                         return false;
                       }}
                     >
-                      <ActionButton loading={isUploading}>Attach Document</ActionButton>
+                      <ActionButton loading={isUploading || isReading}>
+                        Attach Document
+                      </ActionButton>
                     </Upload>
+                  </div>
+                )}
+                {!isLockedReadOnly && ocrNotes.length > 0 && (
+                  <div className={styles.ocrNotes}>
+                    {ocrNotes.map((note) => (
+                      <div key={`${note.tone}:${note.text}`} className={OCR_NOTE_CLASS[note.tone]}>
+                        {note.text}
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -1857,6 +2077,30 @@ function MemberFormModalContent({
                             </Form.Item>
                           </td>
                         </tr>
+                        <tr>
+                          <td className={styles.labelCell}>Fax Number</td>
+                          <td className={styles.valueCell}>
+                            <Form.Item
+                              name="fax"
+                              className={styles.formItemCompact}
+                              rules={[
+                                {
+                                  pattern: /^\d{8,15}$/,
+                                  message: t('messages.member.form.faxInvalid'),
+                                },
+                              ]}
+                            >
+                              <TextInput
+                                maxLength={15}
+                                onChange={(e) => {
+                                  form.setFieldValue('fax', e.target.value.replace(/\D/g, ''));
+                                }}
+                              />
+                            </Form.Item>
+                          </td>
+                          <td className={styles.labelCell} />
+                          <td className={styles.valueCell} />
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -1963,13 +2207,7 @@ function MemberFormModalContent({
                                     <AppSelect
                                       showSearch
                                       placeholder="Select"
-                                      options={[
-                                        { label: 'Korea (KOR)', value: 'KOR' },
-                                        { label: 'Japan (JPN)', value: 'JPN' },
-                                        { label: 'Singapore (SGP)', value: 'SGP' },
-                                        { label: 'United States (USA)', value: 'USA' },
-                                        { label: 'China (CHN)', value: 'CHN' },
-                                      ]}
+                                      options={FOREIGN_NATIONALITIES}
                                     />
                                   </Form.Item>
                                 ) : (

@@ -255,6 +255,9 @@ export default function CollateralDetailModal({
             <SysField label={COLLATERAL_FIELDS.cltrRghtStngRegYn.label}>
               {codeLabel(REGISTERED, detail.cltrRghtStngRegYn) ?? '-'}
             </SysField>
+            <SysField label={COLLATERAL_FIELDS.cltrAplcnScpCn.label} span="full">
+              {detail.cltrAplcnScpCn || '-'}
+            </SysField>
             <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
               {joined(detail.jntBrnCd, detail.jntBrnNm)}
             </SysField>

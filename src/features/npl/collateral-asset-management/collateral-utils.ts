@@ -171,6 +171,7 @@ export function toValues(asset?: CollateralAssetDetail): CollateralValues {
     ownTypCd: asset.ownTypCd,
     cltrAstLglSttsCd: asset.cltrAstLglSttsCd,
     cltrAstLglSttsEtcCn: asset.cltrAstLglSttsEtcCn,
+    cltrAplcnScpCn: asset.cltrAplcnScpCn,
     notarYn: asset.notarYn,
     cltrRghtStngRegYn: asset.cltrRghtStngRegYn,
     mctpvCd: place.mctpvCd,
@@ -257,6 +258,8 @@ export function toSaveRequest({
     cltrAstLglSttsCd: values.cltrAstLglSttsCd,
     cltrAstLglSttsEtcCn:
       values.cltrAstLglSttsCd === LEGAL_ETC ? str('cltrAstLglSttsEtcCn') : undefined,
+    // Always sent: left out the server keeps the stored text, empty clears it.
+    cltrAplcnScpCn: str('cltrAplcnScpCn') ?? '',
     notarYn: values.notarYn,
     cltrRghtStngRegYn: values.cltrRghtStngRegYn,
     jntBrnCd: jointBranch?.fnstBrnchCd,

@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
-import type { NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
+import type { NplCreditor as NplBranch, NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
 import { ALL } from '@/config/sys-constants';
 import { NPL_FIELDS, PLATFORM_TERM_GROUP } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
@@ -194,6 +194,8 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     penalty: text(npl.pnlt),
     unpaidFees: text(npl.otspyFee),
     unpaidInt: text(npl.otspyIntAmt),
+    duesTotal: text(npl.tintPnltOtspyFee),
+    appraisalAmt: text(npl.bndEvlAmt),
     internalClass: label('internalClass', npl.evaluation?.bndClsfGrdCd),
     cicClass: label('cicClass', npl.cicClsCd),
     resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),
@@ -219,6 +221,17 @@ export interface CreditorValue {
   /** System value: the registering member, or the creditor institution when staff registered the NPL. */
   memberNm?: string;
   memberCd?: string;
+}
+
+/** Creditor of a branch picked in Creditor Search (or found from a document). */
+export function creditorOfBranch(branch: NplBranch): CreditorValue {
+  return {
+    branchNm: [branch.fnstNm, branch.fnstBrnchNm].filter(Boolean).join(' - '),
+    branchCd: String(branch.fnstBrnchCd),
+    crdtrCd: String(branch.fnstCd),
+    memberNm: branch.fnstNm,
+    memberCd: String(branch.fnstCd),
+  };
 }
 
 export function toCreditor(npl: NplDetail): CreditorValue | null {

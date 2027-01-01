@@ -364,6 +364,8 @@ export default function MemberDetailModal({
     ? `${phonePrefix}${apiDetail.account.telno}`
     : member.phone || '-';
   const emailAddress = apiDetail?.account?.emlAddr || member.email || '-';
+  // Not in the generated types yet (regenerate with `pnpm api:generate`)
+  const faxNumber = (apiDetail?.account as { faxNo?: string } | undefined)?.faxNo || '-';
 
   // Individual / Foreigner ID Info
   const idType = apiDetail?.identity?.uiiSeNm || apiDetail?.identity?.uiiSeCd || '-';
@@ -854,6 +856,14 @@ export default function MemberDetailModal({
                         <td className={styles.valueCell}>{phoneNumber}</td>
                         <td className={styles.labelCell}>Email Address</td>
                         <td className={styles.valueCell}>{emailAddress}</td>
+                      </tr>
+                      <tr>
+                        <td className={styles.labelCell}>Fax Number</td>
+                        <td className={styles.valueCell}>{faxNumber}</td>
+                        <td className={styles.labelCell} />
+                        <td className={styles.valueCell} />
+                        <td className={styles.labelCell} />
+                        <td className={styles.valueCell} />
                       </tr>
                     </tbody>
                   </table>

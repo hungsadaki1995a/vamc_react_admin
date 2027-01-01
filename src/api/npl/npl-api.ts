@@ -131,6 +131,8 @@ export interface NplDetail extends NplItem {
   pnlt?: number;
   otspyFee?: number;
   otspyIntAmt?: number;
+  /** Interest, penalty and unpaid fees as one sum (Form 04): entered, not calculated from the three above. */
+  tintPnltOtspyFee?: number;
   cicClsCd?: string;
   bndPrcsMsrsCd?: string;
   bndPrcsMsrsCn?: string;
@@ -249,6 +251,9 @@ export interface SaveNplRequest {
   pnlt: number | null;
   otspyFee: number | null;
   otspyIntAmt: number | null;
+  /** Each on its own: left out = unchanged on Edit, null = cleared. */
+  tintPnltOtspyFee: number | null;
+  bndEvlAmt: number | null;
   ovdPrnAmt?: number;
   argBgngDt?: string;
   ovdIntAmt?: number;
@@ -454,6 +459,8 @@ export interface CollateralAssetDetail {
   cltrAstLglSttsCd?: string;
   cltrAstLglSttsNm?: string;
   cltrAstLglSttsEtcCn?: string;
+  /** Scope of the secured obligation as written in the collateral contract. */
+  cltrAplcnScpCn?: string;
   notarYn?: string;
   cltrRghtStngRegYn?: string;
   jntBrnCd?: number;
@@ -514,6 +521,7 @@ export interface SaveCollateralAssetRequest
       | 'curStsDsc'
       | 'cltrAstLglSttsCd'
       | 'cltrAstLglSttsEtcCn'
+      | 'cltrAplcnScpCn'
       | 'ownNam'
       | 'ownTypCd'
       | 'jntBrnCd'
