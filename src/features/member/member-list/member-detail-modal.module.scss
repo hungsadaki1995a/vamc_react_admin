@@ -314,6 +314,41 @@
   background: var(--color-blue-50, #eaf8ff);
 }
 
+/* Outcome of reading a document, under the banner */
+.ocrNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: -16px 0 24px;
+  font-size: 12px;
+}
+
+.ocrNoteError {
+  color: #ff334b;
+}
+
+.ocrNoteInfo {
+  color: #545c6d;
+}
+
+.ocrNoteOk {
+  color: #3a404a;
+}
+
+.ocrNoteCheck {
+  color: var(--color-orange-700, #ce4f00);
+}
+
+.ocrSelect {
+  flex: none;
+  width: 240px;
+}
+
+.ocrSubtype {
+  flex: none;
+  width: 130px;
+}
+
 .ocrIcon {
   display: inline-flex;
   flex: none;
