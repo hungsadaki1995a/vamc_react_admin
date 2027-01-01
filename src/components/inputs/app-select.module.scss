@@ -66,6 +66,10 @@
       color: var(--color-gray-900, #3a404a);
     }
 
+    :global(.ant-select-item-option-disabled) {
+      color: var(--color-text-disabled);
+    }
+
     :global(.ant-select-item-option-active:not(.ant-select-item-option-disabled)) {
       background: var(--color-navy-50, #f6f6f9);
     }
