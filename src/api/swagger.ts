@@ -15630,6 +15630,11 @@ export interface components {
              */
             sgdnMbrCd?: string;
             /**
+             * @description Terms agreement date (ddMMyyyy)
+             * @example 01012027
+             */
+            trmsAgreDmy?: string;
+            /**
              * @description Member full name
              * @example Nguyen Van An
              */
@@ -16195,6 +16200,21 @@ export interface components {
              * @example SGDN-000123
              */
             sgdnMbrCd?: string;
+            /**
+             * @description Sign-up channel code (ON: online, OFF: offline)
+             * @example ON
+             */
+            mbrJoinChnlCd?: string;
+            /**
+             * @description Terms agreement date (DD/MM/YYYY)
+             * @example 01/01/2027
+             */
+            trmsAgreDt?: string;
+            /**
+             * @description True when [Resend Temporary Password] may be used: registered by staff, approved, no password set yet
+             * @example false
+             */
+            tempPasswordResendable?: boolean;
             /**
              * @description Membership Fee Exemption (Y: Exempt, N: Charged)
              * @example N
@@ -21654,6 +21674,11 @@ export interface components {
              * @example SG000123
              */
             sgdnMbrCd?: string;
+            /**
+             * @description Terms agreement date (ddMMyyyy)
+             * @example 01012027
+             */
+            trmsAgreDmy?: string;
             /**
              * @description Document upload session (POST /api/v1/member-document-sessions), required: the documents of the request must be uploaded in it
              * @example 3f1c2a9e-7b0d-4c55-9f61-2d8e4b7a1c90

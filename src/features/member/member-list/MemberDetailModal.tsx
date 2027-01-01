@@ -60,15 +60,15 @@ function formatDateHyphen(val?: string, fallback = '-'): string {
   return d.isValid() ? d.format('DD-MM-YYYY') : val;
 }
 
-function formatDeadline(val?: string): { text: string; isDanger: boolean } {
+function formatDeadline(val?: string): { text: string; isDanger: boolean; isOverdue: boolean } {
   const formatted = formatDateHyphen(val);
-  if (formatted === '-') return { text: '-', isDanger: false };
+  if (formatted === '-') return { text: '-', isDanger: false, isOverdue: false };
   const [d, m, y] = formatted.split('-');
   const target = dayjs(`${y}-${m}-${d}`);
-  if (!target.isValid()) return { text: formatted, isDanger: false };
+  if (!target.isValid()) return { text: formatted, isDanger: false, isOverdue: false };
   const diffDays = target.startOf('day').diff(dayjs().startOf('day'), 'day');
   const label = diffDays >= 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
-  return { text: `${formatted} (${label})`, isDanger: diffDays <= 3 };
+  return { text: `${formatted} (${label})`, isDanger: diffDays <= 3, isOverdue: diffDays < 0 };
 }
 
 function approverOptions(approvers: ApprovalCandidate[]) {
@@ -334,13 +334,16 @@ export default function MemberDetailModal({
   const isSuspended = !isDeleted && memberSttsCd === 'B';
   const canSuspend = editable && statusValue === 'Active' && memberSttsCd === 'S';
 
-  const signUpChannel = member.signUpChannel || '-';
-  const isOffline = signUpChannel === 'Offline';
+  const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
+  const signUpChannel =
+    channelCd === 'ON' ? 'Online' : channelCd === 'OFF' ? 'Offline' : member.signUpChannel || '-';
 
   const approvalDate = isTemporary
     ? '-'
     : formatDateHyphen(apiDetail?.basic?.aprvDt || member.approvalDate);
-  const termsAgreementDate = formatDateHyphen(apiDetail?.basic?.aplyDt || member.applicationDate);
+  const termsAgreementDate = formatDateHyphen(
+    apiDetail?.basic?.trmsAgreDt || apiDetail?.basic?.aplyDt || member.applicationDate,
+  );
   const staffInCharge = apiDetail?.basic?.officerNm || member.assignee || '-';
   const rejectionReason = apiDetail?.basic?.splmntRqstCn || '-';
   const paymentDeadline = formatDeadline(
@@ -449,7 +452,11 @@ export default function MemberDetailModal({
   };
 
   const handleOpenDelete = () => {
-    setDeleteReason('');
+    setDeleteReason(
+      hasPaymentDeadline && paymentDeadline.isOverdue
+        ? t('messages.member.detail.deadlinePassedReason')
+        : '',
+    );
     setDeleteApprover(undefined);
     setDeleteModalOpen(true);
   };
@@ -823,8 +830,7 @@ export default function MemberDetailModal({
                   }
                   extra={
                     editable &&
-                    isOffline &&
-                    !isDeleted && (
+                    apiDetail?.basic?.tempPasswordResendable && (
                       <ActionButton
                         intent="quaternary"
                         appearance="outlined"

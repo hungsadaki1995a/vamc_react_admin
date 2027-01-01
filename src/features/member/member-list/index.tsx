@@ -30,7 +30,6 @@ import { memberItemFor, useMembers, useExportMembers } from './use-members';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { SysPagination } from '@/components/common/sys-ui/SystemUi';
 import MemberDetailModal from './MemberDetailModal';
-import MemberApprovalModal from './MemberApprovalModal';
 import NewMemberModal from './NewMemberModal';
 import styles from './member-list.module.scss';
 
@@ -138,18 +137,25 @@ export default function MemberList() {
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [selectedMember, setSelectedMember] = useState<MemberItem | null>(null);
 
-  const [approvalModalVisible, setApprovalModalVisible] = useState(false);
-  const [approvalMember, setApprovalMember] = useState<MemberItem | null>(null);
-  // Opened from Approval Management: show the sign-up approval of the inbox row.
-  useApprovalTargetHandoff((item) => {
-    if (!item.mbrNo) return;
-    setApprovalMember(memberItemFor(item.mbrNo));
-    setApprovalModalVisible(true);
-  });
-
   const [newMemberModalVisible, setNewMemberModalVisible] = useState(false);
   const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>('register');
   const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(null);
+  const openEditMember = (target: MemberItem) => {
+    setMemberFormMode('edit');
+    setEditMemberTarget(target);
+    setNewMemberModalVisible(true);
+  };
+  // Opened from Approval Management: the Staff in Charge approves or rejects a sign-up in Edit Member.
+  useApprovalTargetHandoff((item) => {
+    if (!item.mbrNo) return;
+    const target = memberItemFor(item.mbrNo);
+    if (canWrite) {
+      openEditMember(target);
+    } else {
+      setSelectedMember(target);
+      setDetailModalVisible(true);
+    }
+  });
 
   // ── Filter State (matches Figma 3412:17631) ────────────────────────────────
   // Approval Period
@@ -371,12 +377,6 @@ export default function MemberList() {
     setDetailModalVisible(true);
   };
 
-  const handleOpenApproval = (member: MemberItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setApprovalMember(member);
-    setApprovalModalVisible(true);
-  };
-
   /** A local status (e.g. after Unlock) must not hide the one of the reloaded list. */
   const clearMemberOverride = (memberId: string) =>
     setMemberOverrides(({ [memberId]: _cleared, ...rest }) => rest);
@@ -561,14 +561,9 @@ export default function MemberList() {
         }
 
         return (
-          <button
-            type="button"
-            className={`${styles.statusBadge} ${statusClass}`}
-            onClick={(e) => handleOpenApproval(record, e)}
-            title={t('member.tooltips.updateStatus')}
-          >
+          <span className={`${styles.statusBadge} ${statusClass}`}>
             {t(`member.statuses.${status}` as never, { defaultValue: status }) as unknown as string}
-          </button>
+          </span>
         );
       },
     },
@@ -991,17 +986,8 @@ export default function MemberList() {
         onSuspensionChange={clearMemberOverride}
         onEdit={(target) => {
           setDetailModalVisible(false);
-          setMemberFormMode('edit');
-          setEditMemberTarget(target);
-          setNewMemberModalVisible(true);
+          openEditMember(target);
         }}
-      />
-
-      <MemberApprovalModal
-        mbrNo={approvalModalVisible && approvalMember ? approvalMember.memberCode : null}
-        memberName={approvalMember?.memberName}
-        canWrite={canWrite}
-        onClose={() => setApprovalModalVisible(false)}
       />
 
       <NewMemberModal

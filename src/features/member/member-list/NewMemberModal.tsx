@@ -19,8 +19,10 @@ import { apiErrorCode, errorMessage } from '@/utils/system-utils';
 import { buildFeeHistoryRows, nextPeriodStart } from './member-fee-history';
 import { useMemberFeePayments, useRegisterMembershipPayment } from './use-member-fee';
 import { useNotify } from '@/hooks/use-notify';
+import { useAuthStore } from '@/stores/auth-store';
 import { MEMBER_JOIN_OFFICER_STEP } from '@/api/member/member-approval-api';
 import {
+  useApproveMemberApplication,
   useAssignMemberOfficer,
   useMemberApprovalCandidates,
   useRejectMemberApplication,
@@ -35,6 +37,7 @@ import type {
 
 import type { MemberItem, MemberType, MemberGrade, MemberStatus } from './member.types';
 import {
+  memberDetailStatus,
   useMemberDetail,
   useCreateMember,
   useUpdateMember,
@@ -354,8 +357,9 @@ function buildInitialFormState(
     return {
       initialValues: {
         memberType: 'General',
-        memberGrade: 'Temporary',
-        status: 'Pending Approval',
+        // Registered by staff with the original documents: active at once
+        memberGrade: 'General',
+        status: 'Active',
         termsAgreementDate: dayjs(),
         phoneCountry: '+84',
         idCardType: 'CCCD',
@@ -378,10 +382,7 @@ function buildInitialFormState(
     typeCd === 'O' ? 'Organization' : typeCd === 'F' ? 'Foreigner' : 'General';
   const grdCd = (apiDetail.basic?.mbrGrdCd || '').toUpperCase();
   const mappedGrade: MemberGrade = grdCd === 'F' ? 'Full' : grdCd === 'G' ? 'General' : 'Temporary';
-  const mappedStatus: MemberStatus =
-    apiDetail.basic?.acntSttsCd === 'LOCKED' || apiDetail.acntSttsCd === 'LOCKED'
-      ? 'Locked'
-      : member.status || 'Active';
+  const mappedStatus: MemberStatus = memberDetailStatus(apiDetail) ?? 'Active';
 
   const idTypeCode = apiDetail.identity?.uiiSeCd || (mappedType === 'Foreigner' ? 'PSPT' : 'CCCD');
   const isOverseas =
@@ -396,12 +397,14 @@ function buildInitialFormState(
 
   return {
     initialValues: {
-      sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || member.sgdnMemberCode || '',
+      sgdnMbrCd: apiDetail.basic?.sgdnMbrCd || '',
       memberType: mappedType,
       memberGrade: mappedGrade,
       status: mappedStatus,
       termsAgreementDate:
-        parseDateValue(apiDetail.basic?.aplyDt || member.applicationDate) || dayjs(),
+        parseDateValue(
+          apiDetail.basic?.trmsAgreDt || apiDetail.basic?.aplyDt || member.applicationDate,
+        ) || dayjs(),
       staffInCharge: apiDetail.basic?.officerEmpNo || undefined,
       rejectionReason: apiDetail.basic?.splmntRqstCn || '',
       phoneCountry: apiDetail.account?.intlTelnoNtnNo || '+84',
@@ -578,6 +581,7 @@ function MemberFormModalContent({
     });
   }
   const assignOfficer = useAssignMemberOfficer();
+  const approveApplication = useApproveMemberApplication();
   const rejectApplication = useRejectMemberApplication();
 
   // Membership fee: history from the server (one derived row while it keeps none); Register Payment saves at once
@@ -594,9 +598,70 @@ function MemberFormModalContent({
   // Register Payment: active members, and Temporary members in Pending Approval / Rejected (2026-11-23)
   const serverGrdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
   const serverSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
-  // The other statuses follow from the approval steps, a payment or a termination: only a rejection is set here
-  const initialStatus = initial.initialValues.status;
-  const canReject = isEdit && serverSttsCd === 'P' && initialStatus === 'Pending Approval';
+  // Member Process: the Staff in Charge approves or rejects a pending application here. Every other grade or status
+  // follows from a payment, a termination or a suspension, so it is listed but cannot be chosen.
+  const initialStatus = initial.initialValues.status as MemberStatus;
+  const initialGrade = initial.initialValues.memberGrade as MemberGrade;
+  const me = useAuthStore((s) => s.user?.usrId);
+  const staffInCharge = Form.useWatch('staffInCharge', form) as string | undefined;
+  const isPendingApplication = isEdit && initialStatus === 'Pending Approval';
+  const canReview = isPendingApplication && !!me && staffInCharge === me;
+  const isRejecting = canReview && statusVal === 'Rejected';
+  // A payment or exemption registered before the approval makes the applicant a Full Member at once
+  const approvedGrade: MemberGrade =
+    isEdit &&
+    (apiDetail?.basic?.mbrshpEndDt ||
+      apiDetail?.basic?.mbrshpFeeExmpYn === 'Y' ||
+      apiDetail?.basic?.mbrshpPayYn === 'Y')
+      ? 'Full'
+      : 'General';
+  const canChoose = canReview || !isEdit;
+  const gradeOptions = (
+    [
+      ['Temporary Member', 'Temporary'],
+      ['General Member', 'General'],
+      ['Full Member', 'Full'],
+    ] as const
+  ).map(([label, value]) => ({
+    label,
+    value,
+    disabled:
+      value !== initialGrade && !(canChoose && (value === 'Temporary' || value === approvedGrade)),
+  }));
+  const statusOptions = (
+    isEdit && !isPendingApplication
+      ? [initialStatus]
+      : isEdit
+        ? (['Pending Approval', 'Rejected', 'Active'] as const)
+        : (['Pending Approval', 'Active'] as const)
+  ).map((value) => ({
+    label: value,
+    value,
+    disabled: value !== initialStatus && !canChoose,
+    title:
+      isPendingApplication && !canReview ? t('messages.member.form.reviewByStaffOnly') : undefined,
+  }));
+  /** Active goes with General / Full Member, the other two with Temporary Member. */
+  const handleStatusChange = (value: MemberStatus) => {
+    form.setFieldValue('memberGrade', value === 'Active' ? approvedGrade : 'Temporary');
+    if (value !== 'Rejected') form.setFieldValue('rejectionReason', '');
+  };
+  const handleGradeChange = (value: MemberGrade) => {
+    if (value !== 'Temporary') form.setFieldValue('status', 'Active');
+    else if (statusVal === 'Active') form.setFieldValue('status', 'Pending Approval');
+    if (value !== 'Temporary') form.setFieldValue('rejectionReason', '');
+  };
+  /** Another staff reviews the application: an approval or rejection chosen before is dropped. */
+  const handleStaffChange = (empNo?: string) => {
+    if (!isPendingApplication || empNo === me) return;
+    form.setFieldsValue({ status: initialStatus, memberGrade: initialGrade, rejectionReason: '' });
+  };
+  // The opening screen may not know these values (Approval Management)
+  const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
+  const signUpChannel =
+    channelCd === 'ON' ? 'Online' : channelCd === 'OFF' ? 'Offline' : member?.signUpChannel || '-';
+  const approvalDate =
+    isEdit && !isPendingApplication ? parseDateValue(apiDetail?.basic?.aprvDt) : null;
   const isTemporaryApplicant =
     serverGrdCd === 'T' && (serverSttsCd === 'P' || serverSttsCd === 'U');
   const canRegisterPayment =
@@ -849,6 +914,9 @@ function MemberFormModalContent({
       if (!isEdit) {
         const payload: CreateMemberRequest = {
           mbrTypeCd: currentTypeCd(),
+          mbrGrdCd: values.memberGrade === 'Temporary' ? 'T' : 'G',
+          sgdnMbrCd: values.sgdnMbrCd?.trim() || undefined,
+          trmsAgreDmy: values.termsAgreementDate?.format('DDMMYYYY'),
           regSessionId: documentSession.current?.id,
           lgnId: values.phone,
           intlTelnoNtnNo: values.phoneCountry || '+84',
@@ -970,6 +1038,9 @@ function MemberFormModalContent({
           list[idx]?.slot ? undefined : list[idx]?.fileUnqId;
         const payload: UpdateMemberRequest & { regSessionId?: string; dlgtUiiExprDmy?: string } = {
           regSessionId: hasNewFiles ? documentSession.current?.id : undefined,
+          // Empty string clears the stored code
+          sgdnMbrCd: values.sgdnMbrCd?.trim() ?? '',
+          trmsAgreDmy: values.termsAgreementDate?.format('DDMMYYYY'),
           mbrNm: isOrganization ? values.companyName : values.fullName,
           intlTelnoNtnNo: values.phoneCountry || '+84',
           mbrTelno: values.phone,
@@ -1084,12 +1155,17 @@ function MemberFormModalContent({
         await updateMemberMutate({ mbrNo: member.memberCode, body: payload });
         documentSession.current = null;
         toast.success(t('messages.member.form.memberUpdated'));
-        // Before the officer change: only the employee holding the current step may reject
-        if (canReject && values.status === 'Rejected')
-          await saveRejection(member.memberCode, values.rejectionReason);
         // Changed only after the member update succeeded; the new officer gets an e-mail
-        if (values.staffInCharge && values.staffInCharge !== currentOfficerEmpNo) {
-          await saveOfficer(member.memberCode, values.staffInCharge);
+        const officerSaved =
+          !values.staffInCharge ||
+          values.staffInCharge === currentOfficerEmpNo ||
+          (await saveOfficer(member.memberCode, values.staffInCharge));
+        // After the assignment: only the Staff in Charge may approve or reject
+        if (canReview && officerSaved && values.status !== initialStatus) {
+          await saveReview(
+            member.memberCode,
+            values.status === 'Rejected' ? values.rejectionReason : undefined,
+          );
         }
       }
 
@@ -1110,18 +1186,36 @@ function MemberFormModalContent({
     try {
       await assignOfficer.mutateAsync({ mbrNo, assigneeEmpNo });
       toast.success(t('messages.member.form.officerChanged'));
+      return true;
     } catch (err) {
       toast.error(t('messages.member.form.officerChangeFailed', { error: errorMessage(err) }));
+      return false;
     }
   };
 
-  /** Reported like the officer change: the other values of the member are saved already. */
-  const saveRejection = async (mbrNo: string, reason: string) => {
+  /**
+   * Approves the application, or rejects it with `reason`. Reported like the officer change: the other values of the
+   * member are saved already.
+   */
+  const saveReview = async (mbrNo: string, reason?: string) => {
+    const rejecting = reason !== undefined;
     try {
-      await rejectApplication.mutateAsync({ mbrNo, reason: reason.trim() });
-      toast.success(t('messages.member.form.applicationRejected'));
+      if (rejecting) await rejectApplication.mutateAsync({ mbrNo, reason: reason.trim() });
+      else await approveApplication.mutateAsync(mbrNo);
+      toast.success(
+        t(
+          rejecting
+            ? 'messages.member.form.applicationRejected'
+            : 'messages.member.form.applicationApproved',
+        ),
+      );
     } catch (err) {
-      toast.error(t('messages.member.form.rejectFailed', { error: errorMessage(err) }));
+      const error = errorMessage(err);
+      toast.error(
+        rejecting
+          ? t('messages.member.form.rejectFailed', { error })
+          : t('messages.member.form.approveFailed', { error }),
+      );
     }
   };
 
@@ -1198,7 +1292,16 @@ function MemberFormModalContent({
                           </td>
                           <td className={styles.labelCell}>SGDN Member Code</td>
                           <td className={styles.valueCell}>
-                            <Form.Item name="sgdnMbrCd" className={styles.formItemCompact}>
+                            <Form.Item
+                              name="sgdnMbrCd"
+                              className={styles.formItemCompact}
+                              rules={[
+                                {
+                                  pattern: /^\s*[A-Za-z0-9._/-]{1,10}\s*$/,
+                                  message: t('messages.member.form.sgdnFormat'),
+                                },
+                              ]}
+                            >
                               <TextInput placeholder="Enter SGDN Member Code" />
                             </Form.Item>
                           </td>
@@ -1253,11 +1356,8 @@ function MemberFormModalContent({
                               ]}
                             >
                               <AppSelect
-                                options={[
-                                  { label: 'Temporary Member', value: 'Temporary' },
-                                  { label: 'General Member', value: 'General' },
-                                  { label: 'Full Member', value: 'Full' },
-                                ]}
+                                onChange={(val) => handleGradeChange(val as MemberGrade)}
+                                options={gradeOptions}
                               />
                             </Form.Item>
                           </td>
@@ -1282,32 +1382,22 @@ function MemberFormModalContent({
                                 onReset={() => undefined}
                               >
                                 <AppSelect
-                                  onChange={(val) => {
-                                    if (val !== 'Rejected')
-                                      form.setFieldValue('rejectionReason', '');
-                                  }}
-                                  options={[
-                                    { label: initialStatus, value: initialStatus },
-                                    ...(canReject
-                                      ? [{ label: 'Rejected', value: 'Rejected' }]
-                                      : []),
-                                  ]}
+                                  onChange={(val) => handleStatusChange(val as MemberStatus)}
+                                  options={statusOptions}
                                 />
                               </Form.Item>
                             )}
                           </td>
                           <td className={styles.labelCell}>Sign-up Channel</td>
-                          <td className={styles.valueCell}>
-                            {isEdit ? member?.signUpChannel || '-' : 'Offline'}
-                          </td>
+                          <td className={styles.valueCell}>{isEdit ? signUpChannel : 'Offline'}</td>
                         </tr>
                         <tr>
                           <td className={styles.labelCell}>Approval Date</td>
                           <td className={styles.valueCell}>
                             {memberGrade === 'Temporary'
                               ? '-'
-                              : member?.approvalDate && member.approvalDate !== '-'
-                                ? member.approvalDate
+                              : approvalDate
+                                ? approvalDate.format('DD-MM-YYYY')
                                 : 'Auto-assigned on save'}
                           </td>
                           <td className={styles.labelCell}>
@@ -1324,7 +1414,11 @@ function MemberFormModalContent({
                                 },
                               ]}
                             >
-                              <AppDatePicker format="DD-MM-YYYY" className="w-full" />
+                              <AppDatePicker
+                                format="DD-MM-YYYY"
+                                className="w-full"
+                                disabledDate={(d) => d.isAfter(dayjs(), 'day')}
+                              />
                             </Form.Item>
                           </td>
                           <td className={styles.labelCell}>
@@ -1352,6 +1446,7 @@ function MemberFormModalContent({
                                 optionFilterProp="label"
                                 placeholder={isEdit ? 'Not assigned yet' : 'Select Staff in Charge'}
                                 loading={isLoadingOfficers}
+                                onChange={(val) => handleStaffChange(val as string | undefined)}
                                 options={officerOptions}
                               />
                             </Form.Item>
@@ -1368,14 +1463,14 @@ function MemberFormModalContent({
                                 className={styles.formItemCompact}
                                 rules={[
                                   {
-                                    required: canReject,
-                                    whitespace: canReject,
+                                    required: isRejecting,
+                                    whitespace: isRejecting,
                                     message: t('messages.member.form.rejectionReasonRequired'),
                                   },
                                 ]}
                               >
                                 <TextArea
-                                  disabled={!canReject}
+                                  disabled={!isRejecting}
                                   rows={2}
                                   maxLength={500}
                                   showCount

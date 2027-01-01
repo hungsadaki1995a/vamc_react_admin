@@ -6,7 +6,7 @@ import type { ApprovalInboxItem } from '@/api/common/approval-api';
 // Hand-off from Approval Management (VPA10000001) to the screen that owns an approval target: the inbox opens the
 // target menu with the inbox row as tab parameter; the screen calls `useApprovalTargetHandoff` and opens its popup
 // (application → processing popup, contract / report → contract popup, termination → its tab, member sign-up →
-// MemberApprovalModal).
+// Edit Member).
 
 export const APPROVAL_TARGET_PARAM = 'approvalTarget';
 
