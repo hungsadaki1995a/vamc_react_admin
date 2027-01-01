@@ -277,6 +277,10 @@ export default function ContractStepsEdit({
       discontinuation.submit(unsaved, onClose);
       return;
     }
+    if (!savable) {
+      toast.info(t('messages.trade.noChanges'));
+      return;
+    }
     let work: () => Promise<unknown>;
     if (step === 3) {
       if (!terminationForm.validate()) return;
@@ -447,7 +451,6 @@ export default function ContractStepsEdit({
       saving={
         saveAnnex.isPending || saveResult.isPending || saveEnd.isPending || discontinuation.pending
       }
-      disabled={!savable && !discontinuation.open}
       onCancel={onClose}
       onSave={() => void handleSave()}
     />

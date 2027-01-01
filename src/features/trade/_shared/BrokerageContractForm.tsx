@@ -174,6 +174,10 @@ function Edit({
       discontinuation.submit(editable && !isSameQuery(values, toDraftForm(d)), onClose);
       return;
     }
+    if (!editable) {
+      toast.info(t('messages.trade.noChanges'));
+      return;
+    }
     const next = validateDraft(values, d);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
@@ -187,7 +191,6 @@ function Edit({
   const footer = (
     <EditFooter
       saving={save.isPending || discontinuation.pending}
-      disabled={!editable && !discontinuation.open}
       onCancel={onClose}
       onSave={() => void handleSave()}
     />
