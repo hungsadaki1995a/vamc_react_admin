@@ -461,6 +461,7 @@
         "saveEmailBeforeResend": "Save the new email address before resending the temporary password.",
         "fullNameRequired": "E01: Full Name is required",
         "dobRequired": "E01: Date of Birth is required",
+        "dobUnderage": "E13: The member must be at least 18 years old. Please check the date of birth.",
         "genderRequired": "E01: Gender is required",
         "nationalityRequired": "E01: Nationality is required",
         "idNumberRequired": "E01: ID Card Number is required",

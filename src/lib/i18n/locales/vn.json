@@ -461,6 +461,7 @@
         "saveEmailBeforeResend": "Vui lòng lưu địa chỉ email mới trước khi gửi lại mật khẩu tạm thời.",
         "fullNameRequired": "E01: Họ tên là bắt buộc",
         "dobRequired": "E01: Ngày sinh là bắt buộc",
+        "dobUnderage": "E13: Thành viên phải từ đủ 18 tuổi trở lên. Vui lòng kiểm tra lại ngày sinh.",
         "genderRequired": "E01: Giới tính là bắt buộc",
         "nationalityRequired": "E01: Quốc tịch là bắt buộc",
         "idNumberRequired": "E01: Số giấy tờ tùy thân là bắt buộc",

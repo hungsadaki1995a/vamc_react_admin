@@ -1903,6 +1903,14 @@ function MemberFormModalContent({
                                       required: true,
                                       message: t('messages.member.form.dobRequired'),
                                     },
+                                    {
+                                      validator: (_, value?: dayjs.Dayjs | null) =>
+                                        value?.isAfter(dayjs().subtract(18, 'year'), 'day')
+                                          ? Promise.reject(
+                                              new Error(t('messages.member.form.dobUnderage')),
+                                            )
+                                          : Promise.resolve(),
+                                    },
                                   ]}
                                 >
                                   <AppDatePicker
