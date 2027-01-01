@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import FileTypeIcon from '@/components/common/file/FileTypeIcon';
+import { paperclip } from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
 import AppTooltip from '@/components/common/tooltip/AppTooltip';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -37,7 +37,7 @@ import {
   useRequestMemberRestoration,
   useRestorationApprovers,
 } from './use-member-deletion';
-import styles from './member-detail-modal.module.scss';
+import styles from './member-detail-view.module.scss';
 
 interface MemberDetailModalProps {
   visible: boolean;
@@ -139,8 +139,35 @@ function getStatusClass(status?: MemberStatus): string {
   if (status === 'Active') return styles.statusActive;
   if (status === 'Pending Approval') return styles.statusPending;
   if (status === 'Rejected') return styles.statusRejected;
+  if (status === 'Suspended') return styles.statusSuspended;
   if (status === 'Deleted') return styles.statusDeleted;
   return styles.statusLocked;
+}
+
+/** Shared 6-column grid, so the borders line up across every section. */
+function DetailColumns() {
+  return (
+    <colgroup>
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+    </colgroup>
+  );
+}
+
+function SectionHeader({ no, title, extra }: { no: number; title: string; extra?: ReactNode }) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div className={styles.sectionHeaderTitle}>
+        <span className={styles.sectionBadge}>{no}</span>
+        <span className={styles.sectionTitle}>{title}</span>
+      </div>
+      {extra}
+    </div>
+  );
 }
 
 function AttachmentRows({
@@ -166,7 +193,13 @@ function AttachmentRows({
                 onPreview(file);
               }}
             >
-              <FileTypeIcon name={file.fileNm || ''} size={16} />
+              <img
+                src={paperclip}
+                alt=""
+                width={16}
+                height={16}
+                className={styles.attachmentIcon}
+              />
               <span>{file.fileNm || 'Attachment'}</span>
             </a>
           ))}
@@ -188,50 +221,31 @@ function AddressTable({
   onPreview?: (file: MemberAttachmentDto) => void;
 }) {
   return (
-    <>
+    <div className={styles.subSectionBlock}>
       <div className={styles.subSectionTitle}>{title}</div>
       <div className={styles.tableContainer}>
         <table className={styles.detailTable}>
+          <DetailColumns />
           <tbody>
             <tr>
               <td className={styles.labelCell}>Province / City</td>
               <td className={styles.valueCell}>{address?.mctpvNm || '-'}</td>
               <td className={styles.labelCell}>District</td>
-              <td className={styles.valueCell}>{address?.distNm || '-'}</td>
+              <td className={styles.valueCell} colSpan={3}>
+                {address?.distNm || '-'}
+              </td>
             </tr>
             <tr>
               <td className={styles.labelCell}>Detailed Address</td>
-              <td className={styles.valueCell} colSpan={3}>
+              <td className={styles.valueCell} colSpan={5}>
                 {address?.daddr || '-'}
               </td>
             </tr>
-            {files && files.length > 0 && onPreview && (
-              <tr>
-                <td className={styles.labelCell}>Attachments</td>
-                <td className={styles.valueCell} colSpan={3}>
-                  <div className={styles.attachmentsList}>
-                    {files.map((file, idx) => (
-                      <a
-                        key={file.fileUnqId || idx}
-                        href={file.previewUrl || file.downloadUrl || '#'}
-                        className={styles.attachmentItem}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onPreview(file);
-                        }}
-                      >
-                        <FileTypeIcon name={file.fileNm || ''} size={16} />
-                        <span>{file.fileNm || 'Attachment'}</span>
-                      </a>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            )}
+            {onPreview && <AttachmentRows files={files} onPreview={onPreview} />}
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -531,7 +545,14 @@ export default function MemberDetailModal({
 
   return (
     <>
-      <Popup open={visible} onCancel={onClose} width={1200} title="Member Details" footer={null}>
+      <Popup
+        open={visible}
+        onCancel={onClose}
+        width={1200}
+        title="Member Details"
+        footer={null}
+        className={styles.detailPopup}
+      >
         <div className={styles.modalContent}>
           {/* Header */}
           <div className={styles.modalHeaderRow}>
@@ -586,12 +607,10 @@ export default function MemberDetailModal({
             <div className={styles.modalBodyScroll}>
               {/* ── 1. Basic Information ────────────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>1</span>
-                  <span className={styles.sectionTitle}>Basic Information</span>
-                </div>
+                <SectionHeader no={1} title="Basic Information" />
                 <div className={styles.tableContainer}>
                   <table className={styles.detailTable}>
+                    <DetailColumns />
                     <tbody>
                       <tr>
                         <td className={styles.labelCell}>Member Code</td>
@@ -613,19 +632,21 @@ export default function MemberDetailModal({
                               {statusValue ?? '-'}
                             </span>
                             {editable && isLocked && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={isUnlocking}
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
+                                loading={isUnlocking}
                                 onClick={handleUnlock}
                               >
                                 Unlock
-                              </button>
+                              </ActionButton>
                             )}
                             {canSuspend && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
                                 onClick={() => {
                                   setSuspendReason('');
                                   setSuspendReasonError('');
@@ -633,17 +654,18 @@ export default function MemberDetailModal({
                                 }}
                               >
                                 {t('member.suspension.suspend')}
-                              </button>
+                              </ActionButton>
                             )}
                             {editable && isSuspended && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={suspension.isPending}
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
+                                loading={suspension.isPending}
                                 onClick={handleUnsuspend}
                               >
                                 {t('member.suspension.unsuspend')}
-                              </button>
+                              </ActionButton>
                             )}
                           </div>
                         </td>
@@ -696,7 +718,7 @@ export default function MemberDetailModal({
                       )}
                       {hasPaymentDeadline && (
                         <tr>
-                          <td className={styles.labelCell}>Payment Deadline</td>
+                          <td className={styles.labelCell}>Membership Payment Deadline</td>
                           <td className={styles.valueCell} colSpan={5}>
                             <span
                               className={
@@ -711,26 +733,22 @@ export default function MemberDetailModal({
                       {isDeleted && (
                         <>
                           <tr>
-                            <td className={styles.labelCell}>Deleted Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)}
-                            </td>
-                            <td className={styles.labelCell}>Retention End Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(
-                                apiDetail?.deletion?.rtnEndDt || member.retentionEndDate,
-                              )}
-                            </td>
-                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
-                            <td className={styles.labelCell}>Requester / Approver</td>
-                            <td className={styles.valueCell}>
-                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
+                            <td className={styles.labelCell}>Deleted Date / Retention End Date</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)} / ${formatDateHyphen(apiDetail?.deletion?.rtnEndDt || member.retentionEndDate)}`}
                             </td>
                           </tr>
                           <tr>
                             <td className={styles.labelCell}>Deletion Reason</td>
                             <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.deletion?.delRsn || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
+                            <td className={styles.labelCell}>Requester / Approver</td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
                             </td>
                           </tr>
                         </>
@@ -742,74 +760,90 @@ export default function MemberDetailModal({
 
               {/* ── 2. Membership Information ───────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>2</span>
-                  <span className={styles.sectionTitle}>Membership Information</span>
-                </div>
-                <div className={styles.subSectionTitle}>Payment History</div>
-                <div className={styles.tableContainer}>
-                  {paymentHistoryRows.length > 0 ? (
+                <SectionHeader no={2} title="Membership Information" />
+                <div className={styles.subSectionBlock}>
+                  <div className={styles.subSectionTitle}>Payment History</div>
+                  <div className={styles.tableContainer}>
                     <table className={styles.historyTable}>
+                      <colgroup>
+                        <col className={styles.historyColNo} />
+                        <col className={styles.historyColType} />
+                        <col />
+                        <col className={styles.historyColDate} />
+                      </colgroup>
                       <thead>
                         <tr>
-                          <th className="w-[60px]">No</th>
-                          <th className="w-[140px]">Type</th>
+                          <th>No</th>
+                          <th>Type</th>
                           <th>Membership Period</th>
-                          <th className="w-[160px]">Payment Date</th>
+                          <th>Payment Date</th>
                         </tr>
                       </thead>
                       <tbody>
                         {paymentHistoryRows.map((row) => (
                           <tr key={row.no}>
-                            <td className="text-center">{row.no}</td>
-                            <td className="text-center">{row.type}</td>
-                            <td className="text-center">
-                              <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                              {row.isCurrent && (
-                                <span className={styles.currentBadge}>Current</span>
-                              )}
+                            <td className={styles.historyCellCenter}>{row.no}</td>
+                            <td className={styles.historyCellLeft}>{row.type}</td>
+                            <td className={styles.historyCellLeft}>
+                              <span className={styles.historyPeriodCell}>
+                                <span
+                                  className={
+                                    row.isCurrent ? styles.historyPeriodCurrent : undefined
+                                  }
+                                >
+                                  {`${row.startDate} ~ ${row.endDate}`}
+                                </span>
+                                {row.isCurrent && (
+                                  <span className={styles.currentBadge}>Current</span>
+                                )}
+                              </span>
                             </td>
-                            <td className="text-center">{row.paymentDate}</td>
+                            <td className={styles.historyCellCenter}>{row.paymentDate}</td>
                           </tr>
                         ))}
+                        {paymentHistoryRows.length === 0 && (
+                          <tr>
+                            <td colSpan={4} className={styles.emptyHistoryCell}>
+                              No membership history.
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
-                  ) : (
-                    <div className={styles.emptyHistory}>No membership history.</div>
-                  )}
+                  </div>
                 </div>
               </div>
 
               {/* ── 3. Account Information ──────────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>{sectionAccountNum}</span>
-                  <span className={styles.sectionTitle}>
-                    {isOrganization
-                      ? 'Account Information (Contact Person)'
-                      : 'Account Information'}
-                  </span>
-                </div>
+                <SectionHeader
+                  no={sectionAccountNum}
+                  title={
+                    isOrganization ? 'Account Information (Contact Person)' : 'Account Information'
+                  }
+                  extra={
+                    editable &&
+                    isOffline &&
+                    !isDeleted && (
+                      <ActionButton
+                        intent="quaternary"
+                        appearance="outlined"
+                        className={styles.sectionActionBtn}
+                        loading={isResending}
+                        onClick={handleResendTempPassword}
+                      >
+                        Resend Temporary Password
+                      </ActionButton>
+                    )
+                  }
+                />
                 <div className={styles.tableContainer}>
                   <table className={styles.detailTable}>
+                    <DetailColumns />
                     <tbody>
                       <tr>
                         <td className={styles.labelCell}>Login ID</td>
-                        <td className={styles.valueCell}>
-                          <div className={styles.inlineGroup}>
-                            <span>{loginId}</span>
-                            {editable && isOffline && !isDeleted && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={isResending}
-                                onClick={handleResendTempPassword}
-                              >
-                                Resend Temporary Password
-                              </button>
-                            )}
-                          </div>
-                        </td>
+                        <td className={styles.valueCell}>{loginId}</td>
                         <td className={styles.labelCell}>Phone Number</td>
                         <td className={styles.valueCell}>{phoneNumber}</td>
                         <td className={styles.labelCell}>Email Address</td>
@@ -824,12 +858,10 @@ export default function MemberDetailModal({
               {!isOrganization ? (
                 <>
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>{sectionNextNum}</span>
-                      <span className={styles.sectionTitle}>ID Card Information</span>
-                    </div>
+                    <SectionHeader no={sectionNextNum} title="ID Card Information" />
                     <div className={styles.tableContainer}>
                       <table className={styles.detailTable}>
+                        <DetailColumns />
                         <tbody>
                           <tr>
                             <td className={styles.labelCell}>Full Name</td>
@@ -852,7 +884,9 @@ export default function MemberDetailModal({
                           <tr>
                             <td className={styles.labelCell}>Nationality</td>
                             <td className={styles.valueCell}>
-                              {apiDetail?.identity?.ntnCd || '-'}
+                              {apiDetail?.identity?.ntnCd === 'VNM'
+                                ? 'Vietnamese'
+                                : apiDetail?.identity?.ntnCd || '-'}
                             </td>
                             <td className={styles.labelCell}>ID Card Type</td>
                             <td className={styles.valueCell}>{idType}</td>
@@ -888,223 +922,228 @@ export default function MemberDetailModal({
                   </div>
 
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>{sectionNextNum + 1}</span>
-                      <span className={styles.sectionTitle}>Address Information</span>
-                    </div>
-                    {isForeigner && isPassport ? (
-                      apiDetail?.currentAddress?.mctpvNm ? (
-                        <AddressTable title="Vietnam Address" address={apiDetail.currentAddress} />
+                    <SectionHeader no={sectionNextNum + 1} title="Address Information" />
+                    <div className={styles.sectionBody}>
+                      {isForeigner && isPassport ? (
+                        apiDetail?.currentAddress?.mctpvNm ? (
+                          <AddressTable
+                            title="Vietnam Address"
+                            address={apiDetail.currentAddress}
+                          />
+                        ) : (
+                          <div className={styles.subSectionBlock}>
+                            <div className={styles.subSectionTitle}>Overseas Address</div>
+                            <div className={styles.tableContainer}>
+                              <table className={styles.detailTable}>
+                                <DetailColumns />
+                                <tbody>
+                                  <tr>
+                                    <td className={styles.labelCell}>Address</td>
+                                    <td className={styles.valueCell} colSpan={5}>
+                                      {apiDetail?.permanentAddress?.daddr ||
+                                        apiDetail?.currentAddress?.daddr ||
+                                        '-'}
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        )
+                      ) : isPassport ? (
+                        <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
                       ) : (
                         <>
-                          <div className={styles.subSectionTitle}>Overseas Address</div>
-                          <div className={styles.tableContainer}>
-                            <table className={styles.detailTable}>
-                              <tbody>
-                                <tr>
-                                  <td className={`${styles.labelCell} w-[15%]!`}>Address</td>
-                                  <td className={styles.valueCell}>
-                                    {apiDetail?.permanentAddress?.daddr ||
-                                      apiDetail?.currentAddress?.daddr ||
-                                      '-'}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
+                          <AddressTable
+                            title="Place of Residence"
+                            address={apiDetail?.currentAddress}
+                          />
+                          <AddressTable
+                            title="Place of Origin"
+                            address={apiDetail?.originAddress}
+                          />
                         </>
-                      )
-                    ) : isPassport ? (
-                      <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
-                    ) : (
-                      <>
-                        <AddressTable
-                          title="Place of Residence"
-                          address={apiDetail?.currentAddress}
-                        />
-                        <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
-                      </>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </>
               ) : (
                 /* ── Organization Sections ───────────────────────────────────── */
                 <>
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>4</span>
-                      <span className={styles.sectionTitle}>Company Information</span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Company Name</td>
-                            <td className={styles.valueCell}>
-                              {corp?.orgnzNm || member.companyName || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Charter Capital (VND)</td>
-                            <td className={styles.valueCell}>
-                              {corp?.chrtrCptlAmt !== undefined
-                                ? corp.chrtrCptlAmt.toLocaleString()
-                                : '-'}
-                            </td>
-                            <td className={styles.labelCell}>Legal Document Type</td>
-                            <td className={styles.valueCell}>
-                              {corp?.lglDcmntSeNm || corp?.lglDcmntSeCd || '-'}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>Enterprise Code (MST)</td>
-                            <td className={styles.valueCell}>
-                              {corp?.mstNo || corp?.rawMstNo || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Issuing Authority</td>
-                            <td className={styles.valueCell}>{corp?.issuInstNm || '-'}</td>
-                            <td className={styles.labelCell}>Issue Date</td>
-                            <td className={styles.valueCell}>{formatDateHyphen(corp?.issuDt)}</td>
-                          </tr>
-                          {corp?.lglDcmntSeCd === 'I' && (
+                    <SectionHeader no={4} title="Company Information" />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
                             <tr>
-                              <td className={styles.labelCell}>Project Code</td>
-                              <td className={styles.valueCell} colSpan={5}>
-                                {corp?.orgnzBrno || '-'}
+                              <td className={styles.labelCell}>Company Name</td>
+                              <td className={styles.valueCell}>
+                                {corp?.orgnzNm || member.companyName || '-'}
+                              </td>
+                              <td className={styles.labelCell}>Charter Capital</td>
+                              <td className={styles.valueCell}>
+                                {corp?.chrtrCptlAmt !== undefined
+                                  ? `${corp.chrtrCptlAmt.toLocaleString('vi-VN')} VND`
+                                  : '-'}
+                              </td>
+                              <td className={styles.labelCell}>Legal Document Type</td>
+                              <td className={styles.valueCell}>
+                                {corp?.lglDcmntSeNm || corp?.lglDcmntSeCd || '-'}
                               </td>
                             </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    <AddressTable
-                      title="Company Address"
-                      address={corp?.headOfficeAddress}
-                      files={corp?.files}
-                      onPreview={handlePreviewFile}
-                    />
-                  </div>
-
-                  <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>5</span>
-                      <span className={styles.sectionTitle}>Legal Representative Information</span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Full Name</td>
-                            <td className={styles.valueCell}>{legalRep?.fullNm || '-'}</td>
-                            <td className={styles.labelCell}>Position</td>
-                            <td className={styles.valueCell} colSpan={3}>
-                              {legalRep?.jbpsNm || '-'}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>ID Card Type</td>
-                            <td className={styles.valueCell}>{legalRep?.uiiSeCd || '-'}</td>
-                            <td className={styles.labelCell}>ID Card Number</td>
-                            <td className={styles.valueCell}>
-                              {legalRep?.uiiNo || legalRep?.rawUiiNo || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Issuing Authority</td>
-                            <td className={styles.valueCell}>{legalRep?.issuInstNm || '-'}</td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>Issue Date</td>
-                            <td
-                              className={styles.valueCell}
-                              colSpan={(legalRep?.uiiSeCd || '').toUpperCase() === 'CMND' ? 5 : 1}
-                            >
-                              {formatDateHyphen(legalRep?.issuDt)}
-                            </td>
-                            {(legalRep?.uiiSeCd || '').toUpperCase() !== 'CMND' && (
-                              <>
-                                <td className={styles.labelCell}>Expiry Date</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {formatDateHyphen(legalRep?.expryDt)}
-                                </td>
-                              </>
-                            )}
-                          </tr>
-                          <AttachmentRows files={legalRep?.files} onPreview={handlePreviewFile} />
-                        </tbody>
-                      </table>
-                    </div>
-                    <AddressTable
-                      title="Legal Representative Address"
-                      address={legalRep?.address}
-                    />
-                  </div>
-
-                  <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>6</span>
-                      <span className={styles.sectionTitle}>
-                        Contact Person (Authorized Representative) Information
-                      </span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Applied by Legal Representative</td>
-                            <td className={styles.valueCell} colSpan={agent ? 1 : 5}>
-                              {apiDetail?.selfApplyYn || '-'}
-                            </td>
-                            {agent && (
-                              <>
-                                <td className={styles.labelCell}>Full Name</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {agent.fullNm || '-'}
-                                </td>
-                              </>
-                            )}
-                          </tr>
-                          {agent && (
-                            <>
+                            <tr>
+                              <td className={styles.labelCell}>Enterprise Code (MST)</td>
+                              <td className={styles.valueCell}>
+                                {corp?.mstNo || corp?.rawMstNo || '-'}
+                              </td>
+                              <td className={styles.labelCell}>Issuing Authority</td>
+                              <td className={styles.valueCell}>{corp?.issuInstNm || '-'}</td>
+                              <td className={styles.labelCell}>Issue Date</td>
+                              <td className={styles.valueCell}>{formatDateHyphen(corp?.issuDt)}</td>
+                            </tr>
+                            {corp?.lglDcmntSeCd === 'I' && (
                               <tr>
-                                <td className={styles.labelCell}>ID Card Type</td>
-                                <td className={styles.valueCell}>{agent.uiiSeCd || '-'}</td>
-                                <td className={styles.labelCell}>ID Card Number</td>
-                                <td className={styles.valueCell}>
-                                  {agent.uiiNo || agent.rawUiiNo || '-'}
-                                </td>
-                                <td className={styles.labelCell}>Issuing Authority</td>
-                                <td className={styles.valueCell}>{agent.issuInstNm || '-'}</td>
-                              </tr>
-                              <tr>
-                                <td className={styles.labelCell}>Issue Date</td>
-                                <td className={styles.valueCell}>
-                                  {formatDateHyphen(agent.issuDt)}
-                                </td>
-                                <td className={styles.labelCell}>Expiry Date</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {formatDateHyphen(agent.expryDt)}
+                                <td className={styles.labelCell}>Project Code</td>
+                                <td className={styles.valueCell} colSpan={5}>
+                                  {corp?.orgnzBrno || '-'}
                                 </td>
                               </tr>
-                            </>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    {(agent?.address || (agent?.files && agent.files.length > 0)) && (
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                       <AddressTable
-                        title="Contact Person Address"
-                        address={agent?.address}
-                        files={agent?.files}
+                        title="Company Address"
+                        address={corp?.headOfficeAddress}
+                        files={corp?.files}
                         onPreview={handlePreviewFile}
                       />
-                    )}
+                    </div>
+                  </div>
+
+                  <div className={styles.section}>
+                    <SectionHeader no={5} title="Legal Representative Information" />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
+                            <tr>
+                              <td className={styles.labelCell}>Full Name</td>
+                              <td className={styles.valueCell}>{legalRep?.fullNm || '-'}</td>
+                              <td className={styles.labelCell}>Position</td>
+                              <td className={styles.valueCell} colSpan={3}>
+                                {legalRep?.jbpsNm || '-'}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className={styles.labelCell}>ID Card Type</td>
+                              <td className={styles.valueCell}>{legalRep?.uiiSeCd || '-'}</td>
+                              <td className={styles.labelCell}>ID Card Number</td>
+                              <td className={styles.valueCell}>
+                                {legalRep?.uiiNo || legalRep?.rawUiiNo || '-'}
+                              </td>
+                              <td className={styles.labelCell}>Issuing Authority</td>
+                              <td className={styles.valueCell}>{legalRep?.issuInstNm || '-'}</td>
+                            </tr>
+                            <tr>
+                              <td className={styles.labelCell}>Issue Date</td>
+                              <td
+                                className={styles.valueCell}
+                                colSpan={(legalRep?.uiiSeCd || '').toUpperCase() === 'CMND' ? 5 : 1}
+                              >
+                                {formatDateHyphen(legalRep?.issuDt)}
+                              </td>
+                              {(legalRep?.uiiSeCd || '').toUpperCase() !== 'CMND' && (
+                                <>
+                                  <td className={styles.labelCell}>Expiry Date</td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {formatDateHyphen(legalRep?.expryDt)}
+                                  </td>
+                                </>
+                              )}
+                            </tr>
+                            <AttachmentRows files={legalRep?.files} onPreview={handlePreviewFile} />
+                          </tbody>
+                        </table>
+                      </div>
+                      <AddressTable
+                        title="Legal Representative Address"
+                        address={legalRep?.address}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.section}>
+                    <SectionHeader
+                      no={6}
+                      title="Contact Person (Authorized Representative) Information"
+                    />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
+                            <tr>
+                              <td className={styles.labelCell}>Applied by Legal Representative</td>
+                              <td className={styles.valueCell} colSpan={agent ? 1 : 5}>
+                                {apiDetail?.selfApplyYn || '-'}
+                              </td>
+                              {agent && (
+                                <>
+                                  <td className={styles.labelCell}>Full Name</td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {agent.fullNm || '-'}
+                                  </td>
+                                </>
+                              )}
+                            </tr>
+                            {agent && (
+                              <>
+                                <tr>
+                                  <td className={styles.labelCell}>ID Card Type</td>
+                                  <td className={styles.valueCell}>{agent.uiiSeCd || '-'}</td>
+                                  <td className={styles.labelCell}>ID Card Number</td>
+                                  <td className={styles.valueCell}>
+                                    {agent.uiiNo || agent.rawUiiNo || '-'}
+                                  </td>
+                                  <td className={styles.labelCell}>Issuing Authority</td>
+                                  <td className={styles.valueCell}>{agent.issuInstNm || '-'}</td>
+                                </tr>
+                                <tr>
+                                  <td className={styles.labelCell}>Issue Date</td>
+                                  <td className={styles.valueCell}>
+                                    {formatDateHyphen(agent.issuDt)}
+                                  </td>
+                                  <td className={styles.labelCell}>Expiry Date</td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {formatDateHyphen(agent.expryDt)}
+                                  </td>
+                                </tr>
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                      {(agent?.address || (agent?.files && agent.files.length > 0)) && (
+                        <AddressTable
+                          title="Contact Person Address"
+                          address={agent?.address}
+                          files={agent?.files}
+                          onPreview={handlePreviewFile}
+                        />
+                      )}
+                    </div>
                   </div>
 
                   {poaFiles && poaFiles.length > 0 && (
                     <div className={styles.section}>
-                      <div className={styles.sectionHeader}>
-                        <span className={styles.sectionBadge}>7</span>
-                        <span className={styles.sectionTitle}>Power of Attorney</span>
-                      </div>
+                      <SectionHeader no={7} title="Power of Attorney" />
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <DetailColumns />
                           <tbody>
                             <AttachmentRows files={poaFiles} onPreview={handlePreviewFile} />
                           </tbody>
@@ -1124,8 +1163,9 @@ export default function MemberDetailModal({
                 {/* A disabled button fires no mouse events: the wrapper keeps the tooltip working */}
                 <span className={styles.deleteTrigger}>
                   <ActionButton
-                    action="deleteRow"
-                    className={styles.btnDelete}
+                    intent="danger"
+                    appearance="filled"
+
                     disabled={!deletable}
                     onClick={handleOpenDelete}
                   >
@@ -1135,14 +1175,14 @@ export default function MemberDetailModal({
               </AppTooltip>
             )}
             <div className={styles.footerRight}>
-              <ActionButton action="cancel" className={styles.btnCancel} onClick={onClose}>
+              <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
                 {readOnly ? t('messages.dialog.close') : 'Cancel'}
               </ActionButton>
               {editable && !isDeleted && (
                 <ActionButton
                   intent="primary"
                   appearance="filled"
-                  className={styles.btnEdit}
+
                   onClick={() => onEdit?.({ ...member, status: statusValue ?? member.status })}
                 >
                   Edit
@@ -1156,35 +1196,67 @@ export default function MemberDetailModal({
       {/* Suspend Member (VPA030100P04): applies at once, without approval */}
       <Popup
         open={suspendModalOpen}
+        width={700}
         title={t('member.suspension.title')}
         onCancel={() => setSuspendModalOpen(false)}
-        onConfirm={handleSubmitSuspend}
-        confirmText={t('member.suspension.suspend')}
-        cancelText={t('messages.dialog.cancel')}
-        confirmLoading={suspension.isPending}
-        confirmDanger
-        footerAlign="right"
+        footer={null}
+        className={styles.actionPopup}
       >
-        <div className="flex flex-col gap-3">
-          <div className={`${styles.deleteNotice} whitespace-pre-line`}>
+        <div className={styles.actionModalContent}>
+          <h1 className={styles.actionModalTitle}>{t('member.suspension.title')}</h1>
+          <div className={`${styles.actionDescription} whitespace-pre-line`}>
             {t('messages.member.detail.suspendNotice')}
           </div>
-          {/* Room for the counter antd puts below the box */}
-          <div className="pb-5">
-            <div className="mb-1 font-medium">{t('member.suspension.reason')} *</div>
-            <TextArea
-              rows={3}
-              maxLength={500}
-              showCount
-              status={suspendReasonError ? 'error' : undefined}
-              placeholder={t('member.suspension.reasonPlaceholder')}
-              value={suspendReason}
-              onChange={(e) => {
-                setSuspendReason(e.target.value);
-                setSuspendReasonError('');
-              }}
-            />
-            {suspendReasonError && <div className={styles.fieldError}>{suspendReasonError}</div>}
+          <div className={styles.tableContainer}>
+            <table className={styles.detailTable}>
+              <colgroup>
+                <col className={styles.actionLabelCol} />
+                <col />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td className={styles.actionLabelCell}>{t('member.suspension.reason')} *</td>
+                  <td className={styles.actionValueCell}>
+                    <div className={styles.reasonFieldWrap}>
+                      <TextArea
+                        maxLength={500}
+                        status={suspendReasonError ? 'error' : undefined}
+                        placeholder={t('member.suspension.reasonPlaceholder')}
+                        className={styles.reasonTextarea}
+                        value={suspendReason}
+                        onChange={(e) => {
+                          setSuspendReason(e.target.value);
+                          setSuspendReasonError('');
+                        }}
+                      />
+                      <div className={styles.charCounter}>
+                        <strong>{suspendReason.length}</strong> / 500
+                      </div>
+                      {suspendReasonError && (
+                        <div className={styles.fieldError}>{suspendReasonError}</div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className={styles.actionModalFooter}>
+            <ActionButton
+              intent="primary"
+              appearance="outlined"
+              onClick={() => setSuspendModalOpen(false)}
+            >
+              {t('messages.dialog.cancel')}
+            </ActionButton>
+            <ActionButton
+              intent="danger"
+              appearance="filled"
+              loading={suspension.isPending}
+              onClick={() => void handleSubmitSuspend()}
+            >
+              {t('member.suspension.suspend')}
+            </ActionButton>
           </div>
         </div>
       </Popup>

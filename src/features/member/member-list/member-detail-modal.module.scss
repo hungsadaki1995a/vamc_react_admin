@@ -1,18 +1,5 @@
 @use '@/styles/breakpoints' as bp;
 
-@mixin footer-btn-base {
-  height: 32px;
-  padding: 0 14px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .modalContent {
   display: flex;
   flex-direction: column;
@@ -153,63 +140,10 @@
   white-space: nowrap;
 }
 
-.statusActive {
-  background: #edf8f1;
-  border: 1px solid #a1dcba;
-  color: #107037;
-}
-
-.statusPending {
-  background: #fff2e6;
-  border: 1px solid #ffbf7f;
-  color: #ce4f00;
-}
-
-.statusRejected {
-  background: #fff0f1;
-  border: 1px solid #ffdbe0;
-  color: #d92d20;
-}
-
 .statusLocked {
   background: #e9ecf1;
   border: 1px solid #959dd5;
   color: #545c6d;
-}
-
-.statusDeleted {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
-  color: #4b5563;
-}
-
-.inlineActionBtn {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #005be2;
-  background-color: #ffffff;
-  border: 1px solid #005be2;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background-color: #f0f6ff;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-.fieldError {
-  margin-top: 4px;
-  color: #d92d20;
-  font-size: 13px;
 }
 
 .deadlineDanger {
@@ -311,56 +245,6 @@
   margin-left: auto;
 }
 
-.btnDelete {
-  @include footer-btn-base;
-  border: none;
-  background-color: #ff334b;
-  color: #ffffff;
-
-  &:hover {
-    background-color: #e0243b;
-  }
-
-  &:disabled,
-  &:disabled:hover {
-    background-color: #ffb3bc;
-    color: #ffffff;
-    cursor: not-allowed;
-  }
-}
-
-// Hover target of the Delete tooltip (a disabled button fires no mouse events)
-.deleteTrigger {
-  display: inline-flex;
-}
-
-.btnCancel {
-  @include footer-btn-base;
-  border: 1px solid #005be2;
-  background-color: #ffffff;
-  color: #005be2;
-
-  &:hover {
-    background-color: #f0f6ff;
-  }
-}
-
-.btnEdit {
-  @include footer-btn-base;
-  background-color: #005be2;
-  border: none;
-  color: #ffffff;
-
-  &:hover {
-    background-color: #0046b3;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
 .ocrBanner {
   display: flex;
   align-items: center;
@@ -431,44 +315,7 @@
   color: #6f7b95;
 }
 
-.deleteNotice {
-  color: var(--color-text-secondary, #6f7b95);
-  font-size: 13px;
-}
-
-// Deleted member: why there is no Restore button (pending request or retention ended)
-.restoreHint {
-  font-size: 13px;
-  color: #6f7b95;
-}
-
-// Pending restoration request; the approver decides it here
-.restorePanel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 1px solid #f0c36d;
-  border-radius: 6px;
-  background: #fffaf0;
-  font-size: 13px;
-}
-
-.restoreDecision {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.restoreDecisionButtons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 // ── Responsive (nice to have — desktop stays the default) ──────────────────
-// Shared by MemberDetailModal and NewMemberModal.
 @include bp.tablet {
   // Payment history keeps its columns and scrolls sideways
   .tableContainer {
