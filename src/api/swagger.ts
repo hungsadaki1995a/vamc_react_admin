@@ -16413,6 +16413,8 @@ export interface components {
             currentAddress?: components["schemas"]["MemberAddressDto"];
             /** @description Place of origin, individual members only */
             originAddress?: components["schemas"]["MemberAddressDto"];
+            /** @description "Same as Place of Residence" checkbox, individual members only */
+            originSameAsResidence?: boolean;
             /** @description Corporate organization information (for type O) */
             corporate?: components["schemas"]["MemberCorporateDto"];
             /** @description Legal representative information (for type O) */

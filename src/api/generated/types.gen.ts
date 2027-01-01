@@ -4907,6 +4907,10 @@ export type MemberDetailResponse = {
      */
     originAddress?: MemberAddressDto;
     /**
+     * "Same as Place of Residence" checkbox, individual members only
+     */
+    originSameAsResidence?: boolean;
+    /**
      * Corporate organization information (for type O)
      */
     corporate?: MemberCorporateDto;
