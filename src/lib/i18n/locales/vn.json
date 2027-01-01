@@ -6,6 +6,7 @@
     "settings": "Cài đặt",
     "collapseMenu": "Thu gọn menu",
     "expandMenu": "Mở rộng menu",
+    "openTabPrompt": "Chọn một menu bên trái để mở tab",
     "selectMenu": "Vui lòng chọn menu",
     "componentNotFound": "Không tìm thấy thành phần: {{key}}",
     "reset": "Đặt lại",
@@ -40,6 +41,7 @@
     "contentVn": "Nội dung (VN)",
     "no": "STT",
     "controls": {
+      "breadcrumb": "Đường dẫn",
       "pagination": "Phân trang",
       "firstPage": "Trang đầu",
       "previousPage": "Trang trước",

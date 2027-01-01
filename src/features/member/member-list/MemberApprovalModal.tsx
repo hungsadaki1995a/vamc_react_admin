@@ -46,8 +46,10 @@ const STAGE_BADGE: Record<ApprovalStage, { label: string; color: StatusBadgeColo
   REQUESTED: { label: 'In Processing', color: 'blue' },
   IN_PROGRESS: { label: 'Waiting for Approver', color: 'green' },
   APPROVED: { label: 'Completed', color: 'violet' },
-  REJECTED: { label: 'Closed', color: 'red' },
+  REJECTED: { label: 'Rejected', color: 'red' },
 };
+
+const STEP_STATUSES = new Set(['WAITING', 'INPROGRESS', 'APPROVED', 'REJECTED']);
 
 const STEP_NAMES: Record<string, string> = {
   RCPT: 'Receipt',
@@ -269,7 +271,10 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
           Member: <span className={styles.memberName}>{memberName || '-'}</span> ({context.mbrNo})
         </div>
         <div className={styles.summaryRow}>
-          Current Status: <StatusBadge color={stage.color}>{stage.label}</StatusBadge>
+          Current Status:{' '}
+          <StatusBadge color={stage.color}>
+            {context.stage === 'REJECTED' ? t('member.statuses.Rejected') : stage.label}
+          </StatusBadge>
         </div>
         {context.assignee?.empNm && (
           <div className={styles.summaryRow}>
@@ -289,7 +294,11 @@ function ApprovalForm({ context, memberName, canWrite, onClose }: ApprovalFormPr
                 {step.stpNo}. {STEP_NAMES[step.stpNm] ?? step.stpNm}
               </span>
               <span className={styles.stepActor}>{step.empNm ?? '-'}</span>
-              <StatusBadge color={stepColor(step.status)}>{step.status}</StatusBadge>
+              <StatusBadge color={stepColor(step.status)}>
+                {STEP_STATUSES.has(step.status)
+                  ? t(`approval.stepStatus.${step.status}` as never)
+                  : step.status}
+              </StatusBadge>
               {step.comment && <span className={styles.stepComment}>{step.comment}</span>}
             </li>
           ))}

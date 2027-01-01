@@ -34,10 +34,11 @@ interface SysTitleBarProps {
 export function SysTitleBar({ title, breadcrumb }: SysTitleBarProps) {
   // The page draws its own title and breadcrumb (design): hide the shared tab header row.
   useOwnPageTitle();
+  const { t } = useTranslation();
   return (
     <div className={styles.titleBar}>
       <h1 className={styles.title}>{title}</h1>
-      <nav className={styles.breadcrumb} aria-label="breadcrumb">
+      <nav className={styles.breadcrumb} aria-label={t('common.controls.breadcrumb')}>
         <HomeOutlined />
         {/* The same name may repeat in the path (menu group and screen). */}
         {breadcrumb.map((item, index) => (

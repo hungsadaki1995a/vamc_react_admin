@@ -6,6 +6,7 @@
     "settings": "Settings",
     "collapseMenu": "Collapse menu",
     "expandMenu": "Expand menu",
+    "openTabPrompt": "Click a menu on the left to open a tab",
     "selectMenu": "Please select a menu",
     "componentNotFound": "Component not found: {{key}}",
     "reset": "Reset",
@@ -40,6 +41,7 @@
     "contentVn": "Content (VN)",
     "no": "No",
     "controls": {
+      "breadcrumb": "Breadcrumb",
       "pagination": "Pagination",
       "firstPage": "First page",
       "previousPage": "Previous page",

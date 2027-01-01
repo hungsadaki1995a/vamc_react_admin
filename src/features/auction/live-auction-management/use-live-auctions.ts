@@ -142,6 +142,8 @@ export interface LiveMonitorState {
   summary: LiveAuctionSummary;
   /** Newest first, at most `BID_LOG_LIMIT` rows. */
   bids: AuctionBid[];
+  /** Bids older than the ones in `bids`, the withdrawn ones included. */
+  olderBids: number;
 }
 
 /**
@@ -160,20 +162,28 @@ export function useLiveMonitor(auctnNo: string) {
       const previous = queryClient.getQueryData<LiveMonitorState>(key);
       const loadNewest = async () => {
         const firstPage = await getLiveAuctionBids(auctnNo, { page: 1, size: 100 });
-        return mergeBids([], firstPage.data?.content, BID_LOG_LIMIT);
+        const newest = mergeBids([], firstPage.data?.content, BID_LOG_LIMIT);
+        const logged = firstPage.data?.totalElements ?? newest.length;
+        return { bids: newest, olderBids: Math.max(0, logged - newest.length) };
       };
-      let bids = previous?.bids ?? (await loadNewest());
+      let { bids, olderBids } = previous ?? (await loadNewest());
       const snapshot = await getLiveAuctionSnapshot(auctnNo, lastBidNoOf(bids));
       const summary = snapshot.data;
       // A suspension cancels every bid: the log must agree with the totals of the summary.
-      if (summary?.auctnSttsCd === 'CN') bids = [];
+      if (summary?.auctnSttsCd === 'CN') {
+        bids = [];
+        olderBids = 0;
+      }
       // A forced removal, a withdrawal or a declined award cancels bids the log already shows.
       else if (previous && summary && isLogOutdated(previous.summary, summary)) {
-        bids = await loadNewest();
+        ({ bids, olderBids } = await loadNewest());
       }
+      if (!summary) return { ...snapshot, data: null };
+      const all = mergeBids(bids, summary.newBids, Infinity);
+      const shown = all.slice(0, BID_LOG_LIMIT);
       return {
         ...snapshot,
-        data: summary ? { summary, bids: mergeBids(bids, summary.newBids, BID_LOG_LIMIT) } : null,
+        data: { summary, bids: shown, olderBids: olderBids + all.length - shown.length },
       };
     },
     {

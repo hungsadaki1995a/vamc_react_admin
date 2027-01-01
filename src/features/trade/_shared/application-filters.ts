@@ -60,8 +60,11 @@ export const toApplicationSearch = (filter: ApplicationFilter): TradeApplication
   keyword: filter.keyword.trim() || undefined,
 });
 
-/** Columns the server cannot sort by: their value follows from the application status. */
-const SORTED_BY_STATUS = new Set(['document', 'action']);
+/** Sort keys of the server for the columns without a field of their own. */
+const SERVER_SORT_KEYS = new Map([
+  ['document', 'displayStatus'],
+  ['action', 'availableAction'],
+]);
 
 export const toServerSort = (sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
-  sort?.sortBy && SORTED_BY_STATUS.has(sort.sortBy) ? { ...sort, sortBy: 'displayStatus' } : sort;
+  sort?.sortBy ? { ...sort, sortBy: SERVER_SORT_KEYS.get(sort.sortBy) ?? sort.sortBy } : sort;

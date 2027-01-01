@@ -15,7 +15,7 @@ export default function StatsPageHeader({ title }: StatsPageHeaderProps) {
   return (
     <div className={styles.headerRow}>
       <h1 className={styles.pageTitle}>{title}</h1>
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+      <nav aria-label={t('common.controls.breadcrumb')} className={styles.breadcrumb}>
         <HomeOutlined />
         <span>&gt;</span>
         <span>{t('statistics.breadcrumbRoot')}</span>

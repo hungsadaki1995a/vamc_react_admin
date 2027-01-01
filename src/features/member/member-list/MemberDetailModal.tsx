@@ -244,6 +244,7 @@ export default function MemberDetailModal({
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const { canWrite } = useMenuPermission();
+  const editable = !readOnly && canWrite;
 
   // Sub-modals state
   const [suspendModalOpen, setSuspendModalOpen] = useState(false);
@@ -313,7 +314,7 @@ export default function MemberDetailModal({
   const isRejected = statusValue === 'Rejected';
   const memberSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
   const isSuspended = !isDeleted && memberSttsCd === 'B';
-  const canSuspend = !readOnly && canWrite && statusValue === 'Active' && memberSttsCd === 'S';
+  const canSuspend = editable && statusValue === 'Active' && memberSttsCd === 'S';
 
   const signUpChannel = member.signUpChannel || '-';
   const isOffline = signUpChannel === 'Offline';
@@ -531,12 +532,12 @@ export default function MemberDetailModal({
           {/* Header */}
           <div className={styles.modalHeaderRow}>
             <h1 className={styles.modalTitle}>Member Details</h1>
-            {!readOnly && isDeleted && restoreState === 'restorable' && (
+            {editable && isDeleted && restoreState === 'restorable' && (
               <ActionButton intent="secondary" appearance="filled" onClick={handleOpenRestore}>
                 Restore
               </ActionButton>
             )}
-            {!readOnly && isDeleted && restoreState !== 'restorable' && (
+            {editable && isDeleted && restoreState !== 'restorable' && (
               <span className={styles.restoreHint}>
                 {restoreState === 'pending'
                   ? t('messages.member.detail.restorePendingHint')
@@ -607,7 +608,7 @@ export default function MemberDetailModal({
                             >
                               {statusValue ?? '-'}
                             </span>
-                            {!readOnly && isLocked && (
+                            {editable && isLocked && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -629,7 +630,7 @@ export default function MemberDetailModal({
                                 {t('member.suspension.suspend')}
                               </button>
                             )}
-                            {!readOnly && canWrite && isSuspended && (
+                            {editable && isSuspended && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -790,7 +791,7 @@ export default function MemberDetailModal({
                         <td className={styles.valueCell}>
                           <div className={styles.inlineGroup}>
                             <span>{loginId}</span>
-                            {!readOnly && isOffline && !isDeleted && (
+                            {editable && isOffline && !isDeleted && (
                               <button
                                 type="button"
                                 className={styles.inlineActionBtn}
@@ -1111,7 +1112,7 @@ export default function MemberDetailModal({
 
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
-            {!readOnly && !isDeleted && (
+            {editable && !isDeleted && (
               <AppTooltip variant="default" description={deleteBlockedReason}>
                 {/* A disabled button fires no mouse events: the wrapper keeps the tooltip working */}
                 <span className={styles.deleteTrigger}>
@@ -1130,7 +1131,7 @@ export default function MemberDetailModal({
               <ActionButton action="cancel" className={styles.btnCancel} onClick={onClose}>
                 {readOnly ? t('messages.dialog.close') : 'Cancel'}
               </ActionButton>
-              {!readOnly && !isDeleted && (
+              {editable && !isDeleted && (
                 <ActionButton
                   intent="primary"
                   appearance="filled"

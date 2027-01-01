@@ -98,7 +98,7 @@ export function useTabRouteSync() {
       if (fallbackPath) {
         if (currentPath !== fallbackPath) {
           isNavigatingRef.current = true;
-          void navigate(fallbackPath, { replace: true });
+          void navigate(fallbackPath, { replace: true, state: { tabKey: active } });
         }
         if (active) syncRailFromKey(active);
         return;
@@ -111,12 +111,18 @@ export function useTabRouteSync() {
         const firstPath = getRouteByMenuCode(firstMenu.key) ?? WORKSPACE_PATH;
         if (currentPath !== firstPath) {
           isNavigatingRef.current = true;
-          void navigate(firstPath, { replace: true });
+          void navigate(firstPath, { replace: true, state: { tabKey: firstMenu.key } });
         }
       }
     },
     [navigate, openTab, syncRailFromKey],
   );
+
+  // Menus without a URL share WORKSPACE_PATH: the history entry keeps which tab it was
+  const workspaceTabKey =
+    location.pathname === WORKSPACE_PATH
+      ? (location.state as { tabKey?: string } | null)?.tabKey
+      : undefined;
 
   // URL → Tab: when URL changes (back/forward, direct address input)
   useEffect(() => {
@@ -128,6 +134,13 @@ export function useTabRouteSync() {
 
     if (!codes) {
       pendingPathRef.current = null;
+      const menu = workspaceTabKey
+        ? findMenuByKey(useMenuStore.getState().serverMenus, workspaceTabKey)
+        : null;
+      if (menu && menu.key !== activeTabKey) {
+        openTab(menu);
+        syncRailFromKey(menu.key);
+      }
       return;
     }
     const serverMenus = useMenuStore.getState().serverMenus;
@@ -161,7 +174,7 @@ export function useTabRouteSync() {
       revertToAccessibleRoute(location.pathname);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname]);
+  }, [location.pathname, workspaceTabKey]);
 
   // Retry pending URL tab after server menus arrive
   useEffect(() => {
@@ -196,7 +209,13 @@ export function useTabRouteSync() {
 
     const targetPath = getRouteByMenuCode(currentKey) ?? WORKSPACE_PATH;
 
-    if (location.pathname !== targetPath) {
+    if (targetPath === WORKSPACE_PATH) {
+      if (workspaceTabKey === currentKey) return;
+      isNavigatingRef.current = true;
+      // An entry that names no tab yet gets its tab; another tab is a new entry
+      const replace = location.pathname === WORKSPACE_PATH && !workspaceTabKey;
+      void navigate(targetPath, { replace, state: { tabKey: currentKey } });
+    } else if (location.pathname !== targetPath) {
       isNavigatingRef.current = true;
       void navigate(targetPath, { replace: false });
     }

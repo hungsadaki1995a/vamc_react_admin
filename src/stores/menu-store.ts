@@ -8,7 +8,6 @@ import {
   isMenuShown,
   mapMenuTreesToMenuItems,
 } from '@/utils/menu-tree-utils';
-import { menuConfig } from '@/config/menu-config';
 
 interface MenuStore {
   activeRailKey: string | null;
@@ -76,9 +75,7 @@ export const useMenuStore = create<MenuStore>()((set, get) => ({
       const tree = findMenuTreeByCode(menuTrees, key);
       if (tree?.children?.some(isMenuShown)) return true;
       const serverItem = serverMenus.find((item) => item.key === key && !item.hidden);
-      if (serverItem?.children && serverItem.children.length > 0) return true;
-      const staticItem = menuConfig.find((item) => item.key === key && !item.hidden);
-      return Boolean(staticItem?.children && staticItem.children.length > 0);
+      return Boolean(serverItem?.children && serverItem.children.length > 0);
     };
 
     let resolvedRailKey = activeRailKey;
@@ -89,12 +86,9 @@ export const useMenuStore = create<MenuStore>()((set, get) => ({
       const serverWithChildren = serverMenus.find(
         (item) => !item.hidden && item.children && item.children.length > 0,
       );
-      const staticWithChildren = menuConfig.find(
-        (item) => !item.hidden && item.children && item.children.length > 0,
-      );
-      resolvedRailKey =
-        topTreeWithChildren?.menuCd ?? serverWithChildren?.key ?? staticWithChildren?.key ?? null;
+      resolvedRailKey = topTreeWithChildren?.menuCd ?? serverWithChildren?.key ?? null;
     }
+    if (!resolvedRailKey) return;
 
     set({ flyoutVisible: true, activeRailKey: resolvedRailKey });
   },

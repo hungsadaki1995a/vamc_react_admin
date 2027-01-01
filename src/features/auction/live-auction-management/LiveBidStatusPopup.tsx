@@ -286,7 +286,7 @@ export default function LiveBidStatusPopup({
                   rowKey="bidNo"
                   columns={bidColumns(
                     t,
-                    bidOrders(data.bids, totalBids),
+                    bidOrders(data.bids, data.olderBids),
                     logComplete ? cumulativeBids(data.bids) : null,
                   )}
                   dataSource={data.bids}

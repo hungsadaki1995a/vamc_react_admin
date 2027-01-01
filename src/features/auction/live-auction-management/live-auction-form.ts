@@ -62,12 +62,10 @@ export function roomOpenAt(auctnBgngDt?: string): string | undefined {
 }
 
 /**
- * Order of each bid in the auction, by `bidNo`: 1 is the first one. When the log holds only the latest bids, the
- * valid bids before it are counted in.
+ * Order of each bid in the auction, by `bidNo`: 1 is the first one. `before`: bids older than the log, the withdrawn
+ * ones included.
  */
-export function bidOrders(bids: AuctionBid[], totalBids: number): Map<number, number> {
-  const valid = bids.filter((bid) => bid.cnclYn !== 'Y').length;
-  const before = Math.max(0, totalBids - valid);
+export function bidOrders(bids: AuctionBid[], before: number): Map<number, number> {
   return new Map(
     [...bids].sort((a, b) => a.bidNo - b.bidNo).map(({ bidNo }, i) => [bidNo, before + i + 1]),
   );
