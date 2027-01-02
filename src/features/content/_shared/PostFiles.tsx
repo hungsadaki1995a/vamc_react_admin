@@ -55,6 +55,7 @@ function downloadLocalFile(file: File) {
 }
 
 interface AttachmentSectionProps {
+  singleFilePick?: boolean;
   /** Saved attachments of the post that are still kept. */
   files: ContentFile[];
   /** Picked files waiting for [Register] / [Edit]. */
@@ -71,6 +72,7 @@ interface AttachmentSectionProps {
  * then the picked ones (a picked file downloads from the browser memory until the post is saved).
  */
 export function AttachmentSection({
+  singleFilePick,
   files,
   pending,
   disabled,
@@ -97,6 +99,10 @@ export function AttachmentSection({
     }
     if (total + picked.length > MAX_FILES) {
       setError(t('messages.content.post.maxFiles', { max: MAX_FILES }));
+      return;
+    }
+    if (singleFilePick && picked.length > 1) {
+      setError(t('messages.content.post.singleFilePick'));
       return;
     }
     setError(undefined);
@@ -164,7 +170,7 @@ export function AttachmentSection({
         <input
           ref={input}
           type="file"
-          multiple
+          multiple={!singleFilePick}
           hidden
           accept={ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
           onChange={(e) => handlePick(Array.from(e.target.files ?? []))}

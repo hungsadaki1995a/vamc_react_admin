@@ -7,6 +7,7 @@ import type { PostSearchRequest } from '@/api/contents/faq-api';
 import AppSelect from '@/components/inputs/AppSelect';
 import TextInput from '@/components/inputs/TextInput';
 import { useApiDownload } from '@/hooks/use-api-action';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import {
   DateTimeText,
   StatusBadge,
@@ -143,6 +144,7 @@ type ModalState = { mode: 'create' } | { mode: 'detail'; faq: FaqItem } | null;
 
 export default function FaqManagement() {
   const { t } = useTranslation();
+  const { canWrite } = useMenuPermission();
   const list = usePagedList<FaqFilter>(INITIAL_FILTER, { pageSize: PAGE_SIZE });
   const params = {
     page: list.page,
@@ -207,9 +209,11 @@ export default function FaqManagement() {
           />
         }
         primaryActions={
-          <SysButton look="navy" onClick={() => setModal({ mode: 'create' })}>
-            {t('common.new')}
-          </SysButton>
+          canWrite && (
+            <SysButton look="navy" onClick={() => setModal({ mode: 'create' })}>
+              {t('common.new')}
+            </SysButton>
+          )
         }
       />
       <SysTable<FaqItem>
@@ -231,6 +235,7 @@ export default function FaqManagement() {
       />
       <SysPager page={list.page} pageSize={PAGE_SIZE} total={total} onChange={list.setPage} />
       <FaqDetailModal
+        canWrite={canWrite}
         visible={modal !== null}
         mode={modal?.mode ?? 'create'}
         faq={modal?.mode === 'detail' ? modal.faq : null}

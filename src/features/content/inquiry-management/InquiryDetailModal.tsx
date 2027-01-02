@@ -7,6 +7,7 @@ import FileTypeIcon from '@/components/common/file/FileTypeIcon';
 import type { ContentFile, NotificationChannel } from '@/api/contents/inquiry-api';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import { useNotify } from '@/hooks/use-notify';
+import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { ApiError } from '@/lib/api/error';
 import RichTextEditor from '@/features/content/_shared/RichTextEditor';
 import { hasRichContent } from '../_shared/content-validation';
@@ -43,6 +44,7 @@ function channelText(channels?: NotificationChannel[]): string {
 export default function InquiryDetailModal({ visible, inquiry, onClose }: InquiryDetailModalProps) {
   const { t } = useTranslation();
   const { toast } = useNotify();
+  const { canWrite } = useMenuPermission();
   const pstNo = inquiry?.pstNo || inquiry?.id;
   const { data: detail, error: loadError } = useInquiryDetail(visible ? pstNo : undefined, {
     enabled: visible && Boolean(pstNo),
@@ -59,7 +61,7 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
 
   // Only the detail API is shown — no list values while it loads or when it fails.
   const answered = (detail?.answerStatus || 'UNANSWERED').toUpperCase() === 'ANSWERED';
-  const canAnswer = Boolean(detail) && !answered;
+  const canAnswer = canWrite && Boolean(detail) && !answered;
   const attachments = detail?.attachments ?? [];
   const contact = [detail?.inquirerEmail, detail?.inquirerPhone].filter(Boolean).join(', ') || '-';
 
@@ -155,8 +157,8 @@ export default function InquiryDetailModal({ visible, inquiry, onClose }: Inquir
           <SysField label={t('content.inquiryContent')} span="full">
             <div className={styles.content}>{detail.content || ''}</div>
           </SysField>
-          <SysField label={t('content.answer')} required={!answered} span="full" error={error}>
-            {answered ? (
+          <SysField label={t('content.answer')} required={canAnswer} span="full" error={error}>
+            {!canAnswer ? (
               <div
                 className={styles.answer}
                 // Sent answers are editor HTML (older ones plain text).

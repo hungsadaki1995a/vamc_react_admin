@@ -50,6 +50,8 @@ export type BoardConfig = {
   defaultSort?: SortState;
   /** Flat filter panel: news boards (Screen Design 3838:66855), Notice (3838:64056). */
   flatFilter?: boolean;
+  calendarOnly?: boolean;
+  singleFilePick?: boolean;
   /**
    * Edit saves with exactly one call: only the posting status changed on a `body` / `bulk` board → PATCH /publish with
    * this one post; anything else (and every change on a `put` board) → PUT /{pstNo}, whose body carries the status too.
@@ -123,6 +125,8 @@ const newsBoard = (
 ): BoardConfig => ({
   ...NEWS,
   id,
+  calendarOnly: id !== 'disclosure',
+  singleFilePick: id !== 'disclosure',
   title,
   itemName,
   category: { kind: 'fixed', value: category },
@@ -151,6 +155,8 @@ const nplBoard = (
 ): BoardConfig => ({
   ...NPL,
   id,
+  calendarOnly: id !== 'auction-notice',
+  singleFilePick: id !== 'auction-notice',
   title,
   itemName,
   category: { kind: 'fixed', value: category },
@@ -170,6 +176,8 @@ export const BOARDS = {
   /** A07010000 — VPA07010001 / VPA070100P01 */
   notice: {
     id: 'notice',
+    calendarOnly: true,
+    singleFilePick: true,
     board: 'notices',
     fileBoard: 'NOTICE',
     title: 'content.board.noticeManagement',

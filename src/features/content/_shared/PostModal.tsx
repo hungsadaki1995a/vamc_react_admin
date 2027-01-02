@@ -953,6 +953,7 @@ export default function PostModal({
       <LoadingSpinner spinning={isFetching}>
         <SysFieldGrid columns={2}>{renderCells(cells)}</SysFieldGrid>
         <AttachmentSection
+          singleFilePick={config.singleFilePick}
           files={form.attachments}
           pending={form.pendingAttachments}
           disabled={fieldsDisabled}

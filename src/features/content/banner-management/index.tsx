@@ -28,12 +28,16 @@ const byText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');
 /** Popup state: closed, register (null) or edit (row). */
 type ModalState = { banner: Banner | null } | null;
 
-const getColumns = (positions: BannerPosition[]): TableColumnsType<Banner> => [
+const getColumns = (
+  positions: BannerPosition[],
+  rank: (row: Banner) => number,
+): TableColumnsType<Banner> => [
   {
     title: i18n.t('content.bannerLocation'),
     dataIndex: 'positionId',
     key: 'positionId',
     width: 220,
+    sorter: (a, b) => rank(a) - rank(b),
     render: (id: string) => positions.find((p) => p.positionId === id)?.positionName ?? id,
   },
   {
@@ -81,6 +85,7 @@ export default function BannerManagement() {
   const { canWrite } = useMenuPermission();
   const [draft, setDraft] = useState('');
   const [applied, setApplied] = useState('');
+  const [tableVersion, setTableVersion] = useState(0);
   const { data, isFetching, error, refetch } = useBanners(
     { positionId: applied || undefined },
     1,
@@ -128,6 +133,7 @@ export default function BannerManagement() {
         onSearch={() => apply(draft)}
         onReset={() => {
           setDraft('');
+          setTableVersion((version) => version + 1);
           apply('');
         }}
       />
@@ -152,12 +158,13 @@ export default function BannerManagement() {
         )}
       </div>
       <SysTable<Banner>
+        key={tableVersion}
         rowKey="bannerId"
         className={
           banners.length === 0 ? `${styles.listTable} ${styles.emptyTable}` : styles.listTable
         }
         tableLayout="fixed"
-        columns={getColumns(positions)}
+        columns={getColumns(positions, rank)}
         dataSource={banners}
         loading={isFetching}
         locale={{ emptyText: t('messages.content.banner.empty') }}

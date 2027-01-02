@@ -27,6 +27,7 @@ import styles from './faq-detail-modal.module.scss';
 const QUESTION_MAX = 1000;
 
 interface FaqDetailModalProps {
+  canWrite: boolean;
   visible: boolean;
   mode: 'create' | 'detail';
   faq: FaqItem | null;
@@ -58,7 +59,13 @@ function sameForm(a: FormSnapshot, b: FormSnapshot): boolean {
   );
 }
 
-export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetailModalProps) {
+export default function FaqDetailModal({
+  visible,
+  mode,
+  faq,
+  canWrite,
+  onClose,
+}: FaqDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const isCreate = mode === 'create';
@@ -124,12 +131,14 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
   }
 
   // Range of the order: published FAQs of the FAQ's category, plus this FAQ when it is not among them yet.
-  const publishedCount = usePublishedFaqCount(category, visible && published === 'Y');
+  const detailMax = isCreate ? undefined : detail?.displayOrderMax;
+  const needsCount = canWrite && published === 'Y' && detailMax == null;
+  const publishedCount = usePublishedFaqCount(category, visible && !isLoading && needsCount);
   if (!visible) return null;
 
   const countedAlready = !isCreate && detail?.published === 'Y' && detail?.category === category;
-  const maxOrder = Math.max(1, (publishedCount.data ?? 0) + (countedAlready ? 0 : 1));
-  const orderValue = Math.min(displayOrder, maxOrder);
+  const maxOrder = Math.max(1, detailMax ?? (publishedCount.data ?? 0) + (countedAlready ? 0 : 1));
+  const orderValue = canWrite ? Math.min(displayOrder, maxOrder) : displayOrder;
   const busy = saveFaq.isPending || deleteFaqs.isPending;
   // Edit: nothing to save until a value differs from the loaded one (compared as it would be saved).
   const unchanged =
@@ -233,16 +242,16 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       title={isCreate ? t('content.registerFaq') : t('content.editFaq')}
       width={1200}
       onCancel={onClose}
-      onSubmit={handleSubmit}
+      onSubmit={canWrite ? handleSubmit : undefined}
       submitText={isCreate ? t('common.register') : t('common.edit')}
       submitting={saveFaq.isPending}
       submitDisabled={
         busy ||
         unchanged ||
-        (published === 'Y' && (publishedCount.isFetching || !publishedCount.isSuccess))
+        (needsCount && (publishedCount.isFetching || !publishedCount.isSuccess))
       }
       leftActions={
-        isCreate ? undefined : (
+        isCreate || !canWrite ? undefined : (
           <SysButton
             look="danger"
             onClick={handleDelete}
@@ -257,7 +266,11 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
       <LoadingSpinner spinning={isLoading}>
         <SysFieldGrid columns={2}>
           <SysField label={t('content.publishStatus')} required>
-            <AppRadio.Group value={published} onChange={(e) => setPublished(e.target.value)}>
+            <AppRadio.Group
+              disabled={!canWrite}
+              value={published}
+              onChange={(e) => setPublished(e.target.value)}
+            >
               <AppRadio value="Y">{t('content.published')}</AppRadio>
               <AppRadio value="N">{t('content.unpublished')}</AppRadio>
             </AppRadio.Group>
@@ -268,13 +281,10 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               aria-label={t('content.displayOrder')}
               value={orderValue}
               min={1}
-              max={maxOrder}
+              max={canWrite ? maxOrder : undefined}
               precision={0}
-              disabled={published !== 'Y'}
-              onKeyDown={(e) => {
-                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'Tab')
-                  e.preventDefault();
-              }}
+              stepOnly={canWrite && published === 'Y'}
+              disabled={!canWrite || published !== 'Y'}
               onChange={(value) => setDisplayOrder(Math.min(Math.max(value ?? 1, 1), maxOrder))}
             />
           </SysField>
@@ -282,6 +292,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
             <TextInput
               placeholder={t('content.enterTheQuestion')}
               maxLength={QUESTION_MAX}
+              disabled={!canWrite}
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
@@ -294,6 +305,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
               <RichTextEditor
                 validateImageUrls
                 ariaLabel={t('content.answer')}
+                disabled={!canWrite}
                 placeholder={t('content.enterTheAnswer')}
                 invalid={Boolean(errors.answer)}
                 value={answer}
@@ -306,6 +318,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           </SysField>
           <SysField label={t('content.provideEnglish')} span="full">
             <AppCheckbox
+              disabled={!canWrite}
               checked={provideEn}
               onChange={(e) => {
                 setProvideEn(e.target.checked);
@@ -324,7 +337,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
           >
             <TextInput
               placeholder={t('content.enterTheQuestion')}
-              disabled={!provideEn}
+              disabled={!canWrite || !provideEn}
               maxLength={QUESTION_MAX}
               value={questionEn}
               onChange={(e) => {
@@ -344,7 +357,7 @@ export default function FaqDetailModal({ visible, mode, faq, onClose }: FaqDetai
                 validateImageUrls
                 ariaLabel={t('content.answerEn')}
                 placeholder={t('content.enterTheAnswer')}
-                disabled={!provideEn}
+                disabled={!canWrite || !provideEn}
                 invalid={Boolean(errors.answerEn)}
                 value={answerEn}
                 onChange={(html) => {

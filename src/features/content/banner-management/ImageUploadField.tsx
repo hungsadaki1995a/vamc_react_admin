@@ -38,13 +38,9 @@ export default function ImageUploadField({
   onError,
 }: ImageUploadFieldProps) {
   const { t } = useTranslation();
-  const input = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState('');
 
-  const handlePick = async (picked: FileList | null) => {
-    const file = picked?.[0];
-    if (input.current) input.current.value = '';
-    if (!file) return;
+  const handlePick = async (file: File) => {
     if (!isValidContentFile(file, extensions, maxBytes)) {
       onError(invalidMessage);
       return;
@@ -62,16 +58,53 @@ export default function ImageUploadField({
     fileName || (fileUnqId ? initialFileName || t('messages.content.attachedImage') : '');
 
   return (
+    <ImageFilePicker
+      fileName={shownName}
+      extensions={extensions}
+      disabled={disabled}
+      uploading={uploading}
+      onPick={handlePick}
+      buttonLabel={t('content.uploadFile')}
+    />
+  );
+}
+
+interface ImageFilePickerProps {
+  fileName: string;
+  extensions: string[];
+  disabled?: boolean;
+  uploading?: boolean;
+  onPick: (file: File) => void;
+  buttonLabel: string;
+}
+
+export function ImageFilePicker({
+  fileName,
+  extensions,
+  disabled,
+  uploading,
+  onPick,
+  buttonLabel,
+}: ImageFilePickerProps) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+
+  return (
     <>
       <input
         ref={input}
         type="file"
         accept={extensions.map((ext) => `.${ext}`).join(',')}
         hidden
-        onChange={(e) => void handlePick(e.target.files)}
+        disabled={disabled || uploading}
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          if (file) onPick(file);
+        }}
       />
       <TextInput
-        value={shownName}
+        value={fileName}
         placeholder={t('messages.content.attachFilePlaceholder')}
         readOnly
         disabled={disabled}
@@ -81,7 +114,7 @@ export default function ImageUploadField({
         loading={uploading}
         onClick={() => input.current?.click()}
       >
-        {t('content.uploadFile')}
+        {buttonLabel}
       </SysButton>
     </>
   );

@@ -59,7 +59,12 @@ const MAX_LENGTH: Record<FieldKey, number> = {
 };
 const EMAIL = z.email();
 // Allow international prefixes, local formatting and optional extensions.
-const PHONE_PATTERN = /^\+?[\d\s()./-]*\d[\d\s()./-]*(?:(?:ext\.?|x|#)\s*\d+)?$/i;
+const PHONE_PATTERN = /^\+?\d(?:[\s./-]*\d)*(?:\s*(?:ext\.?|x|#)\s*\d+)?$/i;
+
+function isValidPhone(value: string) {
+  const number = value.replace(/\((\+?\d[\d\s./-]*)\)/g, '$1');
+  return PHONE_PATTERN.test(number);
+}
 
 function toState(d: AboutDirections): FormState {
   return {
@@ -130,12 +135,20 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
     clearError(key);
   };
 
+  const withinLimit = (key: FieldKey, value: string) => {
+    const max = MAX_LENGTH[key];
+    if (value.length <= max) return true;
+    setError(key, t('messages.content.directions.maxLength', { max }));
+    return false;
+  };
+
   const findLocation = () => {
     const query = values.mapLocation.trim() || values.addressVn.trim();
     if (!query) {
       setError('mapLocation', t('messages.content.directions.mapLocationRequired'));
       return;
     }
+    if (!withinLimit('mapLocation', query)) return;
     if (!values.mapLocation.trim()) patch('mapLocation', query);
     // Reload the frame even when the same location is requested again.
     setPreview((prev) => ({ query, revision: prev.revision + 1 }));
@@ -150,8 +163,9 @@ function DirectionsForm({ directions }: { directions: AboutDirections }) {
         setError(key, t('messages.sys.fieldRequired', { label }));
         valid = false;
       }
+      if (!withinLimit(key, values[key].trim())) valid = false;
     });
-    if (values.phone.trim() && !PHONE_PATTERN.test(values.phone.trim())) {
+    if (values.phone.trim() && !isValidPhone(values.phone.trim())) {
       setError('phone', t('messages.content.directions.phoneInvalid'));
       valid = false;
     }
