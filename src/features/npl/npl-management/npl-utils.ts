@@ -1,11 +1,9 @@
 import type { BadgeTone } from '@/components/common/sys-ui/SysListUi';
-import type { NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
+import type { NplCreditor as NplBranch, NplDetail, NplItem, NplSearch } from '@/api/npl/npl-api';
 import { ALL } from '@/config/sys-constants';
+import i18n from '@/lib/i18n';
 import { NPL_FIELDS, PLATFORM_TERM_GROUP } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
-
-export const NPL_TITLE = 'NPL Management';
-export const NPL_BREADCRUMB = ['NPL Information Management', NPL_TITLE];
 
 /** Register/edit and detail popups: 1200px wide, 210px label cells (design). */
 export const NPL_POPUP_WIDTH = 1200;
@@ -21,11 +19,17 @@ export const COLLATERAL_MENU = 'A04030000';
 export const UNDER_CONTRACT = 'UC';
 export const SOLD = 'SD';
 
-/** Also the Collateral Asset Status (CLTR_AST_STTS_CD). */
+/** Also the Collateral Asset Status (CLTR_AST_STTS_CD). Getters: the text is looked up each time it is rendered. */
 export const NPL_STATUS: Record<string, string> = {
-  SA: 'On Sale',
-  [UNDER_CONTRACT]: 'Under Contract',
-  [SOLD]: 'Sale Completed',
+  get SA() {
+    return i18n.t('npl.management.statuses.SA');
+  },
+  get [UNDER_CONTRACT]() {
+    return i18n.t('npl.management.statuses.UC');
+  },
+  get [SOLD]() {
+    return i18n.t('npl.management.statuses.SD');
+  },
 };
 
 /** NPL_AST_SE_CD: labels come from the code group. */
@@ -35,11 +39,21 @@ export const MEMBER_REGISTERED = 'M';
 
 export type DisclosureStatus = 'before' | 'open' | 'suspended' | 'sold';
 
-export const DISCLOSURE_STATUS: Record<DisclosureStatus, { label: string; tone: BadgeTone }> = {
-  before: { label: 'Before Disclosure', tone: 'gray' },
-  open: { label: 'In Disclosure', tone: 'blue' },
-  suspended: { label: 'Disclosure Suspended', tone: 'red' },
-  sold: { label: 'Sale Completed', tone: 'orange' },
+const disclosure = (status: DisclosureStatus, tone: BadgeTone) => ({
+  tone,
+  /** Looked up each time it is rendered, in the current language. */
+  get label(): string {
+    return i18n.t(`npl.management.disclosureStatuses.${status}`);
+  },
+});
+export const DISCLOSURE_STATUS: Record<
+  DisclosureStatus,
+  { readonly label: string; tone: BadgeTone }
+> = {
+  before: disclosure('before', 'gray'),
+  open: disclosure('open', 'blue'),
+  suspended: disclosure('suspended', 'red'),
+  sold: disclosure('sold', 'orange'),
 };
 
 /** EXPSR_STTS_CD. */
@@ -194,6 +208,8 @@ export function toNplValues(npl: NplDetail, codes: NplCodes = {}): NplValues {
     penalty: text(npl.pnlt),
     unpaidFees: text(npl.otspyFee),
     unpaidInt: text(npl.otspyIntAmt),
+    duesTotal: text(npl.tintPnltOtspyFee),
+    appraisalAmt: text(npl.bndEvlAmt),
     internalClass: label('internalClass', npl.evaluation?.bndClsfGrdCd),
     cicClass: label('cicClass', npl.cicClsCd),
     resolutionPlan: label('resolutionPlan', npl.bndPrcsMsrsCd),
@@ -221,6 +237,17 @@ export interface CreditorValue {
   memberCd?: string;
 }
 
+/** Creditor of a branch picked in Creditor Search (or found from a document). */
+export function creditorOfBranch(branch: NplBranch): CreditorValue {
+  return {
+    branchNm: [branch.fnstNm, branch.fnstBrnchNm].filter(Boolean).join(' - '),
+    branchCd: String(branch.fnstBrnchCd),
+    crdtrCd: String(branch.fnstCd),
+    memberNm: branch.fnstNm,
+    memberCd: String(branch.fnstCd),
+  };
+}
+
 export function toCreditor(npl: NplDetail): CreditorValue | null {
   const creditor = npl.creditors?.[0];
   if (!creditor) return null;
@@ -235,7 +262,7 @@ export function toCreditor(npl: NplDetail): CreditorValue | null {
 }
 
 export const debtorType = (code?: string) =>
-  code ? (code === 'P' ? 'Individual' : 'Corporate') : '-';
+  code ? i18n.t(`npl.management.debtorTypes.${code === 'P' ? 'P' : 'O'}`) : '-';
 
 /** Order of rows sorted on the screen; empty values come first. */
 export const compareText = (a?: string, b?: string) => (a ?? '').localeCompare(b ?? '');

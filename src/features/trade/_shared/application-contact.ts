@@ -6,6 +6,18 @@ export type Contact = Pick<
   'telCtrCd' | 'telNo' | 'mctpvCd' | 'distCd' | 'adrDtl'
 >;
 
+/** Changes against the stored application after an edit; a value equal to the stored one is no change. */
+export function mergeContact(
+  detail: Partial<Record<keyof Contact, unknown>>,
+  changes: Contact,
+  value: Contact,
+): Contact {
+  const next = { ...changes, ...value };
+  for (const key of Object.keys(next) as (keyof Contact)[])
+    if (next[key] === detail[key]) delete next[key];
+  return next;
+}
+
 export function contactError(contact: Contact): string | undefined {
   if (contact.telCtrCd !== undefined && !/^\+?\d{1,5}$/.test(contact.telCtrCd))
     return i18n.t('messages.trade.countryCodeInvalid');

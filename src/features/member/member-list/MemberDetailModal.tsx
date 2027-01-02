@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import FileTypeIcon from '@/components/common/file/FileTypeIcon';
+import { paperclip } from '@/assets/images';
 import ActionButton from '@/components/common/actions/ActionButton';
 import AppTooltip from '@/components/common/tooltip/AppTooltip';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
@@ -9,7 +9,7 @@ import TextArea from '@/components/inputs/TextArea';
 import dayjs from 'dayjs';
 import { useMenuPermission } from '@/hooks/use-menu-permission';
 import { useNotify } from '@/hooks/use-notify';
-import { errorMessage } from '@/utils/system-utils';
+import { errorMessage, roleName } from '@/utils/system-utils';
 import { buildFeeHistoryRows } from './member-fee-history';
 import { useMemberFeePayments } from './use-member-fee';
 import type {
@@ -20,7 +20,7 @@ import type {
 import type { ApprovalCandidate } from '@/api/member/member-approval-api';
 import { DELETION_BLOCK_REASONS } from '@/api/member/member-deletion-api';
 
-import type { MemberItem, MemberStatus } from './member.types';
+import type { MemberGrade, MemberItem, MemberStatus, MemberType } from './member.types';
 import {
   memberDetailStatus,
   useMemberDetail,
@@ -37,7 +37,7 @@ import {
   useRequestMemberRestoration,
   useRestorationApprovers,
 } from './use-member-deletion';
-import styles from './member-detail-modal.module.scss';
+import styles from './member-detail-view.module.scss';
 
 interface MemberDetailModalProps {
   visible: boolean;
@@ -45,6 +45,8 @@ interface MemberDetailModalProps {
   onClose: () => void;
   onStatusChange?: (memberId: string, newAccountStatus: MemberItem['accountStatus']) => void;
   onApprovalChange?: (memberId: string, newApprovalStatus: MemberItem['approvalStatus']) => void;
+  /** Suspended or unsuspended: the reloaded list shows the new status. */
+  onSuspensionChange?: (memberId: string) => void;
   onEdit?: (member: MemberItem) => void;
   /** View only (opened from Approval Management): no write actions, the footer shows [Close] only. */
   readOnly?: boolean;
@@ -58,21 +60,21 @@ function formatDateHyphen(val?: string, fallback = '-'): string {
   return d.isValid() ? d.format('DD-MM-YYYY') : val;
 }
 
-function formatDeadline(val?: string): { text: string; isDanger: boolean } {
+function formatDeadline(val?: string): { text: string; isDanger: boolean; isOverdue: boolean } {
   const formatted = formatDateHyphen(val);
-  if (formatted === '-') return { text: '-', isDanger: false };
+  if (formatted === '-') return { text: '-', isDanger: false, isOverdue: false };
   const [d, m, y] = formatted.split('-');
   const target = dayjs(`${y}-${m}-${d}`);
-  if (!target.isValid()) return { text: formatted, isDanger: false };
+  if (!target.isValid()) return { text: formatted, isDanger: false, isOverdue: false };
   const diffDays = target.startOf('day').diff(dayjs().startOf('day'), 'day');
   const label = diffDays >= 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`;
-  return { text: `${formatted} (${label})`, isDanger: diffDays <= 3 };
+  return { text: `${formatted} (${label})`, isDanger: diffDays <= 3, isOverdue: diffDays < 0 };
 }
 
 function approverOptions(approvers: ApprovalCandidate[]) {
   return approvers.map((a) => ({
     value: a.empNo,
-    label: `${a.empNm} (${a.empNo})${a.roleNm ? ` · ${a.roleNm}` : ''}`,
+    label: `${a.empNm} (${a.empNo})${a.roleNm ? ` · ${roleName(a.roleNm)}` : ''}`,
   }));
 }
 
@@ -92,6 +94,7 @@ function PendingRequestPanel({
   deciding: boolean;
   onDecide: (approve: boolean, text: string) => Promise<boolean>;
 }) {
+  const { t } = useTranslation();
   const [text, setText] = useState('');
   const decide = async (approve: boolean) => {
     if (await onDecide(approve, text.trim())) setText('');
@@ -100,22 +103,24 @@ function PendingRequestPanel({
     <div className={styles.restorePanel}>
       <div>
         <strong>{title}</strong>
-        {` by ${request.requesterNm || request.requesterEmpNo || '-'}`}
-        {request.requestedAt ? ` on ${dayjs(request.requestedAt).format('DD-MM-YYYY HH:mm')}` : ''}
-        {` · approver ${request.approverNm || request.approverEmpNo || '-'}`}
+        {` ${t('member.detail.requestedBy', { name: request.requesterNm || request.requesterEmpNo || '-' })}`}
+        {request.requestedAt
+          ? ` ${t('member.detail.requestedOn', { date: dayjs(request.requestedAt).format('DD-MM-YYYY HH:mm') })}`
+          : ''}
+        {` · ${t('member.detail.requestApprover', { name: request.approverNm || request.approverEmpNo || '-' })}`}
       </div>
       {canDecide && (
         <div className={styles.restoreDecision}>
           <TextArea
             rows={2}
             maxLength={500}
-            placeholder="Comment (required to reject)"
+            placeholder={t('member.detail.decisionPlaceholder')}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
           <div className={styles.restoreDecisionButtons}>
             <ActionButton action="cancel" disabled={deciding} onClick={() => void decide(false)}>
-              Reject
+              {t('member.detail.reject')}
             </ActionButton>
             <ActionButton
               intent="primary"
@@ -135,11 +140,37 @@ function PendingRequestPanel({
 function getStatusClass(status?: MemberStatus): string {
   if (!status) return '';
   if (status === 'Active') return styles.statusActive;
-  if (status === 'Pending Approval' || status === 'Supplement Requested')
-    return styles.statusPending;
+  if (status === 'Pending Approval') return styles.statusPending;
   if (status === 'Rejected') return styles.statusRejected;
+  if (status === 'Suspended') return styles.statusSuspended;
   if (status === 'Deleted') return styles.statusDeleted;
   return styles.statusLocked;
+}
+
+/** Shared 6-column grid, so the borders line up across every section. */
+function DetailColumns() {
+  return (
+    <colgroup>
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+      <col className={styles.labelCol} />
+      <col />
+    </colgroup>
+  );
+}
+
+function SectionHeader({ no, title, extra }: { no: number; title: string; extra?: ReactNode }) {
+  return (
+    <div className={styles.sectionHeader}>
+      <div className={styles.sectionHeaderTitle}>
+        <span className={styles.sectionBadge}>{no}</span>
+        <span className={styles.sectionTitle}>{title}</span>
+      </div>
+      {extra}
+    </div>
+  );
 }
 
 function AttachmentRows({
@@ -149,10 +180,11 @@ function AttachmentRows({
   files?: MemberAttachmentDto[];
   onPreview: (file: MemberAttachmentDto) => void;
 }) {
+  const { t } = useTranslation();
   if (!files || files.length === 0) return null;
   return (
     <tr>
-      <td className={styles.labelCell}>Attachments</td>
+      <td className={styles.labelCell}>{t('member.form.attachments')}</td>
       <td className={styles.valueCell} colSpan={5}>
         <div className={styles.attachmentsList}>
           {files.map((file, idx) => (
@@ -165,8 +197,14 @@ function AttachmentRows({
                 onPreview(file);
               }}
             >
-              <FileTypeIcon name={file.fileNm || ''} size={16} />
-              <span>{file.fileNm || 'Attachment'}</span>
+              <img
+                src={paperclip}
+                alt=""
+                width={16}
+                height={16}
+                className={styles.attachmentIcon}
+              />
+              <span>{file.fileNm || t('member.form.attachment')}</span>
             </a>
           ))}
         </div>
@@ -186,51 +224,33 @@ function AddressTable({
   files?: MemberAttachmentDto[];
   onPreview?: (file: MemberAttachmentDto) => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <>
+    <div className={styles.subSectionBlock}>
       <div className={styles.subSectionTitle}>{title}</div>
       <div className={styles.tableContainer}>
         <table className={styles.detailTable}>
+          <DetailColumns />
           <tbody>
             <tr>
-              <td className={styles.labelCell}>Province / City</td>
+              <td className={styles.labelCell}>{t('member.form.provinceCity')}</td>
               <td className={styles.valueCell}>{address?.mctpvNm || '-'}</td>
-              <td className={styles.labelCell}>District</td>
-              <td className={styles.valueCell}>{address?.distNm || '-'}</td>
+              <td className={styles.labelCell}>{t('member.form.district')}</td>
+              <td className={styles.valueCell} colSpan={3}>
+                {address?.distNm || '-'}
+              </td>
             </tr>
             <tr>
-              <td className={styles.labelCell}>Detailed Address</td>
-              <td className={styles.valueCell} colSpan={3}>
+              <td className={styles.labelCell}>{t('member.form.detailedAddress')}</td>
+              <td className={styles.valueCell} colSpan={5}>
                 {address?.daddr || '-'}
               </td>
             </tr>
-            {files && files.length > 0 && onPreview && (
-              <tr>
-                <td className={styles.labelCell}>Attachments</td>
-                <td className={styles.valueCell} colSpan={3}>
-                  <div className={styles.attachmentsList}>
-                    {files.map((file, idx) => (
-                      <a
-                        key={file.fileUnqId || idx}
-                        href={file.previewUrl || file.downloadUrl || '#'}
-                        className={styles.attachmentItem}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onPreview(file);
-                        }}
-                      >
-                        <FileTypeIcon name={file.fileNm || ''} size={16} />
-                        <span>{file.fileNm || 'Attachment'}</span>
-                      </a>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-            )}
+            {onPreview && <AttachmentRows files={files} onPreview={onPreview} />}
           </tbody>
         </table>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -239,16 +259,19 @@ export default function MemberDetailModal({
   member,
   onClose,
   onStatusChange,
+  onSuspensionChange,
   onEdit,
   readOnly = false,
 }: MemberDetailModalProps) {
   const { t } = useTranslation();
   const { toast, dialog } = useNotify();
   const { canWrite } = useMenuPermission();
+  const editable = !readOnly && canWrite;
 
   // Sub-modals state
   const [suspendModalOpen, setSuspendModalOpen] = useState(false);
   const [suspendReason, setSuspendReason] = useState('');
+  const [suspendReasonError, setSuspendReasonError] = useState('');
   const suspension = useMemberSuspension();
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteReason, setDeleteReason] = useState('');
@@ -279,23 +302,23 @@ export default function MemberDetailModal({
   const sgdnMbrCode = apiDetail?.basic?.sgdnMbrCd || member.sgdnMemberCode || '-';
 
   const typeCd = (apiDetail?.basic?.mbrTypeCd || apiDetail?.mbrTypeCd || '').toUpperCase();
-  const memberTypeLabel =
+  const memberType: MemberType =
     typeCd === 'O' || member.memberType === 'Organization'
       ? 'Organization'
       : typeCd === 'F' || member.memberType === 'Foreigner'
         ? 'Foreigner'
-        : 'Individual';
-  const isOrganization = memberTypeLabel === 'Organization';
-  const isForeigner = memberTypeLabel === 'Foreigner';
+        : 'General';
+  const isOrganization = memberType === 'Organization';
+  const isForeigner = memberType === 'Foreigner';
 
   const grdCd = (apiDetail?.basic?.mbrGrdCd || '').toUpperCase();
-  const memberGradeLabel =
+  const memberGrade: MemberGrade =
     grdCd === 'F' || member.memberGrade === 'Full'
-      ? 'Full Member'
+      ? 'Full'
       : grdCd === 'G' || member.memberGrade === 'General'
-        ? 'General Member'
-        : 'Temporary Member';
-  const isTemporary = memberGradeLabel === 'Temporary Member';
+        ? 'General'
+        : 'Temporary';
+  const isTemporary = memberGrade === 'Temporary';
 
   // The detail decides; the opening screen may not know the status (approval and trade popups)
   const statusValue: MemberStatus | undefined =
@@ -314,15 +337,18 @@ export default function MemberDetailModal({
   const isRejected = statusValue === 'Rejected';
   const memberSttsCd = (apiDetail?.basic?.mbrSttsCd || apiDetail?.mbrSttsCd || '').toUpperCase();
   const isSuspended = !isDeleted && memberSttsCd === 'B';
-  const canSuspend = !readOnly && canWrite && statusValue === 'Active' && memberSttsCd === 'S';
+  const canSuspend = editable && statusValue === 'Active' && memberSttsCd === 'S';
 
-  const signUpChannel = member.signUpChannel || '-';
-  const isOffline = signUpChannel === 'Offline';
+  const channelCd = apiDetail?.basic?.mbrJoinChnlCd;
+  const signUpChannel =
+    channelCd === 'ON' ? 'Online' : channelCd === 'OFF' ? 'Offline' : member.signUpChannel || '-';
 
   const approvalDate = isTemporary
     ? '-'
     : formatDateHyphen(apiDetail?.basic?.aprvDt || member.approvalDate);
-  const termsAgreementDate = formatDateHyphen(apiDetail?.basic?.aplyDt || member.applicationDate);
+  const termsAgreementDate = formatDateHyphen(
+    apiDetail?.basic?.trmsAgreDt || apiDetail?.basic?.aplyDt || member.applicationDate,
+  );
   const staffInCharge = apiDetail?.basic?.officerNm || member.assignee || '-';
   const rejectionReason = apiDetail?.basic?.splmntRqstCn || '-';
   const paymentDeadline = formatDeadline(
@@ -343,6 +369,8 @@ export default function MemberDetailModal({
     ? `${phonePrefix}${apiDetail.account.telno}`
     : member.phone || '-';
   const emailAddress = apiDetail?.account?.emlAddr || member.email || '-';
+  // Not in the generated types yet (regenerate with `pnpm api:generate`)
+  const faxNumber = (apiDetail?.account as { faxNo?: string } | undefined)?.faxNo || '-';
 
   // Individual / Foreigner ID Info
   const idType = apiDetail?.identity?.uiiSeNm || apiDetail?.identity?.uiiSeCd || '-';
@@ -390,15 +418,14 @@ export default function MemberDetailModal({
   const handleSubmitSuspend = async () => {
     const reason = suspendReason.trim();
     if (!reason) {
-      toast.error(t('messages.member.detail.suspensionReasonRequired'));
+      setSuspendReasonError(t('messages.member.detail.suspensionReasonRequired'));
       return;
     }
     try {
       await suspension.mutateAsync({ mbrNo, reason });
       toast.success(t('messages.member.detail.suspended'));
       setSuspendModalOpen(false);
-      // The popup shows the list row it was opened with: close it so the refreshed list shows the new status
-      onClose();
+      onSuspensionChange?.(member.id);
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -408,11 +435,12 @@ export default function MemberDetailModal({
     dialog.confirm({
       title: t('member.suspension.unsuspend'),
       content: t('messages.member.detail.unsuspendConfirm'),
+      okText: t('member.suspension.unsuspend'),
       onOk: async () => {
         try {
           await suspension.mutateAsync({ mbrNo });
           toast.success(t('messages.member.detail.unsuspended'));
-          onClose();
+          onSuspensionChange?.(member.id);
         } catch (error) {
           toast.error(errorMessage(error));
         }
@@ -431,7 +459,11 @@ export default function MemberDetailModal({
   };
 
   const handleOpenDelete = () => {
-    setDeleteReason('');
+    setDeleteReason(
+      hasPaymentDeadline && paymentDeadline.isOverdue
+        ? t('messages.member.detail.deadlinePassedReason')
+        : '',
+    );
     setDeleteApprover(undefined);
     setDeleteModalOpen(true);
   };
@@ -527,17 +559,24 @@ export default function MemberDetailModal({
 
   return (
     <>
-      <Popup open={visible} onCancel={onClose} width={1200} title="Member Details" footer={null}>
+      <Popup
+        open={visible}
+        onCancel={onClose}
+        width={1200}
+        title={t('member.detail.title')}
+        footer={null}
+        className={styles.detailPopup}
+      >
         <div className={styles.modalContent}>
           {/* Header */}
           <div className={styles.modalHeaderRow}>
-            <h1 className={styles.modalTitle}>Member Details</h1>
-            {!readOnly && isDeleted && restoreState === 'restorable' && (
+            <h1 className={styles.modalTitle}>{t('member.detail.title')}</h1>
+            {editable && isDeleted && restoreState === 'restorable' && (
               <ActionButton intent="secondary" appearance="filled" onClick={handleOpenRestore}>
-                Restore
+                {t('member.detail.restore')}
               </ActionButton>
             )}
-            {!readOnly && isDeleted && restoreState !== 'restorable' && (
+            {editable && isDeleted && restoreState !== 'restorable' && (
               <span className={styles.restoreHint}>
                 {restoreState === 'pending'
                   ? t('messages.member.detail.restorePendingHint')
@@ -548,10 +587,10 @@ export default function MemberDetailModal({
 
           {isDeleted && pendingRestoration && (
             <PendingRequestPanel
-              title="Restoration requested"
+              title={t('member.detail.restorationRequested')}
               request={pendingRestoration}
               canDecide={!readOnly && canDecideRestoration}
-              approveText="Approve Restoration"
+              approveText={t('member.detail.approveRestoration')}
               deciding={decideRequest.isPending}
               onDecide={(approve, text) =>
                 handleDecide(pendingRestoration, approve, text, {
@@ -564,10 +603,10 @@ export default function MemberDetailModal({
 
           {deletionRequest && (
             <PendingRequestPanel
-              title="Deletion requested"
+              title={t('member.detail.deletionRequested')}
               request={deletionRequest}
               canDecide={!readOnly && canDecideDeletion}
-              approveText="Approve Deletion"
+              approveText={t('member.detail.approveDeletion')}
               deciding={decideRequest.isPending}
               onDecide={(approve, text) =>
                 handleDecide(deletionRequest, approve, text, {
@@ -582,80 +621,84 @@ export default function MemberDetailModal({
             <div className={styles.modalBodyScroll}>
               {/* ── 1. Basic Information ────────────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>1</span>
-                  <span className={styles.sectionTitle}>Basic Information</span>
-                </div>
+                <SectionHeader no={1} title={t('member.form.basicInformation')} />
                 <div className={styles.tableContainer}>
                   <table className={styles.detailTable}>
+                    <DetailColumns />
                     <tbody>
                       <tr>
-                        <td className={styles.labelCell}>Member Code</td>
+                        <td className={styles.labelCell}>{t('member.columns.memberCode')}</td>
                         <td className={styles.valueCell}>{mbrNo}</td>
-                        <td className={styles.labelCell}>SGDN Member Code</td>
+                        <td className={styles.labelCell}>{t('member.columns.sgdnMemberCode')}</td>
                         <td className={styles.valueCell}>{sgdnMbrCode}</td>
-                        <td className={styles.labelCell}>Member Type</td>
-                        <td className={styles.valueCell}>{memberTypeLabel}</td>
+                        <td className={styles.labelCell}>{t('member.columns.memberType')}</td>
+                        <td className={styles.valueCell}>{t(`member.types.${memberType}`)}</td>
                       </tr>
                       <tr>
-                        <td className={styles.labelCell}>Member Grade</td>
-                        <td className={styles.valueCell}>{memberGradeLabel}</td>
-                        <td className={styles.labelCell}>Status</td>
+                        <td className={styles.labelCell}>{t('member.columns.memberGrade')}</td>
+                        <td className={styles.valueCell}>{t(`member.grades.${memberGrade}`)}</td>
+                        <td className={styles.labelCell}>{t('member.columns.status')}</td>
                         <td className={styles.valueCell}>
                           <div className={styles.inlineGroup}>
                             <span
                               className={`${styles.statusLabel} ${getStatusClass(statusValue)}`}
                             >
-                              {statusValue ?? '-'}
+                              {statusValue ? t(`member.statuses.${statusValue}`) : '-'}
                             </span>
-                            {!readOnly && isLocked && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={isUnlocking}
+                            {editable && isLocked && (
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
+                                loading={isUnlocking}
                                 onClick={handleUnlock}
                               >
-                                Unlock
-                              </button>
+                                {t('member.detail.unlock')}
+                              </ActionButton>
                             )}
                             {canSuspend && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
                                 onClick={() => {
                                   setSuspendReason('');
+                                  setSuspendReasonError('');
                                   setSuspendModalOpen(true);
                                 }}
                               >
                                 {t('member.suspension.suspend')}
-                              </button>
+                              </ActionButton>
                             )}
-                            {!readOnly && canWrite && isSuspended && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={suspension.isPending}
+                            {editable && isSuspended && (
+                              <ActionButton
+                                intent="quaternary"
+                                appearance="outlined"
+                                className={styles.statusActionBtn}
+                                loading={suspension.isPending}
                                 onClick={handleUnsuspend}
                               >
                                 {t('member.suspension.unsuspend')}
-                              </button>
+                              </ActionButton>
                             )}
                           </div>
                         </td>
-                        <td className={styles.labelCell}>Sign-up Channel</td>
-                        <td className={styles.valueCell}>{signUpChannel}</td>
+                        <td className={styles.labelCell}>{t('member.columns.signUpChannel')}</td>
+                        <td className={styles.valueCell}>
+                          {signUpChannel === '-' ? '-' : t(`member.list.channels.${signUpChannel}`)}
+                        </td>
                       </tr>
                       <tr>
-                        <td className={styles.labelCell}>Approval Date</td>
+                        <td className={styles.labelCell}>{t('member.columns.approvalDate')}</td>
                         <td className={styles.valueCell}>{approvalDate}</td>
-                        <td className={styles.labelCell}>Terms Agreement Date</td>
+                        <td className={styles.labelCell}>{t('member.form.termsAgreementDate')}</td>
                         <td className={styles.valueCell}>{termsAgreementDate}</td>
-                        <td className={styles.labelCell}>Staff in Charge</td>
+                        <td className={styles.labelCell}>{t('member.columns.staffInCharge')}</td>
                         <td className={styles.valueCell}>{staffInCharge}</td>
                       </tr>
                       {isRejected && (
                         <tr>
-                          <td className={styles.labelCell}>Rejection Reason</td>
+                          <td className={styles.labelCell}>{t('member.form.rejectionReason')}</td>
                           <td className={styles.valueCell} colSpan={5}>
                             {rejectionReason}
                           </td>
@@ -667,16 +710,10 @@ export default function MemberDetailModal({
                             <td className={styles.labelCell}>
                               {t('member.suspension.suspendedDate')}
                             </td>
-                            <td className={styles.valueCell}>
+                            <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.basic?.sspnDt
                                 ? dayjs(apiDetail.basic.sspnDt).format('DD-MM-YYYY HH:mm')
                                 : '-'}
-                            </td>
-                            <td className={styles.labelCell}>
-                              {t('member.suspension.processedBy')}
-                            </td>
-                            <td className={styles.valueCell} colSpan={3}>
-                              {apiDetail?.basic?.sspnEmpNm || '-'}
                             </td>
                           </tr>
                           <tr>
@@ -685,11 +722,19 @@ export default function MemberDetailModal({
                               {apiDetail?.basic?.sspnRsn || '-'}
                             </td>
                           </tr>
+                          <tr>
+                            <td className={styles.labelCell}>
+                              {t('member.suspension.processedBy')}
+                            </td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {apiDetail?.basic?.sspnEmpNm || '-'}
+                            </td>
+                          </tr>
                         </>
                       )}
                       {hasPaymentDeadline && (
                         <tr>
-                          <td className={styles.labelCell}>Payment Deadline</td>
+                          <td className={styles.labelCell}>{t('member.detail.paymentDeadline')}</td>
                           <td className={styles.valueCell} colSpan={5}>
                             <span
                               className={
@@ -704,26 +749,28 @@ export default function MemberDetailModal({
                       {isDeleted && (
                         <>
                           <tr>
-                            <td className={styles.labelCell}>Deleted Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)}
+                            <td className={styles.labelCell}>
+                              {t('member.detail.deletedRetentionDate')}
                             </td>
-                            <td className={styles.labelCell}>Retention End Date</td>
-                            <td className={styles.valueCell}>
-                              {formatDateHyphen(
-                                apiDetail?.deletion?.rtnEndDt || member.retentionEndDate,
-                              )}
-                            </td>
-                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
-                            <td className={styles.labelCell}>Requester / Approver</td>
-                            <td className={styles.valueCell}>
-                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${formatDateHyphen(apiDetail?.deletion?.delDt || member.deletedDate)} / ${formatDateHyphen(apiDetail?.deletion?.rtnEndDt || member.retentionEndDate)}`}
                             </td>
                           </tr>
                           <tr>
-                            <td className={styles.labelCell}>Deletion Reason</td>
+                            <td className={styles.labelCell}>
+                              {t('member.detail.deletionReason')}
+                            </td>
                             <td className={styles.valueCell} colSpan={5}>
                               {apiDetail?.deletion?.delRsn || '-'}
+                            </td>
+                          </tr>
+                          <tr>
+                            {/* Deletions since 2026-11-22 have no approver; the requester is the deleting officer */}
+                            <td className={styles.labelCell}>
+                              {t('member.detail.requesterApprover')}
+                            </td>
+                            <td className={styles.valueCell} colSpan={5}>
+                              {`${apiDetail?.deletion?.requesterNm || '-'} / ${apiDetail?.deletion?.approverNm || '-'}`}
                             </td>
                           </tr>
                         </>
@@ -735,78 +782,107 @@ export default function MemberDetailModal({
 
               {/* ── 2. Membership Information ───────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>2</span>
-                  <span className={styles.sectionTitle}>Membership Information</span>
-                </div>
-                <div className={styles.subSectionTitle}>Payment History</div>
-                <div className={styles.tableContainer}>
-                  {paymentHistoryRows.length > 0 ? (
+                <SectionHeader no={2} title={t('member.form.membershipInformation')} />
+                <div className={styles.subSectionBlock}>
+                  <div className={styles.subSectionTitle}>{t('member.form.paymentHistory')}</div>
+                  <div className={styles.tableContainer}>
                     <table className={styles.historyTable}>
+                      <colgroup>
+                        <col className={styles.historyColNo} />
+                        <col className={styles.historyColType} />
+                        <col />
+                        <col className={styles.historyColDate} />
+                      </colgroup>
                       <thead>
                         <tr>
-                          <th className="w-[60px]">No</th>
-                          <th className="w-[140px]">Type</th>
-                          <th>Membership Period</th>
-                          <th className="w-[160px]">Payment Date</th>
+                          <th>{t('member.columns.no')}</th>
+                          <th>{t('member.form.paymentType')}</th>
+                          <th>{t('member.form.membershipPeriod')}</th>
+                          <th>{t('member.form.paymentDate')}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {paymentHistoryRows.map((row) => (
                           <tr key={row.no}>
-                            <td className="text-center">{row.no}</td>
-                            <td className="text-center">{row.type}</td>
-                            <td className="text-center">
-                              <span>{`${row.startDate} ~ ${row.endDate}`}</span>
-                              {row.isCurrent && (
-                                <span className={styles.currentBadge}>Current</span>
-                              )}
+                            <td className={styles.historyCellCenter}>{row.no}</td>
+                            <td className={styles.historyCellLeft}>
+                              {t(`member.memberships.${row.type}`)}
                             </td>
-                            <td className="text-center">{row.paymentDate}</td>
+                            <td className={styles.historyCellLeft}>
+                              <span className={styles.historyPeriodCell}>
+                                <span
+                                  className={
+                                    row.isCurrent ? styles.historyPeriodCurrent : undefined
+                                  }
+                                >
+                                  {`${row.startDate} ~ ${row.endDate}`}
+                                </span>
+                                {row.isCurrent && (
+                                  <span className={styles.currentBadge}>
+                                    {t('member.form.currentPeriod')}
+                                  </span>
+                                )}
+                              </span>
+                            </td>
+                            <td className={styles.historyCellCenter}>{row.paymentDate}</td>
                           </tr>
                         ))}
+                        {paymentHistoryRows.length === 0 && (
+                          <tr>
+                            <td colSpan={4} className={styles.emptyHistoryCell}>
+                              {t('messages.member.form.noMembershipHistory')}
+                            </td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
-                  ) : (
-                    <div className={styles.emptyHistory}>No membership history.</div>
-                  )}
+                  </div>
                 </div>
               </div>
 
               {/* ── 3. Account Information ──────────────────────────────────── */}
               <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                  <span className={styles.sectionBadge}>{sectionAccountNum}</span>
-                  <span className={styles.sectionTitle}>
-                    {isOrganization
-                      ? 'Account Information (Contact Person)'
-                      : 'Account Information'}
-                  </span>
-                </div>
+                <SectionHeader
+                  no={sectionAccountNum}
+                  title={
+                    isOrganization
+                      ? t('member.form.accountInformationContact')
+                      : t('member.form.accountInformation')
+                  }
+                  extra={
+                    editable &&
+                    apiDetail?.basic?.tempPasswordResendable && (
+                      <ActionButton
+                        intent="quaternary"
+                        appearance="outlined"
+                        className={styles.sectionActionBtn}
+                        loading={isResending}
+                        onClick={handleResendTempPassword}
+                      >
+                        {t('member.form.resendTempPassword')}
+                      </ActionButton>
+                    )
+                  }
+                />
                 <div className={styles.tableContainer}>
                   <table className={styles.detailTable}>
+                    <DetailColumns />
                     <tbody>
                       <tr>
-                        <td className={styles.labelCell}>Login ID</td>
-                        <td className={styles.valueCell}>
-                          <div className={styles.inlineGroup}>
-                            <span>{loginId}</span>
-                            {!readOnly && isOffline && !isDeleted && (
-                              <button
-                                type="button"
-                                className={styles.inlineActionBtn}
-                                disabled={isResending}
-                                onClick={handleResendTempPassword}
-                              >
-                                Resend Temporary Password
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                        <td className={styles.labelCell}>Phone Number</td>
+                        <td className={styles.labelCell}>{t('member.columns.loginId')}</td>
+                        <td className={styles.valueCell}>{loginId}</td>
+                        <td className={styles.labelCell}>{t('member.columns.phone')}</td>
                         <td className={styles.valueCell}>{phoneNumber}</td>
-                        <td className={styles.labelCell}>Email Address</td>
+                        <td className={styles.labelCell}>{t('member.form.emailAddress')}</td>
                         <td className={styles.valueCell}>{emailAddress}</td>
+                      </tr>
+                      <tr>
+                        <td className={styles.labelCell}>{t('member.form.faxNumber')}</td>
+                        <td className={styles.valueCell}>{faxNumber}</td>
+                        <td className={styles.labelCell} />
+                        <td className={styles.valueCell} />
+                        <td className={styles.labelCell} />
+                        <td className={styles.valueCell} />
                       </tr>
                     </tbody>
                   </table>
@@ -817,55 +893,57 @@ export default function MemberDetailModal({
               {!isOrganization ? (
                 <>
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>{sectionNextNum}</span>
-                      <span className={styles.sectionTitle}>ID Card Information</span>
-                    </div>
+                    <SectionHeader no={sectionNextNum} title={t('member.form.idCardInformation')} />
                     <div className={styles.tableContainer}>
                       <table className={styles.detailTable}>
+                        <DetailColumns />
                         <tbody>
                           <tr>
-                            <td className={styles.labelCell}>Full Name</td>
+                            <td className={styles.labelCell}>{t('member.form.fullName')}</td>
                             <td className={styles.valueCell}>
                               {apiDetail?.identity?.fullNm || member.memberName || '-'}
                             </td>
-                            <td className={styles.labelCell}>Date of Birth</td>
+                            <td className={styles.labelCell}>{t('member.form.dateOfBirth')}</td>
                             <td className={styles.valueCell}>
                               {formatDateHyphen(apiDetail?.identity?.brdt)}
                             </td>
-                            <td className={styles.labelCell}>Gender</td>
+                            <td className={styles.labelCell}>{t('member.form.gender')}</td>
                             <td className={styles.valueCell}>
                               {apiDetail?.identity?.gndrCd === 'F'
-                                ? 'Female'
+                                ? t('member.form.female')
                                 : apiDetail?.identity?.gndrCd === 'M'
-                                  ? 'Male'
+                                  ? t('member.form.male')
                                   : '-'}
                             </td>
                           </tr>
                           <tr>
-                            <td className={styles.labelCell}>Nationality</td>
+                            <td className={styles.labelCell}>{t('member.form.nationality')}</td>
                             <td className={styles.valueCell}>
-                              {apiDetail?.identity?.ntnCd || '-'}
+                              {apiDetail?.identity?.ntnCd === 'VNM'
+                                ? t('member.form.vietnamese')
+                                : apiDetail?.identity?.ntnCd || '-'}
                             </td>
-                            <td className={styles.labelCell}>ID Card Type</td>
+                            <td className={styles.labelCell}>{t('member.form.idCardType')}</td>
                             <td className={styles.valueCell}>{idType}</td>
-                            <td className={styles.labelCell}>ID Card Number</td>
+                            <td className={styles.labelCell}>{t('member.form.idCardNumber')}</td>
                             <td className={styles.valueCell}>
                               {apiDetail?.identity?.uiiNo || apiDetail?.identity?.rawUiiNo || '-'}
                             </td>
                           </tr>
                           <tr>
-                            <td className={styles.labelCell}>Issuing Authority</td>
+                            <td className={styles.labelCell}>
+                              {t('member.form.issuingAuthority')}
+                            </td>
                             <td className={styles.valueCell}>
                               {apiDetail?.identity?.uiiIssuInstNm || '-'}
                             </td>
-                            <td className={styles.labelCell}>Issue Date</td>
+                            <td className={styles.labelCell}>{t('member.form.issueDate')}</td>
                             <td className={styles.valueCell}>
                               {formatDateHyphen(apiDetail?.identity?.uiiIssuDt)}
                             </td>
                             {!isCmnd ? (
                               <>
-                                <td className={styles.labelCell}>Expiry Date</td>
+                                <td className={styles.labelCell}>{t('member.form.expiryDate')}</td>
                                 <td className={styles.valueCell}>
                                   {formatDateHyphen(apiDetail?.identity?.uiiExpryDt)}
                                 </td>
@@ -881,223 +959,259 @@ export default function MemberDetailModal({
                   </div>
 
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>{sectionNextNum + 1}</span>
-                      <span className={styles.sectionTitle}>Address Information</span>
-                    </div>
-                    {isForeigner && isPassport ? (
-                      apiDetail?.currentAddress?.mctpvNm ? (
-                        <AddressTable title="Vietnam Address" address={apiDetail.currentAddress} />
+                    <SectionHeader
+                      no={sectionNextNum + 1}
+                      title={t('member.form.addressInformation')}
+                    />
+                    <div className={styles.sectionBody}>
+                      {isForeigner && isPassport ? (
+                        apiDetail?.currentAddress?.mctpvNm ? (
+                          <AddressTable
+                            title={t('member.form.vietnamAddress')}
+                            address={apiDetail.currentAddress}
+                          />
+                        ) : (
+                          <div className={styles.subSectionBlock}>
+                            <div className={styles.subSectionTitle}>
+                              {t('member.form.overseasAddress')}
+                            </div>
+                            <div className={styles.tableContainer}>
+                              <table className={styles.detailTable}>
+                                <DetailColumns />
+                                <tbody>
+                                  <tr>
+                                    <td className={styles.labelCell}>{t('member.form.address')}</td>
+                                    <td className={styles.valueCell} colSpan={5}>
+                                      {apiDetail?.permanentAddress?.daddr ||
+                                        apiDetail?.currentAddress?.daddr ||
+                                        '-'}
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        )
+                      ) : isPassport ? (
+                        <AddressTable
+                          title={t('member.form.placeOfOrigin')}
+                          address={apiDetail?.originAddress}
+                        />
                       ) : (
                         <>
-                          <div className={styles.subSectionTitle}>Overseas Address</div>
-                          <div className={styles.tableContainer}>
-                            <table className={styles.detailTable}>
-                              <tbody>
-                                <tr>
-                                  <td className={`${styles.labelCell} w-[15%]!`}>Address</td>
-                                  <td className={styles.valueCell}>
-                                    {apiDetail?.permanentAddress?.daddr ||
-                                      apiDetail?.currentAddress?.daddr ||
-                                      '-'}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
+                          <AddressTable
+                            title={t('member.form.placeOfResidence')}
+                            address={apiDetail?.currentAddress}
+                          />
+                          <AddressTable
+                            title={t('member.form.placeOfOrigin')}
+                            address={apiDetail?.originAddress}
+                          />
                         </>
-                      )
-                    ) : isPassport ? (
-                      <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
-                    ) : (
-                      <>
-                        <AddressTable
-                          title="Place of Residence"
-                          address={apiDetail?.currentAddress}
-                        />
-                        <AddressTable title="Place of Origin" address={apiDetail?.originAddress} />
-                      </>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </>
               ) : (
                 /* ── Organization Sections ───────────────────────────────────── */
                 <>
                   <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>4</span>
-                      <span className={styles.sectionTitle}>Company Information</span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Company Name</td>
-                            <td className={styles.valueCell}>
-                              {corp?.orgnzNm || member.companyName || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Charter Capital (VND)</td>
-                            <td className={styles.valueCell}>
-                              {corp?.chrtrCptlAmt !== undefined
-                                ? corp.chrtrCptlAmt.toLocaleString()
-                                : '-'}
-                            </td>
-                            <td className={styles.labelCell}>Legal Document Type</td>
-                            <td className={styles.valueCell}>
-                              {corp?.lglDcmntSeNm || corp?.lglDcmntSeCd || '-'}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>Enterprise Code (MST)</td>
-                            <td className={styles.valueCell}>
-                              {corp?.mstNo || corp?.rawMstNo || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Issuing Authority</td>
-                            <td className={styles.valueCell}>{corp?.issuInstNm || '-'}</td>
-                            <td className={styles.labelCell}>Issue Date</td>
-                            <td className={styles.valueCell}>{formatDateHyphen(corp?.issuDt)}</td>
-                          </tr>
-                          {corp?.lglDcmntSeCd === 'I' && (
+                    <SectionHeader no={4} title={t('member.form.companyInformation')} />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
                             <tr>
-                              <td className={styles.labelCell}>Project Code</td>
-                              <td className={styles.valueCell} colSpan={5}>
-                                {corp?.orgnzBrno || '-'}
+                              <td className={styles.labelCell}>
+                                {t('member.columns.companyName')}
+                              </td>
+                              <td className={styles.valueCell}>
+                                {corp?.orgnzNm || member.companyName || '-'}
+                              </td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.charterCapital')}
+                              </td>
+                              <td className={styles.valueCell}>
+                                {corp?.chrtrCptlAmt !== undefined
+                                  ? `${corp.chrtrCptlAmt.toLocaleString('vi-VN')} VND`
+                                  : '-'}
+                              </td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.legalDocumentType')}
+                              </td>
+                              <td className={styles.valueCell}>
+                                {corp?.lglDcmntSeNm || corp?.lglDcmntSeCd || '-'}
                               </td>
                             </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    <AddressTable
-                      title="Company Address"
-                      address={corp?.headOfficeAddress}
-                      files={corp?.files}
-                      onPreview={handlePreviewFile}
-                    />
-                  </div>
-
-                  <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>5</span>
-                      <span className={styles.sectionTitle}>Legal Representative Information</span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Full Name</td>
-                            <td className={styles.valueCell}>{legalRep?.fullNm || '-'}</td>
-                            <td className={styles.labelCell}>Position</td>
-                            <td className={styles.valueCell} colSpan={3}>
-                              {legalRep?.jbpsNm || '-'}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>ID Card Type</td>
-                            <td className={styles.valueCell}>{legalRep?.uiiSeCd || '-'}</td>
-                            <td className={styles.labelCell}>ID Card Number</td>
-                            <td className={styles.valueCell}>
-                              {legalRep?.uiiNo || legalRep?.rawUiiNo || '-'}
-                            </td>
-                            <td className={styles.labelCell}>Issuing Authority</td>
-                            <td className={styles.valueCell}>{legalRep?.issuInstNm || '-'}</td>
-                          </tr>
-                          <tr>
-                            <td className={styles.labelCell}>Issue Date</td>
-                            <td
-                              className={styles.valueCell}
-                              colSpan={(legalRep?.uiiSeCd || '').toUpperCase() === 'CMND' ? 5 : 1}
-                            >
-                              {formatDateHyphen(legalRep?.issuDt)}
-                            </td>
-                            {(legalRep?.uiiSeCd || '').toUpperCase() !== 'CMND' && (
-                              <>
-                                <td className={styles.labelCell}>Expiry Date</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {formatDateHyphen(legalRep?.expryDt)}
-                                </td>
-                              </>
-                            )}
-                          </tr>
-                          <AttachmentRows files={legalRep?.files} onPreview={handlePreviewFile} />
-                        </tbody>
-                      </table>
-                    </div>
-                    <AddressTable
-                      title="Legal Representative Address"
-                      address={legalRep?.address}
-                    />
-                  </div>
-
-                  <div className={styles.section}>
-                    <div className={styles.sectionHeader}>
-                      <span className={styles.sectionBadge}>6</span>
-                      <span className={styles.sectionTitle}>
-                        Contact Person (Authorized Representative) Information
-                      </span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                      <table className={styles.detailTable}>
-                        <tbody>
-                          <tr>
-                            <td className={styles.labelCell}>Applied by Legal Representative</td>
-                            <td className={styles.valueCell} colSpan={agent ? 1 : 5}>
-                              {apiDetail?.selfApplyYn || '-'}
-                            </td>
-                            {agent && (
-                              <>
-                                <td className={styles.labelCell}>Full Name</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {agent.fullNm || '-'}
-                                </td>
-                              </>
-                            )}
-                          </tr>
-                          {agent && (
-                            <>
+                            <tr>
+                              <td className={styles.labelCell}>
+                                {t('member.form.enterpriseCode')}
+                              </td>
+                              <td className={styles.valueCell}>
+                                {corp?.mstNo || corp?.rawMstNo || '-'}
+                              </td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.issuingAuthority')}
+                              </td>
+                              <td className={styles.valueCell}>{corp?.issuInstNm || '-'}</td>
+                              <td className={styles.labelCell}>{t('member.form.issueDate')}</td>
+                              <td className={styles.valueCell}>{formatDateHyphen(corp?.issuDt)}</td>
+                            </tr>
+                            {corp?.lglDcmntSeCd === 'I' && (
                               <tr>
-                                <td className={styles.labelCell}>ID Card Type</td>
-                                <td className={styles.valueCell}>{agent.uiiSeCd || '-'}</td>
-                                <td className={styles.labelCell}>ID Card Number</td>
-                                <td className={styles.valueCell}>
-                                  {agent.uiiNo || agent.rawUiiNo || '-'}
-                                </td>
-                                <td className={styles.labelCell}>Issuing Authority</td>
-                                <td className={styles.valueCell}>{agent.issuInstNm || '-'}</td>
-                              </tr>
-                              <tr>
-                                <td className={styles.labelCell}>Issue Date</td>
-                                <td className={styles.valueCell}>
-                                  {formatDateHyphen(agent.issuDt)}
-                                </td>
-                                <td className={styles.labelCell}>Expiry Date</td>
-                                <td className={styles.valueCell} colSpan={3}>
-                                  {formatDateHyphen(agent.expryDt)}
+                                <td className={styles.labelCell}>{t('member.form.projectCode')}</td>
+                                <td className={styles.valueCell} colSpan={5}>
+                                  {corp?.orgnzBrno || '-'}
                                 </td>
                               </tr>
-                            </>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                    {(agent?.address || (agent?.files && agent.files.length > 0)) && (
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
                       <AddressTable
-                        title="Contact Person Address"
-                        address={agent?.address}
-                        files={agent?.files}
+                        title={t('member.form.companyAddress')}
+                        address={corp?.headOfficeAddress}
+                        files={corp?.files}
                         onPreview={handlePreviewFile}
                       />
-                    )}
+                    </div>
+                  </div>
+
+                  <div className={styles.section}>
+                    <SectionHeader no={5} title={t('member.form.legalRepInformation')} />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
+                            <tr>
+                              <td className={styles.labelCell}>{t('member.form.fullName')}</td>
+                              <td className={styles.valueCell}>{legalRep?.fullNm || '-'}</td>
+                              <td className={styles.labelCell}>{t('member.form.position')}</td>
+                              <td className={styles.valueCell} colSpan={3}>
+                                {legalRep?.jbpsNm || '-'}
+                              </td>
+                            </tr>
+                            <tr>
+                              <td className={styles.labelCell}>{t('member.form.idCardType')}</td>
+                              <td className={styles.valueCell}>{legalRep?.uiiSeCd || '-'}</td>
+                              <td className={styles.labelCell}>{t('member.form.idCardNumber')}</td>
+                              <td className={styles.valueCell}>
+                                {legalRep?.uiiNo || legalRep?.rawUiiNo || '-'}
+                              </td>
+                              <td className={styles.labelCell}>
+                                {t('member.form.issuingAuthority')}
+                              </td>
+                              <td className={styles.valueCell}>{legalRep?.issuInstNm || '-'}</td>
+                            </tr>
+                            <tr>
+                              <td className={styles.labelCell}>{t('member.form.issueDate')}</td>
+                              <td
+                                className={styles.valueCell}
+                                colSpan={(legalRep?.uiiSeCd || '').toUpperCase() === 'CMND' ? 5 : 1}
+                              >
+                                {formatDateHyphen(legalRep?.issuDt)}
+                              </td>
+                              {(legalRep?.uiiSeCd || '').toUpperCase() !== 'CMND' && (
+                                <>
+                                  <td className={styles.labelCell}>
+                                    {t('member.form.expiryDate')}
+                                  </td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {formatDateHyphen(legalRep?.expryDt)}
+                                  </td>
+                                </>
+                              )}
+                            </tr>
+                            <AttachmentRows files={legalRep?.files} onPreview={handlePreviewFile} />
+                          </tbody>
+                        </table>
+                      </div>
+                      <AddressTable
+                        title={t('member.form.legalRepAddress')}
+                        address={legalRep?.address}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.section}>
+                    <SectionHeader no={6} title={t('member.form.contactPersonInformation')} />
+                    <div className={styles.sectionBody}>
+                      <div className={styles.tableContainer}>
+                        <table className={styles.detailTable}>
+                          <DetailColumns />
+                          <tbody>
+                            <tr>
+                              <td className={styles.labelCell}>
+                                {t('member.form.appliedByLegalRep')}
+                              </td>
+                              <td className={styles.valueCell} colSpan={agent ? 1 : 5}>
+                                {apiDetail?.selfApplyYn === 'Y' || apiDetail?.selfApplyYn === 'N'
+                                  ? t(`member.form.appliedValues.${apiDetail.selfApplyYn}`)
+                                  : apiDetail?.selfApplyYn || '-'}
+                              </td>
+                              {agent && (
+                                <>
+                                  <td className={styles.labelCell}>{t('member.form.fullName')}</td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {agent.fullNm || '-'}
+                                  </td>
+                                </>
+                              )}
+                            </tr>
+                            {agent && (
+                              <>
+                                <tr>
+                                  <td className={styles.labelCell}>
+                                    {t('member.form.idCardType')}
+                                  </td>
+                                  <td className={styles.valueCell}>{agent.uiiSeCd || '-'}</td>
+                                  <td className={styles.labelCell}>
+                                    {t('member.form.idCardNumber')}
+                                  </td>
+                                  <td className={styles.valueCell}>
+                                    {agent.uiiNo || agent.rawUiiNo || '-'}
+                                  </td>
+                                  <td className={styles.labelCell}>
+                                    {t('member.form.issuingAuthority')}
+                                  </td>
+                                  <td className={styles.valueCell}>{agent.issuInstNm || '-'}</td>
+                                </tr>
+                                <tr>
+                                  <td className={styles.labelCell}>{t('member.form.issueDate')}</td>
+                                  <td className={styles.valueCell}>
+                                    {formatDateHyphen(agent.issuDt)}
+                                  </td>
+                                  <td className={styles.labelCell}>
+                                    {t('member.form.expiryDate')}
+                                  </td>
+                                  <td className={styles.valueCell} colSpan={3}>
+                                    {formatDateHyphen(agent.expryDt)}
+                                  </td>
+                                </tr>
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                      {(agent?.address || (agent?.files && agent.files.length > 0)) && (
+                        <AddressTable
+                          title={t('member.form.contactPersonAddress')}
+                          address={agent?.address}
+                          files={agent?.files}
+                          onPreview={handlePreviewFile}
+                        />
+                      )}
+                    </div>
                   </div>
 
                   {poaFiles && poaFiles.length > 0 && (
                     <div className={styles.section}>
-                      <div className={styles.sectionHeader}>
-                        <span className={styles.sectionBadge}>7</span>
-                        <span className={styles.sectionTitle}>Power of Attorney</span>
-                      </div>
+                      <SectionHeader no={7} title={t('member.form.powerOfAttorney')} />
                       <div className={styles.tableContainer}>
                         <table className={styles.detailTable}>
+                          <DetailColumns />
                           <tbody>
                             <AttachmentRows files={poaFiles} onPreview={handlePreviewFile} />
                           </tbody>
@@ -1112,33 +1226,34 @@ export default function MemberDetailModal({
 
           {/* Fixed Bottom Footer */}
           <div className={styles.footerActions}>
-            {!readOnly && !isDeleted && (
+            {editable && !isDeleted && (
               <AppTooltip variant="default" description={deleteBlockedReason}>
                 {/* A disabled button fires no mouse events: the wrapper keeps the tooltip working */}
                 <span className={styles.deleteTrigger}>
                   <ActionButton
-                    action="deleteRow"
-                    className={styles.btnDelete}
+                    intent="danger"
+                    appearance="filled"
+
                     disabled={!deletable}
                     onClick={handleOpenDelete}
                   >
-                    Delete
+                    {t('common.delete')}
                   </ActionButton>
                 </span>
               </AppTooltip>
             )}
             <div className={styles.footerRight}>
-              <ActionButton action="cancel" className={styles.btnCancel} onClick={onClose}>
-                {readOnly ? t('messages.dialog.close') : 'Cancel'}
+              <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
+                {readOnly ? t('messages.dialog.close') : t('common.cancel')}
               </ActionButton>
-              {!readOnly && !isDeleted && (
+              {editable && !isDeleted && (
                 <ActionButton
                   intent="primary"
                   appearance="filled"
-                  className={styles.btnEdit}
-                  onClick={() => onEdit?.(member)}
+
+                  onClick={() => onEdit?.({ ...member, status: statusValue ?? member.status })}
                 >
-                  Edit
+                  {t('common.edit')}
                 </ActionButton>
               )}
             </div>
@@ -1149,60 +1264,100 @@ export default function MemberDetailModal({
       {/* Suspend Member (VPA030100P04): applies at once, without approval */}
       <Popup
         open={suspendModalOpen}
+        width={700}
         title={t('member.suspension.title')}
         onCancel={() => setSuspendModalOpen(false)}
-        onConfirm={handleSubmitSuspend}
-        confirmText={t('member.suspension.suspend')}
-        cancelText={t('messages.dialog.cancel')}
-        confirmLoading={suspension.isPending}
-        confirmDanger
-        footerAlign="right"
+        footer={null}
+        className={styles.actionPopup}
       >
-        <div className="flex flex-col gap-3">
-          {/* Room for the counter antd puts below the box */}
-          <div className="pb-5">
-            <div className="mb-1 font-medium">{t('member.suspension.reason')} *</div>
-            <TextArea
-              rows={3}
-              maxLength={500}
-              showCount
-              placeholder={t('member.suspension.reasonPlaceholder')}
-              value={suspendReason}
-              onChange={(e) => setSuspendReason(e.target.value)}
-            />
+        <div className={styles.actionModalContent}>
+          <h1 className={styles.actionModalTitle}>{t('member.suspension.title')}</h1>
+          <div className={`${styles.actionDescription} whitespace-pre-line`}>
+            {t('messages.member.detail.suspendNotice')}
           </div>
-          <div className={styles.deleteNotice}>{t('messages.member.detail.suspendNotice')}</div>
+          <div className={styles.tableContainer}>
+            <table className={styles.detailTable}>
+              <colgroup>
+                <col className={styles.actionLabelCol} />
+                <col />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td className={styles.actionLabelCell}>{t('member.suspension.reason')} *</td>
+                  <td className={styles.actionValueCell}>
+                    <div className={styles.reasonFieldWrap}>
+                      <TextArea
+                        maxLength={500}
+                        status={suspendReasonError ? 'error' : undefined}
+                        placeholder={t('member.suspension.reasonPlaceholder')}
+                        className={styles.reasonTextarea}
+                        value={suspendReason}
+                        onChange={(e) => {
+                          setSuspendReason(e.target.value);
+                          setSuspendReasonError('');
+                        }}
+                      />
+                      <div className={styles.charCounter}>
+                        <strong>{suspendReason.length}</strong> / 500
+                      </div>
+                      {suspendReasonError && (
+                        <div className={styles.fieldError}>{suspendReasonError}</div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className={styles.actionModalFooter}>
+            <ActionButton
+              intent="primary"
+              appearance="outlined"
+              onClick={() => setSuspendModalOpen(false)}
+            >
+              {t('messages.dialog.cancel')}
+            </ActionButton>
+            <ActionButton
+              intent="danger"
+              appearance="filled"
+              loading={suspension.isPending}
+              onClick={() => void handleSubmitSuspend()}
+            >
+              {t('member.suspension.suspend')}
+            </ActionButton>
+          </div>
         </div>
       </Popup>
 
       {/* Deletion Request Popup (C04): the chosen approver deletes; soft delete, the data is kept for reporting */}
       <Popup
         open={deleteModalOpen}
-        title="Request Member Deletion"
+        title={t('member.detail.requestDeletionTitle')}
         onCancel={() => setDeleteModalOpen(false)}
         onConfirm={handleSubmitDelete}
-        confirmText="Request Deletion"
+        confirmText={t('member.detail.requestDeletion')}
+        cancelText={t('common.cancel')}
         confirmLoading={deletion.isPending}
         confirmDanger
         footerAlign="right"
       >
         <div className="flex flex-col gap-3">
           <div>
-            <div className="mb-1 font-medium">Deletion Reason *</div>
+            <div className="mb-1 font-medium">{t('member.detail.deletionReason')} *</div>
             <TextArea
               rows={3}
               maxLength={500}
               showCount
-              placeholder="Enter deletion reason (up to 500 characters)"
+              placeholder={t('member.detail.deletionReasonPlaceholder')}
               value={deleteReason}
               onChange={(e) => setDeleteReason(e.target.value)}
             />
           </div>
           <div>
-            <div className="mb-1 font-medium">Approver *</div>
+            <div className="mb-1 font-medium">{t('member.detail.approver')} *</div>
             <AppSelect<string>
               className="w-full"
-              placeholder="Select an approver"
+              placeholder={t('member.detail.selectApprover')}
               loading={isLoadingDeleteApprovers}
               value={deleteApprover}
               onChange={setDeleteApprover}
@@ -1216,10 +1371,11 @@ export default function MemberDetailModal({
       {/* Restoration Request Popup (C05): approved by the chosen approver, within one year of the deletion */}
       <Popup
         open={restoreModalOpen}
-        title="Request Member Restoration"
+        title={t('member.detail.requestRestorationTitle')}
         onCancel={() => setRestoreModalOpen(false)}
         onConfirm={handleSubmitRestore}
-        confirmText="Request Restoration"
+        confirmText={t('member.detail.requestRestoration')}
+        cancelText={t('common.cancel')}
         confirmLoading={restoration.isPending}
         footerAlign="right"
       >
@@ -1230,10 +1386,10 @@ export default function MemberDetailModal({
             })}
           </div>
           <div>
-            <div className="mb-1 font-medium">Approver *</div>
+            <div className="mb-1 font-medium">{t('member.detail.approver')} *</div>
             <AppSelect<string>
               className="w-full"
-              placeholder="Select an approver"
+              placeholder={t('member.detail.selectApprover')}
               loading={isLoadingApprovers}
               value={restoreApprover}
               onChange={setRestoreApprover}

@@ -50,6 +50,7 @@ export function useBranches(fnstCd: number | null) {
     {
       enabled: fnstCd !== null,
       refetchOnWindowFocus: false,
+      meta: { keepOnLocaleChange: true },
     },
   );
 }

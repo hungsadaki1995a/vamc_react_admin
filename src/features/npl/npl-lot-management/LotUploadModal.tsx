@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { TableColumnsType } from 'antd';
 import { statusCheckCircleFilled, statusWarningFilled } from '@/assets/images';
 import FullscreenLoading from '@/components/common/loading/FullscreenLoading';
@@ -21,17 +22,23 @@ import styles from './npl-lot-management.module.scss';
 const TEMPLATE_ERRORS = ['LOT012', 'EXC001', 'EXC002'];
 const ROW_ERRORS = 'LOT011';
 
-const COLUMNS: TableColumnsType<NplLotUploadError> = [
-  { title: 'Row', dataIndex: 'row', width: 100, align: 'center', sorter: (a, b) => a.row - b.row },
+const columnsOf = (t: TFunction): TableColumnsType<NplLotUploadError> => [
   {
-    title: 'Item Name',
+    title: t('npl.lot.upload.row'),
+    dataIndex: 'row',
+    width: 100,
+    align: 'center',
+    sorter: (a, b) => a.row - b.row,
+  },
+  {
+    title: t('system.itemName'),
     dataIndex: 'header',
     width: 200,
     sorter: (a, b) => compareText(a.header, b.header),
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Input Value',
+    title: t('npl.lot.upload.inputValue'),
     dataIndex: 'value',
     width: 200,
     ellipsis: true,
@@ -39,7 +46,7 @@ const COLUMNS: TableColumnsType<NplLotUploadError> = [
     render: (v?: string) => v || '-',
   },
   {
-    title: 'Error Details',
+    title: t('npl.lot.upload.errorDetails'),
     dataIndex: 'message',
     sorter: (a, b) => compareText(a.message, b.message),
     render: (v?: string) => v || '-',
@@ -66,6 +73,7 @@ function ResultBanner({ error, title, text }: { error?: boolean; title: string; 
 export default function LotUploadModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { toast } = useNotify();
+  const columns = useMemo(() => columnsOf(t), [t]);
   const [file, setFile] = useState<File | null>(null);
   const check = useValidateNplLotUpload();
   const upload = useUploadNplLots();
@@ -96,9 +104,17 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
   const renderResult = () => {
     if (check.error) {
       return TEMPLATE_ERRORS.includes(apiErrorCode(check.error) ?? '') ? (
-        <ResultBanner error title="Template Error" text={t('messages.npl.lotTemplateError')} />
+        <ResultBanner
+          error
+          title={t('npl.lot.upload.templateError')}
+          text={t('messages.npl.lotTemplateError')}
+        />
       ) : (
-        <ResultBanner error title="Upload Error" text={errorMessage(check.error)} />
+        <ResultBanner
+          error
+          title={t('npl.lot.upload.uploadError')}
+          text={errorMessage(check.error)}
+        />
       );
     }
     if (!result) return null;
@@ -107,14 +123,19 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
         <>
           <ResultBanner
             error
-            title={`${errorCount} ${errorCount === 1 ? 'Error' : 'Errors'}`}
+            title={t(
+              errorCount === 1 ? 'npl.lot.upload.errorSingle' : 'npl.lot.upload.errorTotal',
+              {
+                total: errorCount,
+              },
+            )}
             text={t('messages.npl.lotFixErrors')}
           />
           <SysTable<NplLotUploadError>
             className={styles.errorTable}
             rowKey={(row) => `${row.row}-${row.header}-${row.message}`}
             tableLayout="fixed"
-            columns={COLUMNS}
+            columns={columns}
             dataSource={rowErrors}
             // 5 rows, then the table scrolls.
             scroll={rowErrors.length > 5 ? { y: 190 } : undefined}
@@ -124,13 +145,13 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
     }
     return (
       <>
-        <ResultBanner title="No Errors" text={`LOT ${result.lotCnt}\u2003NPL ${result.nplCnt}`} />
+        <ResultBanner
+          title={t('npl.lot.upload.noErrors')}
+          text={`${t('npl.management.fields.lotNo')} ${result.lotCnt}\u2003NPL ${result.nplCnt}`}
+        />
         <div className={styles.applyGuide}>
-          <strong>Applied immediately when you click [Register].</strong>
-          <p>
-            Rows with the same LOT Name are grouped into one LOT, and the LOT Code is assigned
-            automatically.
-          </p>
+          <strong>{t('messages.npl.lotApplyNow')}</strong>
+          <p>{t('messages.npl.lotApplyGuide')}</p>
         </div>
       </>
     );
@@ -139,11 +160,11 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
   return (
     <SysFormModal
       open
-      title="Upload File"
+      title={t('content.uploadFile')}
       heading={false}
       width={1000}
-      submitText="Register"
-      cancelText="Close"
+      submitText={t('common.register')}
+      cancelText={t('common.close')}
       submitting={upload.isPending}
       submitDisabled={check.isPending || !result || errorCount > 0}
       onSubmit={() => void handleRegister()}
@@ -152,8 +173,8 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
       <div className={styles.upload}>
         <ExcelFileField
           file={file}
-          fileType="LOT Template (.xlsx)"
-          hint="1 LOT template (.xlsx), up to 500 rows"
+          fileType={t('npl.lot.upload.fileType')}
+          hint={t('npl.lot.upload.hint')}
           disabled={busy}
           onPick={handlePick}
         />

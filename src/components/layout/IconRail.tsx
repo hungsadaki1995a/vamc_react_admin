@@ -38,9 +38,6 @@ import {
 //    would freeze tooltip menu names in Korean even after switching locales.
 const BOTTOM_RAIL_KEY = 'dev';
 
-// Static menu keys to hide from the Rail (dashboard is accessed via server menu or home tab)
-const EXCLUDED_RAIL_KEYS = new Set(['dashboard']);
-
 // Menu key to display a notification badge on
 const badgeKeys = new Set(['notification']);
 
@@ -117,7 +114,7 @@ export default function IconRail() {
   const allMenus = useAllMenus();
   const bottomRailMenu = useMemo(() => allMenus.find((m) => m.key === BOTTOM_RAIL_KEY), [allMenus]);
 
-  // Top-level rail items from login menuTrees when available; otherwise fallback to static + server menus
+  // Only the menus the server grants: an account without any menu sees an empty rail
   const mainRailItems = useMemo(() => {
     if (menuTrees.length > 0) {
       const topLevelTrees = getTopLevelMenuItems(menuTrees);
@@ -129,14 +126,8 @@ export default function IconRail() {
           item.label,
       }));
     }
-    const staticItems = allMenus.filter(
-      (m) =>
-        !serverMenus.some((sm) => sm.key === m.key) &&
-        m.key !== BOTTOM_RAIL_KEY &&
-        !EXCLUDED_RAIL_KEYS.has(m.key),
-    );
-    return [...staticItems, ...serverMenus];
-  }, [allMenus, menuTrees, serverMenus]);
+    return serverMenus;
+  }, [menuTrees, serverMenus]);
   const confirmLogout = useLogout();
   // Rail is independent of the screen it is rendered in, so use shared component labels instead of screen labels
   const { tvb } = useComponentLabel();

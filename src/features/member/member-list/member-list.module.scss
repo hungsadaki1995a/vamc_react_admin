@@ -326,13 +326,6 @@
   font-weight: 400;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-
-  &:hover {
-    filter: brightness(0.96);
-  }
 }
 
 .statusPendingApproval {

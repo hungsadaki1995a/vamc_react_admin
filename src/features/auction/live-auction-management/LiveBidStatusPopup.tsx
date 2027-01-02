@@ -29,8 +29,13 @@ import {
 import { AUCTION_MESSAGES } from '../_shared/auction-messages';
 import AuctionPopup from '../_shared/AuctionPopup';
 import { InfoSection } from '../_shared/InfoTable';
-import { bidOrders, cumulativeBids, serverNowOf } from './live-auction-form';
-import { useExtendAuction, useLiveMonitor, useNow, useSuspendAuction } from './use-live-auctions';
+import { bidOrders, cumulativeBids } from './live-auction-form';
+import {
+  useExtendAuction,
+  useLiveMonitor,
+  useServerNow,
+  useSuspendAuction,
+} from './use-live-auctions';
 import styles from '../_shared/auction.module.scss';
 
 // Live Bid Status popup (VPA060503P03): figures and bid log of a running auction, refreshed by polling the
@@ -111,8 +116,8 @@ export default function LiveBidStatusPopup({
   onClose,
 }: LiveBidStatusPopupProps) {
   const { t } = useTranslation();
-  const { data, isFetching, error, dataUpdatedAt } = useLiveMonitor(auctnNo);
-  const now = useNow();
+  const { data, isFetching, error } = useLiveMonitor(auctnNo);
+  const serverNow = useServerNow(data?.clockOffsetMs);
   const { toast } = useNotify();
   const { confirm, alert } = useSysDialogs();
   const suspendAuction = useSuspendAuction();
@@ -128,8 +133,7 @@ export default function LiveBidStatusPopup({
   const phase = phaseText(summary?.auctnPhsCd);
   // Before the start the countdown runs to it; the award response and the resumption have their own end.
   const until = live ? (summary?.phsEndDt ?? summary?.auctnEndDt) : summary?.auctnBgngDt;
-  const remainingMs =
-    summary && until ? dayjs(until).valueOf() - serverNowOf(summary, dataUpdatedAt, now) : 0;
+  const remainingMs = until ? dayjs(until).valueOf() - serverNow : 0;
   const canSuspend = Boolean(summary?.availableActions?.includes('SUSPEND'));
   const canExtend = Boolean(summary?.availableActions?.includes('EXTEND'));
 
@@ -286,7 +290,7 @@ export default function LiveBidStatusPopup({
                   rowKey="bidNo"
                   columns={bidColumns(
                     t,
-                    bidOrders(data.bids, totalBids),
+                    bidOrders(data.bids, data.olderBids),
                     logComplete ? cumulativeBids(data.bids) : null,
                   )}
                   dataSource={data.bids}

@@ -20,6 +20,7 @@ import type {
 } from '@/api/system/notification-api';
 import { getRoleGroups } from '@/api/system/role-group-api';
 import type { RoleGroup } from '@/api/system/role-group-api';
+import { roleName } from '@/utils/system-utils';
 import {
   getFallbackTemplateVariables,
   HIDDEN_ROLE_GROUP_IDS,
@@ -66,8 +67,12 @@ export function useRecipientGroups() {
     return {
       options: list
         .filter((group) => !HIDDEN_ROLE_GROUP_IDS.includes(group.roleGroupId))
-        .map((group) => ({ value: group.roleGroupId, label: group.roleGroupNm })),
-      nameOf: (id?: string) => list.find((group) => group.roleGroupId === id)?.roleGroupNm,
+        .map((group) => ({
+          value: group.roleGroupId,
+          label: roleName(group.roleGroupNm) ?? group.roleGroupId,
+        })),
+      nameOf: (id?: string) =>
+        roleName(list.find((group) => group.roleGroupId === id)?.roleGroupNm),
       loading: query.isFetching,
     };
   }, [groups, query.isFetching]);

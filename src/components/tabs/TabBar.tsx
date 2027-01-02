@@ -351,7 +351,7 @@ export default function TabBar() {
       <div className="tab-bar">
         <div className="tab-scroll-container items-center">
           <span className="typo-b2-medium text-text-secondary px-2">
-            {tvt('openTabPrompt', 'Click a menu on the left to open a tab')}
+            {tvt('openTabPrompt', translate('common.openTabPrompt'))}
           </span>
         </div>
       </div>

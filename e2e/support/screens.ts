@@ -78,13 +78,13 @@ export const SCREENS: ScreenEntry[] = [
   ),
   // Online Auction Management
   s(
-    'A06010000',
+    'A06050100',
     'Online Auction Management > Online Auction Notice Management',
     'AuctionManagement',
   ),
-  s('A06020000', 'Online Auction Management > Bidder Management', 'BidderManagement'),
+  s('A06050200', 'Online Auction Management > Bidder Management', 'BidderManagement'),
   s(
-    'A06030000',
+    'A06050300',
     'Online Auction Management > Live Online Auction Management',
     'LiveAuctionManagement',
   ),

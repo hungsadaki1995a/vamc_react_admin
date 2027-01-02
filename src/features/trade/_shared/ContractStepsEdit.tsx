@@ -6,6 +6,7 @@ import StatusBadge from '@/components/common/badge/StatusBadge';
 import LoadingSpinner from '@/components/common/loading/LoadingSpinner';
 import Popup from '@/components/common/popup/Popup';
 import { useNotify } from '@/hooks/use-notify';
+import { useAuthStore } from '@/stores/auth-store';
 import { approverStepOf } from '@/api/common/approval-api';
 import type { BrokerageContract, BrokerageKind } from '@/api/trade/brokerage-contract-api';
 import { TRADE_CONTRACT_KIND, tradeProcessCode } from '@/api/trade/trade-api';
@@ -25,6 +26,7 @@ import {
 } from './brokerage-contract-display';
 import DiscontinueRows from './DiscontinueRows';
 import ExecutedCopySection from './ExecutedCopySection';
+import { EditFooter } from './PopupFooters';
 import PurchaseSaleResultSection from './PurchaseSaleResultSection';
 import {
   anyDate,
@@ -63,7 +65,6 @@ import {
 import { useContractApprovalHistories } from './use-trade-contract-actions';
 import type { ContractFocus } from './BrokerageContractForm';
 import form from './application-form.module.scss';
-import parts from './application-parts.module.scss';
 import styles from './brokerage-contract.module.scss';
 
 // Edit Debt Purchase / Sale Brokerage Contract after the draft step (VPA050201P01 / VPA050202P01): sale result, fee,
@@ -131,6 +132,7 @@ export default function ContractStepsEdit({
   const actions = d.availableActions ?? [];
   const can = (action: string) => canWrite && actions.includes(action);
   const discontinued = d.progressLabelCd === 'DISCONTINUED';
+  const isStaff = useAuthStore((s) => s.user?.usrId) === d.tkcgEmpNo;
   /** 0-based: an expired or discontinued contract is left with its termination confirmation. */
   const step = discontinued || isExpired(d) || focus === 'termination' ? 3 : currentStepIndex(d);
 
@@ -168,13 +170,13 @@ export default function ContractStepsEdit({
       ? can('SAVE_SALE_RESULT') || can('REGISTER_SALE_RESULT')
       : step === 2 && can('EDIT_SALE_RESULT') && d.saleResult?.editable !== false;
   const terminationStatus = d.termination?.docStatusCd || 'NOT_STARTED';
-  // A confirmation not started yet is open even without SAVE_TERMINATION: the server checks [Save].
+  // A confirmation not started yet is open to the staff in charge even without SAVE_TERMINATION: the server checks
+  // [Save].
   const terminationEditable =
     step === 3 &&
     canWrite &&
-    (terminationStatus === 'NOT_STARTED' ||
-      can('SAVE_TERMINATION') ||
-      terminationForm.documentNoMissing) &&
+    (can('SAVE_TERMINATION') ||
+      (isStaff && (terminationStatus === 'NOT_STARTED' || terminationForm.documentNoMissing))) &&
     !isTerminationApproved(d) &&
     terminationStatus !== 'IN_APPROVAL';
 
@@ -275,6 +277,10 @@ export default function ContractStepsEdit({
   const handleSave = async () => {
     if (discontinuation.open) {
       discontinuation.submit(unsaved, onClose);
+      return;
+    }
+    if (!savable) {
+      toast.info(t('messages.trade.noChanges'));
       return;
     }
     let work: () => Promise<unknown>;
@@ -443,25 +449,13 @@ export default function ContractStepsEdit({
   }
 
   const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.cancel')}
-      </ActionButton>
-      <ActionButton
-        intent="primary"
-        appearance="filled"
-        loading={
-          saveAnnex.isPending ||
-          saveResult.isPending ||
-          saveEnd.isPending ||
-          discontinuation.pending
-        }
-        disabled={!savable && !discontinuation.open}
-        onClick={() => void handleSave()}
-      >
-        {t('common.save')}
-      </ActionButton>
-    </div>
+    <EditFooter
+      saving={
+        saveAnnex.isPending || saveResult.isPending || saveEnd.isPending || discontinuation.pending
+      }
+      onCancel={onClose}
+      onSave={() => void handleSave()}
+    />
   );
 
   const title = bc(`${kind}.editTitle`);

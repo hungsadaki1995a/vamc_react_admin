@@ -30,7 +30,6 @@ import { memberItemFor, useMembers, useExportMembers } from './use-members';
 import { useApprovalTargetHandoff } from '@/features/approval/_shared/approval-navigation';
 import { SysPagination } from '@/components/common/sys-ui/SystemUi';
 import MemberDetailModal from './MemberDetailModal';
-import MemberApprovalModal from './MemberApprovalModal';
 import NewMemberModal from './NewMemberModal';
 import styles from './member-list.module.scss';
 
@@ -51,7 +50,6 @@ const MEMBER_TYPE_OPTIONS: { label: string; value: MemberType }[] = [
 
 const STATUS_OPTIONS: { label: string; value: MemberStatus }[] = [
   { label: 'Pending Approval', value: 'Pending Approval' },
-  { label: 'Supplement Requested', value: 'Supplement Requested' },
   { label: 'Rejected', value: 'Rejected' },
   { label: 'Active', value: 'Active' },
   { label: 'Locked', value: 'Locked' },
@@ -139,18 +137,25 @@ export default function MemberList() {
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [selectedMember, setSelectedMember] = useState<MemberItem | null>(null);
 
-  const [approvalModalVisible, setApprovalModalVisible] = useState(false);
-  const [approvalMember, setApprovalMember] = useState<MemberItem | null>(null);
-  // Opened from Approval Management: show the sign-up approval of the inbox row.
-  useApprovalTargetHandoff((item) => {
-    if (!item.mbrNo) return;
-    setApprovalMember(memberItemFor(item.mbrNo));
-    setApprovalModalVisible(true);
-  });
-
   const [newMemberModalVisible, setNewMemberModalVisible] = useState(false);
   const [memberFormMode, setMemberFormMode] = useState<'register' | 'edit'>('register');
   const [editMemberTarget, setEditMemberTarget] = useState<MemberItem | null>(null);
+  const openEditMember = (target: MemberItem) => {
+    setMemberFormMode('edit');
+    setEditMemberTarget(target);
+    setNewMemberModalVisible(true);
+  };
+  // Opened from Approval Management: the Staff in Charge approves or rejects a sign-up in Edit Member.
+  useApprovalTargetHandoff((item) => {
+    if (!item.mbrNo) return;
+    const target = memberItemFor(item.mbrNo);
+    if (canWrite) {
+      openEditMember(target);
+    } else {
+      setSelectedMember(target);
+      setDetailModalVisible(true);
+    }
+  });
 
   // ── Filter State (matches Figma 3412:17631) ────────────────────────────────
   // Approval Period
@@ -260,19 +265,17 @@ export default function MemberList() {
 
   const { mutate: exportMembers, isPending: isExporting } = useExportMembers();
 
-  // ── Filter Checkbox Handlers (at least 1 sub-item must stay selected) ──────
+  // ── Filter Checkbox Handlers ("All" selects or clears every sub-item; Search asks for at least 1) ──────
   const makeCheckboxHandlers = <T extends string>(
     allValues: T[],
     setAll: (v: boolean) => void,
     setSelected: (v: T[]) => void,
   ) => ({
     onAllChange: (e: CheckboxChangeEvent) => {
-      if (!e.target.checked) return;
-      setAll(true);
-      setSelected(allValues);
+      setAll(e.target.checked);
+      setSelected(e.target.checked ? allValues : []);
     },
     onGroupChange: (values: T[]) => {
-      if (values.length === 0) return;
       setSelected(values);
       setAll(values.length === allValues.length);
     },
@@ -303,6 +306,21 @@ export default function MemberList() {
       dateRange[0].startOf('day').isAfter(dateRange[1].startOf('day'))
     ) {
       toast.error(t('messages.member.list.invalidDateRange'));
+      return;
+    }
+
+    const emptyFilter = (
+      [
+        ['memberGrade', selectedMemberGrades],
+        ['memberType', selectedMemberTypes],
+        ['status', selectedStatuses],
+        ['membership', selectedMemberships],
+      ] as const
+    ).find(([, selected]) => selected.length === 0);
+    if (emptyFilter) {
+      toast.error(
+        t('messages.member.list.filterRequired', { field: t(`member.filters.${emptyFilter[0]}`) }),
+      );
       return;
     }
 
@@ -372,11 +390,9 @@ export default function MemberList() {
     setDetailModalVisible(true);
   };
 
-  const handleOpenApproval = (member: MemberItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setApprovalMember(member);
-    setApprovalModalVisible(true);
-  };
+  /** A local status (e.g. after Unlock) must not hide the one of the reloaded list. */
+  const clearMemberOverride = (memberId: string) =>
+    setMemberOverrides(({ [memberId]: _cleared, ...rest }) => rest);
 
   const handleUpdateAccountStatus = (memberId: string, newAccountStatus: AccountStatus) => {
     const mappedStatus: MemberStatus = newAccountStatus === 'Locked' ? 'Locked' : 'Active';
@@ -544,7 +560,7 @@ export default function MemberList() {
       render: (_: unknown, record: MemberItem) => {
         const status = deriveMemberStatus(record);
         let statusClass = styles.statusActive;
-        if (status === 'Pending Approval' || status === 'Supplement Requested') {
+        if (status === 'Pending Approval') {
           statusClass = styles.statusPendingApproval;
         } else if (status === 'Rejected') {
           statusClass = styles.statusRejected;
@@ -558,14 +574,9 @@ export default function MemberList() {
         }
 
         return (
-          <button
-            type="button"
-            className={`${styles.statusBadge} ${statusClass}`}
-            onClick={(e) => handleOpenApproval(record, e)}
-            title={t('member.tooltips.updateStatus')}
-          >
+          <span className={`${styles.statusBadge} ${statusClass}`}>
             {t(`member.statuses.${status}` as never, { defaultValue: status }) as unknown as string}
-          </button>
+          </span>
         );
       },
     },
@@ -649,7 +660,9 @@ export default function MemberList() {
       width: 160,
       sorter: true,
       sortOrder: getSortOrder('mbrJoinChnlCd'),
-      render: (val?: string) => <span>{val || '-'}</span>,
+      render: (val?: MemberItem['signUpChannel']) => (
+        <span>{val && val !== '-' ? t(`member.list.channels.${val}`) : '-'}</span>
+      ),
     },
     ...(showDeletedColumns
       ? [
@@ -985,19 +998,11 @@ export default function MemberList() {
         onClose={() => setDetailModalVisible(false)}
         onStatusChange={handleUpdateAccountStatus}
         onApprovalChange={(id, status) => handleUpdateApprovalStatus(id, status)}
+        onSuspensionChange={clearMemberOverride}
         onEdit={(target) => {
           setDetailModalVisible(false);
-          setMemberFormMode('edit');
-          setEditMemberTarget(target);
-          setNewMemberModalVisible(true);
+          openEditMember(target);
         }}
-      />
-
-      <MemberApprovalModal
-        mbrNo={approvalModalVisible && approvalMember ? approvalMember.memberCode : null}
-        memberName={approvalMember?.memberName}
-        canWrite={canWrite}
-        onClose={() => setApprovalModalVisible(false)}
       />
 
       <NewMemberModal

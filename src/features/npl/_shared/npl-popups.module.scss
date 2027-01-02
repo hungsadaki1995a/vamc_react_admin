@@ -55,6 +55,12 @@ $fs-b2: var(--font-size-b2, 12px);
   min-height: 286px;
 }
 
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .resultTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .resultTable :global(.ant-table-thead .ant-table-column-title) {
+  white-space: normal;
+}
+
 /* ── Files ─────────────────────────────────────────────────────────────── */
 .files {
   display: flex;
@@ -252,4 +258,25 @@ $fs-b2: var(--font-size-b2, 12px);
 .ocrInfo {
   font-size: $fs-b2;
   color: $text-sub;
+}
+
+.ocrOk {
+  font-size: $fs-b2;
+  color: $text;
+}
+
+/* Values the user has to check after reading a document */
+.ocrCheck {
+  font-size: $fs-b2;
+  color: var(--color-orange-700, #ce4f00);
+}
+
+.ocrSelect {
+  flex: none;
+  width: 220px;
+}
+
+.ocrSubtype {
+  flex: none;
+  width: 130px;
 }

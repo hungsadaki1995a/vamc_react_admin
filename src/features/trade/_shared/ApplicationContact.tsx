@@ -5,6 +5,7 @@ import TextInput from '@/components/inputs/TextInput';
 import { useActiveDistricts, useActiveProvinces } from '@/features/member/member-list/use-members';
 import { Field } from './ApplicationFields';
 import { consulting } from './application-display';
+import { mergeContact } from './application-contact';
 import type { Contact } from './application-contact';
 import form from './application-form.module.scss';
 import styles from './application-parts.module.scss';
@@ -44,12 +45,7 @@ export default function ApplicationContact({
     );
   }
 
-  const update = (value: Contact) => {
-    const next = { ...changes, ...value };
-    for (const key of Object.keys(next) as (keyof Contact)[])
-      if (next[key] === detail[key]) delete next[key];
-    onChange(next);
-  };
+  const update = (value: Contact) => onChange(mergeContact(detail, changes, value));
 
   return (
     <>

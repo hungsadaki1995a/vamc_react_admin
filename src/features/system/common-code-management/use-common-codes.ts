@@ -46,6 +46,7 @@ export function useCodes(groupCd: string | null) {
     {
       enabled: !!groupCd,
       refetchOnWindowFocus: false,
+      meta: { keepOnLocaleChange: true },
     },
   );
 }

@@ -36,19 +36,17 @@ import {
   MACHINERY_FIELDS,
   VALUE_FIELDS,
   VEHICLE_FIELDS,
+  collateralLabelKey,
 } from './collateral-fields';
 import type { CollateralField, CollateralFieldKey } from './collateral-fields';
 import {
   LEGAL_ETC,
   MACHINERY,
-  NOTARIZED,
-  OWNED_BY,
-  REGISTERED,
   VEHICLES,
-  YES_NO,
   changedBy,
   childrenOf,
   codeLabel,
+  collateralCodeLabel,
   formatArea,
   toOptions,
   toValues,
@@ -150,7 +148,7 @@ export default function CollateralDetailModal({
       case 'cltrAstDtlClsfCd':
         return codeLabel(toOptions(childrenOf(tree, category, type, subType)), value);
       case 'acinspYn':
-        return codeLabel(YES_NO, value);
+        return collateralCodeLabel('yesNo', value);
       case 'wgtUntCd':
         return codeLabel(weightUnits, value);
       case 'mctpvCd':
@@ -194,14 +192,14 @@ export default function CollateralDetailModal({
 
     return (
       <>
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.collateral.basicInformation')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['cltrAstCd', 'crdCltCd', 'cltrCtrtNo', 'ctrtDt'])}
-            <SysField label={COLLATERAL_FIELDS.branchCd.label}>
+            <SysField label={t('npl.collateral.fields.branchCd')}>
               {detail.fnstBrnchCd ?? '-'}
             </SysField>
             {fields(['cltrAstNm', 'cltrAstEngNm'])}
-            <SysField label={COLLATERAL_FIELDS.cltrAstSttsCd.label}>
+            <SysField label={t('npl.collateral.fields.cltrAstSttsCd')}>
               {detail.cltrAstSttsCd
                 ? (NPL_STATUS[detail.cltrAstSttsCd] ?? detail.cltrAstSttsCd)
                 : '-'}
@@ -209,17 +207,19 @@ export default function CollateralDetailModal({
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Classification">{grid(CLASSIFICATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.classification')}>
+          {grid(CLASSIFICATION_FIELDS)}
+        </SysFormSection>
 
-        <SysFormSection title="Value Information">
+        <SysFormSection title={t('npl.collateral.sections.value')}>
           <div className={shared.stack}>
             <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
-              <SysField label="Currency" span="full">
+              <SysField label={t('npl.collateral.currency')} span="full">
                 {detail.crncCd ?? '-'}
               </SysField>
               {fields(VALUE_FIELDS)}
               {/* TODO(schema): no AI price service yet. */}
-              <SysField label="AI Estimated Price" span="full">
+              <SysField label={t('npl.collateral.aiPrice')} span="full">
                 <div className={styles.aiPrice} data-spread>
                   <span>-</span>
                   {canWrite && (
@@ -228,78 +228,94 @@ export default function CollateralDetailModal({
                         dialog.info({ content: t('messages.npl.cltrAiPriceUnavailable') })
                       }
                     >
-                      Calculate AI Estimated Price
+                      {t('npl.collateral.calculateAiPrice')}
                     </SysButton>
                   )}
                 </div>
               </SysField>
             </SysFieldGrid>
             {files.evaluation.length > 0 && (
-              <NplFileSection title="Evaluation Files" files={files.evaluation} />
+              <NplFileSection
+                title={t('npl.collateral.sections.evaluationFiles')}
+                files={files.evaluation}
+              />
             )}
           </div>
         </SysFormSection>
 
-        <SysFormSection title="Rights Information">
+        <SysFormSection title={t('npl.collateral.sections.rights')}>
           <SysFieldGrid labelWidth={NPL_LABEL_WIDTH}>
             {fields(['ownNam'])}
-            <SysField label={COLLATERAL_FIELDS.ownTypCd.label}>
-              {codeLabel(OWNED_BY, detail.ownTypCd) ?? '-'}
+            <SysField label={t('npl.collateral.fields.ownTypCd')}>
+              {collateralCodeLabel('ownedBy', detail.ownTypCd) ?? '-'}
             </SysField>
             <SysField label={<CollateralFieldLabel name="cltrAstLglSttsCd" />}>
               {legalStatus ? `${legalStatus}${legalDetails ? ` (${legalDetails})` : ''}` : '-'}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.notarYn.label}>
-              {codeLabel(NOTARIZED, detail.notarYn) ?? '-'}
+            <SysField label={t('npl.collateral.fields.notarYn')}>
+              {collateralCodeLabel('notarized', detail.notarYn) ?? '-'}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.cltrRghtStngRegYn.label}>
-              {codeLabel(REGISTERED, detail.cltrRghtStngRegYn) ?? '-'}
+            <SysField label={t('npl.collateral.fields.cltrRghtStngRegYn')}>
+              {collateralCodeLabel('registered', detail.cltrRghtStngRegYn) ?? '-'}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.jointBranch.label}>
+            <SysField label={t('npl.collateral.fields.cltrAplcnScpCn')} span="full">
+              {detail.cltrAplcnScpCn || '-'}
+            </SysField>
+            <SysField label={t('npl.collateral.fields.jointBranch')}>
               {joined(detail.jntBrnCd, detail.jntBrnNm)}
             </SysField>
-            <SysField label={COLLATERAL_FIELDS.jointCustomer.label} span="full">
+            <SysField label={t('npl.collateral.fields.jointCustomer')} span="full">
               {joined(detail.jntCusNum, detail.jntCusNam)}
             </SysField>
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Location">{grid(LOCATION_FIELDS)}</SysFormSection>
+        <SysFormSection title={t('npl.collateral.sections.location')}>
+          {grid(LOCATION_FIELDS)}
+        </SysFormSection>
         {detail.cltrAstTypeCd === VEHICLES && (
-          <SysFormSection title="Vehicle Information">{grid(VEHICLE_FIELDS)}</SysFormSection>
+          <SysFormSection title={t('npl.collateral.sections.vehicle')}>
+            {grid(VEHICLE_FIELDS)}
+          </SysFormSection>
         )}
         {detail.cltrAstTypeCd === MACHINERY && (
-          <SysFormSection title="Machinery/Equipment Information">
+          <SysFormSection title={t('npl.collateral.sections.machinery')}>
             {grid(MACHINERY_FIELDS)}
           </SysFormSection>
         )}
 
-        <SysFormSection title="Description">
+        <SysFormSection title={t('npl.collateral.sections.description')}>
           <SysFieldGrid columns={1} labelWidth={DESCRIPTION_LABEL_WIDTH}>
             {DESCRIPTION_FIELDS.map((key) => (
-              <SysField key={key} label={COLLATERAL_FIELDS[key].label}>
+              <SysField key={key} label={t(collateralLabelKey(key))}>
                 <span className={styles.multiline}>{values[key] || '-'}</span>
               </SysField>
             ))}
           </SysFieldGrid>
         </SysFormSection>
 
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.collateral.sections.link')}>
           <LinkedNplTable npls={detail.linkedNpls} onLeave={onClose} />
         </SysFormSection>
 
         {files.media.length > 0 && <MediaSection files={files.media} />}
-        {files.legal.length > 0 && <NplFileSection title="Legal Documents" files={files.legal} />}
+        {files.legal.length > 0 && (
+          <NplFileSection title={t('npl.collateral.sections.legalDocuments')} files={files.legal} />
+        )}
 
         <ApprovalInformation approval={detail.deletionApproval} />
         <div className={shared.audit}>
           <span>
-            Registered : {changedBy(detail.crtByNm, detail.crtSrcCd)},{' '}
-            {formatSysDateTime(detail.crtDt)}
+            {t('npl.collateral.registeredAudit', {
+              by: changedBy(detail.crtByNm, detail.crtSrcCd),
+              at: formatSysDateTime(detail.crtDt),
+            })}
           </span>
           <span>
-            Modified : {changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd)},{' '}
-            {formatSysDateTime(detail.mdfcnDt)}
+            {t('npl.collateral.modifiedAudit', {
+              by: changedBy(detail.mdfcnByNm, detail.mdfcnSrcCd),
+              at: formatSysDateTime(detail.mdfcnDt),
+            })}
           </span>
         </div>
       </>
@@ -310,10 +326,10 @@ export default function CollateralDetailModal({
     <>
       <SysFormModal
         open
-        title="Collateral Asset Details"
+        title={t('npl.collateral.detailTitle')}
         width={NPL_POPUP_WIDTH}
-        submitText="Edit"
-        cancelText="Close"
+        submitText={t('common.edit')}
+        cancelText={t('common.close')}
         // Masked owner data would be saved over the real one.
         submitDisabled={locked || asset?.ownerPiiMaskedYn === 'Y'}
         onSubmit={canWrite ? () => asset && onEdit(asset) : undefined}
@@ -326,7 +342,7 @@ export default function CollateralDetailModal({
               loading={checkDeletion.isPending}
               onClick={() => void handleRequestDeletion()}
             >
-              Request Deletion
+              {t('npl.collateral.requestDeletion')}
             </SysButton>
           )
         }
@@ -343,7 +359,7 @@ export default function CollateralDetailModal({
       {/* Beside the detail popup, not inside: a nested popup is stacked above the confirm dialogs. */}
       {deleting && (
         <DeleteRequestPopup
-          title="Request Collateral Asset Deletion"
+          title={t('npl.collateral.requestDeletionTitle')}
           confirmMessage={t('messages.npl.cltrDeleteConfirm')}
           approvalProcess={COLLATERAL_DELETION_PROCESS}
           onSubmit={handleDelete}

@@ -1,14 +1,18 @@
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import type { Dayjs } from 'dayjs';
-import type { FeePaymentType, MemberFeePayment } from '@/api/member/member-fee-api';
+import type {
+  FeePaymentType,
+  MemberFeePayment,
+  RegisterMembershipPaymentRequest,
+} from '@/api/member/member-fee-api';
 
 // Payment History rows of the member detail / edit popups (Figma v0.8): newest first, No counts down,
 // "Current" on the period that contains today, Payment Date "-" on exempt rows.
 
 export interface FeeHistoryRow {
   no: number;
-  type: 'Paid' | 'Exempt';
+  type: 'Paid' | 'Exempt' | 'Terminated';
   /** DD-MM-YYYY */
   startDate: string;
   /** DD-MM-YYYY */
@@ -39,7 +43,7 @@ const parse = (value?: string | null): Dayjs | null => {
 };
 const show = (d: Dayjs | null) => (d ? d.format(DISPLAY) : '-');
 const typeOf = (code: FeePaymentType): FeeHistoryRow['type'] =>
-  code === 'EXMP' ? 'Exempt' : 'Paid';
+  code === 'EXMP' ? 'Exempt' : code === 'TERM' ? 'Terminated' : 'Paid';
 
 function isCurrent(start: Dayjs | null, end: Dayjs | null): boolean {
   const today = dayjs().startOf('day');
@@ -65,7 +69,7 @@ export function buildFeeHistoryRows(
         startDate: show(start),
         endDate: show(end),
         paymentDate: exempt ? '-' : show(parse(p.payDt)),
-        isCurrent: isCurrent(start, end),
+        isCurrent: p.paySeCd !== 'TERM' && isCurrent(start, end),
       };
     });
   }
@@ -86,10 +90,25 @@ export function buildFeeHistoryRows(
   ];
 }
 
+/** Row of a payment entered for a member that is not registered yet. */
+export function draftFeeRow(payment: RegisterMembershipPaymentRequest, no: number): FeeHistoryRow {
+  const start = parse(payment.periodStartDate);
+  const end = start && start.add(1, 'year').subtract(1, 'day');
+  return {
+    no,
+    type: payment.payType === 'EXEMPT' ? 'Exempt' : 'Paid',
+    startDate: show(start),
+    endDate: show(end),
+    paymentDate: show(parse(payment.paymentDate)),
+    isCurrent: isCurrent(start, end),
+  };
+}
+
 /** Default start of the next period: the day after the period still valid, otherwise today. */
 export function nextPeriodStart(rows: FeeHistoryRow[]): Dayjs {
   const today = dayjs().startOf('day');
   const latestEnd = rows
+    .filter((r) => r.type !== 'Terminated')
     .map((r) => dayjs(r.endDate, DISPLAY, true))
     .filter((d) => d.isValid())
     .sort((a, b) => b.valueOf() - a.valueOf())[0];

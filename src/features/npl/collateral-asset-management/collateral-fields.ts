@@ -1,10 +1,9 @@
 // Collateral Asset Management (VPA04030001 / VPA040300P01 / VPA040300P02): the items of the register/edit and detail
-// popups. One definition drives both, so labels stay the same. Keys are the API field names.
+// popups. One definition drives both. Keys are the API field names; labels are `npl.collateral.fields.<key>`.
 
 export type CollateralFieldType = 'text' | 'number' | 'amount' | 'date' | 'select';
 
 export interface CollateralField {
-  label: string;
   /** Default `text`. */
   type?: CollateralFieldType;
   /** Server limit. */
@@ -16,66 +15,71 @@ export interface CollateralField {
 }
 
 export const COLLATERAL_FIELDS = {
-  cltrAstCd: { label: 'Collateral Asset Code' },
-  crdCltCd: { label: 'Credit Collateral Code', max: 50 },
-  lonCtrNum: { label: 'Credit Contract No.', max: 100 },
-  cltrCtrtNo: { label: 'Collateral Contract No.', max: 25 },
-  ctrtDt: { label: 'Collateral Contract Date', type: 'date' },
-  branchCd: { label: 'Credit Institution Branch Code' },
-  branchNm: { label: 'Credit Institution Branch Name' },
-  cltrAstNm: { label: 'Collateral Name', max: 500 },
-  cltrAstEngNm: { label: 'Collateral Name (EN)', max: 500 },
-  cltrAstSttsCd: { label: 'Collateral Asset Status' },
+  cltrAstCd: {},
+  crdCltCd: { max: 50 },
+  lonCtrNum: { max: 100 },
+  cltrCtrtNo: { max: 25 },
+  ctrtDt: { type: 'date' },
+  branchCd: {},
+  branchNm: {},
+  cltrAstNm: { max: 500 },
+  cltrAstEngNm: { max: 500 },
+  cltrAstSttsCd: {},
 
-  cltTypCd: { label: 'Collateral Type Code', type: 'select' },
-  cltrAstLclsfCd: { label: 'Collateral Category', type: 'select' },
-  cltrAstTypeCd: { label: 'Collateral Type', type: 'select' },
-  cltrAstClsfCd: { label: 'Collateral Sub-type', type: 'select' },
-  cltrAstDtlClsfCd: { label: 'Collateral Detail Type', type: 'select' },
-  usePrpDsc: { label: 'Purpose of Use', max: 500 },
-  curStsDsc: { label: 'Current Status', max: 500, full: true },
+  cltTypCd: { type: 'select' },
+  cltrAstLclsfCd: { type: 'select' },
+  cltrAstTypeCd: { type: 'select' },
+  cltrAstClsfCd: { type: 'select' },
+  cltrAstDtlClsfCd: { type: 'select' },
+  usePrpDsc: { max: 500 },
+  curStsDsc: { max: 500, full: true },
 
-  totCltAmt: { label: 'Total Collateral Value', type: 'amount', vnd: true },
-  cltrScpAmt: { label: 'Collateral Value for Customer Loan', type: 'amount' },
-  rcntCltrWrthAmt: { label: 'Latest Appraised Value', type: 'amount' },
-  aprAgcNam: { label: 'Appraisal Agency', max: 200 },
-  aprDt: { label: 'Appraisal Date', type: 'date' },
-  loanTtmEvlAmt: { label: 'Collateral Value at Loan Time', type: 'amount' },
-  expcDspslAmt: { label: 'Proposed Sale Price', type: 'amount', vnd: true },
-  acinspYn: { label: 'Due Diligence', type: 'select' },
-  acinspDt: { label: 'Due Diligence Date', type: 'date', full: true },
+  totCltAmt: { type: 'amount', vnd: true },
+  cltrScpAmt: { type: 'amount' },
+  rcntCltrWrthAmt: { type: 'amount' },
+  aprAgcNam: { max: 200 },
+  aprDt: { type: 'date' },
+  loanTtmEvlAmt: { type: 'amount' },
+  expcDspslAmt: { type: 'amount', vnd: true },
+  acinspYn: { type: 'select' },
+  acinspDt: { type: 'date', full: true },
 
-  ownNam: { label: 'Asset Owner Name', max: 100 },
-  ownTypCd: { label: 'Owned by Borrower / Third Party', type: 'select' },
-  cltrAstLglSttsCd: { label: 'Legal Status', type: 'select' },
-  cltrAstLglSttsEtcCn: { label: 'Other Details', max: 1000, full: true },
-  notarYn: { label: 'Notarization Status', type: 'select' },
-  cltrRghtStngRegYn: { label: 'Secured Transaction Registration', type: 'select' },
-  jointBranch: { label: 'Joint Collateral Institution' },
-  jointCustomer: { label: 'Joint Collateral Customer' },
+  ownNam: { max: 100 },
+  ownTypCd: { type: 'select' },
+  cltrAstLglSttsCd: { type: 'select' },
+  cltrAstLglSttsEtcCn: { max: 1000, full: true },
+  cltrAplcnScpCn: { max: 1000, full: true },
+  notarYn: { type: 'select' },
+  cltrRghtStngRegYn: { type: 'select' },
+  jointBranch: {},
+  jointCustomer: {},
 
-  mctpvCd: { label: 'Province / City', type: 'select' },
-  distCd: { label: 'Ward/Commune', type: 'select' },
-  ladr: { label: 'Area (m²)', type: 'number', max: 20, full: true },
-  daddr: { label: 'Detailed Address', max: 200, full: true },
-  lat: { label: 'Latitude' },
-  lng: { label: 'Longitude' },
+  mctpvCd: { type: 'select' },
+  distCd: { type: 'select' },
+  ladr: { type: 'number', max: 20, full: true },
+  daddr: { max: 200, full: true },
+  lat: {},
+  lng: {},
 
-  vhcUseDsc: { label: 'Vehicle Purpose of Use', max: 200 },
-  mkrNm: { label: 'Brand', max: 100 },
-  loadWght: { label: 'Load Capacity', max: 10 },
-  wgtUntCd: { label: 'Weight Unit', type: 'select' },
-  mchUseDsc: { label: 'Machinery/Equipment Purpose of Use', max: 200 },
-  mnftrYr: { label: 'Year of Manufacture', type: 'number', max: 4 },
-  mnftrNtnNm: { label: 'Place of Manufacture', max: 100 },
+  vhcUseDsc: { max: 200 },
+  mkrNm: { max: 100 },
+  loadWght: { max: 10 },
+  wgtUntCd: { type: 'select' },
+  mchUseDsc: { max: 200 },
+  mnftrYr: { type: 'number', max: 4 },
+  mnftrNtnNm: { max: 100 },
 
-  cltrAstBscCn: { label: 'Summary Features', max: 1000 },
-  cltrAstBscEngCn: { label: 'Summary Features (EN)', max: 1000 },
-  cltrAstDtlCn: { label: 'Collateral Description', max: 4000 },
-  cltrAstDtlEngCn: { label: 'Collateral Description (EN)', max: 4000 },
+  cltrAstBscCn: { max: 1000 },
+  cltrAstBscEngCn: { max: 1000 },
+  cltrAstDtlCn: { max: 4000 },
+  cltrAstDtlEngCn: { max: 4000 },
 } satisfies Record<string, CollateralField>;
 
 export type CollateralFieldKey = keyof typeof COLLATERAL_FIELDS;
+
+/** Locale key of an item's label. */
+export const collateralLabelKey = <K extends CollateralFieldKey>(key: K) =>
+  `npl.collateral.fields.${key}` as const;
 
 export const CLASSIFICATION_FIELDS: CollateralFieldKey[] = [
   'cltTypCd',

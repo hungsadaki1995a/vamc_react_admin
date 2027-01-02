@@ -16,11 +16,15 @@ import {
 import { SYS_DATE_FORMAT } from '@/config/sys-constants';
 import { SYS_MESSAGES } from '@/config/sys-messages';
 import { useNotify } from '@/hooks/use-notify';
+import type { OcrJob } from '@/api/common/ocr-api';
 import type { NplDetail } from '@/api/npl/npl-api';
 import { apiValidationErrors, errorMessage } from '@/utils/system-utils';
 import CreditorSearchPopup from '../_shared/CreditorSearchPopup';
 import NplFileSection from '../_shared/NplFileSection';
 import OcrAutoFill from '../_shared/OcrAutoFill';
+import { findCreditor } from '../_shared/find-creditor';
+import type { OcrApplied } from '../_shared/ocr-box';
+import { ocrReviewLabels } from '../_shared/ocr-result';
 import { toLocalFile } from '../_shared/npl-file';
 import type { NplFile } from '../_shared/npl-file';
 import { documentError } from '../_shared/stored-files';
@@ -38,6 +42,13 @@ import {
 } from './npl-fields';
 import type { NplField, NplFieldKey, NplValues } from './npl-fields';
 import {
+  NPL_OCR_LIST,
+  NPL_OCR_SCREEN,
+  nplOcrDocuments,
+  nplOcrLabels,
+  nplOcrValues,
+} from './npl-ocr';
+import {
   DEFAULT_CURRENCY,
   hasLoanPeriod,
   outstandingPrincipal,
@@ -54,6 +65,7 @@ import {
   NPL_LABEL_WIDTH,
   NPL_POPUP_WIDTH,
   SOLD,
+  creditorOfBranch,
   debtorType,
   formatMoney,
   parseMoney,
@@ -69,7 +81,7 @@ dayjs.extend(customParseFormat);
 // creditor; Credit Term only when the loan dates do not tell it; every other item may stay empty. Key = Credit Institution Branch Code + Loan Contract No. + Debt Assumption
 // Agreement No.: read only in edit mode. NPL Code, LOT and Debtor are system values;
 // the server links the debtor by FI Customer No., then by CIC Customer No.
-// TODO(schema): no OCR service yet: an attached document is only added to Related Files.
+// An attached document (Form 04) is added to Related Files and read: see `npl-ocr.ts`.
 
 const REQUIRED_FIELDS: readonly NplFieldKey[] = ['category', 'loanCtrtNo'];
 const KEY_FIELDS: readonly NplFieldKey[] = ['loanCtrtNo', 'assumAgrNo'];
@@ -88,17 +100,16 @@ function numberText(key: NplFieldKey, text: string): string {
   return decimals.length ? `${whole}.${decimals.join('')}` : whole;
 }
 
-const creditorColumns: TableColumnsType<CreditorValue> = [
-  { title: 'Credit Institution Branch Name', dataIndex: 'branchNm', width: '36%' },
-  { title: 'Credit Institution Branch Code', dataIndex: 'branchCd', width: '18%', align: 'center' },
-  { title: 'Member Name', dataIndex: 'memberNm', width: '29%', render: (v?: string) => v || '-' },
-  {
-    title: 'Member Code',
-    dataIndex: 'memberCd',
-    align: 'center',
-    render: (v?: string) => v || '-',
-  },
-];
+/** VND has no decimals: drops them from the entered amounts. */
+function withoutDecimals(values: NplValues): NplValues {
+  const next = { ...values };
+  for (const amount of AMOUNT_KEYS) {
+    const entered = next[amount];
+    if (entered) next[amount] = parseMoney(entered.split('.')[0], 'VND');
+  }
+  return next;
+}
+
 const NO_CREDITOR: CreditorValue = { branchNm: '-', branchCd: '-' };
 
 interface DebtorRow {
@@ -106,17 +117,6 @@ interface DebtorRow {
   type: string;
   linked?: number;
 }
-
-const debtorColumns: TableColumnsType<DebtorRow> = [
-  { title: 'Debtor Code', dataIndex: 'code', width: '23%', align: 'center' },
-  { title: 'Type', dataIndex: 'type', width: '29%', align: 'center' },
-  {
-    title: 'Linked NPLs',
-    dataIndex: 'linked',
-    align: 'right',
-    render: (v?: number) => v ?? '-',
-  },
-];
 
 interface NplFormModalProps {
   /** Edit mode; omitted = register mode. */
@@ -144,42 +144,100 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
 
   const currency = values.currency ?? DEFAULT_CURRENCY;
   const debtor = npl?.debtors?.[0];
+  const fieldLabel = (key: NplFieldKey) => t(`npl.management.fields.${key}`);
+
+  const creditorColumns: TableColumnsType<CreditorValue> = [
+    { title: t('npl.management.branch.name'), dataIndex: 'branchNm', width: '36%' },
+    {
+      title: t('npl.management.branch.code'),
+      dataIndex: 'branchCd',
+      width: '18%',
+      align: 'center',
+    },
+    {
+      title: t('member.columns.memberName'),
+      dataIndex: 'memberNm',
+      width: '29%',
+      render: (v?: string) => v || '-',
+    },
+    {
+      title: t('member.columns.memberCode'),
+      dataIndex: 'memberCd',
+      align: 'center',
+      render: (v?: string) => v || '-',
+    },
+  ];
+  const debtorColumns: TableColumnsType<DebtorRow> = [
+    { title: t('npl.management.debtorCode'), dataIndex: 'code', width: '23%', align: 'center' },
+    { title: t('npl.management.type'), dataIndex: 'type', width: '29%', align: 'center' },
+    {
+      title: t('npl.management.linkedNpls'),
+      dataIndex: 'linked',
+      align: 'right',
+      render: (v?: number) => v ?? '-',
+    },
+  ];
 
   const change = (key: NplFieldKey, value?: string) => {
     setServerErrors((current) => (current[key] ? { ...current, [key]: undefined } : current));
     setValues((current) => {
       const next = { ...current, [key]: value };
-      if (key !== 'currency' || !value) return next;
-      // VND has no decimals: drop them when the currency changes.
-      for (const amount of AMOUNT_KEYS) {
-        const entered = next[amount];
-        if (entered && value === 'VND') next[amount] = parseMoney(entered.split('.')[0], value);
-      }
-      return next;
+      // The currency changes to VND: the amounts lose their decimals.
+      return key === 'currency' && value === 'VND' ? withoutDecimals(next) : next;
     });
   };
 
-  /** Nothing is attached over the server limits (10 files of 50MB per group). */
-  const changeFiles = (group: keyof NplFormFiles, next: NplFile[]) => {
+  /** Nothing is attached over the server limits (10 files of 50MB per group); returns the message then. */
+  const changeFiles = (group: keyof NplFormFiles, next: NplFile[]): string | undefined => {
     const problem = next.length > files[group].length ? documentError(next) : undefined;
-    if (problem) {
-      toast.error(t(problem));
-      return;
-    }
+    if (problem) return t(problem);
     setFiles((current) => ({ ...current, [group]: next }));
+    return undefined;
+  };
+  const handleFiles = (group: keyof NplFormFiles) => (next: NplFile[]) => {
+    const problem = changeFiles(group, next);
+    if (problem) toast.error(problem);
+  };
+
+  /** Values read from Form 04 replace the entered ones; the creditor is looked up by its codes. */
+  const applyOcr = async (job: OcrJob): Promise<OcrApplied> => {
+    const read = nplOcrValues(job.fields, {
+      editing,
+      currency,
+      currencies: (codes[NPL_FIELDS.currency.group] ?? []).map((option) => option.value),
+    });
+    setServerErrors({});
+    setValues((current) => {
+      const next = { ...current, ...read.values };
+      return read.values.currency === 'VND' ? withoutDecimals(next) : next;
+    });
+    const branch = read.creditor
+      ? await findCreditor(read.creditor.bank, read.creditor.branch)
+      : undefined;
+    if (branch) setCreditor(creditorOfBranch(branch));
+    const check = ocrReviewLabels(job, nplOcrLabels(t), NPL_OCR_LIST);
+    // Codes without an active branch: the creditor is still to be selected
+    if (read.creditor && !branch) check.push(t('npl.management.creditor'));
+    return {
+      filled: Object.keys(read.values).length + (branch ? 1 : 0),
+      check: [...new Set([...check, ...read.undecided.map(fieldLabel)])],
+      notes: read.loans > 1 ? [t('messages.ocr.manyLoans', { total: read.loans })] : undefined,
+    };
   };
 
   // ── Validation (shown after the first [Register]) ──────────────────────────
   const isRequired = (key: NplFieldKey) => REQUIRED_FIELDS.includes(key);
   const fieldError = (key: NplFieldKey) =>
     isRequired(key) && !values[key]?.trim()
-      ? t('messages.npl.cicRequired', { item: NPL_FIELDS[key].label })
+      ? t('messages.npl.cicRequired', { item: fieldLabel(key) })
       : undefined;
   const creditTermError =
     values.creditTerm?.trim() || hasLoanPeriod(values)
       ? undefined
       : t('messages.npl.nplTermRequired');
-  const creditorError = creditor ? undefined : t('messages.npl.cicRequired', { item: 'Creditor' });
+  const creditorError = creditor
+    ? undefined
+    : t('messages.npl.cicRequired', { item: t('npl.management.creditor') });
   const salePairError =
     Boolean(values.saleDt) !== Boolean(values.finalPrice)
       ? t('messages.npl.nplSalePair')
@@ -224,7 +282,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     if (values.saleDt && values.finalPrice && npl?.bndSttsCd !== SOLD) {
       dialog.confirm({
         content: t('messages.npl.nplSoldConfirm'),
-        okText: 'Sale Completed',
+        okText: t('npl.management.statuses.SD'),
         cancelText: t('common.cancel'),
         onOk: () => void submit(),
       });
@@ -242,7 +300,12 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     const value = valueOf(key) ?? '';
     const disabled = READ_ONLY_FIELDS.includes(key) || (editing && KEY_FIELDS.includes(key));
     if (disabled) {
-      return <TextInput value={value || (key === 'nplCd' ? 'Auto-numbered' : '-')} disabled />;
+      return (
+        <TextInput
+          value={value || (key === 'nplCd' ? t('npl.management.autoNumbered') : '-')}
+          disabled
+        />
+      );
     }
     if (field.type === 'select') {
       // Asset Category and Currency always have a value.
@@ -269,7 +332,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
       return (
         <AppSelect<string>
           value={value || undefined}
-          placeholder="Select"
+          placeholder={t('npl.management.select')}
           allowClear={!fixed}
           options={options}
           onChange={(next) => change(key, next)}
@@ -299,7 +362,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
             value={value}
             currency={currency}
             alignRight={withUnit}
-            placeholder={key === 'totalPrin' ? 'Auto sum' : undefined}
+            placeholder={key === 'totalPrin' ? t('npl.management.autoSum') : undefined}
             onChange={(next) => change(key === 'totalPrin' ? 'outstanding' : key, next)}
           />
           {withUnit && <span className={styles.amountUnit}>{currency}</span>}
@@ -309,7 +372,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
     return (
       <TextInput
         value={value}
-        placeholder="Enter"
+        placeholder={t('npl.management.enter')}
         maxLength={field.type === 'number' ? 10 : (field.max ?? TEXT_MAX)}
         onChange={(event) =>
           change(
@@ -345,9 +408,9 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
   return (
     <SysFormModal
       open
-      title={editing ? 'NPL Edit' : 'NPL Register'}
+      title={t(editing ? 'npl.management.editTitle' : 'npl.management.registerTitle')}
       width={NPL_POPUP_WIDTH}
-      submitText={editing ? 'Edit' : 'Register'}
+      submitText={t(editing ? 'common.edit' : 'common.register')}
       submitting={save.isPending}
       onSubmit={handleSubmit}
       onCancel={onClose}
@@ -359,9 +422,12 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
           onAttach={(attached) =>
             changeFiles('related', [...files.related, ...attached.map(toLocalFile)])
           }
+          screenId={NPL_OCR_SCREEN}
+          documents={nplOcrDocuments(t)}
+          onValues={applyOcr}
         />
 
-        <SysFormSection title="Basic Information">
+        <SysFormSection title={t('npl.management.sections.basic')}>
           {renderGrid(
             ['nplCd', 'category', 'nplNm', 'nplEngNm'],
             new Set<NplFieldKey>(['nplNm', 'nplEngNm']),
@@ -371,12 +437,13 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         <SysFormSection
           title={
             <>
-              Creditor Information<span className={styles.required}>*</span>
+              {t('npl.management.sections.creditor')}
+              <span className={styles.required}>*</span>
             </>
           }
           actions={
             <SysButton disabled={editing} onClick={() => setSelectingCreditor(true)}>
-              Select Creditor
+              {t('npl.management.selectCreditor')}
             </SysButton>
           }
         >
@@ -391,20 +458,24 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
           )}
         </SysFormSection>
 
-        <SysFormSection title="Loan Information">{renderGrid(LOAN_FIELDS)}</SysFormSection>
-        <SysFormSection title="NPL Amount">{renderGrid(AMOUNT_FIELDS)}</SysFormSection>
-        <SysFormSection title="Evaluation Information">
+        <SysFormSection title={t('npl.management.sections.loan')}>
+          {renderGrid(LOAN_FIELDS)}
+        </SysFormSection>
+        <SysFormSection title={t('npl.management.sections.amount')}>
+          {renderGrid(AMOUNT_FIELDS)}
+        </SysFormSection>
+        <SysFormSection title={t('npl.management.sections.evaluation')}>
           <div className={styles.stack}>
             {renderGrid(EVALUATION_FIELDS)}
             <NplFileSection
-              title="Evaluation Files"
+              title={t('npl.management.sections.evaluationFiles')}
               files={files.evaluation}
-              onChange={(next) => changeFiles('evaluation', next)}
+              onChange={handleFiles('evaluation')}
             />
           </div>
         </SysFormSection>
 
-        <SysFormSection title="Sale Information">
+        <SysFormSection title={t('npl.management.sections.sale')}>
           {renderGrid(
             ['proposedPrice', 'lotNo', 'saleDt', 'finalPrice'],
             new Set<NplFieldKey>(['saleDt', 'finalPrice']),
@@ -412,9 +483,9 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
           {checked && salePairError && <div className={styles.error}>{salePairError}</div>}
         </SysFormSection>
 
-        <SysFormSection title="Link Information">
+        <SysFormSection title={t('npl.management.sections.link')}>
           <div className={styles.subSection}>
-            <SysSectionHeader title="Debtor" total={debtor ? 1 : 0} />
+            <SysSectionHeader title={t('npl.management.debtor')} total={debtor ? 1 : 0} />
             {renderGrid(DEBTOR_LINK_FIELDS)}
             <SysTable<DebtorRow>
               rowKey="code"
@@ -432,9 +503,9 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
         </SysFormSection>
 
         <NplFileSection
-          title="Related Files"
+          title={t('npl.management.sections.relatedFiles')}
           files={files.related}
-          onChange={(next) => changeFiles('related', next)}
+          onChange={handleFiles('related')}
         />
       </div>
 
@@ -443,13 +514,7 @@ export default function NplFormModal({ npl, onClose }: NplFormModalProps) {
           linkedBranchCd={creditor?.branchCd}
           onClose={() => setSelectingCreditor(false)}
           onSelect={(branch) => {
-            setCreditor({
-              branchNm: [branch.fnstNm, branch.fnstBrnchNm].filter(Boolean).join(' - '),
-              branchCd: String(branch.fnstBrnchCd),
-              crdtrCd: String(branch.fnstCd),
-              memberNm: branch.fnstNm,
-              memberCd: String(branch.fnstCd),
-            });
+            setCreditor(creditorOfBranch(branch));
             setServerErrors((current) => ({ ...current, creditor: undefined }));
             setSelectingCreditor(false);
           }}

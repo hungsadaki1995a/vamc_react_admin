@@ -1,8 +1,10 @@
+import type { ParseKeys } from 'i18next';
 import type { CicSearchType, CicSheet } from '@/api/npl/cic-api';
 
 // CIC Data Management (VPA04010001 / VPA04010002 / VPA040100P02 / P03): Integrated Form sheet definitions.
 // One definition per sheet (debt, collateral asset) drives the list columns, the register/edit popup and the detail
 // popup, so the three stay in the same order as the Integrated Form. Field keys are the server's field names.
+// Texts are locale keys (`npl.cic.*`), translated where they are rendered.
 
 export type CicFieldType =
   | 'text'
@@ -26,13 +28,13 @@ export type CicFieldType =
 
 export interface CicOption {
   value: string;
-  label: string;
+  labelKey: ParseKeys;
 }
 
 export interface CicField {
-  label: string;
+  labelKey: ParseKeys;
   /** Label in the popups when it differs from the list column name. */
-  formLabel?: string;
+  formLabelKey?: ParseKeys;
   /** List column width (design). */
   width: number;
   /** Default: text. */
@@ -50,13 +52,13 @@ export interface CicField {
 export type CicValues = Record<string, string>;
 
 /** List header tree: a field key, or a header group over its children. */
-export type CicColumnNode = string | { title: string; children: CicColumnNode[] };
+export type CicColumnNode = string | { titleKey: ParseKeys; children: CicColumnNode[] };
 
 export interface CicSection {
   /** Detail popup title. */
-  title: string;
+  titleKey: ParseKeys;
   /** Register/edit popup title, when it differs (e.g. "… (when Customer Type is Individual)"). */
-  formTitle?: string;
+  formTitleKey?: ParseKeys;
   fields: string[];
   /** Shown only when this returns true (Customer Type / Collateral Type Code areas). */
   when?: (values: CicValues) => boolean;
@@ -73,54 +75,59 @@ export interface CicSheetConfig {
   keyFields: string[];
   columns: CicColumnNode[];
   sections: CicSection[];
-  searchOptions: { value: CicSearchType; label: string }[];
+  searchOptions: { value: CicSearchType; labelKey: ParseKeys }[];
 }
 
 const INDIVIDUAL = 'P';
 const CORPORATE = 'O';
 
 const CUSTOMER_TYPES: CicOption[] = [
-  { value: INDIVIDUAL, label: 'Individual' },
-  { value: CORPORATE, label: 'Corporate' },
+  { value: INDIVIDUAL, labelKey: 'npl.cic.options.individual' },
+  { value: CORPORATE, labelKey: 'npl.cic.options.corporate' },
 ];
 const COLLATERAL_STATUSES: CicOption[] = [
-  { value: 'Y', label: 'Secured' },
-  { value: 'N', label: 'Unsecured' },
+  { value: 'Y', labelKey: 'npl.cic.options.secured' },
+  { value: 'N', labelKey: 'npl.cic.options.unsecured' },
 ];
 const NOTARIZATIONS: CicOption[] = [
-  { value: 'Y', label: 'Notarized' },
-  { value: 'N', label: 'Not Notarized' },
+  { value: 'Y', labelKey: 'npl.cic.options.notarized' },
+  { value: 'N', labelKey: 'npl.cic.options.notNotarized' },
 ];
 const REGISTRATIONS: CicOption[] = [
-  { value: 'Y', label: 'Registered' },
-  { value: 'N', label: 'Not Registered' },
+  { value: 'Y', labelKey: 'npl.cic.options.registered' },
+  { value: 'N', labelKey: 'npl.cic.options.notRegistered' },
 ];
 
 /** Customer columns shared by both sheets (Customer Information group of the Integrated Form). */
 const CUSTOMER_FIELDS: Record<string, CicField> = {
-  rowNo: { label: 'No.', width: 80, type: 'readonly' },
-  cicCd: { label: 'CIC Code', width: 97, max: 20 },
-  crdtrDbtrCd: { label: 'Customer No.', width: 118, max: 100 },
-  dbtrNm: { label: 'Customer Name', width: 132, max: 200 },
+  rowNo: { labelKey: 'npl.cic.fields.no', width: 80, type: 'readonly' },
+  cicCd: { labelKey: 'npl.cic.fields.cicCode', width: 97, max: 20 },
+  crdtrDbtrCd: { labelKey: 'npl.cic.fields.customerNo', width: 118, max: 100 },
+  dbtrNm: { labelKey: 'npl.cic.fields.customerName', width: 132, max: 200 },
   dbtrTypeCd: {
-    label: 'Customer Type (Individual/Corporate)',
+    labelKey: 'npl.cic.fields.customerType',
     width: 255,
     type: 'option',
     options: CUSTOMER_TYPES,
   },
-  cccdNo: { label: 'Citizen ID No.', width: 127, max: 50, required: true },
-  uiiIssuDmy: { label: 'Issue Date', width: 99, type: 'date' },
-  uiiIssuInstNm: { label: 'Issuing Authority', width: 135, max: 200 },
-  brno: { label: 'Tax Code', width: 97, max: 50, required: true },
-  estbDmy: { label: 'Establishment Date', width: 150, type: 'date' },
-  empCnt: { label: 'Number of Employees', width: 165, type: 'count' },
-  chtrCptlAmt: { label: 'Charter Capital (VND mil.)', width: 186, type: 'amount' },
-  rprNm: { label: 'Representative Name', width: 162, max: 200, required: true },
-  rprIdNo: { label: 'Representative Citizen ID No.', width: 204, max: 50, required: true },
-  rprIdIssuDmy: { label: 'Issue Date', width: 99, type: 'date' },
-  rprIdIssuInstNm: { label: 'Issuing Authority', width: 135, max: 200 },
-  entShpCd: { label: 'Enterprise Type', width: 129, type: 'code', group: 'CIC_ENT_SHP_CD' },
-  telNo: { label: 'Phone Number', width: 125, max: 30 },
+  cccdNo: { labelKey: 'npl.cic.fields.citizenIdNo', width: 127, max: 50, required: true },
+  uiiIssuDmy: { labelKey: 'npl.cic.fields.issueDate', width: 99, type: 'date' },
+  uiiIssuInstNm: { labelKey: 'npl.cic.fields.issuer', width: 135, max: 200 },
+  brno: { labelKey: 'npl.cic.fields.taxCode', width: 97, max: 50, required: true },
+  estbDmy: { labelKey: 'npl.cic.fields.establishmentDate', width: 150, type: 'date' },
+  empCnt: { labelKey: 'npl.cic.fields.employeeCount', width: 165, type: 'count' },
+  chtrCptlAmt: { labelKey: 'npl.cic.fields.charterCapital', width: 186, type: 'amount' },
+  rprNm: { labelKey: 'npl.cic.fields.representativeName', width: 162, max: 200, required: true },
+  rprIdNo: { labelKey: 'npl.cic.fields.representativeIdNo', width: 204, max: 50, required: true },
+  rprIdIssuDmy: { labelKey: 'npl.cic.fields.issueDate', width: 99, type: 'date' },
+  rprIdIssuInstNm: { labelKey: 'npl.cic.fields.issuer', width: 135, max: 200 },
+  entShpCd: {
+    labelKey: 'npl.cic.fields.enterpriseType',
+    width: 129,
+    type: 'code',
+    group: 'CIC_ENT_SHP_CD',
+  },
+  telNo: { labelKey: 'npl.cic.fields.phoneNumber', width: 125, max: 30 },
 };
 
 const isIndividual = (values: CicValues) => values.dbtrTypeCd === INDIVIDUAL;
@@ -132,9 +139,9 @@ const CUSTOMER_COLUMNS: CicColumnNode[] = [
   'crdtrDbtrCd',
   'dbtrNm',
   'dbtrTypeCd',
-  { title: 'Individual', children: ['cccdNo', 'uiiIssuDmy', 'uiiIssuInstNm'] },
+  { titleKey: 'npl.cic.sections.individual', children: ['cccdNo', 'uiiIssuDmy', 'uiiIssuInstNm'] },
   {
-    title: 'Corporate',
+    titleKey: 'npl.cic.sections.corporate',
     children: [
       'brno',
       'estbDmy',
@@ -152,18 +159,18 @@ const CUSTOMER_COLUMNS: CicColumnNode[] = [
 
 const CUSTOMER_SECTIONS: CicSection[] = [
   {
-    title: 'Customer Information',
+    titleKey: 'npl.cic.sections.customer',
     fields: ['rowNo', 'cicCd', 'crdtrDbtrCd', 'dbtrNm', 'dbtrTypeCd', 'entShpCd', 'telNo'],
   },
   {
-    title: 'Customer Information - Individual',
-    formTitle: 'Customer Information - Individual (when Customer Type is Individual)',
+    titleKey: 'npl.cic.sections.customerIndividual',
+    formTitleKey: 'npl.cic.sections.customerIndividualForm',
     fields: ['cccdNo', 'uiiIssuDmy', 'uiiIssuInstNm'],
     when: isIndividual,
   },
   {
-    title: 'Customer Information - Corporate',
-    formTitle: 'Customer Information - Corporate (when Customer Type is Corporate)',
+    titleKey: 'npl.cic.sections.customerCorporate',
+    formTitleKey: 'npl.cic.sections.customerCorporateForm',
     fields: [
       'brno',
       'estbDmy',
@@ -180,13 +187,13 @@ const CUSTOMER_SECTIONS: CicSection[] = [
 
 const CREDIT_INSTITUTION_FIELDS: Record<string, CicField> = {
   fnstBrnchCd: {
-    label: 'Credit Institution Branch Code',
+    labelKey: 'npl.cic.fields.branchCode',
     width: 210,
     type: 'branch',
     required: true,
   },
-  fnstBrnchNm: { label: 'Credit Institution Branch Name', width: 213, type: 'readonly' },
-  rptDmy: { label: 'Report Date', width: 108, type: 'date' },
+  fnstBrnchNm: { labelKey: 'npl.cic.fields.branchName', width: 213, type: 'readonly' },
+  rptDmy: { labelKey: 'npl.cic.fields.reportDate', width: 108, type: 'date' },
 };
 
 // ── Debt sheet (VPA04010001 Debt tab, 50 columns) ────────────────────────────
@@ -197,87 +204,101 @@ export const DEBT_SHEET: CicSheetConfig = {
   fields: {
     ...CUSTOMER_FIELDS,
     dbtrTypeCd: { ...CUSTOMER_FIELDS.dbtrTypeCd, required: true },
-    distCd: { label: 'District', width: 82, type: 'ward', required: true },
-    mctpvCd: { label: 'Province/City', width: 116, type: 'province', required: true },
-    daddr: { label: 'Detailed Address', width: 137, max: 300, required: true },
+    distCd: { labelKey: 'npl.cic.fields.district', width: 82, type: 'ward', required: true },
+    mctpvCd: {
+      labelKey: 'npl.cic.fields.provinceCity',
+      width: 116,
+      type: 'province',
+      required: true,
+    },
+    daddr: { labelKey: 'npl.cic.fields.detailedAddress', width: 137, max: 300, required: true },
     actTknCd: {
-      label: 'Actions Taken by Credit Institution',
+      labelKey: 'npl.cic.fields.actionsTaken',
       width: 234,
       type: 'code',
       group: 'CIC_NPL_PRCS_CD',
     },
     entSalsSttsYn: {
-      label: 'Business Status',
+      labelKey: 'npl.cic.fields.businessStatus',
       width: 130,
       type: 'code',
       group: 'ENT_SALS_STTS_YN',
     },
     dbtrCrdntAttGrdNo: {
-      label: 'Cooperation Attitude',
+      labelKey: 'npl.cic.fields.cooperationAttitude',
       width: 158,
       type: 'code',
       group: 'DBTR_CRDNT_ATT_GRD_NO',
     },
     ...CREDIT_INSTITUTION_FIELDS,
-    loanCtrtNo: { label: 'Loan Contract No.', width: 143, max: 100, required: true },
+    loanCtrtNo: { labelKey: 'npl.cic.fields.loanContractNo', width: 143, max: 100, required: true },
     cltrAstSttsCd: {
-      label: 'Collateral Asset Status',
+      labelKey: 'npl.cic.fields.collateralStatus',
       width: 168,
       type: 'option',
       options: COLLATERAL_STATUSES,
     },
-    daaNum: { label: 'Debt Assumption Agreement No.', width: 226, max: 100, required: true },
-    loanDsbrDmy: { label: 'Loan Disbursement Date', width: 180, type: 'date' },
-    daaEndDmy: { label: 'Debt Assumption Agreement End Date', width: 259, type: 'date' },
-    crdTrmCd: { label: 'Credit Term Code', width: 147, type: 'code', group: 'CIC_CRDT_TRM_CD' },
+    daaNum: { labelKey: 'npl.cic.fields.debtAgreementNo', width: 226, max: 100, required: true },
+    loanDsbrDmy: { labelKey: 'npl.cic.fields.disbursementDate', width: 180, type: 'date' },
+    daaEndDmy: { labelKey: 'npl.cic.fields.debtAgreementEndDate', width: 259, type: 'date' },
+    crdTrmCd: {
+      labelKey: 'npl.cic.fields.creditTermCode',
+      width: 147,
+      type: 'code',
+      group: 'CIC_CRDT_TRM_CD',
+    },
     crdExtCd: {
-      label: 'Credit Extension Type',
+      labelKey: 'npl.cic.fields.creditExtensionType',
       width: 164,
       type: 'code',
       group: 'CIC_CRDT_EXTSN_SE_CD',
     },
-    lndMthCd: { label: 'Lending Method', width: 133, type: 'code', group: 'CIC_LEND_MTHD_CD' },
-    crncCd: { label: 'Currency Code', width: 126, type: 'code', group: 'CRNC_CD' },
+    lndMthCd: {
+      labelKey: 'npl.cic.fields.lendingMethod',
+      width: 133,
+      type: 'code',
+      group: 'CIC_LEND_MTHD_CD',
+    },
+    crncCd: { labelKey: 'npl.cic.fields.currencyCode', width: 126, type: 'code', group: 'CRNC_CD' },
     prnBlnc: {
-      label: 'Outstanding Debt in Original Currency (VND mil.)',
+      labelKey: 'npl.cic.fields.outstandingDebt',
       width: 315,
       type: 'amount',
     },
-    lonInrRat: { label: 'Interest Rate', width: 112, type: 'decimal' },
+    lonInrRat: { labelKey: 'npl.cic.fields.interestRate', width: 112, type: 'decimal' },
     bndClsfGrdCd: {
-      label: 'Internal Debt Classification',
+      labelKey: 'npl.cic.fields.internalDebtClass',
       width: 192,
       type: 'code',
       group: 'BND_CLSF_GRD_CD',
     },
     cicClsCd: {
-      label: 'Debt Classification after CIC Reference',
+      labelKey: 'npl.cic.fields.cicDebtClass',
       width: 260,
       type: 'code',
       group: 'CIC_CLSF_GRD_CD',
     },
-    ovdPrnAmt: { label: 'Actual Overdue Principal (VND mil.)', width: 239, type: 'amount' },
-    prnOvdDmy: { label: 'Principal Overdue Date', width: 170, type: 'date' },
-    ovdIntAmt: { label: 'Actual Overdue Interest (VND mil.)', width: 234, type: 'amount' },
-    intOvdDmy: { label: 'Interest Overdue Date', width: 164, type: 'date' },
-    rstCnt: { label: 'Repayment Rescheduling Count', width: 222, type: 'count' },
-    rstPrnAmt: { label: 'Rescheduled Principal Amount (VND mil.)', width: 273, type: 'amount' },
-    rstIntAmt: { label: 'Rescheduled Interest Amount (VND mil.)', width: 268, type: 'amount' },
+    ovdPrnAmt: { labelKey: 'npl.cic.fields.overduePrincipal', width: 239, type: 'amount' },
+    prnOvdDmy: { labelKey: 'npl.cic.fields.principalOverdueDate', width: 170, type: 'date' },
+    ovdIntAmt: { labelKey: 'npl.cic.fields.overdueInterest', width: 234, type: 'amount' },
+    intOvdDmy: { labelKey: 'npl.cic.fields.interestOverdueDate', width: 164, type: 'date' },
+    rstCnt: { labelKey: 'npl.cic.fields.reschedulingCount', width: 222, type: 'count' },
+    rstPrnAmt: { labelKey: 'npl.cic.fields.rescheduledPrincipal', width: 273, type: 'amount' },
+    rstIntAmt: { labelKey: 'npl.cic.fields.rescheduledInterest', width: 268, type: 'amount' },
     prpIndCd: {
-      label: 'Loan Purpose by Economic Sector',
+      labelKey: 'npl.cic.fields.purposeSector',
       width: 234,
       type: 'code',
       group: 'CIC_ECNM_INDST_CD',
     },
     prpSctCd: {
-      label:
-        'Loan Purpose by Field: Real estate investment/business, Living/consumption, Securities investment',
-      formLabel: 'Loan Purpose by Field',
+      labelKey: 'npl.cic.fields.purposeFieldFull',
+      formLabelKey: 'npl.cic.fields.purposeField',
       width: 601,
       type: 'code',
       group: 'CIC_LOAN_PRPS_FLD_CD',
     },
-    prpDsc: { label: 'Loan Purpose Description', width: 186, max: 500 },
+    prpDsc: { labelKey: 'npl.cic.fields.purposeDescription', width: 186, max: 500 },
   },
   sortFields: [
     'rowNo',
@@ -292,17 +313,17 @@ export const DEBT_SHEET: CicSheetConfig = {
   keyFields: ['fnstBrnchCd', 'loanCtrtNo', 'daaNum'],
   columns: [
     {
-      title: 'Customer Information',
+      titleKey: 'npl.cic.sections.customer',
       children: [
         ...CUSTOMER_COLUMNS,
-        { title: 'Address', children: ['distCd', 'mctpvCd', 'daddr'] },
+        { titleKey: 'npl.cic.sections.address', children: ['distCd', 'mctpvCd', 'daddr'] },
         'actTknCd',
         'entSalsSttsYn',
         'dbtrCrdntAttGrdNo',
       ],
     },
     {
-      title: 'Debt Information',
+      titleKey: 'npl.cic.sections.debt',
       children: [
         'fnstBrnchCd',
         'fnstBrnchNm',
@@ -335,17 +356,17 @@ export const DEBT_SHEET: CicSheetConfig = {
   ],
   sections: [
     ...CUSTOMER_SECTIONS,
-    { title: 'Address', fields: ['distCd', 'mctpvCd', 'daddr'] },
+    { titleKey: 'npl.cic.sections.address', fields: ['distCd', 'mctpvCd', 'daddr'] },
     {
-      title: 'Credit Institution Handling Status',
+      titleKey: 'npl.cic.sections.handlingStatus',
       fields: ['actTknCd', 'entSalsSttsYn', 'dbtrCrdntAttGrdNo'],
     },
     {
-      title: 'Debt Information - Credit Institution',
+      titleKey: 'npl.cic.sections.debtInstitution',
       fields: ['fnstBrnchCd', 'fnstBrnchNm', 'rptDmy'],
     },
     {
-      title: 'Debt Information - Credit',
+      titleKey: 'npl.cic.sections.debtCredit',
       fields: [
         'loanCtrtNo',
         'cltrAstSttsCd',
@@ -363,7 +384,7 @@ export const DEBT_SHEET: CicSheetConfig = {
       ],
     },
     {
-      title: 'Debt Information - Overdue, Rescheduling',
+      titleKey: 'npl.cic.sections.debtOverdue',
       fields: [
         'ovdPrnAmt',
         'prnOvdDmy',
@@ -375,29 +396,29 @@ export const DEBT_SHEET: CicSheetConfig = {
       ],
     },
     {
-      title: 'Debt Information - Loan Purpose',
+      titleKey: 'npl.cic.sections.debtPurpose',
       fields: ['prpIndCd', 'prpSctCd', 'prpDsc'],
     },
   ],
   searchOptions: [
-    { value: 'CIC_CD', label: 'CIC Code' },
-    { value: 'CUS_NUM', label: 'Customer No.' },
-    { value: 'LOAN_CTRT_NO', label: 'Loan Contract No.' },
-    { value: 'DBTR_NM', label: 'Customer Name' },
-    { value: 'FNST_BRNCH_NM', label: 'Credit Institution Branch Name' },
+    { value: 'CIC_CD', labelKey: 'npl.cic.fields.cicCode' },
+    { value: 'CUS_NUM', labelKey: 'npl.cic.fields.customerNo' },
+    { value: 'LOAN_CTRT_NO', labelKey: 'npl.cic.fields.loanContractNo' },
+    { value: 'DBTR_NM', labelKey: 'npl.cic.fields.customerName' },
+    { value: 'FNST_BRNCH_NM', labelKey: 'npl.cic.fields.branchName' },
   ],
 };
 
 // ── Collateral asset sheet (VPA04010001 Collateral Asset tab, 61 columns) ────
 
-export const REAL_ESTATE = 'Real Estate';
-export const VEHICLES = 'Vehicles';
-export const MACHINERY = 'Machinery/Equipment';
-export const SECURITIES = 'Securities';
-export const PROPERTY_RIGHTS = 'Property Rights';
+export const REAL_ESTATE = 'npl.cic.sections.realEstate';
+export const VEHICLES = 'npl.cic.sections.vehicles';
+export const MACHINERY = 'npl.cic.sections.machinery';
+export const SECURITIES = 'npl.cic.sections.securities';
+export const PROPERTY_RIGHTS = 'npl.cic.sections.propertyRights';
 
 /** Asset area of a CIC collateral type code (`CIC_CLTR_TYPE_CD`); undefined = a type without its own fields. */
-export function collateralArea(code = ''): string | undefined {
+export function collateralArea(code = ''): ParseKeys | undefined {
   if (code === '100' || code.startsWith('2')) return SECURITIES;
   if (code.startsWith('302')) return MACHINERY;
   if (code.startsWith('306')) return VEHICLES;
@@ -406,7 +427,7 @@ export function collateralArea(code = ''): string | undefined {
   return undefined;
 }
 
-const collateralType = (area: string) => (values: CicValues) =>
+const collateralType = (area: ParseKeys) => (values: CicValues) =>
   collateralArea(values.cltTypCd) === area;
 
 export const COLLATERAL_SHEET: CicSheetConfig = {
@@ -414,96 +435,126 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
   idField: 'cicCltrRowId',
   fields: {
     ...CUSTOMER_FIELDS,
-    custAddr: { label: 'Address', width: 104, max: 300 },
+    custAddr: { labelKey: 'npl.cic.fields.address', width: 104, max: 300 },
     ...CREDIT_INSTITUTION_FIELDS,
-    crdCltCd: { label: 'Credit Collateral Code', width: 164, max: 50, required: true },
+    crdCltCd: {
+      labelKey: 'npl.cic.fields.creditCollateralCode',
+      width: 164,
+      max: 50,
+      required: true,
+    },
     cltTypCd: {
-      label: 'Collateral Type Code',
+      labelKey: 'npl.cic.fields.collateralTypeCode',
       width: 158,
       type: 'code',
       group: 'CIC_CLTR_TYPE_CD',
       required: true,
     },
     reAstTypeCd: {
-      label: 'Detailed Real Estate Asset Type',
+      labelKey: 'npl.cic.fields.realEstateType',
       width: 219,
       type: 'code',
       group: 'LAND_AST_CLSF_CD',
     },
-    landUsePrpsCd: { label: 'Purpose of Use', width: 127, type: 'code', group: 'LAND_USE_PRPS_CD' },
-    areaVal: { label: 'Area (㎡)', width: 94, type: 'amount' },
-    longitude: { label: 'Longitude', width: 97, type: 'decimal' },
-    latitude: { label: 'Latitude', width: 86, type: 'decimal' },
-    cltrImgPath: { label: 'Collateral Asset Image Path', width: 196, max: 500 },
-    vhclTypeCd: { label: 'Vehicle Type', width: 114, type: 'code', group: 'TRNS_MNS_CLSF_CD' },
+    landUsePrpsCd: {
+      labelKey: 'npl.cic.fields.landUsePurpose',
+      width: 127,
+      type: 'code',
+      group: 'LAND_USE_PRPS_CD',
+    },
+    areaVal: { labelKey: 'npl.cic.fields.area', width: 94, type: 'amount' },
+    longitude: { labelKey: 'npl.cic.fields.longitude', width: 97, type: 'decimal' },
+    latitude: { labelKey: 'npl.cic.fields.latitude', width: 86, type: 'decimal' },
+    cltrImgPath: { labelKey: 'npl.cic.fields.imagePath', width: 196, max: 500 },
+    vhclTypeCd: {
+      labelKey: 'npl.cic.fields.vehicleType',
+      width: 114,
+      type: 'code',
+      group: 'TRNS_MNS_CLSF_CD',
+    },
     vhclDtlTypeCd: {
-      label: 'Detailed Vehicle Type',
+      labelKey: 'npl.cic.fields.vehicleDetailType',
       width: 162,
       type: 'code',
       group: 'VHCL_DTL_CLSF_CD',
     },
-    vhclPrps: { label: 'Vehicle Purpose of Use', width: 171, max: 200 },
-    vhclBrand: { label: 'Brand', width: 80, max: 100 },
-    vhclLoadCap: { label: 'Load Capacity', width: 121, max: 50 },
-    vhclMfgYr: { label: 'Year of Manufacture', width: 155, type: 'digits', max: 4 },
-    vhclMfgCntry: { label: 'Place of Manufacture', width: 160, max: 100 },
+    vhclPrps: { labelKey: 'npl.cic.fields.vehiclePurpose', width: 171, max: 200 },
+    vhclBrand: { labelKey: 'npl.cic.fields.brand', width: 80, max: 100 },
+    vhclLoadCap: { labelKey: 'npl.cic.fields.loadCapacity', width: 121, max: 50 },
+    vhclMfgYr: { labelKey: 'npl.cic.fields.manufactureYear', width: 155, type: 'digits', max: 4 },
+    vhclMfgCntry: { labelKey: 'npl.cic.fields.manufacturePlace', width: 160, max: 100 },
     mchnTypeCd: {
-      label: 'Machinery/Equipment Type',
+      labelKey: 'npl.cic.fields.machineryType',
       width: 196,
       type: 'code',
       group: 'MCHN_EQPM_CLSF_CD',
     },
-    mchnPrps: { label: 'Machinery/Equipment Purpose of Use', width: 254, max: 200 },
-    mchnMfgYr: { label: 'Year of Manufacture', width: 155, type: 'digits', max: 4 },
-    mchnMfgCntry: { label: 'Place of Manufacture', width: 160, max: 100 },
-    scrtTypeCd: { label: 'Securities Type', width: 127, type: 'code', group: 'MSCRT_CLSF_CD' },
+    mchnPrps: { labelKey: 'npl.cic.fields.machineryPurpose', width: 254, max: 200 },
+    mchnMfgYr: { labelKey: 'npl.cic.fields.manufactureYear', width: 155, type: 'digits', max: 4 },
+    mchnMfgCntry: { labelKey: 'npl.cic.fields.manufacturePlace', width: 160, max: 100 },
+    scrtTypeCd: {
+      labelKey: 'npl.cic.fields.securitiesType',
+      width: 127,
+      type: 'code',
+      group: 'MSCRT_CLSF_CD',
+    },
     prptRghtTypeCd: {
-      label: 'Receivable/Property Right Origin Type',
+      labelKey: 'npl.cic.fields.propertyRightType',
       width: 256,
       type: 'code',
       group: 'BND_CLM_RGHT_CLSF_CD',
     },
-    totCltAmt: { label: 'Total Collateral Value (VND mil.)', width: 219, type: 'amount' },
+    totCltAmt: { labelKey: 'npl.cic.fields.totalCollateralValue', width: 219, type: 'amount' },
     loanCltAmt: {
-      label: 'Collateral Value for Customer Loan (VND mil.)',
+      labelKey: 'npl.cic.fields.loanCollateralValue',
       width: 296,
       type: 'amount',
     },
-    rcntCltrWrthAmt: { label: 'Latest Appraised Value (VND mil.)', width: 231, type: 'amount' },
-    aprAgncNm: { label: 'Appraisal Agency', width: 139, max: 200 },
-    aprDmy: { label: 'Appraisal Date', width: 123, type: 'date' },
-    lonCtrNum: { label: 'Credit Contract No.', width: 149, max: 100, required: true },
+    rcntCltrWrthAmt: { labelKey: 'npl.cic.fields.appraisedValue', width: 231, type: 'amount' },
+    aprAgncNm: { labelKey: 'npl.cic.fields.appraisalAgency', width: 139, max: 200 },
+    aprDmy: { labelKey: 'npl.cic.fields.appraisalDate', width: 123, type: 'date' },
+    lonCtrNum: {
+      labelKey: 'npl.cic.fields.creditContractNo',
+      width: 149,
+      max: 100,
+      required: true,
+    },
     shrdFnstBrnchCd: {
-      label: 'Other Credit Institution Branch Code Receiving Joint Collateral',
+      labelKey: 'npl.cic.fields.jointBranchCode',
       width: 391,
       type: 'digits',
       max: 15,
     },
     shrdFnstBrnchNm: {
-      label: 'Credit Institution Branch Name Using Joint Collateral',
+      labelKey: 'npl.cic.fields.jointBranchName',
       width: 336,
       max: 200,
     },
-    shrdCusNum: { label: 'Joint Collateral Customer No.', width: 205, max: 100 },
-    shrdCusNm: { label: 'Joint Asset Customer Name', width: 199, max: 200 },
-    ownNm: { label: 'Asset Owner Name', width: 150, max: 200 },
-    cltrDaddr: { label: 'Detailed Address', width: 137, max: 300 },
-    wardCd: { label: 'Ward/Commune', width: 133, type: 'ward' },
-    mctpvCd: { label: 'Province/City', width: 116, type: 'province' },
-    notarYn: { label: 'Notarization Status', width: 149, type: 'option', options: NOTARIZATIONS },
+    shrdCusNum: { labelKey: 'npl.cic.fields.jointCustomerNo', width: 205, max: 100 },
+    shrdCusNm: { labelKey: 'npl.cic.fields.jointCustomerName', width: 199, max: 200 },
+    ownNm: { labelKey: 'npl.cic.fields.ownerName', width: 150, max: 200 },
+    cltrDaddr: { labelKey: 'npl.cic.fields.detailedAddress', width: 137, max: 300 },
+    wardCd: { labelKey: 'npl.cic.fields.ward', width: 133, type: 'ward' },
+    mctpvCd: { labelKey: 'npl.cic.fields.provinceCity', width: 116, type: 'province' },
+    notarYn: {
+      labelKey: 'npl.cic.fields.notarizationStatus',
+      width: 149,
+      type: 'option',
+      options: NOTARIZATIONS,
+    },
     cltrRghtStngRegYn: {
-      label: 'Secured Transaction Registration',
+      labelKey: 'npl.cic.fields.securedRegistration',
       width: 228,
       type: 'option',
       options: REGISTRATIONS,
     },
     ownTypeCd: {
-      label: 'Owned by Borrower or Third Party',
+      labelKey: 'npl.cic.fields.ownerType',
       width: 233,
       type: 'code',
       group: 'OWN_TYP_CD',
     },
-    cltrDsc: { label: 'Collateral Description', width: 190, max: 4000 },
+    cltrDsc: { labelKey: 'npl.cic.fields.collateralDescription', width: 190, max: 4000 },
   },
   sortFields: [
     'rowNo',
@@ -517,9 +568,9 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
   ],
   keyFields: ['fnstBrnchCd', 'crdCltCd', 'lonCtrNum'],
   columns: [
-    { title: 'Customer Information', children: [...CUSTOMER_COLUMNS, 'custAddr'] },
+    { titleKey: 'npl.cic.sections.customer', children: [...CUSTOMER_COLUMNS, 'custAddr'] },
     {
-      title: 'Collateral Asset Information',
+      titleKey: 'npl.cic.sections.collateral',
       children: [
         'fnstBrnchCd',
         'fnstBrnchNm',
@@ -527,7 +578,7 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
         'crdCltCd',
         'cltTypCd',
         {
-          title: REAL_ESTATE,
+          titleKey: REAL_ESTATE,
           children: [
             'reAstTypeCd',
             'landUsePrpsCd',
@@ -538,7 +589,7 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
           ],
         },
         {
-          title: VEHICLES,
+          titleKey: VEHICLES,
           children: [
             'vhclTypeCd',
             'vhclDtlTypeCd',
@@ -549,9 +600,9 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
             'vhclMfgCntry',
           ],
         },
-        { title: MACHINERY, children: ['mchnTypeCd', 'mchnPrps', 'mchnMfgYr', 'mchnMfgCntry'] },
-        { title: SECURITIES, children: ['scrtTypeCd'] },
-        { title: PROPERTY_RIGHTS, children: ['prptRghtTypeCd'] },
+        { titleKey: MACHINERY, children: ['mchnTypeCd', 'mchnPrps', 'mchnMfgYr', 'mchnMfgCntry'] },
+        { titleKey: SECURITIES, children: ['scrtTypeCd'] },
+        { titleKey: PROPERTY_RIGHTS, children: ['prptRghtTypeCd'] },
         'totCltAmt',
         'loanCltAmt',
         'rcntCltrWrthAmt',
@@ -563,7 +614,7 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
         'shrdCusNum',
         'shrdCusNm',
         'ownNm',
-        { title: 'Address', children: ['cltrDaddr', 'wardCd', 'mctpvCd'] },
+        { titleKey: 'npl.cic.sections.address', children: ['cltrDaddr', 'wardCd', 'mctpvCd'] },
         'notarYn',
         'cltrRghtStngRegYn',
         'ownTypeCd',
@@ -573,18 +624,24 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
   ],
   sections: [
     ...CUSTOMER_SECTIONS,
-    { title: 'Customer Address', fields: ['custAddr'] },
-    { title: 'Credit Institution', fields: ['fnstBrnchCd', 'fnstBrnchNm', 'rptDmy'] },
-    { title: 'Collateral Basics', fields: ['crdCltCd', 'cltTypCd', 'lonCtrNum'] },
+    { titleKey: 'npl.cic.sections.customerAddress', fields: ['custAddr'] },
     {
-      title: REAL_ESTATE,
-      formTitle: 'Real Estate (when Collateral Type Code is Real Estate)',
+      titleKey: 'npl.cic.sections.creditInstitution',
+      fields: ['fnstBrnchCd', 'fnstBrnchNm', 'rptDmy'],
+    },
+    {
+      titleKey: 'npl.cic.sections.collateralBasics',
+      fields: ['crdCltCd', 'cltTypCd', 'lonCtrNum'],
+    },
+    {
+      titleKey: REAL_ESTATE,
+      formTitleKey: 'npl.cic.sections.realEstateForm',
       fields: ['reAstTypeCd', 'landUsePrpsCd', 'areaVal', 'longitude', 'latitude', 'cltrImgPath'],
       when: collateralType(REAL_ESTATE),
     },
     {
-      title: VEHICLES,
-      formTitle: 'Vehicles (when Collateral Type Code is Vehicles)',
+      titleKey: VEHICLES,
+      formTitleKey: 'npl.cic.sections.vehiclesForm',
       fields: [
         'vhclTypeCd',
         'vhclDtlTypeCd',
@@ -597,40 +654,43 @@ export const COLLATERAL_SHEET: CicSheetConfig = {
       when: collateralType(VEHICLES),
     },
     {
-      title: MACHINERY,
-      formTitle: 'Machinery/Equipment (when Collateral Type Code is Machinery/Equipment)',
+      titleKey: MACHINERY,
+      formTitleKey: 'npl.cic.sections.machineryForm',
       fields: ['mchnTypeCd', 'mchnPrps', 'mchnMfgYr', 'mchnMfgCntry'],
       when: collateralType(MACHINERY),
     },
     {
-      title: SECURITIES,
-      formTitle: 'Securities (when Collateral Type Code is Securities)',
+      titleKey: SECURITIES,
+      formTitleKey: 'npl.cic.sections.securitiesForm',
       fields: ['scrtTypeCd'],
       when: collateralType(SECURITIES),
     },
     {
-      title: PROPERTY_RIGHTS,
-      formTitle: 'Property Rights (when Collateral Type Code is Property Rights)',
+      titleKey: PROPERTY_RIGHTS,
+      formTitleKey: 'npl.cic.sections.propertyRightsForm',
       fields: ['prptRghtTypeCd'],
       when: collateralType(PROPERTY_RIGHTS),
     },
     {
-      title: 'Collateral Value',
+      titleKey: 'npl.cic.sections.collateralValue',
       fields: ['totCltAmt', 'loanCltAmt', 'rcntCltrWrthAmt', 'aprAgncNm', 'aprDmy'],
     },
     {
-      title: 'Joint Collateral',
+      titleKey: 'npl.cic.sections.jointCollateral',
       fields: ['shrdFnstBrnchCd', 'shrdFnstBrnchNm', 'shrdCusNum', 'shrdCusNm'],
     },
-    { title: 'Ownership, Rights', fields: ['ownNm', 'notarYn', 'cltrRghtStngRegYn', 'ownTypeCd'] },
-    { title: 'Collateral Location', fields: ['cltrDaddr', 'wardCd', 'mctpvCd'] },
-    { title: 'Collateral Description', fields: ['cltrDsc'] },
+    {
+      titleKey: 'npl.cic.sections.ownership',
+      fields: ['ownNm', 'notarYn', 'cltrRghtStngRegYn', 'ownTypeCd'],
+    },
+    { titleKey: 'npl.cic.sections.collateralLocation', fields: ['cltrDaddr', 'wardCd', 'mctpvCd'] },
+    { titleKey: 'npl.cic.sections.collateralDescription', fields: ['cltrDsc'] },
   ],
   searchOptions: [
-    { value: 'CIC_CD', label: 'CIC Code' },
-    { value: 'CUS_NUM', label: 'Customer No.' },
-    { value: 'CRD_CLT_CD', label: 'Credit Collateral Code' },
-    { value: 'DBTR_NM', label: 'Customer Name' },
-    { value: 'FNST_BRNCH_NM', label: 'Credit Institution Branch Name' },
+    { value: 'CIC_CD', labelKey: 'npl.cic.fields.cicCode' },
+    { value: 'CUS_NUM', labelKey: 'npl.cic.fields.customerNo' },
+    { value: 'CRD_CLT_CD', labelKey: 'npl.cic.fields.creditCollateralCode' },
+    { value: 'DBTR_NM', labelKey: 'npl.cic.fields.customerName' },
+    { value: 'FNST_BRNCH_NM', labelKey: 'npl.cic.fields.branchName' },
   ],
 };

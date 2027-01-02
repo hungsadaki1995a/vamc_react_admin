@@ -4,8 +4,6 @@ import { ALL } from '@/config/sys-constants';
 import { collateralTypeText } from '../_shared/collateral-type';
 import { formatMoney } from '../npl-management/npl-utils';
 
-export const MAPPING_TITLE = 'NPL-Collateral Mapping';
-
 /** Limit of one NPL (server). */
 export const LINK_MAX = 200;
 /** Longest keyword the server takes. */
@@ -33,10 +31,11 @@ export const toMappingSearch = ({
   linkedYn,
 });
 
-export const LINK_CHANGE: Record<LinkChange, { label: string; tone: BadgeTone }> = {
-  ALLOWED: { label: 'Allowed', tone: 'gray' },
-  LOT: { label: 'Not Allowed (LOT)', tone: 'red' },
-  BROKERAGE: { label: 'Not Allowed (Brokerage)', tone: 'red' },
+/** Badge color of each Link Change; labels are `npl.mapping.linkChangeStatus.<code>`. */
+export const LINK_CHANGE_TONE: Record<LinkChange, BadgeTone> = {
+  ALLOWED: 'gray',
+  LOT: 'red',
+  BROKERAGE: 'red',
 };
 
 const MILLION = 1_000_000;

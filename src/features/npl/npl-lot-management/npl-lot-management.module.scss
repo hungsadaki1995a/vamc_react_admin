@@ -43,6 +43,12 @@ $fs-b2: var(--font-size-b2, 12px);
   }
 }
 
+/* Vietnamese column names are longer than the designed widths: they wrap instead of being cut. */
+:global(html[lang='vi']) .componentTable :global(.ant-table-thead > tr > th),
+:global(html[lang='vi']) .componentTable :global(.ant-table-thead .ant-table-column-title) {
+  white-space: normal;
+}
+
 .locked {
   margin: 0;
   font-size: $fs-b2;

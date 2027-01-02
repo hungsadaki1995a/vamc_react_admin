@@ -85,7 +85,7 @@ export default function ComponentNplPanel({
 
   const columns: TableColumnsType<NplLotNpl> = [
     {
-      title: 'NPL Code',
+      title: t('npl.lot.nplCode'),
       dataIndex: 'bndCd',
       width: 112,
       align: 'center',
@@ -100,14 +100,14 @@ export default function ComponentNplPanel({
         ),
     },
     {
-      title: 'NPL Name',
+      title: t('npl.lot.nplName'),
       dataIndex: 'bndNm',
       ellipsis: true,
       sorter: (a, b) => compareText(a.bndNm, b.bndNm),
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Debtor',
+      title: t('npl.lot.debtor'),
       dataIndex: 'rprsDbtrCd',
       width: 108,
       align: 'center',
@@ -116,7 +116,7 @@ export default function ComponentNplPanel({
       render: (v?: string) => v || '-',
     },
     {
-      title: 'Total Outstanding Principal',
+      title: t('npl.lot.principal'),
       dataIndex: 'prnBlnc',
       width: 128,
       align: 'right',
@@ -125,7 +125,7 @@ export default function ComponentNplPanel({
       render: money,
     },
     {
-      title: 'Collaterals',
+      title: t('npl.lot.collaterals'),
       dataIndex: 'cltrAstCnt',
       width: 80,
       align: 'right',
@@ -134,7 +134,7 @@ export default function ComponentNplPanel({
       render: (v?: number) => v ?? 0,
     },
     {
-      title: 'Proposed Sale Price',
+      title: t('npl.lot.proposedPrice'),
       dataIndex: 'prpDspslPrc',
       width: 128,
       align: 'right',
@@ -162,14 +162,15 @@ export default function ComponentNplPanel({
       <>
         <SelectedInfo
           items={[
-            { label: 'LOT Code', value: lot.data?.bndLotNo },
-            { label: 'LOT Name', value: lot.data?.bndLotNm, grow: true },
-            { label: 'Total Outstanding Principal', value: principalTotal(rows) },
+            { label: t('npl.lot.lotCode'), value: lot.data?.bndLotNo },
+            { label: t('npl.lot.lotName'), value: lot.data?.bndLotNm, grow: true },
+            { label: t('npl.lot.principal'), value: principalTotal(rows) },
           ]}
         />
         {locked && <p className={styles.locked}>{t('messages.npl.lotLocked')}</p>}
         <SysTable<NplLotNpl>
           fill
+          className={styles.componentTable}
           tableLayout="fixed"
           scroll={{ x: 740 }}
           rowKey="bndCd"
@@ -194,23 +195,23 @@ export default function ComponentNplPanel({
   return (
     <>
       <SysSectionHeader
-        title="Component NPLs"
+        title={t('npl.lot.components')}
         total={rows.length}
         actions={
           canWrite && (
             <>
               <SysButton disabled={!editable || checked.length === 0} onClick={handleExclude}>
-                Exclude
+                {t('npl.lot.exclude')}
               </SysButton>
               <SysButton disabled={!editable} onClick={() => setAdding(true)}>
-                Add NPL
+                {t('npl.lot.addNpl')}
               </SysButton>
               <SysButton
                 look="navy"
                 disabled={!editable || !draft}
                 onClick={() => void handleSave()}
               >
-                Save
+                {t('common.save')}
               </SysButton>
             </>
           )

@@ -40,6 +40,7 @@ import {
   draftingRoundText,
   finalState,
   historyLines,
+  isContractOpen,
   isMasterAnnex,
   periodRuleText,
   priceLabel,
@@ -62,6 +63,7 @@ import {
   SaleProgressBlock,
   TerminationBlock,
 } from './SaleContractBlocks';
+import { DetailFooter } from './PopupFooters';
 import { Note, RejectionRow } from './SaleContractParts';
 import {
   useBrokerageContract,
@@ -86,6 +88,8 @@ import styles from './brokerage-contract.module.scss';
 interface Props {
   kind: BrokerageKind;
   id: string;
+  /** Progress of the list row: tells whether [Edit] is offered before the details are read. */
+  progress?: BrokerageContract['progressLabelCd'];
   canWrite: boolean;
   onClose: () => void;
   /** `focus`: the block Edit opens on. */
@@ -93,7 +97,6 @@ interface Props {
 }
 
 export default function BrokerageContractDetail(props: Props) {
-  const { t } = useTranslation();
   const { data, isFetching, isError } = useBrokerageContract(props.kind, props.id);
   const detail = data && data.srvcCtrtCd === props.id ? data : undefined;
 
@@ -103,8 +106,16 @@ export default function BrokerageContractDetail(props: Props) {
         open
         width={1200}
         title={bc(`${props.kind}.detailTitle`)}
+        className={form.popup}
         onCancel={props.onClose}
-        cancelText={t('messages.dialog.close')}
+        footer={
+          <DetailFooter
+            canEdit={props.canWrite && !!props.progress && isContractOpen(props.progress)}
+            loading
+            onClose={props.onClose}
+            onEdit={props.onEdit}
+          />
+        }
       >
         <LoadingSpinner spinning={isFetching}>
           <div style={{ minHeight: 240 }}>{isError ? bc('loadFailed') : null}</div>
@@ -165,12 +176,7 @@ function Details({
   const schedule = feeSchedule(d.feeTerms);
   const rounds = approvalRounds(histories, tradeProcessCode(kind, 'CTRT'));
   const termination = d.termination;
-  // A discontinued contract still has its termination confirmation to write.
-  const canEdit =
-    canWrite &&
-    d.progressLabelCd !== 'BROKERAGE_COMPLETED' &&
-    (!d.availableActions ||
-      actions.some((action) => action !== 'DECIDE' && action !== 'CHANGE_OFFICER'));
+  const canEdit = canWrite && isContractOpen(d.progressLabelCd);
   /** Next to the step title only while an extension annex can be started (design 5029:183424). */
   const days = sale && current === 1 && d.extensionAvailable ? remainingBadge(d) : null;
 
@@ -242,18 +248,7 @@ function Details({
     </>
   );
 
-  const footer = (
-    <div className={parts.footer}>
-      <ActionButton intent="primary" appearance="outlined" onClick={onClose}>
-        {t('messages.dialog.close')}
-      </ActionButton>
-      {canEdit && (
-        <ActionButton intent="primary" appearance="filled" onClick={() => onEdit()}>
-          {t('common.edit')}
-        </ActionButton>
-      )}
-    </div>
-  );
+  const footer = <DetailFooter canEdit={canEdit} onClose={onClose} onEdit={() => onEdit()} />;
 
   const targetDetails = [
     { label: bc('contractNo'), value: d.srvcCtrtNo || d.srvcCtrtCd },

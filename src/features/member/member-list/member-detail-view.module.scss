@@ -1,0 +1,675 @@
+// Look of Member Details and its Suspend popup (VPA030100P02, VPA030100P04); the form popup keeps its own file
+@use '@/styles/breakpoints' as bp;
+
+.detailPopup:global(.ant-modal) {
+  :global(.ant-modal-body) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+.detailPopup {
+  :global(.ant-modal-body) {
+    padding: 24px 32px;
+  }
+
+  .modalContent {
+    padding: 0;
+    gap: 20px;
+  }
+
+  .modalHeaderRow {
+    margin-bottom: 0;
+    padding-right: 0;
+  }
+
+  .modalBodyScroll {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-right: 0;
+  }
+
+  .section {
+    margin-bottom: 0;
+  }
+
+  .footerActions {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+}
+
+.actionPopup:global(.ant-modal) {
+  :global(.ant-modal-body) {
+    padding: 24px 32px;
+  }
+}
+
+.actionModalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--color-text-primary, #3a404a);
+}
+
+.actionModalTitle {
+  margin: 0;
+  font-size: var(--font-size-h1, 20px);
+  font-weight: 700;
+  line-height: var(--line-height-h1, 28px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+}
+
+.actionDescription {
+  margin: 0;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-secondary, #545c6d);
+
+  p {
+    margin: 0;
+  }
+}
+
+.actionLabelCol {
+  width: 120px;
+}
+
+.actionLabelCell {
+  width: 120px;
+  min-height: 44px;
+  background-color: var(--color-bg-secondary, #f6f6f9);
+  color: var(--color-text-tertiary, #6f7b95);
+  font-size: var(--font-size-b2, 12px);
+  font-weight: 500;
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 6px 10px;
+  border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+  vertical-align: middle;
+}
+
+.actionValueCell {
+  background-color: var(--color-bg-primary, #ffffff);
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.reasonFieldWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reasonTextarea {
+  height: 138px !important;
+  min-height: 138px !important;
+  padding: 12px !important;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  resize: none;
+
+  &::placeholder {
+    color: var(--color-gray-600, #929fba);
+  }
+}
+
+.charCounter {
+  text-align: right;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-brand, #005be2);
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.actionModalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modalContent {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px 8px;
+  font-family: inherit;
+  color: var(--color-text-primary, #3a404a);
+
+  // Propagate the modal's bounded height through Spin so only .modalBodyScroll scrolls
+  > :global(.ant-spin),
+  > :global(.ant-spin-nested-loading),
+  > :global(.ant-spin) > :global(.ant-spin-container),
+  > :global(.ant-spin-nested-loading) > :global(.ant-spin-container) {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.modalHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-right: 28px;
+  flex-shrink: 0;
+}
+
+.modalTitle {
+  font-size: var(--font-size-h1, 20px);
+  font-weight: 700;
+  line-height: var(--line-height-h1, 28px);
+  color: var(--color-text-primary, #3a404a);
+  margin: 0;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+}
+
+.modalBodyScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+
+  &Header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 32px;
+  }
+
+  &HeaderTitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &Badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    background-color: var(--color-gray-800, #545c6d);
+    color: var(--color-text-white, #ffffff);
+    font-size: var(--font-size-b2, 12px);
+    font-weight: 600;
+    line-height: var(--line-height-b2, 16px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+    flex-shrink: 0;
+  }
+
+  &Title {
+    font-size: var(--font-size-h4, 14px);
+    font-weight: 700;
+    line-height: var(--line-height-h4, 20px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+    color: var(--color-text-primary, #3a404a);
+  }
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.subSectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subSectionTitle {
+  font-size: var(--font-size-h4, 14px);
+  font-weight: 600;
+  line-height: var(--line-height-h4, 20px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  color: var(--color-text-primary, #3a404a);
+  margin: 0;
+}
+
+.tableContainer {
+  width: 100%;
+  border: 1px solid var(--color-border-primary, #d1d1e0);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--color-bg-primary, #ffffff);
+}
+
+.detailTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-size-b1, 13px);
+
+  tr {
+    border-bottom: 1px solid var(--color-border-primary, #d1d1e0);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  td:last-child,
+  th:last-child {
+    border-right: none;
+  }
+}
+
+.labelCol {
+  width: 150px;
+}
+
+.labelCell {
+  width: 150px;
+  height: 44px;
+  background-color: var(--color-bg-secondary, #f6f6f9);
+  color: var(--color-text-tertiary, #6f7b95);
+  font-size: var(--font-size-b2, 12px);
+  font-weight: 500;
+  line-height: var(--line-height-b2, 16px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 6px 10px;
+  border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+  vertical-align: middle;
+}
+
+.valueCell {
+  height: 44px;
+  background-color: var(--color-bg-primary, #ffffff);
+  color: var(--color-text-primary, #3a404a);
+  font-size: var(--font-size-b1, 13px);
+  font-weight: 400;
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  padding: 6px 8px;
+  border-right: 1px solid var(--color-border-primary, #d1d1e0);
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+.inlineGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.statusLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: var(--font-size-b3, 10px);
+  line-height: var(--line-height-b3, 14px);
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  white-space: nowrap;
+}
+
+.statusActive {
+  background: var(--color-green-50, #edf8f1);
+  border: 1px solid var(--color-green-200, #a1dcba);
+  color: var(--color-green-700, #107037);
+}
+
+.statusPending {
+  background: var(--color-orange-50, #fff2e6);
+  border: 1px solid var(--color-orange-200, #ffbf7f);
+  color: var(--color-orange-700, #ce4f00);
+}
+
+.statusRejected,
+.statusSuspended {
+  background: var(--color-red-50, #fff0f1);
+  border: 1px solid var(--color-red-100, #ffdbe0);
+  color: var(--color-red-600, #e62e44);
+}
+
+.statusLocked {
+  background: var(--color-gray-100, #e9ecf1);
+  border: 1px solid var(--color-gray-300, #d3d9e3);
+  color: var(--color-gray-800, #545c6d);
+}
+
+.statusDeleted {
+  background: var(--color-violet-50, #f2edfe);
+  border: 1px solid var(--color-violet-200, #d7c9fd);
+  color: var(--color-violet-500, #794bf8);
+}
+
+.statusActionBtn:global(.ant-btn),
+.sectionActionBtn:global(.ant-btn) {
+  color: var(--color-btn-secondary, #505077);
+  border-color: var(--color-btn-line-quaternary, #d3d9e3);
+}
+
+.deadlineDanger {
+  color: var(--color-text-negative, #e62e44);
+  font-weight: 400;
+}
+
+.historyTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-size-b1, 13px);
+
+  th {
+    height: 34px;
+    background: var(--color-bg-secondary, #f6f6f9);
+    color: var(--color-text-tertiary, #6f7b95);
+    font-size: var(--font-size-b1, 13px);
+    font-weight: 500;
+    line-height: var(--line-height-b1, 18px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-border-primary, #d1d1e0);
+    border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+    text-align: center;
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  td {
+    height: 38px;
+    padding: 10px;
+    border-bottom: 1px solid var(--color-border-secondary, #eaeaf1);
+    border-right: 1px solid var(--color-border-secondary, #eaeaf1);
+    color: var(--color-text-primary, #3a404a);
+    font-size: var(--font-size-b1, 13px);
+    line-height: var(--line-height-b1, 18px);
+    letter-spacing: var(--letter-spacing-tight, -0.02em);
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.historyColNo {
+  width: 80px;
+}
+
+.historyColType {
+  width: 135px;
+}
+
+.historyColDate {
+  width: 257px;
+}
+
+.historyCellCenter {
+  text-align: center;
+}
+
+.historyCellLeft {
+  text-align: left;
+}
+
+.historyPeriodCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.historyPeriodCurrent {
+  font-weight: 600;
+}
+
+.currentBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--color-blue-50, #eaf8ff);
+  border: 1px solid var(--color-blue-200, #b6d8ff);
+  color: var(--color-text-brand, #005be2);
+  font-size: var(--font-size-b3, 10px);
+  line-height: var(--line-height-b3, 14px);
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+}
+
+.emptyHistoryCell {
+  height: 39px;
+  padding: 10px;
+  text-align: center;
+  color: var(--color-text-primary, #3a404a);
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+}
+
+.attachmentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attachmentItem {
+  color: var(--color-text-primary, #3a404a);
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+  letter-spacing: var(--letter-spacing-tight, -0.02em);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--color-text-brand, #005be2);
+    text-decoration: underline;
+  }
+}
+
+.attachmentIcon {
+  flex-shrink: 0;
+}
+
+.footerActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  margin-top: 12px;
+  border-top: 1px solid var(--color-border-secondary, #eaeaf1);
+  flex-shrink: 0;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// Hover target of the Delete tooltip (a disabled button fires no mouse events)
+.deleteTrigger {
+  display: inline-flex;
+}
+
+.fieldError {
+  margin-top: 4px;
+  font-size: var(--font-size-b2, 12px);
+  line-height: var(--line-height-b2, 16px);
+  color: var(--color-text-negative, #e62e44);
+}
+
+.deleteNotice {
+  color: var(--color-text-secondary, #545c6d);
+  font-size: var(--font-size-b1, 13px);
+  line-height: var(--line-height-b1, 18px);
+}
+
+// Deleted member: why there is no Restore button (pending request or retention ended)
+.restoreHint {
+  font-size: var(--font-size-b1, 13px);
+  color: var(--color-text-tertiary, #6f7b95);
+}
+
+// Pending restoration/deletion request; the approver decides it here
+.restorePanel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-orange-200, #ffbf7f);
+  border-radius: 6px;
+  background: var(--color-orange-50, #fff2e6);
+  font-size: var(--font-size-b1, 13px);
+}
+
+.restoreDecision {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.restoreDecisionButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// ── Responsive (nice to have — desktop stays the default) ──────────────────
+@include bp.tablet {
+  // Payment history keeps its columns and scrolls sideways
+  .tableContainer {
+    overflow-x: auto;
+  }
+
+  .historyTable {
+    min-width: 560px;
+  }
+
+  .labelCol,
+  .labelCell {
+    width: 130px;
+  }
+}
+
+@include bp.mobile {
+  .detailPopup,
+  .actionPopup {
+    :global(.ant-modal-body) {
+      padding: 16px 12px;
+    }
+
+    .modalContent {
+      gap: 16px;
+    }
+
+    .modalBodyScroll {
+      gap: 16px;
+    }
+  }
+
+  .modalContent {
+    padding: 0;
+  }
+
+  .modalHeaderRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modalTitle {
+    font-size: var(--font-size-h2, 18px);
+    line-height: var(--line-height-h2, 26px);
+  }
+
+  .modalBodyScroll {
+    padding-right: 0;
+  }
+
+  // Label | value tables: one pair per row (the desktop rows hold 2–3 pairs)
+  .detailTable,
+  .detailTable > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .detailTable > colgroup {
+    display: none;
+  }
+
+  .detailTable tr {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    border-bottom: none;
+  }
+
+  .detailTable td {
+    display: block;
+    min-width: 100%;
+    height: auto;
+    border-bottom: 1px solid var(--color-border-secondary, #eaeaf1);
+  }
+
+  .detailTable td:empty {
+    display: none;
+  }
+
+  .detailTable > tbody > tr:last-child > td:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .labelCell {
+    width: auto;
+    padding: 8px 10px;
+  }
+
+  .valueCell {
+    padding: 8px 10px;
+    border-right: none;
+  }
+
+  .footerActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .footerRight {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

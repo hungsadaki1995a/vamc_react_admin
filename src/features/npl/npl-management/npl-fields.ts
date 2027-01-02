@@ -1,106 +1,112 @@
 // NPL Management (VPA04020001 / VPA040200P01 / VPA040200P02): the items of the register/edit and detail popups.
-// One definition drives both popups, so labels and item order stay the same.
+// One definition drives both popups, so labels and item order stay the same. Labels: `npl.management.fields.<item>`.
 
 export type NplFieldType = 'text' | 'number' | 'amount' | 'date' | 'select';
 
 export interface NplField {
-  label: string;
   type: NplFieldType;
   /** Select items: common code group of the options (`/api/v1/codes`). */
   group?: string;
   /** Text items: server limit, when it is not the usual 200. */
   max?: number;
-  /** Placeholder / text of the ⓘ next to the label. */
-  info?: string;
+  /** Has a ⓘ next to the label: text `npl.management.info.<item>`. */
+  info?: boolean;
 }
 
 export const NPL_FIELDS = {
-  nplCd: { label: 'NPL Code', type: 'text' },
-  category: { label: 'Asset Category', type: 'select', group: 'NPL_AST_SE_CD' },
-  nplNm: { label: 'NPL Name', type: 'text' },
-  nplEngNm: { label: 'NPL Name (EN)', type: 'text' },
-  nplStatus: { label: 'NPL Status', type: 'text' },
+  nplCd: { type: 'text' },
+  category: { type: 'select', group: 'NPL_AST_SE_CD' },
+  nplNm: { type: 'text' },
+  nplEngNm: { type: 'text' },
+  nplStatus: { type: 'text' },
 
-  loanCtrtNo: { label: 'Loan Contract No.', type: 'text' },
-  assumAgrNo: { label: 'Debt Assumption Agreement No.', type: 'text' },
-  creditExtTp: { label: 'Credit Extension Type', type: 'select', group: 'LOAN_CTRT_TYPE_CD' },
-  lendingMethod: { label: 'Lending Method', type: 'select', group: 'CIC_LEND_MTHD_CD' },
-  interestRate: { label: 'Interest Rate (%)', type: 'number' },
-  creditTerm: { label: 'Credit Term', type: 'select', group: 'CIC_CRDT_TRM_CD' },
-  loanCtrtDt: { label: 'Loan Contract Date', type: 'date' },
-  loanDisbDt: { label: 'Loan Disbursement Date', type: 'date' },
-  assumEndDt: { label: 'Debt Assumption Agreement End Date', type: 'date' },
+  loanCtrtNo: { type: 'text' },
+  assumAgrNo: { type: 'text' },
+  creditExtTp: { type: 'select', group: 'LOAN_CTRT_TYPE_CD' },
+  lendingMethod: { type: 'select', group: 'CIC_LEND_MTHD_CD' },
+  interestRate: { type: 'number' },
+  creditTerm: { type: 'select', group: 'CIC_CRDT_TRM_CD' },
+  loanCtrtDt: { type: 'date' },
+  loanDisbDt: { type: 'date' },
+  assumEndDt: { type: 'date' },
   purposeIndustry: {
-    label: 'Loan Purpose (by Industry)',
     type: 'select',
     group: 'CIC_ECNM_INDST_CD',
   },
   purposeSector: {
-    label: 'Loan Purpose (by Sector)',
     type: 'select',
     group: 'CIC_LOAN_PRPS_FLD_CD',
   },
-  purposeDesc: { label: 'Loan Purpose Description', type: 'text' },
+  purposeDesc: { type: 'text' },
 
   balanceDt: {
-    label: 'Balance Reference Date',
     type: 'date',
-    info: 'Reference date used to calculate the NPL balance',
+    info: true,
   },
-  currency: { label: 'Currency', type: 'select', group: 'CRNC_CD' },
-  outstanding: { label: 'Outstanding Debt (Original Currency)', type: 'amount' },
-  overduePrin: { label: 'Actual Overdue Principal', type: 'amount' },
-  onBookPrin: { label: 'On-book Principal Balance', type: 'amount' },
-  offBookPrin: { label: 'Off-book Principal Balance', type: 'amount' },
-  totalPrin: { label: 'Total Outstanding Principal', type: 'amount' },
-  prinOverdueDt: { label: 'Principal Overdue Date', type: 'date' },
-  restructCnt: { label: 'Restructuring Count', type: 'number' },
-  overdueInt: { label: 'Actual Overdue Interest', type: 'amount' },
-  intOverdueDt: { label: 'Interest Overdue Date', type: 'date' },
-  restructPrin: { label: 'Restructured Principal', type: 'amount' },
-  provision: { label: 'Unused Loan Loss Provision', type: 'amount' },
-  restructInt: { label: 'Restructured Interest', type: 'amount' },
-  penalty: { label: 'Penalty', type: 'amount' },
-  unpaidFees: { label: 'Unpaid Fees', type: 'amount' },
-  unpaidInt: { label: 'Unpaid Interest', type: 'amount' },
+  currency: { type: 'select', group: 'CRNC_CD' },
+  outstanding: { type: 'amount' },
+  overduePrin: { type: 'amount' },
+  onBookPrin: { type: 'amount' },
+  offBookPrin: { type: 'amount' },
+  totalPrin: { type: 'amount' },
+  prinOverdueDt: { type: 'date' },
+  restructCnt: { type: 'number' },
+  overdueInt: { type: 'amount' },
+  intOverdueDt: { type: 'date' },
+  restructPrin: { type: 'amount' },
+  provision: { type: 'amount' },
+  restructInt: { type: 'amount' },
+  penalty: { type: 'amount' },
+  unpaidFees: { type: 'amount' },
+  unpaidInt: { type: 'amount' },
+  duesTotal: {
+    type: 'amount',
+    info: true,
+  },
 
   internalClass: {
-    label: 'Internal Debt Classification',
     type: 'select',
     group: 'BND_CLSF_GRD_CD',
   },
   cicClass: {
-    label: 'CIC-referenced Debt Classification',
     type: 'select',
     group: 'CIC_CLSF_GRD_CD',
   },
-  resolutionPlan: { label: 'Resolution Plan', type: 'select', group: 'BND_PRCS_MSRS_CD' },
-  resolutionDesc: { label: 'Resolution Plan Details', type: 'text' },
+  appraisalAmt: {
+    type: 'amount',
+    info: true,
+  },
+  resolutionPlan: { type: 'select', group: 'BND_PRCS_MSRS_CD' },
+  resolutionDesc: { type: 'text' },
 
-  disclosureStatus: { label: 'Disclosure Status', type: 'text' },
-  disclosureStartDt: { label: 'Disclosure Start Date', type: 'date' },
-  disclosureEndDt: { label: 'Disclosure End Date', type: 'date' },
-  contractNo: { label: 'Related Contract', type: 'text' },
-  lotNo: { label: 'LOT', type: 'text' },
-  proposedPrice: { label: 'Proposed Sale Price', type: 'amount' },
-  saleDt: { label: 'Sale Completion Date', type: 'date' },
-  finalPrice: { label: 'Final Sale Price', type: 'amount' },
+  disclosureStatus: { type: 'text' },
+  disclosureStartDt: { type: 'date' },
+  disclosureEndDt: { type: 'date' },
+  contractNo: { type: 'text' },
+  lotNo: { type: 'text' },
+  proposedPrice: { type: 'amount' },
+  saleDt: { type: 'date' },
+  finalPrice: { type: 'amount' },
 
   fiCustomerNo: {
-    label: 'FI Customer No.',
     type: 'text',
     max: 100,
-    info: 'Customer number assigned by the creditor financial institution. Links the debtor with this number at the same institution',
+    info: true,
   },
   cicCustomerNo: {
-    label: 'CIC Customer No.',
     type: 'text',
     max: 12,
-    info: 'Customer number assigned by the Credit Information Center (CIC). Used when the FI Customer No. finds no debtor',
+    info: true,
   },
 } satisfies Record<string, NplField>;
 
 export type NplFieldKey = keyof typeof NPL_FIELDS;
+
+/** Items with a ⓘ. */
+export type NplInfoKey = {
+  [K in NplFieldKey]: (typeof NPL_FIELDS)[K] extends { info: boolean } ? K : never;
+}[NplFieldKey];
+export const hasInfo = (key: NplFieldKey): key is NplInfoKey => 'info' in NPL_FIELDS[key];
 
 /** Platform term (2 levels): the Credit Term of an NPL saved without a CIC code. */
 export const PLATFORM_TERM_GROUP = 'BND_MTRY_SE_CD';
@@ -149,11 +155,13 @@ export const AMOUNT_FIELDS: NplFieldKey[] = [
   'penalty',
   'unpaidFees',
   'unpaidInt',
+  'duesTotal',
 ];
 
 export const EVALUATION_FIELDS: NplFieldKey[] = [
   'internalClass',
   'cicClass',
+  'appraisalAmt',
   'resolutionPlan',
   'resolutionDesc',
 ];
@@ -173,7 +181,11 @@ export const DISCLOSURE_FIELDS: NplFieldKey[] = [
 export const DEBTOR_LINK_FIELDS: NplFieldKey[] = ['fiCustomerNo', 'cicCustomerNo'];
 
 /** Items followed by an empty cell, so the next one starts a row (design). */
-export const BLANK_AFTER_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>(['totalPrin']);
+export const BLANK_AFTER_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([
+  'totalPrin',
+  'duesTotal',
+  'appraisalAmt',
+]);
 
 /** Items with a row of their own in both popups. */
 export const FULL_ROW_FIELDS: ReadonlySet<NplFieldKey> = new Set<NplFieldKey>([

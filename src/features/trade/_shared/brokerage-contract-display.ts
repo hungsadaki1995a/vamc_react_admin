@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import type { PageQuery } from '@/api/common/api-utils';
 import type {
   BrokerageContract,
   BrokerageContractRow,
@@ -144,12 +143,6 @@ export function toContractSearch(filter: ContractFilter): BrokerageContractSearc
   };
 }
 
-/** The state and the action of a row follow from its current document: the server sorts by that. */
-export const toContractSort = (sort?: Pick<PageQuery, 'sortBy' | 'sortDirection'>) =>
-  sort?.sortBy === 'documentStatusCd' || sort?.sortBy === 'actionCd'
-    ? { ...sort, sortBy: 'documentCd' }
-    : sort;
-
 // ── Dates and amounts ────────────────────────────────────────────────────────
 
 /** "D-25" / "D+3" of a running contract; null when completed, discontinued or without an end date. */
@@ -278,6 +271,13 @@ export interface DocumentProgress {
 }
 
 /** Index (0–3) of the step the contract is at. */
+/**
+ * [Edit] is offered on every contract but a completed one, whoever opens it (design 5029:172841 … 5029:172340); what
+ * can be changed is decided in Edit.
+ */
+export const isContractOpen = (progress?: BrokerageContract['progressLabelCd']) =>
+  progress !== 'BROKERAGE_COMPLETED';
+
 export const currentStepIndex = (d: { currentStep?: number }) =>
   Math.min(Math.max(d.currentStep ?? 1, 1), 4) - 1;
 
