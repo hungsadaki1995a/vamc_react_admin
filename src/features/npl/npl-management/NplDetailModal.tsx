@@ -378,7 +378,7 @@ export default function NplDetailModal({ bndCd, canWrite, onEdit, onClose }: Npl
           {lot && activeCd && (
             <div className={styles.lot}>
               <div className={styles.lotTitle}>
-                <StatusBadge tone="blue">LOT</StatusBadge>
+                <StatusBadge tone="blue">{t('npl.management.fields.lotNo')}</StatusBadge>
                 <strong>{lot.bndLotNo ?? lot.bndLotId}</strong>
                 <span>NPL {lotCodes.length}</span>
               </div>

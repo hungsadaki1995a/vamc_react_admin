@@ -147,7 +147,7 @@ export default function LotUploadModal({ onClose }: { onClose: () => void }) {
       <>
         <ResultBanner
           title={t('npl.lot.upload.noErrors')}
-          text={`LOT ${result.lotCnt}\u2003NPL ${result.nplCnt}`}
+          text={`${t('npl.management.fields.lotNo')} ${result.lotCnt}\u2003NPL ${result.nplCnt}`}
         />
         <div className={styles.applyGuide}>
           <strong>{t('messages.npl.lotApplyNow')}</strong>
